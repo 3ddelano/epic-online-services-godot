@@ -1,0 +1,788 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[1]
+REPO = SKILL.parents[2]
+SAMPLE = REPO / "sample"
+HARNESS = SKILL / "harness" / "verify_tree.gd"
+VERIF = REPO / ".verification" / "eosg"
+RUN = VERIF / ".run"
+SESSION_FILE = RUN / "session.json"
+SRC = REPO / "src"
+LIB = SAMPLE / "addons/epic-online-services-godot/bin/macos/libeosg.macos.template_debug.framework/libeosg.macos.template_debug"
+DEVAUTH_HOST, DEVAUTH_PORT = "localhost", 4545
+GODOT_CANDIDATES = [
+    "/Applications/godot47.app/Contents/MacOS/Godot",
+    "/Applications/Godot.app/Contents/MacOS/Godot",
+]
+
+EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_NOT_RUNNING, EXIT_ENV, EXIT_INTERNAL = 0, 1, 2, 3, 4, 5
+READY_LINE = "EOS SDK Version:"
+SETUP_FAILED_LINE = "Failed to setup EOS"
+NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
+TRUNC = 80
+TRUNC_KEYS = {"text"}
+
+
+class CliError(Exception):
+    def __init__(self, code: str, message: str, fix: str = "", exit_code: int = EXIT_FAIL, details: dict | None = None):
+        super().__init__(message)
+        self.code, self.message, self.fix, self.exit_code, self.details = code, message, fix, exit_code, details or {}
+
+
+# region Output (TOON-like)
+
+def _scalar(v) -> str:
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    s = str(v)
+    if s == "" or re.search(r'[,:"\n\\]|^\s|\s$|^[-#@]', s) and not re.fullmatch(r"@e\d+", s):
+        return json.dumps(s, ensure_ascii=False)
+    return s
+
+
+def _trunc(v, full: bool, key: str = ""):
+    if full or key not in TRUNC_KEYS or not isinstance(v, str) or len(v) <= TRUNC:
+        return v
+    return f"{v[:TRUNC]}...(+{len(v) - TRUNC} chars, --full)"
+
+
+def render(obj: dict, full: bool = False, indent: str = "") -> str:
+    lines = []
+    for k, v in obj.items():
+        if isinstance(v, list):
+            if not v:
+                lines.append(f"{indent}{k}[0]:")
+            elif all(isinstance(x, dict) for x in v):
+                fields = list(dict.fromkeys(f for x in v for f in x))
+                lines.append(f"{indent}{k}[{len(v)}]{{{','.join(fields)}}}:")
+                for x in v:
+                    lines.append(indent + "  " + ",".join(_scalar(_trunc(x.get(f, ""), full, f)) for f in fields))
+            else:
+                lines.append(f"{indent}{k}[{len(v)}]:")
+                for x in v:
+                    lines.append(f"{indent}  {_scalar(_trunc(x, full))}")
+        elif isinstance(v, dict):
+            lines.append(f"{indent}{k}:")
+            lines.append(render(v, full, indent + "  "))
+        else:
+            lines.append(f"{indent}{k}: {_scalar(_trunc(v, full, k))}")
+    return "\n".join(l for l in lines if l != "")
+
+
+def emit(obj: dict, hints: list[str] | None = None, full: bool = False) -> None:
+    out = dict(obj)
+    if hints:
+        out["next"] = hints
+    print(render(out, full))
+
+
+def emit_error(e: CliError) -> None:
+    err = {"code": e.code, "message": e.message}
+    if e.fix:
+        err["fix"] = e.fix
+    err.update(e.details)
+    print(render({"error": err}, full=True))
+
+# endregion
+
+
+# region Environment
+
+def project_godot_feature() -> str:
+    text = (SAMPLE / "project.godot").read_text()
+    m = re.search(r'config/features=PackedStringArray\("([0-9.]+)"', text)
+    return m.group(1) if m else ""
+
+
+def find_godot() -> tuple[str, str]:
+    candidates = [os.environ["EOSG_GODOT"]] if os.environ.get("EOSG_GODOT") else list(GODOT_CANDIDATES)
+    which = shutil.which("godot")
+    if which and not os.environ.get("EOSG_GODOT"):
+        candidates.append(which)
+    want = project_godot_feature()
+    seen = []
+    for c in candidates:
+        if not Path(c).is_file():
+            continue
+        try:
+            ver = subprocess.run([c, "--version"], capture_output=True, text=True, timeout=20).stdout.strip().splitlines()[-1]
+        except (subprocess.SubprocessError, IndexError):
+            continue
+        seen.append(f"{c} ({ver})")
+        if not want or ver.startswith(want + "."):
+            return c, ver
+    raise CliError("godot_not_found", f"no Godot {want} binary found; checked: {', '.join(seen) or ', '.join(candidates)}",
+                   "install Godot " + want + " or set EOSG_GODOT=/path/to/Godot", EXIT_ENV)
+
+
+def newest_src_mtime() -> float:
+    newest = 0.0
+    for p in SRC.rglob("*"):
+        if p.suffix in (".cpp", ".h", ".hpp") and p.is_file():
+            newest = max(newest, p.stat().st_mtime)
+    return newest
+
+
+def build_state() -> tuple[str, str]:
+    if not LIB.exists():
+        return "missing", f"{LIB.relative_to(REPO)} not built"
+    lib_m = LIB.stat().st_mtime
+    built = datetime.fromtimestamp(lib_m).strftime("%Y-%m-%d %H:%M")
+    if newest_src_mtime() > lib_m:
+        return "stale", f"src/ changed after last build ({built}); start rebuilds unless --no-build"
+    return "ok", f"built {built}, newer than src/"
+
+
+def devauth_up() -> bool:
+    try:
+        with socket.create_connection((DEVAUTH_HOST, DEVAUTH_PORT), timeout=0.3):
+            return True
+    except OSError:
+        return False
+
+
+def run_build(log_path: Path) -> None:
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(log_path, "w") as f:
+        rc = subprocess.run(["scons", "dev_build=yes"], cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
+    if rc != 0:
+        tail = log_path.read_text(errors="replace").splitlines()[-15:]
+        raise CliError("build_failed", f"scons dev_build=yes exited {rc}", f"read {log_path}", EXIT_ENV, {"log_tail": tail})
+
+
+def ensure_imported(godot: str, log_path: Path) -> bool:
+    if (SAMPLE / ".godot").is_dir():
+        return False
+    with open(log_path, "w") as f:
+        subprocess.run([godot, "--headless", "--path", str(SAMPLE), "--import"], stdout=f, stderr=subprocess.STDOUT, timeout=600)
+    return True
+
+# endregion
+
+
+# region Session and instances
+
+def session(create: bool = False) -> Path | None:
+    if SESSION_FILE.exists():
+        ev = Path(json.loads(SESSION_FILE.read_text())["evidence"])
+        ev.mkdir(parents=True, exist_ok=True)
+        return ev
+    if not create:
+        return None
+    ev = VERIF / datetime.now().strftime("%Y%m%d-%H%M%S")
+    ev.mkdir(parents=True, exist_ok=True)
+    RUN.mkdir(parents=True, exist_ok=True)
+    SESSION_FILE.write_text(json.dumps({"evidence": str(ev), "started": time.time()}))
+    return ev
+
+
+def last_evidence() -> Path | None:
+    dirs = sorted(d for d in VERIF.glob("[0-9]*-[0-9]*") if d.is_dir()) if VERIF.exists() else []
+    return dirs[-1] if dirs else None
+
+
+def transcript(event: dict) -> None:
+    ev = session()
+    if ev is None:
+        return
+    event = {"ts": datetime.now().isoformat(timespec="milliseconds"), **event}
+    with open(ev / "transcript.jsonl", "a") as f:
+        f.write(json.dumps(event) + "\n")
+
+
+def inst_dir(name: str) -> Path:
+    return RUN / name
+
+
+def meta(name: str) -> dict | None:
+    p = inst_dir(name) / "meta.json"
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def instance_names() -> list[str]:
+    if not RUN.exists():
+        return []
+    return sorted(d.name for d in RUN.iterdir() if d.is_dir() and (d / "meta.json").exists())
+
+
+def pid_is_ours(pid: int, name: str) -> bool:
+    try:
+        cmd = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True).stdout
+    except OSError:
+        return False
+    return f"--eosg-verify-dir={inst_dir(name)}" in cmd
+
+
+def alive(name: str) -> bool:
+    m = meta(name)
+    return bool(m) and pid_is_ours(m["pid"], name)
+
+
+def require_running(name: str) -> dict:
+    check_name(name)
+    m = meta(name)
+    if not m:
+        raise CliError("not_running", f"no instance named '{name}'", f"eosg start {name}", EXIT_NOT_RUNNING)
+    if not pid_is_ours(m["pid"], name):
+        raise CliError("not_running", f"instance '{name}' (pid {m['pid']}) has exited",
+                       f"eosg logs {name} --tail 40, then eosg stop {name} and eosg start {name}", EXIT_NOT_RUNNING)
+    return m
+
+
+def check_name(name: str) -> None:
+    if not NAME_RE.match(name):
+        raise CliError("bad_name", f"instance name '{name}' must match {NAME_RE.pattern}", "use a short name like host or client", EXIT_USAGE)
+
+
+def log_path(name: str) -> Path | None:
+    m = meta(name)
+    if m:
+        return Path(m["log"])
+    ev = session() or last_evidence()
+    p = ev / f"{name}.log" if ev else None
+    return p if p and p.exists() else None
+
+
+def read_log(name: str) -> str:
+    p = log_path(name)
+    return p.read_text(errors="replace") if p and p.exists() else ""
+
+
+def set_mark(name: str) -> None:
+    p = log_path(name)
+    (inst_dir(name) / "mark").write_text(str(p.stat().st_size if p and p.exists() else 0))
+
+
+def get_mark(name: str) -> int:
+    p = inst_dir(name) / "mark"
+    return int(p.read_text()) if p.exists() else 0
+
+
+def harness_request(name: str, cmd: str, args: dict | None = None, timeout: float = 15.0, check: bool = True) -> dict:
+    m = meta(name)
+    d = inst_dir(name)
+    rid = f"{time.time_ns()}"
+    req = d / "req" / f"{rid}.json"
+    res = d / "res" / f"{rid}.json"
+    req.parent.mkdir(parents=True, exist_ok=True)
+    tmp = req.with_name(req.name + ".tmp")
+    tmp.write_text(json.dumps({"cmd": cmd, "args": args or {}}))
+    tmp.rename(req)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if res.exists():
+            reply = json.loads(res.read_text())
+            res.unlink()
+            transcript({"instance": name, "cmd": cmd, "args": args or {}, "reply": reply})
+            if check and not reply.get("ok"):
+                e = reply.get("error", {})
+                raise CliError(e.get("code", "harness_error"), e.get("message", "harness error"), e.get("fix", ""), EXIT_FAIL)
+            return reply
+        if m and cmd != "quit" and not pid_is_ours(m["pid"], name):
+            req.unlink(missing_ok=True)
+            raise CliError("instance_exited", f"'{name}' exited while handling {cmd}", f"eosg logs {name} --tail 40", EXIT_NOT_RUNNING)
+        time.sleep(0.03)
+    req.unlink(missing_ok=True)
+    raise CliError("harness_timeout", f"'{name}' did not answer {cmd} within {timeout:.0f}s",
+                   f"eosg (status) to check the instance; eosg logs {name} --tail 40", EXIT_INTERNAL)
+
+
+def instance_state(name: str) -> dict:
+    m = meta(name) or {}
+    row = {"name": name, "pid": m.get("pid", ""), "state": "exited", "product_user_id": "", "devuser": m.get("devuser", "")}
+    if not alive(name):
+        return row
+    row["state"] = "starting"
+    try:
+        s = harness_request(name, "ping", timeout=3)["data"]
+    except CliError:
+        row["state"] = "unresponsive"
+        return row
+    log = read_log(name)
+    if s.get("product_user_id"):
+        row["state"] = "logged_in"
+        row["product_user_id"] = s["product_user_id"]
+    elif s.get("last_login_error"):
+        row["state"] = "login_error:" + s["last_login_error"]
+    elif SETUP_FAILED_LINE in log:
+        row["state"] = "eos_setup_failed"
+    elif READY_LINE in log:
+        row["state"] = "ready"
+    return row
+
+# endregion
+
+
+# region Commands
+
+def cmd_status(a) -> int:
+    checks = []
+    blocking = False
+    try:
+        godot, ver = find_godot()
+        checks.append({"check": "godot", "status": "ok", "detail": f"{ver} at {godot}"})
+    except CliError as e:
+        checks.append({"check": "godot", "status": "FAIL", "detail": e.message})
+        blocking = True
+    st, detail = build_state()
+    checks.append({"check": "build", "status": st if st != "missing" else "FAIL", "detail": detail})
+    env_ok = (SAMPLE / ".env").exists()
+    checks.append({"check": "env", "status": "ok" if env_ok else "FAIL", "detail": "sample/.env present" if env_ok else "sample/.env missing (EOS credentials)"})
+    blocking |= not env_ok
+    imported = (SAMPLE / ".godot").is_dir()
+    checks.append({"check": "import", "status": "ok" if imported else "pending", "detail": "sample/.godot present" if imported else "start will run --import first"})
+    checks.append({"check": "devauth", "status": "up" if devauth_up() else "down",
+                   "detail": f"{DEVAUTH_HOST}:{DEVAUTH_PORT} " + ("listening" if devauth_up() else "not listening; only --devuser logins need it")})
+    rows = [instance_state(n) for n in instance_names()]
+    ev = session()
+    out = {
+        "eosg": "EOSG sample verification",
+        "checks": checks,
+        "instances": rows,
+        "summary": (f"{len(rows)} instance(s): " + ", ".join(f"{sum(r['state'] == s for r in rows)} {s}" for s in sorted({r['state'] for r in rows}))) if rows else "0 instances running",
+        "evidence": str(ev) if ev else f"no active session (last: {last_evidence() or 'none'})",
+    }
+    hints = []
+    if not rows:
+        hints.append("eosg start host  (add --devuser=<cred> to log in via the Dev Auth Tool)")
+    else:
+        for r in rows:
+            if r["state"] in ("exited", "unresponsive"):
+                hints.append(f"eosg logs {r['name']} --tail 40, then eosg stop {r['name']}")
+            else:
+                hints.append(f"eosg snapshot {r['name']}")
+        hints.append("eosg stop --all  (when done; evidence is kept)")
+    emit(out, hints, full=True)
+    return EXIT_ENV if blocking else EXIT_OK
+
+
+def cmd_build(a) -> int:
+    log = (session() or VERIF) / "build.log"
+    t = time.time()
+    run_build(log)
+    emit({"build": "ok", "seconds": round(time.time() - t, 1), "log": str(log), "lib": str(LIB.relative_to(REPO))}, ["eosg start host"])
+    return EXIT_OK
+
+
+def cmd_start(a) -> int:
+    name = a.name
+    check_name(name)
+    if meta(name):
+        if alive(name):
+            row = instance_state(name)
+            emit({"start": "already running", **row, "log": meta(name)["log"]}, [f"eosg snapshot {name}", f"eosg stop {name}"])
+            return EXIT_OK
+        shutil.rmtree(inst_dir(name), ignore_errors=True)
+    if a.devuser and not devauth_up():
+        raise CliError("devauth_down", f"--devuser needs the EOS Dev Auth Tool on {DEVAUTH_HOST}:{DEVAUTH_PORT}, which is not listening",
+                       "start the Dev Auth Tool, log in, name a credential, then retry; or start without --devuser", EXIT_ENV)
+    godot, ver = find_godot()
+    if not (SAMPLE / ".env").exists():
+        raise CliError("env_missing", "sample/.env is missing (EOS product credentials)", "create sample/.env with PRODUCT_ID, SANDBOX_ID, ...", EXIT_ENV)
+    ev = session(create=True)
+    notes = []
+    st, _ = build_state()
+    if st != "ok":
+        if a.no_build:
+            if st == "missing":
+                raise CliError("build_missing", "plugin library is not built", "eosg build", EXIT_ENV)
+            notes.append("build is stale (--no-build given)")
+        else:
+            t = time.time()
+            run_build(ev / "build.log")
+            notes.append(f"rebuilt in {time.time() - t:.0f}s ({ev / 'build.log'})")
+    if ensure_imported(godot, ev / "import.log"):
+        notes.append(f"imported project ({ev / 'import.log'})")
+
+    used = {(meta(n) or {}).get("screenpos") for n in instance_names()}
+    screenpos = a.screenpos or next((i for i in range(1, 5) if i not in used), 1)
+    d = inst_dir(name)
+    (d / "req").mkdir(parents=True, exist_ok=True)
+    (d / "res").mkdir(parents=True, exist_ok=True)
+    log = ev / f"{name}.log"
+    user_args = [f"--eosg-verify-dir={d}", f"--screenpos={screenpos}"]
+    if a.devuser:
+        user_args.append(f"--devuser={a.devuser}")
+    argv = [godot, "--path", str(SAMPLE), "--script", str(HARNESS), *a.godot_arg, "--", *user_args]
+    with open(log, "w") as f:
+        proc = subprocess.Popen(argv, cwd=SAMPLE, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+    (d / "meta.json").write_text(json.dumps({"name": name, "pid": proc.pid, "devuser": a.devuser or "", "screenpos": screenpos,
+                                             "log": str(log), "started": time.time(), "argv": argv}))
+    transcript({"instance": name, "cmd": "start", "argv": argv, "pid": proc.pid})
+
+    timeout = a.timeout or (90 if a.devuser else 60)
+    deadline = time.time() + timeout
+    state = {}
+    while time.time() < deadline:
+        if proc.poll() is not None:
+            tail = read_log(name).splitlines()[-20:]
+            raise CliError("crashed", f"'{name}' exited with code {proc.returncode} during startup", f"read {log}", EXIT_FAIL, {"log_tail": tail})
+        state = instance_state(name)
+        s = state["state"]
+        if s == "eos_setup_failed" or s.startswith("login_error"):
+            tail = [l for l in read_log(name).splitlines() if "rror" in l][-10:]
+            fix = "check the Dev Auth Tool credential name" if s.startswith("login_error") else "check sample/.env credentials and network"
+            raise CliError(s.split(":")[0], f"'{name}' reached {s}", fix + f"; eosg stop {name}", EXIT_FAIL, {"log_errors": tail})
+        if (s == "ready" and not a.devuser) or s == "logged_in":
+            break
+        time.sleep(0.25)
+    else:
+        raise CliError("not_ready", f"'{name}' not ready after {timeout}s (last state: {state.get('state', 'unknown')})",
+                       f"eosg logs {name} --tail 40; ready needs log line '{READY_LINE}'" + (" and a login" if a.devuser else ""), EXIT_FAIL)
+    set_mark(name)
+    out = {"start": "ok", **state, "screenpos": screenpos, "log": str(log), "evidence": str(ev)}
+    if notes:
+        out["notes"] = notes
+    emit(out, [f"eosg snapshot {name}", f"eosg screenshot {name} launched"])
+    return EXIT_OK
+
+
+def cmd_snapshot(a) -> int:
+    require_running(a.name)
+    r = harness_request(a.name, "snapshot", {"root": a.root or "", "all": a.all, "full": a.full})["data"]
+    nodes = r.pop("nodes")
+    out = {"instance": a.name, **r, "nodes": nodes}
+    if not nodes:
+        out["empty"] = f"0 nodes shown under {r['root']} ({r['hidden']} hidden); try --all or another --root"
+    first = next((n["ref"] for n in nodes if n["type"].endswith("Button") and "disabled" not in n["state"]), "@e1")
+    emit(out, [f"eosg click {a.name} {first} --shot <label>", f"eosg get {a.name} <ref>", "eosg snapshot --full to add node paths"], a.full)
+    return EXIT_OK
+
+
+def cmd_get(a) -> int:
+    require_running(a.name)
+    r = harness_request(a.name, "get", {"target": a.target})["data"]
+    emit({"instance": a.name, **r}, [f"eosg click {a.name} {r['ref']}", f"eosg wait {a.name} --text '{r['ref']}=<substring>'"], a.full)
+    return EXIT_OK
+
+
+def _screenshot(name: str, label: str) -> str:
+    ev = session(create=True)
+    n = len(list(ev.glob("*.png"))) + 1
+    safe = re.sub(r"[^A-Za-z0-9_.-]+", "-", label).strip("-") or "shot"
+    path = ev / f"{n:03d}-{name}-{safe}.png"
+    return harness_request(name, "screenshot", {"path": str(path)})["data"]["path"]
+
+
+def _waits(a, name: str) -> list[dict]:
+    done = []
+    t = a.timeout
+    if a.wait_visible:
+        harness_request(name, "wait", {"mode": "visible", "target": a.wait_visible, "timeout": t}, timeout=t + 10)
+        done.append({"wait": "visible", "target": a.wait_visible, "result": "ok"})
+    if a.wait_hidden:
+        harness_request(name, "wait", {"mode": "hidden", "target": a.wait_hidden, "timeout": t}, timeout=t + 10)
+        done.append({"wait": "hidden", "target": a.wait_hidden, "result": "ok"})
+    if a.wait_text:
+        target, _, sub = a.wait_text.partition("=")
+        r = harness_request(name, "wait", {"mode": "text", "target": target, "text": sub, "timeout": t}, timeout=t + 10)["data"]
+        done.append({"wait": "text", "target": a.wait_text, "result": r.get("text", "ok")})
+    if a.wait_log:
+        line = _wait_log(name, a.wait_log, new=True, timeout=t)
+        done.append({"wait": "log", "target": a.wait_log, "result": line})
+    return done
+
+
+def _action(a, cmd: str, args: dict) -> int:
+    name = a.name
+    require_running(name)
+    shots = []
+    if a.shot:
+        shots.append(_screenshot(name, a.shot + "-before"))
+    set_mark(name)
+    r = harness_request(name, cmd, args, timeout=30)["data"]
+    waits = _waits(a, name)
+    if a.shot:
+        shots.append(_screenshot(name, a.shot + "-after"))
+    out = {"instance": name, cmd: "ok", **r}
+    if waits:
+        out["waits"] = waits
+    if shots:
+        out["screenshots"] = shots
+    hints = [f"eosg snapshot {name}  (observe the result)", f"eosg logs {name} --new"]
+    if not a.shot:
+        hints.append("add --shot <label> for before/after screenshots")
+    emit(out, hints)
+    return EXIT_OK
+
+
+def cmd_click(a) -> int:
+    return _action(a, "click", {"target": a.target})
+
+
+def cmd_type(a) -> int:
+    return _action(a, "type", {"target": a.target, "text": a.text, "clear": a.clear, "submit": a.submit})
+
+
+def cmd_select(a) -> int:
+    return _action(a, "select", {"target": a.target, "item": a.item})
+
+
+def cmd_key(a) -> int:
+    return _action(a, "key", {"combo": a.combo})
+
+
+def _wait_log(name: str, pattern: str, new: bool, timeout: float) -> str:
+    try:
+        rx = re.compile(pattern)
+    except re.error as e:
+        raise CliError("bad_regex", f"invalid regex {pattern!r}: {e}", exit_code=EXIT_USAGE)
+    start = get_mark(name) if new else 0
+    deadline = time.time() + timeout
+    while True:
+        p = log_path(name)
+        if p and p.exists():
+            with open(p, "rb") as f:
+                f.seek(start)
+                for line in f.read().decode(errors="replace").splitlines():
+                    if rx.search(line):
+                        return line.strip()
+        if time.time() > deadline:
+            raise CliError("timeout", f"0 log lines matched /{pattern}/ {'since the last action ' if new else ''}within {timeout:.0f}s",
+                           f"eosg logs {name} --tail 40", EXIT_FAIL)
+        if meta(name) and not alive(name):
+            raise CliError("instance_exited", f"'{name}' exited while waiting for /{pattern}/", f"eosg logs {name} --tail 40", EXIT_NOT_RUNNING)
+        time.sleep(0.2)
+
+
+def cmd_wait(a) -> int:
+    name = a.name
+    require_running(name)
+    modes = [m for m in ("visible", "hidden", "text", "log") if getattr(a, m)]
+    if len(modes) != 1:
+        raise CliError("bad_args", "wait needs exactly one of --visible, --hidden, --text, --log", exit_code=EXIT_USAGE)
+    mode = modes[0]
+    t0 = time.time()
+    if mode == "log":
+        line = _wait_log(name, a.log, a.new, a.timeout)
+        out = {"instance": name, "wait": "log", "matched": line}
+    elif mode == "text":
+        target, _, sub = a.text.partition("=")
+        r = harness_request(name, "wait", {"mode": "text", "target": target, "text": sub, "timeout": a.timeout}, timeout=a.timeout + 10)["data"]
+        out = {"instance": name, **r}
+    else:
+        r = harness_request(name, "wait", {"mode": mode, "target": getattr(a, mode), "timeout": a.timeout}, timeout=a.timeout + 10)["data"]
+        out = {"instance": name, **r}
+    out["seconds"] = round(time.time() - t0, 2)
+    emit(out, [f"eosg snapshot {name}", f"eosg screenshot {name} <label>"])
+    return EXIT_OK
+
+
+def cmd_screenshot(a) -> int:
+    require_running(a.name)
+    path = _screenshot(a.name, a.label)
+    emit({"instance": a.name, "screenshot": path}, ["view it with the Read tool to check the UI", f"eosg snapshot {a.name}"])
+    return EXIT_OK
+
+
+def cmd_logs(a) -> int:
+    check_name(a.name)
+    p = log_path(a.name)
+    if not p:
+        raise CliError("no_log", f"no log for '{a.name}' in the current or last session", "eosg (status) to list instances", EXIT_NOT_RUNNING)
+    start = get_mark(a.name) if a.new and meta(a.name) else 0
+    with open(p, "rb") as f:
+        f.seek(start)
+        lines = f.read().decode(errors="replace").splitlines()
+    total = len(lines)
+    if a.grep:
+        rx = re.compile(a.grep)
+        lines = [l for l in lines if rx.search(l)]
+    shown = lines[-a.tail:] if a.tail else lines
+    out = {"instance": a.name, "log": str(p), "lines_total": total, "matched": len(lines) if a.grep else total,
+           "shown": len(shown), "lines": [l if a.full or len(l) <= 200 else l[:200] + f"...(+{len(l) - 200})" for l in shown]}
+    if not shown:
+        out["empty"] = f"0 lines{' matching /' + a.grep + '/' if a.grep else ''}{' since the last action' if a.new else ''}"
+    emit(out, [f"eosg logs {a.name} --grep '<regex>'", f"eosg snapshot {a.name}"], full=True)
+    return EXIT_OK
+
+
+def _stop_one(name: str) -> dict:
+    m = meta(name)
+    if not m:
+        return {"name": name, "result": "not running"}
+    pid = m["pid"]
+    how = "already exited"
+    if pid_is_ours(pid, name):
+        how = "graceful"
+        try:
+            harness_request(name, "quit", timeout=5)
+        except CliError:
+            how = "quit unanswered"
+        for sig, wait_s in ((None, 10), (signal.SIGTERM, 5), (signal.SIGKILL, 3)):
+            if sig is not None and pid_is_ours(pid, name):
+                os.kill(pid, sig)
+                how = sig.name
+            end = time.time() + wait_s
+            while time.time() < end and pid_is_ours(pid, name):
+                time.sleep(0.1)
+            if not pid_is_ours(pid, name):
+                break
+    transcript({"instance": name, "cmd": "stop", "pid": pid, "how": how})
+    shutil.rmtree(inst_dir(name), ignore_errors=True)
+    return {"name": name, "pid": pid, "result": how}
+
+
+def cmd_stop(a) -> int:
+    names = instance_names() if a.all else a.names
+    if not names and not a.all:
+        raise CliError("bad_args", "give instance names or --all", exit_code=EXIT_USAGE)
+    for n in names:
+        check_name(n)
+    ev = session()
+    rows = [_stop_one(n) for n in names]
+    out = {"stopped": rows}
+    if not instance_names():
+        if SESSION_FILE.exists():
+            SESSION_FILE.unlink()
+        shutil.rmtree(RUN, ignore_errors=True)
+        if ev:
+            files = sorted(p.name for p in ev.iterdir())
+            out["session"] = "closed"
+            out["evidence"] = str(ev)
+            out["evidence_files"] = len(files)
+    emit(out, ["eosg  (status)"] + ([f"ls {ev}"] if ev else []))
+    return EXIT_OK
+
+# endregion
+
+
+# region CLI
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        raise CliError("usage", message, f"{self.prog} --help", EXIT_USAGE)
+
+
+def add_action_flags(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--shot", metavar="LABEL", help="screenshot before and after into the evidence folder")
+    p.add_argument("--wait-visible", metavar="T", help="then wait until target T is visible")
+    p.add_argument("--wait-hidden", metavar="T", help="then wait until target T is hidden or gone")
+    p.add_argument("--wait-text", metavar="T=SUB", help="then wait until target T's text contains SUB")
+    p.add_argument("--wait-log", metavar="RE", help="then wait for a new log line matching RE")
+    p.add_argument("--timeout", type=float, default=10.0, help="seconds for each wait (default 10)")
+
+
+def build_parser() -> Parser:
+    p = Parser(prog="eosg", description="Launch, control and verify the EOSG Godot sample. No arguments: status. "
+               "Targets (T): a ref from snapshot (@e12), an absolute path (/root/Main/...), or a unique node-path "
+               "suffix (LoginView/HB/Right/LoginButton). Exit codes: 0 ok, 1 check failed, 2 usage, 3 not running, "
+               "4 environment, 5 harness.")
+    sub = p.add_subparsers(dest="command", parser_class=Parser)
+
+    s = sub.add_parser("status", help="checks, instances, evidence (same as no arguments)")
+    s.set_defaults(fn=cmd_status)
+    s = sub.add_parser("build", help="scons dev_build=yes")
+    s.set_defaults(fn=cmd_build)
+
+    s = sub.add_parser("start", help="launch an instance and wait until ready")
+    s.add_argument("name", help="instance name, e.g. host or client")
+    s.add_argument("--devuser", metavar="CRED", help="log in via the Dev Auth Tool credential CRED (needs localhost:4545)")
+    s.add_argument("--screenpos", type=int, choices=[1, 2, 3, 4], help="window quadrant (default: next free)")
+    s.add_argument("--timeout", type=float, help="ready timeout seconds (default 60, 90 with --devuser)")
+    s.add_argument("--no-build", action="store_true", help="do not rebuild a stale plugin library")
+    s.add_argument("--godot-arg", action="append", default=[], metavar="ARG", help="extra engine arg, repeatable")
+    s.set_defaults(fn=cmd_start)
+
+    s = sub.add_parser("snapshot", help="visible interactive/text nodes with refs")
+    s.add_argument("name")
+    s.add_argument("--root", metavar="T", help="only this subtree")
+    s.add_argument("--all", action="store_true", help="include containers and empty labels")
+    s.add_argument("--full", action="store_true", help="untruncated text plus node paths")
+    s.set_defaults(fn=cmd_snapshot)
+
+    s = sub.add_parser("get", help="full detail for one node")
+    s.add_argument("name")
+    s.add_argument("target")
+    s.add_argument("--full", action="store_true")
+    s.set_defaults(fn=cmd_get)
+
+    s = sub.add_parser("click", help="real mouse click at the target's center")
+    s.add_argument("name")
+    s.add_argument("target")
+    add_action_flags(s)
+    s.set_defaults(fn=cmd_click)
+
+    s = sub.add_parser("type", help="focus target by clicking it, then type text as key events")
+    s.add_argument("name")
+    s.add_argument("target")
+    s.add_argument("text")
+    s.add_argument("--clear", action="store_true", help="select all and delete first")
+    s.add_argument("--submit", action="store_true", help="press Enter after typing")
+    add_action_flags(s)
+    s.set_defaults(fn=cmd_type)
+
+    s = sub.add_parser("select", help="pick an item (text or index) in an OptionButton, TabBar, TabContainer or ItemList")
+    s.add_argument("name")
+    s.add_argument("target")
+    s.add_argument("item")
+    add_action_flags(s)
+    s.set_defaults(fn=cmd_select)
+
+    s = sub.add_parser("key", help="press a key combo, e.g. Enter, Escape, Tab, Cmd+A")
+    s.add_argument("name")
+    s.add_argument("combo")
+    add_action_flags(s)
+    s.set_defaults(fn=cmd_key)
+
+    s = sub.add_parser("wait", help="wait for UI or log state")
+    s.add_argument("name")
+    s.add_argument("--visible", metavar="T")
+    s.add_argument("--hidden", metavar="T")
+    s.add_argument("--text", metavar="T=SUB")
+    s.add_argument("--log", metavar="RE")
+    s.add_argument("--new", action="store_true", help="--log: only lines since the last action")
+    s.add_argument("--timeout", type=float, default=10.0)
+    s.set_defaults(fn=cmd_wait)
+
+    s = sub.add_parser("screenshot", help="save the viewport as PNG into the evidence folder")
+    s.add_argument("name")
+    s.add_argument("label")
+    s.set_defaults(fn=cmd_screenshot)
+
+    s = sub.add_parser("logs", help="instance log (stdout+stderr)")
+    s.add_argument("name")
+    s.add_argument("--grep", metavar="RE")
+    s.add_argument("--tail", type=int, default=40, help="last N lines (0 = all, default 40)")
+    s.add_argument("--new", action="store_true", help="only lines since the last action")
+    s.add_argument("--full", action="store_true", help="do not cut long lines")
+    s.set_defaults(fn=cmd_logs)
+
+    s = sub.add_parser("stop", help="gracefully stop instances this tool started; evidence is kept")
+    s.add_argument("names", nargs="*")
+    s.add_argument("--all", action="store_true")
+    s.set_defaults(fn=cmd_stop)
+    return p
+
+
+def main(argv: list[str]) -> int:
+    try:
+        a = build_parser().parse_args(argv)
+        if not a.command:
+            a.fn = cmd_status
+        return a.fn(a)
+    except CliError as e:
+        emit_error(e)
+        return e.exit_code
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

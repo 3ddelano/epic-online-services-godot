@@ -29,3 +29,5 @@ epic-online-services-godot-addon.zip
 # Generated Windows version resources
 src/windows/*.gen.rc
 *.res
+
+.verification/

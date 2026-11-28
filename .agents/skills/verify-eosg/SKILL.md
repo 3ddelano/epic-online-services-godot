@@ -1,0 +1,115 @@
+---
+name: verify-eosg
+description: Launch, control and verify the EOSG Godot sample app (sample/, macOS desktop, 1 to 4 instances) through real UI input, with screenshots and logs as evidence. Use after changing src/, eos.gd, heos/ or sample/, when reproducing a bug end to end, or whenever you need proof that the plugin works in a running game rather than just compiles.
+---
+
+# verify-eosg
+
+`scripts/eosg` drives the real sample project. It launches Godot with a harness
+(`harness/verify_tree.gd`, loaded via `--script`) that loads `Main.tscn` exactly like a normal
+run, autoloads included, and accepts commands over a per-instance file queue. Clicks and key
+presses are injected with `Input.parse_input_event`, so they go through Godot's normal
+hit-testing, focus and signals. Nothing in `sample/` or the plugin is modified.
+
+Run every command from the repo root. Alias for brevity:
+
+```sh
+E=.agents/skills/verify-eosg/scripts/eosg
+```
+
+`$E` with no arguments is the doctor: Godot version, build freshness, `sample/.env`, import
+state, Dev Auth Tool port, every instance with its state, and the evidence folder. Run it first,
+and again whenever anything looks off. Exit 4 means the environment is broken.
+`$E <cmd> --help` gives the flags for one command.
+
+## Launch
+
+```sh
+$E start host                      # ready = harness answers + log shows "EOS SDK Version:"
+$E start host --devuser=<cred>     # also logs in via the Dev Auth Tool; ready = logged_in
+$E start client --devuser=<cred2>  # second instance, next window quadrant
+```
+
+- Rebuilds with `scons dev_build=yes` first if any file in `src/` is newer than the macOS
+  library (log in the evidence folder). Pass `--no-build` when someone else is mid-edit in `src/`.
+- Runs `--headless --import` once if `sample/.godot/` is missing.
+- Idempotent: starting a running instance reports its state and changes nothing.
+- `--devuser` fails fast with `devauth_down` if nothing listens on `localhost:4545`. Only the
+  user can fix that: run the EOS Dev Auth Tool, log in, and name a credential.
+- Fails with `crashed`, `eos_setup_failed`, `login_error` or `not_ready`, each with the log
+  lines that explain it.
+
+## Control
+
+Targets are a ref from `snapshot` (`@e12`, stable for the node's lifetime), an absolute path
+(`/root/Main/...`), or a unique node-path suffix (`LoginView/HB/Right/LoginButton`). Prefer
+path suffixes in anything you write down; refs are for the current session.
+
+```sh
+$E snapshot host                                   # visible buttons, inputs, labels with refs
+$E snapshot host --root LoginView --full           # subtree, untruncated, with node paths
+$E get host LoginTypeButton                        # full detail incl. items, rect, children
+$E select host LoginTypeButton "Developer App"     # opens the popup by click, arrows, Enter
+$E click host LoginView/HB/Right/LoginButton --shot open-creds \
+    --wait-visible LoginView/HB/Right/EnterCredentials
+$E type host IdLineEdit "localhost:4545" --clear   # click to focus, Cmd+A, Backspace, keys
+$E type host TokenLineEdit "host" --submit         # Enter afterwards
+$E key host Escape
+$E wait host --text "LoginStatus=Login Error" --timeout 30
+$E wait host --log "User display name" --new       # log lines since the last action
+$E screenshot host after-login
+$E logs host --grep "ERROR|Failed" --tail 20
+```
+
+- Action commands (`click`, `type`, `select`, `key`) accept `--shot LABEL` (before and after
+  screenshots) and `--wait-visible/--wait-hidden/--wait-text/--wait-log` to observe the effect
+  in the same call.
+- `click` refuses with `occluded` when another control is on top of the target's center, and
+  with `not_visible`/`offscreen` when the user could not click it either. Do not work around
+  these; they are findings.
+- `snapshot` flags: `disabled`, `pressed`, `focused`, `selected=N`, `value=X`, `zero_size`
+  (laid out with no area, so the user cannot see it), `offscreen`.
+
+## Evidence
+
+Every session writes to `.verification/eosg/<YYYYmmdd-HHMMSS>/` (gitignored):
+`<instance>.log` (stdout and stderr), numbered PNG screenshots, and `transcript.jsonl` (every
+command and harness reply). Look at screenshots with the Read tool; they are the viewport
+exactly as rendered.
+
+Proof standards:
+- Drive the real user path: the controls a player would click, in the order they would. Never
+  call scripts, setters or signals directly, and never use `--devuser` to prove the login UI.
+- Capture the action and the resulting state: `--shot` on the action, plus a `wait`, `get` or
+  `snapshot` that shows the new state.
+- Check side effects, not just the screen: the log line from the plugin (`$E logs --new`), the
+  second instance seeing the first (lobby member, P2P packet), the value after a re-query.
+- Report what the screenshot shows. A test that passed with a visibly broken UI is a failure.
+
+## Cleanup
+
+```sh
+$E stop host          # or: $E stop --all
+```
+
+Sends `quit`, which raises the same `WM_CLOSE_REQUEST` as closing the window (so `Main.gd`
+shuts EOS down), then SIGTERM and SIGKILL only to the PID this tool started, verified by its
+command line. Never kill Godot by name: the user may have the editor or their own game open.
+Stopping the last instance closes the session and removes `.verification/eosg/.run/`; the
+evidence folder stays. Run `$E stop --all` after failed attempts too.
+
+## Isolation and gotchas
+
+- macOS only for now (uses the `.framework` debug library). Godot comes from `EOSG_GODOT`, then
+  `/Applications/godot47.app`, then `/Applications/Godot.app`, then `godot` on PATH; its version
+  must match `config/features` in `sample/project.godot`.
+- Up to 4 instances, one window quadrant each (`--screenpos`). Each logged-in instance needs its
+  own Dev Auth Tool credential; two instances with the same credential are the same player.
+- Instances share `user://` (EOS cache, Godot logs). Do not run two verification sessions at
+  once, and do not drive instances you did not start.
+- New windows take focus when they open. Moving the real mouse over a window can change hover
+  state mid-command; keep hands off while a journey runs.
+- `--headless` (via `--godot-arg=--headless`) works for log-only checks, but `screenshot` then
+  fails with `no_renderer`.
+- Exit codes: 0 ok, 1 check failed (timeout, occluded, not found), 2 usage, 3 instance not
+  running, 4 environment (Godot, build, `.env`, Dev Auth Tool), 5 harness did not answer.
