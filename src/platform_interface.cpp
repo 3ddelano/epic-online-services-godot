@@ -540,7 +540,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-	// -----
+    // -----
     // RTCData Interface
     // -----
     s_rtcDataInterface = EOS_RTC_GetDataInterface(s_rtcInterface);

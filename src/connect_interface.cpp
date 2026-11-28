@@ -2,7 +2,7 @@
 using namespace godot;
 
 void IEOS::connect_interface_login(Ref<RefCounted> p_options) {
-	ERR_FAIL_NULL(s_connectInterface);
+    ERR_FAIL_NULL(s_connectInterface);
     Ref<RefCounted> p_credentials = p_options->get("credentials");
     Ref<RefCounted> p_user_login_info = p_options->get("user_login_info");
     CharString token = VARIANT_TO_CHARSTRING(p_credentials->get("token"));
@@ -70,7 +70,7 @@ void IEOS::connect_interface_login(Ref<RefCounted> p_options) {
 }
 
 void IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
-	ERR_FAIL_NULL(s_connectInterface);
+    ERR_FAIL_NULL(s_connectInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Connect_LogoutOptions options;
@@ -92,7 +92,7 @@ void IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
-	ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, {});
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Connect_CopyIdTokenOptions options;
@@ -110,7 +110,7 @@ Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account_id(Ref<RefCounted> p_options) {
-	ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, {});
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
 
@@ -131,7 +131,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account_type(Ref<RefCounted> p_options) {
-	ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, {});
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     int account_id_type = p_options->get("account_id_type");
 
@@ -151,7 +151,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_index(Ref<RefCounted> p_options) {
-	ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, {});
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserExternalAccountByIndexOptions options;
@@ -170,7 +170,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_index(R
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_info(Ref<RefCounted> p_options) {
-	ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, {});
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserInfoOptions options;
@@ -188,7 +188,7 @@ Dictionary IEOS::connect_interface_copy_product_user_info(Ref<RefCounted> p_opti
 }
 
 void IEOS::connect_interface_create_device_id(Ref<RefCounted> p_options) {
-	ERR_FAIL_NULL(s_connectInterface);
+    ERR_FAIL_NULL(s_connectInterface);
     CharString p_device_model = VARIANT_TO_CHARSTRING(p_options->get("device_model"));
 
     EOS_Connect_CreateDeviceIdOptions options;
@@ -209,7 +209,7 @@ void IEOS::connect_interface_create_device_id(Ref<RefCounted> p_options) {
 
 void IEOS::connect_interface_delete_device_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_connectInterface);
-	EOS_Connect_DeleteDeviceIdOptions options;
+    EOS_Connect_DeleteDeviceIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CONNECT_DELETEDEVICEID_API_LATEST;
 

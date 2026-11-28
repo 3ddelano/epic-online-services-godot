@@ -312,7 +312,6 @@ static Variant eosg_mods_mod_info_to_dict_and_release(EOS_Mods_ModInfo *modsInfo
     return ret;
 }
 
-
 static Variant eosg_mods_mod_identifier_to_dict(const EOS_Mod_Identifier *mod) {
     if (mod == nullptr) {
         return Variant();

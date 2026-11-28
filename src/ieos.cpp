@@ -453,7 +453,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(mods_interface_uninstall_mod_callback);
     IEOS_BIND_SIGNAL(mods_interface_update_mod_callback);
     IEOS_BIND_SIGNAL(p2p_interface_incoming_packet_queue_full);
-	IEOS_BIND_SIGNAL(p2p_interface_query_nat_type_callback);
+    IEOS_BIND_SIGNAL(p2p_interface_query_nat_type_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_delete_cache_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_delete_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_duplicate_file_callback);

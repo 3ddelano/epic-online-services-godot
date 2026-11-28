@@ -22,7 +22,7 @@ Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_option
 
 void IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_kwsInterface);
-	CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString parent_email = VARIANT_TO_CHARSTRING(p_options->get("parent_email"));
     CharString date_of_birth = VARIANT_TO_CHARSTRING(p_options->get("date_of_birth"));
 
