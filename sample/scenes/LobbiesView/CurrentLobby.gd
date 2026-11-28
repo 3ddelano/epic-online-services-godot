@@ -252,8 +252,7 @@ func _on_leave_lobby_btn_pressed():
 func _on_start_game_pressed():
 	var map_attr = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
 	
-	cached_lobby.permission_level = EOS.Lobby.LobbyPermissionLevel.InviteOnly
-	await cached_lobby.update_async()
+	await _hide_from_lobby_search()
 	
 	Store.network.start_game(LobbiesView.Maps.get(map_attr.value))
 	
@@ -262,6 +261,11 @@ func _on_start_game_pressed():
 	if not ret:
 		print("failed to send join game msg")
 		return
+
+
+func _hide_from_lobby_search():
+	cached_lobby.permission_level = EOS.Lobby.LobbyPermissionLevel.InviteOnly
+	await cached_lobby.update_async()
 
 
 
