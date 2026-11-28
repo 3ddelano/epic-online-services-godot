@@ -472,7 +472,9 @@ Error EOSGMultiplayerPeer::_put_packet(const uint8_t *p_buffer, int32_t p_buffer
     packet.set_reliability(reliability);
     packet.set_channel(channel);
     packet.set_event(EVENT_STORE_PACKET);
-    packet.store_payload(p_buffer, p_buffer_size);
+    ERR_FAIL_COND_V_MSG(p_buffer_size < 0, ERR_INVALID_PARAMETER, "Failed to send packet. Buffer size is negative.");
+    Error store_result = packet.store_payload(p_buffer, p_buffer_size);
+    ERR_FAIL_COND_V_MSG(store_result != OK, store_result, "Failed to send packet. Payload is too large.");
     packet.prepare();
 
     Error result;
@@ -561,6 +563,9 @@ void EOSGMultiplayerPeer::_poll() {
     }
 
     for (PacketData &packet_data : packets) {
+        if (packet_data.size() < PACKET_HEADER_SIZE) {
+            continue;
+        }
         PackedByteArray *data_ptr = packet_data.get_data();
         Event event = static_cast<Event>(data_ptr->ptrw()[INDEX_EVENT_TYPE]);
         switch (event) {
@@ -891,15 +896,22 @@ void EOSGMultiplayerPeer::EOSGPacket::prepare() {
     memcpy(packet->ptrw() + INDEX_PEER_ID, &from, sizeof(int));
 }
 
-void EOSGMultiplayerPeer::EOSGPacket::store_payload(const uint8_t *payload_data, const uint32_t payload_size_bytes) {
-    if (packet == nullptr) {
-        _alloc_packet(payload_size_bytes + PACKET_HEADER_SIZE);
+Error EOSGMultiplayerPeer::EOSGPacket::store_payload(const uint8_t *payload_data, const uint32_t payload_size_bytes) {
+    if (payload_size_bytes > static_cast<uint32_t>(INT32_MAX - PACKET_HEADER_SIZE)) {
+        return ERR_INVALID_PARAMETER;
     }
-    if (packet->size() != payload_size_bytes + PACKET_HEADER_SIZE) {
-        size_bytes = payload_size_bytes + PACKET_HEADER_SIZE;
+    const int32_t total_size_bytes = static_cast<int32_t>(payload_size_bytes) + PACKET_HEADER_SIZE;
+    if (packet == nullptr) {
+        _alloc_packet(total_size_bytes);
+    }
+    if (packet->size() != total_size_bytes) {
+        size_bytes = total_size_bytes;
         packet->resize(size_bytes);
     }
-    memcpy(packet->ptrw() + INDEX_PAYLOAD_DATA, payload_data, payload_size_bytes);
+    if (payload_size_bytes > 0) {
+        memcpy(packet->ptrw() + INDEX_PAYLOAD_DATA, payload_data, payload_size_bytes);
+    }
+    return OK;
 }
 
 void EOSGMultiplayerPeer::EOSGSocket::close() {
