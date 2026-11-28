@@ -36,12 +36,10 @@ export function HeroSection() {
       className="relative bg-[#030712] py-28 sm:py-36 overflow-hidden"
     >
       <div className="absolute inset-0 hero-image opacity-30"></div>
-      {/* Glow orbs */}
       <div className="absolute top-20 left-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-[120px]"></div>
       <div className="absolute bottom-20 right-1/4 w-80 h-80 bg-purple-600/15 rounded-full blur-[100px]"></div>
 
       <div className="container px-6 relative z-10 grid lg:grid-cols-2 gap-12 items-center">
-        {/* Left col */}
         <div className="max-w-xl">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl mb-6 text-white leading-tight">
             {siteConfig.title}
@@ -94,7 +92,6 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Logo Column */}
         <div className="flex-1 flex justify-center items-center">
           <div className="relative">
             <div className="absolute inset-0 bg-blue-500/20 rounded-full blur-[60px] scale-110"></div>

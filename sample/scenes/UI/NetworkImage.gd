@@ -33,7 +33,6 @@ func set_state(new_state: States):
 func fetch_image(url: String):
 	_url = url
 	if Store.network_image_cache.has(url):
-		# Directly set the image
 		texture_rect.texture = Store.network_image_cache[url]
 		set_state(States.Loaded)
 		return

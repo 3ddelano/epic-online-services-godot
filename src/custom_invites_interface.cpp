@@ -95,9 +95,6 @@ void IEOS::custom_invites_interface_send_request_to_join(Ref<RefCounted> p_optio
     });
 }
 
-// TODO: impl EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested
-// TODO: impl EOS_CustomInvites_RemoveNotifySendCustomNativeInviteRequested
-
 void IEOS::custom_invites_interface_accept_request_to_join(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_customInvitesInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

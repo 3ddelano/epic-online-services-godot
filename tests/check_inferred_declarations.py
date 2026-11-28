@@ -45,8 +45,6 @@ def main():
             '[debug]\ngdscript/warnings/inferred_declaration=2\n'
             'gdscript/warnings/exclude_addons=false\n'
             'gdscript/warnings/directory_rules={"res://addons": 1}\n'
-            # Dataclass.get_class() already overrides Object.get_class(). This
-            # regression isolates inferred declarations from that separate warning.
             'gdscript/warnings/native_method_override=0\n'
         )
         (project / "project.godot").write_text(config)

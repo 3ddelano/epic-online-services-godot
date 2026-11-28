@@ -32,4 +32,4 @@ public:
         return m_internal;
     }
 };
-} // namespace godot
+}

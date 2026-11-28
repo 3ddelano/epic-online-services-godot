@@ -6,6 +6,19 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
 
 - `scons dev_build=yes` passes (run from repo root). Output goes to `sample/addons/epic-online-services-godot/bin/<platform>/`.
 - iOS builds use `./build-ios.sh` instead.
+- `python3 scripts/check_comments.py` passes.
+
+## Godot versions
+
+- Minimum is Godot 4.2 (`compatibility_minimum` in `eosg.gdextension`), except Android, which needs 4.5. The `godot-cpp` submodule stays on `godot-4.2-stable`; CI builds Android against `godot-4.5-stable` with NDK r28b for 16 KB page support.
+- Version-specific C++ goes behind `GODOT_CPP_VERSION_MAJOR`/`MINOR` (defined by `SConstruct`); both godot-cpp versions must compile.
+- To build Android locally like CI, temporarily switch the submodule, then restore it:
+  ```
+  git -C godot-cpp fetch --depth 1 origin tag godot-4.5-stable
+  git -C godot-cpp checkout godot-4.5-stable
+  scons platform=android arch=arm64 target=template_debug dev_build=yes   # needs NDK r28b under $ANDROID_HOME/ndk/
+  git submodule update godot-cpp
+  ```
 
 ## Layout
 
@@ -15,6 +28,7 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
   - `heos/`: high-level `H*` autoloads (`HAuth`, `HLobbies`, ...) with async methods and signals.
   - `runtime.gd`: `EOSGRuntime` autoload, ticks `IEOS` every frame.
 - `docs/`: Docusaurus site.
+- `adr/`: architecture decision records.
 
 Adding an EOS interface touches: the interface file in `src/`, `register_types.cpp`, Options classes in `eos.gd`, and optionally a `heos/` wrapper.
 
@@ -27,6 +41,7 @@ No unit tests. The sample project is the integration test: use the `verify-eosg`
 - C++: `.clang-format` (clang-format 16 via pre-commit), 4 spaces.
 - GDScript: tabs, `#region`/`#endregion` sections (see `script_template.gd`).
 - Everything else: 2 spaces (`.editorconfig`).
+- No comments in any language (`adr/0001-no-code-comments.md`). Put non-obvious decisions in a new `adr/NNNN-*.md` and known shortcuts in an issue. GDScript `##` API docs in the shipped addon, `#region`, and tool directives are allowed. Existing comments are baselined in `scripts/comment-baseline.json`. After deleting some, run `python3 scripts/check_comments.py --update` and commit the shrunk baseline. Never grow it.
 
 ## Gotchas
 

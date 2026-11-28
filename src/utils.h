@@ -26,7 +26,7 @@ using namespace godot;
 #define EOSG_GET_STRING(str) ((str == nullptr) ? String("") : String::utf8(str))
 #define EOSG_GET_BOOL(eosBool) ((eosBool == EOS_TRUE) ? true : false)
 
-#ifdef _MSC_VER // Check if using Microsoft Visual Studio
+#ifdef _MSC_VER
 #define STRNCPY_S(dest, destsz, src, count) strncpy_s(dest, destsz, src, count)
 #else
 #define STRNCPY_S(dest, destsz, src, count) strncpy(dest, src, count)

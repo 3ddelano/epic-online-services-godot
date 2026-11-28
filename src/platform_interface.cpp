@@ -63,7 +63,6 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
 #else
     rtcOptions.PlatformSpecificOptions = nullptr;
 #endif
-    // Handle background mode
     Ref<RefCounted> p_rtc_options = p_options->get("rtc_options");
     if (p_rtc_options->get("background_mode").get_type() != Variant::NIL) {
         int backgroundMode = p_rtc_options->get("background_mode");
@@ -94,15 +93,12 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     }
 
     if (s_platformInterface == nullptr) {
-        isEOSValid = false;
+        isEOSPlatformCreated = false;
         return false;
     } else {
-        isEOSValid = true;
+        isEOSPlatformCreated = true;
     }
 
-    // -----
-    // Achievements Interface
-    // -----
     s_achievementsInterface = EOS_Platform_GetAchievementsInterface(s_platformInterface);
     if (s_achievementsInterface != nullptr) {
         EOS_Achievements_AddNotifyAchievementsUnlockedV2Options notifyAchievementsUnlockedV2Options;
@@ -117,9 +113,6 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // Auth Interface
-    // -----
     s_authInterface = EOS_Platform_GetAuthInterface(s_platformInterface);
     if (s_authInterface != nullptr) {
         EOS_Auth_AddNotifyLoginStatusChangedOptions notifyAuthLoginStatusChangedOptions;
@@ -134,9 +127,6 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // Connect Interface
-    // -----
     s_connectInterface = EOS_Platform_GetConnectInterface(s_platformInterface);
     if (s_connectInterface != nullptr) {
         EOS_Connect_AddNotifyAuthExpirationOptions notifyAuthExpirationOptions;
@@ -159,9 +149,6 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // Custom Invites Interface
-    // -----
     s_customInvitesInterface = EOS_Platform_GetCustomInvitesInterface(s_platformInterface);
     if (s_customInvitesInterface != nullptr) {
         EOS_CustomInvites_AddNotifyCustomInviteReceivedOptions notifyCustomInviteReceivedOptions;
@@ -229,14 +216,8 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // ECOM Interface
-    // -----
     s_ecomInterface = EOS_Platform_GetEcomInterface(s_platformInterface);
 
-    // -----
-    // Friends Interface
-    // -----
     s_friendsInterface = EOS_Platform_GetFriendsInterface(s_platformInterface);
     if (s_friendsInterface != nullptr) {
         EOS_Friends_AddNotifyFriendsUpdateOptions notifyFriendsUpdateOptions;
@@ -260,9 +241,6 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // KWS Interface
-    // -----
     s_kwsInterface = EOS_Platform_GetKWSInterface(s_platformInterface);
     if (s_kwsInterface != nullptr) {
         EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions notifyPermissionsUpdateReceivedOptions;
@@ -278,14 +256,8 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // Leaderboards Interface
-    // -----
     s_leaderboardsInterface = EOS_Platform_GetLeaderboardsInterface(s_platformInterface);
 
-    // -----
-    // Lobby Interface
-    // -----
     s_lobbyInterface = EOS_Platform_GetLobbyInterface(s_platformInterface);
     if (s_lobbyInterface != nullptr) {
         EOS_Lobby_AddNotifyLobbyUpdateReceivedOptions notifyLobbyUpdateReceivedOptions;
@@ -380,19 +352,10 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // Metrics Interface
-    // -----
     s_metricsInterface = EOS_Platform_GetMetricsInterface(s_platformInterface);
 
-    // -----
-    // Mods Interface
-    // -----
     s_modsInterface = EOS_Platform_GetModsInterface(s_platformInterface);
 
-    // -----
-    // P2P Interface
-    // -----
     s_p2pInterface = EOS_Platform_GetP2PInterface(s_platformInterface);
     if (s_p2pInterface != nullptr) {
         EOS_P2P_AddNotifyIncomingPacketQueueFullOptions notifyIncomingPacketQueueFullOptions;
@@ -408,14 +371,8 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // PlayerDataStorage Interface
-    // -----
     s_playerDataStorageInterface = EOS_Platform_GetPlayerDataStorageInterface(s_platformInterface);
 
-    // -----
-    // Presence Interface
-    // -----
     s_presenceInterface = EOS_Platform_GetPresenceInterface(s_platformInterface);
     if (s_presenceInterface != nullptr) {
         EOS_Presence_AddNotifyOnPresenceChangedOptions notifyOnPresenceChangedOptions;
@@ -438,24 +395,12 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // ProgressionSnapshot Interface
-    // -----
     s_progressionSnapshotInterface = EOS_Platform_GetProgressionSnapshotInterface(s_platformInterface);
 
-    // -----
-    // Reports Interface
-    // -----
     s_reportsInterface = EOS_Platform_GetReportsInterface(s_platformInterface);
 
-    // -----
-    // Sanctions Interface
-    // -----
     s_sanctionsInterface = EOS_Platform_GetSanctionsInterface(s_platformInterface);
 
-    // -----
-    // Sessions Interface
-    // -----
     s_sessionsInterface = EOS_Platform_GetSessionsInterface(s_platformInterface);
     if (s_sessionsInterface != nullptr) {
         EOS_Sessions_AddNotifySessionInviteReceivedOptions notifySessionInviteReceivedOptions;
@@ -516,19 +461,10 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // Stats Interface
-    // -----
     s_statsInterface = EOS_Platform_GetStatsInterface(s_platformInterface);
 
-    // -----
-    // RTC Interface
-    // -----
     s_rtcInterface = EOS_Platform_GetRTCInterface(s_platformInterface);
 
-    // -----
-    // RTCAudio Interface
-    // -----
     s_rtcAudioInterface = EOS_RTC_GetAudioInterface(s_rtcInterface);
     if (s_rtcAudioInterface != nullptr) {
         EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions notifyAudioDevicesChangedOptions;
@@ -540,19 +476,10 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // RTCData Interface
-    // -----
     s_rtcDataInterface = EOS_RTC_GetDataInterface(s_rtcInterface);
 
-    // -----
-    // TitleStorage Interface
-    // -----
     s_titleStorageInterface = EOS_Platform_GetTitleStorageInterface(s_platformInterface);
 
-    // -----
-    // UI Interface
-    // -----
     s_uiInterface = EOS_Platform_GetUIInterface(s_platformInterface);
     if (s_uiInterface != nullptr) {
         EOS_UI_AddNotifyDisplaySettingsUpdatedOptions notifyDisplaySettingsUpdatedOptions;
@@ -571,14 +498,8 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // UserInfo Interface
-    // -----
     s_userInfoInterface = EOS_Platform_GetUserInfoInterface(s_platformInterface);
 
-    // -----
-    // AntiCheatServer Interface
-    // -----
     s_antiCheatServerInterface = EOS_Platform_GetAntiCheatServerInterface(s_platformInterface);
     if (s_antiCheatServerInterface != nullptr) {
         EOS_AntiCheatServer_AddNotifyMessageToClientOptions notifyMessageToClientOptions;
@@ -619,9 +540,6 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         });
     }
 
-    // -----
-    // AntiCheatClient Interface
-    // -----
     s_antiCheatClientInterface = EOS_Platform_GetAntiCheatClientInterface(s_platformInterface);
     if (s_antiCheatClientInterface != nullptr) {
         EOS_AntiCheatClient_AddNotifyMessageToServerOptions notifyMessageToServerOptions;
@@ -778,7 +696,6 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
     initOptions.ReallocateMemoryFunction = nullptr;
     initOptions.ReleaseMemoryFunction = nullptr;
     initOptions.Reserved = nullptr;
-    // TODO: Implement EOS_Android_InitializeOptions for Android
     initOptions.SystemInitializeOptions = nullptr;
     initOptions.OverrideThreadAffinity = nullptr;
 
@@ -849,7 +766,7 @@ int IEOS::platform_interface_get_network_status() {
 }
 
 void IEOS::platform_interface_release() {
-    isEOSValid = false;
+    isEOSPlatformCreated = false;
 
     s_achievementsInterface = nullptr;
     s_authInterface = nullptr;
@@ -886,7 +803,7 @@ void IEOS::platform_interface_release() {
 }
 
 int IEOS::platform_interface_shutdown() {
-    isEOSValid = false;
+    isEOSPlatformCreated = false;
     isEOSInitialized = false;
     EOS_EResult res = EOS_Shutdown();
     return static_cast<int>(res);

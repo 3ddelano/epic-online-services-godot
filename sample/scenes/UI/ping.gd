@@ -33,7 +33,6 @@ func _on_timer_timeout() -> void:
 		_ping.rpc_id(1, now)
 
 
-## Each ping carries its send time, so lost or late packets don't skew the RTT
 @rpc("any_peer", "call_remote", "unreliable")
 func _ping(sent_at_msec: int) -> void:
 	_pong.rpc_id(multiplayer.get_remote_sender_id(), sent_at_msec)
@@ -42,7 +41,6 @@ func _ping(sent_at_msec: int) -> void:
 @rpc("any_peer", "call_remote", "unreliable")
 func _pong(sent_at_msec: int) -> void:
 	var peer_id := multiplayer.get_remote_sender_id()
-	# Only accept pongs from the peers we ping
 	if not multiplayer.is_server() and peer_id != 1:
 		return
 

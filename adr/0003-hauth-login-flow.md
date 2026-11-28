@@ -1,0 +1,24 @@
+# 3. HAuth login flow
+
+Status: Accepted
+
+## Context
+
+EOS has two account layers. Epic Account Services (the Auth interface, an Epic account) and Epic Game Services (the Connect interface, a product user id) are logged into separately. Crossplay games need a product user id for every player, with or without an Epic account. Epic documents the recommended sequence in [What is the correct login flow for a game that supports crossplay?](https://eoshelp.epicgames.com/s/article/What-is-the-correct-login-flow-for-a-game-that-supports-crossplay).
+
+## Decision
+
+`HAuth` follows that flow:
+
+1. Log in with the Auth interface (`login_async`, dev tool, account portal, launcher, persistent auth).
+   - `InvalidUser` with a continuance token means the external account has no Epic account yet. With `auto_link_account`, link it (`_continue_login_async`). Otherwise fail.
+   - `AuthMFARequired` is unsupported and fails.
+2. With `auto_connect_account`, copy the user auth token and log in with the Connect interface as `ExternalCredentialType.Epic` (`_connect_account_async`). Without it, emit `logged_in_auth` and `logged_in` after step 1.
+3. Connect `InvalidUser` creates a product user from the continuance token (`_create_user_async`).
+4. Anonymous players skip Auth and use a device id with Connect (`login_anonymous_async`).
+5. On `connect_interface_auth_expiration`, run the Connect step again to refresh. Device id logins re-run their stored Connect options. Epic account logins re-copy the auth token.
+
+## Consequences
+
+- Every logged-in player has a product user id, so lobbies, sessions, P2P and stats work the same for Epic and non-Epic players.
+- Refresh reuses the connect step. Telling a first login apart from a refresh is the caller's job (see the `logged_in_auth` issue in the comment audit).

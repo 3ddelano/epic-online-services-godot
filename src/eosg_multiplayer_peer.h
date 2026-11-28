@@ -75,14 +75,14 @@ private:
 
         uint8_t *get_payload() const {
             if (size_bytes == 0 || size_bytes == PACKET_HEADER_SIZE) {
-                return nullptr; //Return nullptr if there's no payload.
+                return nullptr;
             }
             return packet->ptrw() + INDEX_PAYLOAD_DATA;
         }
 
         uint8_t *get_packet() const {
             if (packet.get() == nullptr) {
-                return nullptr; //Return nullptr if the packed has not been allocated
+                return nullptr;
             }
             return packet->ptrw();
         }
@@ -284,4 +284,4 @@ public:
     EOSGMultiplayerPeer(){};
     ~EOSGMultiplayerPeer();
 };
-} //namespace godot
+}

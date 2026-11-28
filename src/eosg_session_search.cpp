@@ -134,7 +134,6 @@ void EOSGSessionSearch::find(const String &p_local_user_id) {
     options.ApiVersion = EOS_SESSIONSEARCH_FIND_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    // TODO: Handle passing ClientData if needed
     EOS_SessionSearch_Find(m_internal, &options, nullptr, [](const EOS_SessionSearch_FindCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);

@@ -138,4 +138,4 @@ public:
     EOSGPacketPeerMediator();
     ~EOSGPacketPeerMediator();
 };
-} //namespace godot
+}

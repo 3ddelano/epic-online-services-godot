@@ -81,10 +81,10 @@ protected:
     EOS_HAntiCheatServer s_antiCheatServerInterface = nullptr;
     EOS_HAntiCheatClient s_antiCheatClientInterface = nullptr;
 
-    std::unordered_map<std::string, void *> anticheat_client_map; // {String: String} key: hash value: string
+    std::unordered_map<std::string, void *> anticheat_client_map;
 
 public:
-    bool isEOSValid = false; // is true if EOS Platform is initialized
+    bool isEOSPlatformCreated = false;
     bool isEOSInitialized = false;
 
     static IEOS *get_singleton();
@@ -95,9 +95,6 @@ public:
     bool is_operation_complete(int result_code);
     static void tick();
 
-    // -----
-    // Platform Interface
-    // -----
     int platform_interface_check_for_launcher_and_restart();
     bool platform_interface_create(Ref<RefCounted> options);
     Dictionary platform_interface_get_active_country_code(const String &local_user_id);
@@ -115,20 +112,11 @@ public:
     int platform_interface_set_override_locale_code(const String &locale_code);
     int platform_interface_shutdown();
 
-    // -----
-    // Logging Interface
-    // -----
     int logging_interface_set_log_level(int category, int level);
 
-    // -----
-    // Version Interface
-    // -----
     Dictionary version_interface_get_constants();
     String version_interface_get_version();
 
-    // -----
-    // Auth interface
-    // -----
     Dictionary auth_interface_copy_id_token(Ref<RefCounted> options);
     Dictionary auth_interface_copy_user_auth_token(Ref<RefCounted> options, const String &local_user_id);
     void auth_interface_delete_persistent_auth(Ref<RefCounted> options);
@@ -145,9 +133,6 @@ public:
     void auth_interface_verify_id_token(Ref<RefCounted> options);
     void auth_interface_verify_user_auth(Ref<RefCounted> _options);
 
-    // -----
-    // Connect Interface
-    // -----
     Dictionary connect_interface_copy_id_token(Ref<RefCounted> options);
     Dictionary connect_interface_copy_product_user_external_account_by_account_id(Ref<RefCounted> options);
     Dictionary connect_interface_copy_product_user_external_account_by_account_type(Ref<RefCounted> options);
@@ -171,9 +156,6 @@ public:
     void connect_interface_unlink_account(Ref<RefCounted> options);
     void connect_interface_verify_id_token(Ref<RefCounted> options);
 
-    // -----
-    // Achievements Interface
-    // -----
     Dictionary achievements_interface_copy_achievement_definition_v2_by_achievement_id(Ref<RefCounted> options);
     Dictionary achievements_interface_copy_achievement_definition_v2_by_index(Ref<RefCounted> options);
     Dictionary achievements_interface_copy_player_achievement_by_achievement_id(Ref<RefCounted> options);
@@ -184,9 +166,6 @@ public:
     void achievements_interface_query_player_achievements(Ref<RefCounted> options);
     void achievements_interface_unlock_achievements(Ref<RefCounted> options);
 
-    // -----
-    // Custom Invites Interface
-    // -----
     void custom_invites_interface_accept_request_to_join(Ref<RefCounted> options);
     int custom_invites_interface_disable_request_to_join(Ref<RefCounted> options);
     int custom_invites_interface_finalize_invite(Ref<RefCounted> options);
@@ -195,18 +174,12 @@ public:
     void custom_invites_interface_send_request_to_join(Ref<RefCounted> options);
     int custom_invites_interface_set_custom_invite(Ref<RefCounted> options);
 
-    // -----
-    // Stats Interface
-    // -----
     Dictionary stats_interface_copy_stat_by_index(Ref<RefCounted> options);
     Dictionary stats_interface_copy_stat_by_name(Ref<RefCounted> options);
     int stats_interface_get_stats_count(Ref<RefCounted> options);
     void stats_interface_ingest_stat(Ref<RefCounted> options);
     void stats_interface_query_stats(Ref<RefCounted> options);
 
-    // -----
-    // Leaderboards Interface
-    // -----
     Dictionary leaderboards_interface_copy_leaderboard_definition_by_index(Ref<RefCounted> options);
     Dictionary leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id(Ref<RefCounted> options);
     Dictionary leaderboards_interface_copy_leaderboard_record_by_index(Ref<RefCounted> options);
@@ -220,9 +193,6 @@ public:
     void leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> options);
     void leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> options);
 
-    // -----
-    // Friends Interface
-    // -----
     void friends_interface_accept_invite(Ref<RefCounted> options);
     String friends_interface_get_blocked_user_at_index(Ref<RefCounted> options);
     int friends_interface_get_blocked_users_count(Ref<RefCounted> options);
@@ -233,9 +203,6 @@ public:
     void friends_interface_reject_invite(Ref<RefCounted> options);
     void friends_interface_send_invite(Ref<RefCounted> options);
 
-    // -----
-    // Userinfo Interface
-    // -----
     Dictionary user_info_interface_copy_best_display_name(Ref<RefCounted> options);
     Dictionary user_info_interface_copy_best_display_name_with_platform(Ref<RefCounted> options);
     Dictionary user_info_interface_copy_external_user_info_by_account_id(Ref<RefCounted> options);
@@ -248,9 +215,6 @@ public:
     void user_info_interface_query_user_info_by_display_name(Ref<RefCounted> options);
     void user_info_interface_query_user_info_by_external_account(Ref<RefCounted> options);
 
-    // -----
-    // Ecom Interface
-    // -----
     void ecom_interface_checkout(Ref<RefCounted> options);
     Dictionary ecom_interface_copy_entitlement_by_id(Ref<RefCounted> options);
     Dictionary ecom_interface_copy_entitlement_by_index(Ref<RefCounted> options);
@@ -284,9 +248,6 @@ public:
     void ecom_interface_query_ownership_token(Ref<RefCounted> options);
     void ecom_interface_redeem_entitlements(Ref<RefCounted> options);
 
-    // -----
-    // UI Interface
-    // -----
     int ui_interface_acknowledge_event_id(Ref<RefCounted> options);
     int ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounted> options);
     int ui_interface_configure_on_screen_keyboard(Ref<RefCounted> options);
@@ -311,9 +272,6 @@ public:
     void ui_interface_show_native_profile(Ref<RefCounted> options);
     void ui_interface_show_report_player(Ref<RefCounted> options);
 
-    // -----
-    // KWS Interface
-    // -----
     Dictionary kws_interface_copy_permission_by_index(Ref<RefCounted> options);
     void kws_interface_create_user(Ref<RefCounted> options);
     Dictionary kws_interface_get_permission_by_key(Ref<RefCounted> options);
@@ -323,38 +281,23 @@ public:
     void kws_interface_request_permissions(Ref<RefCounted> options);
     void kws_interface_update_parent_email(Ref<RefCounted> options);
 
-    // -----
-    // Metrics Interface
-    // -----
     int metrics_interface_begin_player_session(Ref<RefCounted> options);
     int metrics_interface_end_player_session(Ref<RefCounted> options);
 
-    // -----
-    // Mods Interface
-    // -----
     Dictionary mods_interface_copy_mod_info(Ref<RefCounted> options);
     void mods_interface_enumerate_mods(Ref<RefCounted> options);
     void mods_interface_install_mod(Ref<RefCounted> options);
     void mods_interface_uninstall_mod(Ref<RefCounted> options);
     void mods_interface_update_mod(Ref<RefCounted> options);
 
-    // -----
-    // Reports Interface
-    // -----
     void reports_interface_send_player_behavior_report(Ref<RefCounted> options);
 
-    // -----
-    // Progression Snapshot Interface
-    // -----
     int progression_snapshot_interface_add_progression(Ref<RefCounted> options);
     Dictionary progression_snapshot_interface_begin_snapshot(Ref<RefCounted> options);
     void progression_snapshot_interface_delete_snapshot(Ref<RefCounted> options);
     int progression_snapshot_interface_end_snapshot(Ref<RefCounted> options);
     void progression_snapshot_interface_submit_snapshot(Ref<RefCounted> options);
 
-    // -----
-    // Presence Interface
-    // -----
     Dictionary presence_interface_copy_presence(Ref<RefCounted> options);
     Dictionary presence_interface_create_presence_modification(Ref<RefCounted> options);
     Dictionary presence_interface_get_join_info(Ref<RefCounted> options);
@@ -362,9 +305,6 @@ public:
     void presence_interface_query_presence(Ref<RefCounted> options);
     void presence_interface_set_presence(Ref<RefCounted> options);
 
-    // -----
-    // Lobby Interface
-    // -----
     Dictionary lobby_interface_copy_lobby_details(Ref<RefCounted> options);
     Dictionary lobby_interface_copy_lobby_details_by_invite_id(Ref<RefCounted> options);
     Dictionary lobby_interface_copy_lobby_details_by_ui_event_id(Ref<RefCounted> options);
@@ -391,11 +331,6 @@ public:
     void lobby_interface_update_lobby(Ref<RefCounted> options);
     Dictionary lobby_interface_update_lobby_modification(Ref<RefCounted> options);
 
-    // -----
-    // P2P Interface
-    // -----
-
-    // Available in Godot functions
     Dictionary p2p_interface_get_nat_type();
     Dictionary p2p_interface_get_packet_queue_info();
     Dictionary p2p_interface_get_port_range();
@@ -405,7 +340,6 @@ public:
     int p2p_interface_set_port_range(Ref<RefCounted> options);
     int p2p_interface_set_relay_control(int control);
 
-    // Not available in Godot. Called by EOSGMultiplayerPeer
     EOS_EResult _p2p_accept_connection(const EOS_P2P_AcceptConnectionOptions *options);
     EOS_NotificationId _p2p_add_notify_peer_connection_closed(const EOS_P2P_AddNotifyPeerConnectionClosedOptions *options, EOS_P2P_OnRemoteConnectionClosedCallback callback);
     EOS_NotificationId _p2p_add_notify_peer_connection_established(const EOS_P2P_AddNotifyPeerConnectionEstablishedOptions *options, EOS_P2P_OnPeerConnectionEstablishedCallback callback);
@@ -422,9 +356,6 @@ public:
     void _p2p_remove_notify_peer_connection_request(EOS_NotificationId callback_id);
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
 
-    // -----
-    // PlayerDataStorage Interface
-    // -----
     Dictionary playerdatastorage_interface_copy_file_metadata_at_index(Ref<RefCounted> options);
     Dictionary playerdatastorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> options);
     int playerdatastorage_interface_delete_cache(Ref<RefCounted> options);
@@ -436,9 +367,6 @@ public:
     Variant playerdatastorage_interface_read_file(Ref<RefCounted> options);
     Variant playerdatastorage_interface_write_file(Ref<RefCounted> options);
 
-    // -----
-    // TitleStorage Interface
-    // -----
     Dictionary titlestorage_interface_copy_file_metadata_at_index(Ref<RefCounted> options);
     Dictionary titlestorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> options);
     int titlestorage_interface_delete_cache(Ref<RefCounted> options);
@@ -447,17 +375,11 @@ public:
     void titlestorage_interface_query_file_list(Ref<RefCounted> options);
     Variant titlestorage_interface_read_file(Ref<RefCounted> options);
 
-    // -----
-    // Sanctions Interface
-    // -----
     Dictionary sanctions_interface_copy_player_sanction_by_index(Ref<RefCounted> options);
     void sanctions_interface_create_player_sanction_appeal(Ref<RefCounted> options);
     int sanctions_interface_get_player_sanction_count(Ref<RefCounted> options);
     void sanctions_interface_query_active_player_sanctions(Ref<RefCounted> options);
 
-    // -----
-    // Sessions Interface
-    // -----
     Dictionary sessions_interface_copy_active_session_details(Ref<RefCounted> options);
     Dictionary sessions_interface_copy_session_details_by_invite_id(Ref<RefCounted> options);
     Dictionary sessions_interface_copy_session_details_by_ui_event_id(Ref<RefCounted> options);
@@ -480,9 +402,6 @@ public:
     void sessions_interface_update_session(Ref<RefCounted> options);
     Dictionary sessions_interface_update_session_modification(Ref<RefCounted> options);
 
-    // -----
-    // RTCAudio Interface
-    // -----
     int rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> options);
     int rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> options);
     int rtc_audio_interface_add_notify_audio_input_state(Ref<RefCounted> options);
@@ -510,9 +429,6 @@ public:
     void rtc_audio_interface_update_sending(Ref<RefCounted> options);
     void rtc_audio_interface_update_sending_volume(Ref<RefCounted> options);
 
-    // -----
-    // RTCData Interface
-    // -----
     int rtc_data_interface_add_notify_data_received(Ref<RefCounted> options);
     int rtc_data_interface_add_notify_participant_updated(Ref<RefCounted> options);
     void rtc_data_interface_remove_notify_data_received(int notification_id);
@@ -521,10 +437,6 @@ public:
     void rtc_data_interface_update_receiving(Ref<RefCounted> options);
     void rtc_data_interface_update_sending(Ref<RefCounted> options);
 
-    // -----
-    // RTC Interface
-    // -----
-    // TODO: impl rtc_interface_get_data_interface
     int rtc_interface_add_notify_disconnected(Ref<RefCounted> options);
     int rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> options);
     int rtc_interface_add_notify_room_before_join(Ref<RefCounted> options);
@@ -539,9 +451,6 @@ public:
     int rtc_interface_set_room_setting(Ref<RefCounted> options);
     int rtc_interface_set_setting(Ref<RefCounted> options);
 
-    // -----
-    // AntiCheatServer Interface
-    // -----
     int anticheat_server_interface_begin_session(Ref<RefCounted> options);
     int anticheat_server_interface_end_session(Ref<RefCounted> options);
     Dictionary anticheat_server_interface_get_protect_message_output_length(Ref<RefCounted> options);
@@ -565,9 +474,6 @@ public:
     Dictionary anticheat_server_interface_unprotect_message(Ref<RefCounted> options);
     int anticheat_server_interface_unregister_client(Ref<RefCounted> options);
 
-    // -----
-    // AntiCheatClient Interface
-    // -----
     int anticheat_client_interface_add_external_integrity_catalog(Ref<RefCounted> options);
     int anticheat_client_interface_begin_session(Ref<RefCounted> options);
     int anticheat_client_interface_end_session(Ref<RefCounted> options);
@@ -600,4 +506,4 @@ public:
     }
 };
 
-} // namespace godot
+}

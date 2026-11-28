@@ -106,7 +106,7 @@ class Achievements:
 			super._init("UnlockAchievementsOptions")
 
 		var user_id: String
-		var achievement_ids: Array # Array[String]
+		var achievement_ids: Array
 		var client_data = null
 
 	class AchievementsInterface:
@@ -242,7 +242,7 @@ class Connect:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var account_id_type: ExternalAccountType
-		var external_account_ids: Array # Array[String]
+		var external_account_ids: Array
 
 	class GetExternalAccountMappingsOptions extends BaseClass:
 		func _init():
@@ -263,7 +263,7 @@ class Connect:
 			super._init("QueryProductUserIdMappingsOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-		var product_user_ids: Array # Array[String]
+		var product_user_ids: Array
 
 	class GetProductUserIdMappingOptions extends BaseClass:
 		func _init():
@@ -277,7 +277,7 @@ class Connect:
 		func _init():
 			super._init("LinkAccountOptions")
 
-		var continuance_token = null # ContinuanceTokenWrapper
+		var continuance_token: EOSGContinuanceToken
 		var local_user_id = EOSGRuntime.local_product_user_id
 
 		var client_data = null
@@ -601,7 +601,7 @@ class CustomInvites:
 			super._init("SendCustomInviteOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-		var target_user_ids: Array # Array[String]
+		var target_user_ids: Array
 
 		var client_data = null
 
@@ -713,7 +713,7 @@ class Stats:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id = EOSGRuntime.local_product_user_id
-		var stat_names: Array # Array[String]
+		var stat_names: Array
 		var start_time = STATS_TIME_UNDEFINED
 		var end_time = STATS_TIME_UNDEFINED
 
@@ -1049,7 +1049,7 @@ class Ecom:
 			super._init("QueryEntitlementsOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var entitlement_names: Array # Array[String]
+		var entitlement_names: Array
 		var include_redeemed: bool
 		var override_catalog_namespace: String
 
@@ -1067,7 +1067,7 @@ class Ecom:
 			super._init("QueryOwnershipOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var catalog_item_ids: Array # Array[String]
+		var catalog_item_ids: Array
 		var catalog_namespace: String
 
 		var client_data = null
@@ -1077,7 +1077,7 @@ class Ecom:
 			super._init("QueryOwnershipTokenOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var catalog_item_ids: Array # Array[String]
+		var catalog_item_ids: Array
 		var catalog_namespace = null # String
 
 		var client_data = null
@@ -1087,7 +1087,7 @@ class Ecom:
 			super._init("RedeemEntitlementsOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var entitlement_ids: Array # Array[String]
+		var entitlement_ids: Array
 
 		var client_data = null
 
@@ -1346,7 +1346,7 @@ class KWS:
 			super._init("RequestPermissionsOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-		var permission_keys: Array # Array[String]
+		var permission_keys: Array
 
 	class UpdateParentEmailOptions extends BaseClass:
 		func _init():
@@ -1463,7 +1463,7 @@ class Leaderboards:
 			super._init("QueryLeaderboardUserScoresOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-		var user_ids: Array # Array[String]
+		var user_ids: Array
 		var stat_info: Array[Dictionary] # [{stat_name: String, aggregation: LeaderboardAggregation}]
 		var start_time = null # String
 		var end_time = null # String
@@ -1540,7 +1540,7 @@ class Lobby:
 
 		## [Array] of [enum EOS.OnlinePlatformType] that can join the lobby. Leave empty to allow all platforms.[br]
 		## If not empty, it must include the local platform from [method EOS.UserInfo.UserInfoInterface.get_local_platform_type], otherwise creating the lobby fails with [constant EOS.Result.LobbyInvalidSession]
-		var allowed_platform_ids = [] # Array[int]
+		var allowed_platform_ids = []
 		var bucket_id: String
 		var lobby_id: String
 		var disable_host_migration: bool
@@ -2019,7 +2019,7 @@ class Presence:
 		func _init():
 			super._init("PresenceModificationDeleteDataOptions")
 
-		var records: Array # Array[String]
+		var records: Array
 
 	class PresenceModificationSetJoinInfoOptions extends BaseClass:
 		func _init():
@@ -2067,7 +2067,7 @@ class Presence:
 			super._init("SetPresenceOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var presence_modification: RefCounted # PresenceModificationWrapper
+		var presence_modification: EOSGPresenceModification
 
 		var client_data = null
 
@@ -2722,7 +2722,7 @@ class TitleStorage:
 			super._init("QueryFileListOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-		var list_of_tags: Array # [String]
+		var list_of_tags: Array
 
 		var client_data = null
 
@@ -3026,7 +3026,7 @@ class Sessions:
 		func _init():
 			super._init("CreateSessionModificationOptions")
 
-		var allowed_platform_ids = [] # Array[int]
+		var allowed_platform_ids = []
 		var bucket_id: String
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var max_players: int
@@ -3113,7 +3113,7 @@ class Sessions:
 			super._init("RegisterPlayersOptions")
 
 		var session_name: String
-		var players_to_register: Array # Array[String]
+		var players_to_register: Array
 
 		var client_data = null
 
@@ -3149,7 +3149,7 @@ class Sessions:
 			super._init("UnregisterPlayersOptions")
 
 		var session_name: String
-		var players_to_unregister: Array # Array[String]
+		var players_to_unregister: Array
 
 		var client_data = null
 

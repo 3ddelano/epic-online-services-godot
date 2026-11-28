@@ -61,20 +61,17 @@ int IEOS::rtc_audio_interface_send_audio(const Ref<RefCounted> &p_options) {
     const CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     const CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
-    // Extract buffer data from options
     const int sample_rate = p_options->get("sample_rate");
     const int channels = p_options->get("channels");
     PackedInt32Array frames_array = p_options->get("frames");
     const int frames_count = frames_array.size();
 
-    // Allocate and copy frame data
     LocalVector<int16_t> frames_data;
     frames_data.resize(frames_count);
     for (int i = 0; i < frames_count; i++) {
         frames_data[i] = static_cast<int16_t>(static_cast<int>(frames_array[i]));
     }
 
-    // Setup audio buffer
     EOS_RTCAudio_AudioBuffer audio_buffer;
     memset(&audio_buffer, 0, sizeof(audio_buffer));
     audio_buffer.ApiVersion = EOS_RTCAUDIO_AUDIOBUFFER_API_LATEST;
@@ -83,7 +80,6 @@ int IEOS::rtc_audio_interface_send_audio(const Ref<RefCounted> &p_options) {
     audio_buffer.SampleRate = static_cast<uint32_t>(sample_rate);
     audio_buffer.Channels = static_cast<uint32_t>(channels);
 
-    // Setup send audio options
     EOS_RTCAudio_SendAudioOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_SENDAUDIO_API_LATEST;

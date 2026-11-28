@@ -1,21 +1,6 @@
-# This script is an example of using EOS manual audio output and input.
-# In this sample, user2 will automatically create a lobby
-# and user1 will join that lobby.
-# Now once in the lobby:
-#    user2's voice will be sent via EOS to user1.
-#    And user2's voice will be heard by user1
-#    using manual audio output.
-#    Audio output is muted for user2 to prevent loopback so
-#    that you can test on the same device.
-#
-# In user2's window, hold T to speak.
-# The audio should be heard in user1's window.
-#
-# To run this sample, uncomment the _run() line in _ready() method
 extends Node
 
 
-# Provide 2 different Product User IDs for testing
 var user1_puid = ""
 var user2_puid = Store.second_product_user_id
 
@@ -30,28 +15,23 @@ var _rtc_room_name = ""
 var player_voices = {}
 
 
-# for audio input
 var _audio_input: AudioStreamPlayer
 var _audio_effect_capture: AudioEffectCapture
 var _audio_bus_index: int
 const SAMPLE_RATE = 48000
 const CHANNELS = 1
-const CHUNK_DURATION_MS = 10 # 10 milliseconds
-const FRAMES_PER_CHUNK = int(SAMPLE_RATE * CHUNK_DURATION_MS / 1000.0) # 480 frames
+const CHUNK_DURATION_MS = 10
+const FRAMES_PER_CHUNK = int(SAMPLE_RATE * CHUNK_DURATION_MS / 1000.0)
 
-# Recording state
 var is_recording = false
 var audio_buffer = PackedFloat32Array()
 
-# Voice activity detection (optional)
-var voice_threshold = 0.01 # Adjust based on your needs
+var voice_threshold = 0.01
 var silence_frames = 0
-var max_silence_frames = 10 # Stop recording after this many silent chunks
+var max_silence_frames = 10
 
 
 func _ready():
-	# Uncomment the below line to run this sample
-	#_run()
 	pass
 
 
@@ -131,12 +111,9 @@ func _connect_rtc_signals():
 		opts.room_name = _rtc_room_name
 		EOS.RTCAudio.RTCAudioInterface.add_notify_audio_before_render(opts)
 		
-		# create the audio stream player node to hear user2's voice
-		
-		# AudioStreamGenerator for real-time audio streaming
 		var stream_generator = AudioStreamGenerator.new()
-		stream_generator.mix_rate = 48000 # 48000 is what EOS gives
-		stream_generator.buffer_length = 0.01 # 10ms buffer is what EOS gives
+		stream_generator.mix_rate = SAMPLE_RATE
+		stream_generator.buffer_length = CHUNK_DURATION_MS / 1000.0
 		
 		var audio_player = AudioStreamPlayer.new()
 		add_child(audio_player)
@@ -152,16 +129,12 @@ func _connect_rtc_signals():
 
 func _setup_audio_capture():
 	_log("Setting up capturing microphone audio")
-	# Get the microphone input bus
 	_audio_bus_index = AudioServer.get_bus_index("Microphone")
-	# Get the audio effect capture
 	_audio_effect_capture = AudioServer.get_bus_effect(_audio_bus_index, 0)
 	
-	# Create AudioStreamPlayer for microphone input
 	_audio_input = AudioStreamPlayer.new()
 	add_child(_audio_input)
 	
-	# Set up microphone input
 	var microphone_stream = AudioStreamMicrophone.new()
 	_audio_input.stream = microphone_stream
 	_audio_input.bus = "Microphone"
@@ -170,28 +143,21 @@ func _setup_audio_capture():
 func _on_rtc_audio_audio_before_render(data: Dictionary):
 	var puid = data.participant_id
 	if puid in player_voices:
-		#_log("got audio before render: for player: ", puid)
 		var buffer_data = data.buffer
 		var playback = player_voices[puid].playback
 		
-		# Convert the frame data to audio samples
 		var frames = buffer_data["frames"]
 		@warning_ignore("unused_variable")
 		var sample_rate = buffer_data["sample_rate"]
 		@warning_ignore("unused_variable")
 		var channels = buffer_data["channels"]
 		
-		# Create PackedVector2Array for audio data (required by AudioStreamGeneratorPlayback)
 		var audio_data = PackedVector2Array()
 		
-		# Convert integer frames to float samples (normalize to -1.0 to 1.0 range)
-		# Assuming the frames are 16-bit integers (-32768 to 32767)
 		for frame in frames:
 			var sample = float(frame) / 32768.0
-			# For mono audio, use the same sample for both left and right channels
 			audio_data.append(Vector2(sample, sample))
 		
-		# Push the audio data to the stream
 		playback.push_buffer(audio_data)
 
 
@@ -202,11 +168,9 @@ func _process(_delta: float):
 	if not is_recording:
 		return
 	
-	# Get available audio frames
 	var available_frames = _audio_effect_capture.get_frames_available()
 	
 	if available_frames >= FRAMES_PER_CHUNK:
-		# Capture audio chunk
 		var audio_data = _audio_effect_capture.get_buffer(FRAMES_PER_CHUNK)
 		process_audio_chunk(audio_data)
 
@@ -218,10 +182,8 @@ func start_voice_recording():
 	is_recording = true
 	audio_buffer.clear()
 	
-	# Start microphone recording
 	_audio_input.play()
 	
-	# Enable audio capture
 	_audio_effect_capture.clear_buffer()
 	_log("Voice recording started")
 
@@ -237,18 +199,14 @@ func stop_voice_recording():
 
 
 func process_audio_chunk(audio_data: PackedVector2Array):
-	# Convert stereo Vector2 data to mono float array
 	var mono_samples = PackedFloat32Array()
 	
 	for sample in audio_data:
-		# Convert stereo to mono by averaging left and right channels
 		var mono_sample = (sample.x + sample.y) / 2.0
 		mono_samples.append(mono_sample)
 	
-	# Convert to 16-bit integer format
 	var frames_16bit = convert_to_16bit(mono_samples)
 		
-	# Broadcast the voice data
 	var send_opts = EOS.RTCAudio.SendAudioOptions.new()
 	send_opts.room_name = _rtc_room_name
 	send_opts.frames = PackedInt32Array(frames_16bit)
@@ -265,10 +223,8 @@ func convert_to_16bit(float_samples: PackedFloat32Array) -> Array:
 	var int_samples = []
 	
 	for sample in float_samples:
-		# Clamp sample to [-1.0, 1.0] range
 		sample = clamp(sample, -1.0, 1.0)
 		
-		# Convert to 16-bit integer (-32768 to 32767)
 		var int_sample = int(sample * 32767.0)
 		int_samples.append(int_sample)
 	
@@ -276,7 +232,6 @@ func convert_to_16bit(float_samples: PackedFloat32Array) -> Array:
 
 
 func has_voice_activity(samples: PackedFloat32Array) -> bool:
-	# Simple voice activity detection based on RMS (Root Mean Square)
 	var rms = 0.0
 	
 	for sample in samples:

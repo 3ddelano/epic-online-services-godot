@@ -23,7 +23,6 @@ void EOSGLobbySearch::find(const String &p_local_user_id) {
     options.ApiVersion = EOS_LOBBYSEARCH_FIND_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    // TODO: Handle passing ClientData if needed
     EOS_LobbySearch_Find(m_internal, &options, nullptr, [](const EOS_LobbySearch_FindCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);

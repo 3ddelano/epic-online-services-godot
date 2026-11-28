@@ -199,14 +199,12 @@ Variant IEOS::playerdatastorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["is_last_chunk"] = EOSG_GET_BOOL(data->bIsLastChunk);
         ret["data_chunk_length_bytes"] = static_cast<int>(data->DataChunkLengthBytes);
 
-        // Copy data into a PackedByteArray
         PackedByteArray data_chunk;
         data_chunk.resize(data->DataChunkLengthBytes);
         memcpy(data_chunk.ptrw(), data->DataChunk, data->DataChunkLengthBytes);
         ret["data_chunk"] = data_chunk;
 
         IEOS::get_singleton()->emit_signal("playerdatastorage_interface_read_file_data_callback", ret);
-        // TODO: emit the signal on the EOSGFileTransferRequest object instead of IEOS
         return EOS_PlayerDataStorage_EReadResult::EOS_RR_ContinueReading;
     };
     options.FileTransferProgressCallback = [](const EOS_PlayerDataStorage_FileTransferProgressCallbackInfo *data) {
@@ -218,7 +216,6 @@ Variant IEOS::playerdatastorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["bytes_transferred"] = static_cast<int>(data->BytesTransferred);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal("playerdatastorage_interface_file_transfer_progress_callback", ret);
-        // TODO: emit the signal on the EOSGFileTransferRequest object instead of IEOS
     };
     p_options->reference();
 
@@ -249,7 +246,6 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
     options.ChunkLengthBytes = static_cast<uint32_t>(chunk_length_bytes);
-    // has the signature
 
     options.WriteFileDataCallback = [](const EOS_PlayerDataStorage_WriteFileDataCallbackInfo *data, void *outDataBuffer, uint32_t *bytesWritten) {
         Dictionary ret;
@@ -292,7 +288,6 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
         ret["bytes_transferred"] = static_cast<int>(data->BytesTransferred);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal("playerdatastorage_interface_file_transfer_progress_callback", ret);
-        // TODO: emit the signal on the EOSGFileTransferRequest object instead of IEOS
     };
     p_options->reference();
 

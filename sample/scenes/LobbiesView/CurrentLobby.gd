@@ -120,7 +120,6 @@ func _update():
 			owner_name = lobby_owner.display_name
 		owner_label.text = "Owner: %s(%s)" % [owner_name, cached_lobby.owner_product_user_id]
 
-	# Lobby permission level
 	var perm = "Public"
 	if cached_lobby.permission_level == EOS.Lobby.LobbyPermissionLevel.JoinViaPresence:
 		perm = "JoinViaPresence"
@@ -128,15 +127,12 @@ func _update():
 		perm = "InviteOnly"
 	permission_label.text = "Permission: " + perm
 
-	# Lobby Attr: Map
 	var map_attr = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
 	if map_attr:
 		map_label.text = "Map: " + map_attr.value
 
-	# Lobby members
 	_update_lobby_members()
 	
-	# Buttons
 	_update_buttons()
 
 
@@ -205,19 +201,16 @@ func _update_lobby_members():
 		
 		if cached_lobby.is_owner() and not mem.is_self():
 			if not mem.is_owner():
-				# Can promote
 				var promote_btn = PRIMARY_BUTTON.instantiate()
 				promote_btn.text = "Promote"
 				promote_btn.pressed.connect(_on_promote_btn_pressed.bind(mem))
 				actions_container.add_child(promote_btn)
 			
-			# Can kick
 			var kick_btn = PRIMARY_BUTTON.instantiate()
 			kick_btn.text = "Kick"
 			kick_btn.pressed.connect(_on_kick_btn_pressed.bind(mem))
 			actions_container.add_child(kick_btn)
 
-			# Can toggle hard-mute
 			var toggle_hardmute_btn = PRIMARY_BUTTON.instantiate()
 			if mem.is_hard_muted():
 				toggle_hardmute_btn.text = "Un hard-mute"
@@ -259,7 +252,6 @@ func _on_leave_lobby_btn_pressed():
 func _on_start_game_pressed():
 	var map_attr = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
 	
-	# Update the lobby so it doesnt show in searches
 	cached_lobby.permission_level = EOS.Lobby.LobbyPermissionLevel.InviteOnly
 	await cached_lobby.update_async()
 	
@@ -325,8 +317,6 @@ func _on_toggle_hard_mute_btn_pressed(mem: HLobbyMember):
 	
 
 func _on_rtc_data_received(raw_data: PackedByteArray):
-	# We know we will get a Variant
-	# because thats what we send
 	var data = bytes_to_var(raw_data)
 	
 	if not (typeof(data) == TYPE_DICTIONARY and data.t):

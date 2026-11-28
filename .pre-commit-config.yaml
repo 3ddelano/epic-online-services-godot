@@ -3,3 +3,11 @@ repos:
     rev: v16.0.2
     hooks:
     -   id: clang-format
+-   repo: local
+    hooks:
+    -   id: no-comments
+        name: no comments (ratchet)
+        entry: python3 scripts/check_comments.py
+        language: system
+        pass_filenames: false
+        always_run: true

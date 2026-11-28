@@ -73,7 +73,6 @@ Error EOSGMultiplayerPeer::create_server(const String &socket_id) {
     polling = true;
     set_refuse_new_connections(false);
 
-    //Create a socket where we will be listening for connections
     socket = EOSGSocket(socket_id);
     if (socket.get_name().is_empty()) {
         _close();
@@ -106,7 +105,6 @@ Error EOSGMultiplayerPeer::create_client(const String &socket_id, const String &
     polling = true;
     set_refuse_new_connections(false);
 
-    //Create the socket we are trying to connect to
     socket = EOSGSocket(socket_id);
     if (socket.get_name().is_empty()) {
         _close();
@@ -124,7 +122,6 @@ Error EOSGMultiplayerPeer::create_client(const String &socket_id, const String &
     active_mode = MODE_CLIENT;
     connection_status = CONNECTION_CONNECTING;
 
-    //send connection request to server
     EOSGPacket packet;
     packet.set_event(EVENT_RECIEVE_PEER_ID);
     packet.set_channel(CH_RELIABLE);
@@ -132,7 +129,6 @@ Error EOSGMultiplayerPeer::create_client(const String &socket_id, const String &
     packet.set_sender(unique_id);
     packet.prepare();
 
-    //send peer id to the server
     Error result = _send_to(eosg_string_to_product_user_id(remote_user_id.utf8().get_data()), packet);
 
     if (result != OK) {
@@ -158,7 +154,6 @@ Error EOSGMultiplayerPeer::create_mesh(const String &socket_id) {
     connection_status = CONNECTION_CONNECTED;
     polling = true;
 
-    //Create a socket where we will be listening for connections
     socket = EOSGSocket(socket_id);
     if (socket.get_name().is_empty()) {
         _close();
@@ -188,7 +183,6 @@ Error EOSGMultiplayerPeer::add_mesh_peer(const String &remote_user_id) {
     ERR_FAIL_COND_V_MSG(active_mode != MODE_MESH, ERR_UNCONFIGURED, "Failed to add mesh peer. Multiplayer instance is not in mesh mode.");
     ERR_FAIL_COND_V_MSG(has_user_id(remote_user_id), ERR_ALREADY_EXISTS, "Failed to add mesh peer. Already connected to peer");
 
-    //send connection request to peer
     EOSGPacket packet;
     packet.set_event(EVENT_MESH_CONNECTION_REQUEST);
     packet.set_channel(CH_RELIABLE);
@@ -258,7 +252,7 @@ int EOSGMultiplayerPeer::get_peer_id(const String &remote_user_id) {
 }
 
 /****************************************
- * get_peer_id
+ * has_peer
  * Parameters:
  *   peer_id - The peer id of the peer to find.
  * Description: Returns whether or not this multiplayer instance has the given
@@ -285,12 +279,6 @@ bool EOSGMultiplayerPeer::has_user_id(const String &remote_user_id) {
     return false;
 }
 
-/****************************************
- * _clear_peer_packet_queue
- * Parameters:
- *   peer_id - The peer id of the peer to clear the packet from.
- * Description: Clears all packets sent by the given peer.
- ****************************************/
 void EOSGMultiplayerPeer::_clear_peer_packet_queue(int p_id) {
     ERR_FAIL_COND_MSG(!peers.has(p_id), "Failed to clear packet queue for peer. Peer was not found.");
 
@@ -314,7 +302,7 @@ Dictionary EOSGMultiplayerPeer::get_all_peers() {
 }
 
 /****************************************
- * set_allowed_delayed_delivery
+ * set_allow_delayed_delivery
  * Parameters:
  *   allow - bool used to set allowed delivery.
  * Description: Set whether or not delayed delivery should be allowed on all sent packets.
@@ -454,15 +442,6 @@ int EOSGMultiplayerPeer::get_active_mode() {
     return static_cast<int>(active_mode);
 }
 
-/****************************************
- * _get_packet
- *   Parameters:
- *   r_buffer - out parameter that returns packet's raw byte data.
- *   r_buffer_size - out parameter that returns the packet's total size in bytes.
- * Description: This method is called by the MultiplayerAPI when it tries to poll the next available packet
- * from this multiplayer instance. The packet data and the packet size is returned to the MultiplayerAPI using
- * the r_buffer and r_buffer_size out parameters.
- ****************************************/
 Error EOSGMultiplayerPeer::_get_packet(const uint8_t **r_buffer, int32_t *r_buffer_size) {
     current_packet = socket.pop_packet();
 
@@ -472,17 +451,6 @@ Error EOSGMultiplayerPeer::_get_packet(const uint8_t **r_buffer, int32_t *r_buff
     return OK;
 }
 
-/****************************************
- * _put_packet
- *   Parameters:
- *   r_buffer - The packet's raw byte data being sent by the MultiplayerAPI
- *   r_buffer_size - The size in bytes of the packet being sent.
- * Description: This method is called by the MultiplayerAPI when it tries to send a packet to
- * a connected peer. The packet's event type, transfer mode, and sender's peer id are put into
- * a packet header before sending. The payload, which is the data being sent by the MultiplayerAPI,
- * is appended after the packet header. Once the packet has been prepared, it is sent to the intended
- * peer.
- ****************************************/
 Error EOSGMultiplayerPeer::_put_packet(const uint8_t *p_buffer, int32_t p_buffer_size) {
     ERR_FAIL_NULL_V_MSG(s_local_user_id, ERR_UNCONFIGURED, "Local user id has not been set.");
     ERR_FAIL_COND_V_MSG(!_is_active(), ERR_UNCONFIGURED, "The multiplayer instance isn't currently active.");
@@ -491,27 +459,10 @@ Error EOSGMultiplayerPeer::_put_packet(const uint8_t *p_buffer, int32_t p_buffer
     ERR_FAIL_COND_V_MSG(p_buffer_size > _get_max_packet_size(), ERR_UNAVAILABLE, "Failed to send packet. Packet size exceeds limits.");
     ERR_FAIL_COND_V(active_mode == MODE_CLIENT && !peers.has(1), ERR_BUG);
 
-    uint8_t channel;
+    TransferMode mode = _get_transfer_mode();
+    EOS_EPacketReliability reliability = _convert_transfer_mode_to_eos_reliability(mode);
+    uint8_t channel = mode == TRANSFER_MODE_UNRELIABLE ? CH_UNRELIABLE : CH_RELIABLE;
     uint8_t tr_channel = _get_transfer_channel();
-    channel = CH_RELIABLE;
-    EOS_EPacketReliability reliability = EOS_EPacketReliability::EOS_PR_UnreliableUnordered;
-
-    /*IMPORTANT NOTE: EOS does not support an unreliable ordered transfer mode,
-    so it has been left out. EOSGMultiplayerPeer prints a warning and automatically sets the transfer
-    mode to TRANSFER_MODE_RELIABLE if the user tries to set to unreliable ordred.
-    See _set_transer_mode()*/
-    switch (_get_transfer_mode()) {
-        case TRANSFER_MODE_UNRELIABLE: {
-            reliability = EOS_EPacketReliability::EOS_PR_UnreliableUnordered;
-            channel = CH_UNRELIABLE;
-        } break;
-        case TRANSFER_MODE_RELIABLE: {
-            reliability = EOS_EPacketReliability::EOS_PR_ReliableOrdered;
-            channel = CH_RELIABLE;
-        } break;
-        case TRANSFER_MODE_UNRELIABLE_ORDERED: {
-        } break;
-    }
     if (tr_channel > 0) {
         channel = CH_MAX + tr_channel - 1;
     }
@@ -534,77 +485,36 @@ Error EOSGMultiplayerPeer::_put_packet(const uint8_t *p_buffer, int32_t p_buffer
         } else {
             result = _send_to(peers[target_peer], packet);
         }
-    } else { //We're a client
-        result = _send_to(peers[1], packet); //send to the server
+    } else {
+        result = _send_to(peers[1], packet);
     }
     return result;
 }
 
-/****************************************
- * _get_available_packet_count
- * Description: Called by MultiplayerAPI to query how
- * many packets are currently queued. The MultiplayerAPI calls this method
- * every time it polls to determine if there are packets to recieve.
- ****************************************/
 int32_t EOSGMultiplayerPeer::_get_available_packet_count() const {
     return socket.get_packet_count();
 }
 
-/****************************************
- * _get_max_packet_size
- * Description: Called by MultiplayerAPI to query how
- * large packets are allowed to be.
- ****************************************/
 int32_t EOSGMultiplayerPeer::_get_max_packet_size() const {
     return EOS_P2P_MAX_PACKET_SIZE;
 }
 
-/****************************************
- * _get_packet_channel
- * Description: Called by MultiplayerAPI to get the channel of next
- * avaialble packet in the packet queue.
- ****************************************/
 int32_t EOSGMultiplayerPeer::_get_packet_channel() const {
     return socket.get_packet_channel();
 }
 
-/****************************************
- * _get_packet_mode
- * Description: Called by MultiplayerAPI to get the transfer mode of next
- * avaialble packet in the packet queue.
- ****************************************/
 MultiplayerPeer::TransferMode EOSGMultiplayerPeer::_get_packet_mode() const {
     return _convert_eos_reliability_to_transfer_mode(socket.get_packet_reliability());
 }
 
-/****************************************
- * _set_transfer_channel
- * Parameters:
- *   p_channel - The channel to set to.
- * Description: Called by MultiplayerAPI to set the transfer channel of this
- * multiplayer instance.
- ****************************************/
 void EOSGMultiplayerPeer::_set_transfer_channel(int32_t p_channel) {
     transfer_channel = p_channel;
 }
 
-/****************************************
- * _get_transfer_channel
- * Description: Called by MultiplayerAPI to get the transfer channel of
- * this multiplayer instance.
- ****************************************/
 int32_t EOSGMultiplayerPeer::_get_transfer_channel() const {
     return transfer_channel;
 }
 
-/****************************************
- * _set_transfer_mode
- * Parameters:
- *   p_mode - The transfer mode to set to.
- * Description: Called by MultiplayerAPI to set the transfer mode of
- * this multiplayer instance. Unreliable ordered is not supported so the transfer mode
- * is set to reliable in that case.
- ****************************************/
 void EOSGMultiplayerPeer::_set_transfer_mode(MultiplayerPeer::TransferMode p_mode) {
     if (p_mode == TRANSFER_MODE_UNRELIABLE_ORDERED) {
         WARN_PRINT("EOSGMultiplayerPeer does not support unreliable ordered. Setting to reliable instead.");
@@ -614,67 +524,32 @@ void EOSGMultiplayerPeer::_set_transfer_mode(MultiplayerPeer::TransferMode p_mod
     transfer_mode = p_mode;
 }
 
-/****************************************
- * _get_transfer_mode
- * Description: Called by MultiplayerAPI to get the transfer mode of
- * this multiplayer instance.
- ****************************************/
 MultiplayerPeer::TransferMode EOSGMultiplayerPeer::_get_transfer_mode() const {
     return transfer_mode;
 }
 
-/****************************************
- * _set_target_peer
- * Parameters:
- *   p_peer - The target peer
- * Description: Called by MultiplayerAPI to set the target peer to
- * send packets to. If this is set to 0, packets are broadcasted to all connected to peers.
- * If the value is negative, packets are broadcasted to all peers except for the peer identified
- * by the absolute value of the negative id.
- ****************************************/
 void EOSGMultiplayerPeer::_set_target_peer(int32_t p_peer) {
     target_peer = p_peer;
 }
 
-/****************************************
- * _get_packet_peer
- * Description: Called by MultiplayerAPI to get the peer id of the peer
- * who sent the next queued packet.
- ****************************************/
 int32_t EOSGMultiplayerPeer::_get_packet_peer() const {
     return socket.get_packet_peer();
 }
 
-/****************************************
- * _is_server
- * Description: Called by MultiplayerAPI to determine if this instance is a server.
- ****************************************/
 bool EOSGMultiplayerPeer::_is_server() const {
     return active_mode == MODE_SERVER;
 }
 
-/****************************************
- * _poll
- * Description: Called by MultiplayerAPI every network frame to poll queued packets inside EOSGPacketPeerMediator.
- * Packets are recieved first from EOSGPacketPeerMediator. Once polled, the event type of each packet
- * are retrieved from the first byte of the packet. If the event type is EVENT_RECIEVED_PEER_ID,
- * the sender peer id contained inside the packet header is added to the list of connected peers
- * for this mutliplayer instance. This usually happens only once when peers first establish a connection.
- * If the event is EVENT_STORE_PACKET, the packet is queued into the socket's packet queue to be
- * retrieved by the MultiplayerAPI later (See _get_packet()). If the event is EVENT_MESH_CONNECTION_REQUEST,
- * then do nothing. This event is just to notify the multiplayer instance that the packet has been used to
- * establish a connection between two mesh instances and nothing needs to be done with the packet.
- ****************************************/
 void EOSGMultiplayerPeer::_poll() {
     ERR_FAIL_COND_MSG(!_is_active(), "The multiplayer instance isn't currently active.");
     if (!polling && !EOSGPacketPeerMediator::get_singleton()->next_packet_is_peer_id_packet(socket.get_name()))
         return;
     if (EOSGPacketPeerMediator::get_singleton()->get_packet_count_for_socket(socket.get_name()) == 0)
-        return; //No packets available
+        return;
 
     List<PacketData> packets;
     PacketData next_packet;
-    if (!polling) { //The next packet should be a peer id packet if we're at this point
+    if (!polling) {
         while (EOSGPacketPeerMediator::get_singleton()->next_packet_is_peer_id_packet(socket.get_name())) {
             EOSGPacketPeerMediator::get_singleton()->poll_next_packet(socket.get_name(), &next_packet);
             packets.push_back(next_packet);
@@ -685,7 +560,6 @@ void EOSGMultiplayerPeer::_poll() {
         }
     }
 
-    //process all the packets
     for (PacketData &packet_data : packets) {
         PackedByteArray *data_ptr = packet_data.get_data();
         Event event = static_cast<Event>(data_ptr->ptrw()[INDEX_EVENT_TYPE]);
@@ -693,7 +567,7 @@ void EOSGMultiplayerPeer::_poll() {
             case Event::EVENT_STORE_PACKET: {
                 uint32_t peer_id = *reinterpret_cast<uint32_t *>(data_ptr->ptrw() + INDEX_PEER_ID);
                 if (!peers.has(peer_id)) {
-                    return; //ignore the packet if we don't have the peer
+                    return;
                 }
 
                 EOS_EPacketReliability reliability = static_cast<EOS_EPacketReliability>(data_ptr->ptrw()[INDEX_TRANSFER_MODE]);
@@ -719,12 +593,11 @@ void EOSGMultiplayerPeer::_poll() {
 
                 EOS_ProductUserId remote_user = eosg_string_to_product_user_id(packet_data.get_sender().utf8().get_data());
                 if (peer_id < 1 || peers.has(peer_id) || unique_id == peer_id) {
-                    _disconnect_remote_user(remote_user); //Invalid peer id. reject the peer.
+                    _disconnect_remote_user(remote_user);
                     break;
                 }
 
                 if (has_user_id(packet_data.get_sender())) {
-                    //Peer may have reconnected with a new multiplayer instance. Remove their old peer id.
                     int old_id = get_peer_id(packet_data.get_sender());
                     peers.erase(old_id);
                     emit_signal("peer_disconnected", old_id);
@@ -744,17 +617,12 @@ void EOSGMultiplayerPeer::_poll() {
     }
 }
 
-/****************************************
- * _close
- * Description: Called when the multiplayer instance closes. Cleans everything up, closes connections with all peers,
- * and resets the state of the multiplayer instance.
- ****************************************/
 void EOSGMultiplayerPeer::_close() {
     if (!_is_active()) {
         return;
     }
 
-    polling = false; //To prevent any further packets from coming in when we close the socket.
+    polling = false;
     socket.close();
     active_mode = MODE_NONE;
     connection_status = CONNECTION_DISCONNECTED;
@@ -762,20 +630,11 @@ void EOSGMultiplayerPeer::_close() {
     unique_id = 0;
     set_refuse_new_connections(false);
 
-    if (peers.is_empty()) { //Go ahead and unregister if there were no peers connected
+    if (peers.is_empty()) {
         EOSGPacketPeerMediator::get_singleton()->unregister_peer(this);
     }
 }
 
-/****************************************
- * _disconnect_peer
- * Parameters:
- *   p_peer - The peer to disconnect
- *   p_force - Whether or not we should force disconnection with the peer.
- * Description: Disconnects the given peer. The peer is removed from the list of connected peers
- * when the connection closed. If p_force is set to true, the peer is removed from the list immediately
- * instead of waiting for a confirmed disconnection.
- ****************************************/
 void EOSGMultiplayerPeer::_disconnect_peer(int32_t p_peer, bool p_force) {
     ERR_FAIL_COND(!_is_active() || !peers.has(p_peer));
     ERR_FAIL_NULL_MSG(s_local_user_id, "Cannot close connection. Local user id is not set");
@@ -789,58 +648,26 @@ void EOSGMultiplayerPeer::_disconnect_peer(int32_t p_peer, bool p_force) {
     }
 }
 
-/****************************************
- * _get_unique_id
- * Description: returns the peer id of this multiplayer instance.
- ****************************************/
 int32_t EOSGMultiplayerPeer::_get_unique_id() const {
     return unique_id;
 }
 
-/****************************************
- * _set_refuse_new_connections
- * Parameters:
- *   p_enable - bool that sets refusing new connections.
- * Description: Sets whether or not new connections are refused. Setting this to true means
- * that all connection requests are automatically denied. This overrides auto accepting connection requests.
- ****************************************/
 void EOSGMultiplayerPeer::_set_refuse_new_connections(bool p_enable) {
     refusing_connections = p_enable;
 }
 
-/****************************************
- * _is_refuse_new_connections
- * Description: Returns whether or not new connections are refused.
- ****************************************/
 bool EOSGMultiplayerPeer::_is_refusing_new_connections() const {
     return refusing_connections;
 }
 
-/****************************************
- * _is_server_relayed_supported
- * Description: Called by MultiplayerAPI to determine if if this multiplayer instance
- * supports packet relaying. If the instance is either a server or a connected client, then
- * relaying is supported. This is not the case for mesh instances.
- ****************************************/
 bool EOSGMultiplayerPeer::_is_server_relay_supported() const {
     return active_mode == MODE_SERVER || active_mode == MODE_CLIENT;
 }
 
-/****************************************
- * _get_connection_status
- * Description: Returns the connection status of this multiplayer instance. Can be either
- * CONNECTION_DISCONNECTED, CONNECTION_CONNECTING, or CONNECTION_CONNECTED.
- ****************************************/
 MultiplayerPeer::ConnectionStatus EOSGMultiplayerPeer::_get_connection_status() const {
     return connection_status;
 }
 
-/****************************************
- * set_local_user_id
- * Description: Static method that sets the local user id for the game. This is called when
- * players first log into the connect interface. This needs to be done for the multiplayer instance
- * to work.
- ****************************************/
 void EOSGMultiplayerPeer::set_local_user_id(const String &p_local_user_id) {
     CharString local_user_id = p_local_user_id.utf8();
     s_local_user_id = eosg_string_to_product_user_id(local_user_id.get_data());
@@ -857,14 +684,6 @@ String EOSGMultiplayerPeer::get_local_user_id() {
     return local_user_id;
 }
 
-/****************************************
- * _broadcast
- * Parameters:
- *   packet - The packet to be broadcasted.
- *   exclude - The peer that is excluded from receiving the packet.
- * Description: Broadcast the given packet to all connected peers, except for the peer given by the
- * exclude parameter.
- ****************************************/
 Error EOSGMultiplayerPeer::_broadcast(const EOSGPacket &packet, int exclude) {
     ERR_FAIL_COND_V_MSG(packet.packet_size() > _get_max_packet_size(), ERR_OUT_OF_MEMORY, "Failed to send packet. Packet exceeds max size limits.");
 
@@ -895,13 +714,6 @@ Error EOSGMultiplayerPeer::_broadcast(const EOSGPacket &packet, int exclude) {
     return OK;
 }
 
-/****************************************
- * _send_to
- * Parameters:
- *   remote_peer - The peer to send the packet to.
- *   packet - The packet being sent.
- * Description: Sends a packet to the given peer identified by the product user id.
- ****************************************/
 Error EOSGMultiplayerPeer::_send_to(const EOS_ProductUserId &remote_peer, const EOSGPacket &packet) {
     ERR_FAIL_COND_V_MSG(packet.packet_size() > _get_max_packet_size(), ERR_OUT_OF_MEMORY, "Failed to send packet. Packet exceeds max size limits.");
 
@@ -926,14 +738,6 @@ Error EOSGMultiplayerPeer::_send_to(const EOS_ProductUserId &remote_peer, const 
     return OK;
 }
 
-/****************************************
- * _find_connection_request
- * Parameters:
- *   remote_user - The user to look for a connection request.
- *   out_request - An out parameter that returns the found connection request.
- * Description: Looks for a connection request in the pending connection request list for the given remote user.
- * Method returns true if a connection request was found for the user. False otherwise.
- ****************************************/
 bool EOSGMultiplayerPeer::_find_connection_request(const String &remote_user, EOS_ProductUserId &out_request) {
     for (const EOS_ProductUserId &remote_user_id : pending_connection_requests) {
         String remote_user_id_str = eosg_product_user_id_to_string(remote_user_id);
@@ -945,14 +749,6 @@ bool EOSGMultiplayerPeer::_find_connection_request(const String &remote_user, EO
     return false;
 }
 
-/****************************************
- * _convert_transfer_mode_to_eos_reliability
- * Parameters:
- *   mode - The transfer mode to convert.
- * Description: A helper function that converts the given transfer mode to matching packet reliability.
- * If TRANSFER_MODE_UNRELIABLE_ORDED is passed, the function returns EOS_PR_ReliableOrdered because EOS
- * does not support unreliable ordered
- ****************************************/
 EOS_EPacketReliability EOSGMultiplayerPeer::_convert_transfer_mode_to_eos_reliability(TransferMode mode) const {
     switch (mode) {
         case TRANSFER_MODE_UNRELIABLE:
@@ -966,12 +762,6 @@ EOS_EPacketReliability EOSGMultiplayerPeer::_convert_transfer_mode_to_eos_reliab
     }
 }
 
-/****************************************
- * _convert_eos_reliability_to_transfer_mode
- * Parameters:
- *   reliability - The packet reliability to convert.
- * Description: A helper function that converts the given packet reliability to a matching transfer mode.
- ****************************************/
 MultiplayerPeer::TransferMode EOSGMultiplayerPeer::_convert_eos_reliability_to_transfer_mode(EOS_EPacketReliability reliability) const {
     switch (reliability) {
         case EOS_EPacketReliability::EOS_PR_UnreliableUnordered:
@@ -983,14 +773,6 @@ MultiplayerPeer::TransferMode EOSGMultiplayerPeer::_convert_eos_reliability_to_t
     }
 }
 
-/****************************************
- * _disconnect_remote_user
- * Parameters:
- *   remote_user - The remote user id of the user to close the connection.
- * Description: Closes the connection with the given remote user. This is done on the EOS side
- * and is called right before the peer with the remote user id is removed from the multiplayer
- * instance (see _disconnect_peer()).
- ****************************************/
 void EOSGMultiplayerPeer::_disconnect_remote_user(const EOS_ProductUserId &remote_user) {
     EOS_P2P_CloseConnectionOptions options;
     options.ApiVersion = EOS_P2P_CLOSECONNECTION_API_LATEST;
@@ -1002,22 +784,9 @@ void EOSGMultiplayerPeer::_disconnect_remote_user(const EOS_ProductUserId &remot
     ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to close peer connection. Invalid parameters.");
 }
 
-/****************************************
- * _peer_connection_established_callback
- * Parameters:
- *   data - data retrieved from the connection established callback.
- * Description: A callback that is called by EOSGPacketPeerMediator when it receives a peer connection
- * established notification. The data contains the local user id of this instance, the remote user id of
- * peer who just connected, the socket id that the remote peer connected to, the connection type (which tells
- * you whether it was a new connection or a re-connection), and the network type (which tells you if it is a direct
- * connection or a relay server is being used.) When a connection is established for the first time and the instance
- * is not a client, a packet will be sent back to the newly connected peer with the EVENT_RECIEVE_PEER_ID event.
- * This is how servers and mesh instances peers exchange their peer ids with newly connected peers.
- ****************************************/
 void EOSGMultiplayerPeer::peer_connection_established_callback(const EOS_P2P_OnPeerConnectionEstablishedInfo *data) {
     if (data->ConnectionType == EOS_EConnectionEstablishedType::EOS_CET_NewConnection &&
-            active_mode != MODE_CLIENT) { //We're either a server or mesh
-        //Send peer id to connected peer
+            active_mode != MODE_CLIENT) {
         EOSGPacket packet;
         packet.set_event(EVENT_RECIEVE_PEER_ID);
         packet.set_channel(CH_RELIABLE);
@@ -1042,32 +811,16 @@ void EOSGMultiplayerPeer::peer_connection_established_callback(const EOS_P2P_OnP
     emit_signal("peer_connection_established", ret);
 }
 
-/****************************************
- * remote_connection_closed_callback
- * Parameters:
- *   data - data retrieved from the connection closed callback.
- * Description: A callback that is called by EOSGPacketPeerMediator when it receives a remote connection
- * closed notification. The data contains the local user id of this instance, the remote user id of
- * peer whose connection has closed, the socket id that the remote peer was previously connected to,
- * and the reason for the disconnection (Which could be a LOT of different reasons, like timeouts, failed
- * connections, remotely disconnected, etc.). When a connection is closed, the instance checks if there
- * was a connection request associated with the connection. If there was, then remove the connection request
- * from the pending connection requests. If the peer was already previously connected, remove the peer
- * from the instance. If this instance is a client when the callback is called it either means the client
- * has disconnected locally or connection with the server has failed.
- ****************************************/
 void EOSGMultiplayerPeer::remote_connection_closed_callback(const EOS_P2P_OnRemoteConnectionClosedInfo *data) {
     String local_user_id_str = eosg_product_user_id_to_string(data->LocalUserId);
     String remote_user_id_str = eosg_product_user_id_to_string(data->RemoteUserId);
     int reason = static_cast<int>(data->Reason);
 
-    //attempt to remove connection request if there was one.
     EOS_ProductUserId remote_user_id;
     if (_find_connection_request(remote_user_id_str, remote_user_id)) {
         pending_connection_requests.erase(remote_user_id);
     }
 
-    //Attempt to remove peer;
     int peer_id = get_peer_id(remote_user_id_str);
     if (peer_id != 0) {
         _clear_peer_packet_queue(peer_id);
@@ -1075,14 +828,11 @@ void EOSGMultiplayerPeer::remote_connection_closed_callback(const EOS_P2P_OnRemo
         emit_signal("peer_disconnected", peer_id);
     }
 
-    //If this callback is called when we're a client and the reason isn't due to the local user closing the connection,
-    //it probably means the connection to the server has failed. Close the peer in this case.
     if (active_mode == MODE_CLIENT && data->Reason != EOS_EConnectionClosedReason::EOS_CCR_ClosedByLocalUser) {
         EOSGPacketPeerMediator::get_singleton()->unregister_peer(this);
         _close();
     }
 
-    //The peer has closed their connection. Once all peers have been removed, unregister from the mediator
     if (connection_status == CONNECTION_DISCONNECTED && peers.is_empty()) {
         EOSGPacketPeerMediator::get_singleton()->unregister_peer(this);
     }
@@ -1095,13 +845,6 @@ void EOSGMultiplayerPeer::remote_connection_closed_callback(const EOS_P2P_OnRemo
     emit_signal("peer_connection_closed", ret);
 }
 
-/****************************************
- * peer_connection_interrupted_callback
- * Parameters:
- *   data - data retrieved from the connection interrupted callback.
- * Description: A callback that is called by EOSGPacketPeerMediator when it receives a peer connection
- * interrupted notification. Callback only emits a signal containing the data when it is called.
- ****************************************/
 void EOSGMultiplayerPeer::peer_connection_interrupted_callback(const EOS_P2P_OnPeerConnectionInterruptedInfo *data) {
     String local_user_id_str = eosg_product_user_id_to_string(data->LocalUserId);
     String remote_user_id_str = eosg_product_user_id_to_string(data->RemoteUserId);
@@ -1112,15 +855,6 @@ void EOSGMultiplayerPeer::peer_connection_interrupted_callback(const EOS_P2P_OnP
     emit_signal("peer_connection_interrupted", ret);
 }
 
-/****************************************
- * connection_request_callback
- * Parameters:
- *   data - Contains data about the connection request received.
- * Description: A callback that is called by EOSGPacketPeerMediator when it receives a connection request
- * for this multiplayer instance. If this instance is a server or a mesh, the connection request is pushed
- * to the list of pending connection requests. If this instance is a client, the connection request is ignored.
- * If auto-accepting connection requests is set to true, the connection request is accepted immediately.
- ****************************************/
 void EOSGMultiplayerPeer::connection_request_callback(const ConnectionRequestData &data) {
     if (active_mode == MODE_CLIENT || is_refusing_new_connections())
         return;
@@ -1141,21 +875,12 @@ void EOSGMultiplayerPeer::connection_request_callback(const ConnectionRequestDat
     accept_connection_request(data.remote_user_id);
 }
 
-/****************************************
- * ~EOSGMultiplayerPeer
- * Description: Destructor. Closes the multiplayer instance if it is still active.
- ****************************************/
 EOSGMultiplayerPeer::~EOSGMultiplayerPeer() {
     if (active_mode != MODE_NONE) {
         _close();
     }
 }
 
-/****************************************
- * EOSGPacket::prepare
- * Description: Prepares the packet for sending. Allocates memory for the packet if not done so already.
- * Sets the packet header.
- ****************************************/
 void EOSGMultiplayerPeer::EOSGPacket::prepare() {
     if (packet == nullptr) {
         _alloc_packet();
@@ -1166,14 +891,6 @@ void EOSGMultiplayerPeer::EOSGPacket::prepare() {
     memcpy(packet->ptrw() + INDEX_PEER_ID, &from, sizeof(int));
 }
 
-/****************************************
- * EOSGPacket::store_payload
- * Parameters:
- *   payload_data - pointer to the payload data to be stored in the packet.
- *   payload_size_bytes - size of the payload in bytes.
- * Description: Stores the passed payload data into the packet. Allocates the packet to the correct
- * size so that it can fit the payload.
- ****************************************/
 void EOSGMultiplayerPeer::EOSGPacket::store_payload(const uint8_t *payload_data, const uint32_t payload_size_bytes) {
     if (packet == nullptr) {
         _alloc_packet(payload_size_bytes + PACKET_HEADER_SIZE);
@@ -1185,11 +902,6 @@ void EOSGMultiplayerPeer::EOSGPacket::store_payload(const uint8_t *payload_data,
     memcpy(packet->ptrw() + INDEX_PAYLOAD_DATA, payload_data, payload_size_bytes);
 }
 
-/****************************************
- * EOSGSocket::close
- * Description: Closes the socket. Closes all connections with peers who are currently
- * connected. Clears the packet queue.
- ****************************************/
 void EOSGMultiplayerPeer::EOSGSocket::close() {
     clear_packet_queue();
 
@@ -1200,11 +912,6 @@ void EOSGMultiplayerPeer::EOSGSocket::close() {
     IEOS::get_singleton()->_p2p_close_all_connections(&options);
 }
 
-/****************************************
- * EOSGSocket::close
- * Description: Closes the socket. Closes all connections with peers who are currently
- * connected. Clears the packet queue.
- ****************************************/
 void EOSGMultiplayerPeer::EOSGSocket::clear_packets_from_peer(int p_peer) {
     List<List<EOSGPacket>::Element *> del;
     for (List<EOSGPacket>::Element *e = incoming_packets.front(); e != nullptr; e = e->next()) {
@@ -1217,25 +924,14 @@ void EOSGMultiplayerPeer::EOSGSocket::clear_packets_from_peer(int p_peer) {
     }
 }
 
-/****************************************
- * EOSGSocket::_socket_id_is_valid
- * Parameters:
- *  socket_id: The socket id to validate.
- * Description: Validates a socket id. Checks if there are any invalid characters.
- * Also checks if the socket id is empty and if it meets the length requirements.
- * Socket id's can only contain alpha-numeric characters. If there
- * are any invalid characters in the socket id or if it's empty or exceeds the
- * character length limit, the method returns false.
- ****************************************/
 bool EOSGMultiplayerPeer::EOSGSocket::_socket_id_is_valid(const String &socket_id) {
     if (socket_id.is_empty())
-        return false; //socket id should not be empty
+        return false;
 
     if (socket_id.length() >= EOS_P2P_SOCKETID_SOCKETNAME_SIZE) {
-        return false; //socket id should not be longer than EOS_P2P_SOCKETID_SOCKETNAME_SIZE - 1 characters
+        return false;
     }
 
-    //The ranges of certain characters in the ascii table.
     int numeric_range_min = 48;
     int numeric_range_max = 57;
     int alpha_capitalized_range_min = 65;
@@ -1252,7 +948,7 @@ bool EOSGMultiplayerPeer::EOSGSocket::_socket_id_is_valid(const String &socket_i
         } else if (str[i] >= alpha_lowercase_range_min && str[i] <= alpha_lowercase_range_max) {
             continue;
         } else {
-            return false; //Invalid character found
+            return false;
         }
     }
     return true;

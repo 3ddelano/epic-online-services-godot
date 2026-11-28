@@ -9,7 +9,6 @@ void IEOS::_bind_methods() {
     ClassDB::bind_static_method("IEOS", D_METHOD("tick"), &IEOS::tick);
     IEOS_BIND_METHOD(is_operation_complete);
 
-    // EOS Methods
     IEOS_BIND_METHOD(achievements_interface_copy_achievement_definition_v2_by_achievement_id);
     IEOS_BIND_METHOD(achievements_interface_copy_achievement_definition_v2_by_index);
     IEOS_BIND_METHOD(achievements_interface_copy_player_achievement_by_achievement_id);
@@ -570,7 +569,7 @@ IEOS::~IEOS() {
 }
 
 void IEOS::tick() {
-    if (singleton != nullptr && IEOS::get_singleton()->s_platformInterface != nullptr && IEOS::get_singleton()->isEOSValid) {
+    if (singleton != nullptr && IEOS::get_singleton()->s_platformInterface != nullptr && IEOS::get_singleton()->isEOSPlatformCreated) {
         EOS_Platform_Tick(IEOS::get_singleton()->s_platformInterface);
     }
 }

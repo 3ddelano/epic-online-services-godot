@@ -25,13 +25,10 @@ with tempfile.TemporaryDirectory(prefix='eosg-issue31-') as directory:
     project = Path(directory)
     copied = project / framework.name
     shutil.copytree(framework, copied)
-    # Only the temporary copy gets a replacement SDK. The real SDK is re-exported
-    # for pure helpers, including EOS_EResult_IsOperationComplete.
     real_sdk = project / 'libEOSSDK-real.dylib'
     shutil.copy2(sdk / 'Bin/libEOSSDK-Mac-Shipping.dylib', real_sdk)
     subprocess.run(['install_name_tool', '-id', str(real_sdk), str(real_sdk)], check=True)
     subprocess.run(['codesign', '--force', '--sign', '-', str(real_sdk)], check=True, capture_output=True)
-    # Match the installed SDK's declarations so every stub has the exact ABI.
     declarations = {}
     for header in (sdk / 'Include').glob('*.h'):
         for result_type, name, parameters in re.findall(
