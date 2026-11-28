@@ -64,8 +64,8 @@ void EOSGPacketPeerMediator::_on_process_frame() {
 
         if (next_packet_available) {
             PackedByteArray packet_data;
-            packet_data.resize(max_packet_size);
-            uint32_t buffer_size;
+            packet_data.resize(max_packet_size > 0 ? max_packet_size : 1);
+            uint32_t buffer_size = 0;
             uint8_t channel;
             EOS_P2P_SocketId socket;
             EOS_ProductUserId remote_user;
@@ -74,6 +74,13 @@ void EOSGPacketPeerMediator::_on_process_frame() {
 
             ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to get packet! Invalid parameters.");
             ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_NotFound, "Failed to get packet! Packet is too large. This should not have happened.");
+
+            if (result != EOS_EResult::EOS_Success) {
+                break;
+            }
+            if (buffer_size < static_cast<uint32_t>(EOSGMultiplayerPeer::PACKET_HEADER_SIZE)) {
+                continue;
+            }
 
             if (!socket_packet_queues.has(socket_id_str))
                 return;
