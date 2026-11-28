@@ -25,6 +25,12 @@ Godot peer ids are exchanged in-band, in the packet header event byte:
 - A peer id that is below 1, already in use, or equal to our own id gets the connection closed.
 - If a known remote user arrives with a new peer id, it reconnected from a new multiplayer instance: its old peer id is removed.
 
+### Packet sender verification
+
+The peer id in a data packet header is written by the remote side, so it is not trusted on its own. `_poll` accepts an `EVENT_STORE_PACKET` only if the header peer id is the one mapped to the EOS remote user the packet arrived from. Packets that fail the check are dropped, including packets from users who are connected at the EOS level but have not completed the peer id handshake.
+
+This does not break server relay. A server forwards client-to-client traffic by sending it again through `_put_packet`, which writes the server's own peer id (1) in the header; the original sender is carried inside the MultiplayerAPI payload. So the header always names the directly connected sender, in server, client and mesh modes.
+
 ### Transfer modes
 
 EOS has no unreliable-ordered reliability. `_set_transfer_mode(TRANSFER_MODE_UNRELIABLE_ORDERED)` warns and stores `TRANSFER_MODE_RELIABLE`. `_convert_transfer_mode_to_eos_reliability` also maps unreliable-ordered to `EOS_PR_ReliableOrdered` as a defensive fallback.

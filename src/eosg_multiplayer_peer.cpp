@@ -566,7 +566,7 @@ void EOSGMultiplayerPeer::_poll() {
         switch (event) {
             case Event::EVENT_STORE_PACKET: {
                 uint32_t peer_id = *reinterpret_cast<uint32_t *>(data_ptr->ptrw() + INDEX_PEER_ID);
-                if (!peers.has(peer_id)) {
+                if (!peers.has(peer_id) || get_peer_id(packet_data.get_sender()) != static_cast<int>(peer_id)) {
                     return;
                 }
 
