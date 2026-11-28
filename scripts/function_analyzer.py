@@ -1,5 +1,8 @@
 import os
 import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
 
 
 def extract_function_names(sdk_path):
@@ -36,8 +39,8 @@ def find_function_calls(src_path, function_names):
 
 
 def main():
-    sdk_path = 'thirdparty/eos-sdk/SDK'
-    src_path = 'src'
+    sdk_path = REPO / 'thirdparty/eos-sdk/SDK'
+    src_path = REPO / 'src'
 
     whitelist = ['EOS_Achievements_CopyAchievementDefinitionByIndex',
                  'EOS_Achievements_CopyAchievementDefinitionByAchievementId',
@@ -65,7 +68,7 @@ def main():
         if "RemoveNotify" in function: continue
 
         uncalled_count += 1
-        print(f"{function} : {function_declarations[function]}")
+        print(f"{function} : {os.path.relpath(function_declarations[function], REPO)}")
 
     print(f"\nTotal number of SDK functions not called by the plugin: {uncalled_count}")
 
