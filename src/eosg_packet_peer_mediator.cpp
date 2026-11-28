@@ -192,7 +192,7 @@ void EOSGPacketPeerMediator::clear_packet_queue(const String &socket_id) {
  * clear_packets_from_remote_user
  * Parameters:
  *   socket_id - The socket to clear packets from.
- *	remote_user_id - The user to remove packets from.
+ *   remote_user_id - The user to remove packets from.
  * Description: Removes all packets queued for the given socket and from the given remote user.
  * This is usually called when a peer disconnects. All packets from that peer are removed.
  ****************************************/
@@ -257,8 +257,8 @@ void EOSGPacketPeerMediator::_terminate() {
 /****************************************
  * get_packet_count_from_remote_user
  * Parameters:
- *	remote_user - The user to count packets for.
- * 	socket_id - The socket to count packets for.
+ *   remote_user - The user to count packets for.
+ *   socket_id - The socket to count packets for.
  * Description: Counts the number of packets from the given remote user and for
  * the given socket. Returns the packet count.
  ****************************************/
@@ -276,7 +276,7 @@ int EOSGPacketPeerMediator::get_packet_count_from_remote_user(const String &remo
 /****************************************
  * next_packet_is_peer_id_packet
  * Parameters:
- * 	socket_id - The socket to check
+ *   socket_id - The socket to check
  * Description: Checks if there is a peer id packet queued for the given socket.
  * Returns true if there is, false otherwise.
  ****************************************/
@@ -294,7 +294,7 @@ bool EOSGPacketPeerMediator::next_packet_is_peer_id_packet(const String &socket_
 /****************************************
  * _on_peer_connection_established
  * Parameters:
- * 	data - Data returned from the notification
+ *   data - Data returned from the notification
  * Description: An EOS callback that is called when a connection is established with a peer.
  * Forwards the data to the appropriate multiplayer instance using the socket id provided in the data.
  ****************************************/
@@ -308,7 +308,7 @@ void EOS_CALL EOSGPacketPeerMediator::_on_peer_connection_established(const EOS_
 /****************************************
  * _on_peer_connection_interrupted
  * Parameters:
- * 	data - Data returned from the notification
+ *   data - Data returned from the notification
  * Description: An EOS callback that is called when the connection with a peer is interrupted.
  * Forwards the data to the appropriate multiplayer instance using the socket id provided in the data.
  ****************************************/
@@ -322,7 +322,7 @@ void EOS_CALL EOSGPacketPeerMediator::_on_peer_connection_interrupted(const EOS_
 /****************************************
  * _on_remote_connection_closed
  * Parameters:
- * 	data - Data returned from the notification
+ *   data - Data returned from the notification
  * Description: An EOS callback that is called when the connection with a peer is closed.
  * Checks to see if there were any connection requests associated with the closed connection.
  * If so, it removes that connection request. Forwards the data to the appropriate multiplayer instance using
@@ -354,7 +354,7 @@ void EOS_CALL EOSGPacketPeerMediator::_on_remote_connection_closed(const EOS_P2P
 /****************************************
  * _on_incoming_connection_request
  * Parameters:
- * 	data - Data returned from the notification
+ *   data - Data returned from the notification
  * Description: An EOS callback that is called when a connection request is received.
  * Checks if there are any peers available to receive the connection request using
  * the destination socket id. If there isn't, stores the connection request for later.
@@ -381,7 +381,7 @@ void EOS_CALL EOSGPacketPeerMediator::_on_incoming_connection_request(const EOS_
 /****************************************
  * _on_connect_interface_login
  * Parameters:
- * 	data - Contains info about the login.
+ *   data - Contains info about the login.
  * Description: Called when the user logs into the connect interface. Sets the
  * local user id received from the login and initialized EOSGPacketPeerMediator.
  ****************************************/
@@ -476,7 +476,7 @@ bool EOSGPacketPeerMediator::_add_connection_request_callback() {
 /****************************************
  * _forward_pending_connection_requests
  * Parameters:
- *	peer - The peer to forward connection requests to.
+ *   peer - The peer to forward connection requests to.
  * Description: Attempts to forward any pending connection requests to the given multiplayer instance.
  * If none of the pending requests match the multiplayer instance's socket, then no connection requests
  * are forwarded.
