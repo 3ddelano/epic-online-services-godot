@@ -360,18 +360,7 @@ static Variant eosg_presence_presence_modification_to_wrapper(EOS_HPresenceModif
 
 #include "gen/achievements_interface_utils.h"
 
-static Variant eosg_stats_stat_to_dict_and_release(EOS_Stats_Stat *stat) {
-    if (stat == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["name"] = EOSG_GET_STRING(stat->Name);
-    ret["start_time"] = stat->StartTime;
-    ret["end_time"] = stat->EndTime;
-    ret["value"] = stat->Value;
-    EOS_Stats_Stat_Release(stat);
-    return ret;
-}
+#include "gen/stats_interface_utils.h"
 
 static Variant eosg_leaderboards_definition_to_dict_and_release(EOS_Leaderboards_Definition *definition) {
     if (definition == nullptr) {

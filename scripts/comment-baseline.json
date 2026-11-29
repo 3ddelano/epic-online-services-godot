@@ -11,7 +11,6 @@
   ],
   "sample/addons/epic-online-services-godot/eos.gd": [
     "# Array[Dictionary] {offer_id: String}",
-    "# Array[Dictionary] {stat_name: String, ingest_amount: int}",
     "# Copyright (c) 2023-present Delano Lourenco",
     "# JoinRoomFlags",
     "# MIT License",

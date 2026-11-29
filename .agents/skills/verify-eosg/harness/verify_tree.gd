@@ -537,8 +537,10 @@ class Driver extends Node:
 		if r.has("error"):
 			return r.error
 		var c: Control = r.node
+		if c is SpinBox:
+			c = (c as SpinBox).get_line_edit()
 		if not (c is LineEdit or c is TextEdit):
-			return _err("not_editable", "%s is a %s; type needs a LineEdit or TextEdit" % [c.name, c.get_class()])
+			return _err("not_editable", "%s is a %s; type needs a LineEdit, TextEdit or SpinBox" % [c.name, c.get_class()])
 		if not c.has_focus():
 			var clicked := await _click_control(c)
 			if not clicked.ok:
