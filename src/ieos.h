@@ -260,14 +260,7 @@ public:
     void ui_interface_show_native_profile(Ref<RefCounted> options);
     void ui_interface_show_report_player(Ref<RefCounted> options);
 
-    Dictionary kws_interface_copy_permission_by_index(Ref<RefCounted> options);
-    void kws_interface_create_user(Ref<RefCounted> options);
-    Dictionary kws_interface_get_permission_by_key(Ref<RefCounted> options);
-    int kws_interface_get_permissions_count(Ref<RefCounted> options);
-    void kws_interface_query_age_gate(Ref<RefCounted> options);
-    void kws_interface_query_permissions(Ref<RefCounted> options);
-    void kws_interface_request_permissions(Ref<RefCounted> options);
-    void kws_interface_update_parent_email(Ref<RefCounted> options);
+#include "gen/kws_interface_methods.h"
 
     int metrics_interface_begin_player_session(Ref<RefCounted> options);
     int metrics_interface_end_player_session(Ref<RefCounted> options);

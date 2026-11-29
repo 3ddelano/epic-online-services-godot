@@ -129,14 +129,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(friends_interface_query_friends);
     IEOS_BIND_METHOD(friends_interface_reject_invite);
     IEOS_BIND_METHOD(friends_interface_send_invite);
-    IEOS_BIND_METHOD(kws_interface_copy_permission_by_index);
-    IEOS_BIND_METHOD(kws_interface_create_user);
-    IEOS_BIND_METHOD(kws_interface_get_permission_by_key);
-    IEOS_BIND_METHOD(kws_interface_get_permissions_count);
-    IEOS_BIND_METHOD(kws_interface_query_age_gate);
-    IEOS_BIND_METHOD(kws_interface_query_permissions);
-    IEOS_BIND_METHOD(kws_interface_request_permissions);
-    IEOS_BIND_METHOD(kws_interface_update_parent_email);
+#include "gen/kws_interface_bind_methods.h"
     IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_definition_by_index);
     IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id);
     IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_record_by_index);
@@ -395,12 +388,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(friends_interface_query_friends_callback);
     IEOS_BIND_SIGNAL(friends_interface_reject_invite_callback);
     IEOS_BIND_SIGNAL(friends_interface_send_invite_callback);
-    IEOS_BIND_SIGNAL(kws_interface_create_user_callback);
-    IEOS_BIND_SIGNAL(kws_interface_permissions_update_received_callback);
-    IEOS_BIND_SIGNAL(kws_interface_query_age_gate_callback);
-    IEOS_BIND_SIGNAL(kws_interface_query_permissions_callback);
-    IEOS_BIND_SIGNAL(kws_interface_request_permissions_callback);
-    IEOS_BIND_SIGNAL(kws_interface_update_parent_email_callback);
+#include "gen/kws_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_definitions_callback);
     IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_ranks_callback);
     IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_user_scores_callback);
