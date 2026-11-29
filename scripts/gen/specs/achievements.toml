@@ -1,0 +1,14 @@
+name = "Achievements"
+signals = ["AchievementsUnlockedV2"]
+constants = { UNLOCK_TIME_UNDEFINED = "EOS_ACHIEVEMENTS_ACHIEVEMENT_UNLOCKTIME_UNDEFINED" }
+
+[functions]
+CopyAchievementDefinitionV2ByAchievementId = {}
+CopyAchievementDefinitionV2ByIndex = {}
+CopyPlayerAchievementByAchievementId = { local_user_defaults = ["TargetUserId"] }
+CopyPlayerAchievementByIndex = {}
+GetAchievementDefinitionCount = {}
+GetPlayerAchievementCount = {}
+QueryDefinitions = {}
+QueryPlayerAchievements = { local_user_defaults = ["TargetUserId"] }
+UnlockAchievements = {}
