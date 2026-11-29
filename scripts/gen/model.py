@@ -1,0 +1,274 @@
+import re
+import tomllib
+from dataclasses import dataclass
+
+from naming import lower_first, plural, singular, snake
+
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "uint32"}
+OPTION_ARRAY_TYPES = {"const char**": "string_array"}
+CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "uint32_t": "int"}
+STRUCT_TYPES = {"const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
+COUNT_TYPES = ("int32_t", "uint32_t")
+SKIPPED_OPTION_FIELDS = ("ApiVersion",)
+SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
+LOCAL_USER = "LocalUserId"
+INTEGER = re.compile(r"-?\d+")
+
+
+class SpecError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class OptionField:
+    field: str
+    type: str
+    name: str
+    default: str | None
+    count: str | None
+    item: str | None
+
+
+@dataclass(frozen=True)
+class CallbackField:
+    field: str
+    type: str
+    name: str
+
+
+@dataclass(frozen=True)
+class StructField:
+    field: str
+    type: str
+    key: str
+    count: str | None = None
+    item: str | None = None
+    fields: tuple = ()
+
+
+@dataclass(frozen=True)
+class Struct:
+    name: str
+    var: str
+    converter: str
+    fields: tuple
+
+
+@dataclass(frozen=True)
+class Output:
+    struct: Struct
+    var: str
+    key: str
+
+
+@dataclass(frozen=True)
+class Function:
+    name: str
+    kind: str
+    short_name: str
+    godot_name: str
+    options: tuple
+    callback: tuple
+    callback_info: str | None
+    out: Output | None
+
+
+@dataclass(frozen=True)
+class Interface:
+    name: str
+    handle: str
+    godot_prefix: str
+    gd_constants: tuple
+    signals: tuple
+    structs: tuple
+    functions: tuple
+
+    @property
+    def eos_prefix(self):
+        return f"EOS_{self.name}"
+
+    @property
+    def api_prefix(self):
+        return f"EOS_{self.name.upper()}"
+
+    @property
+    def gd_interface_class(self):
+        return f"{self.name}Interface"
+
+    @property
+    def signal_names(self):
+        names = [f"{self.godot_prefix}_{s}_callback" for s in self.signals]
+        names += [f"{f.godot_name}_callback" for f in self.functions if f.kind == "async"]
+        return tuple(sorted(names))
+
+
+def _take(table, where, required=(), optional=()):
+    if not isinstance(table, dict):
+        raise SpecError(f"{where}: expected a table")
+    unknown = sorted(set(table) - set(required) - set(optional))
+    if unknown:
+        raise SpecError(f"{where}: unknown keys {unknown}")
+    missing = [k for k in required if k not in table]
+    if missing:
+        raise SpecError(f"{where}: missing keys {missing}")
+    return [table.get(k) for k in (*required, *optional)]
+
+
+def _ordered(fields, is_array):
+    local = [f for f in fields if f.name == LOCAL_USER]
+    scalars = [f for f in fields if f.name != LOCAL_USER and not is_array(f)]
+    arrays = [f for f in fields if f.name != LOCAL_USER and is_array(f)]
+    return local + scalars + arrays
+
+
+def _count_partner(fields, index, where):
+    candidates = [fields[i] for i in (index - 1, index + 1)
+                  if 0 <= i < len(fields) and fields[i].name.endswith("Count") and fields[i].type in COUNT_TYPES]
+    if len(candidates) != 1:
+        raise SpecError(f"{where}.{fields[index].name}: expected exactly one adjacent count field, found {len(candidates)}")
+    return candidates[0]
+
+
+def _pair_arrays(fields, is_array, where):
+    counts = {}
+    for i, field in enumerate(fields):
+        if is_array(field):
+            counts[field.name] = _count_partner(fields, i, where)
+    used = {c.name for c in counts.values()}
+    return [f for f in fields if f.name not in used], counts
+
+
+def _options(sdk, struct_name, local_user_defaults, where):
+    struct = sdk.struct(struct_name)
+    fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
+    is_array = lambda f: f.type in OPTION_ARRAY_TYPES
+    fields, counts = _pair_arrays(fields, is_array, struct_name)
+    by_name = {f.name: f for f in fields}
+    for name in local_user_defaults:
+        if name not in by_name or by_name[name].type != "EOS_ProductUserId":
+            raise SpecError(f"{where}: local_user_defaults {name!r} is not an EOS_ProductUserId field of {struct_name}")
+    options = []
+    for field in _ordered(fields, is_array):
+        kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type)
+        if kind is None:
+            raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
+        name = snake(field.name)
+        default = "local_user" if field.name == LOCAL_USER or field.name in local_user_defaults else None
+        if default and kind != "product_user_id":
+            raise SpecError(f"{struct_name}.{field.name}: only EOS_ProductUserId fields can default to the local user")
+        count = counts[field.name].name if field.name in counts else None
+        options.append(OptionField(field.name, kind, name, default, count, singular(name) if count else None))
+    return tuple(options)
+
+
+def _callback(sdk, info_name):
+    struct = sdk.struct(info_name)
+    fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS]
+    result = []
+    for field in _ordered(fields, lambda f: False):
+        if field.type not in CALLBACK_TYPES:
+            raise SpecError(f"{info_name}.{field.name}: unsupported callback type {field.type!r}")
+        result.append(CallbackField(field.name, CALLBACK_TYPES[field.type], snake(field.name)))
+    return tuple(result)
+
+
+def _element_fields(sdk, struct_name):
+    fields = []
+    for field in sdk.struct(struct_name).fields:
+        if field.name in SKIPPED_OPTION_FIELDS:
+            continue
+        if field.type not in STRUCT_TYPES:
+            raise SpecError(f"{struct_name}.{field.name}: unsupported array element type {field.type!r}")
+        fields.append(StructField(field.name, STRUCT_TYPES[field.type], snake(field.name)))
+    return tuple(fields)
+
+
+def _struct(sdk, iface_name, full_name):
+    prefix = f"EOS_{iface_name}_"
+    if not full_name.startswith(prefix):
+        raise SpecError(f"{full_name}: output structs must belong to the {iface_name} interface")
+    sdk.function(f"{full_name}_Release")
+    short = full_name[len(prefix):]
+    struct = sdk.struct(full_name)
+    fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS]
+    is_array = lambda f: f.type.startswith("const EOS_") and f.type.endswith("*") and not f.type.endswith("**")
+    fields, counts = _pair_arrays(fields, is_array, full_name)
+    result = []
+    for field in _ordered(fields, is_array):
+        if is_array(field):
+            key = plural(snake(field.name))
+            element = field.type[len("const "):-1]
+            result.append(StructField(field.name, "array", key, counts[field.name].name, singular(key), _element_fields(sdk, element)))
+        elif field.type in STRUCT_TYPES:
+            result.append(StructField(field.name, STRUCT_TYPES[field.type], snake(field.name)))
+        else:
+            raise SpecError(f"{full_name}.{field.name}: unsupported output field type {field.type!r}")
+    var = snake(short)
+    return Struct(short, var, f"eosg_{snake(iface_name)}_{var}_to_dict_and_release", tuple(result))
+
+
+def _function(sdk, iface_name, godot_prefix, name, table, where, structs):
+    (local_user_defaults,) = _take(table, where, optional=("local_user_defaults",))
+    eos_name = f"EOS_{iface_name}_{name}"
+    declaration = sdk.function(eos_name)
+    params = declaration.params
+    if len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or params[1].type != f"const {eos_name}Options*":
+        raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const {eos_name}Options* Options, ...)")
+    sdk.define(f"EOS_{iface_name.upper()}_{name.upper()}_API_LATEST")
+    out, callback, callback_info = None, (), None
+    if declaration.result == "uint32_t" and len(params) == 2:
+        kind = "count"
+    elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("**"):
+        kind = "copy"
+        struct_name = params[2].type[:-2]
+        if struct_name not in structs:
+            structs[struct_name] = _struct(sdk, iface_name, struct_name)
+        struct = structs[struct_name]
+        out = Output(struct, lower_first(params[2].name), snake(struct.name))
+    elif (declaration.result == "void" and len(params) == 4 and params[2].type == "void*"
+          and params[3].type.removeprefix("const ") in sdk.callbacks):
+        kind = "async"
+        callback_info = sdk.callbacks[params[3].type.removeprefix("const ")]
+        callback = _callback(sdk, callback_info)
+    else:
+        raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
+    short_name = snake(name)
+    return Function(
+        name=name,
+        kind=kind,
+        short_name=short_name,
+        godot_name=f"{godot_prefix}_{short_name}",
+        options=_options(sdk, f"{eos_name}Options", tuple(local_user_defaults or ()), where),
+        callback=callback,
+        callback_info=callback_info,
+        out=out,
+    )
+
+
+def _constant(sdk, name, define, where):
+    value = sdk.define(define)
+    if not INTEGER.fullmatch(value):
+        raise SpecError(f"{where}.{name}: {define} is {value!r}, only integer constants are supported")
+    return f"const {name}: int = {value}"
+
+
+def load(path, sdk):
+    with open(path, "rb") as f:
+        table = tomllib.load(f)
+    where = path.name
+    name, functions, handle, signals, constants = _take(
+        table, where, ("name", "functions"), ("handle", "signals", "constants"))
+    godot_prefix = f"{snake(name)}_interface"
+    for signal in signals or ():
+        sdk.function(f"EOS_{name}_AddNotify{signal}")
+    structs = {}
+    parsed = [_function(sdk, name, godot_prefix, f, t, f"{where}.functions.{f}", structs) for f, t in functions.items()]
+    return Interface(
+        name=name,
+        handle=handle or f"s_{lower_first(name)}Interface",
+        godot_prefix=godot_prefix,
+        gd_constants=tuple(_constant(sdk, n, d, f"{where}.constants") for n, d in (constants or {}).items()),
+        signals=tuple(snake(s) for s in signals or ()),
+        structs=tuple(sorted(structs.values(), key=lambda s: s.converter)),
+        functions=tuple(sorted(parsed, key=lambda f: f.godot_name)),
+    )

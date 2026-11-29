@@ -22,7 +22,7 @@ eos_sdk_folder = "thirdparty/eos-sdk/SDK/"
 
 
 env.Append(CPPPATH=["src/", eos_sdk_folder + "Include/"])
-sources = Glob("src/*.cpp")
+sources = Glob("src/*.cpp") + Glob("src/gen/*.cpp")
 platform = env["platform"]
 build_target = env["target"]
 

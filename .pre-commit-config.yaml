@@ -11,3 +11,9 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+    -   id: generated-bindings
+        name: generated bindings up to date
+        entry: python3 scripts/gen --check
+        language: system
+        pass_filenames: false
+        files: ^(scripts/gen/|src/gen/|src/ieos\.(h|cpp)$|src/utils\.h$|sample/addons/epic-online-services-godot/eos\.gd$)
