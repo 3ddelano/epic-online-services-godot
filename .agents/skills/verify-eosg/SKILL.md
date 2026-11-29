@@ -54,6 +54,7 @@ $E click host LoginView/HB/Right/LoginButton --shot open-creds \
     --wait-visible LoginView/HB/Right/EnterCredentials
 $E type host IdLineEdit "localhost:4545" --clear   # click to focus, Cmd+A, Backspace, keys
 $E type host TokenLineEdit "host" --submit         # Enter afterwards
+$E type host IngestAmount "102" --clear --submit    # SpinBox: types into its LineEdit, Enter applies
 $E key host Escape
 $E scroll host AchievementsList --to @e23            # mouse wheel until the target is fully visible
 $E scroll host AchievementsList --down 2            # or a fixed number of notches (--up N)
