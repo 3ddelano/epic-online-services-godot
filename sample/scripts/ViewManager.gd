@@ -12,6 +12,7 @@ extends VBoxContainer
 @onready var metrics_btn = %MetricsBtn
 @onready var lobbies_btn = %LobbiesBtn
 @onready var needs_login_btns = %NeedsLoginBtns
+@onready var logs_btn = %LogsBtn
 
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _ready() -> void:
 	ui_btn.pressed.connect(Callable(self, "set_view").bind("UI"))
 	metrics_btn.pressed.connect(Callable(self, "set_view").bind("Metrics"))
 	lobbies_btn.pressed.connect(Callable(self, "set_view").bind("Lobbies"))
+	logs_btn.pressed.connect(_toggle_logs)
 
 
 func get_view(view_name: String):
@@ -46,6 +48,12 @@ func set_view(view_name: String):
 			child.visible = false
 
 	get_view(view_name).visible = true
+
+
+func _toggle_logs():
+	var logs_view = get_view("Logs")
+	logs_view.visible = not logs_view.visible
+	logs_btn.text = "Hide Logs" if logs_view.visible else "Show Logs"
 
 
 func _disable_needs_login_btns():
