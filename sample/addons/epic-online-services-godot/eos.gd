@@ -62,17 +62,17 @@ class Achievements:
 		func _init():
 			super._init("CopyPlayerAchievementByAchievementIdOptions")
 
-		var achievement_id: String
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id = EOSGRuntime.local_product_user_id
+		var achievement_id: String
 
 	class CopyPlayerAchievementByIndexOptions extends BaseClass:
 		func _init():
 			super._init("CopyPlayerAchievementByIndexOptions")
 
-		var achievement_index: int
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
+		var achievement_index: int
 
 	class GetAchievementDefinitionCountOptions extends BaseClass:
 		func _init():
@@ -107,24 +107,17 @@ class Achievements:
 
 		var user_id: String
 		var achievement_ids: Array
+
 		var client_data = null
 
 	class AchievementsInterface:
-		static func copy_achievement_definition_v2_by_achievement_id(
-			options: CopyAchievementDefinitionV2ByAchievementIdOptions
-		) -> Dictionary:
-			return IEOS.achievements_interface_copy_achievement_definition_v2_by_achievement_id(
-				options
-			)
+		static func copy_achievement_definition_v2_by_achievement_id(options: CopyAchievementDefinitionV2ByAchievementIdOptions) -> Dictionary:
+			return IEOS.achievements_interface_copy_achievement_definition_v2_by_achievement_id(options)
 
-		static func copy_achievement_definition_v2_by_index(
-			options: CopyAchievementDefinitionV2ByIndexOptions
-		) -> Dictionary:
+		static func copy_achievement_definition_v2_by_index(options: CopyAchievementDefinitionV2ByIndexOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_achievement_definition_v2_by_index(options)
 
-		static func copy_player_achievement_by_achievement_id(
-			options: CopyPlayerAchievementByAchievementIdOptions
-		) -> Dictionary:
+		static func copy_player_achievement_by_achievement_id(options: CopyPlayerAchievementByAchievementIdOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_player_achievement_by_achievement_id(options)
 
 		static func copy_player_achievement_by_index(options: CopyPlayerAchievementByIndexOptions) -> Dictionary:

@@ -37,6 +37,7 @@ static Variant eosg_achievements_player_achievement_to_dict_and_release(EOS_Achi
     ret["description"] = EOSG_GET_STRING(achievement->Description);
     ret["icon_url"] = EOSG_GET_STRING(achievement->IconURL);
     ret["flavor_text"] = EOSG_GET_STRING(achievement->FlavorText);
+
     Array stat_infos = Array();
     for (int i = 0; i < achievement->StatInfoCount; i++) {
         Dictionary stat_info_dict;
