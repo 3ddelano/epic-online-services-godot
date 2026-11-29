@@ -83,6 +83,11 @@ Every session writes to `.verification/eosg/<YYYYmmdd-HHMMSS>/` (gitignored):
 command and harness reply). Look at screenshots with the Read tool; they are the viewport
 exactly as rendered.
 
+Screenshots for a PR, issue or anything else shared: collapse the EOS logs panel first
+(`$E click host LogsBtn --wait-hidden LogsView`; the button toggles it back). The panel shows
+the client, product, sandbox and deployment ids, Epic and product user ids, and display names.
+Look at every shared screenshot before posting it and make sure none of that is visible.
+
 Proof standards:
 - Drive the real user path: the controls a player would click, in the order they would. Never
   call scripts, setters or signals directly, and never use `--devuser` to prove the login UI.
