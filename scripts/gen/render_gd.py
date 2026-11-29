@@ -17,6 +17,8 @@ def region_start(iface):
 def _var(option):
     if option.default:
         return f"var {option.name} = {GD_DEFAULTS[option.default]}"
+    if option.enum:
+        return f"var {option.name}: {option.enum.name}"
     return f"var {option.name}: {GD_TYPES[option.type]}"
 
 
@@ -39,8 +41,14 @@ def _interface_function(function):
     ]
 
 
+def _enum(enum):
+    return [f"\tenum {enum.name} {{", *[f"\t\t{name} = {value}," for name, value in enum.members], "\t}", ""]
+
+
 def render(iface):
     lines = [region_start(iface), f"class {iface.name}:"]
+    for enum in iface.enums:
+        lines += _enum(enum)
     if iface.gd_constants:
         lines += [*[f"\t{c}" for c in iface.gd_constants], ""]
     for function in sorted(iface.functions, key=lambda f: f.name):

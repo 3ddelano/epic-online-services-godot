@@ -580,19 +580,7 @@ static Variant eosg_titlestorage_file_tranfer_request_to_wrapper(EOS_HTitleStora
     EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGTitleStorageFileTransferRequest);
 }
 
-static Variant eosg_sanctions_player_sanction_to_dict_and_release(EOS_Sanctions_PlayerSanction *playerSanction) {
-    if (playerSanction == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["time_placed"] = playerSanction->TimePlaced;
-    ret["action"] = EOSG_GET_STRING(playerSanction->Action);
-    ret["time_expires"] = playerSanction->TimeExpires;
-    ret["reference_id"] = EOSG_GET_STRING(playerSanction->ReferenceId);
-    EOS_Sanctions_PlayerSanction_Release(playerSanction);
-    return ret;
-}
+#include "gen/sanctions_interface_utils.h"
 
 static Variant eosg_sessions_session_details_settings_to_dict(const EOS_SessionDetails_Settings *settings) {
     if (settings == nullptr) {
