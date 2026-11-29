@@ -5,7 +5,9 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "uint32"}
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "uint32", "int64_t": "int64"}
+ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
+CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array"}
 CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "int"}
 STRUCT_TYPES = {"const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
@@ -30,6 +32,22 @@ class OptionField:
     count: str | None
     item: str | None
     enum: "Enum | None" = None
+    default_constant: str | None = None
+    element: "OptionStruct | None" = None
+
+
+@dataclass(frozen=True)
+class ElementField:
+    field: str
+    type: str
+    name: str
+
+
+@dataclass(frozen=True)
+class OptionStruct:
+    c_type: str
+    api_version: str
+    fields: tuple
 
 
 @dataclass(frozen=True)
@@ -75,6 +93,8 @@ class Output:
 class Function:
     name: str
     kind: str
+    options_struct: str
+    api_version: str
     short_name: str
     godot_name: str
     options: tuple
@@ -97,10 +117,6 @@ class Interface:
     @property
     def eos_prefix(self):
         return f"EOS_{self.name}"
-
-    @property
-    def api_prefix(self):
-        return f"EOS_{self.name.upper()}"
 
     @property
     def gd_interface_class(self):
@@ -149,18 +165,53 @@ def _pair_arrays(fields, is_array, where):
     return [f for f in fields if f.name not in used], counts
 
 
-def _options(sdk, struct_name, local_user_defaults, enums, where):
+def _api_version(sdk, iface_name, struct_name, suffix=""):
+    short = struct_name[len(f"EOS_{iface_name}_"):]
+    short = short[:-len(suffix)] if suffix and short.endswith(suffix) else short
+    define = f"EOS_{iface_name.upper()}_{short.upper()}_API_LATEST"
+    sdk.define(define)
+    return define
+
+
+def _element_struct_name(sdk, iface_name, type_):
+    if not (type_.startswith(f"const EOS_{iface_name}_") and type_.endswith("*") and not type_.endswith("**")):
+        return None
+    name = type_[len("const "):-1]
+    return name if name in sdk.structs else None
+
+
+def _option_struct(sdk, iface_name, struct_name):
+    fields = []
+    for field in sdk.struct(struct_name).fields:
+        if field.name in SKIPPED_OPTION_FIELDS:
+            continue
+        if field.type not in ELEMENT_TYPES:
+            raise SpecError(f"{struct_name}.{field.name}: unsupported option element type {field.type!r}")
+        fields.append(ElementField(field.name, ELEMENT_TYPES[field.type], snake(field.name)))
+    return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name), tuple(fields))
+
+
+def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, constants, enums, where):
     struct = sdk.struct(struct_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
-    is_array = lambda f: f.type in OPTION_ARRAY_TYPES
+    is_array = lambda f: f.type in OPTION_ARRAY_TYPES or _element_struct_name(sdk, iface_name, f.type) is not None
     fields, counts = _pair_arrays(fields, is_array, struct_name)
     by_name = {f.name: f for f in fields}
     for name in local_user_defaults:
         if name not in by_name or by_name[name].type != "EOS_ProductUserId":
             raise SpecError(f"{where}: local_user_defaults {name!r} is not an EOS_ProductUserId field of {struct_name}")
+    for name, constant in defaults.items():
+        if name not in by_name:
+            raise SpecError(f"{where}: defaults {name!r} is not a field of {struct_name}")
+        if constant not in constants:
+            raise SpecError(f"{where}: defaults {name!r} uses {constant!r}, which is not in the constants table")
     options = []
     for field in _ordered(fields, is_array):
         kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type)
+        element_name = _element_struct_name(sdk, iface_name, field.type)
+        element = _option_struct(sdk, iface_name, element_name) if element_name else None
+        if element:
+            kind = "struct_array"
         enum = enums.get(field.type)
         if enum:
             kind = "enum"
@@ -172,8 +223,12 @@ def _options(sdk, struct_name, local_user_defaults, enums, where):
         default = "local_user" if field.name == LOCAL_USER or field.name in local_user_defaults else None
         if default and kind != "product_user_id":
             raise SpecError(f"{struct_name}.{field.name}: only EOS_ProductUserId fields can default to the local user")
+        default_constant = defaults.get(field.name)
+        if default_constant and kind not in CONSTANT_DEFAULT_TYPES:
+            raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant")
         count = counts[field.name].name if field.name in counts else None
-        options.append(OptionField(field.name, kind, name, default, count, singular(name) if count else None, enum))
+        options.append(OptionField(field.name, kind, name, default, count, singular(name) if count else None, enum,
+                                   default_constant, element))
     return tuple(options)
 
 
@@ -223,14 +278,17 @@ def _struct(sdk, iface_name, full_name):
     return Struct(short, var, f"eosg_{snake(iface_name)}_{var}_to_dict_and_release", tuple(result))
 
 
-def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums):
-    local_user_defaults, key = _take(table, where, optional=("local_user_defaults", "key"))
+def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums, constants):
+    local_user_defaults, defaults, key = _take(table, where, optional=("local_user_defaults", "defaults", "key"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
-    if len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or params[1].type != f"const {eos_name}Options*":
-        raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const {eos_name}Options* Options, ...)")
-    sdk.define(f"EOS_{iface_name.upper()}_{name.upper()}_API_LATEST")
+    options_prefix = f"const EOS_{iface_name}_"
+    if (len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or not params[1].type.startswith(options_prefix)
+            or not params[1].type.endswith("Options*")):
+        raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const EOS_{iface_name}_*Options* Options, ...)")
+    options_struct = params[1].type[len("const "):-1]
+    api_version = _api_version(sdk, iface_name, options_struct, "Options")
     out, callback, callback_info = None, (), None
     if declaration.result == "uint32_t" and len(params) == 2:
         kind = "count"
@@ -254,9 +312,12 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums)
     return Function(
         name=name,
         kind=kind,
+        options_struct=options_struct,
+        api_version=api_version,
         short_name=short_name,
         godot_name=f"{godot_prefix}_{short_name}",
-        options=_options(sdk, f"{eos_name}Options", tuple(local_user_defaults or ()), enums, where),
+        options=_options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {}, constants,
+                         enums, where),
         callback=callback,
         callback_info=callback_info,
         out=out,
@@ -304,7 +365,7 @@ def load(path, sdk):
     parsed_enums = tuple(_enum(sdk, n, c, f"{where}.enums") for n, c in (enums or {}).items())
     by_type = {e.c_type: e for e in parsed_enums}
     structs = {}
-    parsed = [_function(sdk, name, godot_prefix, f, t, f"{where}.functions.{f}", structs, by_type)
+    parsed = [_function(sdk, name, godot_prefix, f, t, f"{where}.functions.{f}", structs, by_type, set(constants or {}))
               for f, t in functions.items()]
     return Interface(
         name=name,

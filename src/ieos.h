@@ -166,11 +166,7 @@ public:
     void custom_invites_interface_send_request_to_join(Ref<RefCounted> options);
     int custom_invites_interface_set_custom_invite(Ref<RefCounted> options);
 
-    Dictionary stats_interface_copy_stat_by_index(Ref<RefCounted> options);
-    Dictionary stats_interface_copy_stat_by_name(Ref<RefCounted> options);
-    int stats_interface_get_stats_count(Ref<RefCounted> options);
-    void stats_interface_ingest_stat(Ref<RefCounted> options);
-    void stats_interface_query_stats(Ref<RefCounted> options);
+#include "gen/stats_interface_methods.h"
 
     Dictionary leaderboards_interface_copy_leaderboard_definition_by_index(Ref<RefCounted> options);
     Dictionary leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id(Ref<RefCounted> options);
