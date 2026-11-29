@@ -57,8 +57,8 @@ func from_achievement_node(node: AchievementsListAchievement):
 	locked_desc_label.text = "Locked Desc: " + data.locked_description
 
 	unlocked_image.fetch_image(data.unlocked_icon_url)
-	unlocked_label.text = "Locked Name: " + data.unlocked_display_name
-	unlocked_desc_label.text = "Locked Desc: " + data.unlocked_description
+	unlocked_label.text = "Unlocked Name: " + data.unlocked_display_name
+	unlocked_desc_label.text = "Unlocked Desc: " + data.unlocked_description
 
 
 func _on_unlock_btn_pressed():
