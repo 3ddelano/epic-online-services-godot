@@ -88,6 +88,18 @@ int IEOS::achievements_interface_get_achievement_definition_count(Ref<RefCounted
     return static_cast<int>(EOS_Achievements_GetAchievementDefinitionCount(s_achievementsInterface, &options));
 }
 
+int IEOS::achievements_interface_get_player_achievement_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_achievementsInterface, 0);
+    CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
+
+    EOS_Achievements_GetPlayerAchievementCountOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ACHIEVEMENTS_GETPLAYERACHIEVEMENTCOUNT_API_LATEST;
+    options.UserId = eosg_string_to_product_user_id(user_id.get_data());
+
+    return static_cast<int>(EOS_Achievements_GetPlayerAchievementCount(s_achievementsInterface, &options));
+}
+
 void IEOS::achievements_interface_query_definitions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_achievementsInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -106,18 +118,6 @@ void IEOS::achievements_interface_query_definitions(Ref<RefCounted> p_options) {
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal("achievements_interface_query_definitions_callback", ret);
     });
-}
-
-int IEOS::achievements_interface_get_player_achievement_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_achievementsInterface, 0);
-    CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
-
-    EOS_Achievements_GetPlayerAchievementCountOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_ACHIEVEMENTS_GETPLAYERACHIEVEMENTCOUNT_API_LATEST;
-    options.UserId = eosg_string_to_product_user_id(user_id.get_data());
-
-    return static_cast<int>(EOS_Achievements_GetPlayerAchievementCount(s_achievementsInterface, &options));
 }
 
 void IEOS::achievements_interface_query_player_achievements(Ref<RefCounted> p_options) {

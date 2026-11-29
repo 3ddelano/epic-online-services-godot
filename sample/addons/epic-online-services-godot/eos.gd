@@ -78,6 +78,12 @@ class Achievements:
 		func _init():
 			super._init("GetAchievementDefinitionCountOptions")
 
+	class GetPlayerAchievementCountOptions extends BaseClass:
+		func _init():
+			super._init("GetPlayerAchievementCountOptions")
+
+		var user_id: String
+
 	class QueryDefinitionsOptions extends BaseClass:
 		func _init():
 			super._init("QueryDefinitionsOptions")
@@ -85,12 +91,6 @@ class Achievements:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
 		var client_data = null
-
-	class GetPlayerAchievementCountOptions extends BaseClass:
-		func _init():
-			super._init("GetPlayerAchievementCountOptions")
-
-		var user_id: String
 
 	class QueryPlayerAchievementsOptions extends BaseClass:
 		func _init():
@@ -110,12 +110,6 @@ class Achievements:
 		var client_data = null
 
 	class AchievementsInterface:
-		static func query_definitions(options: QueryDefinitionsOptions) -> void:
-			IEOS.achievements_interface_query_definitions(options)
-
-		static func get_achievement_definition_count(options: GetAchievementDefinitionCountOptions) -> int:
-			return IEOS.achievements_interface_get_achievement_definition_count(options)
-
 		static func copy_achievement_definition_v2_by_achievement_id(
 			options: CopyAchievementDefinitionV2ByAchievementIdOptions
 		) -> Dictionary:
@@ -128,12 +122,6 @@ class Achievements:
 		) -> Dictionary:
 			return IEOS.achievements_interface_copy_achievement_definition_v2_by_index(options)
 
-		static func query_player_achievements(options: QueryPlayerAchievementsOptions) -> void:
-			IEOS.achievements_interface_query_player_achievements(options)
-
-		static func get_player_achievement_count(options: GetPlayerAchievementCountOptions) -> int:
-			return IEOS.achievements_interface_get_player_achievement_count(options)
-
 		static func copy_player_achievement_by_achievement_id(
 			options: CopyPlayerAchievementByAchievementIdOptions
 		) -> Dictionary:
@@ -141,6 +129,18 @@ class Achievements:
 
 		static func copy_player_achievement_by_index(options: CopyPlayerAchievementByIndexOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_player_achievement_by_index(options)
+
+		static func get_achievement_definition_count(options: GetAchievementDefinitionCountOptions) -> int:
+			return IEOS.achievements_interface_get_achievement_definition_count(options)
+
+		static func get_player_achievement_count(options: GetPlayerAchievementCountOptions) -> int:
+			return IEOS.achievements_interface_get_player_achievement_count(options)
+
+		static func query_definitions(options: QueryDefinitionsOptions) -> void:
+			IEOS.achievements_interface_query_definitions(options)
+
+		static func query_player_achievements(options: QueryPlayerAchievementsOptions) -> void:
+			IEOS.achievements_interface_query_player_achievements(options)
 
 		static func unlock_achievements(options: UnlockAchievementsOptions) -> void:
 			IEOS.achievements_interface_unlock_achievements(options)
