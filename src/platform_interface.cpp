@@ -32,10 +32,10 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         platformOptions.EncryptionKey = encryptionKey.get_data();
     }
     if (overrideCountryCode.length() != 0) {
-        platformOptions.OverrideLocaleCode = overrideCountryCode.get_data();
+        platformOptions.OverrideCountryCode = overrideCountryCode.get_data();
     }
     if (overrideLocaleCode.length() != 0) {
-        platformOptions.OverrideCountryCode = overrideLocaleCode.get_data();
+        platformOptions.OverrideLocaleCode = overrideLocaleCode.get_data();
     }
     if (cache_directory.length() != 0) {
         platformOptions.CacheDirectory = cache_directory.get_data();
