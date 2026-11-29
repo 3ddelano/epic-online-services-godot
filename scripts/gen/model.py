@@ -34,6 +34,7 @@ class OptionField:
     enum: "Enum | None" = None
     default_constant: str | None = None
     element: "OptionStruct | None" = None
+    optional: bool = False
 
 
 @dataclass(frozen=True)
@@ -191,7 +192,7 @@ def _option_struct(sdk, iface_name, struct_name):
     return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name), tuple(fields))
 
 
-def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, constants, enums, where):
+def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, constants, enums, where):
     struct = sdk.struct(struct_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
     is_array = lambda f: f.type in OPTION_ARRAY_TYPES or _element_struct_name(sdk, iface_name, f.type) is not None
@@ -205,6 +206,9 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, consta
             raise SpecError(f"{where}: defaults {name!r} is not a field of {struct_name}")
         if constant not in constants:
             raise SpecError(f"{where}: defaults {name!r} uses {constant!r}, which is not in the constants table")
+    for name in optional:
+        if name not in by_name or by_name[name].type != "const char*":
+            raise SpecError(f"{where}: optional {name!r} is not a string field of {struct_name}")
     options = []
     for field in _ordered(fields, is_array):
         kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type)
@@ -228,7 +232,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, consta
             raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant")
         count = counts[field.name].name if field.name in counts else None
         options.append(OptionField(field.name, kind, name, default, count, singular(name) if count else None, enum,
-                                   default_constant, element))
+                                   default_constant, element, field.name in optional))
     return tuple(options)
 
 
@@ -279,7 +283,8 @@ def _struct(sdk, iface_name, full_name):
 
 
 def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums, constants):
-    local_user_defaults, defaults, key = _take(table, where, optional=("local_user_defaults", "defaults", "key"))
+    local_user_defaults, defaults, optional, key = _take(
+        table, where, optional=("local_user_defaults", "defaults", "optional", "key"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -316,8 +321,8 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums,
         api_version=api_version,
         short_name=short_name,
         godot_name=f"{godot_prefix}_{short_name}",
-        options=_options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {}, constants,
-                         enums, where),
+        options=_options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {},
+                         tuple(optional or ()), constants, enums, where),
         callback=callback,
         callback_info=callback_info,
         out=out,

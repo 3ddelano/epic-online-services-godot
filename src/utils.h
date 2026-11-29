@@ -362,6 +362,8 @@ static Variant eosg_presence_presence_modification_to_wrapper(EOS_HPresenceModif
 
 #include "gen/stats_interface_utils.h"
 
+#include "gen/reports_interface_utils.h"
+
 static Variant eosg_leaderboards_definition_to_dict_and_release(EOS_Leaderboards_Definition *definition) {
     if (definition == nullptr) {
         return Variant();

@@ -278,7 +278,7 @@ public:
     void mods_interface_uninstall_mod(Ref<RefCounted> options);
     void mods_interface_update_mod(Ref<RefCounted> options);
 
-    void reports_interface_send_player_behavior_report(Ref<RefCounted> options);
+#include "gen/reports_interface_methods.h"
 
     int progression_snapshot_interface_add_progression(Ref<RefCounted> options);
     Dictionary progression_snapshot_interface_begin_snapshot(Ref<RefCounted> options);
