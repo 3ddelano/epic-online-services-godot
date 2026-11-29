@@ -55,6 +55,8 @@ $E click host LoginView/HB/Right/LoginButton --shot open-creds \
 $E type host IdLineEdit "localhost:4545" --clear   # click to focus, Cmd+A, Backspace, keys
 $E type host TokenLineEdit "host" --submit         # Enter afterwards
 $E key host Escape
+$E scroll host AchievementsList --to @e23            # mouse wheel until the target is fully visible
+$E scroll host AchievementsList --down 2            # or a fixed number of notches (--up N)
 $E wait host --text "LoginStatus=Login Error" --timeout 30
 $E wait host --log "User display name" --new       # log lines since the last action
 $E screenshot host after-login
@@ -64,9 +66,13 @@ $E logs host --grep "ERROR|Failed" --tail 20
 - Action commands (`click`, `type`, `select`, `key`) accept `--shot LABEL` (before and after
   screenshots) and `--wait-visible/--wait-hidden/--wait-text/--wait-log` to observe the effect
   in the same call.
-- `click` refuses with `occluded` when another control is on top of the target's center, and
-  with `not_visible`/`offscreen` when the user could not click it either. Do not work around
+- `click` refuses with `occluded` when another control is on top of the target's center, with
+  `clipped` when the target is scrolled out of view in a ScrollContainer (use `scroll --to`),
+  and with `not_visible`/`offscreen` when the user could not click it either. Do not work around
   these; they are findings.
+- Controls inside popups and other embedded windows are clicked like any other control.
+- Window coordinates (`point` in replies) include the letterbox bars a resized window adds;
+  screenshots show only the game viewport, so they can be offset from `point` by the bar size.
 - `snapshot` flags: `disabled`, `pressed`, `focused`, `selected=N`, `value=X`, `zero_size`
   (laid out with no area, so the user cannot see it), `offscreen`.
 
