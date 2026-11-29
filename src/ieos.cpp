@@ -9,15 +9,7 @@ void IEOS::_bind_methods() {
     ClassDB::bind_static_method("IEOS", D_METHOD("tick"), &IEOS::tick);
     IEOS_BIND_METHOD(is_operation_complete);
 
-    IEOS_BIND_METHOD(achievements_interface_copy_achievement_definition_v2_by_achievement_id);
-    IEOS_BIND_METHOD(achievements_interface_copy_achievement_definition_v2_by_index);
-    IEOS_BIND_METHOD(achievements_interface_copy_player_achievement_by_achievement_id);
-    IEOS_BIND_METHOD(achievements_interface_copy_player_achievement_by_index);
-    IEOS_BIND_METHOD(achievements_interface_get_achievement_definition_count);
-    IEOS_BIND_METHOD(achievements_interface_get_player_achievement_count);
-    IEOS_BIND_METHOD(achievements_interface_query_definitions);
-    IEOS_BIND_METHOD(achievements_interface_query_player_achievements);
-    IEOS_BIND_METHOD(achievements_interface_unlock_achievements);
+#include "gen/achievements_interface_bind_methods.h"
     IEOS_BIND_METHOD(anticheat_client_interface_add_external_integrity_catalog);
     IEOS_BIND_METHOD(anticheat_client_interface_begin_session);
     IEOS_BIND_METHOD(anticheat_client_interface_end_session);
@@ -357,10 +349,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(version_interface_get_version);
 
     ADD_SIGNAL(MethodInfo("logging_interface_callback", PropertyInfo(Variant::DICTIONARY, "log_message")));
-    IEOS_BIND_SIGNAL(achievements_interface_achievements_unlocked_v2_callback);
-    IEOS_BIND_SIGNAL(achievements_interface_query_definitions_callback);
-    IEOS_BIND_SIGNAL(achievements_interface_query_player_achievements_callback);
-    IEOS_BIND_SIGNAL(achievements_interface_unlock_achievements_callback);
+#include "gen/achievements_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(anticheat_client_interface_client_integrity_violated_callback);
     IEOS_BIND_SIGNAL(anticheat_client_interface_message_to_peer_callback);
     IEOS_BIND_SIGNAL(anticheat_client_interface_message_to_server_callback);

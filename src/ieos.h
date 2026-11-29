@@ -156,15 +156,7 @@ public:
     void connect_interface_unlink_account(Ref<RefCounted> options);
     void connect_interface_verify_id_token(Ref<RefCounted> options);
 
-    Dictionary achievements_interface_copy_achievement_definition_v2_by_achievement_id(Ref<RefCounted> options);
-    Dictionary achievements_interface_copy_achievement_definition_v2_by_index(Ref<RefCounted> options);
-    Dictionary achievements_interface_copy_player_achievement_by_achievement_id(Ref<RefCounted> options);
-    Dictionary achievements_interface_copy_player_achievement_by_index(Ref<RefCounted> options);
-    int achievements_interface_get_achievement_definition_count(Ref<RefCounted> options);
-    int achievements_interface_get_player_achievement_count(Ref<RefCounted> options);
-    void achievements_interface_query_definitions(Ref<RefCounted> options);
-    void achievements_interface_query_player_achievements(Ref<RefCounted> options);
-    void achievements_interface_unlock_achievements(Ref<RefCounted> options);
+#include "gen/achievements_interface_methods.h"
 
     void custom_invites_interface_accept_request_to_join(Ref<RefCounted> options);
     int custom_invites_interface_disable_request_to_join(Ref<RefCounted> options);

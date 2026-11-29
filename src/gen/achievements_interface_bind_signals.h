@@ -1,0 +1,4 @@
+IEOS_BIND_SIGNAL(achievements_interface_achievements_unlocked_v2_callback);
+IEOS_BIND_SIGNAL(achievements_interface_query_definitions_callback);
+IEOS_BIND_SIGNAL(achievements_interface_query_player_achievements_callback);
+IEOS_BIND_SIGNAL(achievements_interface_unlock_achievements_callback);
