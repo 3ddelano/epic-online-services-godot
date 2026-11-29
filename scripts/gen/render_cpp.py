@@ -73,6 +73,8 @@ def _option_setup(option):
 
 def _option_assignments(option):
     n, target = option.name, f"options.{option.field}"
+    if option.type == "string" and option.optional:
+        return [f"if ({n}.length() != 0) {{", f"{INDENT}{target} = {n}.get_data();", "}"]
     if option.type == "string":
         return [f"{target} = {n}.get_data();"]
     if option.type == "product_user_id":

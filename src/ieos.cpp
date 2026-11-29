@@ -227,7 +227,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(progression_snapshot_interface_delete_snapshot);
     IEOS_BIND_METHOD(progression_snapshot_interface_end_snapshot);
     IEOS_BIND_METHOD(progression_snapshot_interface_submit_snapshot);
-    IEOS_BIND_METHOD(reports_interface_send_player_behavior_report);
+#include "gen/reports_interface_bind_methods.h"
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_render);
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_send);
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_input_state);
@@ -451,7 +451,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(presence_interface_set_presence_callback);
     IEOS_BIND_SIGNAL(progression_snapshot_interface_delete_snapshot_callback);
     IEOS_BIND_SIGNAL(progression_snapshot_interface_submit_snapshot_callback);
-    IEOS_BIND_SIGNAL(reports_interface_send_player_behavior_report_callback);
+#include "gen/reports_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_render);
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_send);
     IEOS_BIND_SIGNAL(rtc_audio_audio_devices_changed);
