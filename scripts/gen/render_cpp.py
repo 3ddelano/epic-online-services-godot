@@ -49,12 +49,16 @@ def _option_assignments(option):
         return [f"{target} = eosg_string_to_product_user_id({n}.get_data());"]
     if option.type == "uint32":
         return [f'{target} = static_cast<uint32_t>(static_cast<int>(p_options->get("{n}")));']
+    if option.type == "enum":
+        return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>(p_options->get("{n}")));']
     return [f"{target} = {n};", f"options.{option.count} = {n}_count;"]
 
 
 def _callback_value(field):
     if field.type == "product_user_id":
         return f"eosg_product_user_id_to_string(data->{field.field})"
+    if field.type == "string":
+        return f"EOSG_GET_STRING(data->{field.field})"
     return f"static_cast<int>(data->{field.field})"
 
 

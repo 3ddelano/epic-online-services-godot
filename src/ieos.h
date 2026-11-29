@@ -367,10 +367,7 @@ public:
     void titlestorage_interface_query_file_list(Ref<RefCounted> options);
     Variant titlestorage_interface_read_file(Ref<RefCounted> options);
 
-    Dictionary sanctions_interface_copy_player_sanction_by_index(Ref<RefCounted> options);
-    void sanctions_interface_create_player_sanction_appeal(Ref<RefCounted> options);
-    int sanctions_interface_get_player_sanction_count(Ref<RefCounted> options);
-    void sanctions_interface_query_active_player_sanctions(Ref<RefCounted> options);
+#include "gen/sanctions_interface_methods.h"
 
     Dictionary sessions_interface_copy_active_session_details(Ref<RefCounted> options);
     Dictionary sessions_interface_copy_session_details_by_invite_id(Ref<RefCounted> options);

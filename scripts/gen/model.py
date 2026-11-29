@@ -1,3 +1,4 @@
+import os
 import re
 import tomllib
 from dataclasses import dataclass
@@ -6,13 +7,14 @@ from naming import lower_first, plural, singular, snake
 
 OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "uint32"}
 OPTION_ARRAY_TYPES = {"const char**": "string_array"}
-CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "uint32_t": "int"}
+CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "int"}
 STRUCT_TYPES = {"const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 SKIPPED_OPTION_FIELDS = ("ApiVersion",)
 SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 LOCAL_USER = "LocalUserId"
 INTEGER = re.compile(r"-?\d+")
+ENUM_VALUE = re.compile(r"-?\d+|0x[0-9A-Fa-f]+|\(\s*1\s*<<\s*(\d+)\s*\)")
 
 
 class SpecError(Exception):
@@ -27,6 +29,7 @@ class OptionField:
     default: str | None
     count: str | None
     item: str | None
+    enum: "Enum | None" = None
 
 
 @dataclass(frozen=True)
@@ -55,6 +58,13 @@ class Struct:
 
 
 @dataclass(frozen=True)
+class Enum:
+    name: str
+    c_type: str
+    members: tuple
+
+
+@dataclass(frozen=True)
 class Output:
     struct: Struct
     var: str
@@ -79,6 +89,7 @@ class Interface:
     handle: str
     godot_prefix: str
     gd_constants: tuple
+    enums: tuple
     signals: tuple
     structs: tuple
     functions: tuple
@@ -138,7 +149,7 @@ def _pair_arrays(fields, is_array, where):
     return [f for f in fields if f.name not in used], counts
 
 
-def _options(sdk, struct_name, local_user_defaults, where):
+def _options(sdk, struct_name, local_user_defaults, enums, where):
     struct = sdk.struct(struct_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
     is_array = lambda f: f.type in OPTION_ARRAY_TYPES
@@ -150,6 +161,11 @@ def _options(sdk, struct_name, local_user_defaults, where):
     options = []
     for field in _ordered(fields, is_array):
         kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type)
+        enum = enums.get(field.type)
+        if enum:
+            kind = "enum"
+        elif field.type in sdk.enums:
+            raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
         name = snake(field.name)
@@ -157,7 +173,7 @@ def _options(sdk, struct_name, local_user_defaults, where):
         if default and kind != "product_user_id":
             raise SpecError(f"{struct_name}.{field.name}: only EOS_ProductUserId fields can default to the local user")
         count = counts[field.name].name if field.name in counts else None
-        options.append(OptionField(field.name, kind, name, default, count, singular(name) if count else None))
+        options.append(OptionField(field.name, kind, name, default, count, singular(name) if count else None, enum))
     return tuple(options)
 
 
@@ -207,8 +223,8 @@ def _struct(sdk, iface_name, full_name):
     return Struct(short, var, f"eosg_{snake(iface_name)}_{var}_to_dict_and_release", tuple(result))
 
 
-def _function(sdk, iface_name, godot_prefix, name, table, where, structs):
-    (local_user_defaults,) = _take(table, where, optional=("local_user_defaults",))
+def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums):
+    local_user_defaults, key = _take(table, where, optional=("local_user_defaults", "key"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -224,7 +240,7 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs):
         if struct_name not in structs:
             structs[struct_name] = _struct(sdk, iface_name, struct_name)
         struct = structs[struct_name]
-        out = Output(struct, lower_first(params[2].name), snake(struct.name))
+        out = Output(struct, lower_first(params[2].name), key or snake(struct.name))
     elif (declaration.result == "void" and len(params) == 4 and params[2].type == "void*"
           and params[3].type.removeprefix("const ") in sdk.callbacks):
         kind = "async"
@@ -232,13 +248,15 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs):
         callback = _callback(sdk, callback_info)
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
+    if key and kind != "copy":
+        raise SpecError(f"{where}: key only applies to copy functions")
     short_name = snake(name)
     return Function(
         name=name,
         kind=kind,
         short_name=short_name,
         godot_name=f"{godot_prefix}_{short_name}",
-        options=_options(sdk, f"{eos_name}Options", tuple(local_user_defaults or ()), where),
+        options=_options(sdk, f"{eos_name}Options", tuple(local_user_defaults or ()), enums, where),
         callback=callback,
         callback_info=callback_info,
         out=out,
@@ -252,22 +270,48 @@ def _constant(sdk, name, define, where):
     return f"const {name}: int = {value}"
 
 
+def _enum_value(text, previous, where):
+    if text is None:
+        return previous + 1
+    match = ENUM_VALUE.fullmatch(text)
+    if not match:
+        raise SpecError(f"{where}: unsupported enum value {text!r}")
+    if match.group(1):
+        return 1 << int(match.group(1))
+    return int(text, 0)
+
+
+def _enum(sdk, name, c_type, where):
+    members = sdk.enum(c_type)
+    prefix = os.path.commonprefix([m.name for m in members])
+    prefix = prefix[:prefix.rfind("_") + 1]
+    result, value = [], -1
+    for member in members:
+        value = _enum_value(member.value, value, f"{where}.{name}.{member.name}")
+        result.append((member.name[len(prefix):], value))
+    return Enum(name, c_type, tuple(result))
+
+
 def load(path, sdk):
     with open(path, "rb") as f:
         table = tomllib.load(f)
     where = path.name
-    name, functions, handle, signals, constants = _take(
-        table, where, ("name", "functions"), ("handle", "signals", "constants"))
+    name, functions, handle, signals, constants, enums = _take(
+        table, where, ("name", "functions"), ("handle", "signals", "constants", "enums"))
     godot_prefix = f"{snake(name)}_interface"
     for signal in signals or ():
         sdk.function(f"EOS_{name}_AddNotify{signal}")
+    parsed_enums = tuple(_enum(sdk, n, c, f"{where}.enums") for n, c in (enums or {}).items())
+    by_type = {e.c_type: e for e in parsed_enums}
     structs = {}
-    parsed = [_function(sdk, name, godot_prefix, f, t, f"{where}.functions.{f}", structs) for f, t in functions.items()]
+    parsed = [_function(sdk, name, godot_prefix, f, t, f"{where}.functions.{f}", structs, by_type)
+              for f, t in functions.items()]
     return Interface(
         name=name,
         handle=handle or f"s_{lower_first(name)}Interface",
         godot_prefix=godot_prefix,
         gd_constants=tuple(_constant(sdk, n, d, f"{where}.constants") for n, d in (constants or {}).items()),
+        enums=parsed_enums,
         signals=tuple(snake(s) for s in signals or ()),
         structs=tuple(sorted(structs.values(), key=lambda s: s.converter)),
         functions=tuple(sorted(parsed, key=lambda f: f.godot_name)),

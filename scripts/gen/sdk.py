@@ -5,6 +5,8 @@ from pathlib import Path
 COMMENT_OR_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)
 FUNCTION = re.compile(r"EOS_DECLARE_FUNC\(([^)]+)\)\s+(\w+)\s*\(([^;]*?)\)\s*;")
 STRUCT = re.compile(r"EOS_STRUCT\(\s*(\w+)\s*,\s*\((.*?)\)\s*\)\s*;", re.S)
+ENUM = re.compile(r"EOS_ENUM\(\s*(\w+)\s*,(.*?)\)\s*;", re.S)
+ENUM_MEMBER = re.compile(r"(\w+)(?:\s*=\s*(.+?))?")
 CALLBACK = re.compile(r"EOS_DECLARE_CALLBACK\(\s*(\w+)\s*,\s*const\s+(\w+)\s*\*\s*\w+\s*\)\s*;")
 DEFINE = re.compile(r"^[ \t]*#define[ \t]+(\w+)[ \t]+(.+?)[ \t]*$", re.M)
 UNION = re.compile(r"union\s*\{[^{}]*\}\s*(\w+)")
@@ -40,11 +42,18 @@ class Struct:
 
 
 @dataclass(frozen=True)
+class EnumMember:
+    name: str
+    value: str | None
+
+
+@dataclass(frozen=True)
 class Sdk:
     functions: dict
     structs: dict
     callbacks: dict
     defines: dict
+    enums: dict
 
     def function(self, name):
         if name not in self.functions:
@@ -55,6 +64,11 @@ class Sdk:
         if name not in self.structs:
             raise SdkError(f"{name} is not declared in the EOS SDK headers")
         return self.structs[name]
+
+    def enum(self, name):
+        if name not in self.enums:
+            raise SdkError(f"{name} is not declared in the EOS SDK headers")
+        return self.enums[name]
 
     def define(self, name):
         if name not in self.defines:
@@ -88,6 +102,19 @@ def _params(text, where):
     return tuple(_declaration(p, where) for p in stripped.split(","))
 
 
+def _enum_members(body, where):
+    members = []
+    for text in body.split(","):
+        text = " ".join(text.split())
+        if not text:
+            continue
+        match = ENUM_MEMBER.fullmatch(text)
+        if not match:
+            raise SdkError(f"{where}: cannot parse enum member {text!r}")
+        members.append(EnumMember(match.group(1), match.group(2)))
+    return tuple(members)
+
+
 def _add(table, name, value, where):
     if name in table and table[name] != value:
         raise SdkError(f"{where}: {name} is declared twice with different contents")
@@ -99,7 +126,7 @@ def load(include_dir):
     headers = sorted([*include_dir.glob("*.h"), *include_dir.glob("*.inl")])
     if not headers:
         raise SdkError(f"no EOS SDK headers in {include_dir}, extract the SDK as described in AGENTS.md")
-    functions, structs, callbacks, defines = {}, {}, {}, {}
+    functions, structs, callbacks, defines, enums = {}, {}, {}, {}, {}
     for header in headers:
         raw = header.read_text(encoding="utf-8")
         stripped = strip_comments(raw)
@@ -122,6 +149,11 @@ def load(include_dir):
             raise SdkError(f"{where}: some EOS_DECLARE_CALLBACK declarations did not parse")
         for name, info in found:
             _add(callbacks, name, info, where)
+        found = ENUM.findall(source)
+        if len(found) != source.count("EOS_ENUM("):
+            raise SdkError(f"{where}: some EOS_ENUM declarations did not parse")
+        for name, body in found:
+            _add(enums, name, _enum_members(body, f"{where}:{name}"), where)
         for name, value in DEFINE.findall(stripped):
             defines.setdefault(name, value)
-    return Sdk(functions, structs, callbacks, defines)
+    return Sdk(functions, structs, callbacks, defines, enums)

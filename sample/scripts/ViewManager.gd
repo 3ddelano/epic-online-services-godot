@@ -11,6 +11,7 @@ extends VBoxContainer
 @onready var ui_btn = %UIBtn
 @onready var metrics_btn = %MetricsBtn
 @onready var lobbies_btn = %LobbiesBtn
+@onready var sanctions_btn = %SanctionsBtn
 @onready var needs_login_btns = %NeedsLoginBtns
 @onready var logs_btn = %LogsBtn
 
@@ -29,6 +30,7 @@ func _ready() -> void:
 	ui_btn.pressed.connect(Callable(self, "set_view").bind("UI"))
 	metrics_btn.pressed.connect(Callable(self, "set_view").bind("Metrics"))
 	lobbies_btn.pressed.connect(Callable(self, "set_view").bind("Lobbies"))
+	sanctions_btn.pressed.connect(Callable(self, "set_view").bind("Sanctions"))
 	logs_btn.pressed.connect(_toggle_logs)
 
 
