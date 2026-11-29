@@ -4,7 +4,7 @@ END = "#endregion"
 GD_TYPES = {"string": "String", "product_user_id": "String", "uint32": "int", "int32": "int", "int64": "int",
             "string_array": "Array", "struct_array": "Array"}
 GD_DEFAULTS = {"local_user": "EOSGRuntime.local_product_user_id"}
-RETURN_TYPES = {"copy": "Dictionary", "count": "int", "async": "void"}
+RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "async": "void"}
 
 
 class SpliceError(Exception):
@@ -34,6 +34,8 @@ def _options_class(function):
             if option.element:
                 keys = ", ".join(f"{f.name}: {GD_TYPES[f.type]}" for f in option.element.fields)
                 lines.append(f"\t\t## Array[Dictionary] {{{keys}}}")
+            if option.doc:
+                lines.append(f"\t\t## {option.doc}")
             lines.append(f"\t\t{_var(option)}")
     if function.kind == "async":
         lines += ["", "\t\tvar client_data = null"]
