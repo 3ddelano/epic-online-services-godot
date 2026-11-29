@@ -38,6 +38,15 @@ Adding an EOS interface touches: the interface file in `src/`, `register_types.c
 
 No unit tests. The sample project is the integration test: use the `verify-eosg` skill (`.agents/skills/verify-eosg/`) to launch it, drive the UI, and capture evidence.
 
+## Pull requests
+
+- Title: conventional commit style, optional scope (`fix(p2p): validate packet length before parsing`).
+- Description: one line on what changed, then `## Verification` with short bullets on how it was checked: what was run live in the sample and which checks passed.
+- Show anything visible with real screenshots of the sample, as a Before/After table when behavior changes. Attach them with `gh pr create --attach './shot.png#alt'` and reference them in the body as `![alt](./shot.png)`.
+- Screenshots must not leak private data. Hide the EOS logs panel first (`LogsBtn` in the top bar). Look at every image for client, product, sandbox or deployment ids, user ids and display names before attaching it.
+- Draft the title and description and get them approved before pushing and opening the PR.
+- One concern per PR. Unrelated fixes found along the way go in their own branch and PR.
+
 ## Style
 
 - C++: `.clang-format` (clang-format 16 via pre-commit), 4 spaces.
