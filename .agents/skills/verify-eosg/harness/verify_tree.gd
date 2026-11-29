@@ -91,6 +91,8 @@ class Driver extends Node:
 				return await _select(a)
 			"key":
 				return await _key_cmd(a)
+			"scroll":
+				return await _scroll(a)
 			"wait":
 				return await _wait(a)
 			"screenshot":
@@ -354,9 +356,24 @@ class Driver extends Node:
 		var local_center := c.get_global_transform_with_canvas() * (c.size / 2.0)
 		return c.get_viewport().get_screen_transform() * local_center
 
-	func _hovered() -> Control:
-		var vp := get_tree().root
-		return vp.gui_get_hovered_control()
+	func _hovered(c: Control) -> Control:
+		return c.get_viewport().gui_get_hovered_control()
+
+	func _scroll_container_of(c: Control) -> ScrollContainer:
+		var n := c.get_parent()
+		while n != null and not (n is Window):
+			if n is ScrollContainer:
+				return n as ScrollContainer
+			n = n.get_parent()
+		return null
+
+	func _clipped_by(c: Control) -> ScrollContainer:
+		var sc := _scroll_container_of(c)
+		while sc != null:
+			if not sc.get_global_rect().has_point(c.get_global_rect().get_center()):
+				return sc
+			sc = _scroll_container_of(sc)
+		return null
 
 	func _move_mouse(pos: Vector2) -> void:
 		var ev := InputEventMouseMotion.new()
@@ -381,9 +398,12 @@ class Driver extends Node:
 			return _err("not_visible", "%s is not visible" % c.name, "wait --visible first, or snapshot to see what is shown")
 		if not _on_screen(c):
 			return _err("offscreen", "%s is outside the visible viewport" % c.name)
+		var clip := _clipped_by(c) if point_override == null else null
+		if clip != null:
+			return _err("clipped", "%s is scrolled out of view in %s" % [c.name, clip.name], "eosg scroll <instance> <target> --to <target>")
 		var pos: Vector2 = point_override if point_override != null else _center_in_window(c)
 		await _move_mouse(pos)
-		var hit := _hovered()
+		var hit := _hovered(c)
 		var note := ""
 		if hit != c and not (hit != null and c.is_ancestor_of(hit)):
 			if hit != null and hit.is_ancestor_of(c) and c.mouse_filter == Control.MOUSE_FILTER_IGNORE:
@@ -400,6 +420,66 @@ class Driver extends Node:
 		if c is BaseButton and (c as BaseButton).disabled:
 			d["warning"] = "target is disabled; the click had no effect"
 		return _ok(d)
+
+	func _wheel(pos: Vector2, button: MouseButton) -> void:
+		for pressed in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.position = pos
+			ev.global_position = pos
+			ev.button_index = button
+			ev.factor = 1.0
+			ev.pressed = pressed
+			Input.parse_input_event(ev)
+		await _frames(2)
+
+	func _scroll(a: Dictionary) -> Dictionary:
+		var r := _resolve_control(str(a.get("target", "")))
+		if r.has("error"):
+			return r.error
+		var c: Control = r.node
+		var sc: ScrollContainer = c as ScrollContainer if c is ScrollContainer else _scroll_container_of(c)
+		if sc == null:
+			return _err("not_scrollable", "%s is not inside a ScrollContainer" % c.name)
+		if not sc.is_visible_in_tree() or not _on_screen(sc):
+			return _err("not_visible", "%s is not visible" % sc.name)
+		var goal: Control = null
+		if str(a.get("to", "")) != "":
+			var g := _resolve_control(str(a.to))
+			if g.has("error"):
+				return g.error
+			goal = g.node
+			if not sc.is_ancestor_of(goal):
+				return _err("not_in_container", "%s is not inside %s" % [goal.name, sc.name])
+		var pos := _center_in_window(sc)
+		await _move_mouse(pos)
+		var hit := _hovered(sc)
+		if hit != sc and not (hit != null and sc.is_ancestor_of(hit)):
+			var on_top := ("%s (%s)" % [hit.get_path(), hit.get_class()]) if hit else "nothing"
+			return _err("occluded", "wheel point %s on %s hits %s instead" % [pos, sc.name, on_top], "close the overlay or popup on top, then retry")
+		var start := sc.scroll_vertical
+		var steps := 0
+		if goal == null:
+			var amount := int(a.get("amount", 3))
+			var button := MOUSE_BUTTON_WHEEL_UP if amount < 0 else MOUSE_BUTTON_WHEEL_DOWN
+			for i in absi(amount):
+				await _wheel(pos, button)
+				steps += 1
+		else:
+			while steps < 100:
+				var view := sc.get_global_rect()
+				var target := goal.get_global_rect()
+				if target.position.y < view.position.y:
+					await _wheel(pos, MOUSE_BUTTON_WHEEL_UP)
+				elif target.end.y > view.end.y:
+					await _wheel(pos, MOUSE_BUTTON_WHEEL_DOWN)
+				else:
+					break
+				steps += 1
+			var final_view := sc.get_global_rect()
+			var final_target := goal.get_global_rect()
+			if final_target.position.y < final_view.position.y or final_target.end.y > final_view.end.y:
+				return _err("not_reached", "%s is still not fully visible after %d wheel steps" % [goal.name, steps])
+		return _ok({"scrolled": _ref_of(sc), "name": str(sc.name), "wheel_steps": steps, "scroll_vertical": "%d -> %d" % [start, sc.scroll_vertical]})
 
 	func _click(a: Dictionary) -> Dictionary:
 		var r := _resolve_control(str(a.get("target", "")))

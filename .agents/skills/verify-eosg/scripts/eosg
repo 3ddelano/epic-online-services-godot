@@ -538,6 +538,13 @@ def cmd_key(a) -> int:
     return _action(a, "key", {"combo": a.combo})
 
 
+def cmd_scroll(a) -> int:
+    if a.to and (a.down or a.up):
+        raise CliError("usage", "--to cannot be combined with --down/--up", exit_code=EXIT_USAGE)
+    amount = -a.up if a.up else (a.down or 3)
+    return _action(a, "scroll", {"target": a.target, "to": a.to or "", "amount": amount})
+
+
 def _wait_log(name: str, pattern: str, new: bool, timeout: float) -> str:
     try:
         rx = re.compile(pattern)
@@ -740,6 +747,15 @@ def build_parser() -> Parser:
     s.add_argument("combo")
     add_action_flags(s)
     s.set_defaults(fn=cmd_key)
+
+    s = sub.add_parser("scroll", help="mouse-wheel over a ScrollContainer (or the one containing target)")
+    s.add_argument("name")
+    s.add_argument("target")
+    s.add_argument("--down", type=int, metavar="N", help="wheel notches down (default 3)")
+    s.add_argument("--up", type=int, metavar="N", help="wheel notches up")
+    s.add_argument("--to", metavar="T", help="wheel until T is fully visible in the container")
+    add_action_flags(s)
+    s.set_defaults(fn=cmd_scroll)
 
     s = sub.add_parser("wait", help="wait for UI or log state")
     s.add_argument("name")

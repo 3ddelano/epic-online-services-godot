@@ -110,6 +110,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Lobbies"
 
+[node name="LogsBtn" parent="MC/ViewManager/HB" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hide Logs"
+
 [node name="VSC" type="VSplitContainer" parent="MC/ViewManager"]
 layout_mode = 2
 size_flags_horizontal = 3
