@@ -600,7 +600,6 @@ public:
         return String("");
     }
 
-    // EOS_ANTICHEATCLIENT_PEER_SELF is never registered, so it gets a fixed id.
     String _anticheat_peer_handle_to_id(void *p_peer_handle) {
         if (p_peer_handle == EOS_ANTICHEATCLIENT_PEER_SELF) {
             return String("self");
