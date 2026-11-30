@@ -5,13 +5,13 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "EOS_Bool": "bool"}
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "EOS_Bool": "bool", "float": "float"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
                       "EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
-CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool"}
+CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool", "float": "float"}
 STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 BYTES_TYPE = "const void*"
@@ -28,6 +28,7 @@ SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
 MANUAL_CLASS = re.compile(r"class (\w+)\b")
 MANUAL_FUNCTION = re.compile(r"\tstatic func (\w+)\(")
+MANUAL_DOC = re.compile(r"\t##")
 ENUM_VALUE = re.compile(r"-?\d+|0x[0-9A-Fa-f]+|\(\s*1\s*<<\s*(\d+)\s*\)")
 
 
@@ -565,15 +566,20 @@ def _manual(path, iface_name, functions):
         match = MANUAL_CLASS.match(line)
         if match and match.group(1) in generated_classes:
             raise SpecError(f"{where}: class {match.group(1)} is also generated from the spec")
-    chunks = []
+    chunks, docs = [], []
     for line in _trim(lines[starts[0] + 1:]):
         match = MANUAL_FUNCTION.match(line)
         if match:
-            chunks.append((match.group(1), [line]))
+            chunks.append((match.group(1), [*docs, line]))
+            docs = []
+        elif MANUAL_DOC.match(line):
+            docs.append(line)
         elif not chunks:
             raise SpecError(f"{where}: expected a static func after {header!r}, found {line.strip()!r}")
         else:
             chunks[-1][1].append(line)
+    if docs:
+        raise SpecError(f"{where}: doc comment {docs[0].strip()!r} is not followed by a static func")
     generated_functions = {f.short_name for f in functions}
     for name, _ in chunks:
         if name in generated_functions:

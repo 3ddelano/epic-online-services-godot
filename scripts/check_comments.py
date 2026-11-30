@@ -41,7 +41,7 @@ KINDS_BY_NAME = {
 }
 KINDS_BY_NAME_SUFFIX = {".rc.in": "c"}
 
-GD_DOC_COMMENT_DIRS = ("sample/addons/epic-online-services-godot/",)
+GD_DOC_COMMENT_DIRS = ("sample/addons/epic-online-services-godot/", "scripts/gen/specs/")
 GD_REGION = re.compile(r"#(end)?region(\s|$)")
 C_DIRECTIVES = ("clang-format off", "clang-format on", "NOLINT", "eslint-disable", "@ts-expect-error", "@ts-ignore", "prettier-ignore")
 PY_DIRECTIVES = ("noqa", "type:", "pragma:")

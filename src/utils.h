@@ -558,31 +558,7 @@ static Variant eosg_sessions_session_search_to_wrapper(EOS_HSessionSearch p_sess
     EOSG_EOS_HANDLE_TO_WRAPPER(p_session_search, EOSGSessionSearch);
 }
 
-static Variant eosg_rtc_audio_input_device_information_to_dict_and_release(EOS_RTCAudio_InputDeviceInformation *info) {
-    if (info == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["default_device"] = EOSG_GET_BOOL(info->bDefaultDevice);
-    ret["device_id"] = EOSG_GET_STRING(info->DeviceId);
-    ret["device_name"] = EOSG_GET_STRING(info->DeviceName);
-    EOS_RTCAudio_InputDeviceInformation_Release(info);
-    return ret;
-}
-
-static Variant eosg_rtc_audio_output_device_information_to_dict_and_release(EOS_RTCAudio_OutputDeviceInformation *info) {
-    if (info == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["default_device"] = EOSG_GET_BOOL(info->bDefaultDevice);
-    ret["device_id"] = EOSG_GET_STRING(info->DeviceId);
-    ret["device_name"] = EOSG_GET_STRING(info->DeviceName);
-    EOS_RTCAudio_OutputDeviceInformation_Release(info);
-    return ret;
-}
+#include "gen/rtc_audio_interface_utils.h"
 
 static Variant eosg_rtc_audio_audio_buffer_to_dict(EOS_RTCAudio_AudioBuffer *audio_buffer) {
     if (audio_buffer == nullptr) {

@@ -1,0 +1,26 @@
+name = "RTCAudio"
+handle = "s_rtcAudioInterface"
+enums = { AudioStatus = "EOS_ERTCAudioStatus", AudioInputStatus = "EOS_ERTCAudioInputStatus", AudioOutputStatus = "EOS_ERTCAudioOutputStatus" }
+
+[functions]
+AddNotifyAudioInputState = { signal = "rtc_audio_audio_input_state" }
+AddNotifyAudioOutputState = { signal = "rtc_audio_audio_output_state" }
+AddNotifyParticipantUpdated = { signal = "rtc_audio_participant_updated" }
+CopyInputDeviceInformationByIndex = {}
+CopyOutputDeviceInformationByIndex = {}
+GetInputDevicesCount = {}
+GetOutputDevicesCount = {}
+RegisterPlatformUser = {}
+RemoveNotifyAudioBeforeRender = {}
+RemoveNotifyAudioBeforeSend = {}
+RemoveNotifyAudioInputState = {}
+RemoveNotifyAudioOutputState = {}
+RemoveNotifyParticipantUpdated = {}
+SetInputDeviceSettings = {}
+SetOutputDeviceSettings = {}
+UnregisterPlatformUser = {}
+UpdateParticipantVolume = {}
+UpdateReceiving = {}
+UpdateReceivingVolume = {}
+UpdateSending = {}
+UpdateSendingVolume = {}

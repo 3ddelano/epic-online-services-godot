@@ -107,6 +107,8 @@ def _option_assignments(option):
         return [f'{target} = static_cast<int32_t>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "int64":
         return [f'{target} = static_cast<int64_t>(p_options->get("{n}"));']
+    if option.type == "float":
+        return [f'{target} = static_cast<float>(p_options->get("{n}"));']
     if option.type == "bool":
         return [f'{target} = static_cast<bool>(p_options->get("{n}")) ? EOS_TRUE : EOS_FALSE;']
     if option.type in ("struct_array", "product_user_id_array"):
@@ -177,6 +179,8 @@ def _callback_value(field):
         return f"EOSG_GET_STRING(data->{field.field})"
     if field.type == "bool":
         return f"EOSG_GET_BOOL(data->{field.field})"
+    if field.type == "float":
+        return f"data->{field.field}"
     return f"static_cast<int>(data->{field.field})"
 
 
