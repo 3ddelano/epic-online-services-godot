@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix='eosg-issue31-') as directory:
         name.startswith('EOS_Platform_Get') and name.endswith('Interface')
         and name not in ('EOS_Platform_GetSessionsInterface', 'EOS_Platform_GetLeaderboardsInterface')
     ) or name.startswith('EOS_Sessions_AddNotify')}
-    names.update(['EOS_Platform_Release', 'EOS_SessionModification_Release',
+    names.update(['EOS_SessionModification_Release',
                   'EOS_IntegratedPlatform_CreateIntegratedPlatformOptionsContainer',
                   'EOS_RTC_GetAudioInterface', 'EOS_RTC_GetDataInterface'])
     stubs = project / 'setup_stubs.cpp'

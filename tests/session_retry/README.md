@@ -26,9 +26,12 @@ payload, and emit exactly once. A leaderboard ranks query runs alongside it with
 the same expectations, covering the shared request tracking in `IEOS`.
 
 It then starts one more ranks query whose client data holds a lambda and leaves
-it in flight. By default it releases the platform, which must free the options
-right away. With `--pending quit` it quits instead, which must free them before
-Godot shuts down its script languages, with no leak warning and no crash. In headless mode, exit status is nonzero on a failed assertion,
+it in flight. Like the real SDK, the double completes that request while the
+platform is released. By default the test releases the platform, which must
+deliver that completion once and free the options. With `--pending quit` it
+quits instead: the options must be freed before Godot shuts down its script
+languages, and the completion that arrives during release at teardown must not
+log an error, leak or crash. In headless mode, exit status is nonzero on a failed assertion,
 engine error, leak warning at exit, missing PASS marker, crash, or timeout.
 
 Additional cases:

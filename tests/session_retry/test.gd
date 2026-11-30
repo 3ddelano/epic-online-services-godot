@@ -12,6 +12,7 @@ var options_ref: WeakRef
 var received: Array = []
 var ranks_ref: WeakRef
 var ranks_received: Array = []
+var pending_received: Array = []
 var output: Array[String] = []
 var failed = false
 
@@ -110,6 +111,7 @@ func run():
 		if not check(not is_alive(pending_ref), "pending options leaked after platform release"): return
 		eos.tick()
 		await process_frame
+		if not check(pending_received.size() == 1, "pending completion delivered by platform release"): return
 		if not check(ranks_received.size() == retries + 1, "ranks completion after platform release"): return
 	report("PASS: %d retries -> %d; payload preserved" % [retries, result])
 	report("Options released on completion; no extra callback")
@@ -126,6 +128,10 @@ func on_result(data: Dictionary):
 	report("Godot signal: result=%d client_data=%s" % [data.result_code, data.client_data])
 
 func on_ranks(data: Dictionary):
+	if data.client_data is Dictionary and data.client_data.get("marker") == "pending":
+		pending_received.append(data.result_code)
+		report("Godot pending signal: result=%d" % data.result_code)
+		return
 	ranks_received.append(data.result_code)
 	check(data.client_data == {"marker": "ranks"}, "ranks client_data preserved")
 	check(data.leaderboard_id == "Board", "leaderboard id preserved")

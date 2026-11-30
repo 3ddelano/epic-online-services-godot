@@ -443,14 +443,25 @@ void IEOS::drop_requests() {
     pending_requests.clear();
 }
 
-void IEOS::drop_requests_on_tree_exit() {
+void IEOS::detach_requests() {
+    if (pending_requests.is_empty()) {
+        return;
+    }
+    Ref<RefCounted> detached;
+    detached.instantiate();
+    for (KeyValue<uint64_t, Ref<RefCounted>> &request : pending_requests) {
+        request.value = detached;
+    }
+}
+
+void IEOS::detach_requests_on_tree_exit() {
     SceneTree *tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
     if (tree == nullptr || tree->get_root() == nullptr) {
         return;
     }
-    Callable drop = callable_mp(this, &IEOS::drop_requests);
-    if (!tree->get_root()->is_connected("tree_exited", drop)) {
-        tree->get_root()->connect("tree_exited", drop);
+    Callable detach = callable_mp(this, &IEOS::detach_requests);
+    if (!tree->get_root()->is_connected("tree_exited", detach)) {
+        tree->get_root()->connect("tree_exited", detach);
     }
 }
 

@@ -84,6 +84,20 @@ static void tick_session() {
     }
     invoke(&info);
 }
+void EOS_CALL EOS_Platform_Release(EOS_HPlatform) {
+    if (!ranks_callback) {
+        return;
+    }
+    EOS_Leaderboards_OnQueryLeaderboardRanksCompleteCallbackInfo info{};
+    info.ResultCode = EOS_EResult::EOS_Canceled;
+    info.ClientData = ranks_client_data;
+    info.LeaderboardId = "Board";
+    std::printf("SDK double: ranks callback on release result=%d\n", static_cast<int>(info.ResultCode));
+    std::fflush(stdout);
+    const auto invoke = ranks_callback;
+    ranks_callback = nullptr;
+    invoke(&info);
+}
 void EOS_CALL EOS_Platform_Tick(EOS_HPlatform) {
     tick_session();
     tick_ranks();

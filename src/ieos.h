@@ -110,7 +110,8 @@ public:
     Ref<RefCounted> get_request(void *p_client_data) const;
     Ref<RefCounted> finish_request(void *p_client_data, EOS_EResult p_result_code);
     void drop_requests();
-    void drop_requests_on_tree_exit();
+    void detach_requests();
+    void detach_requests_on_tree_exit();
     static void tick();
 
     int platform_interface_check_for_launcher_and_restart();
