@@ -1,0 +1,183 @@
+#!/usr/bin/env python
+
+import os
+import shutil
+import tempfile
+import zipfile
+
+try:
+    from misc.utility.scons_hints import *
+except Exception:
+    pass
+
+Import("env")
+
+module_path = Dir(".").srcnode().abspath
+sdk_path = os.path.join(
+    module_path,
+    "thirdparty",
+    "eos-sdk",
+    "SDK",
+)
+
+platform = env["platform"]
+arch = env["arch"]
+
+env.Append(
+    CPPPATH=[
+        os.path.join(module_path, "src"),
+        os.path.join(sdk_path, "Include"),
+    ]
+)
+
+env.Append(
+    LIBPATH=[
+        os.path.join(sdk_path, "Lib"),
+        os.path.join(sdk_path, "Bin"),
+    ]
+)
+
+if platform == "windows":
+    env.Append(LINKFLAGS=["/ignore:4099"])
+    env.Append(LIBS=["EOSSDK-Win64-Shipping"])
+
+
+elif platform in ("linuxbsd", "server"):
+    env.Append(LINKFLAGS=["-static-libgcc", "-static-libstdc++"])
+
+    if arch == "arm64":
+        env.Append(LIBS=["EOSSDK-LinuxArm64-Shipping"])
+    else:
+        env.Append(LIBS=["EOSSDK-Linux-Shipping"])
+
+    env.Append(RPATH=env.Literal("\\$$ORIGIN"))
+
+
+elif platform == "macos":
+    env.Append(LIBS=["EOSSDK-Mac-Shipping"])
+
+
+elif platform == "ios":
+    if arch != "arm64":
+        raise ValueError(
+            f"Unsupported architecture: {arch} for iOS. "
+            "Only arm64 is supported."
+        )
+
+    env.Append(ENV={"IPHONEOS_DEPLOYMENT_TARGET": "15.0"})
+
+    ios_slice = (
+        "ios-arm64-simulator"
+        if env["ios_simulator"]
+        else "ios-arm64"
+    )
+
+    framework_dir = os.path.join(
+        sdk_path,
+        "Bin",
+        "IOS",
+        "EOSSDK.xcframework",
+        ios_slice,
+    )
+
+    env.Append(
+        LINKFLAGS=[
+            "-F",
+            framework_dir,
+            "-framework",
+            "AuthenticationServices",
+            "-framework",
+            "EOSSDK",
+        ]
+    )
+
+
+elif platform == "android":
+    if arch == "arm64":
+        eos_android_arch = "arm64-v8a"
+    elif arch == "x86_64":
+        eos_android_arch = "x86_64"
+    else:
+        raise ValueError(
+            f"Unsupported Android architecture: {arch}. "
+            "EOS SDK only provides arm64-v8a and x86_64 here."
+        )
+
+    android_sdk_dir = os.path.join(
+        sdk_path,
+        "Bin",
+        "Android",
+        "static-stdc++",
+    )
+
+    libs_path = os.path.join(android_sdk_dir, "libs")
+    aar_file = os.path.join(
+        android_sdk_dir,
+        "aar",
+        "eossdk-StaticSTDC-release.aar",
+    )
+
+    required_library = os.path.join(
+        libs_path,
+        eos_android_arch,
+        "libEOSSDK.so",
+    )
+
+    if not os.path.isfile(required_library):
+        if not os.path.isfile(aar_file):
+            raise FileNotFoundError(
+                f"EOS Android AAR not found: {aar_file}"
+            )
+
+        os.makedirs(libs_path, exist_ok=True)
+
+        with tempfile.TemporaryDirectory(prefix="eosg-aar-") as extracted:
+            with zipfile.ZipFile(aar_file, "r") as aar:
+                aar.extractall(extracted)
+
+            jni_path = os.path.join(extracted, "jni")
+
+            if not os.path.isdir(jni_path):
+                raise RuntimeError(
+                    f"Android AAR does not contain a jni directory: {aar_file}"
+                )
+
+            for abi in os.listdir(jni_path):
+                source = os.path.join(jni_path, abi)
+
+                if os.path.isdir(source):
+                    destination = os.path.join(libs_path, abi)
+
+                    shutil.copytree(
+                        source,
+                        destination,
+                        dirs_exist_ok=True,
+                    )
+
+    if not os.path.isfile(required_library):
+        raise FileNotFoundError(
+            f"EOS Android library was not extracted: {required_library}"
+        )
+
+    env.Append(LIBPATH=[os.path.join(libs_path, eos_android_arch)])
+    env.Append(LIBS=["EOSSDK"])
+
+    env.Append(
+        LINKFLAGS=[
+            "-Wl,-z,max-page-size=16384",
+            "-Wl,-z,common-page-size=16384",
+        ]
+    )
+
+    env.Append(RPATH=env.Literal("\\$$ORIGIN"))
+
+
+else:
+    raise ValueError(f"EOSG does not support platform: {platform}")
+
+
+eosg_env = env.Clone()
+
+eosg_env.add_source_files(env.modules_sources, "*.cpp")
+eosg_env.add_source_files(env.modules_sources, "src/*.cpp")
+eosg_env.add_source_files(env.modules_sources, "src/gen/*.cpp")

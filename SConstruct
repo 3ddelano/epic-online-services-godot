@@ -9,7 +9,10 @@ env.Append(CPPDEFINES=["GDEXTENSION"])
 # compatible with both godot-cpp 4.2 (the submodule, used for every platform
 # except Android) and godot-cpp 4.5 (Android only, for 16 KB page support,
 # see issue #70). Android builds therefore require Godot 4.5+.
-api_file = env.get("custom_api_file") or f"godot-cpp/gdextension/extension_api-{env['api_version'].replace('.', '-')}.json"
+api_file = (
+    env.get("custom_api_file")
+    or f"godot-cpp/gdextension/extension_api-{env['api_version'].replace('.', '-')}.json"
+)
 with open(api_file) as _api_file:
     _api_header = json.load(_api_file)["header"]
 env.Append(
@@ -25,7 +28,7 @@ eos_sdk_folder = "thirdparty/eos-sdk/SDK/"
 
 
 env.Append(CPPPATH=["src/", eos_sdk_folder + "Include/"])
-sources = Glob("src/*.cpp") + Glob("src/gen/*.cpp")
+sources = Glob("*.cpp") + Glob("src/*.cpp") + Glob("src/gen/*.cpp")
 platform = env["platform"]
 build_target = env["target"]
 
@@ -122,7 +125,9 @@ elif env["platform"] == "macos":
 
 elif env["platform"] == "ios":
     if env["arch"] != "arm64":
-        raise Exception("Only arm64 is supported on iOS.")
+        raise ValueError(
+            f"Unsuportted arch: {env["arch"]} for iOS. Only 'arm64' is supported."
+        )
     copy_folder(
         eos_sdk_folder + "Bin/IOS/EOSSDK.xcframework",
         plugin_bin_folder + "/ios/EOSSDK.xcframework",
