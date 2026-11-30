@@ -1,6 +1,46 @@
 #include "godot_cpp/variant/packed_int32_array.hpp"
 #include "ieos.h"
 
+static Array eosg_rtc_audio_copy_input_devices(EOS_HRTCAudio handle) {
+    EOS_RTCAudio_GetInputDevicesCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_RTCAUDIO_GETINPUTDEVICESCOUNT_API_LATEST;
+    uint32_t count = EOS_RTCAudio_GetInputDevicesCount(handle, &count_options);
+
+    Array devices;
+    for (uint32_t i = 0; i < count; i++) {
+        EOS_RTCAudio_CopyInputDeviceInformationByIndexOptions copy_options;
+        memset(&copy_options, 0, sizeof(copy_options));
+        copy_options.ApiVersion = EOS_RTCAUDIO_COPYINPUTDEVICEINFORMATIONBYINDEX_API_LATEST;
+        copy_options.DeviceIndex = i;
+        EOS_RTCAudio_InputDeviceInformation *info = nullptr;
+        if (EOS_RTCAudio_CopyInputDeviceInformationByIndex(handle, &copy_options, &info) == EOS_EResult::EOS_Success) {
+            devices.append(eosg_rtc_audio_input_device_information_to_dict_and_release(info));
+        }
+    }
+    return devices;
+}
+
+static Array eosg_rtc_audio_copy_output_devices(EOS_HRTCAudio handle) {
+    EOS_RTCAudio_GetOutputDevicesCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_RTCAUDIO_GETOUTPUTDEVICESCOUNT_API_LATEST;
+    uint32_t count = EOS_RTCAudio_GetOutputDevicesCount(handle, &count_options);
+
+    Array devices;
+    for (uint32_t i = 0; i < count; i++) {
+        EOS_RTCAudio_CopyOutputDeviceInformationByIndexOptions copy_options;
+        memset(&copy_options, 0, sizeof(copy_options));
+        copy_options.ApiVersion = EOS_RTCAUDIO_COPYOUTPUTDEVICEINFORMATIONBYINDEX_API_LATEST;
+        copy_options.DeviceIndex = i;
+        EOS_RTCAudio_OutputDeviceInformation *info = nullptr;
+        if (EOS_RTCAudio_CopyOutputDeviceInformationByIndex(handle, &copy_options, &info) == EOS_EResult::EOS_Success) {
+            devices.append(eosg_rtc_audio_output_device_information_to_dict_and_release(info));
+        }
+    }
+    return devices;
+}
+
 Dictionary IEOS::rtc_audio_interface_copy_input_device_information_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_rtcAudioInterface, {});
     int device_index = p_options->get("device_index");
@@ -104,6 +144,7 @@ void IEOS::rtc_audio_interface_query_input_devices_information(Ref<RefCounted> p
         Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
+        ret["input_devices"] = data->ResultCode == EOS_EResult::EOS_Success ? eosg_rtc_audio_copy_input_devices(IEOS::get_singleton()->s_rtcAudioInterface) : Array();
         IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_query_input_devices_information_callback", ret);
     });
 }
@@ -120,6 +161,7 @@ void IEOS::rtc_audio_interface_query_output_devices_information(Ref<RefCounted> 
         Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
+        ret["output_devices"] = data->ResultCode == EOS_EResult::EOS_Success ? eosg_rtc_audio_copy_output_devices(IEOS::get_singleton()->s_rtcAudioInterface) : Array();
         IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_query_output_devices_information_callback", ret);
     });
 }
