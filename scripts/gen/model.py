@@ -11,7 +11,7 @@ CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
                       "EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
-CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool", "float": "float"}
+CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool", "float": "float", "EOS_EResult": "result"}
 STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 BYTES_TYPE = "const void*"
@@ -24,6 +24,9 @@ SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 NOTIFICATION_ID = "EOS_NotificationId"
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
+HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification"}
+BUFFER_PARAMS = ("char*", "int32_t*")
+SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
 MANUAL_CLASS = re.compile(r"class (\w+)\b")
@@ -51,6 +54,7 @@ class OptionField:
     doc: str | None = None
     tag: str | None = None
     union: tuple = ()
+    wrapper: str | None = None
 
 
 @dataclass(frozen=True)
@@ -113,6 +117,8 @@ class Output:
     key: str
     enum: Enum | None = None
     c_type: str | None = None
+    wrapper: str | None = None
+    converter: str | None = None
 
 
 @dataclass(frozen=True)
@@ -166,6 +172,10 @@ class Interface:
         names += [f"{f.godot_name}_callback" for f in self.functions if f.kind == "async"]
         names += [f.signal for f in self.functions if f.kind == "notify"]
         return tuple(sorted(names))
+
+    @property
+    def wrappers(self):
+        return tuple(sorted({f.out for f in self.functions if f.kind == "handle"}, key=lambda o: o.converter))
 
 
 def _take(table, where, required=(), optional=()):
@@ -291,7 +301,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if field.type == "union":
             options.append(_union_option(field, by_name, enums, struct_name))
             continue
-        kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type) or ("bytes" if field.name in lengths else None)
+        kind = (OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type) or ("bytes" if field.name in lengths else None)
+                or ("handle" if field.type in HANDLE_TYPES else None))
         element_name = _struct_pointer(sdk, field.type)
         element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
         if element:
@@ -303,7 +314,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
-        name = snake(field.name)
+        name = snake(field.name.removesuffix("Handle") if kind == "handle" else field.name)
         default = "local_user" if field.name == LOCAL_USER or field.name in local_user_defaults else None
         if default and kind not in USER_ID_TYPES.values():
             raise SpecError(f"{struct_name}.{field.name}: only user id fields can default to the local user")
@@ -313,7 +324,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         count = counts[field.name].name if field.name in counts else None
         item = (singular(name) if singular(name) != name else f"{name}_item") if count and kind != "bytes" else None
         options.append(OptionField(field.name, kind, name, default, count, item, enum,
-                                   default_constant, element, field.name in optional, docs.get(field.name)))
+                                   default_constant, element, field.name in optional, docs.get(field.name),
+                                   wrapper=HANDLE_TYPES.get(field.type)))
     return tuple(options)
 
 
@@ -411,9 +423,9 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
 
 def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
     godot_prefix = f"{snake_name}_interface"
-    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal = _take(
+    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length = _take(
         table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
-                                "signal"))
+                                "signal", "buffer_length"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -436,6 +448,20 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         return_enum = enums.get(declaration.result)
     elif declaration.result == "EOS_EResult" and len(params) == 2:
         kind = "result"
+    elif declaration.result == "EOS_Bool" and len(params) == 2:
+        kind = "bool"
+    elif declaration.result == "EOS_EResult" and tuple(p.type for p in params[2:]) == BUFFER_PARAMS:
+        kind = "buffer"
+        if not buffer_length or not key:
+            raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length and key")
+        sdk.define(buffer_length)
+        out = Output(None, lower_first(params[2].name), key, c_type=buffer_length)
+    elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type[:-1] in HANDLE_TYPES:
+        kind = "handle"
+        c_type = params[2].type[:-1]
+        short = snake(c_type.removeprefix("EOS_H"))
+        out = Output(None, lower_first(params[2].name), key or short, c_type=c_type, wrapper=HANDLE_TYPES[c_type],
+                     converter=f"eosg_{snake_name}_{short}_to_wrapper")
     elif declaration.result in USER_ID_TYPES and len(params) == 2:
         kind = "id"
         out = Output(None, "", "", None, USER_ID_TYPES[declaration.result])
@@ -462,7 +488,9 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         callback = _callback(sdk, iface_name, callback_info, enums, inputs)
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
-    if key and kind not in ("copy", "get"):
+    if buffer_length and kind != "buffer":
+        raise SpecError(f"{where}: buffer_length only applies to functions that fill a string buffer")
+    if key and kind not in ("copy", "get", "buffer", "handle"):
         raise SpecError(f"{where}: key only applies to functions with an out parameter")
     if signal and kind != "notify":
         raise SpecError(f"{where}: signal only applies to AddNotify functions")
@@ -552,7 +580,7 @@ def load(path, sdk):
         godot_prefix=godot_prefix,
         gd_constants=tuple(_constant(sdk, n, d, f"{where}.constants") for n, d in (constants or {}).items()),
         enums=parsed_enums,
-        signals=tuple(snake(s) for s in signals or ()),
+        signals=tuple(snake(SIGNAL_VERB.sub("", s)) for s in signals or ()),
         structs=tuple(sorted(structs.values(), key=lambda s: s.converter)),
         functions=tuple(sorted(parsed, key=lambda f: f.godot_name)),
         manual_members=manual_members,
