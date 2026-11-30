@@ -15,7 +15,7 @@ OPTIONS_PARAM = re.compile(r"const EOS_[A-Za-z0-9]+_\w*Options\*")
 STRUCT_NAME = re.compile(r"EOS_([A-Za-z0-9]+)_(\w+)")
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
-                      "EOS_ProductUserId*": "product_user_id_array"}
+                      "EOS_ProductUserId*": "product_user_id_array", "const uint32_t*": "uint32_array"}
 CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool", "float": "float", "EOS_EResult": "result"}
 STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
@@ -30,7 +30,9 @@ SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 NOTIFICATION_ID = "EOS_NotificationId"
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
-HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken"}
+HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken",
+                "EOS_HActiveSession": "EOSGActiveSession", "EOS_HSessionDetails": "EOSGSessionDetails",
+                "EOS_HSessionModification": "EOSGSessionModification", "EOS_HSessionSearch": "EOSGSessionSearch"}
 ARG_TYPES = {"int32_t": "int", "uint32_t": "int", "EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 BUFFER_PARAMS = ("char*", "int32_t*")
 SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
@@ -342,7 +344,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
-        name = snake(field.name.removesuffix("Handle") if kind == "handle" else field.name)
+        name = snake(HANDLE_TYPES[field.type].removeprefix("EOSG") if kind == "handle" else field.name)
         default = "local_user" if field.name == LOCAL_USER or field.name in local_user_defaults else None
         if default and kind not in USER_ID_TYPES.values():
             raise SpecError(f"{struct_name}.{field.name}: only user id fields can default to the local user")
@@ -454,9 +456,9 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
 
 def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
     godot_prefix = f"{snake_name}_interface"
-    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip, null_result = _take(
+    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip, null_result, rename = _take(
         table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
-                                "signal", "buffer_length", "skip", "null_result"))
+                                "signal", "buffer_length", "skip", "null_result", "rename"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -530,7 +532,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
     if kind == "notify" and not name.startswith("AddNotify"):
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify*")
     callback_fields = {f.name for f in sdk.struct(callback_info).fields} if callback_info else set()
-    short_name = snake(name)
+    short_name = rename or snake(name)
     return Function(
         name=name,
         kind=kind,

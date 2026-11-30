@@ -60,7 +60,7 @@ def _option_locals(option, function):
         ]
     if option.type in ("string", "product_user_id", "epic_account_id", "union", "anticheat_handle"):
         return [f'CharString {n} = VARIANT_TO_CHARSTRING(p_options->get("{n}"));']
-    if option.type in ("string_array", "struct_array", "product_user_id_array"):
+    if option.type in ("string_array", "struct_array", "product_user_id_array", "uint32_array"):
         return [f'Array p_{n} = p_options->get("{n}");', f"int {n}_count = p_{n}.size();"]
     if option.type == "bytes":
         return [f'PackedByteArray {n} = p_options->get("{n}");']
@@ -135,6 +135,15 @@ def _option_setup(option):
                 value = _element_value(field, f'p_{n}["{field.name}"]')
             lines.append(f"{n}.{field.field} = {value};")
         return lines
+    if option.type == "uint32_array":
+        n = option.name
+        return [
+            f"LocalVector<uint32_t> {n};",
+            f"{n}.resize({n}_count);",
+            f"for (int i = 0; i < {n}_count; i++) {{",
+            f"{INDENT}{n}[i] = static_cast<uint32_t>(static_cast<int64_t>(p_{n}[i]));",
+            "}",
+        ]
     if option.type == "product_user_id_array":
         n = option.name
         return [
@@ -179,7 +188,7 @@ def _option_assignments(option):
         return [f'{target} = static_cast<float>(p_options->get("{n}"));']
     if option.type == "bool":
         return [f'{target} = static_cast<bool>(p_options->get("{n}")) ? EOS_TRUE : EOS_FALSE;']
-    if option.type in ("struct_array", "product_user_id_array"):
+    if option.type in ("struct_array", "product_user_id_array", "uint32_array"):
         return [f"{target} = {n}.ptr();", f"options.{option.count} = {n}_count;"]
     if option.type == "bytes":
         return [f"{target} = {n}.ptr();", f"options.{option.count} = static_cast<uint32_t>({n}.size());"]
