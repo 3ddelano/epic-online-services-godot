@@ -17,7 +17,6 @@
     "# Supported types int, String, Vector3, float, Quaternion",
     "# float",
     "# https://github.com/3ddelano/epic-online-services-godot/",
-    "# {key: String, value: String}",
     "# {param_type: AntiCheatCommonEventParamType, param_name: String}"
   ],
   "sample/addons/epic-online-services-godot/export_plugin.gd": [

@@ -5,7 +5,7 @@ GD_TYPES = {"result": "Result", "bool": "bool", "float": "float", "bytes": "Pack
             "string_array": "Array", "struct_array": "Array", "struct": "Dictionary", "product_user_id_array": "Array"}
 GD_DEFAULTS = {"product_user_id": "EOSGRuntime.local_product_user_id", "epic_account_id": "EOSGRuntime.local_epic_account_id"}
 RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "void",
-                "notify": "int", "remove_notify": "void"}
+                "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary"}
 
 
 class SpliceError(Exception):
@@ -23,6 +23,8 @@ def _var(option):
         return f"var {option.name} = {option.default_constant}"
     if option.enum:
         return f"var {option.name}: {option.enum.name}"
+    if option.wrapper:
+        return f"var {option.name}: {option.wrapper}"
     return f"var {option.name}: {GD_TYPES[option.type]}"
 
 

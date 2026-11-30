@@ -1,0 +1,11 @@
+name = "Presence"
+signals = ["JoinGameAccepted", "OnPresenceChanged"]
+enums = { Status = "EOS_Presence_EStatus" }
+
+[functions]
+CopyPresence = { local_user_defaults = ["TargetUserId"], key = "presence_info" }
+CreatePresenceModification = {}
+GetJoinInfo = { local_user_defaults = ["TargetUserId"], buffer_length = "EOS_PRESENCEMODIFICATION_JOININFO_MAX_LENGTH", key = "join_info" }
+HasPresence = { local_user_defaults = ["TargetUserId"] }
+QueryPresence = { local_user_defaults = ["TargetUserId"] }
+SetPresence = {}
