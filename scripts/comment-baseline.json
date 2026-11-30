@@ -10,21 +10,9 @@
     "# see issue #70). Android builds therefore require Godot 4.5+."
   ],
   "sample/addons/epic-online-services-godot/eos.gd": [
-    "# Array[Dictionary] {offer_id: String}",
     "# Copyright (c) 2023-present Delano Lourenco",
-    "# JoinRoomFlags",
     "# MIT License",
-    "# String",
-    "# String",
-    "# String",
-    "# String",
-    "# String",
-    "# Supported types int, String, Vector3, float, Quaternion",
-    "# [{stat_name: String, aggregation: LeaderboardAggregation}]",
-    "# float",
-    "# https://github.com/3ddelano/epic-online-services-godot/",
-    "# {key: String, value: String}",
-    "# {param_type: AntiCheatCommonEventParamType, param_name: String}"
+    "# https://github.com/3ddelano/epic-online-services-godot/"
   ],
   "sample/addons/epic-online-services-godot/export_plugin.gd": [
     "# Copyright (c) 2023-present Delano Lourenco",
@@ -86,10 +74,6 @@
   ],
   "src/lobby_interface.cpp": [
     "EOS does not define a max RTC room name length; retry with the required size on EOS_LimitExceeded"
-  ],
-  "src/sessions_interface.cpp": [
-    "EOS may invoke this callback again after a non-final result (e.g. EOS_OperationWillRetry).",
-    "Keep the operation's reference until the final callback; the local Ref protects signal delivery."
   ],
   "tests/check_inferred_declarations.py": [
     "# Godot 4.2 initially compiles autoloads before discovering global script",

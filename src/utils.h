@@ -1,4 +1,6 @@
 #pragma once
+#include "ieos.h"
+
 #include "eosg_active_session.h"
 #include "eosg_continuance_token.h"
 #include "eosg_lobby_details.h"
@@ -12,9 +14,30 @@
 #include "eosg_titlestorage_file_transfer_request.h"
 #include "eosg_transaction.h"
 
-#include "ieos.h"
+static inline CharString eosg_variant_to_charstring(const Variant &p_value) {
+    return p_value.get_type() == Variant::NIL ? CharString() : String(p_value).utf8();
+}
 
-#define VARIANT_TO_CHARSTRING(str) ((String)str).utf8()
+static inline EOS_AntiCheatCommon_Vec3f eosg_variant_to_anticheat_vec3f(const Variant &p_value) {
+    Vector3 value = p_value.get_type() == Variant::VECTOR3 ? Vector3(p_value) : Vector3();
+    EOS_AntiCheatCommon_Vec3f ret;
+    ret.x = value.x;
+    ret.y = value.y;
+    ret.z = value.z;
+    return ret;
+}
+
+static inline EOS_AntiCheatCommon_Quat eosg_variant_to_anticheat_quat(const Variant &p_value) {
+    Quaternion value = p_value.get_type() == Variant::QUATERNION ? Quaternion(p_value) : Quaternion();
+    EOS_AntiCheatCommon_Quat ret;
+    ret.w = value.w;
+    ret.x = value.x;
+    ret.y = value.y;
+    ret.z = value.z;
+    return ret;
+}
+
+#define VARIANT_TO_CHARSTRING(str) eosg_variant_to_charstring(str)
 #define VARIANT_TO_EOS_BOOL(var) \
     ((var.get_type() == Variant::BOOL) ? ((var.operator bool()) ? EOS_TRUE : EOS_FALSE) : EOS_FALSE)
 #define EOSG_GET_STRING(str) ((str == nullptr) ? String("") : String::utf8(str))
@@ -47,19 +70,19 @@
 
 String eosg_epic_account_id_to_string(EOS_EpicAccountId accountId);
 
-static EOS_EpicAccountId eosg_string_to_epic_account_id(const char *p_account_id) {
+inline EOS_EpicAccountId eosg_string_to_epic_account_id(const char *p_account_id) {
     EOS_EpicAccountId accountId = EOS_EpicAccountId_FromString(p_account_id);
     return accountId;
 }
 
 String eosg_product_user_id_to_string(EOS_ProductUserId localUserId);
 
-static EOS_ProductUserId eosg_string_to_product_user_id(const char *p_account_id) {
+inline EOS_ProductUserId eosg_string_to_product_user_id(const char *p_account_id) {
     EOS_ProductUserId productUserId = EOS_ProductUserId_FromString(p_account_id);
     return productUserId;
 }
 
-static Variant eosg_auth_pin_grant_info_to_dict(const EOS_Auth_PinGrantInfo *pinGrantInfo) {
+inline Variant eosg_auth_pin_grant_info_to_dict(const EOS_Auth_PinGrantInfo *pinGrantInfo) {
     if (pinGrantInfo == nullptr) {
         return Variant();
     }
@@ -72,31 +95,13 @@ static Variant eosg_auth_pin_grant_info_to_dict(const EOS_Auth_PinGrantInfo *pin
     return ret;
 }
 
-static Variant eosg_continuance_token_to_wrapper(EOS_ContinuanceToken p_continuance_token) {
+inline Variant eosg_continuance_token_to_wrapper(EOS_ContinuanceToken p_continuance_token) {
     EOSG_EOS_HANDLE_TO_WRAPPER(p_continuance_token, EOSGContinuanceToken);
 }
 
-static Variant eosg_auth_id_token_to_dict_and_release(EOS_Auth_IdToken *authIdToken) {
-    if (authIdToken == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["account_id"] = eosg_epic_account_id_to_string(authIdToken->AccountId);
-    ret["json_web_token"] = EOSG_GET_STRING(authIdToken->JsonWebToken);
-    EOS_Auth_IdToken_Release(authIdToken);
-    return ret;
-}
+#include "gen/auth_interface_utils.h"
 
-static Variant eosg_connect_id_token_to_dict_and_release(EOS_Connect_IdToken *connectIdToken) {
-    if (connectIdToken == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["product_user_id"] = eosg_product_user_id_to_string(connectIdToken->ProductUserId);
-    ret["json_web_token"] = EOSG_GET_STRING(connectIdToken->JsonWebToken);
-    EOS_Connect_IdToken_Release(connectIdToken);
-    return ret;
-}
+#include "gen/connect_interface_utils.h"
 
 static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
     if (authToken == nullptr) {
@@ -117,288 +122,33 @@ static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
     return ret;
 }
 
-static Variant eosg_connect_external_account_info_to_dict_and_release(EOS_Connect_ExternalAccountInfo *externalAccountInfo) {
-    if (externalAccountInfo == nullptr) {
-        return Variant();
-    }
+#include "gen/ecom_interface_utils.h"
 
-    Dictionary ret;
-    ret["product_user_id"] = eosg_product_user_id_to_string(externalAccountInfo->ProductUserId);
-    ret["display_name"] = EOSG_GET_STRING(externalAccountInfo->DisplayName);
-    ret["account_id"] = EOSG_GET_STRING(externalAccountInfo->AccountId);
-    ret["account_id_type"] = static_cast<int>(externalAccountInfo->AccountIdType);
-    ret["last_login_time"] = externalAccountInfo->LastLoginTime;
-    EOS_Connect_ExternalAccountInfo_Release(externalAccountInfo);
-    return ret;
-}
+#include "gen/user_info_interface_utils.h"
 
-static Variant eosg_ecom_entitlement_to_dict_and_release(EOS_Ecom_Entitlement *entitlement) {
-    if (entitlement == nullptr) {
-        return Variant();
-    }
+#include "gen/mods_interface_utils.h"
 
-    Dictionary ret;
-    ret["entitlement_name"] = EOSG_GET_STRING(entitlement->EntitlementName);
-    ret["entitlement_id"] = EOSG_GET_STRING(entitlement->EntitlementId);
-    ret["catalog_item_id"] = EOSG_GET_STRING(entitlement->CatalogItemId);
-    ret["server_id"] = entitlement->ServerIndex;
-    ret["redeemed"] = EOSG_GET_BOOL(entitlement->bRedeemed);
-    ret["end_timestamp"] = entitlement->EndTimestamp;
-    EOS_Ecom_Entitlement_Release(entitlement);
-    return ret;
-}
-
-static Variant eosg_ecom_catalog_item_to_dict_and_release(EOS_Ecom_CatalogItem *item) {
-    if (item == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["catalog_namespace"] = EOSG_GET_STRING(item->CatalogNamespace);
-    ret["id"] = EOSG_GET_STRING(item->Id);
-    ret["entitlement_name"] = EOSG_GET_STRING(item->EntitlementName);
-    ret["title_text"] = EOSG_GET_STRING(item->TitleText);
-    ret["description_text"] = EOSG_GET_STRING(item->DescriptionText);
-    ret["long_description_text"] = EOSG_GET_STRING(item->LongDescriptionText);
-    ret["technical_details_text"] = EOSG_GET_STRING(item->TechnicalDetailsText);
-    ret["developer_text"] = EOSG_GET_STRING(item->DeveloperText);
-    ret["item_type"] = static_cast<int>(item->ItemType);
-    ret["entitlement_end_timestamp"] = item->EntitlementEndTimestamp;
-    EOS_Ecom_CatalogItem_Release(item);
-    return ret;
-}
-
-static Variant eosg_ecom_key_image_info_to_dict_and_release(EOS_Ecom_KeyImageInfo *keyInfo) {
-    if (keyInfo == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["type"] = EOSG_GET_STRING(keyInfo->Type);
-    ret["url"] = EOSG_GET_STRING(keyInfo->Url);
-    ret["width"] = keyInfo->Width;
-    ret["height"] = keyInfo->Height;
-    EOS_Ecom_KeyImageInfo_Release(keyInfo);
-    return ret;
-}
-
-static Variant eosg_ecom_catalog_release_to_dict_and_release(EOS_Ecom_CatalogRelease *release) {
-    if (release == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    Array compatible_app_ids = Array();
-    for (int i = 0; i < release->CompatibleAppIdCount; i++) {
-        compatible_app_ids.append(EOSG_GET_STRING(release->CompatibleAppIds[i]));
-    }
-    ret["compatible_app_ids"] = compatible_app_ids;
-    Array compatible_platforms = Array();
-    for (int i = 0; i < release->CompatiblePlatformCount; i++) {
-        compatible_platforms.append(EOSG_GET_STRING(release->CompatiblePlatforms[i]));
-    }
-    ret["compatible_platforms"] = compatible_platforms;
-    ret["release_note"] = EOSG_GET_STRING(release->ReleaseNote);
-    EOS_Ecom_CatalogRelease_Release(release);
-    return ret;
-}
-
-static Variant eosg_ecom_catalog_offer_to_dict_and_release(EOS_Ecom_CatalogOffer *offer) {
-    if (offer == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["server_index"] = offer->ServerIndex;
-    ret["catalog_namespace"] = EOSG_GET_STRING(offer->CatalogNamespace);
-    ret["id"] = EOSG_GET_STRING(offer->Id);
-    ret["title_text"] = EOSG_GET_STRING(offer->TitleText);
-    ret["description_text"] = EOSG_GET_STRING(offer->DescriptionText);
-    ret["long_description_text"] = EOSG_GET_STRING(offer->LongDescriptionText);
-    ret["currency_code"] = EOSG_GET_STRING(offer->CurrencyCode);
-    ret["discount_percentage"] = offer->DiscountPercentage;
-    ret["expiration_timestamp"] = offer->ExpirationTimestamp;
-    ret["purchase_limit"] = offer->PurchaseLimit;
-    ret["available_for_purchase"] = EOSG_GET_BOOL(offer->bAvailableForPurchase);
-    ret["price_result"] = static_cast<int>(offer->PriceResult);
-    ret["original_price"] = offer->OriginalPrice64;
-    ret["current_price"] = offer->CurrentPrice64;
-    ret["decimal_point"] = offer->DecimalPoint;
-    ret["release_date_timstamp"] = offer->ReleaseDateTimestamp;
-    ret["effective_date_timestamp"] = offer->EffectiveDateTimestamp;
-    EOS_Ecom_CatalogOffer_Release(offer);
-    return ret;
-}
-
-static Variant eosg_ecom_transaction_to_wrapper(EOS_Ecom_HTransaction p_transaction) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(p_transaction, EOSGTransaction);
-}
-
-static Variant eosg_user_info_external_user_info_to_dict_and_release(EOS_UserInfo_ExternalUserInfo *externalUserInfo) {
-    if (externalUserInfo == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["account_type"] = static_cast<int>(externalUserInfo->AccountType);
-    ret["account_id"] = EOSG_GET_STRING(externalUserInfo->AccountId);
-    ret["display_name"] = EOSG_GET_STRING(externalUserInfo->DisplayName);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(externalUserInfo->DisplayNameSanitized);
-    EOS_UserInfo_ExternalUserInfo_Release(externalUserInfo);
-    return ret;
-}
-
-static Variant eosg_user_info_user_info_to_dict_and_release(EOS_UserInfo *userInfo) {
-    if (userInfo == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["user_id"] = eosg_epic_account_id_to_string(userInfo->UserId);
-    ret["country"] = EOSG_GET_STRING(userInfo->Country);
-    ret["display_name"] = EOSG_GET_STRING(userInfo->DisplayName);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(userInfo->DisplayNameSanitized);
-    ret["preferred_language"] = EOSG_GET_STRING(userInfo->PreferredLanguage);
-    ret["nickname"] = EOSG_GET_STRING(userInfo->Nickname);
-    EOS_UserInfo_Release(userInfo);
-    return ret;
-}
-
-static Variant eosg_user_info_best_display_name_to_dict_and_release(EOS_UserInfo_BestDisplayName *bestDisplayName) {
-    if (bestDisplayName == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["user_id"] = eosg_epic_account_id_to_string(bestDisplayName->UserId);
-    ret["display_name"] = EOSG_GET_STRING(bestDisplayName->DisplayName);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(bestDisplayName->DisplayNameSanitized);
-    ret["nickname"] = EOSG_GET_STRING(bestDisplayName->Nickname);
-    ret["platform_type"] = static_cast<int>(bestDisplayName->PlatformType);
-    EOS_UserInfo_BestDisplayName_Release(bestDisplayName);
-    return ret;
-}
-
-static Variant eosg_mods_mod_info_to_dict_and_release(EOS_Mods_ModInfo *modsInfo) {
-    if (modsInfo == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["mods_count"] = static_cast<int>(modsInfo->ModsCount);
-    ret["type"] = static_cast<int>(modsInfo->Type);
-    Array mods = Array();
-
-    if (modsInfo->ModsCount > 0 && modsInfo->Mods != nullptr) {
-        for (int i = 0; i < modsInfo->ModsCount; i++) {
-            EOS_Mod_Identifier mod = modsInfo->Mods[i];
-            Dictionary mod_dict;
-            mod_dict["namespace_id"] = EOSG_GET_STRING(mod.NamespaceId);
-            mod_dict["item_id"] = EOSG_GET_STRING(mod.ItemId);
-            mod_dict["artifact_id"] = EOSG_GET_STRING(mod.ArtifactId);
-            mod_dict["title"] = EOSG_GET_STRING(mod.Title);
-            mod_dict["version"] = EOSG_GET_STRING(mod.Version);
-            mods.append(mod_dict);
-        }
-    }
-    ret["mods"] = mods;
-    EOS_Mods_ModInfo_Release(modsInfo);
-    return ret;
-}
-
-static Variant eosg_mods_mod_identifier_to_dict(const EOS_Mod_Identifier *mod) {
-    if (mod == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["namespace_id"] = EOSG_GET_STRING(mod->NamespaceId);
-    ret["item_id"] = EOSG_GET_STRING(mod->ItemId);
-    ret["artifact_id"] = EOSG_GET_STRING(mod->ArtifactId);
-    ret["title"] = EOSG_GET_STRING(mod->Title);
-    ret["version"] = EOSG_GET_STRING(mod->Version);
-    return ret;
-}
-
-static Variant eosg_presence_presence_info_to_dict_and_release(EOS_Presence_Info *presence) {
-    if (presence == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["status"] = static_cast<int>(presence->Status);
-    ret["user_id"] = eosg_epic_account_id_to_string(presence->UserId);
-    ret["product_id"] = EOSG_GET_STRING(presence->ProductId);
-    ret["product_version"] = EOSG_GET_STRING(presence->ProductVersion);
-    ret["platform"] = EOSG_GET_STRING(presence->Platform);
-    ret["rich_text"] = EOSG_GET_STRING(presence->RichText);
-    ret["product_name"] = EOSG_GET_STRING(presence->ProductName);
-    ret["integrated_platform"] = EOSG_GET_STRING(presence->IntegratedPlatform);
-
-    Array records = Array();
-    if (presence->RecordsCount > 0 && presence->Records != nullptr) {
-        for (int i = 0; i < presence->RecordsCount; i++) {
-            EOS_Presence_DataRecord record = presence->Records[i];
-            Dictionary record_dict;
-            record_dict["key"] = EOSG_GET_STRING(record.Key);
-            record_dict["value"] = EOSG_GET_STRING(record.Value);
-            records.append(record_dict);
-        }
-    }
-    ret["records"] = records;
-    EOS_Presence_Info_Release(presence);
-    return ret;
-}
-
-static Variant eosg_presence_presence_modification_to_wrapper(EOS_HPresenceModification p_presence_modification) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(p_presence_modification, EOSGPresenceModification);
-}
+#include "gen/presence_interface_utils.h"
 
 #include "gen/achievements_interface_utils.h"
+
+#include "gen/custom_invites_interface_utils.h"
+
+#include "gen/friends_interface_utils.h"
 
 #include "gen/stats_interface_utils.h"
 
 #include "gen/reports_interface_utils.h"
 
-static Variant eosg_leaderboards_definition_to_dict_and_release(EOS_Leaderboards_Definition *definition) {
-    if (definition == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["leaderboard_id"] = EOSG_GET_STRING(definition->LeaderboardId);
-    ret["stat_name"] = EOSG_GET_STRING(definition->StatName);
-    ret["aggregation"] = static_cast<int>(definition->Aggregation);
-    ret["start_time"] = definition->StartTime;
-    ret["end_time"] = definition->EndTime;
-    EOS_Leaderboards_Definition_Release(definition);
-    return ret;
-}
+#include "gen/leaderboards_interface_utils.h"
 
-static Variant eosg_leaderboards_leaderboard_record_to_dict_and_release(EOS_Leaderboards_LeaderboardRecord *record) {
-    if (record == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["user_id"] = eosg_product_user_id_to_string(record->UserId);
-    ret["rank"] = record->Rank;
-    ret["score"] = record->Score;
-    ret["user_display_name"] = EOSG_GET_STRING(record->UserDisplayName);
-    EOS_Leaderboards_LeaderboardRecord_Release(record);
-    return ret;
-}
+#include "gen/metrics_interface_utils.h"
 
-static Variant eosg_leaderboards_leaderboard_user_score_to_dict_and_release(EOS_Leaderboards_LeaderboardUserScore *userScore) {
-    if (userScore == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["user_id"] = eosg_product_user_id_to_string(userScore->UserId);
-    ret["score"] = userScore->Score;
-    EOS_Leaderboards_LeaderboardUserScore_Release(userScore);
-    return ret;
-}
+#include "gen/progression_snapshot_interface_utils.h"
 
 #include "gen/kws_interface_utils.h"
 
-static Variant eosg_lobby_details_info_to_dict_and_release(EOS_LobbyDetails_Info *info) {
+inline Variant eosg_lobby_details_info_to_dict_and_release(EOS_LobbyDetails_Info *info) {
     if (info == nullptr) {
         return Variant();
     }
@@ -424,7 +174,7 @@ static Variant eosg_lobby_details_info_to_dict_and_release(EOS_LobbyDetails_Info
     return ret;
 }
 
-static Variant eosg_lobby_details_member_info_to_dict_and_release(EOS_LobbyDetails_MemberInfo *memberInfo) {
+inline Variant eosg_lobby_details_member_info_to_dict_and_release(EOS_LobbyDetails_MemberInfo *memberInfo) {
     if (memberInfo == nullptr) {
         return Variant();
     }
@@ -436,7 +186,7 @@ static Variant eosg_lobby_details_member_info_to_dict_and_release(EOS_LobbyDetai
     return ret;
 }
 
-static Variant eosg_lobby_attribute_data_to_dict(EOS_Lobby_AttributeData *attributeData) {
+inline Variant eosg_lobby_attribute_data_to_dict(EOS_Lobby_AttributeData *attributeData) {
     if (attributeData == nullptr) {
         return Variant();
     }
@@ -465,7 +215,7 @@ static Variant eosg_lobby_attribute_data_to_dict(EOS_Lobby_AttributeData *attrib
     return ret;
 }
 
-static Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *attribute) {
+inline Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *attribute) {
     if (attribute == nullptr) {
         return Variant();
     }
@@ -476,89 +226,23 @@ static Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *att
     return ret;
 }
 
-static Variant eosg_lobby_lobby_modification_to_wrapper(EOS_HLobbyModification lobbyModification) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(lobbyModification, EOSGLobbyModification);
-}
+#include "gen/lobby_interface_utils.h"
 
-static Variant eosg_lobby_lobby_search_to_wrapper(EOS_HLobbySearch lobbySearch) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(lobbySearch, EOSGLobbySearch);
-}
+#include "gen/playerdatastorage_interface_utils.h"
 
-static Variant eosg_lobby_lobby_details_to_wrapper(EOS_HLobbyDetails lobbyDetails) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(lobbyDetails, EOSGLobbyDetails);
-}
-
-static EOS_Lobby_LocalRTCOptions eosg_variant_to_lobby_local_rtc_options(Variant p_local_rtc_options) {
-    Dictionary local_rtc_options = p_local_rtc_options;
-
-    int flags = 0;
-    if (local_rtc_options.has("flags")) {
-        flags = local_rtc_options["flags"];
-    }
-    bool use_manual_audio_input = false;
-    if (local_rtc_options.has("use_manual_audio_input")) {
-        use_manual_audio_input = local_rtc_options["use_manual_audio_input"];
-    }
-    bool use_manual_audio_output = false;
-    if (local_rtc_options.has("use_manual_audio_output")) {
-        use_manual_audio_output = local_rtc_options["use_manual_audio_output"];
-    }
-    bool local_audio_device_input_starts_muted = false;
-    if (local_rtc_options.has("local_audio_device_input_starts_muted")) {
-        local_audio_device_input_starts_muted = local_rtc_options["local_audio_device_input_starts_muted"];
-    }
-
-    EOS_Lobby_LocalRTCOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    options.Flags = flags;
-    options.bUseManualAudioInput = use_manual_audio_input ? EOS_TRUE : EOS_FALSE;
-    options.bUseManualAudioOutput = use_manual_audio_output ? EOS_TRUE : EOS_FALSE;
-    options.bLocalAudioDeviceInputStartsMuted = local_audio_device_input_starts_muted ? EOS_TRUE : EOS_FALSE;
-
-    return options;
-}
-
-static Variant eosg_playerdatastorage_file_metadata_to_dict_and_release(EOS_PlayerDataStorage_FileMetadata *metadata) {
-    if (metadata == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["file_size_bytes"] = metadata->FileSizeBytes;
-    ret["md5_hash"] = EOSG_GET_STRING(metadata->MD5Hash);
-    ret["filename"] = EOSG_GET_STRING(metadata->Filename);
-    ret["last_modified_time"] = metadata->LastModifiedTime;
-    ret["unencrypted_data_size_bytes"] = metadata->UnencryptedDataSizeBytes;
-    EOS_PlayerDataStorage_FileMetadata_Release(metadata);
-    return ret;
-}
-
-static Variant eosg_playerdatastorage_file_tranfer_request_to_wrapper(EOS_HPlayerDataStorageFileTransferRequest request) {
+inline Variant eosg_playerdatastorage_file_tranfer_request_to_wrapper(EOS_HPlayerDataStorageFileTransferRequest request) {
     EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGPlayerDataStorageFileTransferRequest);
 }
 
-static Variant eosg_titlestorage_file_metadata_to_dict_and_release(EOS_TitleStorage_FileMetadata *metadata) {
-    if (metadata == nullptr) {
-        return Variant();
-    }
+#include "gen/titlestorage_interface_utils.h"
 
-    Dictionary ret;
-    ret["file_size_bytes"] = metadata->FileSizeBytes;
-    ret["md5_hash"] = EOSG_GET_STRING(metadata->MD5Hash);
-    ret["filename"] = EOSG_GET_STRING(metadata->Filename);
-    ret["unencrypted_data_size_bytes"] = metadata->UnencryptedDataSizeBytes;
-    EOS_TitleStorage_FileMetadata_Release(metadata);
-    return ret;
-}
-
-static Variant eosg_titlestorage_file_tranfer_request_to_wrapper(EOS_HTitleStorageFileTransferRequest request) {
+inline Variant eosg_titlestorage_file_tranfer_request_to_wrapper(EOS_HTitleStorageFileTransferRequest request) {
     EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGTitleStorageFileTransferRequest);
 }
 
 #include "gen/sanctions_interface_utils.h"
 
-static Variant eosg_sessions_session_details_settings_to_dict(const EOS_SessionDetails_Settings *settings) {
+inline Variant eosg_sessions_session_details_settings_to_dict(const EOS_SessionDetails_Settings *settings) {
     if (settings == nullptr) {
         return Variant();
     }
@@ -579,7 +263,7 @@ static Variant eosg_sessions_session_details_settings_to_dict(const EOS_SessionD
     return ret;
 }
 
-static Variant eosg_sessions_session_details_info_to_dict(const EOS_SessionDetails_Info *sessionDetails) {
+inline Variant eosg_sessions_session_details_info_to_dict(const EOS_SessionDetails_Info *sessionDetails) {
     if (sessionDetails == nullptr) {
         return Variant();
     }
@@ -594,13 +278,13 @@ static Variant eosg_sessions_session_details_info_to_dict(const EOS_SessionDetai
     return ret;
 }
 
-static Variant eosg_sessions_session_details_info_to_dict_and_release(EOS_SessionDetails_Info *sessionDetails) {
+inline Variant eosg_sessions_session_details_info_to_dict_and_release(EOS_SessionDetails_Info *sessionDetails) {
     Variant ret = eosg_sessions_session_details_info_to_dict(sessionDetails);
     EOS_SessionDetails_Info_Release(sessionDetails);
     return ret;
 }
 
-static Variant eosg_sessions_active_session_info_to_dict_and_release(EOS_ActiveSession_Info *info) {
+inline Variant eosg_sessions_active_session_info_to_dict_and_release(EOS_ActiveSession_Info *info) {
     if (info == nullptr) {
         return Variant();
     }
@@ -614,7 +298,7 @@ static Variant eosg_sessions_active_session_info_to_dict_and_release(EOS_ActiveS
     return ret;
 }
 
-static Variant eosg_sessions_attribute_data_to_dict(EOS_Sessions_AttributeData *attributeData) {
+inline Variant eosg_sessions_attribute_data_to_dict(EOS_Sessions_AttributeData *attributeData) {
     if (attributeData == nullptr) {
         return Variant();
     }
@@ -640,7 +324,7 @@ static Variant eosg_sessions_attribute_data_to_dict(EOS_Sessions_AttributeData *
     return ret;
 }
 
-static Variant eosg_sessions_session_details_attribute_to_dict_and_release(EOS_SessionDetails_Attribute *attribute) {
+inline Variant eosg_sessions_session_details_attribute_to_dict_and_release(EOS_SessionDetails_Attribute *attribute) {
     if (attribute == nullptr) {
         return Variant();
     }
@@ -652,49 +336,11 @@ static Variant eosg_sessions_session_details_attribute_to_dict_and_release(EOS_S
     return ret;
 }
 
-static Variant eosg_sessions_active_session_to_wrapper(EOS_HActiveSession p_active_session) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(p_active_session, EOSGActiveSession);
-}
+#include "gen/sessions_interface_utils.h"
 
-static Variant eosg_sessions_session_details_to_wrapper(EOS_HSessionDetails p_session_details) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(p_session_details, EOSGSessionDetails);
-}
+#include "gen/rtc_audio_interface_utils.h"
 
-static Variant eosg_sessions_session_modification_to_wrapper(EOS_HSessionModification p_session_modification) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(p_session_modification, EOSGSessionModification);
-}
-
-static Variant eosg_sessions_session_search_to_wrapper(EOS_HSessionSearch p_session_search) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(p_session_search, EOSGSessionSearch);
-}
-
-static Variant eosg_rtc_audio_input_device_information_to_dict_and_release(EOS_RTCAudio_InputDeviceInformation *info) {
-    if (info == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["default_device"] = EOSG_GET_BOOL(info->bDefaultDevice);
-    ret["device_id"] = EOSG_GET_STRING(info->DeviceId);
-    ret["device_name"] = EOSG_GET_STRING(info->DeviceName);
-    EOS_RTCAudio_InputDeviceInformation_Release(info);
-    return ret;
-}
-
-static Variant eosg_rtc_audio_output_device_information_to_dict_and_release(EOS_RTCAudio_OutputDeviceInformation *info) {
-    if (info == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["default_device"] = EOSG_GET_BOOL(info->bDefaultDevice);
-    ret["device_id"] = EOSG_GET_STRING(info->DeviceId);
-    ret["device_name"] = EOSG_GET_STRING(info->DeviceName);
-    EOS_RTCAudio_OutputDeviceInformation_Release(info);
-    return ret;
-}
-
-static Variant eosg_rtc_audio_audio_buffer_to_dict(EOS_RTCAudio_AudioBuffer *audio_buffer) {
+inline Variant eosg_rtc_audio_audio_buffer_to_dict(EOS_RTCAudio_AudioBuffer *audio_buffer) {
     if (audio_buffer == nullptr) {
         return Variant();
     }

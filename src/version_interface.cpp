@@ -1,5 +1,4 @@
 #include "ieos.h"
-using namespace godot;
 
 String IEOS::version_interface_get_version() {
     return EOSG_GET_STRING(EOS_GetVersion());

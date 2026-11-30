@@ -1,7 +1,5 @@
-#include "eosg_active_session.h"
 #include "utils.h"
-
-using namespace godot;
+#include "eosg_active_session.h"
 
 void EOSGActiveSession::_bind_methods() {
     ClassDB::bind_method(D_METHOD("copy_info"), &EOSGActiveSession::copy_info);

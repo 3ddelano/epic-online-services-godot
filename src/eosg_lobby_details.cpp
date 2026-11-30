@@ -1,8 +1,5 @@
-#include "eosg_lobby_details.h"
-
 #include "utils.h"
-
-using namespace godot;
+#include "eosg_lobby_details.h"
 
 void EOSGLobbyDetails::_bind_methods() {
     ClassDB::bind_method(D_METHOD("copy_attribute_by_index", "index"), &EOSGLobbyDetails::copy_attribute_by_index);

@@ -1,11 +1,6 @@
 #pragma once
-
-#include "eos_p2p.h"
-#include "eosg_includes.h"
 #include "utils.h"
-#include <memory>
-
-namespace godot {
+#include "eos_p2p.h"
 
 struct ConnectionRequestData {
     String socket_name;
@@ -13,8 +8,13 @@ struct ConnectionRequestData {
     String local_user_id;
 };
 
+#ifdef GDEXTENSION
 class EOSGMultiplayerPeer : public MultiplayerPeerExtension {
     GDCLASS(EOSGMultiplayerPeer, MultiplayerPeerExtension)
+#else
+class EOSGMultiplayerPeer : public MultiplayerPeer {
+    GDCLASS(EOSGMultiplayerPeer, MultiplayerPeer)
+#endif
 
 private:
     enum Event {
@@ -260,6 +260,7 @@ public:
         this->polling = polling;
     }
 
+    #ifdef GDEXTENSION
     virtual Error _get_packet(const uint8_t **r_buffer, int32_t *r_buffer_size) override;
     virtual Error _put_packet(const uint8_t *p_buffer, int32_t p_buffer_size) override;
     virtual int32_t _get_available_packet_count() const override;
@@ -281,8 +282,30 @@ public:
     virtual bool _is_refusing_new_connections() const override;
     virtual bool _is_server_relay_supported() const override;
     virtual MultiplayerPeer::ConnectionStatus _get_connection_status() const override;
+    #else
+    virtual Error get_packet(const uint8_t **r_buffer, int &r_buffer_size) override;
+    virtual Error put_packet(const uint8_t *p_buffer, int p_buffer_size) override;
+    virtual int get_available_packet_count() const override;
+    virtual int get_max_packet_size() const override;
+    virtual int get_packet_channel() const override;
+    virtual TransferMode get_packet_mode() const override;
+    virtual void set_transfer_channel(int p_channel) override;
+    virtual int get_transfer_channel() const override;
+    virtual void set_transfer_mode(TransferMode p_mode) override;
+    virtual TransferMode get_transfer_mode() const override;
+    virtual void set_target_peer(int p_peer) override;
+    virtual int get_packet_peer() const override;
+    virtual bool is_server() const override;
+    virtual void poll() override;
+    virtual void close() override;
+    virtual void disconnect_peer(int p_peer, bool p_force = false) override;
+    virtual int get_unique_id() const override;
+    virtual void set_refuse_new_connections(bool p_enable) override;
+    virtual bool is_refusing_new_connections() const override;
+    virtual bool is_server_relay_supported() const override;
+    virtual ConnectionStatus get_connection_status() const override;
+    #endif
 
     EOSGMultiplayerPeer(){};
     ~EOSGMultiplayerPeer();
 };
-}

@@ -1,8 +1,5 @@
-#include "eosg_transaction.h"
-
 #include "utils.h"
-
-using namespace godot;
+#include "eosg_transaction.h"
 
 void EOSGTransaction::_bind_methods() {
     ClassDB::bind_method(D_METHOD("copy_entitlement_by_index", "entitlement_index"), &EOSGTransaction::copy_entitlement_by_index);

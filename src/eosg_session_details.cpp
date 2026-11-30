@@ -1,6 +1,5 @@
-#include "eosg_session_details.h"
 #include "utils.h"
-using namespace godot;
+#include "eosg_session_details.h"
 
 void EOSGSessionDetails::_bind_methods() {
     ClassDB::bind_method(D_METHOD("copy_info"), &EOSGSessionDetails::copy_info);

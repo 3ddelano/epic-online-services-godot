@@ -9,6 +9,8 @@ def snake(name):
 
 
 def singular(name):
+    if name.endswith("ies"):
+        return name[:-3] + "y"
     return name[:-1] if name.endswith("s") else name
 
 

@@ -1,6 +1,6 @@
 #pragma once
-#include "eos_lobby.h"
 #include "eosg_includes.h"
+#include "eos_lobby.h"
 
 class EOSGLobbyModification : public RefCounted {
     GDCLASS(EOSGLobbyModification, RefCounted)

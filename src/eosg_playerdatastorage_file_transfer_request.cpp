@@ -1,8 +1,6 @@
+#include "utils.h"
 #include "eosg_playerdatastorage_file_transfer_request.h"
 #include "eos_playerdatastorage.h"
-#include "utils.h"
-
-using namespace godot;
 
 void EOSGPlayerDataStorageFileTransferRequest::_bind_methods() {
     ClassDB::bind_method(D_METHOD("cancel_request"), &EOSGPlayerDataStorageFileTransferRequest::cancel_request);

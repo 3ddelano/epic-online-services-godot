@@ -1,0 +1,17 @@
+name = "Leaderboards"
+constants = { LEADERBOARD_TIME_UNDEFINED = "EOS_LEADERBOARDS_TIME_UNDEFINED" }
+enums = { LeaderboardAggregation = "EOS_ELeaderboardAggregation" }
+
+[functions]
+CopyLeaderboardDefinitionByIndex = {}
+CopyLeaderboardDefinitionByLeaderboardId = {}
+CopyLeaderboardRecordByIndex = { key = "record" }
+CopyLeaderboardRecordByUserId = { key = "record" }
+CopyLeaderboardUserScoreByIndex = { key = "user_score" }
+CopyLeaderboardUserScoreByUserId = { key = "user_score" }
+GetLeaderboardDefinitionCount = {}
+GetLeaderboardRecordCount = {}
+GetLeaderboardUserScoreCount = {}
+QueryLeaderboardDefinitions = { defaults = { StartTime = "LEADERBOARD_TIME_UNDEFINED", EndTime = "LEADERBOARD_TIME_UNDEFINED" } }
+QueryLeaderboardRanks = {}
+QueryLeaderboardUserScores = { defaults = { StartTime = "LEADERBOARD_TIME_UNDEFINED", EndTime = "LEADERBOARD_TIME_UNDEFINED" } }

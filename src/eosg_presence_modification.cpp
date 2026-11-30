@@ -1,8 +1,5 @@
-#include "eosg_presence_modification.h"
-
 #include "utils.h"
-
-using namespace godot;
+#include "eosg_presence_modification.h"
 
 void EOSGPresenceModification::_bind_methods() {
     ClassDB::bind_method(D_METHOD("delete_data", "keys"), &EOSGPresenceModification::delete_data);

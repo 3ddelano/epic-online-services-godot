@@ -10,6 +10,9 @@ class Options extends RefCounted:
 var eos = Engine.get_singleton("IEOS")
 var options_ref: WeakRef
 var received: Array = []
+var ranks_ref: WeakRef
+var ranks_received: Array = []
+var pending_received: Array = []
 var output: Array[String] = []
 var failed = false
 
@@ -40,6 +43,9 @@ func check(condition: bool, message: String) -> bool:
 		finish(1)
 	return condition
 
+func is_alive(ref: WeakRef) -> bool:
+	return ref.get_ref() != null
+
 func _initialize():
 	call_deferred("run")
 
@@ -67,24 +73,51 @@ func run():
 	options_ref = weakref(options)
 	eos.sessions_interface_update_session(options)
 	options = null
+	eos.leaderboards_interface_query_leaderboard_ranks_callback.connect(on_ranks)
+	var ranks = Options.new({"leaderboard_id": "Board", "local_user_id": "", "client_data": {"marker": "ranks"}})
+	ranks_ref = weakref(ranks)
+	eos.leaderboards_interface_query_leaderboard_ranks(ranks)
+	ranks = null
 	var retries = int(OS.get_environment("EOSG_TEST_RETRIES"))
 	var result = int(OS.get_environment("EOSG_TEST_RESULT"))
 	var unsafe_replay = OS.get_environment("EOSG_TEST_UNSAFE_REPLAY") == "1"
 	for index in range(retries):
 		eos.tick()
-		report("After retry %d: options alive=%s" % [index + 1, options_ref.get_ref() != null])
+		await process_frame
+		report("After retry %d: options alive=%s" % [index + 1, is_alive(options_ref)])
 		if not unsafe_replay:
-			if not check(options_ref.get_ref() != null, "options freed while SDK will retry"): return
+			if not check(is_alive(options_ref), "options freed while SDK will retry"): return
 			if not check(received.size() == index + 1 and received[-1] == 19, "retry signal delivery"): return
+			if not check(is_alive(ranks_ref), "ranks options freed while SDK will retry"): return
+			if not check(ranks_received.size() == index + 1 and ranks_received[-1] == 19, "ranks retry signal delivery"): return
 	eos.tick()
+	await process_frame
 	if not check(received.size() == retries + 1 and received[-1] == result, "terminal signal delivery"): return
-	if not check(options_ref.get_ref() == null, "options leaked after completion"): return
+	if not check(not is_alive(options_ref), "options leaked after completion"): return
+	if not check(ranks_received.size() == retries + 1 and ranks_received[-1] == result, "ranks terminal signal delivery"): return
+	if not check(not is_alive(ranks_ref), "ranks options leaked after completion"): return
 	eos.tick()
+	await process_frame
 	if not check(received.size() == retries + 1, "extra completion"): return
+	if not check(ranks_received.size() == retries + 1, "extra ranks completion"): return
 	if failed: return
+	var pending = Options.new({"leaderboard_id": "Board", "local_user_id": "", "client_data": {"marker": "pending", "lambda": func(): return 1}})
+	var pending_ref = weakref(pending)
+	eos.leaderboards_interface_query_leaderboard_ranks(pending)
+	pending = null
+	if not check(is_alive(pending_ref), "pending options freed before completion"): return
+	if OS.get_environment("EOSG_TEST_PENDING") == "release":
+		eos.platform_interface_release()
+		if not check(not is_alive(pending_ref), "pending options leaked after platform release"): return
+		eos.tick()
+		await process_frame
+		if not check(pending_received.size() == 1, "pending completion delivered by platform release"): return
+		if not check(ranks_received.size() == retries + 1, "ranks completion after platform release"): return
 	report("PASS: %d retries -> %d; payload preserved" % [retries, result])
 	report("Options released on completion; no extra callback")
-	eos.platform_interface_release()
+	report("Pending request at %s: options released" % OS.get_environment("EOSG_TEST_PENDING"))
+	if OS.get_environment("EOSG_TEST_PENDING") == "release":
+		eos.platform_interface_release()
 	finish(0)
 
 func on_result(data: Dictionary):
@@ -93,3 +126,13 @@ func on_result(data: Dictionary):
 	check(data.session_name == "Issue31", "session name preserved")
 	check(data.session_id == ("test-session-id" if data.result_code == 0 else ""), "session id preserved")
 	report("Godot signal: result=%d client_data=%s" % [data.result_code, data.client_data])
+
+func on_ranks(data: Dictionary):
+	if data.client_data is Dictionary and data.client_data.get("marker") == "pending":
+		pending_received.append(data.result_code)
+		report("Godot pending signal: result=%d" % data.result_code)
+		return
+	ranks_received.append(data.result_code)
+	check(data.client_data == {"marker": "ranks"}, "ranks client_data preserved")
+	check(data.leaderboard_id == "Board", "leaderboard id preserved")
+	report("Godot ranks signal: result=%d client_data=%s" % [data.result_code, data.client_data])

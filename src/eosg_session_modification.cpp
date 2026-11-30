@@ -1,7 +1,5 @@
-#include "eosg_session_modification.h"
-
 #include "utils.h"
-using namespace godot;
+#include "eosg_session_modification.h"
 
 void EOSGSessionModification::_bind_methods() {
     ClassDB::bind_method(D_METHOD("add_attribute", "key", "value", "advertisement_type"), &EOSGSessionModification::add_attribute);

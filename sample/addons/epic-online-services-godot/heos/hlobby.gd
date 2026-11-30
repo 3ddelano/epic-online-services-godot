@@ -62,6 +62,7 @@ var _notif_rtc_parti_status_changed = EOS.NotificationIdInvalid
 var _notif_rtc_audio_parti_updated = EOS.NotificationIdInvalid
 var _notif_rtc_data_parti_updated = EOS.NotificationIdInvalid
 var _notif_rtc_data_data_received = EOS.NotificationIdInvalid
+var _rtc_states_before_member_join = {}
 
 #endregion
 
@@ -422,8 +423,10 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 			_log.verbose("Creating new lobby member")
 			member = HLobbyMember.new(self)
 			member.product_user_id = member_product_user_id
+			member.rtc_state.merge(_rtc_states_before_member_join.get(member_product_user_id, {}), true)
 		
 		members.append(member)
+		_rtc_states_before_member_join.erase(member_product_user_id)
 
 		var mem_attr_count = lobby_details.get_member_attribute_count(member_product_user_id)
 
@@ -576,18 +579,20 @@ func _on_rtc_interface_participant_status_changed(data: Dictionary):
 	var participant_id = data.participant_id
 	var participant_status = data.participant_status
 
+	var is_in_rtc_room = participant_status == EOS.RTC.ParticipantStatus.Joined
+
 	var mem = get_member_by_product_user_id(participant_id)
 	if not mem:
-		_log.error("Got rtc participant status changed for unknown participant: participant_id=%s" % participant_id)
+		if is_in_rtc_room:
+			_log.verbose("Got rtc participant joined before lobby member joined: participant_id=%s" % participant_id)
+			_rtc_states_before_member_join[participant_id] = {is_in_rtc_room = true}
+		else:
+			_log.verbose("Got rtc participant left after lobby member left: participant_id=%s" % participant_id)
+			_rtc_states_before_member_join.erase(participant_id)
 		return
 
-	if participant_status == EOS.RTC.ParticipantStatus.Joined:
-		mem.rtc_state.is_in_rtc_room = true
-		mem.rtc_state_updated.emit()
-	elif participant_status == EOS.RTC.ParticipantStatus.Left:
-		mem.rtc_state.is_in_rtc_room = false
-		mem.rtc_state_updated.emit()
-	
+	mem.rtc_state.is_in_rtc_room = is_in_rtc_room
+	mem.rtc_state_updated.emit()
 	lobby_updated.emit()
 
 
@@ -596,21 +601,24 @@ func _on_rtc_audio_participant_updated(data: Dictionary):
 		return
 	
 	var participant_puid = data.participant_id
-	var is_talking = data.speaking
-	var is_audio_disabled = data.audio_status != EOS.RTCAudio.AudioStatus.Enabled
-	var is_hard_muted = data.audio_status == EOS.RTCAudio.AudioStatus.AdminDisabled
-	
-	var mem = get_member_by_product_user_id(data.participant_id)
+	var audio_state = {is_talking = data.speaking}
+	if participant_puid != HAuth.product_user_id:
+		audio_state.is_audio_output_disabled = data.audio_status != EOS.RTCAudio.AudioStatus.Enabled
+	else:
+		audio_state.is_hard_muted = data.audio_status == EOS.RTCAudio.AudioStatus.AdminDisabled
+
+	var mem = get_member_by_product_user_id(participant_puid)
 	if mem == null:
-		_log.error("Got rtc audio participant update for unknown participant: participant_id=%s" % participant_puid)
+		if _rtc_states_before_member_join.has(participant_puid):
+			_log.verbose("Got rtc audio participant update before lobby member joined: participant_id=%s" % participant_puid)
+			_rtc_states_before_member_join[participant_puid].merge(audio_state, true)
+		else:
+			_log.verbose("Got rtc audio participant update for participant not in the rtc room: participant_id=%s" % participant_puid)
 		return
 
-	var did_change = HLog._check_diff_and_set_dict(mem.rtc_state, "is_talking", is_talking, "member:" + mem.product_user_id)
-
-	if mem.product_user_id != HAuth.product_user_id:
-		did_change = HLog._check_diff_and_set_dict(mem.rtc_state, "is_audio_output_disabled", is_audio_disabled, "member:" + mem.product_user_id) or did_change
-	else:
-		did_change = HLog._check_diff_and_set_dict(mem.rtc_state, "is_hard_muted", is_hard_muted, "member:" + mem.product_user_id) or did_change
+	var did_change = false
+	for key in audio_state:
+		did_change = HLog._check_diff_and_set_dict(mem.rtc_state, key, audio_state[key], "member:" + mem.product_user_id) or did_change
 
 	if did_change:
 		mem.rtc_state_updated.emit()
@@ -654,6 +662,8 @@ func _disconnect_from_signals() -> void:
 		EOS.RTCData.RTCDataInterface.remove_notify_participant_updated(_notif_rtc_data_parti_updated)
 	if _notif_rtc_data_data_received != EOS.NotificationIdInvalid:
 		EOS.RTCData.RTCDataInterface.remove_notify_data_received(_notif_rtc_data_data_received)
+
+	_rtc_states_before_member_join.clear()
 
 
 func _disconnect_signal_if_connected(p_obj, p_signal_name, p_callback):

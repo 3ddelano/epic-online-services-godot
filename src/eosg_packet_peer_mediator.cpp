@@ -3,14 +3,14 @@
  * Author: Dallin Lovin aka LowFire
  ****************************************/
 
-#include "eosg_packet_peer_mediator.h"
-#include "eosg_includes.h"
 #include "utils.h"
+#include "eosg_packet_peer_mediator.h"
 
 EOSGPacketPeerMediator *EOSGPacketPeerMediator::singleton = nullptr;
 
 void EOSGPacketPeerMediator::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_connect_interface_login"), &EOSGPacketPeerMediator::_on_connect_interface_login);
+    ClassDB::bind_method(D_METHOD("_on_connect_interface_create_user"), &EOSGPacketPeerMediator::_on_connect_interface_create_user);
     ClassDB::bind_method(D_METHOD("_on_process_frame"), &EOSGPacketPeerMediator::_on_process_frame);
     ClassDB::bind_method(D_METHOD("get_connection_request_count"), &EOSGPacketPeerMediator::get_connection_request_count);
     ClassDB::bind_method(D_METHOD("get_packet_count_for_socket", "socket_id"), &EOSGPacketPeerMediator::get_packet_count_for_socket);
@@ -162,7 +162,12 @@ void EOSGPacketPeerMediator::_init() {
     if (initialized)
         return;
 
+    #ifdef GDEXTENSION
     MainLoop *main_loop = Engine::get_singleton()->get_main_loop();
+    #else
+    MainLoop *main_loop = OS::get_singleton()->get_main_loop();
+    #endif
+
     ERR_FAIL_COND_MSG(!main_loop->has_signal("process_frame"), "Failed to initialize EOSGPacketPeerMediator. Main loop does not have the process_frame() signal.");
     main_loop->connect("process_frame", process_frame_callback);
 
@@ -178,7 +183,11 @@ void EOSGPacketPeerMediator::_terminate() {
     if (!initialized)
         return;
 
+    #ifdef GDEXTENSION
     MainLoop *main_loop = Engine::get_singleton()->get_main_loop();
+    #else
+    MainLoop *main_loop = OS::get_singleton()->get_main_loop();
+    #endif
     main_loop->disconnect("process_frame", process_frame_callback);
 
     IEOS::get_singleton()->_p2p_remove_notify_peer_connection_established(connection_established_callback_id);
@@ -278,13 +287,30 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
         return;
     }
     String local_user_id = data["local_user_id"];
-    if (local_user_id != "") {
-        EOSGMultiplayerPeer::set_local_user_id(local_user_id);
-        EOSGPacketPeerMediator::get_singleton()->_init();
-    } else {
-        ERR_FAIL_MSG("Local user id was not set on connect interface login.");
+    ERR_FAIL_COND_MSG(local_user_id.is_empty(), "Local user id was not set on connect interface login.");
+
+    if (initialized && local_user_id == EOSGMultiplayerPeer::get_local_user_id()) {
+        return;
     }
-    IEOS::get_singleton()->disconnect("connect_interface_login_callback", connect_interface_login_callback);
+
+    if (initialized) {
+        _terminate();
+        for (const ConnectionRequestData &request : pending_connection_requests) {
+            Dictionary ret;
+            ret["local_user_id"] = request.local_user_id;
+            ret["remote_user_id"] = request.remote_user_id;
+            ret["socket_id"] = request.socket_name;
+            emit_signal("connection_request_removed", ret);
+        }
+        pending_connection_requests.clear();
+    }
+
+    EOSGMultiplayerPeer::set_local_user_id(local_user_id);
+    _init();
+}
+
+void EOSGPacketPeerMediator::_on_connect_interface_create_user(Dictionary data) {
+    _on_connect_interface_login(data);
 }
 
 bool EOSGPacketPeerMediator::_add_connection_established_callback() {
@@ -366,6 +392,9 @@ EOSGPacketPeerMediator::EOSGPacketPeerMediator() {
 
     connect_interface_login_callback = Callable(this, "_on_connect_interface_login");
     IEOS::get_singleton()->connect("connect_interface_login_callback", connect_interface_login_callback);
+
+    connect_interface_create_user_callback = Callable(this, "_on_connect_interface_create_user");
+    IEOS::get_singleton()->connect("connect_interface_create_user_callback", connect_interface_create_user_callback);
 }
 
 EOSGPacketPeerMediator::~EOSGPacketPeerMediator() {

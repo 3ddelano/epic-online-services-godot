@@ -22,14 +22,13 @@ void IEOS::reports_interface_send_player_behavior_report(Ref<RefCounted> p_optio
     if (context.length() != 0) {
         options.Context = context.get_data();
     }
-    p_options->reference();
 
-    EOS_Reports_SendPlayerBehaviorReport(s_reportsInterface, &options, (void *)*p_options, [](const EOS_Reports_SendPlayerBehaviorReportCompleteCallbackInfo *data) {
+    EOS_Reports_SendPlayerBehaviorReport(s_reportsInterface, &options, begin_request(p_options), [](const EOS_Reports_SendPlayerBehaviorReportCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal("reports_interface_send_player_behavior_report_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("reports_interface_send_player_behavior_report_callback", ret);
     });
 }

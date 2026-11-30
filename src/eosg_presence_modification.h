@@ -1,8 +1,6 @@
 #pragma once
-#include "eos_presence.h"
 #include "eosg_includes.h"
-
-namespace godot {
+#include "eos_presence.h"
 
 class EOSGPresenceModification : public RefCounted {
     GDCLASS(EOSGPresenceModification, RefCounted)
@@ -34,5 +32,3 @@ public:
         return m_internal;
     }
 };
-
-}

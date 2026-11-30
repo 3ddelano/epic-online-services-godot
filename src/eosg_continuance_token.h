@@ -1,6 +1,7 @@
 #pragma once
-#include "eos_common.h"
+
 #include "eosg_includes.h"
+#include "eos_common.h"
 
 class EOSGContinuanceToken : public RefCounted {
     GDCLASS(EOSGContinuanceToken, RefCounted)

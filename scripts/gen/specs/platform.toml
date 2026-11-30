@@ -1,0 +1,20 @@
+name = "Platform"
+prefix = "platform"
+
+[enums]
+ApplicationStatus = "EOS_EApplicationStatus"
+DesktopCrossplayStatus = "EOS_EDesktopCrossplayStatus"
+NetworkStatus = "EOS_ENetworkStatus"
+
+[functions]
+CheckForLauncherAndRestart = {}
+GetActiveCountryCode = { buffer_length = "EOS_COUNTRYCODE_MAX_LENGTH", key = "country_code" }
+GetActiveLocaleCode = { buffer_length = "EOS_LOCALECODE_MAX_LENGTH", key = "locale_code" }
+GetApplicationStatus = { null_result = "EOS_AS_Foreground" }
+GetNetworkStatus = { null_result = "EOS_NS_Online" }
+GetOverrideCountryCode = { buffer_length = "EOS_COUNTRYCODE_MAX_LENGTH", key = "country_code" }
+GetOverrideLocaleCode = { buffer_length = "EOS_LOCALECODE_MAX_LENGTH", key = "locale_code" }
+SetApplicationStatus = {}
+SetNetworkStatus = {}
+SetOverrideCountryCode = {}
+SetOverrideLocaleCode = {}

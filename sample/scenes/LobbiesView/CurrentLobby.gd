@@ -180,7 +180,7 @@ func _update_lobby_members():
 				text_color = Color.RED
 			elif mem.rtc_state.is_audio_output_disabled:
 				talking_status = "Self muted"
-				text_color = Color.DARK_RED
+				text_color = Color.LIGHT_CORAL
 			elif mem.rtc_state.is_talking:
 				talking_status = "Talking"
 				text_color = Color.GREEN
@@ -368,3 +368,4 @@ func _on_send_chat_btn_pressed():
 		return
 	
 	chat_history_label.text += username + ": " + text + "\n"
+	chat_msg_line_edit.clear()

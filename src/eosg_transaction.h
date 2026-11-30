@@ -1,8 +1,6 @@
 #pragma once
-#include "eos_ecom.h"
 #include "eosg_includes.h"
-
-namespace godot {
+#include "eos_ecom.h"
 
 class EOSGTransaction : public RefCounted {
     GDCLASS(EOSGTransaction, RefCounted)
@@ -32,4 +30,3 @@ public:
         return m_internal;
     }
 };
-}

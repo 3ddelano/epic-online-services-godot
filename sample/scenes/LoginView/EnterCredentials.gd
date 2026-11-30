@@ -11,7 +11,15 @@ signal perform_login
 
 
 func _ready() -> void:
+	id_lineedit.text_submitted.connect(_on_id_submitted)
 	token_lineedit.text_submitted.connect(func(_new_text): perform_login.emit())
+
+
+func _on_id_submitted(_new_text: String) -> void:
+	if token_lineedit.visible:
+		token_lineedit.grab_focus()
+	else:
+		perform_login.emit()
 
 
 func set_helper_texts(id_help: String, token_help: String):

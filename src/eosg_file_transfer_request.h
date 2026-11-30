@@ -1,23 +1,12 @@
 #pragma once
-#include "eosg_file_transfer_request.h"
 #include "eosg_includes.h"
+#include "eosg_file_transfer_request.h"
 
 class EOSGFileTransferRequest : public RefCounted {
     GDCLASS(EOSGFileTransferRequest, RefCounted)
 
-private:
-    static void _bind_methods() {
-// godot-cpp >= 4.4 added a hash argument to BIND_VIRTUAL_METHOD.
-#if GODOT_CPP_VERSION_MAJOR > 4 || (GODOT_CPP_VERSION_MAJOR == 4 && GODOT_CPP_VERSION_MINOR >= 4)
-        BIND_VIRTUAL_METHOD(EOSGFileTransferRequest, get_file_request_state, 0);
-        BIND_VIRTUAL_METHOD(EOSGFileTransferRequest, get_filename, 0);
-        BIND_VIRTUAL_METHOD(EOSGFileTransferRequest, cancel_request, 0);
-#else
-        BIND_VIRTUAL_METHOD(EOSGFileTransferRequest, get_file_request_state);
-        BIND_VIRTUAL_METHOD(EOSGFileTransferRequest, get_filename);
-        BIND_VIRTUAL_METHOD(EOSGFileTransferRequest, cancel_request);
-#endif
-    };
+protected:
+    static void _bind_methods() {}
 
 public:
     virtual int get_file_request_state() {

@@ -1,5 +1,4 @@
 #include "ieos.h"
-using namespace godot;
 
 bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     CharString productId = VARIANT_TO_CHARSTRING(p_options->get("product_id"));
@@ -98,6 +97,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     } else {
         isEOSPlatformCreated = true;
     }
+    detach_requests_on_tree_exit();
 
     s_achievementsInterface = EOS_Platform_GetAchievementsInterface(s_platformInterface);
     if (s_achievementsInterface != nullptr) {
@@ -572,21 +572,23 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         EOS_AntiCheatClient_AddNotifyPeerActionRequiredOptions notifyPeerActionRequiredOptions;
         notifyPeerActionRequiredOptions.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYPEERACTIONREQUIRED_API_LATEST;
         EOS_AntiCheatClient_AddNotifyPeerActionRequired(s_antiCheatClientInterface, &notifyPeerActionRequiredOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
             Dictionary ret;
             ret["client_handle"] = client_handle;
             ret["client_action"] = static_cast<int>(data->ClientAction);
             ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
             ret["action_reason_details_string"] = EOSG_GET_STRING(data->ActionReasonDetailsString);
+            IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_action_required_callback", ret);
         });
 
         EOS_AntiCheatClient_AddNotifyPeerAuthStatusChangedOptions notifyPeerAuthStatusChangedOptions;
         notifyPeerAuthStatusChangedOptions.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYPEERAUTHSTATUSCHANGED_API_LATEST;
         EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged(s_antiCheatClientInterface, &notifyPeerAuthStatusChangedOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
             Dictionary ret;
             ret["client_handle"] = client_handle;
             ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
+            IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_auth_status_changed_callback", ret);
         });
 
         EOS_AntiCheatClient_AddNotifyClientIntegrityViolatedOptions notifyClientIntegrityViolatedOptions;
@@ -600,87 +602,6 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     }
 
     return true;
-}
-
-Dictionary IEOS::platform_interface_get_active_country_code(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
-    CharString user_id = p_local_user_id.utf8();
-    EOS_EpicAccountId localUserId = EOS_EpicAccountId_FromString(user_id.get_data());
-    char OutBuffer[EOS_COUNTRYCODE_MAX_LENGTH + 1] = {};
-    int32_t OutBufferLength = sizeof(OutBuffer);
-    EOS_EResult res = EOS_Platform_GetActiveCountryCode(s_platformInterface, localUserId, OutBuffer, &OutBufferLength);
-
-    Dictionary ret;
-    ret["result_code"] = static_cast<int>(res);
-    ret["country_code"] = "";
-    if (res == EOS_EResult::EOS_Success) {
-        ret["country_code"] = String(OutBuffer);
-    }
-    return ret;
-}
-
-Dictionary IEOS::platform_interface_get_active_locale_code(const String &p_user_id) {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
-    CharString user_id = p_user_id.utf8();
-    EOS_EpicAccountId LocalUserId = EOS_EpicAccountId_FromString(user_id.get_data());
-    char OutBuffer[EOS_LOCALECODE_MAX_LENGTH + 1] = {};
-    int32_t OutBufferLength = sizeof(OutBuffer);
-    EOS_EResult res = EOS_Platform_GetActiveLocaleCode(s_platformInterface, LocalUserId, OutBuffer, &OutBufferLength);
-
-    Dictionary ret;
-    ret["result_code"] = static_cast<int>(res);
-    ret["locale_code"] = "";
-    if (res == EOS_EResult::EOS_Success) {
-        ret["locale_code"] = String(OutBuffer);
-    }
-    return ret;
-}
-
-Dictionary IEOS::platform_interface_get_override_country_code() {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
-    char OutBuffer[EOS_COUNTRYCODE_MAX_LENGTH + 1] = {};
-    int32_t OutBufferLength = sizeof(OutBuffer);
-    EOS_EResult res = EOS_Platform_GetOverrideCountryCode(s_platformInterface, OutBuffer, &OutBufferLength);
-
-    Dictionary dict;
-    dict["result_code"] = static_cast<int>(res);
-    dict["country_code"] = "";
-    if (res == EOS_EResult::EOS_Success) {
-        dict["country_code"] = String(OutBuffer);
-    }
-    return dict;
-}
-
-Dictionary IEOS::platform_interface_get_override_locale_code() {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
-    char OutBuffer[EOS_LOCALECODE_MAX_LENGTH + 1] = {};
-    int32_t OutBufferLength = sizeof(OutBuffer);
-    EOS_EResult res = EOS_Platform_GetOverrideLocaleCode(s_platformInterface, OutBuffer, &OutBufferLength);
-
-    Dictionary dict;
-    dict["result_code"] = static_cast<int>(res);
-    dict["locale_code"] = "";
-    if (res == EOS_EResult::EOS_Success) {
-        dict["locale_code"] = String(OutBuffer);
-    }
-    return dict;
-}
-
-int IEOS::platform_interface_set_override_country_code(const String &p_country_code) {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString country_code = p_country_code.utf8();
-    return static_cast<int>(EOS_Platform_SetOverrideCountryCode(s_platformInterface, country_code.get_data()));
-}
-
-int IEOS::platform_interface_set_override_locale_code(const String &p_locale_code) {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString locale_code = p_locale_code.utf8();
-    return static_cast<int>(EOS_Platform_SetOverrideLocaleCode(s_platformInterface, locale_code.get_data()));
-}
-
-int IEOS::platform_interface_check_for_launcher_and_restart() {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    return static_cast<int>(EOS_Platform_CheckForLauncherAndRestart(s_platformInterface));
 }
 
 int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
@@ -741,30 +662,6 @@ Dictionary IEOS::platform_interface_get_desktop_crossplay_status_info() {
     return dict;
 }
 
-int IEOS::platform_interface_set_application_status(int p_status) {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    EOS_EResult result = EOS_Platform_SetApplicationStatus(s_platformInterface, static_cast<EOS_EApplicationStatus>(p_status));
-    return static_cast<int>(result);
-}
-
-int IEOS::platform_interface_get_application_status() {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EApplicationStatus::EOS_AS_Foreground));
-    EOS_EApplicationStatus status = EOS_Platform_GetApplicationStatus(s_platformInterface);
-    return static_cast<int>(status);
-}
-
-int IEOS::platform_interface_set_network_status(int p_status) {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    EOS_EResult result = EOS_Platform_SetNetworkStatus(s_platformInterface, static_cast<EOS_ENetworkStatus>(p_status));
-    return static_cast<int>(result);
-}
-
-int IEOS::platform_interface_get_network_status() {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_ENetworkStatus::EOS_NS_Online));
-    EOS_ENetworkStatus status = EOS_Platform_GetNetworkStatus(s_platformInterface);
-    return static_cast<int>(status);
-}
-
 void IEOS::platform_interface_release() {
     isEOSPlatformCreated = false;
 
@@ -800,6 +697,7 @@ void IEOS::platform_interface_release() {
         EOS_Platform_Release(s_platformInterface);
         s_platformInterface = nullptr;
     }
+    drop_requests();
 }
 
 int IEOS::platform_interface_shutdown() {

@@ -1,8 +1,6 @@
+#include "utils.h"
 #include "eosg_titlestorage_file_transfer_request.h"
 #include "eos_titlestorage.h"
-#include "utils.h"
-
-using namespace godot;
 
 void EOSGTitleStorageFileTransferRequest::_bind_methods() {
     ClassDB::bind_method(D_METHOD("cancel_request"), &EOSGTitleStorageFileTransferRequest::cancel_request);

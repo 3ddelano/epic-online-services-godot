@@ -1,0 +1,10 @@
+name = "TitleStorage"
+prefix = "titlestorage"
+
+[functions]
+CopyFileMetadataAtIndex = { key = "metadata" }
+CopyFileMetadataByFilename = { key = "metadata" }
+DeleteCache = {}
+GetFileMetadataCount = {}
+QueryFile = {}
+QueryFileList = {}

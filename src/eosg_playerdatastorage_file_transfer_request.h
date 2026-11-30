@@ -1,9 +1,7 @@
 #pragma once
+#include "eosg_includes.h"
 #include "eos_playerdatastorage.h"
 #include "eosg_file_transfer_request.h"
-#include "eosg_includes.h"
-
-namespace godot {
 
 class EOSGPlayerDataStorageFileTransferRequest : public EOSGFileTransferRequest {
     GDCLASS(EOSGPlayerDataStorageFileTransferRequest, EOSGFileTransferRequest)
@@ -33,5 +31,3 @@ public:
         return m_internal;
     }
 };
-
-}

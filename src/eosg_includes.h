@@ -1,5 +1,10 @@
 #pragma once
 
+#include <string>
+#include <cstring>
+#include <climits>
+#include <memory>
+
 #ifdef GDEXTENSION
 #include "godot_cpp/classes/engine.hpp"
 #include "godot_cpp/classes/multiplayer_peer_extension.hpp"
@@ -9,6 +14,7 @@
 #include "godot_cpp/classes/ref_counted.hpp"
 #include "godot_cpp/classes/rendering_server.hpp"
 #include "godot_cpp/classes/scene_tree.hpp"
+#include "godot_cpp/classes/window.hpp"
 #include "godot_cpp/core/binder_common.hpp"
 #include "godot_cpp/core/class_db.hpp"
 #include "godot_cpp/core/error_macros.hpp"
@@ -21,6 +27,7 @@
 #include "godot_cpp/variant/dictionary.hpp"
 #include "godot_cpp/variant/packed_byte_array.hpp"
 #include "godot_cpp/variant/packed_int32_array.hpp"
+#include "godot_cpp/variant/utility_functions.hpp"
 
 using namespace godot;
 

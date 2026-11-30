@@ -79,17 +79,16 @@ void IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
     options.Stats = stats.ptr();
     options.StatsCount = stats_count;
-    p_options->reference();
 
-    EOS_Stats_IngestStat(s_statsInterface, &options, (void *)*p_options, [](const EOS_Stats_IngestStatCompleteCallbackInfo *data) {
+    EOS_Stats_IngestStat(s_statsInterface, &options, begin_request(p_options), [](const EOS_Stats_IngestStatCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal("stats_interface_ingest_stat_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("stats_interface_ingest_stat_callback", ret);
     });
 }
 
@@ -114,16 +113,15 @@ void IEOS::stats_interface_query_stats(Ref<RefCounted> p_options) {
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
     options.StatNames = stat_names;
     options.StatNamesCount = stat_names_count;
-    p_options->reference();
 
-    EOS_Stats_QueryStats(s_statsInterface, &options, (void *)*p_options, [](const EOS_Stats_OnQueryStatsCompleteCallbackInfo *data) {
+    EOS_Stats_QueryStats(s_statsInterface, &options, begin_request(p_options), [](const EOS_Stats_OnQueryStatsCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal("stats_interface_query_stats_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("stats_interface_query_stats_callback", ret);
     });
 }

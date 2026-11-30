@@ -1,7 +1,5 @@
-#include "eosg_session_search.h"
 #include "utils.h"
-
-using namespace godot;
+#include "eosg_session_search.h"
 
 void EOSGSessionSearch::_bind_methods() {
     ClassDB::bind_method(D_METHOD("copy_search_result_by_index", "index"), &EOSGSessionSearch::copy_search_result_by_index);
@@ -138,6 +136,6 @@ void EOSGSessionSearch::find(const String &p_local_user_id) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
         ret["client_data"] = Variant();
-        IEOS::get_singleton()->emit_signal("session_search_find_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("session_search_find_callback", ret);
     });
 }

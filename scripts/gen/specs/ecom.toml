@@ -1,0 +1,42 @@
+name = "Ecom"
+prefix = "ecom"
+
+[enums]
+CheckoutOrientation = "EOS_ECheckoutOrientation"
+ItemType = "EOS_EEcomItemType"
+OwnershipStatus = "EOS_EOwnershipStatus"
+RedeemEntitlementsResultListType = "EOS_ERedeemEntitlementsResultListType"
+
+[functions]
+Checkout = { optional = ["OverrideCatalogNamespace"] }
+CopyEntitlementById = {}
+CopyEntitlementByIndex = {}
+CopyEntitlementByNameAndIndex = {}
+CopyItemById = { key = "item" }
+CopyItemImageInfoByIndex = { key = "image_info" }
+CopyItemReleaseByIndex = { key = "release" }
+CopyLastRedeemEntitlementsResultByIndex = { buffer_length = "EOS_ECOM_ENTITLEMENTID_MAX_LENGTH", key = "entitlement_id" }
+CopyLastRedeemedEntitlementByIndex = { buffer_length = "EOS_ECOM_ENTITLEMENTID_MAX_LENGTH", key = "entitlement_id" }
+CopyOfferById = { key = "offer" }
+CopyOfferByIndex = { key = "offer" }
+CopyOfferImageInfoByIndex = { key = "image_info" }
+CopyOfferItemByIndex = { key = "item" }
+CopyTransactionById = {}
+CopyTransactionByIndex = {}
+GetEntitlementsByNameCount = {}
+GetEntitlementsCount = {}
+GetItemImageInfoCount = {}
+GetItemReleaseCount = {}
+GetLastRedeemEntitlementsResultCount = {}
+GetLastRedeemedEntitlementsCount = {}
+GetOfferCount = {}
+GetOfferImageInfoCount = {}
+GetOfferItemCount = {}
+GetTransactionCount = {}
+QueryEntitlementToken = {}
+QueryEntitlements = { optional = ["OverrideCatalogNamespace"] }
+QueryOffers = { optional = ["OverrideCatalogNamespace"] }
+QueryOwnership = { optional = ["CatalogNamespace"] }
+QueryOwnershipBySandboxIds = {}
+QueryOwnershipToken = { optional = ["CatalogNamespace"] }
+RedeemEntitlements = {}

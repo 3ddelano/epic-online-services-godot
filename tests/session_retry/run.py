@@ -16,6 +16,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--godot', required=True, type=Path)
 parser.add_argument('--retries', type=int, default=2)
 parser.add_argument('--result', type=int, default=0, choices=[0, 1, 17])
+parser.add_argument('--pending', default='release', choices=['release', 'quit'], help='End with a request in flight, then release the platform or quit')
 parser.add_argument('--show', action='store_true', help='Keep actual results visible in a Godot window')
 parser.add_argument('--unsafe-replay', action='store_true', help='Continue after premature destruction to capture the original native crash')
 args = parser.parse_args()
@@ -34,9 +35,9 @@ with tempfile.TemporaryDirectory(prefix='eosg-issue31-') as directory:
     declarations = {f.name: (f.result, f.params_text) for f in eos_sdk.load(sdk / 'Include').functions.values()}
     names = {name for name in declarations if (
         name.startswith('EOS_Platform_Get') and name.endswith('Interface')
-        and name != 'EOS_Platform_GetSessionsInterface'
+        and name not in ('EOS_Platform_GetSessionsInterface', 'EOS_Platform_GetLeaderboardsInterface')
     ) or name.startswith('EOS_Sessions_AddNotify')}
-    names.update(['EOS_Platform_Release', 'EOS_SessionModification_Release',
+    names.update(['EOS_SessionModification_Release',
                   'EOS_IntegratedPlatform_CreateIntegratedPlatformOptionsContainer',
                   'EOS_RTC_GetAudioInterface', 'EOS_RTC_GetDataInterface'])
     stubs = project / 'setup_stubs.cpp'
@@ -58,6 +59,7 @@ with tempfile.TemporaryDirectory(prefix='eosg-issue31-') as directory:
     (project / '.godot/extension_list.cfg').write_text('res://eosg.gdextension\n')
     shutil.copy2(HERE / 'test.gd', project / 'test.gd')
     env = dict(os.environ, EOSG_TEST_RETRIES=str(args.retries), EOSG_TEST_RESULT=str(args.result),
+               EOSG_TEST_PENDING=args.pending,
                EOSG_TEST_UNSAFE_REPLAY='1' if args.unsafe_replay else '0',
                EOSG_TEST_SHOW='1' if args.show else '0')
     command = [str(args.godot), '--path', str(project), '--script', 'test.gd']
@@ -71,5 +73,5 @@ with tempfile.TemporaryDirectory(prefix='eosg-issue31-') as directory:
     print(result.stderr, end='')
     print('PROCESS EXIT:', result.returncode, flush=True)
     passed = result.returncode == 0 and 'PASS:' in result.stdout and not any(
-        marker in result.stdout + result.stderr for marker in ['FAIL:', 'ERROR:'])
+        marker in result.stdout + result.stderr for marker in ['FAIL:', 'ERROR:', 'leaked at exit'])
     raise SystemExit(0 if passed else 1)

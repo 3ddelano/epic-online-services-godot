@@ -1,7 +1,5 @@
-#include "eosg_lobby_modification.h"
-
 #include "utils.h"
-using namespace godot;
+#include "eosg_lobby_modification.h"
 
 void EOSGLobbyModification::_bind_methods() {
     ClassDB::bind_method(D_METHOD("add_attribute", "key", "value", "visibility"), &EOSGLobbyModification::add_attribute);

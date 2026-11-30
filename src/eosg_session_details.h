@@ -1,8 +1,6 @@
 #pragma once
-#include "eos_sessions.h"
 #include "eosg_includes.h"
-
-namespace godot {
+#include "eos_sessions.h"
 
 class EOSGSessionDetails : public RefCounted {
     GDCLASS(EOSGSessionDetails, RefCounted)
@@ -33,4 +31,3 @@ public:
         return m_internal;
     }
 };
-}
