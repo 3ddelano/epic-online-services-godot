@@ -361,13 +361,7 @@ public:
     void rtc_audio_interface_update_sending(Ref<RefCounted> options);
     void rtc_audio_interface_update_sending_volume(Ref<RefCounted> options);
 
-    int rtc_data_interface_add_notify_data_received(Ref<RefCounted> options);
-    int rtc_data_interface_add_notify_participant_updated(Ref<RefCounted> options);
-    void rtc_data_interface_remove_notify_data_received(int notification_id);
-    void rtc_data_interface_remove_notify_participant_updated(int notification_id);
-    int rtc_data_interface_send_data(Ref<RefCounted> options);
-    void rtc_data_interface_update_receiving(Ref<RefCounted> options);
-    void rtc_data_interface_update_sending(Ref<RefCounted> options);
+#include "gen/rtc_data_interface_methods.h"
 
 #include "gen/rtc_interface_methods.h"
 

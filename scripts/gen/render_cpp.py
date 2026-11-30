@@ -35,6 +35,8 @@ def _option_locals(option):
         return [f'CharString {n} = VARIANT_TO_CHARSTRING(p_options->get("{n}"));']
     if option.type in ("string_array", "struct_array", "product_user_id_array"):
         return [f'Array p_{n} = p_options->get("{n}");', f"int {n}_count = p_{n}.size();"]
+    if option.type == "bytes":
+        return [f'PackedByteArray {n} = p_options->get("{n}");']
     return []
 
 
@@ -109,6 +111,8 @@ def _option_assignments(option):
         return [f'{target} = static_cast<bool>(p_options->get("{n}")) ? EOS_TRUE : EOS_FALSE;']
     if option.type in ("struct_array", "product_user_id_array"):
         return [f"{target} = {n}.ptr();", f"options.{option.count} = {n}_count;"]
+    if option.type == "bytes":
+        return [f"{target} = {n}.ptr();", f"options.{option.count} = static_cast<uint32_t>({n}.size());"]
     if option.type == "enum":
         return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "result":
@@ -131,6 +135,17 @@ def _union_assignments(option):
 
 
 def _callback_lines(field):
+    if field.type == "bytes":
+        n = f"{field.name}_bytes"
+        return [
+            "",
+            f"PackedByteArray {n};",
+            f"{n}.resize(data->{field.count});",
+            f"if (data->{field.count} > 0) {{",
+            f"{INDENT}memcpy({n}.ptrw(), data->{field.field}, data->{field.count});",
+            "}",
+            f'ret["{field.name}"] = {n};',
+        ]
     if field.type == "struct_array":
         n, item = field.name, f"{singular(field.name)}_dict"
         item_lines = [f'{item}["{f.key}"] = {_struct_value(f, f"data->{field.field}[i].{f.field}")};' for f in field.fields]
