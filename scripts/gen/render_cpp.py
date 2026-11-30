@@ -184,16 +184,15 @@ def _call_and_return(iface, function, eos_function):
     body = [
         "Dictionary ret;",
         'ret["result_code"] = static_cast<int>(data->ResultCode);',
-        "Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);",
-        "client_data->unreference();",
+        "Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);",
+        "ERR_FAIL_NULL(client_data);",
         'ret["client_data"] = client_data->get("client_data");',
         *[line for f in function.callback for line in _callback_lines(f)],
         f'IEOS::get_singleton()->emit_signal_deferred("{function.godot_name}_callback", ret);',
     ]
     return [
-        "p_options->reference();",
         "",
-        f"{eos_function}({iface.handle}, &options, (void *)*p_options, [](const {callback_info} *data) {{",
+        f"{eos_function}({iface.handle}, &options, begin_request(p_options), [](const {callback_info} *data) {{",
         *_indent(body),
         "});",
     ]

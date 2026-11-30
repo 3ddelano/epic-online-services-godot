@@ -46,13 +46,12 @@ void IEOS::ui_interface_hide_friends(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_HIDEFRIENDS_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_UI_HideFriends(s_uiInterface, &options, (void *)*p_options, [](const EOS_UI_HideFriendsCallbackInfo *data) {
+    EOS_UI_HideFriends(s_uiInterface, &options, begin_request(p_options), [](const EOS_UI_HideFriendsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("ui_interface_hide_friends_callback", ret);
@@ -92,13 +91,12 @@ void IEOS::ui_interface_show_friends(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_SHOWFRIENDS_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_UI_ShowFriends(s_uiInterface, &options, (void *)*p_options, [](const EOS_UI_ShowFriendsCallbackInfo *data) {
+    EOS_UI_ShowFriends(s_uiInterface, &options, begin_request(p_options), [](const EOS_UI_ShowFriendsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("ui_interface_show_friends_callback", ret);
@@ -127,13 +125,12 @@ void IEOS::ui_interface_show_block_player(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_UI_SHOWBLOCKPLAYER_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_UI_ShowBlockPlayer(s_uiInterface, &options, (void *)*p_options, [](const EOS_UI_OnShowBlockPlayerCallbackInfo *data) {
+    EOS_UI_ShowBlockPlayer(s_uiInterface, &options, begin_request(p_options), [](const EOS_UI_OnShowBlockPlayerCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
@@ -151,13 +148,12 @@ void IEOS::ui_interface_show_report_player(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_UI_SHOWREPORTPLAYER_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_UI_ShowReportPlayer(s_uiInterface, &options, (void *)*p_options, [](const EOS_UI_OnShowReportPlayerCallbackInfo *data) {
+    EOS_UI_ShowReportPlayer(s_uiInterface, &options, begin_request(p_options), [](const EOS_UI_OnShowReportPlayerCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
@@ -261,13 +257,12 @@ void IEOS::ui_interface_show_native_profile(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_UI_SHOWNATIVEPROFILE_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_UI_ShowNativeProfile(s_uiInterface, &options, (void *)*p_options, [](const EOS_UI_ShowNativeProfileCallbackInfo *data) {
+    EOS_UI_ShowNativeProfile(s_uiInterface, &options, begin_request(p_options), [](const EOS_UI_ShowNativeProfileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);

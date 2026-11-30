@@ -13,13 +13,12 @@ void IEOS::custom_invites_interface_accept_request_to_join(Ref<RefCounted> p_opt
     options.ApiVersion = EOS_CUSTOMINVITES_ACCEPTREQUESTTOJOIN_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_CustomInvites_AcceptRequestToJoin(s_customInvitesInterface, &options, (void *)*p_options, [](const EOS_CustomInvites_AcceptRequestToJoinCallbackInfo *data) {
+    EOS_CustomInvites_AcceptRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options), [](const EOS_CustomInvites_AcceptRequestToJoinCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
@@ -63,13 +62,12 @@ void IEOS::custom_invites_interface_reject_request_to_join(Ref<RefCounted> p_opt
     options.ApiVersion = EOS_CUSTOMINVITES_REJECTREQUESTTOJOIN_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_CustomInvites_RejectRequestToJoin(s_customInvitesInterface, &options, (void *)*p_options, [](const EOS_CustomInvites_RejectRequestToJoinCallbackInfo *data) {
+    EOS_CustomInvites_RejectRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options), [](const EOS_CustomInvites_RejectRequestToJoinCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
@@ -95,13 +93,12 @@ void IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounted> p_options
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserIds = target_user_ids.ptr();
     options.TargetUserIdsCount = target_user_ids_count;
-    p_options->reference();
 
-    EOS_CustomInvites_SendCustomInvite(s_customInvitesInterface, &options, (void *)*p_options, [](const EOS_CustomInvites_SendCustomInviteCallbackInfo *data) {
+    EOS_CustomInvites_SendCustomInvite(s_customInvitesInterface, &options, begin_request(p_options), [](const EOS_CustomInvites_SendCustomInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
 
@@ -124,13 +121,12 @@ void IEOS::custom_invites_interface_send_request_to_join(Ref<RefCounted> p_optio
     options.ApiVersion = EOS_CUSTOMINVITES_SENDREQUESTTOJOIN_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_CustomInvites_SendRequestToJoin(s_customInvitesInterface, &options, (void *)*p_options, [](const EOS_CustomInvites_SendRequestToJoinCallbackInfo *data) {
+    EOS_CustomInvites_SendRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options), [](const EOS_CustomInvites_SendRequestToJoinCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);

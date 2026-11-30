@@ -86,13 +86,12 @@ void IEOS::rtc_data_interface_update_receiving(Ref<RefCounted> p_options) {
     options.RoomName = room_name.get_data();
     options.ParticipantId = eosg_string_to_product_user_id(participant_id.get_data());
     options.bDataEnabled = data_enabled ? EOS_TRUE : EOS_FALSE;
-    p_options->reference();
 
-    EOS_RTCData_UpdateReceiving(s_rtcDataInterface, &options, (void *)*p_options, [](const EOS_RTCData_UpdateReceivingCallbackInfo *data) {
+    EOS_RTCData_UpdateReceiving(s_rtcDataInterface, &options, begin_request(p_options), [](const EOS_RTCData_UpdateReceivingCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
@@ -113,13 +112,12 @@ void IEOS::rtc_data_interface_update_sending(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
     options.bDataEnabled = data_enabled ? EOS_TRUE : EOS_FALSE;
-    p_options->reference();
 
-    EOS_RTCData_UpdateSending(s_rtcDataInterface, &options, (void *)*p_options, [](const EOS_RTCData_UpdateSendingCallbackInfo *data) {
+    EOS_RTCData_UpdateSending(s_rtcDataInterface, &options, begin_request(p_options), [](const EOS_RTCData_UpdateSendingCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["data_enabled"] = EOSG_GET_BOOL(data->bDataEnabled);

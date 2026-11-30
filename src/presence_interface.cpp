@@ -86,13 +86,12 @@ void IEOS::presence_interface_query_presence(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_PRESENCE_QUERYPRESENCE_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_Presence_QueryPresence(s_presenceInterface, &options, (void *)*p_options, [](const EOS_Presence_QueryPresenceCallbackInfo *data) {
+    EOS_Presence_QueryPresence(s_presenceInterface, &options, begin_request(p_options), [](const EOS_Presence_QueryPresenceCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
@@ -113,13 +112,12 @@ void IEOS::presence_interface_set_presence(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_PRESENCE_SETPRESENCE_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.PresenceModificationHandle = presence_modification->get_internal();
-    p_options->reference();
 
-    EOS_Presence_SetPresence(s_presenceInterface, &options, (void *)*p_options, [](const EOS_Presence_SetPresenceCallbackInfo *data) {
+    EOS_Presence_SetPresence(s_presenceInterface, &options, begin_request(p_options), [](const EOS_Presence_SetPresenceCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["rich_presence_result_code"] = static_cast<int>(data->RichPresenceResultCode);

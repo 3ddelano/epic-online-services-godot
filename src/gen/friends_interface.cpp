@@ -13,13 +13,12 @@ void IEOS::friends_interface_accept_invite(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_FRIENDS_ACCEPTINVITE_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_Friends_AcceptInvite(s_friendsInterface, &options, (void *)*p_options, [](const EOS_Friends_AcceptInviteCallbackInfo *data) {
+    EOS_Friends_AcceptInvite(s_friendsInterface, &options, begin_request(p_options), [](const EOS_Friends_AcceptInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
@@ -99,13 +98,12 @@ void IEOS::friends_interface_query_friends(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_FRIENDS_QUERYFRIENDS_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_Friends_QueryFriends(s_friendsInterface, &options, (void *)*p_options, [](const EOS_Friends_QueryFriendsCallbackInfo *data) {
+    EOS_Friends_QueryFriends(s_friendsInterface, &options, begin_request(p_options), [](const EOS_Friends_QueryFriendsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("friends_interface_query_friends_callback", ret);
@@ -122,13 +120,12 @@ void IEOS::friends_interface_reject_invite(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_FRIENDS_REJECTINVITE_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_Friends_RejectInvite(s_friendsInterface, &options, (void *)*p_options, [](const EOS_Friends_RejectInviteCallbackInfo *data) {
+    EOS_Friends_RejectInvite(s_friendsInterface, &options, begin_request(p_options), [](const EOS_Friends_RejectInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
@@ -146,13 +143,12 @@ void IEOS::friends_interface_send_invite(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_FRIENDS_SENDINVITE_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_Friends_SendInvite(s_friendsInterface, &options, (void *)*p_options, [](const EOS_Friends_SendInviteCallbackInfo *data) {
+    EOS_Friends_SendInvite(s_friendsInterface, &options, begin_request(p_options), [](const EOS_Friends_SendInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);

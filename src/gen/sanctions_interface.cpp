@@ -33,13 +33,12 @@ void IEOS::sanctions_interface_create_player_sanction_appeal(Ref<RefCounted> p_o
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Reason = static_cast<EOS_ESanctionAppealReason>(static_cast<int>(p_options->get("reason")));
     options.ReferenceId = reference_id.get_data();
-    p_options->reference();
 
-    EOS_Sanctions_CreatePlayerSanctionAppeal(s_sanctionsInterface, &options, (void *)*p_options, [](const EOS_Sanctions_CreatePlayerSanctionAppealCallbackInfo *data) {
+    EOS_Sanctions_CreatePlayerSanctionAppeal(s_sanctionsInterface, &options, begin_request(p_options), [](const EOS_Sanctions_CreatePlayerSanctionAppealCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["reference_id"] = EOSG_GET_STRING(data->ReferenceId);
         IEOS::get_singleton()->emit_signal_deferred("sanctions_interface_create_player_sanction_appeal_callback", ret);
@@ -68,13 +67,12 @@ void IEOS::sanctions_interface_query_active_player_sanctions(Ref<RefCounted> p_o
     options.ApiVersion = EOS_SANCTIONS_QUERYACTIVEPLAYERSANCTIONS_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    p_options->reference();
 
-    EOS_Sanctions_QueryActivePlayerSanctions(s_sanctionsInterface, &options, (void *)*p_options, [](const EOS_Sanctions_QueryActivePlayerSanctionsCallbackInfo *data) {
+    EOS_Sanctions_QueryActivePlayerSanctions(s_sanctionsInterface, &options, begin_request(p_options), [](const EOS_Sanctions_QueryActivePlayerSanctionsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
