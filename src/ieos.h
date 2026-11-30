@@ -191,29 +191,7 @@ public:
     void ecom_interface_query_ownership_token(Ref<RefCounted> options);
     void ecom_interface_redeem_entitlements(Ref<RefCounted> options);
 
-    int ui_interface_acknowledge_event_id(Ref<RefCounted> options);
-    int ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounted> options);
-    int ui_interface_configure_on_screen_keyboard(Ref<RefCounted> options);
-    bool ui_interface_get_friends_exclusive_input(Ref<RefCounted> options);
-    bool ui_interface_get_friends_visible(Ref<RefCounted> options);
-    int ui_interface_get_notification_location_preference();
-    int ui_interface_get_toggle_friends_button(Ref<RefCounted> options);
-    int ui_interface_get_toggle_friends_key(Ref<RefCounted> options);
-    void ui_interface_hide_friends(Ref<RefCounted> options);
-    bool ui_interface_is_social_overlay_paused(Ref<RefCounted> options);
-    bool ui_interface_is_valid_button_combination(int button_combination);
-    bool ui_interface_is_valid_key_combination(int key_combination);
-    int ui_interface_pause_social_overlay(Ref<RefCounted> options);
-    int ui_interface_pre_present(Ref<RefCounted> options);
-    void ui_interface_remove_notify_on_screen_keyboard_requested(int notification_id);
-    int ui_interface_report_input_state(Ref<RefCounted> options);
-    int ui_interface_set_display_preference(Ref<RefCounted> options);
-    int ui_interface_set_toggle_friends_button(Ref<RefCounted> options);
-    int ui_interface_set_toggle_friends_key(Ref<RefCounted> options);
-    void ui_interface_show_block_player(Ref<RefCounted> options);
-    void ui_interface_show_friends(Ref<RefCounted> options);
-    void ui_interface_show_native_profile(Ref<RefCounted> options);
-    void ui_interface_show_report_player(Ref<RefCounted> options);
+#include "gen/ui_interface_methods.h"
 
 #include "gen/kws_interface_methods.h"
 

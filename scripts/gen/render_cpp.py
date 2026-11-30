@@ -142,6 +142,8 @@ def _option_assignments(option):
         return [f'{target} = static_cast<int32_t>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "int64":
         return [f'{target} = static_cast<int64_t>(p_options->get("{n}"));']
+    if option.type == "uint64":
+        return [f'{target} = static_cast<uint64_t>(p_options->get("{n}"));']
     if option.type == "float":
         return [f'{target} = static_cast<float>(p_options->get("{n}"));']
     if option.type == "bool":
@@ -342,7 +344,7 @@ def _remove_notify(iface, function):
 
 
 USER_ID_C_TYPES = {"product_user_id": "EOS_ProductUserId", "epic_account_id": "EOS_EpicAccountId"}
-ARG_DECLARATIONS = {"int": "int {}", "product_user_id": "const String &{}", "epic_account_id": "const String &{}"}
+ARG_DECLARATIONS = {"int": "int {}", "enum": "int {}", "product_user_id": "const String &{}", "epic_account_id": "const String &{}"}
 
 
 def _params(function, prefix=""):
@@ -357,9 +359,17 @@ def _declaration(function):
     return f"{RETURN_TYPES[function.return_kind]} {function.godot_name}({_params(function)});"
 
 
+def _arg_value(arg):
+    if arg.type == "enum":
+        return f"static_cast<{arg.enum.c_type}>(p_{arg.name})"
+    if arg.type == "int":
+        return f"p_{arg.name}"
+    return f"eosg_string_to_{arg.type}({arg.name}.get_data())"
+
+
 def _args_function(iface, function):
-    locals_ = [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.args if a.type != "int"]
-    values = [f"p_{a.name}" if a.type == "int" else f"eosg_string_to_{a.type}({a.name}.get_data())" for a in function.args]
+    locals_ = [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.args if a.type in USER_ID_C_TYPES]
+    values = [_arg_value(a) for a in function.args]
     if function.kind == "id_result":
         out = function.out
         call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values, '&' + out.var])})"
@@ -374,7 +384,12 @@ def _args_function(iface, function):
         ]
     else:
         call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values])})"
-        result = f"eosg_{function.out.c_type}_to_string({call})" if function.kind == "id" else f"static_cast<int>({call})"
+        if function.kind == "id":
+            result = f"eosg_{function.out.c_type}_to_string({call})"
+        elif function.kind == "bool":
+            result = f"EOSG_GET_BOOL({call})"
+        else:
+            result = f"static_cast<int>({call})"
         returns = [f"return {result};"]
     body = [_guard(iface, function), *locals_, *([""] if locals_ else []), *returns]
     signature = f"{RETURN_TYPES[function.return_kind]} IEOS::{function.godot_name}({_params(function, 'p_')}) {{"

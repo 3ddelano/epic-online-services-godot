@@ -1,0 +1,31 @@
+name = "UI"
+prefix = "ui"
+handle = "s_uiInterface"
+signals = ["DisplaySettingsUpdated", "MemoryMonitor"]
+enums = { NotificationLocation = "EOS_UI_ENotificationLocation", OnScreenKeyboardBehavior = "EOS_UI_EOnScreenKeyboardBehavior", OnScreenKeyboardType = "EOS_UI_EOnScreenKeyboardType" }
+shared_enums = { InputStateButtonFlags = "EOS_UI_EInputStateButtonFlags", KeyCombination = "EOS_UI_EKeyCombination" }
+
+[functions]
+AcknowledgeEventId = {}
+AddNotifyOnScreenKeyboardRequested = { signal = "ui_interface_on_screen_keyboard_requested" }
+ConfigureOnScreenKeyboard = {}
+GetFriendsExclusiveInput = {}
+GetFriendsVisible = {}
+GetNotificationLocationPreference = {}
+GetToggleFriendsButton = {}
+GetToggleFriendsKey = {}
+HideFriends = {}
+IsSocialOverlayPaused = {}
+IsValidButtonCombination = {}
+IsValidKeyCombination = {}
+PauseSocialOverlay = {}
+PrePresent = { skip = ["PlatformSpecificData"] }
+RemoveNotifyOnScreenKeyboardRequested = {}
+ReportInputState = {}
+SetDisplayPreference = {}
+SetToggleFriendsButton = {}
+SetToggleFriendsKey = {}
+ShowBlockPlayer = {}
+ShowFriends = {}
+ShowNativeProfile = {}
+ShowReportPlayer = {}

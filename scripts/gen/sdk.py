@@ -6,6 +6,7 @@ COMMENT_OR_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)
 FUNCTION = re.compile(r"EOS_DECLARE_FUNC\(([^)]+)\)\s+(\w+)\s*\(([^;]*?)\)\s*;")
 STRUCT = re.compile(r"EOS_STRUCT\(\s*(\w+)\s*,\s*\((.*?)\)\s*\)\s*;", re.S)
 ENUM = re.compile(r"EOS_ENUM\(\s*(\w+)\s*,(.*?)\)\s*;", re.S)
+MACRO_ENUM = re.compile(r"EOS_ENUM_START\(\s*(\w+)\s*\)")
 ENUM_MEMBER = re.compile(r"(\w+)(?:\s*=\s*(.+?))?")
 CALLBACK = re.compile(r"EOS_DECLARE_CALLBACK\(\s*(\w+)\s*,\s*const\s+(\w+)\s*\*\s*\w+\s*\)\s*;")
 DEFINE = re.compile(r"^[ \t]*#define[ \t]+(\w+)[ \t]+(.+?)[ \t]*$", re.M)
@@ -59,6 +60,7 @@ class Sdk:
     defines: dict
     enums: dict
     typedefs: dict
+    macro_enums: frozenset = frozenset()
 
     def function(self, name):
         if name not in self.functions:
@@ -154,7 +156,7 @@ def load(include_dir):
     headers = sorted([*include_dir.glob("*.h"), *include_dir.glob("*.inl")])
     if not headers:
         raise SdkError(f"no EOS SDK headers in {include_dir}, extract the SDK as described in AGENTS.md")
-    functions, structs, callbacks, defines, enums, typedefs = {}, {}, {}, {}, {}, {}
+    functions, structs, callbacks, defines, enums, typedefs, macro_enums = {}, {}, {}, {}, {}, {}, set()
     for header in headers:
         raw = header.read_text(encoding="utf-8")
         stripped = strip_comments(raw)
@@ -186,8 +188,9 @@ def load(include_dir):
             name, body = match.groups()
             members = _enum_members(body, raw[match.start(2):match.end(2)], f"{where}:{name}")
             _add(enums, name, members, where)
+        macro_enums.update(MACRO_ENUM.findall(source))
         for base, name in TYPEDEF.findall(source):
             _add(typedefs, name, base, where)
         for name, value in DEFINE.findall(stripped):
             defines.setdefault(name, value)
-    return Sdk(functions, structs, callbacks, defines, enums, typedefs)
+    return Sdk(functions, structs, callbacks, defines, enums, typedefs, frozenset(macro_enums))

@@ -180,29 +180,7 @@ void IEOS::_bind_methods() {
 #include "gen/stats_interface_bind_methods.h"
     IEOS_BIND_METHOD(titlestorage_interface_read_file);
 #include "gen/titlestorage_interface_bind_methods.h"
-    IEOS_BIND_METHOD(ui_interface_acknowledge_event_id);
-    IEOS_BIND_METHOD(ui_interface_add_notify_on_screen_keyboard_requested);
-    IEOS_BIND_METHOD(ui_interface_configure_on_screen_keyboard);
-    IEOS_BIND_METHOD(ui_interface_get_friends_exclusive_input);
-    IEOS_BIND_METHOD(ui_interface_get_friends_visible);
-    IEOS_BIND_METHOD(ui_interface_get_notification_location_preference);
-    IEOS_BIND_METHOD(ui_interface_get_toggle_friends_button);
-    IEOS_BIND_METHOD(ui_interface_get_toggle_friends_key);
-    IEOS_BIND_METHOD(ui_interface_hide_friends);
-    IEOS_BIND_METHOD(ui_interface_is_social_overlay_paused);
-    IEOS_BIND_METHOD(ui_interface_is_valid_button_combination);
-    IEOS_BIND_METHOD(ui_interface_is_valid_key_combination);
-    IEOS_BIND_METHOD(ui_interface_pause_social_overlay);
-    IEOS_BIND_METHOD(ui_interface_pre_present);
-    IEOS_BIND_METHOD(ui_interface_remove_notify_on_screen_keyboard_requested);
-    IEOS_BIND_METHOD(ui_interface_report_input_state);
-    IEOS_BIND_METHOD(ui_interface_set_display_preference);
-    IEOS_BIND_METHOD(ui_interface_set_toggle_friends_button);
-    IEOS_BIND_METHOD(ui_interface_set_toggle_friends_key);
-    IEOS_BIND_METHOD(ui_interface_show_block_player);
-    IEOS_BIND_METHOD(ui_interface_show_friends);
-    IEOS_BIND_METHOD(ui_interface_show_native_profile);
-    IEOS_BIND_METHOD(ui_interface_show_report_player);
+#include "gen/ui_interface_bind_methods.h"
 #include "gen/user_info_interface_bind_methods.h"
     IEOS_BIND_METHOD(version_interface_get_constants);
     IEOS_BIND_METHOD(version_interface_get_version);
@@ -308,14 +286,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(titlestorage_interface_read_file_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_read_file_data_callback);
 #include "gen/titlestorage_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(ui_interface_display_settings_updated_callback);
-    IEOS_BIND_SIGNAL(ui_interface_hide_friends_callback);
-    IEOS_BIND_SIGNAL(ui_interface_memory_monitor_callback);
-    IEOS_BIND_SIGNAL(ui_interface_on_screen_keyboard_requested);
-    IEOS_BIND_SIGNAL(ui_interface_show_block_player_callback);
-    IEOS_BIND_SIGNAL(ui_interface_show_friends_callback);
-    IEOS_BIND_SIGNAL(ui_interface_show_native_profile_callback);
-    IEOS_BIND_SIGNAL(ui_interface_show_report_player_callback);
+#include "gen/ui_interface_bind_signals.h"
 #include "gen/user_info_interface_bind_signals.h"
 }
 

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "EOS_Bool": "bool", "float": "float"}
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "uint64_t": "uint64", "EOS_Bool": "bool", "float": "float"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
@@ -97,6 +97,7 @@ class Arg:
     name: str
     type: str
     default: str | None = None
+    enum: "Enum | None" = None
 
 
 @dataclass(frozen=True)
@@ -282,9 +283,13 @@ def _option_struct(sdk, iface_name, struct_name, enums):
     return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name), tuple(fields))
 
 
-def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where):
+def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where, skip=()):
     struct = sdk.struct(struct_name)
-    fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
+    for name in skip:
+        if name not in {f.name for f in struct.fields}:
+            raise SpecError(f"{where}: skip {name!r} is not a field of {struct_name}")
+    fields = [f for f in struct.fields
+              if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED") and f.name not in skip]
     fields, lengths = _pair_bytes(fields, struct_name)
     struct_arrays = _counted_structs(sdk, fields)
     is_array = lambda f: f.type in OPTION_ARRAY_TYPES or f.name in struct_arrays
@@ -311,6 +316,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             options.append(_union_option(field, by_name, enums, struct_name))
             continue
         kind = (OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type) or ("bytes" if field.name in lengths else None)
+                or OPTION_TYPES.get(sdk.typedefs.get(field.type))
                 or ("handle" if field.type in HANDLE_TYPES else None))
         element_name = _struct_pointer(sdk, field.type)
         element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
@@ -435,9 +441,9 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
 
 def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
     godot_prefix = f"{snake_name}_interface"
-    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length = _take(
+    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip = _take(
         table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
-                                "signal", "buffer_length"))
+                                "signal", "buffer_length", "skip"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -521,7 +527,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         short_name=short_name,
         godot_name=f"{godot_prefix}_{short_name}",
         options=_options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {},
-                         tuple(optional or ()), docs or {}, constants, enums, where),
+                         tuple(optional or ()), docs or {}, constants, enums, where, tuple(skip or ())),
         callback=callback,
         callback_info=callback_info,
         out=out,
@@ -544,10 +550,13 @@ def _args_function(declaration, name, godot_prefix, table, where, enums):
     args = []
     for param in params:
         type_ = param.type.removeprefix("const ")
+        if type_ in enums:
+            args.append(Arg(snake(param.name), "enum", enum=enums[type_]))
+            continue
         if type_ not in ARG_TYPES:
             raise SpecError(f"{where}.{param.name}: unsupported parameter type {param.type!r}")
         args.append(Arg(snake(param.name), ARG_TYPES[type_], "local_user" if param.name == LOCAL_USER else None))
-    args = [a if all(b.default for b in args[i:]) else Arg(a.name, a.type) for i, a in enumerate(args)]
+    args = [a if all(b.default for b in args[i:]) else Arg(a.name, a.type, enum=a.enum) for i, a in enumerate(args)]
     return_enum = enums.get(declaration.result)
     if out_id and declaration.result == "EOS_EResult":
         kind = "id_result"
@@ -558,6 +567,8 @@ def _args_function(declaration, name, godot_prefix, table, where, enums):
         kind, out = "count", None
     elif declaration.result in USER_ID_TYPES:
         kind, out = "id", Output(None, "", "", None, USER_ID_TYPES[declaration.result])
+    elif declaration.result == "EOS_Bool":
+        kind, out = "bool", None
     else:
         raise SpecError(f"{where}: unsupported return type {declaration.result} for a function without an Options struct")
     short_name = snake(name)
@@ -599,7 +610,7 @@ def _enum(sdk, name, c_type, where):
 
 
 def _shared_enum(sdk, name, c_type, where):
-    if c_type not in sdk.enums and sdk.typedefs.get(c_type) not in SHARED_ENUM_BASES:
+    if c_type not in sdk.enums and c_type not in sdk.macro_enums and sdk.typedefs.get(c_type) not in SHARED_ENUM_BASES:
         raise SpecError(f"{where}.{name}: {c_type} is neither an SDK enum nor an integer typedef")
     return Enum(name, c_type, (), (), shared=True)
 
