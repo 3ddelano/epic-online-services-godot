@@ -26,12 +26,14 @@ def _option_locals(option):
     n = option.name
     if option.type in ("string", "product_user_id"):
         return [f'CharString {n} = VARIANT_TO_CHARSTRING(p_options->get("{n}"));']
-    if option.type in ("string_array", "struct_array"):
+    if option.type in ("string_array", "struct_array", "product_user_id_array"):
         return [f'Array p_{n} = p_options->get("{n}");', f"int {n}_count = p_{n}.size();"]
     return []
 
 
 def _element_value(field, source):
+    if field.type == "enum":
+        return f"static_cast<{field.enum.c_type}>(static_cast<int>({source}))"
     if field.type == "int32":
         return f"static_cast<int32_t>(static_cast<int>({source}))"
     return f"static_cast<uint32_t>(static_cast<int>({source}))"
@@ -60,6 +62,15 @@ def _struct_array_setup(option):
 def _option_setup(option):
     if option.type == "struct_array":
         return _struct_array_setup(option)
+    if option.type == "product_user_id_array":
+        n = option.name
+        return [
+            f"LocalVector<EOS_ProductUserId> {n};",
+            f"{n}.resize({n}_count);",
+            f"for (int i = 0; i < {n}_count; i++) {{",
+            f"{INDENT}{n}[i] = eosg_string_to_product_user_id(VARIANT_TO_CHARSTRING(p_{n}[i]).get_data());",
+            "}",
+        ]
     if option.type != "string_array":
         return []
     n, charstrings = option.name, f"{option.item}_charstrings"
@@ -83,7 +94,7 @@ def _option_assignments(option):
         return [f'{target} = static_cast<uint32_t>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "int64":
         return [f'{target} = static_cast<int64_t>(p_options->get("{n}"));']
-    if option.type == "struct_array":
+    if option.type in ("struct_array", "product_user_id_array"):
         return [f"{target} = {n}.ptr();", f"options.{option.count} = {n}_count;"]
     if option.type == "enum":
         return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>(p_options->get("{n}")));']
@@ -167,6 +178,8 @@ def _function(iface, function):
 
 
 def _struct_value(field, source):
+    if field.type == "product_user_id":
+        return f"eosg_product_user_id_to_string({source})"
     if field.type == "string":
         return f"EOSG_GET_STRING({source})"
     if field.type == "bool":

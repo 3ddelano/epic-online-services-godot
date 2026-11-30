@@ -131,18 +131,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(friends_interface_reject_invite);
     IEOS_BIND_METHOD(friends_interface_send_invite);
 #include "gen/kws_interface_bind_methods.h"
-    IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_definition_by_index);
-    IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id);
-    IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_record_by_index);
-    IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_record_by_user_id);
-    IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_user_score_by_index);
-    IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_user_score_by_user_id);
-    IEOS_BIND_METHOD(leaderboards_interface_get_leaderboard_definition_count);
-    IEOS_BIND_METHOD(leaderboards_interface_get_leaderboard_record_count);
-    IEOS_BIND_METHOD(leaderboards_interface_get_leaderboard_user_score_count);
-    IEOS_BIND_METHOD(leaderboards_interface_query_leaderboard_definitions);
-    IEOS_BIND_METHOD(leaderboards_interface_query_leaderboard_ranks);
-    IEOS_BIND_METHOD(leaderboards_interface_query_leaderboard_user_scores);
+#include "gen/leaderboards_interface_bind_methods.h"
     IEOS_BIND_METHOD(lobby_interface_copy_lobby_details);
     IEOS_BIND_METHOD(lobby_interface_copy_lobby_details_by_invite_id);
     IEOS_BIND_METHOD(lobby_interface_copy_lobby_details_by_ui_event_id);
@@ -392,9 +381,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(friends_interface_reject_invite_callback);
     IEOS_BIND_SIGNAL(friends_interface_send_invite_callback);
 #include "gen/kws_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_definitions_callback);
-    IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_ranks_callback);
-    IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_user_scores_callback);
+#include "gen/leaderboards_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(lobby_interface_create_lobby_callback);
     IEOS_BIND_SIGNAL(lobby_interface_destroy_lobby_callback);
     IEOS_BIND_SIGNAL(lobby_interface_hard_mute_member_callback);

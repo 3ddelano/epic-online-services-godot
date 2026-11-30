@@ -8,9 +8,9 @@ from naming import lower_first, plural, singular, snake
 OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "uint32", "int64_t": "int64"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
-OPTION_ARRAY_TYPES = {"const char**": "string_array"}
+OPTION_ARRAY_TYPES = {"const char**": "string_array", "const EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool"}
-STRUCT_TYPES = {"const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
+STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 COUNT_RESULTS = ("int32_t", "uint32_t")
 SKIPPED_OPTION_FIELDS = ("ApiVersion",)
@@ -44,6 +44,7 @@ class ElementField:
     field: str
     type: str
     name: str
+    enum: "Enum | None" = None
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,8 @@ def _ordered(fields, is_array):
 def _count_partner(fields, index, where):
     candidates = [fields[i] for i in (index - 1, index + 1)
                   if 0 <= i < len(fields) and fields[i].name.endswith("Count") and fields[i].type in COUNT_TYPES]
+    named = [c for c in candidates if c.name == f"{fields[index].name}Count"]
+    candidates = named or candidates
     if len(candidates) != 1:
         raise SpecError(f"{where}.{fields[index].name}: expected exactly one adjacent count field, found {len(candidates)}")
     return candidates[0]
@@ -184,11 +187,16 @@ def _element_struct_name(sdk, iface_name, type_):
     return name if name in sdk.structs else None
 
 
-def _option_struct(sdk, iface_name, struct_name):
+def _option_struct(sdk, iface_name, struct_name, enums):
     fields = []
     for field in sdk.struct(struct_name).fields:
         if field.name in SKIPPED_OPTION_FIELDS:
             continue
+        if field.type in enums:
+            fields.append(ElementField(field.name, "enum", snake(field.name), enums[field.type]))
+            continue
+        if field.type in sdk.enums:
+            raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
         if field.type not in ELEMENT_TYPES:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option element type {field.type!r}")
         fields.append(ElementField(field.name, ELEMENT_TYPES[field.type], snake(field.name)))
@@ -219,7 +227,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     for field in _ordered(fields, is_array):
         kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type)
         element_name = _element_struct_name(sdk, iface_name, field.type)
-        element = _option_struct(sdk, iface_name, element_name) if element_name else None
+        element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
         if element:
             kind = "struct_array"
         enum = enums.get(field.type)
@@ -237,7 +245,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if default_constant and kind not in CONSTANT_DEFAULT_TYPES:
             raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant")
         count = counts[field.name].name if field.name in counts else None
-        options.append(OptionField(field.name, kind, name, default, count, singular(name) if count else None, enum,
+        item = (singular(name) if singular(name) != name else f"{name}_item") if count else None
+        options.append(OptionField(field.name, kind, name, default, count, item, enum,
                                    default_constant, element, field.name in optional, docs.get(field.name)))
     return tuple(options)
 
