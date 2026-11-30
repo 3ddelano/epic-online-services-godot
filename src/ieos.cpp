@@ -60,12 +60,6 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(auth_interface_query_id_token);
     IEOS_BIND_METHOD(auth_interface_verify_id_token);
     IEOS_BIND_METHOD(auth_interface_verify_user_auth);
-    IEOS_BIND_METHOD(connect_interface_create_user);
-    IEOS_BIND_METHOD(connect_interface_get_logged_in_user_by_index);
-    IEOS_BIND_METHOD(connect_interface_get_logged_in_users_count);
-    IEOS_BIND_METHOD(connect_interface_get_login_status);
-    IEOS_BIND_METHOD(connect_interface_get_product_user_id_mapping);
-    IEOS_BIND_METHOD(connect_interface_link_account);
     IEOS_BIND_METHOD(connect_interface_login);
     IEOS_BIND_METHOD(connect_interface_verify_id_token);
 #include "gen/connect_interface_bind_methods.h"
@@ -242,8 +236,6 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(auth_interface_verify_id_token_callback);
     IEOS_BIND_SIGNAL(auth_interface_verify_user_auth_callback);
     IEOS_BIND_SIGNAL(connect_interface_auth_expiration);
-    IEOS_BIND_SIGNAL(connect_interface_create_user_callback);
-    IEOS_BIND_SIGNAL(connect_interface_link_account_callback);
     IEOS_BIND_SIGNAL(connect_interface_login_callback);
     IEOS_BIND_SIGNAL(connect_interface_login_status_changed);
     IEOS_BIND_SIGNAL(connect_interface_verify_id_token_callback);

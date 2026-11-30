@@ -152,12 +152,6 @@ public:
     void auth_interface_verify_id_token(Ref<RefCounted> options);
     void auth_interface_verify_user_auth(Ref<RefCounted> _options);
 
-    void connect_interface_create_user(Ref<RefCounted> options);
-    String connect_interface_get_logged_in_user_by_index(int index);
-    int connect_interface_get_logged_in_users_count();
-    int connect_interface_get_login_status(const String &local_user_id);
-    Dictionary connect_interface_get_product_user_id_mapping(Ref<RefCounted> options);
-    void connect_interface_link_account(Ref<RefCounted> options);
     void connect_interface_login(Ref<RefCounted> options);
     void connect_interface_verify_id_token(Ref<RefCounted> options);
 #include "gen/connect_interface_methods.h"
