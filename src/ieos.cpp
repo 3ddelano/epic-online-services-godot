@@ -82,13 +82,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(connect_interface_transfer_device_id_account);
     IEOS_BIND_METHOD(connect_interface_unlink_account);
     IEOS_BIND_METHOD(connect_interface_verify_id_token);
-    IEOS_BIND_METHOD(custom_invites_interface_accept_request_to_join);
-    IEOS_BIND_METHOD(custom_invites_interface_disable_request_to_join);
-    IEOS_BIND_METHOD(custom_invites_interface_finalize_invite);
-    IEOS_BIND_METHOD(custom_invites_interface_reject_request_to_join);
-    IEOS_BIND_METHOD(custom_invites_interface_send_custom_invite);
-    IEOS_BIND_METHOD(custom_invites_interface_send_request_to_join);
-    IEOS_BIND_METHOD(custom_invites_interface_set_custom_invite);
+#include "gen/custom_invites_interface_bind_methods.h"
     IEOS_BIND_METHOD(ecom_interface_checkout);
     IEOS_BIND_METHOD(ecom_interface_copy_entitlement_by_id);
     IEOS_BIND_METHOD(ecom_interface_copy_entitlement_by_index);
@@ -350,17 +344,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(connect_interface_transfer_device_id_account_callback);
     IEOS_BIND_SIGNAL(connect_interface_unlink_account_callback);
     IEOS_BIND_SIGNAL(connect_interface_verify_id_token_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_accept_request_to_join_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_custom_invite_accepted_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_custom_invite_received_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_custom_invite_rejected_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_reject_request_to_join_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_request_to_join_accepted_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_request_to_join_received_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_request_to_join_rejected_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_request_to_join_response_received_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_send_custom_invite_callback);
-    IEOS_BIND_SIGNAL(custom_invites_interface_send_request_to_join_callback);
+#include "gen/custom_invites_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(ecom_interface_checkout_callback);
     IEOS_BIND_SIGNAL(ecom_interface_query_entitlement_token_callback);
     IEOS_BIND_SIGNAL(ecom_interface_query_entitlements_callback);

@@ -102,6 +102,8 @@ def _option_assignments(option):
         return [f"{target} = {n}.ptr();", f"options.{option.count} = {n}_count;"]
     if option.type == "enum":
         return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>(p_options->get("{n}")));']
+    if option.type == "result":
+        return [f'{target} = static_cast<EOS_EResult>(static_cast<int>(p_options->get("{n}")));']
     return [f"{target} = {n};", f"options.{option.count} = {n}_count;"]
 
 
@@ -117,6 +119,20 @@ def _union_assignments(option):
         lines.append(f"{'} else ' if i else ''}if (options.{option.tag} == {tag_value}) {{")
         lines.append(f"{INDENT}options.{option.field}.{member} = {_id_value(kind, option.name)};")
     return [*lines, "}"]
+
+
+def _callback_lines(field):
+    if field.type != "product_user_id_array":
+        return [f'ret["{field.name}"] = {_callback_value(field)};']
+    n = field.name
+    return [
+        "",
+        f"Array {n} = Array();",
+        f"for (int i = 0; i < data->{field.count}; i++) {{",
+        f"{INDENT}{n}.append(eosg_product_user_id_to_string(data->{field.field}[i]));",
+        "}",
+        f'ret["{n}"] = {n};',
+    ]
 
 
 def _callback_value(field):
@@ -165,7 +181,7 @@ def _call_and_return(iface, function, eos_function):
         "Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);",
         "client_data->unreference();",
         'ret["client_data"] = client_data->get("client_data");',
-        *[f'ret["{f.name}"] = {_callback_value(f)};' for f in function.callback],
+        *[line for f in function.callback for line in _callback_lines(f)],
         f'IEOS::get_singleton()->emit_signal("{function.godot_name}_callback", ret);',
     ]
     return [
