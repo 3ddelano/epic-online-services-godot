@@ -11,6 +11,7 @@ CALLBACK = re.compile(r"EOS_DECLARE_CALLBACK\(\s*(\w+)\s*,\s*const\s+(\w+)\s*\*\
 DEFINE = re.compile(r"^[ \t]*#define[ \t]+(\w+)[ \t]+(.+?)[ \t]*$", re.M)
 UNION = re.compile(r"union\s*\{([^{}]*)\}\s*(\w+)")
 DECLARATION = re.compile(r"(.*?)\s*\b(\w+)\s*(\[[^\]]+\])?")
+TYPEDEF = re.compile(r"\btypedef\s+(\w+)\s+(\w+)\s*;")
 DIRECTIVE = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.M)
 
 
@@ -55,6 +56,7 @@ class Sdk:
     callbacks: dict
     defines: dict
     enums: dict
+    typedefs: dict
 
     def function(self, name):
         if name not in self.functions:
@@ -133,7 +135,7 @@ def load(include_dir):
     headers = sorted([*include_dir.glob("*.h"), *include_dir.glob("*.inl")])
     if not headers:
         raise SdkError(f"no EOS SDK headers in {include_dir}, extract the SDK as described in AGENTS.md")
-    functions, structs, callbacks, defines, enums = {}, {}, {}, {}, {}
+    functions, structs, callbacks, defines, enums, typedefs = {}, {}, {}, {}, {}, {}
     for header in headers:
         raw = header.read_text(encoding="utf-8")
         stripped = strip_comments(raw)
@@ -163,6 +165,8 @@ def load(include_dir):
             raise SdkError(f"{where}: some EOS_ENUM declarations did not parse")
         for name, body in found:
             _add(enums, name, _enum_members(body, f"{where}:{name}"), where)
+        for base, name in TYPEDEF.findall(source):
+            _add(typedefs, name, base, where)
         for name, value in DEFINE.findall(stripped):
             defines.setdefault(name, value)
-    return Sdk(functions, structs, callbacks, defines, enums)
+    return Sdk(functions, structs, callbacks, defines, enums, typedefs)

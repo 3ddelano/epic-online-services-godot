@@ -240,50 +240,7 @@ static Variant eosg_ecom_transaction_to_wrapper(EOS_Ecom_HTransaction p_transact
     EOSG_EOS_HANDLE_TO_WRAPPER(p_transaction, EOSGTransaction);
 }
 
-static Variant eosg_user_info_external_user_info_to_dict_and_release(EOS_UserInfo_ExternalUserInfo *externalUserInfo) {
-    if (externalUserInfo == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["account_type"] = static_cast<int>(externalUserInfo->AccountType);
-    ret["account_id"] = EOSG_GET_STRING(externalUserInfo->AccountId);
-    ret["display_name"] = EOSG_GET_STRING(externalUserInfo->DisplayName);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(externalUserInfo->DisplayNameSanitized);
-    EOS_UserInfo_ExternalUserInfo_Release(externalUserInfo);
-    return ret;
-}
-
-static Variant eosg_user_info_user_info_to_dict_and_release(EOS_UserInfo *userInfo) {
-    if (userInfo == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["user_id"] = eosg_epic_account_id_to_string(userInfo->UserId);
-    ret["country"] = EOSG_GET_STRING(userInfo->Country);
-    ret["display_name"] = EOSG_GET_STRING(userInfo->DisplayName);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(userInfo->DisplayNameSanitized);
-    ret["preferred_language"] = EOSG_GET_STRING(userInfo->PreferredLanguage);
-    ret["nickname"] = EOSG_GET_STRING(userInfo->Nickname);
-    EOS_UserInfo_Release(userInfo);
-    return ret;
-}
-
-static Variant eosg_user_info_best_display_name_to_dict_and_release(EOS_UserInfo_BestDisplayName *bestDisplayName) {
-    if (bestDisplayName == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["user_id"] = eosg_epic_account_id_to_string(bestDisplayName->UserId);
-    ret["display_name"] = EOSG_GET_STRING(bestDisplayName->DisplayName);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(bestDisplayName->DisplayNameSanitized);
-    ret["nickname"] = EOSG_GET_STRING(bestDisplayName->Nickname);
-    ret["platform_type"] = static_cast<int>(bestDisplayName->PlatformType);
-    EOS_UserInfo_BestDisplayName_Release(bestDisplayName);
-    return ret;
-}
+#include "gen/user_info_interface_utils.h"
 
 static Variant eosg_mods_mod_info_to_dict_and_release(EOS_Mods_ModInfo *modsInfo) {
     if (modsInfo == nullptr) {

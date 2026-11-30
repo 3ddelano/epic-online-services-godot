@@ -3,7 +3,7 @@ END = "#endregion"
 
 GD_TYPES = {"result": "Result", "string": "String", "product_user_id": "String", "epic_account_id": "String", "union": "String", "uint32": "int", "int32": "int", "int64": "int",
             "string_array": "Array", "struct_array": "Array", "product_user_id_array": "Array"}
-GD_DEFAULTS = {"local_user": "EOSGRuntime.local_product_user_id"}
+GD_DEFAULTS = {"product_user_id": "EOSGRuntime.local_product_user_id", "epic_account_id": "EOSGRuntime.local_epic_account_id"}
 RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "async": "void"}
 
 
@@ -17,7 +17,7 @@ def region_start(iface):
 
 def _var(option):
     if option.default:
-        return f"var {option.name} = {GD_DEFAULTS[option.default]}"
+        return f"var {option.name} = {GD_DEFAULTS[option.type]}"
     if option.default_constant:
         return f"var {option.name} = {option.default_constant}"
     if option.enum:
@@ -45,8 +45,11 @@ def _options_class(function):
 def _interface_function(function):
     call = f"IEOS.{function.godot_name}(options)"
     body = call if function.kind == "async" else f"return {call}"
+    options_class = f"{function.name}Options"
+    param = f"options: {options_class}" + ("" if function.options else f" = {options_class}.new()")
+    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.kind]
     return [
-        f"\t\tstatic func {function.short_name}(options: {function.name}Options) -> {RETURN_TYPES[function.kind]}:",
+        f"\t\tstatic func {function.short_name}({param}) -> {result}:",
         f"\t\t\t{body}",
     ]
 
@@ -58,7 +61,8 @@ def _enum(enum):
 def render(iface):
     lines = [region_start(iface), f"class {iface.name}:"]
     for enum in iface.enums:
-        lines += _enum(enum)
+        if not enum.shared:
+            lines += _enum(enum)
     if iface.gd_constants:
         lines += [*[f"\t{c}" for c in iface.gd_constants], ""]
     for function in sorted(iface.functions, key=lambda f: f.name):
