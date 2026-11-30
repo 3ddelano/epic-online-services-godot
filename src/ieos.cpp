@@ -115,15 +115,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(ecom_interface_query_ownership_by_sandbox_ids);
     IEOS_BIND_METHOD(ecom_interface_query_ownership_token);
     IEOS_BIND_METHOD(ecom_interface_redeem_entitlements);
-    IEOS_BIND_METHOD(friends_interface_accept_invite);
-    IEOS_BIND_METHOD(friends_interface_get_blocked_user_at_index);
-    IEOS_BIND_METHOD(friends_interface_get_blocked_users_count);
-    IEOS_BIND_METHOD(friends_interface_get_friend_at_index);
-    IEOS_BIND_METHOD(friends_interface_get_friends_count);
-    IEOS_BIND_METHOD(friends_interface_get_status);
-    IEOS_BIND_METHOD(friends_interface_query_friends);
-    IEOS_BIND_METHOD(friends_interface_reject_invite);
-    IEOS_BIND_METHOD(friends_interface_send_invite);
+#include "gen/friends_interface_bind_methods.h"
 #include "gen/kws_interface_bind_methods.h"
 #include "gen/leaderboards_interface_bind_methods.h"
     IEOS_BIND_METHOD(lobby_interface_copy_lobby_details);
@@ -343,12 +335,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(ecom_interface_query_ownership_callback);
     IEOS_BIND_SIGNAL(ecom_interface_query_ownership_token_callback);
     IEOS_BIND_SIGNAL(ecom_interface_redeem_entitlements_callback);
-    IEOS_BIND_SIGNAL(friends_interface_accept_invite_callback);
-    IEOS_BIND_SIGNAL(friends_interface_blocked_users_update_callback);
-    IEOS_BIND_SIGNAL(friends_interface_friends_update_callback);
-    IEOS_BIND_SIGNAL(friends_interface_query_friends_callback);
-    IEOS_BIND_SIGNAL(friends_interface_reject_invite_callback);
-    IEOS_BIND_SIGNAL(friends_interface_send_invite_callback);
+#include "gen/friends_interface_bind_signals.h"
 #include "gen/kws_interface_bind_signals.h"
 #include "gen/leaderboards_interface_bind_signals.h"
 #include "gen/metrics_interface_bind_signals.h"

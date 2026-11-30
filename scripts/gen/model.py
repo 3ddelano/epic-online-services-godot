@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "uint32_t": "uint32", "int64_t": "int64"}
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
@@ -365,6 +365,9 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums,
         return_enum = enums.get(declaration.result)
     elif declaration.result == "EOS_EResult" and len(params) == 2:
         kind = "result"
+    elif declaration.result in USER_ID_TYPES and len(params) == 2:
+        kind = "id"
+        out = Output(None, "", "", None, USER_ID_TYPES[declaration.result])
     elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("**"):
         kind = "copy"
         struct_name = params[2].type[:-2]

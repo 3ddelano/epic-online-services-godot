@@ -4,7 +4,7 @@ END = "#endregion"
 GD_TYPES = {"result": "Result", "string": "String", "product_user_id": "String", "epic_account_id": "String", "union": "String", "uint32": "int", "int32": "int", "int64": "int",
             "string_array": "Array", "struct_array": "Array", "product_user_id_array": "Array"}
 GD_DEFAULTS = {"product_user_id": "EOSGRuntime.local_product_user_id", "epic_account_id": "EOSGRuntime.local_epic_account_id"}
-RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "async": "void"}
+RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "void"}
 
 
 class SpliceError(Exception):

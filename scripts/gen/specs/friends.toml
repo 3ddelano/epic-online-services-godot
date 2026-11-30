@@ -1,0 +1,14 @@
+name = "Friends"
+signals = ["BlockedUsersUpdate", "FriendsUpdate"]
+enums = { FriendsStatus = "EOS_EFriendsStatus" }
+
+[functions]
+AcceptInvite = { local_user_defaults = ["TargetUserId"] }
+GetBlockedUserAtIndex = {}
+GetBlockedUsersCount = {}
+GetFriendAtIndex = {}
+GetFriendsCount = {}
+GetStatus = { local_user_defaults = ["TargetUserId"] }
+QueryFriends = {}
+RejectInvite = { local_user_defaults = ["TargetUserId"] }
+SendInvite = { local_user_defaults = ["TargetUserId"] }
