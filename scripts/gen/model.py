@@ -100,6 +100,7 @@ class Enum:
     members: tuple
     c_names: tuple = ()
     shared: bool = False
+    docs: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -478,7 +479,7 @@ def _enum(sdk, name, c_type, where):
     for member, member_name in zip(members, names):
         value = _enum_value(member.value, value, f"{where}.{name}.{member.name}")
         result.append((member_name, value))
-    return Enum(name, c_type, tuple(result), tuple(m.name for m in members))
+    return Enum(name, c_type, tuple(result), tuple(m.name for m in members), docs=tuple(m.doc for m in members))
 
 
 def _shared_enum(sdk, name, c_type, where):
