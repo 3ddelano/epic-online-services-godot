@@ -72,14 +72,17 @@ func run():
 	var unsafe_replay = OS.get_environment("EOSG_TEST_UNSAFE_REPLAY") == "1"
 	for index in range(retries):
 		eos.tick()
+		await process_frame
 		report("After retry %d: options alive=%s" % [index + 1, options_ref.get_ref() != null])
 		if not unsafe_replay:
 			if not check(options_ref.get_ref() != null, "options freed while SDK will retry"): return
 			if not check(received.size() == index + 1 and received[-1] == 19, "retry signal delivery"): return
 	eos.tick()
+	await process_frame
 	if not check(received.size() == retries + 1 and received[-1] == result, "terminal signal delivery"): return
 	if not check(options_ref.get_ref() == null, "options leaked after completion"): return
 	eos.tick()
+	await process_frame
 	if not check(received.size() == retries + 1, "extra completion"): return
 	if failed: return
 	report("PASS: %d retries -> %d; payload preserved" % [retries, result])
