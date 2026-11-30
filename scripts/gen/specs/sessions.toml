@@ -1,0 +1,30 @@
+name = "Sessions"
+prefix = "sessions"
+
+[enums]
+OnlineSessionPermissionLevel = "EOS_EOnlineSessionPermissionLevel"
+OnlineSessionState = "EOS_EOnlineSessionState"
+SessionAttributeAdvertisementType = "EOS_ESessionAttributeAdvertisementType"
+
+[functions]
+CopyActiveSessionHandle = { rename = "copy_active_session_details", options_class = "CopyActiveSessionDetailsOptions" }
+CopySessionHandleByInviteId = { rename = "copy_session_details_by_invite_id", options_class = "CopySessionDetailsByInviteIdOptions" }
+CopySessionHandleByUiEventId = { rename = "copy_session_details_by_ui_event_id", options_class = "CopySessionDetailsByUiEventIdOptions" }
+CopySessionHandleForPresence = { rename = "copy_session_details_for_presence", options_class = "CopySessionDetailsForPresenceOptions" }
+CreateSessionModification = { optional = ["LocalUserId", "SessionId"] }
+CreateSessionSearch = { defaults = { MaxSearchResults = 10 } }
+DestroySession = {}
+DumpSessionState = {}
+EndSession = {}
+GetInviteCount = {}
+GetInviteIdByIndex = { buffer_length = "EOS_SESSIONS_INVITEID_MAX_LENGTH", key = "invite_id" }
+IsUserInSession = { local_user_defaults = ["TargetUserId"] }
+JoinSession = {}
+QueryInvites = {}
+RegisterPlayers = {}
+RejectInvite = {}
+SendInvite = {}
+StartSession = {}
+UnregisterPlayers = {}
+UpdateSession = {}
+UpdateSessionModification = {}
