@@ -22,6 +22,23 @@ using namespace godot;
 static IEOS *_ieos;
 static EOSGPacketPeerMediator *_mediator;
 
+static void _drop_signal_connections(Object *p_object) {
+    Array targets;
+    {
+        TypedArray<Dictionary> signals = p_object->get_signal_list();
+        for (int64_t i = 0; i < signals.size(); i++) {
+            StringName signal_name = Dictionary(signals[i])["name"];
+            TypedArray<Dictionary> connections = p_object->get_signal_connection_list(signal_name);
+            for (int64_t j = 0; j < connections.size(); j++) {
+                Callable callable = Dictionary(connections[j])["callable"];
+                targets.push_back(Variant(callable).call("get_object"));
+                p_object->disconnect(signal_name, callable);
+            }
+        }
+    }
+    targets.clear();
+}
+
 void initialize_eosg_module(ModuleInitializationLevel p_level) {
     if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
         return;
@@ -59,6 +76,9 @@ void uninitialize_eosg_module(ModuleInitializationLevel p_level) {
 
     Engine::get_singleton()->unregister_singleton("EOSGPacketPeerMediator");
     Engine::get_singleton()->unregister_singleton("IEOS");
+
+    _drop_signal_connections(_mediator);
+    _drop_signal_connections(_ieos);
 
     memdelete(_mediator);
     memdelete(_ieos);
