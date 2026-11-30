@@ -13,13 +13,12 @@ void IEOS::titlestorage_interface_query_file(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_TITLESTORAGE_QUERYFILE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
-    p_options->reference();
 
-    EOS_TitleStorage_QueryFile(s_titleStorageInterface, &options, (void *)*p_options, [](const EOS_TitleStorage_QueryFileCallbackInfo *data) {
+    EOS_TitleStorage_QueryFile(s_titleStorageInterface, &options, begin_request(p_options), [](const EOS_TitleStorage_QueryFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_query_file_callback", ret);
@@ -43,13 +42,12 @@ void IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_options) {
         PERSISTENT_CHAR_ARRAY_SET(listOfTags, list_of_tags_charstrings, i, list_of_tags[i]);
     }
     options.ListOfTags = listOfTags;
-    p_options->reference();
 
-    EOS_TitleStorage_QueryFileList(s_titleStorageInterface, &options, (void *)*p_options, [](const EOS_TitleStorage_QueryFileListCallbackInfo *data) {
+    EOS_TitleStorage_QueryFileList(s_titleStorageInterface, &options, begin_request(p_options), [](const EOS_TitleStorage_QueryFileListCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["file_count"] = static_cast<int>(data->FileCount);
@@ -117,13 +115,12 @@ int IEOS::titlestorage_interface_delete_cache(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_TITLESTORAGE_DELETECACHE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_EResult res = EOS_TitleStorage_DeleteCache(s_titleStorageInterface, &options, (void *)*p_options, [](const EOS_TitleStorage_DeleteCacheCallbackInfo *data) {
+    EOS_EResult res = EOS_TitleStorage_DeleteCache(s_titleStorageInterface, &options, begin_request(p_options), [](const EOS_TitleStorage_DeleteCacheCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_delete_cache_callback", ret);
@@ -146,7 +143,8 @@ Variant IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
     options.ReadChunkLengthBytes = static_cast<uint32_t>(read_chunk_length_bytes);
     options.ReadFileDataCallback = [](const EOS_TitleStorage_ReadFileDataCallbackInfo *data) {
         Dictionary ret;
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL_V(client_data, EOS_TitleStorage_EReadResult::EOS_TS_RR_CancelRequest);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
@@ -164,7 +162,8 @@ Variant IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
     };
     options.FileTransferProgressCallback = [](const EOS_TitleStorage_FileTransferProgressCallbackInfo *data) {
         Dictionary ret;
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
@@ -172,13 +171,12 @@ Variant IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_file_transfer_progress_callback", ret);
     };
-    p_options->reference();
 
-    EOS_HTitleStorageFileTransferRequest fileTranferRequest = EOS_TitleStorage_ReadFile(s_titleStorageInterface, &options, (void *)*p_options, [](const EOS_TitleStorage_ReadFileCallbackInfo *data) {
+    EOS_HTitleStorageFileTransferRequest fileTranferRequest = EOS_TitleStorage_ReadFile(s_titleStorageInterface, &options, begin_request(p_options), [](const EOS_TitleStorage_ReadFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;

@@ -47,13 +47,12 @@ void IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
         options.AllowedPlatformIdsCount = allowedPlatformIds.size();
         options.AllowedPlatformIds = allowedPlatformIds.ptr();
     }
-    p_options->reference();
 
-    EOS_Lobby_CreateLobby(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_CreateLobbyCallbackInfo *data) {
+    EOS_Lobby_CreateLobby(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_CreateLobbyCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_create_lobby_callback", ret);
@@ -77,13 +76,12 @@ void IEOS::lobby_interface_join_rtc_room(Ref<RefCounted> p_options) {
         localRTCOptions = eosg_variant_to_lobby_local_rtc_options(local_rtc_options);
         options.LocalRTCOptions = &localRTCOptions;
     }
-    p_options->reference();
 
-    EOS_Lobby_JoinRTCRoom(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_JoinRTCRoomCallbackInfo *data) {
+    EOS_Lobby_JoinRTCRoom(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_JoinRTCRoomCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_join_rtc_room_callback", ret);
@@ -99,13 +97,12 @@ void IEOS::lobby_interface_leave_rtc_room(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_LOBBY_LEAVERTCROOM_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.LobbyId = lobby_id.get_data();
-    p_options->reference();
 
-    EOS_Lobby_LeaveRTCRoom(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_LeaveRTCRoomCallbackInfo *data) {
+    EOS_Lobby_LeaveRTCRoom(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_LeaveRTCRoomCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_leave_rtc_room_callback", ret);
@@ -122,13 +119,12 @@ void IEOS::lobby_interface_destroy_lobby(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_LOBBY_DESTROYLOBBY_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.LobbyId = lobby_id.get_data();
-    p_options->reference();
 
-    EOS_Lobby_DestroyLobby(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_DestroyLobbyCallbackInfo *data) {
+    EOS_Lobby_DestroyLobby(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_DestroyLobbyCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_destroy_lobby_callback", ret);
@@ -158,13 +154,12 @@ void IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
         options.LocalRTCOptions = &localRTCOptions;
     }
     options.LobbyDetailsHandle = p_lobby_details->get_internal();
-    p_options->reference();
 
-    EOS_Lobby_JoinLobby(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_JoinLobbyCallbackInfo *data) {
+    EOS_Lobby_JoinLobby(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_JoinLobbyCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_join_lobby_callback", ret);
@@ -191,13 +186,12 @@ void IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_options) {
         localRTCOptions = eosg_variant_to_lobby_local_rtc_options(local_rtc_options);
         options.LocalRTCOptions = &localRTCOptions;
     }
-    p_options->reference();
 
-    EOS_Lobby_JoinLobbyById(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_JoinLobbyByIdCallbackInfo *data) {
+    EOS_Lobby_JoinLobbyById(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_JoinLobbyByIdCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_join_lobby_by_id_callback", ret);
@@ -214,13 +208,12 @@ void IEOS::lobby_interface_leave_lobby(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_LOBBY_LEAVELOBBY_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.LobbyId = lobby_id.get_data();
-    p_options->reference();
 
-    EOS_Lobby_LeaveLobby(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_LeaveLobbyCallbackInfo *data) {
+    EOS_Lobby_LeaveLobby(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_LeaveLobbyCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_leave_lobby_callback", ret);
@@ -257,18 +250,12 @@ void IEOS::lobby_interface_update_lobby(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_UPDATELOBBY_API_LATEST;
     options.LobbyModificationHandle = lobby_modification->get_internal();
-    p_options->reference();
-    lobby_modification->reference();
 
-    EOS_Lobby_UpdateLobby(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_UpdateLobbyCallbackInfo *data) {
+    EOS_Lobby_UpdateLobby(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_UpdateLobbyCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
-
-        Ref<EOSGLobbyModification> got_lobby_modification = Object::cast_to<EOSGLobbyModification>(client_data->get("lobby_modification"));
-        got_lobby_modification->unreference();
-
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_update_lobby_callback", ret);
@@ -287,13 +274,12 @@ void IEOS::lobby_interface_promote_member(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
     options.LobbyId = lobby_id.get_data();
-    p_options->reference();
 
-    EOS_Lobby_PromoteMember(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_PromoteMemberCallbackInfo *data) {
+    EOS_Lobby_PromoteMember(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_PromoteMemberCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_promote_member_callback", ret);
@@ -312,13 +298,12 @@ void IEOS::lobby_interface_kick_member(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
     options.LobbyId = lobby_id.get_data();
-    p_options->reference();
 
-    EOS_Lobby_KickMember(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_KickMemberCallbackInfo *data) {
+    EOS_Lobby_KickMember(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_KickMemberCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_kick_member_callback", ret);
@@ -338,13 +323,12 @@ void IEOS::lobby_interface_hard_mute_member(Ref<RefCounted> p_options) {
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
     options.LobbyId = lobby_id.get_data();
     options.bHardMute = VARIANT_TO_EOS_BOOL(p_options->get("hard_mute"));
-    p_options->reference();
 
-    EOS_Lobby_HardMuteMember(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_HardMuteMemberCallbackInfo *data) {
+    EOS_Lobby_HardMuteMember(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_HardMuteMemberCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
@@ -364,13 +348,12 @@ void IEOS::lobby_interface_send_invite(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
     options.LobbyId = lobby_id.get_data();
-    p_options->reference();
 
-    EOS_Lobby_SendInvite(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_SendInviteCallbackInfo *data) {
+    EOS_Lobby_SendInvite(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_SendInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_send_invite_callback", ret);
@@ -387,13 +370,12 @@ void IEOS::lobby_interface_reject_invite(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_LOBBY_REJECTINVITE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.InviteId = invite_id.get_data();
-    p_options->reference();
 
-    EOS_Lobby_RejectInvite(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_RejectInviteCallbackInfo *data) {
+    EOS_Lobby_RejectInvite(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_RejectInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_reject_invite_callback", ret);
@@ -408,13 +390,12 @@ void IEOS::lobby_interface_query_invites(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_QUERYINVITES_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_Lobby_QueryInvites(s_lobbyInterface, &options, (void *)*p_options, [](const EOS_Lobby_QueryInvitesCallbackInfo *data) {
+    EOS_Lobby_QueryInvites(s_lobbyInterface, &options, begin_request(p_options), [](const EOS_Lobby_QueryInvitesCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("lobby_interface_query_invites_callback", ret);

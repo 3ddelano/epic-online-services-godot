@@ -28,13 +28,12 @@ void IEOS::auth_interface_login(Ref<RefCounted> p_options) {
     loginOptions.Credentials = &credentials;
     loginOptions.ScopeFlags = static_cast<EOS_EAuthScopeFlags>(static_cast<int>(p_options->get("scope_flags")));
     loginOptions.LoginFlags = static_cast<uint64_t>(p_options->get("login_flags"));
-    p_options->reference();
 
-    EOS_Auth_Login(s_authInterface, &loginOptions, (void *)*p_options, [](const EOS_Auth_LoginCallbackInfo *data) {
+    EOS_Auth_Login(s_authInterface, &loginOptions, begin_request(p_options), [](const EOS_Auth_LoginCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["pin_grant_info"] = eosg_auth_pin_grant_info_to_dict(data->PinGrantInfo);
@@ -63,13 +62,12 @@ void IEOS::auth_interface_logout(Ref<RefCounted> p_options) {
     memset(&logoutOptions, 0, sizeof(logoutOptions));
     logoutOptions.ApiVersion = EOS_AUTH_LOGOUT_API_LATEST;
     logoutOptions.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_Auth_Logout(s_authInterface, &logoutOptions, (void *)*p_options, [](const EOS_Auth_LogoutCallbackInfo *data) {
+    EOS_Auth_Logout(s_authInterface, &logoutOptions, begin_request(p_options), [](const EOS_Auth_LogoutCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("auth_interface_logout_callback", ret);
@@ -124,13 +122,12 @@ void IEOS::auth_interface_delete_persistent_auth(Ref<RefCounted> p_options) {
     if (refresh_token.length() != 0) {
         options.RefreshToken = refresh_token.get_data();
     }
-    p_options->reference();
 
-    EOS_Auth_DeletePersistentAuth(s_authInterface, &options, (void *)*p_options, [](const EOS_Auth_DeletePersistentAuthCallbackInfo *data) {
+    EOS_Auth_DeletePersistentAuth(s_authInterface, &options, begin_request(p_options), [](const EOS_Auth_DeletePersistentAuthCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal_deferred("auth_interface_delete_persistent_auth_callback", ret);
     });
@@ -192,13 +189,12 @@ void IEOS::auth_interface_query_id_token(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_AUTH_QUERYIDTOKEN_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(p_local_user_id.get_data());
     options.TargetAccountId = eosg_string_to_epic_account_id(p_target_account_id.get_data());
-    p_options->reference();
 
-    EOS_Auth_QueryIdToken(s_authInterface, &options, (void *)*p_options, [](const EOS_Auth_QueryIdTokenCallbackInfo *data) {
+    EOS_Auth_QueryIdToken(s_authInterface, &options, begin_request(p_options), [](const EOS_Auth_QueryIdTokenCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_account_id"] = eosg_epic_account_id_to_string(data->TargetAccountId);
@@ -222,13 +218,12 @@ void IEOS::auth_interface_verify_id_token(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_AUTH_VERIFYIDTOKEN_API_LATEST;
     options.IdToken = &idToken;
-    p_options->reference();
 
-    EOS_Auth_VerifyIdToken(s_authInterface, &options, (void *)*p_options, [](const EOS_Auth_VerifyIdTokenCallbackInfo *data) {
+    EOS_Auth_VerifyIdToken(s_authInterface, &options, begin_request(p_options), [](const EOS_Auth_VerifyIdTokenCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["application_id"] = EOSG_GET_STRING(data->ApplicationId);
         ret["client_id"] = EOSG_GET_STRING(data->ClientId);
@@ -259,13 +254,12 @@ void IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
     options.LinkAccountFlags = static_cast<EOS_ELinkAccountFlags>((int)p_options->get("link_account_flags"));
     options.ContinuanceToken = p_continuance_token->get_internal();
     options.LocalUserId = eosg_string_to_epic_account_id(p_local_user_id.get_data());
-    p_options->reference();
 
-    EOS_Auth_LinkAccount(s_authInterface, &options, (void *)*p_options, [](const EOS_Auth_LinkAccountCallbackInfo *data) {
+    EOS_Auth_LinkAccount(s_authInterface, &options, begin_request(p_options), [](const EOS_Auth_LinkAccountCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["pin_grant_info"] = eosg_auth_pin_grant_info_to_dict(data->PinGrantInfo);
@@ -305,13 +299,12 @@ void IEOS::auth_interface_verify_user_auth(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_AUTH_VERIFYUSERAUTH_API_LATEST;
     options.AuthToken = &authToken;
-    p_options->reference();
 
-    EOS_Auth_VerifyUserAuth(s_authInterface, &options, (void *)*p_options, [](const EOS_Auth_VerifyUserAuthCallbackInfo *data) {
+    EOS_Auth_VerifyUserAuth(s_authInterface, &options, begin_request(p_options), [](const EOS_Auth_VerifyUserAuthCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal_deferred("auth_interface_verify_user_auth_callback", ret);
     });

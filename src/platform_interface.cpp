@@ -98,6 +98,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     } else {
         isEOSPlatformCreated = true;
     }
+    drop_requests_on_tree_exit();
 
     s_achievementsInterface = EOS_Platform_GetAchievementsInterface(s_platformInterface);
     if (s_achievementsInterface != nullptr) {
@@ -802,6 +803,7 @@ void IEOS::platform_interface_release() {
         EOS_Platform_Release(s_platformInterface);
         s_platformInterface = nullptr;
     }
+    drop_requests();
 }
 
 int IEOS::platform_interface_shutdown() {

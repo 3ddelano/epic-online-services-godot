@@ -29,12 +29,16 @@
 #include "eos_userinfo.h"
 #include "eos_version.h"
 #include "eosg_file_transfer_request.h"
+#include "godot_cpp/classes/engine.hpp"
 #include "godot_cpp/classes/object.hpp"
 #include "godot_cpp/classes/os.hpp"
 #include "godot_cpp/classes/project_settings.hpp"
 #include "godot_cpp/classes/ref_counted.hpp"
+#include "godot_cpp/classes/scene_tree.hpp"
+#include "godot_cpp/classes/window.hpp"
 #include "godot_cpp/core/binder_common.hpp"
 #include "godot_cpp/core/class_db.hpp"
+#include "godot_cpp/templates/hash_map.hpp"
 #include "godot_cpp/variant/utility_functions.hpp"
 #include "unordered_map"
 #include "utils.h"
@@ -83,6 +87,9 @@ protected:
 
     std::unordered_map<std::string, void *> anticheat_client_map;
 
+    HashMap<uint64_t, Ref<RefCounted>> pending_requests;
+    uint64_t last_request_id = 0;
+
 public:
     bool isEOSPlatformCreated = false;
     bool isEOSInitialized = false;
@@ -98,6 +105,12 @@ public:
     void emit_signal_deferred(const StringName &p_signal, const Args &...p_args) {
         call_deferred("emit_signal", p_signal, p_args...);
     }
+
+    void *begin_request(const Ref<RefCounted> &p_options);
+    Ref<RefCounted> get_request(void *p_client_data) const;
+    Ref<RefCounted> finish_request(void *p_client_data, EOS_EResult p_result_code);
+    void drop_requests();
+    void drop_requests_on_tree_exit();
     static void tick();
 
     int platform_interface_check_for_launcher_and_restart();

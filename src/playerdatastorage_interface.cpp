@@ -13,13 +13,12 @@ void IEOS::playerdatastorage_interface_query_file(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_PLAYERDATASTORAGE_QUERYFILE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
-    p_options->reference();
 
-    EOS_PlayerDataStorage_QueryFile(s_playerDataStorageInterface, &options, (void *)*p_options, [](const EOS_PlayerDataStorage_QueryFileCallbackInfo *data) {
+    EOS_PlayerDataStorage_QueryFile(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_QueryFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_query_file_callback", ret);
@@ -34,13 +33,12 @@ void IEOS::playerdatastorage_interface_query_file_list(Ref<RefCounted> p_options
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PLAYERDATASTORAGE_QUERYFILELIST_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_PlayerDataStorage_QueryFileList(s_playerDataStorageInterface, &options, (void *)*p_options, [](const EOS_PlayerDataStorage_QueryFileListCallbackInfo *data) {
+    EOS_PlayerDataStorage_QueryFileList(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_QueryFileListCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["file_count"] = static_cast<int>(data->FileCount);
@@ -118,13 +116,12 @@ void IEOS::playerdatastorage_interface_duplicate_file(Ref<RefCounted> p_options)
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.SourceFilename = source_filename.get_data();
     options.DestinationFilename = destination_filename.get_data();
-    p_options->reference();
 
-    EOS_PlayerDataStorage_DuplicateFile(s_playerDataStorageInterface, &options, (void *)*p_options, [](const EOS_PlayerDataStorage_DuplicateFileCallbackInfo *data) {
+    EOS_PlayerDataStorage_DuplicateFile(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_DuplicateFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_duplicate_file_callback", ret);
@@ -141,13 +138,12 @@ void IEOS::playerdatastorage_interface_delete_file(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_PLAYERDATASTORAGE_DELETEFILE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
-    p_options->reference();
 
-    EOS_PlayerDataStorage_DeleteFile(s_playerDataStorageInterface, &options, (void *)*p_options, [](const EOS_PlayerDataStorage_DeleteFileCallbackInfo *data) {
+    EOS_PlayerDataStorage_DeleteFile(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_DeleteFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_delete_file_callback", ret);
@@ -162,13 +158,12 @@ int IEOS::playerdatastorage_interface_delete_cache(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PLAYERDATASTORAGE_DELETECACHE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_EResult res = EOS_PlayerDataStorage_DeleteCache(s_playerDataStorageInterface, &options, (void *)*p_options, [](const EOS_PlayerDataStorage_DeleteCacheCallbackInfo *data) {
+    EOS_EResult res = EOS_PlayerDataStorage_DeleteCache(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_DeleteCacheCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_delete_cache_callback", ret);
@@ -191,7 +186,8 @@ Variant IEOS::playerdatastorage_interface_read_file(Ref<RefCounted> p_options) {
     options.ReadChunkLengthBytes = static_cast<uint32_t>(read_chunk_length_bytes);
     options.ReadFileDataCallback = [](const EOS_PlayerDataStorage_ReadFileDataCallbackInfo *data) {
         Dictionary ret;
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL_V(client_data, EOS_PlayerDataStorage_EReadResult::EOS_RR_CancelRequest);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
@@ -209,7 +205,8 @@ Variant IEOS::playerdatastorage_interface_read_file(Ref<RefCounted> p_options) {
     };
     options.FileTransferProgressCallback = [](const EOS_PlayerDataStorage_FileTransferProgressCallbackInfo *data) {
         Dictionary ret;
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
@@ -217,13 +214,12 @@ Variant IEOS::playerdatastorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_file_transfer_progress_callback", ret);
     };
-    p_options->reference();
 
-    EOS_HPlayerDataStorageFileTransferRequest fileTranferRequest = EOS_PlayerDataStorage_ReadFile(s_playerDataStorageInterface, &options, (void *)*p_options, [](const EOS_PlayerDataStorage_ReadFileCallbackInfo *data) {
+    EOS_HPlayerDataStorageFileTransferRequest fileTranferRequest = EOS_PlayerDataStorage_ReadFile(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_ReadFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
@@ -249,7 +245,8 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
 
     options.WriteFileDataCallback = [](const EOS_PlayerDataStorage_WriteFileDataCallbackInfo *data, void *outDataBuffer, uint32_t *bytesWritten) {
         Dictionary ret;
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL_V(client_data, EOS_PlayerDataStorage_EWriteResult::EOS_WR_CancelRequest);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
@@ -281,7 +278,8 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
     };
     options.FileTransferProgressCallback = [](const EOS_PlayerDataStorage_FileTransferProgressCallbackInfo *data) {
         Dictionary ret;
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
@@ -289,13 +287,12 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_file_transfer_progress_callback", ret);
     };
-    p_options->reference();
 
-    EOS_HPlayerDataStorageFileTransferRequest fileTranferRequest = EOS_PlayerDataStorage_WriteFile(s_playerDataStorageInterface, &options, (void *)*p_options, [](const EOS_PlayerDataStorage_WriteFileCallbackInfo *data) {
+    EOS_HPlayerDataStorageFileTransferRequest fileTranferRequest = EOS_PlayerDataStorage_WriteFile(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_WriteFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;

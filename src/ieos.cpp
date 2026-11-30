@@ -450,6 +450,40 @@ void IEOS::_bind_methods() {
 #include "gen/user_info_interface_bind_signals.h"
 }
 
+void *IEOS::begin_request(const Ref<RefCounted> &p_options) {
+    last_request_id++;
+    pending_requests.insert(last_request_id, p_options);
+    return reinterpret_cast<void *>(static_cast<uintptr_t>(last_request_id));
+}
+
+Ref<RefCounted> IEOS::get_request(void *p_client_data) const {
+    const Ref<RefCounted> *options = pending_requests.getptr(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
+    return options == nullptr ? Ref<RefCounted>() : *options;
+}
+
+Ref<RefCounted> IEOS::finish_request(void *p_client_data, EOS_EResult p_result_code) {
+    Ref<RefCounted> options = get_request(p_client_data);
+    if (EOS_EResult_IsOperationComplete(p_result_code)) {
+        pending_requests.erase(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
+    }
+    return options;
+}
+
+void IEOS::drop_requests() {
+    pending_requests.clear();
+}
+
+void IEOS::drop_requests_on_tree_exit() {
+    SceneTree *tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
+    if (tree == nullptr || tree->get_root() == nullptr) {
+        return;
+    }
+    Callable drop = callable_mp(this, &IEOS::drop_requests);
+    if (!tree->get_root()->is_connected("tree_exited", drop)) {
+        tree->get_root()->connect("tree_exited", drop);
+    }
+}
+
 bool IEOS::is_operation_complete(int p_result_code) {
     return EOSG_GET_BOOL(EOS_EResult_IsOperationComplete(static_cast<EOS_EResult>(p_result_code)));
 }

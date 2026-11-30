@@ -213,13 +213,12 @@ void IEOS::sessions_interface_destroy_session(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_DESTROYSESSION_API_LATEST;
     options.SessionName = session_name.get_data();
-    p_options->reference();
 
-    EOS_Sessions_DestroySession(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_DestroySessionCallbackInfo *data) {
+    EOS_Sessions_DestroySession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_DestroySessionCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal_deferred("sessions_interface_destroy_session_callback", ret);
     });
@@ -233,13 +232,12 @@ void IEOS::sessions_interface_end_session(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_ENDSESSION_API_LATEST;
     options.SessionName = session_name.get_data();
-    p_options->reference();
 
-    EOS_Sessions_EndSession(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_EndSessionCallbackInfo *data) {
+    EOS_Sessions_EndSession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_EndSessionCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal_deferred("sessions_interface_end_session_callback", ret);
     });
@@ -262,13 +260,12 @@ void IEOS::sessions_interface_join_session(Ref<RefCounted> p_options) {
     options.SessionHandle = session_details->get_internal();
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.bPresenceEnabled = presence_enabled ? EOS_TRUE : EOS_FALSE;
-    p_options->reference();
 
-    EOS_Sessions_JoinSession(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_JoinSessionCallbackInfo *data) {
+    EOS_Sessions_JoinSession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_JoinSessionCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal_deferred("sessions_interface_join_session_callback", ret);
     });
@@ -282,13 +279,12 @@ void IEOS::sessions_interface_query_invites(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_QUERYINVITES_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    p_options->reference();
 
-    EOS_Sessions_QueryInvites(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_QueryInvitesCallbackInfo *data) {
+    EOS_Sessions_QueryInvites(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_QueryInvitesCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("sessions_interface_query_invites_callback", ret);
@@ -311,13 +307,12 @@ void IEOS::sessions_interface_register_players(Ref<RefCounted> p_options) {
         playersToRegister[i] = eosg_string_to_product_user_id(VARIANT_TO_CHARSTRING(players_to_register[i]).get_data());
     }
     options.PlayersToRegister = playersToRegister.ptr();
-    p_options->reference();
 
-    EOS_Sessions_RegisterPlayers(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_RegisterPlayersCallbackInfo *data) {
+    EOS_Sessions_RegisterPlayers(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_RegisterPlayersCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
 
         Array registered_players_array = Array();
@@ -346,13 +341,12 @@ void IEOS::sessions_interface_reject_invite(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_SESSIONS_REJECTINVITE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.InviteId = invite_id.get_data();
-    p_options->reference();
 
-    EOS_Sessions_RejectInvite(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_RejectInviteCallbackInfo *data) {
+    EOS_Sessions_RejectInvite(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_RejectInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal_deferred("sessions_interface_reject_invite_callback", ret);
     });
@@ -370,13 +364,12 @@ void IEOS::sessions_interface_send_invite(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
     options.SessionName = session_name.get_data();
-    p_options->reference();
 
-    EOS_Sessions_SendInvite(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_SendInviteCallbackInfo *data) {
+    EOS_Sessions_SendInvite(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_SendInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal_deferred("sessions_interface_send_invite_callback", ret);
     });
@@ -390,13 +383,12 @@ void IEOS::sessions_interface_start_session(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_STARTSESSION_API_LATEST;
     options.SessionName = session_name.get_data();
-    p_options->reference();
 
-    EOS_Sessions_StartSession(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_StartSessionCallbackInfo *data) {
+    EOS_Sessions_StartSession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_StartSessionCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         IEOS::get_singleton()->emit_signal_deferred("sessions_interface_start_session_callback", ret);
     });
@@ -418,13 +410,12 @@ void IEOS::sessions_interface_unregister_players(Ref<RefCounted> p_options) {
         playersToUnregister[i] = eosg_string_to_product_user_id(VARIANT_TO_CHARSTRING(players_to_unregister[i]).get_data());
     }
     options.PlayersToUnregister = playersToUnregister.ptr();
-    p_options->reference();
 
-    EOS_Sessions_UnregisterPlayers(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_UnregisterPlayersCallbackInfo *data) {
+    EOS_Sessions_UnregisterPlayers(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_UnregisterPlayersCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         Array unregistered_players_array = Array();
         for (int i = 0; i < data->UnregisteredPlayersCount; i++) {
@@ -446,17 +437,12 @@ void IEOS::sessions_interface_update_session(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_UPDATESESSION_API_LATEST;
     options.SessionModificationHandle = session_modification->get_internal();
-    p_options->reference();
 
-    EOS_Sessions_UpdateSession(s_sessionsInterface, &options, (void *)*p_options, [](const EOS_Sessions_UpdateSessionCallbackInfo *data) {
+    EOS_Sessions_UpdateSession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_UpdateSessionCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        // EOS may invoke this callback again after a non-final result (e.g. EOS_OperationWillRetry).
-        // Keep the operation's reference until the final callback; the local Ref protects signal delivery.
-        if (EOS_EResult_IsOperationComplete(data->ResultCode)) {
-            client_data->unreference();
-        }
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["session_name"] = EOSG_GET_STRING(data->SessionName);
         ret["session_id"] = EOSG_GET_STRING(data->SessionId);

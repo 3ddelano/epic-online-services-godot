@@ -22,13 +22,12 @@ void IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
     options.Flags = static_cast<uint32_t>(flags);
     options.bManualAudioInputEnabled = manual_audio_input_enabled ? EOS_TRUE : EOS_FALSE;
     options.bManualAudioOutputEnabled = manual_audio_output_enabled ? EOS_TRUE : EOS_FALSE;
-    p_options->reference();
 
-    EOS_RTC_JoinRoom(s_rtcInterface, &options, (void *)*p_options, [](const EOS_RTC_JoinRoomCallbackInfo *data) {
+    EOS_RTC_JoinRoom(s_rtcInterface, &options, begin_request(p_options), [](const EOS_RTC_JoinRoomCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
@@ -56,13 +55,12 @@ void IEOS::rtc_interface_leave_room(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_RTC_LEAVEROOM_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
-    p_options->reference();
 
-    EOS_RTC_LeaveRoom(s_rtcInterface, &options, (void *)*p_options, [](const EOS_RTC_LeaveRoomCallbackInfo *data) {
+    EOS_RTC_LeaveRoom(s_rtcInterface, &options, begin_request(p_options), [](const EOS_RTC_LeaveRoomCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
@@ -84,13 +82,12 @@ void IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options) {
     options.RoomName = room_name.get_data();
     options.ParticipantId = eosg_string_to_product_user_id(participant_id.get_data());
     options.bBlocked = blocked ? EOS_TRUE : EOS_FALSE;
-    p_options->reference();
 
-    EOS_RTC_BlockParticipant(s_rtcInterface, &options, (void *)*p_options, [](const EOS_RTC_BlockParticipantCallbackInfo *data) {
+    EOS_RTC_BlockParticipant(s_rtcInterface, &options, begin_request(p_options), [](const EOS_RTC_BlockParticipantCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);

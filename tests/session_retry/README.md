@@ -22,8 +22,14 @@ python3 tests/session_retry/run.py --godot /Applications/godot43.app/Contents/Ma
 The script drops its strong reference to the update options before the first
 callback. Each retry must preserve the options and deliver result 19 with the
 original client data. The final callback must release the options, preserve the
-payload, and emit exactly once. In headless mode, exit status is nonzero on a failed assertion,
-engine error, missing PASS marker, crash, or timeout.
+payload, and emit exactly once. A leaderboard ranks query runs alongside it with
+the same expectations, covering the shared request tracking in `IEOS`.
+
+It then starts one more ranks query whose client data holds a lambda and leaves
+it in flight. By default it releases the platform, which must free the options
+right away. With `--pending quit` it quits instead, which must free them before
+Godot shuts down its script languages, with no leak warning and no crash. In headless mode, exit status is nonzero on a failed assertion,
+engine error, leak warning at exit, missing PASS marker, crash, or timeout.
 
 Additional cases:
 
@@ -34,6 +40,8 @@ python3 tests/session_retry/run.py --godot /Applications/godot43.app/Contents/Ma
 python3 tests/session_retry/run.py --godot /Applications/godot43.app/Contents/MacOS/Godot --retries 0
 python3 tests/session_retry/run.py --godot /Applications/godot43.app/Contents/MacOS/Godot --retries 0 --result 1
 python3 tests/session_retry/run.py --godot /Applications/godot43.app/Contents/MacOS/Godot --result 17
+# Quit with a request still in flight.
+python3 tests/session_retry/run.py --godot /Applications/godot43.app/Contents/MacOS/Godot --pending quit
 # Keep the actual test output visible in a Godot window for a screenshot.
 python3 tests/session_retry/run.py --godot /Applications/godot43.app/Contents/MacOS/Godot --show
 ```

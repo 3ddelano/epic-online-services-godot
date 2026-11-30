@@ -82,10 +82,6 @@
   "src/lobby_interface.cpp": [
     "EOS does not define a max RTC room name length; retry with the required size on EOS_LimitExceeded"
   ],
-  "src/sessions_interface.cpp": [
-    "EOS may invoke this callback again after a non-final result (e.g. EOS_OperationWillRetry).",
-    "Keep the operation's reference until the final callback; the local Ref protects signal delivery."
-  ],
   "tests/check_inferred_declarations.py": [
     "# Godot 4.2 initially compiles autoloads before discovering global script",
     "# classes. Let the editor build its class cache before checking diagnostics."

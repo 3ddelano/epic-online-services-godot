@@ -29,13 +29,12 @@ void IEOS::mods_interface_enumerate_mods(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_MODS_ENUMERATEMODS_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.Type = static_cast<EOS_EModEnumerationType>(static_cast<int>(p_options->get("type")));
-    p_options->reference();
 
-    EOS_Mods_EnumerateMods(s_modsInterface, &options, (void *)*p_options, [](const EOS_Mods_EnumerateModsCallbackInfo *data) {
+    EOS_Mods_EnumerateMods(s_modsInterface, &options, begin_request(p_options), [](const EOS_Mods_EnumerateModsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["type"] = static_cast<int>(data->Type);
@@ -69,13 +68,12 @@ void IEOS::mods_interface_install_mod(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.Mod = &mod;
     options.bRemoveAfterExit = VARIANT_TO_EOS_BOOL(p_options->get("remove_after_exit"));
-    p_options->reference();
 
-    EOS_Mods_InstallMod(s_modsInterface, &options, (void *)*p_options, [](const EOS_Mods_InstallModCallbackInfo *data) {
+    EOS_Mods_InstallMod(s_modsInterface, &options, begin_request(p_options), [](const EOS_Mods_InstallModCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["mod"] = eosg_mods_mod_identifier_to_dict(data->Mod);
@@ -108,13 +106,12 @@ void IEOS::mods_interface_uninstall_mod(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_MODS_UNINSTALLMOD_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.Mod = &mod;
-    p_options->reference();
 
-    EOS_Mods_UninstallMod(s_modsInterface, &options, (void *)*p_options, [](const EOS_Mods_UninstallModCallbackInfo *data) {
+    EOS_Mods_UninstallMod(s_modsInterface, &options, begin_request(p_options), [](const EOS_Mods_UninstallModCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["mod"] = eosg_mods_mod_identifier_to_dict(data->Mod);
@@ -147,13 +144,12 @@ void IEOS::mods_interface_update_mod(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_MODS_UPDATEMOD_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.Mod = &mod;
-    p_options->reference();
 
-    EOS_Mods_UpdateMod(s_modsInterface, &options, (void *)*p_options, [](const EOS_Mods_UpdateModCallbackInfo *data) {
+    EOS_Mods_UpdateMod(s_modsInterface, &options, begin_request(p_options), [](const EOS_Mods_UpdateModCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
-        client_data->unreference();
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["mod"] = eosg_mods_mod_identifier_to_dict(data->Mod);
