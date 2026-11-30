@@ -5,10 +5,12 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "uint32", "int64_t": "int64"}
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "uint32_t": "uint32", "int64_t": "int64"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
-OPTION_ARRAY_TYPES = {"const char**": "string_array", "const EOS_ProductUserId*": "product_user_id_array"}
+OPTION_ARRAY_TYPES = {"const char**": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
+                      "EOS_ProductUserId*": "product_user_id_array"}
+CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool"}
 STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
@@ -63,6 +65,7 @@ class CallbackField:
     field: str
     type: str
     name: str
+    count: str | None = None
 
 
 @dataclass(frozen=True)
@@ -281,8 +284,14 @@ def _union_option(field, by_name, enums, struct_name):
 def _callback(sdk, info_name):
     struct = sdk.struct(info_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS]
+    is_array = lambda f: f.type in CALLBACK_ARRAY_TYPES
+    fields, counts = _pair_arrays(fields, is_array, info_name)
     result = []
-    for field in _ordered(fields, lambda f: False):
+    for field in _ordered(fields, is_array):
+        if is_array(field):
+            result.append(CallbackField(field.name, CALLBACK_ARRAY_TYPES[field.type], plural(snake(field.name)),
+                                        counts[field.name].name))
+            continue
         if field.type not in CALLBACK_TYPES:
             raise SpecError(f"{info_name}.{field.name}: unsupported callback type {field.type!r}")
         result.append(CallbackField(field.name, CALLBACK_TYPES[field.type], snake(field.name)))

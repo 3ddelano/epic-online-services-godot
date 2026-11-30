@@ -1,0 +1,12 @@
+name = "CustomInvites"
+signals = ["CustomInviteAccepted", "CustomInviteReceived", "CustomInviteRejected", "RequestToJoinAccepted", "RequestToJoinReceived", "RequestToJoinRejected", "RequestToJoinResponseReceived"]
+enums = { RequestToJoinResponse = "EOS_ERequestToJoinResponse" }
+
+[functions]
+AcceptRequestToJoin = {}
+DisableRequestToJoin = {}
+FinalizeInvite = {}
+RejectRequestToJoin = {}
+SendCustomInvite = {}
+SendRequestToJoin = {}
+SetCustomInvite = {}
