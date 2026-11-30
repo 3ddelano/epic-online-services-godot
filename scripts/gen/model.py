@@ -13,6 +13,7 @@ CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string
 STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 COUNT_RESULTS = ("int32_t", "uint32_t")
+GET_INTEGER_TYPES = ("int32_t", "uint32_t")
 UNION_MEMBER_TYPES = ("string", "product_user_id", "epic_account_id")
 SKIPPED_OPTION_FIELDS = ("ApiVersion",)
 SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
@@ -96,6 +97,7 @@ class Output:
     var: str
     key: str
     enum: Enum | None = None
+    c_type: str | None = None
 
 
 @dataclass(frozen=True)
@@ -351,12 +353,13 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums,
         struct = structs[struct_name]
         out = Output(struct, lower_first(params[2].name), key or snake(struct.name))
     elif (declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("*")
-          and params[2].type[:-1] in sdk.enums):
+          and (params[2].type[:-1] in sdk.enums or params[2].type[:-1] in GET_INTEGER_TYPES)):
         kind = "get"
-        enum = enums.get(params[2].type[:-1])
-        if enum is None:
-            raise SpecError(f"{eos_name}.{params[2].name}: add {params[2].type[:-1]} to the enums table of the spec")
-        out = Output(None, lower_first(params[2].name), key or snake(params[2].name.removeprefix("Out")), enum)
+        c_type = params[2].type[:-1]
+        enum = enums.get(c_type)
+        if enum is None and c_type in sdk.enums:
+            raise SpecError(f"{eos_name}.{params[2].name}: add {c_type} to the enums table of the spec")
+        out = Output(None, lower_first(params[2].name), key or snake(params[2].name.removeprefix("Out")), enum, c_type)
     elif (declaration.result == "void" and len(params) == 4 and params[2].type == "void*"
           and params[3].type.removeprefix("const ") in sdk.callbacks):
         kind = "async"

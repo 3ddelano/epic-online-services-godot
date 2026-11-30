@@ -261,11 +261,7 @@ public:
 
 #include "gen/reports_interface_methods.h"
 
-    int progression_snapshot_interface_add_progression(Ref<RefCounted> options);
-    Dictionary progression_snapshot_interface_begin_snapshot(Ref<RefCounted> options);
-    void progression_snapshot_interface_delete_snapshot(Ref<RefCounted> options);
-    int progression_snapshot_interface_end_snapshot(Ref<RefCounted> options);
-    void progression_snapshot_interface_submit_snapshot(Ref<RefCounted> options);
+#include "gen/progression_snapshot_interface_methods.h"
 
     Dictionary presence_interface_copy_presence(Ref<RefCounted> options);
     Dictionary presence_interface_create_presence_modification(Ref<RefCounted> options);
