@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "uint32", "int64_t": "int64"}
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "uint32", "int64_t": "int64"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const EOS_ProductUserId*": "product_user_id_array"}
@@ -13,6 +13,7 @@ CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string
 STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 COUNT_RESULTS = ("int32_t", "uint32_t")
+UNION_MEMBER_TYPES = ("string", "product_user_id", "epic_account_id")
 SKIPPED_OPTION_FIELDS = ("ApiVersion",)
 SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 LOCAL_USER = "LocalUserId"
@@ -37,6 +38,8 @@ class OptionField:
     element: "OptionStruct | None" = None
     optional: bool = False
     doc: str | None = None
+    tag: str | None = None
+    union: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -84,6 +87,7 @@ class Enum:
     name: str
     c_type: str
     members: tuple
+    c_names: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -225,6 +229,9 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             raise SpecError(f"{where}: docs {name!r} is not a field of {struct_name}")
     options = []
     for field in _ordered(fields, is_array):
+        if field.type == "union":
+            options.append(_union_option(field, by_name, enums, struct_name))
+            continue
         kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type)
         element_name = _element_struct_name(sdk, iface_name, field.type)
         element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
@@ -249,6 +256,24 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         options.append(OptionField(field.name, kind, name, default, count, item, enum,
                                    default_constant, element, field.name in optional, docs.get(field.name)))
     return tuple(options)
+
+
+def _union_option(field, by_name, enums, struct_name):
+    where = f"{struct_name}.{field.name}"
+    tag = by_name.get(f"{field.name}Type")
+    enum = enums.get(tag.type) if tag else None
+    if enum is None:
+        raise SpecError(f"{where}: a union needs an enum field {field.name}Type listed in the enums table of the spec")
+    names = dict(zip((name for name, _ in enum.members), enum.c_names))
+    members = []
+    for member in field.members:
+        kind = OPTION_TYPES.get(member.type)
+        if kind not in UNION_MEMBER_TYPES:
+            raise SpecError(f"{where}.{member.name}: unsupported union member type {member.type!r}")
+        if member.name not in names:
+            raise SpecError(f"{where}.{member.name}: no {enum.c_type} member named {member.name}")
+        members.append((f"{enum.c_type}::{names[member.name]}", member.name, kind))
+    return OptionField(field.name, "union", snake(field.name), None, None, None, tag=tag.name, union=tuple(members))
 
 
 def _callback(sdk, info_name):
@@ -316,6 +341,8 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums,
     out, callback, callback_info = None, (), None
     if declaration.result in COUNT_RESULTS and len(params) == 2:
         kind = "count"
+    elif declaration.result == "EOS_EResult" and len(params) == 2:
+        kind = "result"
     elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("**"):
         kind = "copy"
         struct_name = params[2].type[:-2]
@@ -384,7 +411,7 @@ def _enum(sdk, name, c_type, where):
     for member, member_name in zip(members, names):
         value = _enum_value(member.value, value, f"{where}.{name}.{member.name}")
         result.append((member_name, value))
-    return Enum(name, c_type, tuple(result))
+    return Enum(name, c_type, tuple(result), tuple(m.name for m in members))
 
 
 def load(path, sdk):
