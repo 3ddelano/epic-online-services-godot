@@ -112,6 +112,7 @@ text = "EOS Godot Sample"
 layout_mode = 2
 theme_override_fonts/bold_font = ExtResource("4")
 bbcode_enabled = true
+fit_content = true
 text = "This sample project demonstrates how to use Epic Online Services SDK in Godot using a SDK wrapper.
 
 This project is not affiliated with Epic Games Inc nor does it endorse Epic Online Services.

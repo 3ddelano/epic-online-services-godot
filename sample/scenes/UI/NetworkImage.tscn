@@ -8,26 +8,14 @@ length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath(".:rotation")
+tracks/0/path = NodePath("TR:rotation")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [360.0]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("TR:rotation")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [360.0]
+"values": [0.0]
 }
 
 [sub_resource type="Animation" id="2"]
@@ -43,7 +31,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0, 1),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [0.0, 360.0]
+"values": [0.0, 6.283185]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_2aol3"]
@@ -55,7 +43,6 @@ _data = {
 [node name="NetworkImage" type="MarginContainer"]
 offset_right = 64.0
 offset_bottom = 64.0
-rotation = 360.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 mouse_filter = 2

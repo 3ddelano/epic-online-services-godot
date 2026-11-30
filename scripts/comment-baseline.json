@@ -1,0 +1,98 @@
+{
+  ".agents/skills/verify-eosg/harness/verify_tree.gd": [
+    "# Internal children are engine-owned (scrollbars, popup menus); only descend into visible popups."
+  ],
+  "SConstruct": [
+    "# Expose the godot-cpp API version to the C++ sources, so they can stay",
+    "# Google Play requires 16 KB page-size support (default since NDK r28; explicit for safety)",
+    "# compatible with both godot-cpp 4.2 (the submodule, used for every platform",
+    "# except Android) and godot-cpp 4.5 (Android only, for 16 KB page support,",
+    "# see issue #70). Android builds therefore require Godot 4.5+."
+  ],
+  "sample/addons/epic-online-services-godot/eos.gd": [
+    "# Array[Dictionary] {offer_id: String}",
+    "# Copyright (c) 2023-present Delano Lourenco",
+    "# JoinRoomFlags",
+    "# MIT License",
+    "# String",
+    "# String",
+    "# String",
+    "# String",
+    "# String",
+    "# Supported types int, String, Vector3, float, Quaternion",
+    "# [{stat_name: String, aggregation: LeaderboardAggregation}]",
+    "# float",
+    "# https://github.com/3ddelano/epic-online-services-godot/",
+    "# {key: String, value: String}",
+    "# {param_type: AntiCheatCommonEventParamType, param_name: String}"
+  ],
+  "sample/addons/epic-online-services-godot/export_plugin.gd": [
+    "# Copyright (c) 2023-present Delano Lourenco",
+    "# MIT License",
+    "# https://github.com/3ddelano/epic-online-services-godot/"
+  ],
+  "sample/addons/epic-online-services-godot/heos/hplatform.gd": [
+    "# float"
+  ],
+  "sample/addons/epic-online-services-godot/plugin.gd": [
+    "# Copyright (c) 2023-present Delano Lourenco",
+    "# MIT License",
+    "# https://github.com/3ddelano/epic-online-services-godot/"
+  ],
+  "sample/addons/epic-online-services-godot/runtime.gd": [
+    "# Copyright (c) 2023-present Delano Lourenco",
+    "# MIT License",
+    "# https://github.com/3ddelano/epic-online-services-godot/"
+  ],
+  "sample/scenes/UI/touch_screen_joystick.gd": [
+    "# Copyright (c) Kent Aljo G. Coyoca",
+    "# From https://github.com/kntCyc1230/TouchScreenJoystick",
+    "# MIT License",
+    "## RESPONSIVE TOUCHSCREEN JOYSTICK 1.0.2 ##"
+  ],
+  "src/connect_interface.cpp": [
+    "It needs to be nullptr for deviceid, otherwise login will fail"
+  ],
+  "src/eosg_file_transfer_request.h": [
+    "godot-cpp >= 4.4 added a hash argument to BIND_VIRTUAL_METHOD."
+  ],
+  "src/eosg_multiplayer_peer.cpp": [
+    "*************************************** * EOSGMultiplayerPeer * Author: Dallin Lovin aka LowFire * Description: Multiplayer peer that uses the EOS P2P Interface to allow users to * establish direct peer-to-peer connections with other players over the internet. * NAT punchthrough is handled automatically by the P2P interface and a relay server * is used if direct connection is not possible. EOSGMultiplayerPeer allows users to * create either a client, server, or mesh instance. A server opens a socket and actively listens * for incoming connection requests. When a connection request is received, a server can either * accept or reject the connection request. Servers auto accept connection requests by default. * Clients can only connect to a server instance and cannot accept connection requests * from anyone. Clients are only allowed to be connected to a single peer and that peer * must be a server. Mesh instances can arbitrarily connect to each other using a common * socket id. They can also connect to a server instance. The socket id must be the same on * all mesh instances if they are to connect to each other. Once connected, mesh instances can * send packets to each other just like a server and clients, but those packets will not be relayed. A mesh instance can only send * packets to peers they are directly connected to. ***************************************",
+    "*************************************** * accept_all_connection_requests * Description: Accepts all connection requests currently pending. ***************************************",
+    "*************************************** * accept_connection_request * Parameters: * remote_user - The remote user id of the peer to accept a connection request from. * Description: Accepts a connection request from the given peer. If the connection request is accepted, * the peer will establish a connection with this multiplayer instance and peer id's will be exchanged. * The method does nothing if no connection request could be found using the given remote user id. ***************************************",
+    "*************************************** * add_mesh_peer * Parameters: * remote_user_id - The remote user id of the other mesh instance this mesh instance is trying to * connect to. * Description: Sends a connection request to another mesh instance using the remote user id. If the connection * request is accepted, the other instance is added as a peer. ***************************************",
+    "*************************************** * create_client * Parameters: * socket_id - The socket id of the server the client is trying to connect to. * remote_user_id - The user id of the server the client is trying to connect to. * Description: Creates a client instance and sends a connection request to the server using * the socket id and remote user id. Clients are only allowed to connect to servers. If the * remote user is another client or a mesh instance, connection will fail. ***************************************",
+    "*************************************** * create_mesh * Parameters: * socket_id - The socket id the mesh instance uses to listen for connection requests. * Description: Creates a mesh instance using the given socket id. Other mesh instances can send * connection requests to this instance using the socket id. ***************************************",
+    "*************************************** * create_server * Parameters: * socket_id - The socket id the server uses to listen for connection requests. * Description: Creates a server instance using the given socket id. ***************************************",
+    "*************************************** * deny_all_connection_requests * Description: Denies all connection requests currently pending. ***************************************",
+    "*************************************** * deny_connection_request * Parameters: * remote_user - The remote user id of the peer to deny a connection request from. * Description: Denies a connection request from the given peer. The connection request is removed * from the list of pending connection requests when denied and the connection is closed with the peer. ***************************************",
+    "*************************************** * get_active_mode * Description: Returns the active mode of the multiplayer peer, which could be either be MODE_CLIENT, * MODE_SERVER, MODE_MESH, or MODE_NONE. MODE_NONE is returned if the multiplayer instance is not * currently active. ***************************************",
+    "*************************************** * get_all_connection_requests * Description: Returns all connection requests currently pending. Returns an empty * array if there are none. ***************************************",
+    "*************************************** * get_all_peers * Description: Gets all connected peers. Returns a dictionary, using the peer id as key * and the peer's remote user id as value. ***************************************",
+    "*************************************** * get_local_user_id * Description: Returns the currently set local user id. Returns an empty string if it was not set. ***************************************",
+    "*************************************** * get_peer_id * Parameters: * remote_user_id - The remote user id used to find a peer. * Description: Retrieves the peer id of a peer using their remote user id. Returns 0 * if no peer with a matching remote user id could be found. ***************************************",
+    "*************************************** * get_peer_user_id * Parameters: * p_id - The peer id of the peer to return the user id of. * Description: Returns the remote user id of the given peer. Returns an empty string * if the peer could not be found. ***************************************",
+    "*************************************** * get_socket * Description: Returns the socket id of this multiplayer instance. ***************************************",
+    "*************************************** * has_peer * Parameters: * peer_id - The peer id of the peer to find. * Description: Returns whether or not this multiplayer instance has the given * peer. ***************************************",
+    "*************************************** * has_user_id * Parameters: * remote_user_id - The remote user id to look for. * Description: Returns whether or not this multiplayer instance has a peer with the given * remote user id. ***************************************",
+    "*************************************** * is_allowing_delayed_delivery * Description: Returns whether or not delayed deliver is turned on. ***************************************",
+    "*************************************** * is_auto_accepting_connection_requests * Description: Returns whether or not auto accepting connection requests is on. ***************************************",
+    "*************************************** * set_allow_delayed_delivery * Parameters: * allow - bool used to set allowed delivery. * Description: Set whether or not delayed delivery should be allowed on all sent packets. * This means that packets will be delayed in their delivery if a connenetion with the other * peer has not been estalished yet, otherwise the packets will be dropped. ***************************************",
+    "*************************************** * set_auto_accept_connection_requests * Parameters: * enable - bool used to set auto accept connection requests. * Description: Set whether or not to auto accept connection requests when they are * recieved. If this is off, connection requests are put into a list to be accepted * or denied later if desired. ***************************************"
+  ],
+  "src/eosg_packet_peer_mediator.cpp": [
+    "*************************************** * EOSGPacketPeerMediator * Author: Dallin Lovin aka LowFire ***************************************",
+    "*************************************** * get_packet_count_from_remote_user * Parameters: * remote_user - The user to count packets for. * socket_id - The socket to count packets for. * Description: Counts the number of packets from the given remote user and for * the given socket. Returns the packet count. ***************************************"
+  ],
+  "src/lobby_interface.cpp": [
+    "EOS does not define a max RTC room name length; retry with the required size on EOS_LimitExceeded"
+  ],
+  "src/sessions_interface.cpp": [
+    "EOS may invoke this callback again after a non-final result (e.g. EOS_OperationWillRetry).",
+    "Keep the operation's reference until the final callback; the local Ref protects signal delivery."
+  ],
+  "tests/check_inferred_declarations.py": [
+    "# Godot 4.2 initially compiles autoloads before discovering global script",
+    "# classes. Let the editor build its class cache before checking diagnostics."
+  ]
+}

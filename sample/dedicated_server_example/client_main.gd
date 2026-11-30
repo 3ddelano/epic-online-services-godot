@@ -46,9 +46,6 @@ func _login_as_client(devusername: String):
 	
 	_log("Client logged in")
 	
-	# Wait so that the server has time to create the session
-	# This is just for the sample project!
-	# In the real game this timer isnt needed
 	await get_tree().create_timer(5).timeout
 	
 	var sessions = await HSessions.search_by_attribute_async({key = "level", value = "margao"})
@@ -59,9 +56,6 @@ func _login_as_client(devusername: String):
 	var session_info = session_details.copy_info().info
 	_log("Joining session: %s" % session_info)
 	
-	#HLog.log_level = HLog.LogLevel.DEBUG
-	
-	# Join the session
 	var join_success := await HSessions.join_async(session_details, "Party")
 	if not join_success:
 		return

@@ -107,7 +107,7 @@ func setup_eos_async(p_creds: HCredentials) -> bool:
 	if not tick_budget_in_milliseconds:
 		var max_fps = max(Engine.get_max_fps()*1.0, 60.0)
 		var budget_ms = floori((0.3 * 1000) / max_fps)
-		budget_ms = max(budget_ms, 2) # at least 2ms
+		budget_ms = max(budget_ms, 2)
 		_log.debug("Using default tick_budget_in_milliseconds as %s" % budget_ms)
 		create_opts.tick_budget_in_milliseconds = budget_ms
 	else:

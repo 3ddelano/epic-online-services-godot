@@ -11,7 +11,6 @@ func _ready() -> void:
 
 
 func _on_platform_initialized() -> void:
-	# Set logging categories and level
 	HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info)
 
 
@@ -42,5 +41,3 @@ func log_msg(level: int, msg: String, category := ""):
 	var darkened_color = Color(color).darkened(0.2).to_html(true)
 	var to_print = "[color=#%s]%s\t%s\t[/color][color=%s]%s[/color]" % [darkened_color, _category, level_str, color, msg]
 	logs_label.text += to_print + "\n"
-	# Uncomment the below line if you want to see EOS logs in terminal too
-	# print_rich(to_print)

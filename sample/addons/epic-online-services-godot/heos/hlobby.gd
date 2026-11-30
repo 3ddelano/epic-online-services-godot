@@ -131,7 +131,6 @@ func init_from_id(p_lobby_id: String):
 		IEOS.lobby_interface_rtc_room_connection_changed_callback.connect(_on_lobby_interface_rtc_room_connection_changed_callback)
 		IEOS.lobby_interface_leave_lobby_requested_callback.connect(_on_lobby_interface_leave_lobby_requested_callback)
 
-		# RTC
 		IEOS.rtc_interface_participant_status_changed.connect(_on_rtc_interface_participant_status_changed)
 		IEOS.rtc_audio_participant_updated.connect(_on_rtc_audio_participant_updated)
 		IEOS.rtc_data_participant_updated.connect(_on_rtc_data_participant_updated)
@@ -328,7 +327,6 @@ func can_invite(p_product_user_id: String) -> bool:
 	if (not allow_invites) or (not available_slots) or (members.size() >= max_members):
 		return false
 	
-	# Check if in lobby
 	var mem = get_member_by_product_user_id(p_product_user_id)
 	if mem:
 		return false
@@ -395,9 +393,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 	HLog._check_diff_and_set(self, "presence_enabled", details.presence_enabled)
 	HLog._check_diff_and_set(self, "allowed_platform_ids", details.allowed_platform_ids)
 
-	# Get attributes
 	var attr_count = lobby_details.get_attribute_count()
-	# _log.verbose("Got attributes: count=%s" % attr_count)
 	var orig_attributes = attributes.duplicate(true)
 	attributes = []
 	for attr_idx in attr_count:
@@ -411,9 +407,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 	
 	HLog._check_attr_diff(orig_attributes, attributes, "lobby")
 
-	# Get members
 	var members_count = lobby_details.get_member_count()
-	# _log.verbose("Got members: count=%s" % members_count)
 	var old_members = members.duplicate()
 	
 	members = []
@@ -431,9 +425,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 		
 		members.append(member)
 
-		# Member attributes
 		var mem_attr_count = lobby_details.get_member_attribute_count(member_product_user_id)
-		# _log.verbose("Got member attributes: count=%s" % mem_attr_count)
 
 		var orig_mem_attr = member.attributes.duplicate(true)
 		member.attributes = []
@@ -534,10 +526,8 @@ func _subscribe_rtc_events():
 	_log.verbose("Subscribing to rtc events")
 	
 	
-	# _log.verbose("Subscribing to lobby rtc events")
 	var did_update = false
 
-	# RTC room name
 	var opts = EOS.Lobby.GetRtcRoomNameOptions.new()
 	opts.lobby_id = lobby_id
 	var ret = EOS.Lobby.LobbyInterface.get_rtc_room_name(opts)
@@ -546,7 +536,6 @@ func _subscribe_rtc_events():
 	else:
 		did_update = HLog._check_diff_and_set(self, "rtc_room_name", ret.rtc_room_name) or did_update
 	
-	# RTC connection status
 	var is_conn_opts = EOS.Lobby.IsRtcRoomConnectedOptions.new()
 	is_conn_opts.lobby_id = lobby_id
 	var is_conn_ret = EOS.Lobby.LobbyInterface.is_rtc_room_connected(is_conn_opts)
@@ -559,29 +548,24 @@ func _subscribe_rtc_events():
 	if rtc_room_name and not _connected_to_rtc_events:
 		_connected_to_rtc_events = true
 	
-		# RTC room participant status changes
 		var notify_parti_status_opts = EOS.RTC.AddNotifyParticipantStatusChangedOptions.new()
 		notify_parti_status_opts.room_name = rtc_room_name
 		_notif_rtc_parti_status_changed = EOS.RTC.RTCInterface.add_notify_participant_status_changed(notify_parti_status_opts)
 		
-		# RTC audio updates
 		var notify_audio_parti_updated = EOS.RTCAudio.AddNotifyParticipantUpdatedOptions.new()
 		notify_audio_parti_updated.room_name = rtc_room_name
 		_notif_rtc_audio_parti_updated = EOS.RTCAudio.RTCAudioInterface.add_notify_participant_updated(notify_audio_parti_updated)
 
 
-		# RTC Data participant updated
 		var notify_rtc_data_parti_updated = EOS.RTCData.AddNotifyParticipantUpdatedOptions.new()
 		notify_rtc_data_parti_updated.room_name = rtc_room_name
 		_notif_rtc_data_parti_updated = EOS.RTCData.RTCDataInterface.add_notify_participant_updated(notify_rtc_data_parti_updated)
 
-		# RTC Data data received
 		var notify_data_received_opts = EOS.RTCData.AddNotifyDataReceivedOptions.new()
 		notify_data_received_opts.room_name = rtc_room_name
 		_notif_rtc_data_data_received = EOS.RTCData.RTCDataInterface.add_notify_data_received(notify_data_received_opts)
 		
 	if did_update:
-		# _log.verbose("Lobby rtc values updated: lobby_id=%s, rtc_room_name=%s, rtc_room_connected=%s" % [lobby_id, rtc_room_name, rtc_room_connected])
 		lobby_updated.emit()
 
 
@@ -621,14 +605,11 @@ func _on_rtc_audio_participant_updated(data: Dictionary):
 		_log.error("Got rtc audio participant update for unknown participant: participant_id=%s" % participant_puid)
 		return
 
-	# Update talking status
 	var did_change = HLog._check_diff_and_set_dict(mem.rtc_state, "is_talking", is_talking, "member:" + mem.product_user_id)
 
-	# Update audio output status for other players
 	if mem.product_user_id != HAuth.product_user_id:
 		did_change = HLog._check_diff_and_set_dict(mem.rtc_state, "is_audio_output_disabled", is_audio_disabled, "member:" + mem.product_user_id) or did_change
 	else:
-		# I could have been hard-muted by the lobby owner
 		did_change = HLog._check_diff_and_set_dict(mem.rtc_state, "is_hard_muted", is_hard_muted, "member:" + mem.product_user_id) or did_change
 
 	if did_change:
@@ -660,7 +641,6 @@ func _disconnect_from_signals() -> void:
 	_disconnect_signal_if_connected(IEOS, "lobby_interface_rtc_room_connection_changed_callback", _on_lobby_interface_rtc_room_connection_changed_callback)
 	_disconnect_signal_if_connected(IEOS, "lobby_interface_leave_lobby_requested_callback", _on_lobby_interface_leave_lobby_requested_callback)
 
-	# RTC
 	_disconnect_signal_if_connected(IEOS, "rtc_interface_participant_status_changed", _on_rtc_interface_participant_status_changed)
 	_disconnect_signal_if_connected(IEOS, "rtc_audio_participant_updated", _on_rtc_audio_participant_updated)
 	_disconnect_signal_if_connected(IEOS, "rtc_data_participant_updated", _on_rtc_data_participant_updated)

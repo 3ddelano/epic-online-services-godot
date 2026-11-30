@@ -9,21 +9,13 @@ void IEOS::_bind_methods() {
     ClassDB::bind_static_method("IEOS", D_METHOD("tick"), &IEOS::tick);
     IEOS_BIND_METHOD(is_operation_complete);
 
-    // EOS Methods
-    IEOS_BIND_METHOD(achievements_interface_copy_achievement_definition_v2_by_achievement_id);
-    IEOS_BIND_METHOD(achievements_interface_copy_achievement_definition_v2_by_index);
-    IEOS_BIND_METHOD(achievements_interface_copy_player_achievement_by_achievement_id);
-    IEOS_BIND_METHOD(achievements_interface_copy_player_achievement_by_index);
-    IEOS_BIND_METHOD(achievements_interface_get_achievement_definition_count);
-    IEOS_BIND_METHOD(achievements_interface_get_player_achievement_count);
-    IEOS_BIND_METHOD(achievements_interface_query_definitions);
-    IEOS_BIND_METHOD(achievements_interface_query_player_achievements);
-    IEOS_BIND_METHOD(achievements_interface_unlock_achievements);
+#include "gen/achievements_interface_bind_methods.h"
     IEOS_BIND_METHOD(anticheat_client_interface_add_external_integrity_catalog);
     IEOS_BIND_METHOD(anticheat_client_interface_begin_session);
     IEOS_BIND_METHOD(anticheat_client_interface_end_session);
     IEOS_BIND_METHOD(anticheat_client_interface_get_module_build_id);
     IEOS_BIND_METHOD(anticheat_client_interface_get_protect_message_output_length);
+    IEOS_BIND_METHOD(anticheat_client_interface_is_available);
     IEOS_BIND_METHOD(anticheat_client_interface_protect_message);
     IEOS_BIND_METHOD(anticheat_client_interface_receive_message_from_peer);
     IEOS_BIND_METHOD(anticheat_client_interface_receive_message_from_server);
@@ -138,14 +130,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(friends_interface_query_friends);
     IEOS_BIND_METHOD(friends_interface_reject_invite);
     IEOS_BIND_METHOD(friends_interface_send_invite);
-    IEOS_BIND_METHOD(kws_interface_copy_permission_by_index);
-    IEOS_BIND_METHOD(kws_interface_create_user);
-    IEOS_BIND_METHOD(kws_interface_get_permission_by_key);
-    IEOS_BIND_METHOD(kws_interface_get_permissions_count);
-    IEOS_BIND_METHOD(kws_interface_query_age_gate);
-    IEOS_BIND_METHOD(kws_interface_query_permissions);
-    IEOS_BIND_METHOD(kws_interface_request_permissions);
-    IEOS_BIND_METHOD(kws_interface_update_parent_email);
+#include "gen/kws_interface_bind_methods.h"
     IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_definition_by_index);
     IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id);
     IEOS_BIND_METHOD(leaderboards_interface_copy_leaderboard_record_by_index);
@@ -236,7 +221,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(progression_snapshot_interface_delete_snapshot);
     IEOS_BIND_METHOD(progression_snapshot_interface_end_snapshot);
     IEOS_BIND_METHOD(progression_snapshot_interface_submit_snapshot);
-    IEOS_BIND_METHOD(reports_interface_send_player_behavior_report);
+#include "gen/reports_interface_bind_methods.h"
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_render);
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_send);
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_input_state);
@@ -283,10 +268,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(rtc_interface_remove_notify_room_statistics_updated);
     IEOS_BIND_METHOD(rtc_interface_set_room_setting);
     IEOS_BIND_METHOD(rtc_interface_set_setting);
-    IEOS_BIND_METHOD(sanctions_interface_copy_player_sanction_by_index);
-    IEOS_BIND_METHOD(sanctions_interface_create_player_sanction_appeal);
-    IEOS_BIND_METHOD(sanctions_interface_get_player_sanction_count);
-    IEOS_BIND_METHOD(sanctions_interface_query_active_player_sanctions);
+#include "gen/sanctions_interface_bind_methods.h"
     IEOS_BIND_METHOD(sessions_interface_copy_active_session_details);
     IEOS_BIND_METHOD(sessions_interface_copy_session_details_by_invite_id);
     IEOS_BIND_METHOD(sessions_interface_copy_session_details_by_ui_event_id);
@@ -308,11 +290,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(sessions_interface_unregister_players);
     IEOS_BIND_METHOD(sessions_interface_update_session);
     IEOS_BIND_METHOD(sessions_interface_update_session_modification);
-    IEOS_BIND_METHOD(stats_interface_copy_stat_by_index);
-    IEOS_BIND_METHOD(stats_interface_copy_stat_by_name);
-    IEOS_BIND_METHOD(stats_interface_get_stats_count);
-    IEOS_BIND_METHOD(stats_interface_ingest_stat);
-    IEOS_BIND_METHOD(stats_interface_query_stats);
+#include "gen/stats_interface_bind_methods.h"
     IEOS_BIND_METHOD(titlestorage_interface_copy_file_metadata_at_index);
     IEOS_BIND_METHOD(titlestorage_interface_copy_file_metadata_by_filename);
     IEOS_BIND_METHOD(titlestorage_interface_delete_cache);
@@ -358,13 +336,12 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(version_interface_get_version);
 
     ADD_SIGNAL(MethodInfo("logging_interface_callback", PropertyInfo(Variant::DICTIONARY, "log_message")));
-    IEOS_BIND_SIGNAL(achievements_interface_achievements_unlocked_v2_callback);
-    IEOS_BIND_SIGNAL(achievements_interface_query_definitions_callback);
-    IEOS_BIND_SIGNAL(achievements_interface_query_player_achievements_callback);
-    IEOS_BIND_SIGNAL(achievements_interface_unlock_achievements_callback);
+#include "gen/achievements_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(anticheat_client_interface_client_integrity_violated_callback);
     IEOS_BIND_SIGNAL(anticheat_client_interface_message_to_peer_callback);
     IEOS_BIND_SIGNAL(anticheat_client_interface_message_to_server_callback);
+    IEOS_BIND_SIGNAL(anticheat_client_interface_peer_action_required_callback);
+    IEOS_BIND_SIGNAL(anticheat_client_interface_peer_auth_status_changed_callback);
     IEOS_BIND_SIGNAL(anticheatserver_interface_client_action_required_callback);
     IEOS_BIND_SIGNAL(anticheatserver_interface_client_auth_status_changed_callback);
     IEOS_BIND_SIGNAL(anticheatserver_interface_message_to_client_callback);
@@ -414,12 +391,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(friends_interface_query_friends_callback);
     IEOS_BIND_SIGNAL(friends_interface_reject_invite_callback);
     IEOS_BIND_SIGNAL(friends_interface_send_invite_callback);
-    IEOS_BIND_SIGNAL(kws_interface_create_user_callback);
-    IEOS_BIND_SIGNAL(kws_interface_permissions_update_received_callback);
-    IEOS_BIND_SIGNAL(kws_interface_query_age_gate_callback);
-    IEOS_BIND_SIGNAL(kws_interface_query_permissions_callback);
-    IEOS_BIND_SIGNAL(kws_interface_request_permissions_callback);
-    IEOS_BIND_SIGNAL(kws_interface_update_parent_email_callback);
+#include "gen/kws_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_definitions_callback);
     IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_ranks_callback);
     IEOS_BIND_SIGNAL(leaderboards_interface_query_leaderboard_user_scores_callback);
@@ -453,7 +425,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(mods_interface_uninstall_mod_callback);
     IEOS_BIND_SIGNAL(mods_interface_update_mod_callback);
     IEOS_BIND_SIGNAL(p2p_interface_incoming_packet_queue_full);
-	IEOS_BIND_SIGNAL(p2p_interface_query_nat_type_callback);
+    IEOS_BIND_SIGNAL(p2p_interface_query_nat_type_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_delete_cache_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_delete_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_duplicate_file_callback);
@@ -470,7 +442,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(presence_interface_set_presence_callback);
     IEOS_BIND_SIGNAL(progression_snapshot_interface_delete_snapshot_callback);
     IEOS_BIND_SIGNAL(progression_snapshot_interface_submit_snapshot_callback);
-    IEOS_BIND_SIGNAL(reports_interface_send_player_behavior_report_callback);
+#include "gen/reports_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_render);
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_send);
     IEOS_BIND_SIGNAL(rtc_audio_audio_devices_changed);
@@ -499,8 +471,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(rtc_interface_participant_status_changed);
     IEOS_BIND_SIGNAL(rtc_interface_room_before_join);
     IEOS_BIND_SIGNAL(rtc_interface_room_statistics_updated);
-    IEOS_BIND_SIGNAL(sanctions_interface_create_player_sanction_appeal_callback);
-    IEOS_BIND_SIGNAL(sanctions_interface_query_active_player_sanctions_callback);
+#include "gen/sanctions_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(session_search_find_callback);
     IEOS_BIND_SIGNAL(sessions_interface_destroy_session_callback);
     IEOS_BIND_SIGNAL(sessions_interface_end_session_callback);
@@ -518,8 +489,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(sessions_interface_start_session_callback);
     IEOS_BIND_SIGNAL(sessions_interface_unregister_players_callback);
     IEOS_BIND_SIGNAL(sessions_interface_update_session_callback);
-    IEOS_BIND_SIGNAL(stats_interface_ingest_stat_callback);
-    IEOS_BIND_SIGNAL(stats_interface_query_stats_callback);
+#include "gen/stats_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(titlestorage_interface_delete_cache_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_file_transfer_progress_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_query_file_callback);
@@ -570,7 +540,7 @@ IEOS::~IEOS() {
 }
 
 void IEOS::tick() {
-    if (singleton != nullptr && IEOS::get_singleton()->s_platformInterface != nullptr && IEOS::get_singleton()->isEOSValid) {
+    if (singleton != nullptr && IEOS::get_singleton()->s_platformInterface != nullptr && IEOS::get_singleton()->isEOSPlatformCreated) {
         EOS_Platform_Tick(IEOS::get_singleton()->s_platformInterface);
     }
 }

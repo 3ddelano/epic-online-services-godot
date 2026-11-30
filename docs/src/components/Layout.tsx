@@ -1,6 +1,5 @@
 import { useState } from "react";
 
-// Navigation links data
 const NAV_LINKS = [
   {
     label: "Docs",
@@ -57,7 +56,6 @@ export function NavBar() {
           </span>
         </a>
 
-        {/* Desktop menu */}
         <div className="hidden sm:flex items-center gap-8">
           {NAV_LINKS.map((link) => (
             <a
@@ -79,7 +77,6 @@ export function NavBar() {
           ))}
         </div>
 
-        {/* Mobile menu button */}
         <button
           className="sm:hidden p-2 -mr-2"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -110,7 +107,6 @@ export function NavBar() {
         </button>
       </div>
 
-      {/* Mobile menu dropdown */}
       {isMobileMenuOpen && (
         <div className="sm:hidden absolute top-16 left-0 right-0 backdrop-blur-xl bg-gray-900/95 border-t border-b border-white/10 p-4 shadow-lg">
           <div className="container mx-auto px-6 py-4 flex flex-col gap-4">

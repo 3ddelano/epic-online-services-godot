@@ -1,10 +1,10 @@
-# eos_function_usage_checker.py
-
 import os
 import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
 
 
-# Function to extract function names from the EOS C SDK header files
 def extract_function_names(sdk_path):
     function_declarations = {}
     pattern = re.compile(r"EOS_DECLARE_FUNC\(\w+\)\s+(EOS_\w+)\(")
@@ -21,7 +21,6 @@ def extract_function_names(sdk_path):
     return function_declarations
 
 
-# Function to search for function names in the src folder
 def find_function_calls(src_path, function_names):
     function_usage = {name: [] for name in function_names}
     pattern = re.compile(r"(\bEOS_\w+\b)")
@@ -40,8 +39,8 @@ def find_function_calls(src_path, function_names):
 
 
 def main():
-    sdk_path = 'thirdparty/eos-sdk/SDK'  # Replace with the actual path to the EOS C SDK folder
-    src_path = 'src'  # Replace with the actual path to the src folder
+    sdk_path = REPO / 'thirdparty/eos-sdk/SDK'
+    src_path = REPO / 'src'
 
     whitelist = ['EOS_Achievements_CopyAchievementDefinitionByIndex',
                  'EOS_Achievements_CopyAchievementDefinitionByAchievementId',
@@ -55,15 +54,12 @@ def main():
                  'EOS_ProductUserId_IsValid',
                  ]
 
-    # Step 1: Extract function names from SDK header files
     function_declarations = extract_function_names(sdk_path)
     function_names = list(function_declarations.keys())
     print(f"Extracted {len(function_names)} function names from SDK headers.")
 
-    # Step 2: Search for these function names in the src folder
     function_usage = find_function_calls(src_path, function_names)
 
-    # Print the results
     print("SDK functions not called by the plugin:")
     uncalled_count = 0
     for function, files in function_usage.items():
@@ -72,7 +68,7 @@ def main():
         if "RemoveNotify" in function: continue
 
         uncalled_count += 1
-        print(f"{function} : {function_declarations[function]}")
+        print(f"{function} : {os.path.relpath(function_declarations[function], REPO)}")
 
     print(f"\nTotal number of SDK functions not called by the plugin: {uncalled_count}")
 

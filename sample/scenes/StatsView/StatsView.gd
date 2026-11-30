@@ -1,7 +1,6 @@
 class_name StatsView
 extends VBoxContainer
 
-# Local cache of stats
 var stats = []
 
 @onready var stat_name = %StatNameLineEdit

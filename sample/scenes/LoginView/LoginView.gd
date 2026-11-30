@@ -67,7 +67,6 @@ var _state = States.ChooseMethod
 @onready var retry_login_btn = $HB/Right/RetryLoginButton
 @onready var logout_btn = $HB/Right/LogoutButton
 
-# Sub Views
 @onready var choose_method = $HB/Right/ChooseMethod
 @onready var enter_credentials = $HB/Right/EnterCredentials
 @onready var login_status = $HB/Right/LoginStatus
@@ -92,11 +91,6 @@ func _ready() -> void:
 	HAuth.logged_out.connect(_on_logged_out)
 
 	await HPlatform.platform_created
-	# TODO: Remove Autologin (PersistentAuth) for debug purpose
-	# For developement
-	# _set_login_status("Logging in...")
-	# _set_login_state(States.Pending)
-	# HAuth.login_persistent_auth_async()
 
 #endregion
 
@@ -136,9 +130,7 @@ func _on_login_btn_pressed():
 	var login_token = enter_credentials.get_token_value()
 
 	if _state == States.ChooseMethod:
-		# In ChooseMethod state
 		if login_type_data.id_help or login_type_data.token_help:
-			# User needs to enter some data
 			enter_credentials.set_helper_texts(login_type_data.id_help, login_type_data.token_help)
 			_set_login_state(States.EnterCredentials)
 
@@ -147,7 +139,6 @@ func _on_login_btn_pressed():
 			elif login_type == "DEVELOPER":
 				enter_credentials.set_id_value("localhost:4545")
 		else:
-			# No data entry is required
 			login_status.text = "Logging in..."
 			_set_login_state(States.Pending)
 			match login_type:
@@ -158,7 +149,6 @@ func _on_login_btn_pressed():
 	else:
 		login_status.text = "Logging in..."
 		_set_login_state(States.Pending)
-		# In EnterCredentials state
 		match login_type:
 			"DEVICE_ID":
 				HAuth.login_anonymous_async(login_id)

@@ -1,5 +1,7 @@
 # Installation
 
+Requires Godot 4.2 or newer (Godot 4.5 or newer for Android).
+
 ## Method 1: Install from Asset Library (Recommended)
 
 [View the plugin on Godot Asset Library](https://godotengine.org/asset-library/asset/2453)

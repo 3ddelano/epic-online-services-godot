@@ -12,7 +12,6 @@ const BULLET = preload("res://game/entities/bullet/bullet.tscn")
 
 
 var peer_id: int
-## Remote product user id
 var puid: String
 
 var score = 0

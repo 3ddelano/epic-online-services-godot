@@ -6,9 +6,11 @@ The plugin supports the following platforms:
 
 - Windows x64
 - Linux x64/arm64
-- Android x64/arm64
+- Android x64/arm64 (requires Godot 4.5+)
 - MacOS universal
 - iOS arm64 (iPhone/simulator)
+
+The plugin requires Godot 4.2 or newer, except on Android, which requires Godot 4.5 or newer.
 
 This plugin has two main ways in which you can interact with Epic Online Services:
 

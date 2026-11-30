@@ -58,7 +58,6 @@ func _on_show_report_player_btn_pressed():
 	print("--- UI: show_report_player_callback: ", EOS.result_str(await IEOS.ui_interface_show_report_player_callback))
 
 func _on_display_settings_updated_callback(data: Dictionary):
-#	print("--- UI: display_settings_updated_callback: ", data)
 
 	if data.is_visible:
 		friends_visible_label.text = "Friends Overlay Visible: Yes"

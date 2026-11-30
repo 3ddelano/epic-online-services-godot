@@ -26,7 +26,7 @@ using namespace godot;
 #define EOSG_GET_STRING(str) ((str == nullptr) ? String("") : String::utf8(str))
 #define EOSG_GET_BOOL(eosBool) ((eosBool == EOS_TRUE) ? true : false)
 
-#ifdef _MSC_VER // Check if using Microsoft Visual Studio
+#ifdef _MSC_VER
 #define STRNCPY_S(dest, destsz, src, count) strncpy_s(dest, destsz, src, count)
 #else
 #define STRNCPY_S(dest, destsz, src, count) strncpy(dest, src, count)
@@ -312,7 +312,6 @@ static Variant eosg_mods_mod_info_to_dict_and_release(EOS_Mods_ModInfo *modsInfo
     return ret;
 }
 
-
 static Variant eosg_mods_mod_identifier_to_dict(const EOS_Mod_Identifier *mod) {
     if (mod == nullptr) {
         return Variant();
@@ -359,70 +358,11 @@ static Variant eosg_presence_presence_modification_to_wrapper(EOS_HPresenceModif
     EOSG_EOS_HANDLE_TO_WRAPPER(p_presence_modification, EOSGPresenceModification);
 }
 
-static Variant eosg_achievements_definition_to_dict_and_release(EOS_Achievements_DefinitionV2 *definition) {
-    if (definition == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["achievement_id"] = EOSG_GET_STRING(definition->AchievementId);
-    ret["unlocked_display_name"] = EOSG_GET_STRING(definition->UnlockedDisplayName);
-    ret["unlocked_description"] = EOSG_GET_STRING(definition->UnlockedDescription);
-    ret["locked_display_name"] = EOSG_GET_STRING(definition->LockedDisplayName);
-    ret["locked_description"] = EOSG_GET_STRING(definition->LockedDescription);
-    ret["flavor_text"] = EOSG_GET_STRING(definition->FlavorText);
-    ret["unlocked_icon_url"] = EOSG_GET_STRING(definition->UnlockedIconURL);
-    ret["locked_icon_url"] = EOSG_GET_STRING(definition->LockedIconURL);
-    ret["is_hidden"] = EOSG_GET_BOOL(definition->bIsHidden);
+#include "gen/achievements_interface_utils.h"
 
-    Array stat_thresholds = Array();
-    for (int i = 0; i < definition->StatThresholdsCount; i++) {
-        Dictionary stat_threshold_dict;
-        stat_threshold_dict["name"] = EOSG_GET_STRING(definition->StatThresholds[i].Name);
-        stat_threshold_dict["threshold"] = definition->StatThresholds[i].Threshold;
-        stat_thresholds.append(stat_threshold_dict);
-    }
-    ret["stat_thresholds"] = stat_thresholds;
-    EOS_Achievements_DefinitionV2_Release(definition);
-    return ret;
-}
+#include "gen/stats_interface_utils.h"
 
-static Variant eosg_achievements_player_achievement_to_dict_and_release(EOS_Achievements_PlayerAchievement *achievement) {
-    if (achievement == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["achievement_id"] = EOSG_GET_STRING(achievement->AchievementId);
-    ret["progress"] = achievement->Progress;
-    ret["unlock_time"] = achievement->UnlockTime;
-    ret["display_name"] = EOSG_GET_STRING(achievement->DisplayName);
-    ret["description"] = EOSG_GET_STRING(achievement->Description);
-    ret["icon_url"] = EOSG_GET_STRING(achievement->IconURL);
-    ret["flavor_text"] = EOSG_GET_STRING(achievement->FlavorText);
-    Array stat_infos = Array();
-    for (int i = 0; i < achievement->StatInfoCount; i++) {
-        Dictionary stat_info_dict;
-        stat_info_dict["name"] = EOSG_GET_STRING(achievement->StatInfo[i].Name);
-        stat_info_dict["current_value"] = achievement->StatInfo[i].CurrentValue;
-        stat_info_dict["threshold_value"] = achievement->StatInfo[i].ThresholdValue;
-        stat_infos.append(stat_info_dict);
-    }
-    ret["stat_infos"] = stat_infos;
-    EOS_Achievements_PlayerAchievement_Release(achievement);
-    return ret;
-}
-
-static Variant eosg_stats_stat_to_dict_and_release(EOS_Stats_Stat *stat) {
-    if (stat == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["name"] = EOSG_GET_STRING(stat->Name);
-    ret["start_time"] = stat->StartTime;
-    ret["end_time"] = stat->EndTime;
-    ret["value"] = stat->Value;
-    EOS_Stats_Stat_Release(stat);
-    return ret;
-}
+#include "gen/reports_interface_utils.h"
 
 static Variant eosg_leaderboards_definition_to_dict_and_release(EOS_Leaderboards_Definition *definition) {
     if (definition == nullptr) {
@@ -462,16 +402,7 @@ static Variant eosg_leaderboards_leaderboard_user_score_to_dict_and_release(EOS_
     return ret;
 }
 
-static Variant eosg_kws_permission_status_to_dict_and_release(EOS_KWS_PermissionStatus *permission) {
-    if (permission == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["name"] = EOSG_GET_STRING(permission->Name);
-    ret["status"] = static_cast<int>(permission->Status);
-    EOS_KWS_PermissionStatus_Release(permission);
-    return ret;
-}
+#include "gen/kws_interface_utils.h"
 
 static Variant eosg_lobby_details_info_to_dict_and_release(EOS_LobbyDetails_Info *info) {
     if (info == nullptr) {
@@ -631,19 +562,7 @@ static Variant eosg_titlestorage_file_tranfer_request_to_wrapper(EOS_HTitleStora
     EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGTitleStorageFileTransferRequest);
 }
 
-static Variant eosg_sanctions_player_sanction_to_dict_and_release(EOS_Sanctions_PlayerSanction *playerSanction) {
-    if (playerSanction == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["time_placed"] = playerSanction->TimePlaced;
-    ret["action"] = EOSG_GET_STRING(playerSanction->Action);
-    ret["time_expires"] = playerSanction->TimeExpires;
-    ret["reference_id"] = EOSG_GET_STRING(playerSanction->ReferenceId);
-    EOS_Sanctions_PlayerSanction_Release(playerSanction);
-    return ret;
-}
+#include "gen/sanctions_interface_utils.h"
 
 static Variant eosg_sessions_session_details_settings_to_dict(const EOS_SessionDetails_Settings *settings) {
     if (settings == nullptr) {

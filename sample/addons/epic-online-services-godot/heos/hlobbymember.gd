@@ -77,7 +77,7 @@ func is_hard_muted() -> bool:
 
 ## Returns true if this member is the lobby owner
 func is_owner() -> bool:
-	var lobby := get_lobby()
+	var lobby: HLobby = get_lobby()
 	return lobby != null and lobby.owner_product_user_id == product_user_id
 
 
@@ -88,12 +88,11 @@ func toggle_mute_member_async() -> bool:
 	var _is_muted = is_muted()
 	var action = "Unmuting" if _is_muted else "Muting"
 
-	var lobby := get_lobby()
+	var lobby: HLobby = get_lobby()
 	if not lobby or not lobby.rtc_room_name:
 		return false
 	
 	if HAuth.product_user_id == product_user_id:
-		# Toggle our mute/unmute status
 		_log.debug("%s ourself" % action)
 		
 		var opts: EOS.RTCAudio.UpdateSendingOptions = EOS.RTCAudio.UpdateSendingOptions.new()
@@ -114,7 +113,6 @@ func toggle_mute_member_async() -> bool:
 		return true
 	else:
 		_log.debug("%s member: product_user_id=%s" % [action, product_user_id])
-		# Locally mute the remote user's audio
 		var opts: EOS.RTCAudio.UpdateReceivingOptions = EOS.RTCAudio.UpdateReceivingOptions.new()
 		opts.room_name = lobby.rtc_room_name
 		opts.participant_id = product_user_id
@@ -136,7 +134,7 @@ func toggle_mute_member_async() -> bool:
 
 ## Hard mute this member in the lobby, can't speak but can hear other members of the lobby
 func toggle_hard_mute_member_async() -> bool:
-	var lobby := get_lobby()
+	var lobby: HLobby = get_lobby()
 	if not lobby or not lobby.is_owner():
 		return false
 	var _is_hard_muted = is_hard_muted()
@@ -163,7 +161,7 @@ func toggle_hard_mute_member_async() -> bool:
 
 ## Kick this member from the lobby. Only lobby owner can kick a member.
 func kick_member_async() -> bool:
-	var lobby := get_lobby()
+	var lobby: HLobby = get_lobby()
 	if not lobby or not lobby.is_owner():
 		return false
 	
@@ -186,7 +184,7 @@ func kick_member_async() -> bool:
 
 ## Promote another member to the lobby owner. Only the lobby owner can promote a member.
 func promote_member_async() -> bool:
-	var lobby := get_lobby()
+	var lobby: HLobby = get_lobby()
 	if not lobby or not lobby.is_owner():
 		return false
 	
