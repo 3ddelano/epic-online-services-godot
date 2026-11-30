@@ -1,6 +1,6 @@
 name = "Connect"
 constants = { CONNECT_TIME_UNDEFINED = "EOS_CONNECT_TIME_UNDEFINED" }
-shared_enums = { ExternalAccountType = "EOS_EExternalAccountType" }
+shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", LoginStatus = "EOS_ELoginStatus" }
 
 [functions]
 CopyIdToken = {}
@@ -9,9 +9,15 @@ CopyProductUserExternalAccountByAccountType = { local_user_defaults = ["TargetUs
 CopyProductUserExternalAccountByIndex = { local_user_defaults = ["TargetUserId"] }
 CopyProductUserInfo = { local_user_defaults = ["TargetUserId"] }
 CreateDeviceId = {}
+CreateUser = {}
 DeleteDeviceId = {}
 GetExternalAccountMapping = { options_class = "GetExternalAccountMappingsOptions" }
+GetLoggedInUserByIndex = {}
+GetLoggedInUsersCount = {}
+GetLoginStatus = {}
 GetProductUserExternalAccountCount = { local_user_defaults = ["TargetUserId"], default_options = true }
+GetProductUserIdMapping = { local_user_defaults = ["TargetProductUserId"], buffer_length = "EOS_CONNECT_EXTERNAL_ACCOUNT_ID_MAX_LENGTH", key = "account_id" }
+LinkAccount = {}
 Logout = {}
 QueryExternalAccountMappings = {}
 QueryProductUserIdMappings = {}

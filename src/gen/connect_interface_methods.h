@@ -5,9 +5,15 @@ Dictionary connect_interface_copy_product_user_external_account_by_account_type(
 Dictionary connect_interface_copy_product_user_external_account_by_index(Ref<RefCounted> options);
 Dictionary connect_interface_copy_product_user_info(Ref<RefCounted> options);
 void connect_interface_create_device_id(Ref<RefCounted> options);
+void connect_interface_create_user(Ref<RefCounted> options);
 void connect_interface_delete_device_id(Ref<RefCounted> options);
 String connect_interface_get_external_account_mapping(Ref<RefCounted> options);
+String connect_interface_get_logged_in_user_by_index(int index);
+int connect_interface_get_logged_in_users_count();
+int connect_interface_get_login_status(const String &local_user_id);
 int connect_interface_get_product_user_external_account_count(Ref<RefCounted> options);
+Dictionary connect_interface_get_product_user_id_mapping(Ref<RefCounted> options);
+void connect_interface_link_account(Ref<RefCounted> options);
 void connect_interface_logout(Ref<RefCounted> options);
 void connect_interface_query_external_account_mappings(Ref<RefCounted> options);
 void connect_interface_query_product_user_id_mappings(Ref<RefCounted> options);

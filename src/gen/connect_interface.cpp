@@ -116,6 +116,28 @@ void IEOS::connect_interface_create_device_id(Ref<RefCounted> p_options) {
     });
 }
 
+void IEOS::connect_interface_create_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_connectInterface);
+    Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
+    ERR_FAIL_NULL_MSG(continuance_token, "CreateUserOptions.continuance_token is null.");
+    ERR_FAIL_NULL_MSG(continuance_token->get_internal(), "CreateUserOptions.continuance_token has no EOS handle.");
+
+    EOS_Connect_CreateUserOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_CONNECT_CREATEUSER_API_LATEST;
+    options.ContinuanceToken = continuance_token->get_internal();
+
+    EOS_Connect_CreateUser(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_CreateUserCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        IEOS::get_singleton()->emit_signal_deferred("connect_interface_create_user_callback", ret);
+    });
+}
+
 void IEOS::connect_interface_delete_device_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_connectInterface);
     EOS_Connect_DeleteDeviceIdOptions options;
@@ -147,6 +169,23 @@ String IEOS::connect_interface_get_external_account_mapping(Ref<RefCounted> p_op
     return eosg_product_user_id_to_string(EOS_Connect_GetExternalAccountMapping(s_connectInterface, &options));
 }
 
+String IEOS::connect_interface_get_logged_in_user_by_index(int p_index) {
+    ERR_FAIL_NULL_V(s_connectInterface, "");
+    return eosg_product_user_id_to_string(EOS_Connect_GetLoggedInUserByIndex(s_connectInterface, p_index));
+}
+
+int IEOS::connect_interface_get_logged_in_users_count() {
+    ERR_FAIL_NULL_V(s_connectInterface, 0);
+    return static_cast<int>(EOS_Connect_GetLoggedInUsersCount(s_connectInterface));
+}
+
+int IEOS::connect_interface_get_login_status(const String &p_local_user_id) {
+    ERR_FAIL_NULL_V(s_connectInterface, 0);
+    CharString local_user_id = p_local_user_id.utf8();
+
+    return static_cast<int>(EOS_Connect_GetLoginStatus(s_connectInterface, eosg_string_to_product_user_id(local_user_id.get_data())));
+}
+
 int IEOS::connect_interface_get_product_user_external_account_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_connectInterface, 0);
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -157,6 +196,52 @@ int IEOS::connect_interface_get_product_user_external_account_count(Ref<RefCount
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
 
     return static_cast<int>(EOS_Connect_GetProductUserExternalAccountCount(s_connectInterface, &options));
+}
+
+Dictionary IEOS::connect_interface_get_product_user_id_mapping(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, {});
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString target_product_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_product_user_id"));
+
+    EOS_Connect_GetProductUserIdMappingOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_CONNECT_GETPRODUCTUSERIDMAPPING_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.AccountIdType = static_cast<EOS_EExternalAccountType>(static_cast<int>(p_options->get("account_id_type")));
+    options.TargetProductUserId = eosg_string_to_product_user_id(target_product_user_id.get_data());
+
+    char outBuffer[EOS_CONNECT_EXTERNAL_ACCOUNT_ID_MAX_LENGTH + 1] = {};
+    int32_t outBufferLength = sizeof(outBuffer);
+    EOS_EResult res = EOS_Connect_GetProductUserIdMapping(s_connectInterface, &options, outBuffer, &outBufferLength);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["account_id"] = EOSG_GET_STRING(outBuffer);
+    return ret;
+}
+
+void IEOS::connect_interface_link_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_connectInterface);
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
+    ERR_FAIL_NULL_MSG(continuance_token, "LinkAccountOptions.continuance_token is null.");
+    ERR_FAIL_NULL_MSG(continuance_token->get_internal(), "LinkAccountOptions.continuance_token has no EOS handle.");
+
+    EOS_Connect_LinkAccountOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_CONNECT_LINKACCOUNT_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.ContinuanceToken = continuance_token->get_internal();
+
+    EOS_Connect_LinkAccount(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_LinkAccountCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        IEOS::get_singleton()->emit_signal_deferred("connect_interface_link_account_callback", ret);
+    });
 }
 
 void IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
