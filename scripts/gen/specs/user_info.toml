@@ -1,0 +1,15 @@
+name = "UserInfo"
+shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", OnlinePlatformType = "EOS_OnlinePlatformType" }
+
+[functions]
+CopyBestDisplayName = { local_user_defaults = ["TargetUserId"] }
+CopyBestDisplayNameWithPlatform = { local_user_defaults = ["TargetUserId"] }
+CopyExternalUserInfoByAccountId = { local_user_defaults = ["TargetUserId"] }
+CopyExternalUserInfoByAccountType = { local_user_defaults = ["TargetUserId"] }
+CopyExternalUserInfoByIndex = { local_user_defaults = ["TargetUserId"] }
+CopyUserInfo = { local_user_defaults = ["TargetUserId"] }
+GetExternalUserInfoCount = { local_user_defaults = ["TargetUserId"] }
+GetLocalPlatformType = {}
+QueryUserInfo = { local_user_defaults = ["TargetUserId"] }
+QueryUserInfoByDisplayName = {}
+QueryUserInfoByExternalAccount = {}

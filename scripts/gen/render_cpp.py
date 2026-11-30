@@ -136,8 +136,8 @@ def _callback_lines(field):
 
 
 def _callback_value(field):
-    if field.type == "product_user_id":
-        return f"eosg_product_user_id_to_string(data->{field.field})"
+    if field.type in ("product_user_id", "epic_account_id"):
+        return f"eosg_{field.type}_to_string(data->{field.field})"
     if field.type == "string":
         return f"EOSG_GET_STRING(data->{field.field})"
     if field.type == "bool":
@@ -152,7 +152,7 @@ def _call_and_return(iface, function, eos_function):
         out = function.out
         return [
             "",
-            f"{iface.eos_prefix}_{out.struct.name} *{out.var} = nullptr;",
+            f"{out.struct.c_type} *{out.var} = nullptr;",
             f"EOS_EResult res = {eos_function}({iface.handle}, &options, &{out.var});",
             "",
             "Dictionary ret;",
@@ -214,8 +214,8 @@ def _function(iface, function):
 
 
 def _struct_value(field, source):
-    if field.type == "product_user_id":
-        return f"eosg_product_user_id_to_string({source})"
+    if field.type in ("product_user_id", "epic_account_id"):
+        return f"eosg_{field.type}_to_string({source})"
     if field.type == "string":
         return f"EOSG_GET_STRING({source})"
     if field.type == "bool":
@@ -242,8 +242,8 @@ def _converter(iface, struct):
             "}",
             f'ret["{field.key}"] = {field.key};',
         ]
-    body += [f"{iface.eos_prefix}_{struct.name}_Release({v});", "return ret;"]
-    return [f"static Variant {struct.converter}({iface.eos_prefix}_{struct.name} *{v}) {{", *_indent(body), "}"]
+    body += [f"{struct.c_type}_Release({v});", "return ret;"]
+    return [f"static Variant {struct.converter}({struct.c_type} *{v}) {{", *_indent(body), "}"]
 
 
 def _blocks(blocks):

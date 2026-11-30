@@ -174,17 +174,7 @@ public:
     void friends_interface_reject_invite(Ref<RefCounted> options);
     void friends_interface_send_invite(Ref<RefCounted> options);
 
-    Dictionary user_info_interface_copy_best_display_name(Ref<RefCounted> options);
-    Dictionary user_info_interface_copy_best_display_name_with_platform(Ref<RefCounted> options);
-    Dictionary user_info_interface_copy_external_user_info_by_account_id(Ref<RefCounted> options);
-    Dictionary user_info_interface_copy_external_user_info_by_account_type(Ref<RefCounted> options);
-    Dictionary user_info_interface_copy_external_user_info_by_index(Ref<RefCounted> options);
-    Dictionary user_info_interface_copy_user_info(Ref<RefCounted> options);
-    int user_info_interface_get_external_user_info_count(Ref<RefCounted> options);
-    int user_info_interface_get_local_platform_type(Ref<RefCounted> options);
-    void user_info_interface_query_user_info(Ref<RefCounted> options);
-    void user_info_interface_query_user_info_by_display_name(Ref<RefCounted> options);
-    void user_info_interface_query_user_info_by_external_account(Ref<RefCounted> options);
+#include "gen/user_info_interface_methods.h"
 
     void ecom_interface_checkout(Ref<RefCounted> options);
     Dictionary ecom_interface_copy_entitlement_by_id(Ref<RefCounted> options);

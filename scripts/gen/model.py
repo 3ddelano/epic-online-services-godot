@@ -11,8 +11,8 @@ CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
                       "EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
-CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool"}
-STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
+CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool"}
+STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 COUNT_RESULTS = ("int32_t", "uint32_t")
 GET_INTEGER_TYPES = ("int32_t", "uint32_t")
@@ -20,6 +20,8 @@ UNION_MEMBER_TYPES = ("string", "product_user_id", "epic_account_id")
 SKIPPED_OPTION_FIELDS = ("ApiVersion",)
 SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 LOCAL_USER = "LocalUserId"
+USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
+SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
 ENUM_VALUE = re.compile(r"-?\d+|0x[0-9A-Fa-f]+|\(\s*1\s*<<\s*(\d+)\s*\)")
 
@@ -81,6 +83,7 @@ class StructField:
 @dataclass(frozen=True)
 class Struct:
     name: str
+    c_type: str
     var: str
     converter: str
     fields: tuple
@@ -92,6 +95,7 @@ class Enum:
     c_type: str
     members: tuple
     c_names: tuple = ()
+    shared: bool = False
 
 
 @dataclass(frozen=True)
@@ -115,6 +119,7 @@ class Function:
     callback: tuple
     callback_info: str | None
     out: Output | None
+    return_enum: Enum | None = None
 
 
 @dataclass(frozen=True)
@@ -219,8 +224,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     fields, counts = _pair_arrays(fields, is_array, struct_name)
     by_name = {f.name: f for f in fields}
     for name in local_user_defaults:
-        if name not in by_name or by_name[name].type != "EOS_ProductUserId":
-            raise SpecError(f"{where}: local_user_defaults {name!r} is not an EOS_ProductUserId field of {struct_name}")
+        if name not in by_name or by_name[name].type not in USER_ID_TYPES:
+            raise SpecError(f"{where}: local_user_defaults {name!r} is not a user id field of {struct_name}")
     for name, constant in defaults.items():
         if name not in by_name:
             raise SpecError(f"{where}: defaults {name!r} is not a field of {struct_name}")
@@ -251,8 +256,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
         name = snake(field.name)
         default = "local_user" if field.name == LOCAL_USER or field.name in local_user_defaults else None
-        if default and kind != "product_user_id":
-            raise SpecError(f"{struct_name}.{field.name}: only EOS_ProductUserId fields can default to the local user")
+        if default and kind not in USER_ID_TYPES.values():
+            raise SpecError(f"{struct_name}.{field.name}: only user id fields can default to the local user")
         default_constant = defaults.get(field.name)
         if default_constant and kind not in CONSTANT_DEFAULT_TYPES:
             raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant")
@@ -281,7 +286,7 @@ def _union_option(field, by_name, enums, struct_name):
     return OptionField(field.name, "union", snake(field.name), None, None, None, tag=tag.name, union=tuple(members))
 
 
-def _callback(sdk, info_name):
+def _callback(sdk, info_name, enums):
     struct = sdk.struct(info_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS]
     is_array = lambda f: f.type in CALLBACK_ARRAY_TYPES
@@ -292,6 +297,11 @@ def _callback(sdk, info_name):
             result.append(CallbackField(field.name, CALLBACK_ARRAY_TYPES[field.type], plural(snake(field.name)),
                                         counts[field.name].name))
             continue
+        if field.type in enums:
+            result.append(CallbackField(field.name, "enum", snake(field.name)))
+            continue
+        if field.type in sdk.enums:
+            raise SpecError(f"{info_name}.{field.name}: add {field.type} to the enums table of the spec")
         if field.type not in CALLBACK_TYPES:
             raise SpecError(f"{info_name}.{field.name}: unsupported callback type {field.type!r}")
         result.append(CallbackField(field.name, CALLBACK_TYPES[field.type], snake(field.name)))
@@ -311,10 +321,10 @@ def _element_fields(sdk, struct_name):
 
 def _struct(sdk, iface_name, full_name, enums):
     prefix = f"EOS_{iface_name}_"
-    if not full_name.startswith(prefix):
+    if full_name != f"EOS_{iface_name}" and not full_name.startswith(prefix):
         raise SpecError(f"{full_name}: output structs must belong to the {iface_name} interface")
     sdk.function(f"{full_name}_Release")
-    short = full_name[len(prefix):]
+    short = iface_name if full_name == f"EOS_{iface_name}" else full_name[len(prefix):]
     struct = sdk.struct(full_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS]
     is_array = lambda f: f.type.startswith("const EOS_") and f.type.endswith("*") and not f.type.endswith("**")
@@ -334,7 +344,7 @@ def _struct(sdk, iface_name, full_name, enums):
         else:
             raise SpecError(f"{full_name}.{field.name}: unsupported output field type {field.type!r}")
     var = snake(short)
-    return Struct(short, var, f"eosg_{snake(iface_name)}_{var}_to_dict_and_release", tuple(result))
+    return Struct(short, full_name, var, f"eosg_{snake(iface_name)}_{var}_to_dict_and_release", tuple(result))
 
 
 def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums, constants):
@@ -349,9 +359,10 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums,
         raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const EOS_{iface_name}_*Options* Options, ...)")
     options_struct = params[1].type[len("const "):-1]
     api_version = _api_version(sdk, iface_name, options_struct, "Options")
-    out, callback, callback_info = None, (), None
-    if declaration.result in COUNT_RESULTS and len(params) == 2:
+    out, callback, callback_info, return_enum = None, (), None, None
+    if (declaration.result in COUNT_RESULTS or declaration.result in enums) and len(params) == 2:
         kind = "count"
+        return_enum = enums.get(declaration.result)
     elif declaration.result == "EOS_EResult" and len(params) == 2:
         kind = "result"
     elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("**"):
@@ -373,7 +384,7 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums,
           and params[3].type.removeprefix("const ") in sdk.callbacks):
         kind = "async"
         callback_info = sdk.callbacks[params[3].type.removeprefix("const ")]
-        callback = _callback(sdk, callback_info)
+        callback = _callback(sdk, callback_info, enums)
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
     if key and kind not in ("copy", "get"):
@@ -391,6 +402,7 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums,
         callback=callback,
         callback_info=callback_info,
         out=out,
+        return_enum=return_enum,
     )
 
 
@@ -426,17 +438,24 @@ def _enum(sdk, name, c_type, where):
     return Enum(name, c_type, tuple(result), tuple(m.name for m in members))
 
 
+def _shared_enum(sdk, name, c_type, where):
+    if c_type not in sdk.enums and sdk.typedefs.get(c_type) not in SHARED_ENUM_BASES:
+        raise SpecError(f"{where}.{name}: {c_type} is neither an SDK enum nor an integer typedef")
+    return Enum(name, c_type, (), (), shared=True)
+
+
 def load(path, sdk):
     with open(path, "rb") as f:
         table = tomllib.load(f)
     where = path.name
-    name, functions, handle, signals, constants, enums = _take(
-        table, where, ("name", "functions"), ("handle", "signals", "constants", "enums"))
+    name, functions, handle, signals, constants, enums, shared_enums = _take(
+        table, where, ("name", "functions"), ("handle", "signals", "constants", "enums", "shared_enums"))
     godot_prefix = f"{snake(name)}_interface"
     for signal in signals or ():
         sdk.function(f"EOS_{name}_AddNotify{signal}")
     parsed_enums = tuple(_enum(sdk, n, c, f"{where}.enums") for n, c in (enums or {}).items())
-    by_type = {e.c_type: e for e in parsed_enums}
+    shared = tuple(_shared_enum(sdk, n, c, f"{where}.shared_enums") for n, c in (shared_enums or {}).items())
+    by_type = {e.c_type: e for e in (*parsed_enums, *shared)}
     structs = {}
     parsed = [_function(sdk, name, godot_prefix, f, t, f"{where}.functions.{f}", structs, by_type, set(constants or {}))
               for f, t in functions.items()]

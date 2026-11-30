@@ -299,17 +299,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(ui_interface_show_friends);
     IEOS_BIND_METHOD(ui_interface_show_native_profile);
     IEOS_BIND_METHOD(ui_interface_show_report_player);
-    IEOS_BIND_METHOD(user_info_interface_copy_best_display_name);
-    IEOS_BIND_METHOD(user_info_interface_copy_best_display_name_with_platform);
-    IEOS_BIND_METHOD(user_info_interface_copy_external_user_info_by_account_id);
-    IEOS_BIND_METHOD(user_info_interface_copy_external_user_info_by_account_type);
-    IEOS_BIND_METHOD(user_info_interface_copy_external_user_info_by_index);
-    IEOS_BIND_METHOD(user_info_interface_copy_user_info);
-    IEOS_BIND_METHOD(user_info_interface_get_external_user_info_count);
-    IEOS_BIND_METHOD(user_info_interface_get_local_platform_type);
-    IEOS_BIND_METHOD(user_info_interface_query_user_info);
-    IEOS_BIND_METHOD(user_info_interface_query_user_info_by_display_name);
-    IEOS_BIND_METHOD(user_info_interface_query_user_info_by_external_account);
+#include "gen/user_info_interface_bind_methods.h"
     IEOS_BIND_METHOD(version_interface_get_constants);
     IEOS_BIND_METHOD(version_interface_get_version);
 
@@ -470,9 +460,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(ui_interface_show_friends_callback);
     IEOS_BIND_SIGNAL(ui_interface_show_native_profile_callback);
     IEOS_BIND_SIGNAL(ui_interface_show_report_player_callback);
-    IEOS_BIND_SIGNAL(user_info_interface_query_user_info_by_display_name_callback);
-    IEOS_BIND_SIGNAL(user_info_interface_query_user_info_by_external_account_callback);
-    IEOS_BIND_SIGNAL(user_info_interface_query_user_info_callback);
+#include "gen/user_info_interface_bind_signals.h"
 }
 
 bool IEOS::is_operation_complete(int p_result_code) {
