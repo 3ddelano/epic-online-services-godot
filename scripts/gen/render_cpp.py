@@ -188,7 +188,7 @@ def _call_and_return(iface, function, eos_function):
         "client_data->unreference();",
         'ret["client_data"] = client_data->get("client_data");',
         *[line for f in function.callback for line in _callback_lines(f)],
-        f'IEOS::get_singleton()->emit_signal("{function.godot_name}_callback", ret);',
+        f'IEOS::get_singleton()->emit_signal_deferred("{function.godot_name}_callback", ret);',
     ]
     return [
         "p_options->reference();",

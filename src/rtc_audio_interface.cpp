@@ -105,7 +105,7 @@ void IEOS::rtc_audio_interface_query_input_devices_information(Ref<RefCounted> p
         Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
         ret["client_data"] = client_data->get("client_data");
         client_data->unreference();
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_query_input_devices_information_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_query_input_devices_information_callback", ret);
     });
 }
 
@@ -122,7 +122,7 @@ void IEOS::rtc_audio_interface_query_output_devices_information(Ref<RefCounted> 
         Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
         ret["client_data"] = client_data->get("client_data");
         client_data->unreference();
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_query_output_devices_information_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_query_output_devices_information_callback", ret);
     });
 }
 
@@ -143,7 +143,7 @@ void IEOS::rtc_audio_interface_register_platform_user(Ref<RefCounted> p_options)
         ret["client_data"] = client_data->get("client_data");
         client_data->unreference();
         ret["platform_user_id"] = EOSG_GET_STRING(data->PlatformUserId);
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_register_platform_user_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_register_platform_user_callback", ret);
     });
 }
 
@@ -168,7 +168,7 @@ void IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCounted> p_optio
         ret["client_data"] = client_data->get("client_data");
         client_data->unreference();
         ret["real_device_id"] = EOSG_GET_STRING(data->RealDeviceId);
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_set_input_device_settings_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_set_input_device_settings_callback", ret);
     });
 }
 
@@ -191,7 +191,7 @@ void IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCounted> p_opti
         ret["client_data"] = client_data->get("client_data");
         client_data->unreference();
         ret["real_device_id"] = EOSG_GET_STRING(data->RealDeviceId);
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_set_output_device_settings_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_set_output_device_settings_callback", ret);
     });
 }
 
@@ -212,7 +212,7 @@ void IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCounted> p_option
         ret["client_data"] = client_data->get("client_data");
         client_data->unreference();
         ret["platform_user_id"] = EOSG_GET_STRING(data->PlatformUserId);
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_unregister_platform_user_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_unregister_platform_user_callback", ret);
     });
 }
 
@@ -242,7 +242,7 @@ void IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCounted> p_optio
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["volume"] = data->Volume;
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_update_participant_volume_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_participant_volume_callback", ret);
     });
 }
 
@@ -269,7 +269,7 @@ void IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounted> p_options
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["volume"] = data->Volume;
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_update_receiving_volume_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_receiving_volume_callback", ret);
     });
 }
 
@@ -299,7 +299,7 @@ void IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_options) {
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["audio_enabled"] = data->bAudioEnabled == EOS_TRUE;
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_update_receiving_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_receiving_callback", ret);
     });
 }
 
@@ -326,7 +326,7 @@ void IEOS::rtc_audio_interface_update_sending_volume(Ref<RefCounted> p_options) 
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["volume"] = data->Volume;
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_update_sending_volume_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_sending_volume_callback", ret);
     });
 }
 
@@ -353,7 +353,7 @@ void IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_options) {
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["audio_status"] = static_cast<int>(data->AudioStatus);
-        IEOS::get_singleton()->emit_signal("rtc_audio_interface_update_sending_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_sending_callback", ret);
     });
 }
 

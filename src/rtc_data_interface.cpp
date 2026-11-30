@@ -97,7 +97,7 @@ void IEOS::rtc_data_interface_update_receiving(Ref<RefCounted> p_options) {
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["data_enabled"] = EOSG_GET_BOOL(data->bDataEnabled);
-        IEOS::get_singleton()->emit_signal("rtc_data_interface_update_receiving_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_data_interface_update_receiving_callback", ret);
     });
 }
 
@@ -123,6 +123,6 @@ void IEOS::rtc_data_interface_update_sending(Ref<RefCounted> p_options) {
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["data_enabled"] = EOSG_GET_BOOL(data->bDataEnabled);
-        IEOS::get_singleton()->emit_signal("rtc_data_interface_update_sending_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_data_interface_update_sending_callback", ret);
     });
 }

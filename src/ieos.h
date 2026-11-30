@@ -93,6 +93,11 @@ public:
     ~IEOS();
 
     bool is_operation_complete(int result_code);
+
+    template <typename... Args>
+    void emit_signal_deferred(const StringName &p_signal, const Args &...p_args) {
+        call_deferred("emit_signal", p_signal, p_args...);
+    }
     static void tick();
 
     int platform_interface_check_for_launcher_and_restart();

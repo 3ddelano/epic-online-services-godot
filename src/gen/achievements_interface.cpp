@@ -117,7 +117,7 @@ void IEOS::achievements_interface_query_definitions(Ref<RefCounted> p_options) {
         Ref<RefCounted> client_data = reinterpret_cast<RefCounted *>(data->ClientData);
         client_data->unreference();
         ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal("achievements_interface_query_definitions_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("achievements_interface_query_definitions_callback", ret);
     });
 }
 
@@ -141,7 +141,7 @@ void IEOS::achievements_interface_query_player_achievements(Ref<RefCounted> p_op
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal("achievements_interface_query_player_achievements_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("achievements_interface_query_player_achievements_callback", ret);
     });
 }
 
@@ -172,6 +172,6 @@ void IEOS::achievements_interface_unlock_achievements(Ref<RefCounted> p_options)
         ret["client_data"] = client_data->get("client_data");
         ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
         ret["achievements_count"] = static_cast<int>(data->AchievementsCount);
-        IEOS::get_singleton()->emit_signal("achievements_interface_unlock_achievements_callback", ret);
+        IEOS::get_singleton()->emit_signal_deferred("achievements_interface_unlock_achievements_callback", ret);
     });
 }
