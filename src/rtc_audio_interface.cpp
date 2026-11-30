@@ -1,4 +1,3 @@
-#include "godot_cpp/variant/packed_int32_array.hpp"
 #include "ieos.h"
 
 Dictionary IEOS::rtc_audio_interface_copy_input_device_information_by_index(Ref<RefCounted> p_options) {

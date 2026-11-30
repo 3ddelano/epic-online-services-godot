@@ -1,8 +1,7 @@
 #pragma once
 
 #include "eos_p2p.h"
-#include "godot_cpp/classes/multiplayer_peer_extension.hpp"
-#include "godot_cpp/templates/hash_map.hpp"
+#include "eosg_includes.h"
 #include "utils.h"
 #include <memory>
 

@@ -1,10 +1,7 @@
-
 #pragma once
 
 #include "eosg_multiplayer_peer.h"
-#include "godot_cpp/classes/engine.hpp"
-#include "godot_cpp/classes/ref_counted.hpp"
-#include "godot_cpp/classes/scene_tree.hpp"
+#include "eosg_includes.h"
 
 namespace godot {
 struct PacketData {

@@ -1,8 +1,6 @@
 #pragma once
 #include "eos_lobby.h"
-#include "godot_cpp/classes/ref_counted.hpp"
-
-namespace godot {
+#include "eosg_includes.h"
 
 class EOSGLobbySearch : public RefCounted {
     GDCLASS(EOSGLobbySearch, RefCounted)
@@ -37,4 +35,3 @@ public:
         return m_internal;
     }
 };
-}

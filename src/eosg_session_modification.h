@@ -1,6 +1,6 @@
 #pragma once
 #include "eos_sessions.h"
-#include "godot_cpp/classes/ref_counted.hpp"
+#include "eosg_includes.h"
 namespace godot {
 
 class EOSGSessionModification : public RefCounted {

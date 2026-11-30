@@ -1,6 +1,6 @@
 #include "eosg_lobby_details.h"
-#include "godot_cpp/variant/utility_functions.hpp"
 #include "ieos.h"
+
 using namespace godot;
 
 void IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {

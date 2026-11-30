@@ -1,7 +1,6 @@
 #pragma once
 #include "eos_lobby.h"
-#include "godot_cpp/classes/ref_counted.hpp"
-#include "godot_cpp/variant/dictionary.hpp"
+#include "eosg_includes.h"
 
 namespace godot {
 

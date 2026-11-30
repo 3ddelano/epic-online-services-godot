@@ -14,7 +14,7 @@ String eosg_epic_account_id_to_string(EOS_EpicAccountId accountId) {
     }
 
     if (IEOS::get_singleton()->isEOSPlatformCreated) {
-        UtilityFunctions::printerr("\n[EOSG]: eosg_epic_account_id_to_string: Got EOS Result: ", EOS_EResult_ToString(Result), "\n\tat: ", __func__, " (", __FILE__, ":", __LINE__, ") ", "\n");
+        ERR_PRINT("[EOSG]: eosg_epic_account_id_to_string: Got EOS Result: %s \n\tat: %s (%s: %d) \n" + String(EOS_EResult_ToString(Result)));
     }
 
     return "";
@@ -34,7 +34,7 @@ String eosg_product_user_id_to_string(EOS_ProductUserId localUserId) {
     }
 
     if (IEOS::get_singleton()->isEOSPlatformCreated) {
-        UtilityFunctions::printerr("\n[EOSG]: eosg_product_user_id_to_string: Got EOS Result: ", EOS_EResult_ToString(Result), "\n\tat: ", __func__, " (", __FILE__, ":", __LINE__, ") ", "\n");
+        ERR_PRINT("[EOSG]: eosg_product_user_id_to_string: Got EOS Result: " + String(EOS_EResult_ToString(Result)));
     }
 
     return String("");

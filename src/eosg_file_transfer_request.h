@@ -1,8 +1,6 @@
 #pragma once
 #include "eosg_file_transfer_request.h"
-#include "godot_cpp/classes/ref_counted.hpp"
-
-namespace godot {
+#include "eosg_includes.h"
 
 class EOSGFileTransferRequest : public RefCounted {
     GDCLASS(EOSGFileTransferRequest, RefCounted)
@@ -35,4 +33,3 @@ public:
     EOSGFileTransferRequest(){};
     ~EOSGFileTransferRequest(){};
 };
-}

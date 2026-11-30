@@ -82,7 +82,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
 
         EOS_EResult createIntegratedPlatformOptionsContainerResult = EOS_IntegratedPlatform_CreateIntegratedPlatformOptionsContainer(&createIntegratedPlatformOptionsContainerOptions, &platformOptions.IntegratedPlatformOptionsContainerHandle);
         if (createIntegratedPlatformOptionsContainerResult != EOS_EResult::EOS_Success) {
-            UtilityFunctions::printerr("\n[EOSG] Failed to create integrated platform options container:" + String(EOS_EResult_ToString(createIntegratedPlatformOptionsContainerResult)));
+            ERR_PRINT("[EOSG] Failed to create integrated platform options container: " + String(EOS_EResult_ToString(createIntegratedPlatformOptionsContainerResult)));
         }
     }
 
@@ -716,7 +716,7 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
     });
 
     if (setCallbackResult != EOS_EResult::EOS_Success) {
-        UtilityFunctions::print("[EOSG] Failed to set logging callback: " + String(EOS_EResult_ToString(setCallbackResult)));
+        ERR_PRINT("[EOSG] Failed to set logging callback: " + String(EOS_EResult_ToString(setCallbackResult)));
     }
 
     return static_cast<int>(res);

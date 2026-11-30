@@ -1,4 +1,7 @@
 #pragma once
+
+#include "eosg_includes.h"
+
 #include "eos_achievements.h"
 #include "eos_anticheatclient.h"
 #include "eos_anticheatserver.h"
@@ -29,20 +32,12 @@
 #include "eos_userinfo.h"
 #include "eos_version.h"
 #include "eosg_file_transfer_request.h"
-#include "godot_cpp/classes/object.hpp"
-#include "godot_cpp/classes/os.hpp"
-#include "godot_cpp/classes/project_settings.hpp"
-#include "godot_cpp/classes/ref_counted.hpp"
-#include "godot_cpp/core/binder_common.hpp"
-#include "godot_cpp/core/class_db.hpp"
-#include "godot_cpp/variant/utility_functions.hpp"
+
 #include "unordered_map"
 #include "utils.h"
 #ifdef _WIN32
 #include "Windows/eos_Windows.h"
 #endif
-
-namespace godot {
 
 class IEOS : public Object {
     GDCLASS(IEOS, Object)
@@ -483,5 +478,3 @@ public:
         return String("");
     }
 };
-
-}

@@ -4,7 +4,7 @@
  ****************************************/
 
 #include "eosg_packet_peer_mediator.h"
-#include "godot_cpp/classes/rendering_server.hpp"
+#include "eosg_includes.h"
 #include "utils.h"
 
 EOSGPacketPeerMediator *EOSGPacketPeerMediator::singleton = nullptr;

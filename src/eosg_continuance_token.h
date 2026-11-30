@@ -1,9 +1,6 @@
 #pragma once
 #include "eos_common.h"
-#include "godot_cpp/classes/ref_counted.hpp"
-#include "godot_cpp/templates/local_vector.hpp"
-
-namespace godot {
+#include "eosg_includes.h"
 
 class EOSGContinuanceToken : public RefCounted {
     GDCLASS(EOSGContinuanceToken, RefCounted)
@@ -40,4 +37,3 @@ public:
         return "ContinuanceToken[to_string failed]";
     }
 };
-}

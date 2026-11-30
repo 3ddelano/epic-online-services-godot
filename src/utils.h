@@ -11,14 +11,8 @@
 #include "eosg_session_search.h"
 #include "eosg_titlestorage_file_transfer_request.h"
 #include "eosg_transaction.h"
-#include "godot_cpp/core/memory.hpp"
-#include "godot_cpp/templates/local_vector.hpp"
-#include "godot_cpp/templates/vector.hpp"
-#include "godot_cpp/variant/char_string.hpp"
-#include "godot_cpp/variant/utility_functions.hpp"
-#include "ieos.h"
 
-using namespace godot;
+#include "ieos.h"
 
 #define VARIANT_TO_CHARSTRING(str) ((String)str).utf8()
 #define VARIANT_TO_EOS_BOOL(var) \
@@ -464,7 +458,7 @@ static Variant eosg_lobby_attribute_data_to_dict(EOS_Lobby_AttributeData *attrib
             ret["value"] = EOSG_GET_STRING(attributeData->Value.AsUtf8);
             break;
         default:
-            UtilityFunctions::printerr("\nError: EOSG Utils: eosg_lobby_attribute_data_to_dict: Unknown value type: ", static_cast<int>(attributeData->ValueType), "\n\tat: ", __func__, " (", __FILE__, ":", __LINE__, ") ", "\n");
+            ERR_PRINT(vformat("Error: EOSG Utils: eosg_lobby_attribute_data_to_dict: Unknown value type: %d", static_cast<int>(attributeData->ValueType)));
             break;
     }
 
@@ -639,7 +633,7 @@ static Variant eosg_sessions_attribute_data_to_dict(EOS_Sessions_AttributeData *
             ret["value"] = EOSG_GET_STRING(attributeData->Value.AsUtf8);
             break;
         default:
-            UtilityFunctions::printerr("\nError: EOSG Utils: eosg_sessions_attribute_data_to_dict: Unknown value type: ", static_cast<int>(attributeData->ValueType), "\n\tat: ", __func__, " (", __FILE__, ":", __LINE__, ") ", "\n");
+            ERR_PRINT(vformat("Error: EOSG Utils: eosg_sessions_attribute_data_to_dict: Unknown value type: %d", static_cast<int>(attributeData->ValueType)));
             break;
     }
 
