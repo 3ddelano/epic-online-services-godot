@@ -14,10 +14,8 @@
     "# Copyright (c) 2023-present Delano Lourenco",
     "# MIT License",
     "# String",
-    "# Supported types int, String, Vector3, float, Quaternion",
     "# float",
-    "# https://github.com/3ddelano/epic-online-services-godot/",
-    "# {param_type: AntiCheatCommonEventParamType, param_name: String}"
+    "# https://github.com/3ddelano/epic-online-services-godot/"
   ],
   "sample/addons/epic-online-services-godot/export_plugin.gd": [
     "# Copyright (c) 2023-present Delano Lourenco",

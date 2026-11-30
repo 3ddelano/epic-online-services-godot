@@ -6,8 +6,13 @@ from dataclasses import dataclass
 from naming import lower_first, plural, singular, snake
 
 OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "uint64_t": "uint64", "EOS_Bool": "bool", "float": "float",
-                "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle"}
-ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
+                "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle", "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat"}
+ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "EOS_Bool": "bool", "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle",
+                 "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat"}
+ARRAY_ELEMENT_TYPES = ("string", "int32", "uint32", "bool", "enum")
+OPTIONAL_C_TYPES = ("const char*", "EOS_ProductUserId", "EOS_EpicAccountId", "EOS_AntiCheatCommon_Vec3f*", "EOS_AntiCheatCommon_Quat*")
+OPTIONS_PARAM = re.compile(r"const EOS_[A-Za-z0-9]+_\w*Options\*")
+STRUCT_NAME = re.compile(r"EOS_([A-Za-z0-9]+)_(\w+)")
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
                       "EOS_ProductUserId*": "product_user_id_array"}
@@ -247,6 +252,8 @@ def _api_version(sdk, iface_name, struct_name, suffix=""):
         short = struct_name[len(f"EOS_{iface_name}_"):]
         short = short[:-len(suffix)] if suffix and short.endswith(suffix) else short
         define = f"EOS_{iface_name.upper()}_{short.upper()}_API_LATEST"
+    elif (match := STRUCT_NAME.fullmatch(struct_name)) and suffix and match.group(2).endswith(suffix):
+        define = f"EOS_{match.group(1).upper()}_{match.group(2)[:-len(suffix)].upper()}_API_LATEST"
     else:
         define = f"{struct_name.upper()}_API_LATEST"
     sdk.define(define)
@@ -270,7 +277,8 @@ def _counted_structs(sdk, fields):
 
 def _option_struct(sdk, iface_name, struct_name, enums):
     fields = []
-    for field in sdk.struct(struct_name).fields:
+    struct = sdk.struct(struct_name)
+    for field in struct.fields:
         if field.name in SKIPPED_OPTION_FIELDS:
             continue
         if field.type in enums:
@@ -281,7 +289,8 @@ def _option_struct(sdk, iface_name, struct_name, enums):
         if field.type not in ELEMENT_TYPES:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option element type {field.type!r}")
         fields.append(ElementField(field.name, ELEMENT_TYPES[field.type], snake(field.name)))
-    return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name), tuple(fields))
+    versioned = any(f.name == "ApiVersion" for f in struct.fields)
+    return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields))
 
 
 def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where, skip=()):
@@ -306,8 +315,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if not isinstance(constant, int) and constant not in constants:
             raise SpecError(f"{where}: defaults {name!r} uses {constant!r}, which is neither an integer nor in the constants table")
     for name in optional:
-        if name not in by_name or by_name[name].type != "const char*":
-            raise SpecError(f"{where}: optional {name!r} is not a string field of {struct_name}")
+        if name not in by_name or by_name[name].type not in OPTIONAL_C_TYPES and not _struct_pointer(sdk, by_name[name].type, const=False):
+            raise SpecError(f"{where}: optional {name!r} is not a string, user id, vector, quaternion or struct field of {struct_name}")
     for name in docs:
         if name not in by_name:
             raise SpecError(f"{where}: docs {name!r} is not a field of {struct_name}")
@@ -319,10 +328,12 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         kind = (OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type) or ("bytes" if field.name in lengths else None)
                 or OPTION_TYPES.get(sdk.typedefs.get(field.type))
                 or ("handle" if field.type in HANDLE_TYPES else None))
-        element_name = _struct_pointer(sdk, field.type)
+        element_name = None if kind else _struct_pointer(sdk, field.type, const=field.name in struct_arrays)
         element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
         if element:
             kind = "struct_array" if field.name in struct_arrays else "struct"
+        if kind == "struct_array" and any(f.type not in ARRAY_ELEMENT_TYPES for f in element.fields):
+            raise SpecError(f"{struct_name}.{field.name}: unsupported field type in an array of {element_name}")
         enum = enums.get(field.type)
         if enum:
             kind = "enum"
@@ -455,13 +466,10 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         short_name = snake(name)
         return Function(name=name, kind="remove_notify", options_struct="", api_version="", short_name=short_name,
                         godot_name=f"{godot_prefix}_{short_name}", options=(), callback=(), callback_info=None, out=None)
-    options_prefix = f"const EOS_{iface_name}_"
-    if (params and params[0].type == f"EOS_H{iface_name}"
-            and not any(p.type.startswith(options_prefix) and p.type.endswith("Options*") for p in params[1:])):
+    if params and params[0].type == f"EOS_H{iface_name}" and not any(OPTIONS_PARAM.fullmatch(p.type) for p in params[1:]):
         return _args_function(declaration, name, godot_prefix, table, where, enums)
-    if (len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or not params[1].type.startswith(options_prefix)
-            or not params[1].type.endswith("Options*")):
-        raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const EOS_{iface_name}_*Options* Options, ...)")
+    if len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or not OPTIONS_PARAM.fullmatch(params[1].type):
+        raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const EOS_*Options* Options, ...)")
     options_struct = params[1].type[len("const "):-1]
     api_version = _api_version(sdk, iface_name, options_struct, "Options")
     out, callback, callback_info, return_enum = None, (), None, None
