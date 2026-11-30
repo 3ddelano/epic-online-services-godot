@@ -168,18 +168,7 @@ public:
 
 #include "gen/stats_interface_methods.h"
 
-    Dictionary leaderboards_interface_copy_leaderboard_definition_by_index(Ref<RefCounted> options);
-    Dictionary leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id(Ref<RefCounted> options);
-    Dictionary leaderboards_interface_copy_leaderboard_record_by_index(Ref<RefCounted> options);
-    Dictionary leaderboards_interface_copy_leaderboard_record_by_user_id(Ref<RefCounted> options);
-    Dictionary leaderboards_interface_copy_leaderboard_user_score_by_index(Ref<RefCounted> options);
-    Dictionary leaderboards_interface_copy_leaderboard_user_score_by_user_id(Ref<RefCounted> options);
-    int leaderboards_interface_get_leaderboard_definition_count(Ref<RefCounted> options);
-    int leaderboards_interface_get_leaderboard_record_count(Ref<RefCounted> options);
-    int leaderboards_interface_get_leaderboard_user_score_count(Ref<RefCounted> options);
-    void leaderboards_interface_query_leaderboard_definitions(Ref<RefCounted> options);
-    void leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> options);
-    void leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> options);
+#include "gen/leaderboards_interface_methods.h"
 
     void friends_interface_accept_invite(Ref<RefCounted> options);
     String friends_interface_get_blocked_user_at_index(Ref<RefCounted> options);
