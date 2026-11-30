@@ -23,6 +23,8 @@ LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
+MANUAL_CLASS = re.compile(r"class (\w+)\b")
+MANUAL_FUNCTION = re.compile(r"\tstatic func (\w+)\(")
 ENUM_VALUE = re.compile(r"-?\d+|0x[0-9A-Fa-f]+|\(\s*1\s*<<\s*(\d+)\s*\)")
 
 
@@ -120,6 +122,8 @@ class Function:
     callback_info: str | None
     out: Output | None
     return_enum: Enum | None = None
+    options_class: str = ""
+    default_options: bool = False
 
 
 @dataclass(frozen=True)
@@ -132,6 +136,8 @@ class Interface:
     signals: tuple
     structs: tuple
     functions: tuple
+    manual_members: tuple = ()
+    manual_functions: tuple = ()
 
     @property
     def eos_prefix(self):
@@ -348,8 +354,8 @@ def _struct(sdk, iface_name, full_name, enums):
 
 
 def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums, constants):
-    local_user_defaults, defaults, optional, docs, key = _take(
-        table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key"))
+    local_user_defaults, defaults, optional, docs, key, options_class, default_options = _take(
+        table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -406,6 +412,8 @@ def _function(sdk, iface_name, godot_prefix, name, table, where, structs, enums,
         callback_info=callback_info,
         out=out,
         return_enum=return_enum,
+        options_class=options_class or f"{name}Options",
+        default_options=bool(default_options),
     )
 
 
@@ -462,6 +470,7 @@ def load(path, sdk):
     structs = {}
     parsed = [_function(sdk, name, godot_prefix, f, t, f"{where}.functions.{f}", structs, by_type, set(constants or {}))
               for f, t in functions.items()]
+    manual_members, manual_functions = _manual(path.with_suffix(".gd"), name, parsed)
     return Interface(
         name=name,
         handle=handle or f"s_{lower_first(name)}Interface",
@@ -471,4 +480,45 @@ def load(path, sdk):
         signals=tuple(snake(s) for s in signals or ()),
         structs=tuple(sorted(structs.values(), key=lambda s: s.converter)),
         functions=tuple(sorted(parsed, key=lambda f: f.godot_name)),
+        manual_members=manual_members,
+        manual_functions=manual_functions,
     )
+
+
+def _trim(lines):
+    while lines and not lines[0].strip():
+        lines = lines[1:]
+    while lines and not lines[-1].strip():
+        lines = lines[:-1]
+    return lines
+
+
+def _manual(path, iface_name, functions):
+    if not path.exists():
+        return (), ()
+    where = path.name
+    lines = path.read_text(encoding="utf-8").splitlines()
+    header = f"class {iface_name}Interface:"
+    starts = [i for i, line in enumerate(lines) if line == header]
+    if len(starts) != 1:
+        raise SpecError(f"{where}: expected exactly one {header!r} line")
+    members = _trim(lines[:starts[0]])
+    generated_classes = {f.options_class for f in functions}
+    for line in members:
+        match = MANUAL_CLASS.match(line)
+        if match and match.group(1) in generated_classes:
+            raise SpecError(f"{where}: class {match.group(1)} is also generated from the spec")
+    chunks = []
+    for line in _trim(lines[starts[0] + 1:]):
+        match = MANUAL_FUNCTION.match(line)
+        if match:
+            chunks.append((match.group(1), [line]))
+        elif not chunks:
+            raise SpecError(f"{where}: expected a static func after {header!r}, found {line.strip()!r}")
+        else:
+            chunks[-1][1].append(line)
+    generated_functions = {f.short_name for f in functions}
+    for name, _ in chunks:
+        if name in generated_functions:
+            raise SpecError(f"{where}: {name} is also generated from the spec")
+    return tuple(members), tuple((name, tuple(_trim(body))) for name, body in chunks)

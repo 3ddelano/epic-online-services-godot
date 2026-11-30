@@ -93,16 +93,7 @@ static Variant eosg_auth_id_token_to_dict_and_release(EOS_Auth_IdToken *authIdTo
     return ret;
 }
 
-static Variant eosg_connect_id_token_to_dict_and_release(EOS_Connect_IdToken *connectIdToken) {
-    if (connectIdToken == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["product_user_id"] = eosg_product_user_id_to_string(connectIdToken->ProductUserId);
-    ret["json_web_token"] = EOSG_GET_STRING(connectIdToken->JsonWebToken);
-    EOS_Connect_IdToken_Release(connectIdToken);
-    return ret;
-}
+#include "gen/connect_interface_utils.h"
 
 static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
     if (authToken == nullptr) {
@@ -120,21 +111,6 @@ static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
     ret["refresh_expires_in"] = authToken->RefreshExpiresIn;
     ret["refresh_expires_at"] = EOSG_GET_STRING(authToken->RefreshExpiresAt);
     EOS_Auth_Token_Release(authToken);
-    return ret;
-}
-
-static Variant eosg_connect_external_account_info_to_dict_and_release(EOS_Connect_ExternalAccountInfo *externalAccountInfo) {
-    if (externalAccountInfo == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["product_user_id"] = eosg_product_user_id_to_string(externalAccountInfo->ProductUserId);
-    ret["display_name"] = EOSG_GET_STRING(externalAccountInfo->DisplayName);
-    ret["account_id"] = EOSG_GET_STRING(externalAccountInfo->AccountId);
-    ret["account_id_type"] = static_cast<int>(externalAccountInfo->AccountIdType);
-    ret["last_login_time"] = externalAccountInfo->LastLoginTime;
-    EOS_Connect_ExternalAccountInfo_Release(externalAccountInfo);
     return ret;
 }
 

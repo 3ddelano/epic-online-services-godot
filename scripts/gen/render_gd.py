@@ -26,7 +26,7 @@ def _var(option):
 
 
 def _options_class(function):
-    class_name = f"{function.name}Options"
+    class_name = function.options_class
     lines = [f"\tclass {class_name} extends BaseClass:", "\t\tfunc _init():", f'\t\t\tsuper._init("{class_name}")']
     if function.options:
         lines.append("")
@@ -45,13 +45,18 @@ def _options_class(function):
 def _interface_function(function):
     call = f"IEOS.{function.godot_name}(options)"
     body = call if function.kind == "async" else f"return {call}"
-    options_class = f"{function.name}Options"
-    param = f"options: {options_class}" + ("" if function.options else f" = {options_class}.new()")
+    options_class = function.options_class
+    default = function.default_options or not function.options
+    param = f"options: {options_class}" + (f" = {options_class}.new()" if default else "")
     result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.kind]
     return [
         f"\t\tstatic func {function.short_name}({param}) -> {result}:",
         f"\t\t\t{body}",
     ]
+
+
+def _indent(lines):
+    return [f"\t{line}" if line else "" for line in lines]
 
 
 def _enum(enum):
@@ -65,11 +70,15 @@ def render(iface):
             lines += _enum(enum)
     if iface.gd_constants:
         lines += [*[f"\t{c}" for c in iface.gd_constants], ""]
+    if iface.manual_members:
+        lines += [*_indent(iface.manual_members), ""]
     for function in sorted(iface.functions, key=lambda f: f.name):
         lines += [*_options_class(function), ""]
     lines.append(f"\tclass {iface.gd_interface_class}:")
-    for i, function in enumerate(sorted(iface.functions, key=lambda f: f.short_name)):
-        lines += ([""] if i else []) + _interface_function(function)
+    bodies = [(f.short_name, _interface_function(f)) for f in iface.functions]
+    bodies += [(name, _indent(body)) for name, body in iface.manual_functions]
+    for i, (_, body) in enumerate(sorted(bodies)):
+        lines += ([""] if i else []) + body
     lines.append(END)
     return "\n".join(lines) + "\n"
 
