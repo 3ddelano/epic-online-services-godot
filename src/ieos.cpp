@@ -205,19 +205,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(rtc_data_interface_send_data);
     IEOS_BIND_METHOD(rtc_data_interface_update_receiving);
     IEOS_BIND_METHOD(rtc_data_interface_update_sending);
-    IEOS_BIND_METHOD(rtc_interface_add_notify_disconnected);
-    IEOS_BIND_METHOD(rtc_interface_add_notify_participant_status_changed);
-    IEOS_BIND_METHOD(rtc_interface_add_notify_room_before_join);
-    IEOS_BIND_METHOD(rtc_interface_add_notify_room_statistics_updated);
-    IEOS_BIND_METHOD(rtc_interface_block_participant);
-    IEOS_BIND_METHOD(rtc_interface_join_room);
-    IEOS_BIND_METHOD(rtc_interface_leave_room);
-    IEOS_BIND_METHOD(rtc_interface_remove_notify_disconnected);
-    IEOS_BIND_METHOD(rtc_interface_remove_notify_participant_status_changed);
-    IEOS_BIND_METHOD(rtc_interface_remove_notify_room_before_join);
-    IEOS_BIND_METHOD(rtc_interface_remove_notify_room_statistics_updated);
-    IEOS_BIND_METHOD(rtc_interface_set_room_setting);
-    IEOS_BIND_METHOD(rtc_interface_set_setting);
+#include "gen/rtc_interface_bind_methods.h"
 #include "gen/sanctions_interface_bind_methods.h"
     IEOS_BIND_METHOD(sessions_interface_copy_active_session_details);
     IEOS_BIND_METHOD(sessions_interface_copy_session_details_by_invite_id);
@@ -372,13 +360,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(rtc_data_interface_update_receiving_callback);
     IEOS_BIND_SIGNAL(rtc_data_interface_update_sending_callback);
     IEOS_BIND_SIGNAL(rtc_data_participant_updated);
-    IEOS_BIND_SIGNAL(rtc_interface_block_participant_callback);
-    IEOS_BIND_SIGNAL(rtc_interface_disconnected);
-    IEOS_BIND_SIGNAL(rtc_interface_join_room_callback);
-    IEOS_BIND_SIGNAL(rtc_interface_leave_room_callback);
-    IEOS_BIND_SIGNAL(rtc_interface_participant_status_changed);
-    IEOS_BIND_SIGNAL(rtc_interface_room_before_join);
-    IEOS_BIND_SIGNAL(rtc_interface_room_statistics_updated);
+#include "gen/rtc_interface_bind_signals.h"
 #include "gen/sanctions_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(session_search_find_callback);
     IEOS_BIND_SIGNAL(sessions_interface_destroy_session_callback);

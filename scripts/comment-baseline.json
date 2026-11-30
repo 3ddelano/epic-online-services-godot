@@ -12,7 +12,6 @@
   "sample/addons/epic-online-services-godot/eos.gd": [
     "# Array[Dictionary] {offer_id: String}",
     "# Copyright (c) 2023-present Delano Lourenco",
-    "# JoinRoomFlags",
     "# MIT License",
     "# String",
     "# Supported types int, String, Vector3, float, Quaternion",

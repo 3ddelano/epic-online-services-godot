@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64"}
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "EOS_Bool": "bool"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
@@ -19,6 +19,7 @@ GET_INTEGER_TYPES = ("int32_t", "uint32_t")
 UNION_MEMBER_TYPES = ("string", "product_user_id", "epic_account_id")
 SKIPPED_OPTION_FIELDS = ("ApiVersion",)
 SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
+NOTIFICATION_ID = "EOS_NotificationId"
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
@@ -70,6 +71,7 @@ class CallbackField:
     type: str
     name: str
     count: str | None = None
+    fields: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -125,6 +127,8 @@ class Function:
     options_class: str = ""
     default_options: bool = False
     async_result: bool = False
+    signal: str | None = None
+    callback_result: bool = False
 
     @property
     def return_kind(self):
@@ -156,6 +160,7 @@ class Interface:
     def signal_names(self):
         names = [f"{self.godot_prefix}_{s}_callback" for s in self.signals]
         names += [f"{f.godot_name}_callback" for f in self.functions if f.kind == "async"]
+        names += [f.signal for f in self.functions if f.kind == "notify"]
         return tuple(sorted(names))
 
 
@@ -297,13 +302,18 @@ def _union_option(field, by_name, enums, struct_name):
     return OptionField(field.name, "union", snake(field.name), None, None, None, tag=tag.name, union=tuple(members))
 
 
-def _callback(sdk, info_name, enums):
+def _callback(sdk, iface_name, info_name, enums):
     struct = sdk.struct(info_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS]
-    is_array = lambda f: f.type in CALLBACK_ARRAY_TYPES
+    element = lambda f: _element_struct_name(sdk, iface_name, f.type)
+    is_array = lambda f: f.type in CALLBACK_ARRAY_TYPES or element(f) is not None
     fields, counts = _pair_arrays(fields, is_array, info_name)
     result = []
     for field in _ordered(fields, is_array):
+        if element(field):
+            result.append(CallbackField(field.name, "struct_array", snake(field.name), counts[field.name].name,
+                                        _element_fields(sdk, element(field))))
+            continue
         if is_array(field):
             result.append(CallbackField(field.name, CALLBACK_ARRAY_TYPES[field.type], plural(snake(field.name)),
                                         counts[field.name].name))
@@ -360,11 +370,19 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
 
 def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
     godot_prefix = f"{snake_name}_interface"
-    local_user_defaults, defaults, optional, docs, key, options_class, default_options = _take(
-        table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options"))
+    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal = _take(
+        table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
+                                "signal"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
+    if (declaration.result == "void" and len(params) == 2 and params[0].type == f"EOS_H{iface_name}"
+            and params[1].type == NOTIFICATION_ID):
+        if table:
+            raise SpecError(f"{where}: a function that takes only a notification id has no keys")
+        short_name = snake(name)
+        return Function(name=name, kind="remove_notify", options_struct="", api_version="", short_name=short_name,
+                        godot_name=f"{godot_prefix}_{short_name}", options=(), callback=(), callback_info=None, out=None)
     options_prefix = f"const EOS_{iface_name}_"
     if (len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or not params[1].type.startswith(options_prefix)
             or not params[1].type.endswith("Options*")):
@@ -395,15 +413,20 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         if enum is None and c_type in sdk.enums:
             raise SpecError(f"{eos_name}.{params[2].name}: add {c_type} to the enums table of the spec")
         out = Output(None, lower_first(params[2].name), key or snake(params[2].name.removeprefix("Out")), enum, c_type)
-    elif (declaration.result in ("void", "EOS_EResult") and len(params) == 4 and params[2].type == "void*"
+    elif (declaration.result in ("void", "EOS_EResult", NOTIFICATION_ID) and len(params) == 4 and params[2].type == "void*"
           and params[3].type.removeprefix("const ") in sdk.callbacks):
-        kind = "async"
+        kind = "notify" if declaration.result == NOTIFICATION_ID else "async"
         callback_info = sdk.callbacks[params[3].type.removeprefix("const ")]
-        callback = _callback(sdk, callback_info, enums)
+        callback = _callback(sdk, iface_name, callback_info, enums)
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
     if key and kind not in ("copy", "get"):
         raise SpecError(f"{where}: key only applies to functions with an out parameter")
+    if signal and kind != "notify":
+        raise SpecError(f"{where}: signal only applies to AddNotify functions")
+    if kind == "notify" and not name.startswith("AddNotify"):
+        raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify*")
+    callback_fields = {f.name for f in sdk.struct(callback_info).fields} if callback_info else set()
     short_name = snake(name)
     return Function(
         name=name,
@@ -421,6 +444,8 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         options_class=options_class or f"{name}Options",
         default_options=bool(default_options),
         async_result=kind == "async" and declaration.result == "EOS_EResult",
+        signal=(signal or f"{godot_prefix}_{snake(name.removeprefix('AddNotify'))}") if kind == "notify" else None,
+        callback_result=kind == "async" or "ResultCode" in callback_fields,
     )
 
 
