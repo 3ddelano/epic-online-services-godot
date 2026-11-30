@@ -368,3 +368,4 @@ func _on_send_chat_btn_pressed():
 		return
 	
 	chat_history_label.text += username + ": " + text + "\n"
+	chat_msg_line_edit.clear()
