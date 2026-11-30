@@ -1,0 +1,5 @@
+IEOS_BIND_METHOD(mods_interface_copy_mod_info);
+IEOS_BIND_METHOD(mods_interface_enumerate_mods);
+IEOS_BIND_METHOD(mods_interface_install_mod);
+IEOS_BIND_METHOD(mods_interface_uninstall_mod);
+IEOS_BIND_METHOD(mods_interface_update_mod);

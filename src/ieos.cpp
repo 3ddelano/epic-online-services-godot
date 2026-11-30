@@ -132,11 +132,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(lobby_interface_update_lobby_modification);
     IEOS_BIND_METHOD(logging_interface_set_log_level);
 #include "gen/metrics_interface_bind_methods.h"
-    IEOS_BIND_METHOD(mods_interface_copy_mod_info);
-    IEOS_BIND_METHOD(mods_interface_enumerate_mods);
-    IEOS_BIND_METHOD(mods_interface_install_mod);
-    IEOS_BIND_METHOD(mods_interface_uninstall_mod);
-    IEOS_BIND_METHOD(mods_interface_update_mod);
+#include "gen/mods_interface_bind_methods.h"
     IEOS_BIND_METHOD(p2p_interface_get_nat_type);
     IEOS_BIND_METHOD(p2p_interface_get_packet_queue_info);
     IEOS_BIND_METHOD(p2p_interface_get_port_range);
@@ -295,10 +291,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(lobby_interface_send_lobby_native_invite_requested_callback);
     IEOS_BIND_SIGNAL(lobby_interface_update_lobby_callback);
     IEOS_BIND_SIGNAL(lobby_search_find_callback);
-    IEOS_BIND_SIGNAL(mods_interface_enumerate_mods_callback);
-    IEOS_BIND_SIGNAL(mods_interface_install_mod_callback);
-    IEOS_BIND_SIGNAL(mods_interface_uninstall_mod_callback);
-    IEOS_BIND_SIGNAL(mods_interface_update_mod_callback);
+#include "gen/mods_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(p2p_interface_incoming_packet_queue_full);
     IEOS_BIND_SIGNAL(p2p_interface_query_nat_type_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_file_transfer_progress_callback);
