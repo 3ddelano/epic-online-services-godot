@@ -155,6 +155,7 @@ class Function:
     signal: str | None = None
     callback_result: bool = False
     args: tuple | None = None
+    null_result: str | None = None
 
     @property
     def return_kind(self):
@@ -453,9 +454,9 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
 
 def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
     godot_prefix = f"{snake_name}_interface"
-    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip = _take(
+    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip, null_result = _take(
         table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
-                                "signal", "buffer_length", "skip"))
+                                "signal", "buffer_length", "skip", "null_result"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -467,9 +468,11 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         return Function(name=name, kind="remove_notify", options_struct="", api_version="", short_name=short_name,
                         godot_name=f"{godot_prefix}_{short_name}", options=(), callback=(), callback_info=None, out=None)
     if params and params[0].type == f"EOS_H{iface_name}" and not any(OPTIONS_PARAM.fullmatch(p.type) for p in params[1:]):
-        return _args_function(declaration, name, godot_prefix, table, where, enums)
+        return _args_function(sdk, declaration, name, godot_prefix, table, where, enums)
     if len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or not OPTIONS_PARAM.fullmatch(params[1].type):
         raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const EOS_*Options* Options, ...)")
+    if null_result is not None:
+        raise SpecError(f"{where}: null_result only applies to functions without an Options struct")
     options_struct = params[1].type[len("const "):-1]
     api_version = _api_version(sdk, iface_name, options_struct, "Options")
     out, callback, callback_info, return_enum = None, (), None, None
@@ -549,15 +552,20 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
     )
 
 
-def _args_function(declaration, name, godot_prefix, table, where, enums):
-    if table:
-        raise SpecError(f"{where}: a function without an Options struct has no keys")
+def _args_function(sdk, declaration, name, godot_prefix, table, where, enums):
+    key, buffer_length, null_result = _take(table, where, optional=("key", "buffer_length", "null_result"))
     params = list(declaration.params[1:])
     out_id = params[-1] if params and params[-1].type[:-1] in USER_ID_TYPES and params[-1].type.endswith("*") else None
     if out_id:
         params.pop()
+    buffer = tuple(p.type for p in params[-2:]) == BUFFER_PARAMS and params[-2]
+    if buffer:
+        del params[-2:]
     args = []
     for param in params:
+        if param.type == "const char*":
+            args.append(Arg(snake(param.name), "string"))
+            continue
         type_ = param.type.removeprefix("const ")
         if type_ in enums:
             args.append(Arg(snake(param.name), "enum", enum=enums[type_]))
@@ -567,7 +575,18 @@ def _args_function(declaration, name, godot_prefix, table, where, enums):
         args.append(Arg(snake(param.name), ARG_TYPES[type_], "local_user" if param.name == LOCAL_USER else None))
     args = [a if all(b.default for b in args[i:]) else Arg(a.name, a.type, enum=a.enum) for i, a in enumerate(args)]
     return_enum = enums.get(declaration.result)
-    if out_id and declaration.result == "EOS_EResult":
+    if (key or buffer_length) and not buffer:
+        raise SpecError(f"{where}: key and buffer_length only apply to functions that fill a string buffer")
+    if null_result is not None and (return_enum is None or null_result not in return_enum.c_names):
+        raise SpecError(f"{where}: null_result must name a member of the enum the function returns")
+    if buffer and declaration.result == "EOS_EResult":
+        if not buffer_length or not key:
+            raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length and key")
+        sdk.define(buffer_length)
+        kind, out = "buffer", Output(None, lower_first(buffer.name), key, c_type=buffer_length)
+    elif buffer:
+        raise SpecError(f"{where}: a string buffer needs an EOS_EResult return")
+    elif out_id and declaration.result == "EOS_EResult":
         kind = "id_result"
         out = Output(None, lower_first(out_id.name), snake(out_id.name.removeprefix("Out")), None, USER_ID_TYPES[out_id.type[:-1]])
     elif out_id:
@@ -578,12 +597,14 @@ def _args_function(declaration, name, godot_prefix, table, where, enums):
         kind, out = "id", Output(None, "", "", None, USER_ID_TYPES[declaration.result])
     elif declaration.result == "EOS_Bool":
         kind, out = "bool", None
+    elif declaration.result == "EOS_EResult":
+        kind, out = "result", None
     else:
         raise SpecError(f"{where}: unsupported return type {declaration.result} for a function without an Options struct")
     short_name = snake(name)
     return Function(name=name, kind=kind, options_struct="", api_version="", short_name=short_name,
                     godot_name=f"{godot_prefix}_{short_name}", options=(), callback=(), callback_info=None, out=out,
-                    return_enum=return_enum, args=tuple(args))
+                    return_enum=return_enum, args=tuple(args), null_result=null_result)
 
 
 def _constant(sdk, name, define, where):
