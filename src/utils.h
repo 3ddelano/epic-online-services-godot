@@ -20,7 +20,11 @@
 
 using namespace godot;
 
-#define VARIANT_TO_CHARSTRING(str) ((String)str).utf8()
+static inline CharString eosg_variant_to_charstring(const Variant &p_value) {
+    return p_value.get_type() == Variant::NIL ? CharString() : String(p_value).utf8();
+}
+
+#define VARIANT_TO_CHARSTRING(str) eosg_variant_to_charstring(str)
 #define VARIANT_TO_EOS_BOOL(var) \
     ((var.get_type() == Variant::BOOL) ? ((var.operator bool()) ? EOS_TRUE : EOS_FALSE) : EOS_FALSE)
 #define EOSG_GET_STRING(str) ((str == nullptr) ? String("") : String::utf8(str))
