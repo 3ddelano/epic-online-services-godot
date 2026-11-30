@@ -1,7 +1,6 @@
 class_name FriendsView
 extends VBoxContainer
 
-# Local cache of friends data
 var friends = []
 
 @onready var list_title_rich_text_label = %ListTitleRichTextLabel

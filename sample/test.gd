@@ -11,40 +11,19 @@ func _ready() -> void:
 		add_child(anticheat_server_main)
 		return
 
-	# For dev testing
 	HAuth.logged_in.connect(_on_tab_pressed)
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
-		if event.keycode == KEY_QUOTELEFT: # Press ` (backtick) key to toggle Logs
+		if event.keycode == KEY_QUOTELEFT:
 			Store.get_view("Logs").visible = not Store.get_view("Logs").visible
 		elif event.keycode == KEY_TAB:
-			# Press tab key to run dev testing stuff
 			_on_tab_pressed()
 
 
-# Dev testing stuff
 func _on_tab_pressed():
 	print("Tab pressed")
-
-	# test_auth_interface()
-	# test_connect_interface()
-	# test_ecom_interface()
-	# test_kws_interface()
-	# test_mods_interface()
-	# test_platform_interface()
-	# test_playerdatastorage_interface()
-	# test_presence_interface()
-	# test_progression_snapshot_interface()
-	# test_reports_interface()
-	# test_sanctions_interface()
-	# test_sessions_interface()
-	# test_titlestorage_interface()
-	# test_user_info_interface()
-	# test_rtc_interface()
-	# test_anticheat_server_interface()
-	# test_anticheat_client_interface()
 
 func test_auth_interface():
 	print("--- Auth: get_logged_in_accounts_count: ", EOS.Auth.AuthInterface.get_logged_in_accounts_count())
@@ -104,18 +83,6 @@ func test_connect_interface():
 	var res3 = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_index(opts3)
 	print("--- Connect: copy_product_user_external_account: By account index: ", _get_res_if_sucess(res3))
 	
-	#var opts5 = EOS.Connect.CopyIdTokenOptions.new()
-	#var ret5 = EOS.Connect.ConnectInterface.copy_id_token(opts5)
-	#var id_token = EOS.Connect.IdToken.new()
-	#id_token.json_web_token = ret5.id_token.json_web_token
-	#id_token.product_user_id = ret5.id_token.product_user_id
-	#print("-- Connect: copy_id_token: Id token: ", id_token)
-
-	#var opts10 = EOS.Connect.VerifyIdTokenOptions.new()
-	#opts10.id_token = id_token
-	#EOS.Connect.ConnectInterface.verify_id_token(opts10)
-	#print("--- Connect: verify_id_token: ", await IEOS.connect_interface_verify_id_token_callback)
-
 	var opts6 = EOS.Connect.GetExternalAccountMappingsOptions.new()
 	opts6.account_id_type = EOS.ExternalAccountType.Epic
 	opts6.target_external_user_id = Store.second_epic_account_id
@@ -132,11 +99,6 @@ func test_connect_interface():
 	opts8.account_id_type = EOS.ExternalAccountType.Discord
 	opts8.target_product_user_id = "External Account Id Here"
 	print("--- Connect: get_product_user_id_mapping: ", EOS.Connect.ConnectInterface.get_product_user_id_mapping(opts8))
-
-	#var opts9 = EOS.Connect.LinkAccountOptions.new()
-	#opts9.continuance_token = ContinunanceTokenEOSG object here
-	#EOS.Connect.ConnectInterface.link_account(opts9)
-	#print("--- Connect: link_account: ", _get_res_if_success(await IEOS.connect_interface_link_account_callback))
 
 
 func test_ecom_interface():
@@ -300,49 +262,7 @@ func test_kws_interface():
 	EOS.KWS.KWSInterface.query_permissions(opts2)
 	print("--- KWS: query_permissions_callback: ", await IEOS.kws_interface_query_permissions_callback)
 
-	# EOS.KWS.KWSInterface.get_permissions_count()
-	# EOS.KWS.KWSInterface.get_permission_by_key()
-	# KWS.KWSInterface.copy_permission_by_index()
-
-	# KWS.KWSInterface.query_age_gate()
-	# EOS.KWS.KWSInterface.request_permissions()
-	# EOS.KWS.KWSInterface.update_parent_email()
-
 func test_playerdatastorage_interface():
-	# var query_file_opts = EOS.PlayerDataStorage.QueryFileOptions.new()
-	# query_file_opts.filename = "testfile-001.txt"
-	# EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file(query_file_opts)
-	# print("--- PlayerDataStorage: query_file: ", await IEOS.playerdatastorage_interface_query_file_callback)
-
-	# var query_file_list_opts = EOS.PlayerDataStorage.QueryFileListOptions.new()
-	# EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(query_file_list_opts)
-	# print("--- PlayerDataStorage: query_file_list: ", await IEOS.playerdatastorage_interface_query_file_list_callback)
-
-	# var get_meta_count_opts = EOS.PlayerDataStorage.GetFileMetadataCountOptions.new()
-	# print("--- PlayerDataStorage: get_file_metadata_count: ", EOS.PlayerDataStorage.PlayerDataStorageInterface.get_file_metadata_count(get_meta_count_opts))
-
-	# var copy_meta_at_index_opts = EOS.PlayerDataStorage.CopyFileMetadataAtIndexOptions.new()
-	# copy_meta_at_index_opts.index = 0
-	# print("--- PlayerDataStorage: copy_file_metadata_at_index: ", EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_file_metadata_at_index(copy_meta_at_index_opts))
-
-	# var copy_meta_by_filename_opts = EOS.PlayerDataStorage.CopyFileMetadataByFilenameOptions.new()
-	# copy_meta_by_filename_opts.filename = "testfile-001.txt"
-	# print("--- PlayerDataStorage: copy_file_metadata_by_filename: ", EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_file_metadata_by_filename(copy_meta_by_filename_opts))
-
-	# var duplicate_opts = EOS.PlayerDataStorage.DuplicateFileOptions.new()
-	# duplicate_opts.source_filename = "testfile-001.txt"
-	# duplicate_opts.destination_filename = "testfile-001-copy.txt"
-	# EOS.PlayerDataStorage.PlayerDataStorageInterface.duplicate_file(duplicate_opts)
-	# print("--- PlayerDataStorage: duplicate_file: ", await IEOS.playerdatastorage_interface_duplicate_file_callback)
-
-	# var delete_file_opts = EOS.PlayerDataStorage.DeleteFileOptions.new()
-	# delete_file_opts.filename = "testfile-001-copy.txt"
-	# EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_file(delete_file_opts)
-	# print("--- PlayerDataStorage: delete_file: ", await IEOS.playerdatastorage_interface_delete_file_callback)
-
-	# var delete_cache_opts = EOS.PlayerDataStorage.DeleteCacheOptions.new()
-	# EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_cache(delete_cache_opts)
-	# print("--- PlayerDataStorage: delete_cache: ", await IEOS.playerdatastorage_interface_delete_cache_callback)
 
 	IEOS.playerdatastorage_interface_file_transfer_progress_callback.connect(func(data):
 		print("--- PlayerDataStorage: file_transfer_progress_callback: ", data)
@@ -364,15 +284,12 @@ func test_playerdatastorage_interface():
 	write_file_opts.filename = "testfile-002.txt"
 	write_file_opts.data = PackedByteArray([65, 66, 67])
 	var _write_transfer_request: EOSGFileTransferRequest = EOS.PlayerDataStorage.PlayerDataStorageInterface.write_file(write_file_opts)
-	# write_transfer_request.cancel_request()
 	await IEOS.playerdatastorage_interface_write_file_callback
 
 	print("Reading file")
 	var read_file_opts = EOS.PlayerDataStorage.ReadFileOptions.new()
 	read_file_opts.filename = "testfile-002.txt"
 	var _read_transfer_request: EOSGFileTransferRequest = EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file(read_file_opts)
-	# print(read_transfer_request.get_filename())
-	# print(read_transfer_request.cancel_request())
 
 func test_titlestorage_interface():
 	IEOS.titlestorage_interface_file_transfer_progress_callback.connect(func(data):
@@ -388,8 +305,6 @@ func test_titlestorage_interface():
 	var read_file_opts = EOS.TitleStorage.ReadFileOptions.new()
 	read_file_opts.filename = "title-001.txt"
 	var _read_transfer_request: EOSGFileTransferRequest = EOS.TitleStorage.TitleStorageInterface.read_file(read_file_opts)
-	#print(read_transfer_request.get_filename())
-	#print(read_transfer_request.cancel_request())
 
 	var query_file_opts = EOS.TitleStorage.QueryFileOptions.new()
 	query_file_opts.filename = "title-001.txt"
@@ -470,7 +385,6 @@ func test_sessions_interface():
 	var active_session: EOSGActiveSession = copy_active_session.active_session
 	print("--- Sessions: ActiveSession: copy_info:", active_session.copy_info())
 
-	# Update session
 	var update_sess_mod_opts = EOS.Sessions.UpdateSessionModificationOptions.new()
 	update_sess_mod_opts.session_name = "TestSession001"
 	var update_sess_mod = EOS.Sessions.SessionsInterface.update_session_modification(update_sess_mod_opts)
@@ -483,7 +397,6 @@ func test_sessions_interface():
 	update_sess = await IEOS.sessions_interface_update_session_callback
 	print("--- Sessions: update_session: ", update_sess)
 
-	# Search session
 	var create_search_opts = EOS.Sessions.CreateSessionSearchOptions.new()
 	var create_session_search = EOS.Sessions.SessionsInterface.create_session_search(create_search_opts)
 	print("--- Sessions: create_session_search: ", create_session_search)
@@ -503,35 +416,18 @@ func test_sessions_interface():
 		var session_details: EOSGSessionDetails = search_result.session_details
 		print("--- Sessions: SessionDetails: copy_info: ", session_details.copy_info())
 
-	# # Join session
-	# var join_sess_opts = EOS.Sessions.JoinSessionOptions.new()
-	# join_sess_opts.session_name = "TestSession001"
-	# join_sess_opts.presence_enabled = true
-	# join_sess_opts.session_details = EOSGSesssionDetails here
-	# EOS.Sessions.SessionsInterface.join_session(join_sess_opts)
-	# print("--- Sessions: join_session: ", await IEOS.sessions_interface_join_session_callback)
-
-	# Register players
 	var reg_players_opts = EOS.Sessions.RegisterPlayersOptions.new()
 	reg_players_opts.session_name = "TestSession001"
 	reg_players_opts.players_to_register = [EOSGRuntime.local_product_user_id]
 	EOS.Sessions.SessionsInterface.register_players(reg_players_opts)
 	print("--- Sessions: register_players: ", await IEOS.sessions_interface_register_players_callback)
 
-	# Start session
 	var start_sess_opts = EOS.Sessions.StartSessionOptions.new()
 	start_sess_opts.session_name = "TestSession001"
 	EOS.Sessions.SessionsInterface.start_session(start_sess_opts)
 	print("--- Sessions: start_session: ", await IEOS.sessions_interface_start_session_callback)
 
-	# # Destroy session
-	# var destroy_sess_opts = EOS.Sessions.DestroySessionOptions.new()
-	# destroy_sess_opts.session_name = "TestSession001"
-	# EOS.Sessions.SessionsInterface.destroy_session(destroy_sess_opts)
-	# print("--- Sessions: destroy_session: ", await IEOS.sessions_interface_destroy_session_callback)
-
 func test_rtc_interface():
-	#TODO: test rtc interface
 	pass
 
 func test_anticheat_server_interface():
@@ -553,8 +449,6 @@ func test_anticheat_server_interface():
 	begin_sess_opts.enable_gameplay_data = false
 
 	print("--- AntiCheatServer: begin_session: ", EOS.AntiCheatServer.AntiCheatServerInterface.begin_session(begin_sess_opts))
-
-	#print("--- AntiCheatServer: end_session: ", EOS.AntiCheatServer.AntiCheatServerInterface.end_session())
 
 	var reg_client_opts = EOS.AntiCheatServer.RegisterClientOptions.new()
 	reg_client_opts.client_handle = "client001"

@@ -63,7 +63,7 @@ private:
         static const int PACKET_HEADER_SIZE = 6;
 
         void prepare();
-        void store_payload(const uint8_t *payload_data, const uint32_t payload_size_bytes);
+        Error store_payload(const uint8_t *payload_data, const uint32_t payload_size_bytes);
 
         int payload_size() const {
             return size_bytes - PACKET_HEADER_SIZE;
@@ -75,14 +75,14 @@ private:
 
         uint8_t *get_payload() const {
             if (size_bytes == 0 || size_bytes == PACKET_HEADER_SIZE) {
-                return nullptr; //Return nullptr if there's no payload.
+                return nullptr;
             }
             return packet->ptrw() + INDEX_PAYLOAD_DATA;
         }
 
         uint8_t *get_packet() const {
             if (packet.get() == nullptr) {
-                return nullptr; //Return nullptr if the packed has not been allocated
+                return nullptr;
             }
             return packet->ptrw();
         }
@@ -221,6 +221,8 @@ private:
     static void _bind_methods();
 
 public:
+    static const int PACKET_HEADER_SIZE = EOSGPacket::PACKET_HEADER_SIZE;
+
     static void set_local_user_id(const String &p_local_user_id);
     static String get_local_user_id();
 
@@ -284,4 +286,4 @@ public:
     EOSGMultiplayerPeer(){};
     ~EOSGMultiplayerPeer();
 };
-} //namespace godot
+}

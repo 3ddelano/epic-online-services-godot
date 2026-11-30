@@ -202,7 +202,7 @@ void IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> 
     statInfo.resize(p_stat_info_size);
     PERSISTENT_CHAR_ARRAY_CREATE(stat_name_cstr, stat_name_cstr_charstrings, p_stat_info_size)
     for (int i = 0; i < p_stat_info_size; i++) {
-		PERSISTENT_CHAR_ARRAY_SET(stat_name_cstr, stat_name_cstr_charstrings, i, p_stat_info[i].get("stat_name"));
+        PERSISTENT_CHAR_ARRAY_SET(stat_name_cstr, stat_name_cstr_charstrings, i, p_stat_info[i].get("stat_name"));
         int aggregation = static_cast<int>(p_stat_info[i].get("aggregation"));
         statInfo[i].ApiVersion = EOS_LEADERBOARDS_USERSCORESQUERYSTATINFO_API_LATEST;
         statInfo[i].StatName = stat_name_cstr[i];

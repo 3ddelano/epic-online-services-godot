@@ -74,8 +74,6 @@ func _ready() -> void:
 
 
 
-# This is just added as a sample in your game you can register a player in
-# a different way also
 @rpc("any_peer", "reliable")
 func c_s_register_player(puid: String):
 	var peerid = multiplayer.get_remote_sender_id()

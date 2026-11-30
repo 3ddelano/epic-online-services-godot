@@ -8,7 +8,7 @@ void EOSGLobbyModification::_bind_methods() {
     ClassDB::bind_method(D_METHOD("add_member_attribute", "key", "value", "visibility"), &EOSGLobbyModification::add_member_attribute);
     ClassDB::bind_method(D_METHOD("remove_attribute", "key"), &EOSGLobbyModification::remove_attribute);
     ClassDB::bind_method(D_METHOD("remove_member_attribute", "key"), &EOSGLobbyModification::remove_member_attribute);
-	ClassDB::bind_method(D_METHOD("set_allowed_platform_ids", "allowed_platform_ids"), &EOSGLobbyModification::set_allowed_platform_ids);
+    ClassDB::bind_method(D_METHOD("set_allowed_platform_ids", "allowed_platform_ids"), &EOSGLobbyModification::set_allowed_platform_ids);
     ClassDB::bind_method(D_METHOD("set_bucket_id", "bucket_id"), &EOSGLobbyModification::set_bucket_id);
     ClassDB::bind_method(D_METHOD("set_invites_allowed", "invites_allowed"), &EOSGLobbyModification::set_invites_allowed);
     ClassDB::bind_method(D_METHOD("set_max_members", "max_members"), &EOSGLobbyModification::set_max_members);
@@ -27,7 +27,7 @@ int EOSGLobbyModification::set_bucket_id(const String &p_bucket_id) {
 }
 
 int EOSGLobbyModification::set_permission_level(int p_permission_level) {
-	ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_LobbyModification_SetPermissionLevelOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETPERMISSIONLEVEL_API_LATEST;
@@ -37,7 +37,7 @@ int EOSGLobbyModification::set_permission_level(int p_permission_level) {
 }
 
 int EOSGLobbyModification::set_max_members(int p_max_members) {
-	ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_LobbyModification_SetMaxMembersOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETMAXMEMBERS_API_LATEST;
@@ -47,7 +47,7 @@ int EOSGLobbyModification::set_max_members(int p_max_members) {
 }
 
 int EOSGLobbyModification::set_invites_allowed(bool p_invites_allowed) {
-	ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_LobbyModification_SetInvitesAllowedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETINVITESALLOWED_API_LATEST;
@@ -57,7 +57,7 @@ int EOSGLobbyModification::set_invites_allowed(bool p_invites_allowed) {
 }
 
 int EOSGLobbyModification::add_attribute(const String &p_key, Variant p_value, int p_visibility) {
-	ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString key = p_key.utf8();
     CharString value;
 
@@ -91,7 +91,7 @@ int EOSGLobbyModification::add_attribute(const String &p_key, Variant p_value, i
 }
 
 int EOSGLobbyModification::remove_attribute(const String &p_key) {
-	ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString key = p_key.utf8();
 
     EOS_LobbyModification_RemoveAttributeOptions options;
@@ -103,7 +103,7 @@ int EOSGLobbyModification::remove_attribute(const String &p_key) {
 }
 
 int EOSGLobbyModification::add_member_attribute(const String &p_key, Variant p_value, int p_visibility) {
-	ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString key = p_key.utf8();
 
     EOS_Lobby_AttributeData attributeData;
@@ -137,7 +137,7 @@ int EOSGLobbyModification::add_member_attribute(const String &p_key, Variant p_v
 }
 
 int EOSGLobbyModification::remove_member_attribute(const String &p_key) {
-	ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString key = p_key.utf8();
 
     EOS_LobbyModification_RemoveMemberAttributeOptions options;
@@ -149,7 +149,7 @@ int EOSGLobbyModification::remove_member_attribute(const String &p_key) {
 }
 
 int EOSGLobbyModification::set_allowed_platform_ids(const TypedArray<int> &p_platform_ids) {
-	ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_LobbyModification_SetAllowedPlatformIdsOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETALLOWEDPLATFORMIDS_API_LATEST;

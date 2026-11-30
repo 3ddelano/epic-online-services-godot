@@ -40,7 +40,7 @@ String IEOS::friends_interface_get_friend_at_index(Ref<RefCounted> p_options) {
 
 int IEOS::friends_interface_get_friends_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_friendsInterface, 0);
-	CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Friends_GetFriendsCountOptions options;
     memset(&options, 0, sizeof(options));

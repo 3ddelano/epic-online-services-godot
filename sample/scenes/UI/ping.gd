@@ -1,46 +1,80 @@
 extends Label
 
+const SAMPLE_COUNT = 5
 
-const COUNT = 5
+
+var _samples := {}
 
 
-var _pings = []
-var _ping_in_progress = false
-var _last_ping_time = 0
-
+#region built-in methods
 
 func _ready() -> void:
 	hide()
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.server_disconnected.connect(_reset)
 
+#endregion
+
+
+#region private methods
 
 func _on_timer_timeout() -> void:
-	if _ping_in_progress and Time.get_ticks_msec() - _last_ping_time > 2000:
-		_ping_in_progress = false
+	var peer := multiplayer.multiplayer_peer
+	if peer == null or peer is OfflineMultiplayerPeer or \
+	peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		_reset()
+		return
 
-	if not _ping_in_progress and multiplayer.multiplayer_peer and \
-	not multiplayer.is_server() and \
-	multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.ConnectionStatus.CONNECTION_CONNECTED:
-		_ping_in_progress = true
-		_last_ping_time = Time.get_ticks_msec()
-		ping.rpc_id(1)
-
-
-@rpc("any_peer")
-func ping():
-	pong.rpc_id(multiplayer.get_remote_sender_id())
+	var now := Time.get_ticks_msec()
+	if multiplayer.is_server():
+		for peer_id in multiplayer.get_peers():
+			_ping.rpc_id(peer_id, now)
+	else:
+		_ping.rpc_id(1, now)
 
 
-@rpc
-func pong():
-	var rtt = Time.get_ticks_msec() - _last_ping_time
-	_pings.append(rtt)
-	if _pings.size() > COUNT:
-		_pings.pop_front()
-	
-	
-	var avg = _pings.reduce(func (acc, p): return acc + p, 0.0) / _pings.size()
-	
-	
-	text = "Ping: %s ms" % ceil(avg)
+@rpc("any_peer", "call_remote", "unreliable")
+func _ping(sent_at_msec: int) -> void:
+	_pong.rpc_id(multiplayer.get_remote_sender_id(), sent_at_msec)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _pong(sent_at_msec: int) -> void:
+	var peer_id := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() and peer_id != 1:
+		return
+
+	var peer_samples: Array = _samples.get_or_add(peer_id, [])
+	peer_samples.append(Time.get_ticks_msec() - sent_at_msec)
+	if peer_samples.size() > SAMPLE_COUNT:
+		peer_samples.pop_front()
+
+	_update_text()
+
+
+func _update_text() -> void:
+	var worst_avg := -1.0
+	for peer_samples: Array in _samples.values():
+		var avg: float = peer_samples.reduce(func(acc, rtt): return acc + rtt, 0.0) / peer_samples.size()
+		worst_avg = maxf(worst_avg, avg)
+
+	if worst_avg < 0:
+		hide()
+		return
+
+	text = "Ping: %d ms" % ceili(worst_avg)
 	show()
-	_ping_in_progress = false
+
+
+func _on_peer_disconnected(peer_id: int) -> void:
+	_samples.erase(peer_id)
+	_update_text()
+
+
+func _reset() -> void:
+	if _samples.is_empty() and not visible:
+		return
+	_samples.clear()
+	hide()
+
+#endregion

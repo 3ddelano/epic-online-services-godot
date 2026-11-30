@@ -1,7 +1,6 @@
 class_name LeaderboardsView
 extends VBoxContainer
 
-# Local cache of leaderboard data
 var leaderboards = []
 
 @onready var select_leaderboard_btn = %SelectLeaderboardBtn

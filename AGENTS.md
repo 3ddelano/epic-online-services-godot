@@ -1,69 +1,61 @@
-# EOSG — Epic Online Services Godot
+# EOSG (Epic Online Services Godot)
 
-# Task completion requirement
+GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sample project (`sample/`).
 
-1. `scons dev_build=yes` should pass
+## Task completion
 
-## Project structure
+- `scons dev_build=yes` passes (run from repo root). Output goes to `sample/addons/epic-online-services-godot/bin/<platform>/`.
+- iOS builds use `./build-ios.sh` instead.
+- `python3 scripts/check_comments.py` passes.
+- `python3 scripts/gen --check` passes.
 
-```
-src/                              # C++ GDExtension (wraps EOS C SDK)
-  ieos.h / ieos.cpp               #   IEOS singleton — core bridge to EOS C SDK
-  register_types.cpp              #   GDExtension entrypoint, registers IEOS + other classes
-  *interface.cpp                  #   One file per EOS interface (auth, lobby, p2p, etc.)
-  eosg_multiplayer_peer.cpp       #   MultiplayerPeer extension for P2P
-  eosg_packet_peer_mediator.cpp   #   Internal mediator for P2P packet routing
-sample/
-  addons/epic-online-services-godot/  # Godot plugin directory
-    eos.gd                        #   Low-level EOS.* API (typed Options classes → IEOS calls)
-    base_class.gd / dataclass.gd  #   Options boilerplate (Dataclass pattern)
-    runtime.gd                    #   EOSGRuntime autoload — calls IEOS.tick() each frame
-    heos/                         #   High-level H* API (HPlatform, HAuth, etc.)
-    eosg.gdextension              #   GDExtension config (library paths per platform)
-    export_plugin.gd              #   Packs EOS SDK shared libs on export
-    plugin.gd                     #   EditorPlugin — registers all autoloads
-  project.godot                   # Sample Godot project
-docs/                             # Docusaurus website (separate from plugin)
-thirdparty/eos-sdk/               # EOS C SDK submodule (private mirror)
-godot-cpp/                        # godot-cpp submodule (branch 4.2)
-```
+## Godot versions
 
-## Build
-
-- **Build system**: SCons. Run from repo root.
-- **Dev build command**:
+- Minimum is Godot 4.2 (`compatibility_minimum` in `eosg.gdextension`), except Android, which needs 4.5. The `godot-cpp` submodule stays on `godot-4.2-stable`; CI builds Android against `godot-4.5-stable` with NDK r28b for 16 KB page support.
+- Version-specific C++ goes behind `GODOT_CPP_VERSION_MAJOR`/`MINOR` (defined by `SConstruct`); both godot-cpp versions must compile.
+- To build Android locally like CI, temporarily switch the submodule, then restore it:
   ```
-  scons dev_build=yes
+  git -C godot-cpp fetch --depth 1 origin tag godot-4.5-stable
+  git -C godot-cpp checkout godot-4.5-stable
+  scons platform=android arch=arm64 target=template_debug dev_build=yes   # needs NDK r28b under $ANDROID_HOME/ndk/
+  git submodule update godot-cpp
   ```
-- **iOS** uses a dedicated script: `./build-ios.sh` (builds device + simulator for debug + release)
-- **Output**: binaries go to `sample/addons/epic-online-services-godot/bin/<platform>/`
-- **CI** (`.github/workflows/build.yml`): builds all platforms via GitHub Actions. Uses a private EOS SDK mirror with a PAT secret (`EOS_SDK_MIRROR_PAT`). Android needs NDK r23c.
 
-## Code style
+## Layout
 
-- **C++**: `.clang-format` — LLVM-based with custom indentation. Pre-commit hook runs `clang-format` v16.
-- **GDScript**: tabs for indentation, `#region` / `#endregion` section markers (see `script_template.gd`). No trailing whitespace trim.
-- **EditorConfig**: tabs in `*.{h,hpp,cpp,gd}`, spaces elsewhere.
+- `src/`: one `*_interface.cpp` per EOS interface, the `IEOS` singleton (`ieos.*`, registered in `register_types.cpp`), and P2P (`EOSGMultiplayerPeer`, `EOSGPacketPeerMediator`).
+- `src/gen/`: interfaces generated from the SDK headers (`adr/0009-generated-bindings.md`). Never edit by hand: change `scripts/gen/specs/<interface>.toml` or the generator, then run `python3 scripts/gen` (needs the extracted SDK). This also rewrites the interface's `#region ... (GENERATED ...)` block in `eos.gd`.
+- `sample/addons/epic-online-services-godot/`: the shipped plugin.
+  - `eos.gd`: low-level `EOS.*` API, close to 1:1 with the C SDK. Typed Options classes (Dataclass pattern in `dataclass.gd`/`base_class.gd`); results are Dictionaries with a `result_code`.
+  - `heos/`: high-level `H*` autoloads (`HAuth`, `HLobbies`, ...) with async methods and signals.
+  - `runtime.gd`: `EOSGRuntime` autoload, ticks `IEOS` every frame.
+- `docs/`: Docusaurus site.
+- `adr/`: architecture decision records.
 
-## Architecture notes
-
-- **Two API layers**:
-  - **Low-level**: `EOS.Auth.AuthInterface.login(...)` etc. — ~1:1 mapping to EOS C SDK, uses typed Option classes (Dataclass pattern). Results are Dictionaries with `result_code` key and optional data.
-  - **High-level** (`heos/`): `HAuth.login_devtool_async(...)` — simpler methods and signals, recommended for beginners.
-- **Singletons** (registered via `plugin.gd` as Godot autoloads): EOSGRuntime, HPlatform, HAuth, HAchievements, HFriends, HStats, HLeaderboards, HLobbies, HP2P, HSessions. Also `EOSGRuntime` calls `IEOS.tick()` every frame.
-- **C++ singleton** `IEOS` is registered via GDExtension `register_types.cpp`. All GDScript EOS calls go through `IEOS.*`.
-- **Async pattern**: EOS SDK uses callbacks. The C++ layer emits Godot signals when callbacks fire. High-level wrappers use `await` / signals.
-- **P2P**: `EOSGMultiplayerPeer` extends Godot's `MultiplayerPeer` for EOS P2P. `EOSGPacketPeerMediator` handles routing.
-- **Dataclass pattern** (`dataclass.gd` / `base_class.gd`): all Options classes inherit from `Dataclass` (via `BaseClass`), providing `to_dict()`, `from_dict()`, and pretty-printing.
+Adding an EOS interface touches: the interface file in `src/`, `register_types.cpp`, Options classes in `eos.gd`, and optionally a `heos/` wrapper. For a generated interface, the spec in `scripts/gen/specs/` replaces the `src/` file and the `eos.gd` Options classes.
 
 ## Testing
 
-No test framework is set up in this repo. The sample project (`sample/`) serves as manual integration testing.
+No unit tests. The sample project is the integration test: use the `verify-eosg` skill (`.agents/skills/verify-eosg/`) to launch it, drive the UI, and capture evidence.
 
-## Common gotchas
+## Pull requests
 
-- EOS C SDK must be manually extracted to `thirdparty/eos-sdk/SDK/`. It is NOT in the submodule (the submodule is an empty mirror for CI).
-- `.env` in `sample/` contains real-looking credentials — they are sample/dev credentials but keep them out of commits.
-- macOS debugging needs code-signing: `codesign --entitlements debug-entitlements.plist -f -s - /Applications/Godot.app/Contents/MacOS/Godot`
-- The `eosg.gdextension` file references `godot-cpp` xcframeworks on iOS (built by `build-ios.sh`), not in the main repo.
-- When adding a new EOS interface, you need to touch: C++ interface file in `src/`, registration in `register_types.cpp`, GDScript options in `eos.gd`, and optionally a high-level wrapper in `heos/`.
+- Title: conventional commit style, optional scope (`fix(p2p): validate packet length before parsing`).
+- Description: one line on what changed, then `## Verification` with short bullets on how it was checked: what was run live in the sample and which checks passed.
+- Show anything visible with real screenshots of the sample, as a Before/After table when behavior changes. Attach them with `gh pr create --attach './shot.png#alt'` and reference them in the body as `![alt](./shot.png)`.
+- Screenshots must not leak private data. Hide the EOS logs panel first (`LogsBtn` in the top bar). Look at every image for client, product, sandbox or deployment ids, user ids and display names before attaching it.
+- Draft the title and description and get them approved before pushing and opening the PR.
+- One concern per PR. Unrelated fixes found along the way go in their own branch and PR.
+
+## Style
+
+- C++: `.clang-format` (clang-format 16 via pre-commit), 4 spaces.
+- GDScript: tabs, `#region`/`#endregion` sections (see `script_template.gd`).
+- Everything else: 2 spaces (`.editorconfig`).
+- No comments in any language (`adr/0001-no-code-comments.md`). Put non-obvious decisions in a new `adr/NNNN-*.md` and known shortcuts in an issue. GDScript `##` API docs in the shipped addon, `#region`, and tool directives are allowed. Existing comments are baselined in `scripts/comment-baseline.json`. After deleting some, run `python3 scripts/check_comments.py --update` and commit the shrunk baseline. Never grow it.
+
+## Gotchas
+
+- The EOS SDK must be extracted manually into `thirdparty/eos-sdk/SDK/`. The submodule is an empty mirror used only by CI.
+- `sample/.env` holds dev credentials. Never commit it.
+- Attaching a native debugger on macOS needs Godot re-signed: `codesign --entitlements debug-entitlements.plist -f -s - <Godot.app>/Contents/MacOS/Godot`.

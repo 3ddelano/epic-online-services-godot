@@ -1,7 +1,6 @@
 class_name AchievementsView
 extends VBoxContainer
 
-# Local cache of achievements
 var achievements = {}
 
 @onready var _achievements_list = %AchievementsList
@@ -56,7 +55,6 @@ func _on_achievement_unlocked(data: Dictionary):
 	
 	_rebuild_ui()
 
-	# Show achievement unlocked notification
 	var notif = AchievementUnlockNotificationScene.instantiate()
 	Store.get_view("Notifications").add_notification(notif)
 	notif.from_achievement_data(achievements[data.achievement_id])

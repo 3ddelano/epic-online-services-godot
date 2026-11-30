@@ -8,6 +8,8 @@
 &nbsp;&nbsp;&nbsp;<img alt="Epic Online Services 1.19.1.2" src="https://img.shields.io/badge/-Epic Online Services 1.19.1.2-313131?style=for-the-badge&logo=epic-games&logoWidth=20&logoColor=white" />
 
 > Supports Windows x64, Linux x64/arm64, Android x64/arm64, MacOS, iOS arm64 (iphone/simulator)
+>
+> Android requires Godot 4.5+. All other platforms work with Godot 4.2+.
 
 > Disclaimer: This project is NOT affiliated with Epic Games Inc or Godot Engine. It doesn't endorse Epic Online
 > Services. This project and sample Godot scenes are provided solely for educational purposes and may or may not comply
@@ -214,7 +216,7 @@ This is a regular plugin for `Godot 4.2+`. To install the plugin follow the step
 
 #### Pre-requisites
 
-- Godot Engine 4.2+ (Get it here [Godot Engine Download](https://godotengine.org/download/))
+- Godot Engine 4.2+, or 4.5+ when exporting for Android (Get it here [Godot Engine Download](https://godotengine.org/download/))
 - Epic Online Services C SDK (Download from [Epic Developer Portal](https://dev.epicgames.com/portal/sdk))
 - Make sure you have accepted the Terms and Conditions
   for [Epic Online Services](https://www.epicgames.com/site/en-US/tos?lang=en-US)
@@ -317,6 +319,8 @@ and:
   Bootstrap the exported game executable (eg. `My Amazing Game.exe`)
 
 ## Exporting for Android
+
+Android exports require Godot 4.5 or newer.
 
 Use a community created [Android Export Plugin](https://github.com/uno1982/EOSG-android-exporter)
 
@@ -507,20 +511,3 @@ device and iOS arm64 simulator.
 
 - Not completed
   - Integrated Platform Interface
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-Only the Windows GDExtension binaries built from this repository (`libeosg.windows.*.dll`) are signed. They are built and signed automatically by [GitHub Actions](.github/workflows/build.yml). Third-party binaries shipped with the plugin (the Epic Online Services SDK and its redistributables) are signed by their own publishers.
-
-Team roles:
-
-- Committers and reviewers: [Delano Lourenco (@3ddelano)](https://github.com/3ddelano)
-- Approvers: [Delano Lourenco (@3ddelano)](https://github.com/3ddelano)
-
-### Privacy policy
-
-This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
-
-EOSG is a library for game developers. It only communicates with Epic Online Services when the game using it calls the Epic Online Services APIs. That communication is governed by [Epic Games' privacy policy](https://www.epicgames.com/site/privacypolicy) and the privacy policy of the game using it.

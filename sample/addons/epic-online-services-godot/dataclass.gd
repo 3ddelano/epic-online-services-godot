@@ -6,19 +6,14 @@
 class_name Dataclass extends RefCounted
 
 const __DEFAULT_OPTIONS__: Dictionary = {
-	# Whether to sort properties when printing
 	"sort_keys": true,
 
-	# Whether to include properties with null values in the to_dict() method
 	"include_null_in_dict": true,
 
-	# Whether to include properties with null values when printing
 	"include_null_in_print": true,
 
-	# Whether to print properties on newlines when printing
 	"print_newline": false,
 
-	# Names of properties to exclude when printing
 	"print_exclude": []
 }
 
@@ -33,7 +28,6 @@ func from_dict(p_dict: Dictionary):
 			printerr("Dataclass:from_dict: Error: Key \"%s\" not found in dataclass \"%s\"" % [key, __name__])
 			continue
 
-		# Check for types match
 		var typeof_expected = typeof(get(key))
 		var typeof_received = typeof(p_dict[key])
 		if typeof_expected != TYPE_NIL and typeof_received != typeof_expected and (
@@ -67,7 +61,6 @@ func _init(p_name: String, p_options: Dictionary = {}):
 	__options__ = __DEFAULT_OPTIONS__.duplicate()
 	set_meta("is_dataclass", true)
 
-	# Override options
 	for key in p_options:
 		__options__[key] = p_options[key]
 
@@ -118,14 +111,11 @@ func __variant_to_string(value, indent_level = 0, visited_objects = []) -> Strin
 			if value == null:
 				return "Object(null)"
 			elif (not value is Script) and value.has_meta("is_dataclass") and value.get_meta("is_dataclass"):
-				# Check for circular reference to prevent infinite recursion
 				if value in visited_objects:
 					return "%s(<circular reference>)" % value.__name__
 
-				# Create new visited_objects array with current object added
 				visited_objects.append(value)
 				
-				# Manually construct the string representation to avoid calling _to_string()
 				var all_props = value.__get_props()
 				var props = PackedStringArray()
 				

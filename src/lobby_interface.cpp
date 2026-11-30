@@ -8,7 +8,7 @@ void IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
-	int rtc_room_join_action_type = p_options->get("rtc_room_join_action_type");
+    int rtc_room_join_action_type = p_options->get("rtc_room_join_action_type");
 
     EOS_Lobby_CreateLobbyOptions options;
     memset(&options, 0, sizeof(options));
@@ -22,7 +22,7 @@ void IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
     options.bDisableHostMigration = VARIANT_TO_EOS_BOOL(p_options->get("disable_host_migration"));
     options.bEnableRTCRoom = VARIANT_TO_EOS_BOOL(p_options->get("enable_rtc_room"));
     options.bCrossplayOptOut = VARIANT_TO_EOS_BOOL(p_options->get("crossplay_opt_out"));
-	options.RTCRoomJoinActionType = static_cast<EOS_ELobbyRTCRoomJoinActionType>(rtc_room_join_action_type);
+    options.RTCRoomJoinActionType = static_cast<EOS_ELobbyRTCRoomJoinActionType>(rtc_room_join_action_type);
 
     Variant local_rtc_options = p_options->get("local_rtc_options");
     EOS_Lobby_LocalRTCOptions localRTCOptions;
@@ -142,14 +142,14 @@ void IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_MSG(p_lobby_details->get_internal(), "Error joining lobby. EOSGLobbyDetails is null.");
 
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-	int rtc_room_join_action_type = p_options->get("rtc_room_join_action_type");
+    int rtc_room_join_action_type = p_options->get("rtc_room_join_action_type");
 
     EOS_Lobby_JoinLobbyOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_JOINLOBBY_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.bPresenceEnabled = VARIANT_TO_EOS_BOOL(p_options->get("presence_enabled"));
-	options.RTCRoomJoinActionType = static_cast<EOS_ELobbyRTCRoomJoinActionType>(rtc_room_join_action_type);
+    options.RTCRoomJoinActionType = static_cast<EOS_ELobbyRTCRoomJoinActionType>(rtc_room_join_action_type);
     Variant local_rtc_options = p_options->get("local_rtc_options");
     EOS_Lobby_LocalRTCOptions localRTCOptions;
     memset(&localRTCOptions, 0, sizeof(localRTCOptions));
@@ -175,7 +175,7 @@ void IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_lobbyInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
-	int rtc_room_join_action_type = p_options->get("rtc_room_join_action_type");
+    int rtc_room_join_action_type = p_options->get("rtc_room_join_action_type");
 
     EOS_Lobby_JoinLobbyByIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -183,7 +183,7 @@ void IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.LobbyId = lobby_id.get_data();
     options.bPresenceEnabled = VARIANT_TO_EOS_BOOL(p_options->get("presence_enabled"));
-	options.RTCRoomJoinActionType = static_cast<EOS_ELobbyRTCRoomJoinActionType>(rtc_room_join_action_type);
+    options.RTCRoomJoinActionType = static_cast<EOS_ELobbyRTCRoomJoinActionType>(rtc_room_join_action_type);
     Variant local_rtc_options = p_options->get("local_rtc_options");
     EOS_Lobby_LocalRTCOptions localRTCOptions;
     memset(&localRTCOptions, 0, sizeof(localRTCOptions));

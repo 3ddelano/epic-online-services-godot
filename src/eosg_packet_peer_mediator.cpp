@@ -1,20 +1,6 @@
 /****************************************
  * EOSGPacketPeerMediator
  * Author: Dallin Lovin aka LowFire
- * Description: Manages EOSG multiplayer instances when they are active.
- * Multiplayer instances register their socket id with the mediator when
- * they become active and unregister their socket id when they close.
- * The mediator receives packets from the EOS P2P interface every process
- * frame and sorts those packets according to their destination socket so
- * that the appropriate multiplayer instance can poll them later. The mediator
- * receives EOS notifications and fowards it to the appropriate multiplayer
- * instance according to the socket the notification was received from.
- * Mediator manages incoming connection requests and forwards them to the
- * appropriate multiplayer instance according to the socket id of the
- * connection request. If there is no matching socket from any of the active
- * multiplayer instances, the mediator will hold onto the connection request
- * until either a multiplayer instance opens with a matching socket or until
- * the connection request times out.
  ****************************************/
 
 #include "eosg_packet_peer_mediator.h"
@@ -25,6 +11,7 @@ EOSGPacketPeerMediator *EOSGPacketPeerMediator::singleton = nullptr;
 
 void EOSGPacketPeerMediator::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_connect_interface_login"), &EOSGPacketPeerMediator::_on_connect_interface_login);
+    ClassDB::bind_method(D_METHOD("_on_connect_interface_create_user"), &EOSGPacketPeerMediator::_on_connect_interface_create_user);
     ClassDB::bind_method(D_METHOD("_on_process_frame"), &EOSGPacketPeerMediator::_on_process_frame);
     ClassDB::bind_method(D_METHOD("get_connection_request_count"), &EOSGPacketPeerMediator::get_connection_request_count);
     ClassDB::bind_method(D_METHOD("get_packet_count_for_socket", "socket_id"), &EOSGPacketPeerMediator::get_packet_count_for_socket);
@@ -40,15 +27,6 @@ void EOSGPacketPeerMediator::_bind_methods() {
     ADD_SIGNAL(MethodInfo("connection_request_removed", PropertyInfo(Variant::DICTIONARY, "callback_data")));
 }
 
-/****************************************
- * _on_process_frame
- * Description: Method is connected to the game main loop's process signal so
- * that it can execute every process frame (see _init()). Checks if there are
- * any packets available from the incoming packet queue. If there are, receives
- * the packet and sorts it into separate queues according to it's destination socket. Packets that
- * are peer id packets (packets with EVENT_RECIEVE_PEER_ID) and pushed to the front. Packets will
- * stop being polled if the queue size limit is reached.
- ****************************************/
 void EOSGPacketPeerMediator::_on_process_frame() {
     if (socket_packet_queues.size() == 0)
         return;
@@ -87,8 +65,8 @@ void EOSGPacketPeerMediator::_on_process_frame() {
 
         if (next_packet_available) {
             PackedByteArray packet_data;
-            packet_data.resize(max_packet_size);
-            uint32_t buffer_size;
+            packet_data.resize(max_packet_size > 0 ? max_packet_size : 1);
+            uint32_t buffer_size = 0;
             uint8_t channel;
             EOS_P2P_SocketId socket;
             EOS_ProductUserId remote_user;
@@ -98,8 +76,15 @@ void EOSGPacketPeerMediator::_on_process_frame() {
             ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to get packet! Invalid parameters.");
             ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_NotFound, "Failed to get packet! Packet is too large. This should not have happened.");
 
+            if (result != EOS_EResult::EOS_Success) {
+                break;
+            }
+            if (buffer_size < static_cast<uint32_t>(EOSGMultiplayerPeer::PACKET_HEADER_SIZE)) {
+                continue;
+            }
+
             if (!socket_packet_queues.has(socket_id_str))
-                return; //invalid socket. Drop the packet.
+                return;
 
             PacketData packet;
             packet.store(packet_data.ptrw(), max_packet_size);
@@ -119,14 +104,6 @@ void EOSGPacketPeerMediator::_on_process_frame() {
     } while (next_packet_available);
 }
 
-/****************************************
- * poll_next_packet
- * Parameters:
- *   socket_id - The socket to poll a packet from.
- *   out_packet - An out parameter that returns the polled packet.
- * Description: Polls the next packet available for the given socket.
- * Returns true if a packet has been successfully polled. False otherwise.
- ****************************************/
 bool EOSGPacketPeerMediator::poll_next_packet(const String &socket_id, PacketData *out_packet) {
     if (!socket_packet_queues.has(socket_id))
         return false;
@@ -139,13 +116,6 @@ bool EOSGPacketPeerMediator::poll_next_packet(const String &socket_id, PacketDat
     return true;
 }
 
-/****************************************
- * register_peer
- * Parameters:
- *   peer - The peer to be registered with the mediator.
- * Description: Registers a peer and it's socket with the mediator.
- * Once registered, a peer can receive packets, EOS notifications, and connection requests.
- ****************************************/
 bool EOSGPacketPeerMediator::register_peer(EOSGMultiplayerPeer *peer) {
     ERR_FAIL_COND_V_MSG(!initialized, false, "Failed to register peer. EOSGPacketPeerMediator has not been initialized. Call EOSGPacketPeerMediator.init() before starting a multiplayer instance.");
     ERR_FAIL_COND_V_MSG(peer->get_socket().is_empty(), false, "Failed to register peer. Peer is not active.");
@@ -159,14 +129,6 @@ bool EOSGPacketPeerMediator::register_peer(EOSGMultiplayerPeer *peer) {
     return true;
 }
 
-/****************************************
- * unregister_peer
- * Parameters:
- *   peer - The peer to be unregistered with the mediator.
- * Description: Unregisteres a peer and it's socket with the mediator.
- * Peers can no longer receive packets, notifications, or connection requests once this is done.
- * unregistration usually happens when a peer closes.
- ****************************************/
 void EOSGPacketPeerMediator::unregister_peer(EOSGMultiplayerPeer *peer) {
     if (!active_peers.has(peer->get_socket()))
         return;
@@ -176,26 +138,12 @@ void EOSGPacketPeerMediator::unregister_peer(EOSGMultiplayerPeer *peer) {
     active_peers.erase(peer->get_socket());
 }
 
-/****************************************
- * clear_packet_queue
- * Parameters:
- *   socket_id - The socket to clear packets from.
- * Description: Removes all packets queued for the given socket.
- ****************************************/
 void EOSGPacketPeerMediator::clear_packet_queue(const String &socket_id) {
     ERR_FAIL_COND_MSG(!socket_packet_queues.has(socket_id), vformat("Failed to clear packet queue for socket \"%s\". Socket was not registered.", socket_id));
 
     socket_packet_queues[socket_id].clear();
 }
 
-/****************************************
- * clear_packets_from_remote_user
- * Parameters:
- *   socket_id - The socket to clear packets from.
- *	remote_user_id - The user to remove packets from.
- * Description: Removes all packets queued for the given socket and from the given remote user.
- * This is usually called when a peer disconnects. All packets from that peer are removed.
- ****************************************/
 void EOSGPacketPeerMediator::clear_packets_from_remote_user(const String &socket_id, const String &remote_user_id) {
     ERR_FAIL_COND_MSG(!socket_packet_queues.has(socket_id), vformat("Failed to clear packet queue for socket \"%s\". Socket was not registered.", socket_id));
 
@@ -210,11 +158,6 @@ void EOSGPacketPeerMediator::clear_packets_from_remote_user(const String &socket
     }
 }
 
-/****************************************
- * _init
- * Description: Initialized EOSGPacketPeerMediator. Connects _on_process_frame to the
- * main loop's process signal. Adds EOS callbacks so that it can receive notifications.
- ****************************************/
 void EOSGPacketPeerMediator::_init() {
     ERR_FAIL_COND_MSG(EOSGMultiplayerPeer::get_local_user_id().is_empty(), "Failed to initialize EOSGPacketPeerMediator. Local user id has not been set.");
     if (initialized)
@@ -224,7 +167,6 @@ void EOSGPacketPeerMediator::_init() {
     ERR_FAIL_COND_MSG(!main_loop->has_signal("process_frame"), "Failed to initialize EOSGPacketPeerMediator. Main loop does not have the process_frame() signal.");
     main_loop->connect("process_frame", process_frame_callback);
 
-    //Register callbacks
     _add_connection_closed_callback();
     _add_connection_established_callback();
     _add_connection_interrupted_callback();
@@ -233,11 +175,6 @@ void EOSGPacketPeerMediator::_init() {
     initialized = true;
 }
 
-/****************************************
- * _terminate
- * Description: Terminates EOSGPacketPeerMediator. Disconnects from the
- * main loop's process signal. Removes all EOS callbacks.
- ****************************************/
 void EOSGPacketPeerMediator::_terminate() {
     if (!initialized)
         return;
@@ -245,7 +182,6 @@ void EOSGPacketPeerMediator::_terminate() {
     MainLoop *main_loop = Engine::get_singleton()->get_main_loop();
     main_loop->disconnect("process_frame", process_frame_callback);
 
-    //Unregister callbacks
     IEOS::get_singleton()->_p2p_remove_notify_peer_connection_established(connection_established_callback_id);
     IEOS::get_singleton()->_p2p_remove_notify_peer_connection_interrupted(connection_interrupted_callback_id);
     IEOS::get_singleton()->_p2p_remove_notify_peer_connection_closed(connection_closed_callback_id);
@@ -257,8 +193,8 @@ void EOSGPacketPeerMediator::_terminate() {
 /****************************************
  * get_packet_count_from_remote_user
  * Parameters:
- *	remote_user - The user to count packets for.
- * 	socket_id - The socket to count packets for.
+ *   remote_user - The user to count packets for.
+ *   socket_id - The socket to count packets for.
  * Description: Counts the number of packets from the given remote user and for
  * the given socket. Returns the packet count.
  ****************************************/
@@ -273,13 +209,6 @@ int EOSGPacketPeerMediator::get_packet_count_from_remote_user(const String &remo
     return ret;
 }
 
-/****************************************
- * next_packet_is_peer_id_packet
- * Parameters:
- * 	socket_id - The socket to check
- * Description: Checks if there is a peer id packet queued for the given socket.
- * Returns true if there is, false otherwise.
- ****************************************/
 bool EOSGPacketPeerMediator::next_packet_is_peer_id_packet(const String &socket_id) {
     ERR_FAIL_COND_V_MSG(!socket_packet_queues.has(socket_id), false, "Failed to check next packet. Socket \"%s\" does not exist.");
     if (socket_packet_queues[socket_id].size() == 0)
@@ -291,13 +220,6 @@ bool EOSGPacketPeerMediator::next_packet_is_peer_id_packet(const String &socket_
     return false;
 }
 
-/****************************************
- * _on_peer_connection_established
- * Parameters:
- * 	data - Data returned from the notification
- * Description: An EOS callback that is called when a connection is established with a peer.
- * Forwards the data to the appropriate multiplayer instance using the socket id provided in the data.
- ****************************************/
 void EOS_CALL EOSGPacketPeerMediator::_on_peer_connection_established(const EOS_P2P_OnPeerConnectionEstablishedInfo *data) {
     String socket_id = data->SocketId->SocketName;
     if (!singleton->active_peers.has(socket_id))
@@ -305,13 +227,6 @@ void EOS_CALL EOSGPacketPeerMediator::_on_peer_connection_established(const EOS_
     singleton->active_peers[socket_id]->peer_connection_established_callback(data);
 }
 
-/****************************************
- * _on_peer_connection_interrupted
- * Parameters:
- * 	data - Data returned from the notification
- * Description: An EOS callback that is called when the connection with a peer is interrupted.
- * Forwards the data to the appropriate multiplayer instance using the socket id provided in the data.
- ****************************************/
 void EOS_CALL EOSGPacketPeerMediator::_on_peer_connection_interrupted(const EOS_P2P_OnPeerConnectionInterruptedInfo *data) {
     String socket_id = data->SocketId->SocketName;
     if (!singleton->active_peers.has(socket_id))
@@ -319,18 +234,8 @@ void EOS_CALL EOSGPacketPeerMediator::_on_peer_connection_interrupted(const EOS_
     singleton->active_peers[socket_id]->peer_connection_interrupted_callback(data);
 }
 
-/****************************************
- * _on_remote_connection_closed
- * Parameters:
- * 	data - Data returned from the notification
- * Description: An EOS callback that is called when the connection with a peer is closed.
- * Checks to see if there were any connection requests associated with the closed connection.
- * If so, it removes that connection request. Forwards the data to the appropriate multiplayer instance using
- * the socket id provided in the data.
- ****************************************/
 void EOS_CALL EOSGPacketPeerMediator::_on_remote_connection_closed(const EOS_P2P_OnRemoteConnectionClosedInfo *data) {
     String socket_name = data->SocketId->SocketName;
-    //Check if any connection requests need to be removed.
     List<ConnectionRequestData>::Element *e = singleton->pending_connection_requests.front();
     for (; e != nullptr; e = e->next()) {
         String request_remote_user_id = e->get().remote_user_id;
@@ -351,22 +256,12 @@ void EOS_CALL EOSGPacketPeerMediator::_on_remote_connection_closed(const EOS_P2P
     singleton->active_peers[socket_name]->remote_connection_closed_callback(data);
 }
 
-/****************************************
- * _on_incoming_connection_request
- * Parameters:
- * 	data - Data returned from the notification
- * Description: An EOS callback that is called when a connection request is received.
- * Checks if there are any peers available to receive the connection request using
- * the destination socket id. If there isn't, stores the connection request for later.
- * If there is, forward the connection request to that multiplayer instance.
- ****************************************/
 void EOS_CALL EOSGPacketPeerMediator::_on_incoming_connection_request(const EOS_P2P_OnIncomingConnectionRequestInfo *data) {
     ConnectionRequestData request_data;
     request_data.local_user_id = eosg_product_user_id_to_string(data->LocalUserId);
     request_data.remote_user_id = eosg_product_user_id_to_string(data->RemoteUserId);
     request_data.socket_name = data->SocketId->SocketName;
     if (!singleton->active_peers.has(request_data.socket_name)) {
-        //Hold onto the connection request just in case a socket does get opened with this socket id
         singleton->pending_connection_requests.push_back(request_data);
         Dictionary ret;
         ret["local_user_id"] = request_data.local_user_id;
@@ -378,16 +273,6 @@ void EOS_CALL EOSGPacketPeerMediator::_on_incoming_connection_request(const EOS_
     singleton->active_peers[request_data.socket_name]->connection_request_callback(request_data);
 }
 
-/****************************************
- * _on_connect_interface_login
- * Parameters:
- * 	data - Contains info about the login.
- * Description: Called when the user logs into the connect interface. Sets the
- * local user id received from the login and initializes EOSGPacketPeerMediator.
- * If a different user logs in later (e.g. the player logs out and logs in with
- * another account without restarting the game), the P2P notifications are
- * re-registered for the new local user id.
- ****************************************/
 void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
     int result_code = data["result_code"];
     if (static_cast<EOS_EResult>(result_code) != EOS_EResult::EOS_Success) {
@@ -396,17 +281,10 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
     String local_user_id = data["local_user_id"];
     ERR_FAIL_COND_MSG(local_user_id.is_empty(), "Local user id was not set on connect interface login.");
 
-    // Same user logging in again (e.g. refreshing an expiring Connect token): nothing to do.
     if (initialized && local_user_id == EOSGMultiplayerPeer::get_local_user_id()) {
         return;
     }
 
-    // A different product user logged in. The P2P notifications (connection request,
-    // established, interrupted, closed) are added with a specific LocalUserId, so the
-    // ones registered for the previous user never fire for the new one: incoming
-    // connection requests addressed to the new user are silently missed. Remove them
-    // and add them again for the new user. Pending connection requests were addressed
-    // to the previous user and are dropped.
     if (initialized) {
         _terminate();
         pending_connection_requests.clear();
@@ -416,12 +294,10 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
     _init();
 }
 
-/****************************************
- * _add_connection_established_callback
- * Parameters:
- * Description: Adds the peer connection established callback. This is called
- * in _init()
- ****************************************/
+void EOSGPacketPeerMediator::_on_connect_interface_create_user(Dictionary data) {
+    _on_connect_interface_login(data);
+}
+
 bool EOSGPacketPeerMediator::_add_connection_established_callback() {
     String local_user_id_str = EOSGMultiplayerPeer::get_local_user_id();
     EOS_ProductUserId local_user_id = eosg_string_to_product_user_id(local_user_id_str.utf8().get_data());
@@ -435,11 +311,6 @@ bool EOSGPacketPeerMediator::_add_connection_established_callback() {
     return true;
 }
 
-/****************************************
- * _add_connection_interrupted_callback
- * Description: Adds the peer connection interrupted callback. This is called
- * in _init()
- ****************************************/
 bool EOSGPacketPeerMediator::_add_connection_interrupted_callback() {
     String local_user_id_str = EOSGMultiplayerPeer::get_local_user_id();
     EOS_ProductUserId local_user_id = eosg_string_to_product_user_id(local_user_id_str.utf8().get_data());
@@ -453,11 +324,6 @@ bool EOSGPacketPeerMediator::_add_connection_interrupted_callback() {
     return true;
 }
 
-/****************************************
- * _add_connection_closed_callback
- * Description: Adds the peer connection closed callback. This is called
- * in _init()
- ****************************************/
 bool EOSGPacketPeerMediator::_add_connection_closed_callback() {
     String local_user_id_str = EOSGMultiplayerPeer::get_local_user_id();
     EOS_ProductUserId local_user_id = eosg_string_to_product_user_id(local_user_id_str.utf8().get_data());
@@ -471,11 +337,6 @@ bool EOSGPacketPeerMediator::_add_connection_closed_callback() {
     return true;
 }
 
-/****************************************
- * _add_connection_request_callback
- * Description: Adds the peer connection request callback. This is called
- * in _init()
- ****************************************/
 bool EOSGPacketPeerMediator::_add_connection_request_callback() {
     String local_user_id_str = EOSGMultiplayerPeer::get_local_user_id();
     EOS_ProductUserId local_user_id = eosg_string_to_product_user_id(local_user_id_str.utf8().get_data());
@@ -489,14 +350,6 @@ bool EOSGPacketPeerMediator::_add_connection_request_callback() {
     return true;
 }
 
-/****************************************
- * _forward_pending_connection_requests
- * Parameters:
- *	peer - The peer to forward connection requests to.
- * Description: Attempts to forward any pending connection requests to the given multiplayer instance.
- * If none of the pending requests match the multiplayer instance's socket, then no connection requests
- * are forwarded.
- ****************************************/
 void EOSGPacketPeerMediator::_forward_pending_connection_requests(EOSGMultiplayerPeer *peer) {
     List<ConnectionRequestData>::Element *e = pending_connection_requests.front();
     List<List<ConnectionRequestData>::Element *> del;
@@ -516,12 +369,6 @@ void EOSGPacketPeerMediator::_forward_pending_connection_requests(EOSGMultiplaye
     }
 }
 
-/****************************************
- * EOSGPacketPeerMediator
- * Description: Default constructor. Sets the singleton. Connects
- * to the connect interface login callback so that the class knows
- * when to initialize.
- ****************************************/
 EOSGPacketPeerMediator::EOSGPacketPeerMediator() {
     ERR_FAIL_COND_MSG(singleton != nullptr, "EOSGPacketPeerMediator already initialized");
     singleton = this;
@@ -530,12 +377,11 @@ EOSGPacketPeerMediator::EOSGPacketPeerMediator() {
 
     connect_interface_login_callback = Callable(this, "_on_connect_interface_login");
     IEOS::get_singleton()->connect("connect_interface_login_callback", connect_interface_login_callback);
+
+    connect_interface_create_user_callback = Callable(this, "_on_connect_interface_create_user");
+    IEOS::get_singleton()->connect("connect_interface_create_user_callback", connect_interface_create_user_callback);
 }
 
-/****************************************
- * !EOSGPacketPeerMediator
- * Description: Destructor. Sets singleton to null.
- ****************************************/
 EOSGPacketPeerMediator::~EOSGPacketPeerMediator() {
     if (singleton != this)
         return;

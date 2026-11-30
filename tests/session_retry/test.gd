@@ -66,7 +66,7 @@ func run():
 	})
 	options_ref = weakref(options)
 	eos.sessions_interface_update_session(options)
-	options = null # Only the native asynchronous operation now owns the options.
+	options = null
 	var retries = int(OS.get_environment("EOSG_TEST_RETRIES"))
 	var result = int(OS.get_environment("EOSG_TEST_RESULT"))
 	var unsafe_replay = OS.get_environment("EOSG_TEST_UNSAFE_REPLAY") == "1"

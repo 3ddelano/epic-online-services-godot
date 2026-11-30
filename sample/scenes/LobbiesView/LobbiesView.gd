@@ -18,7 +18,7 @@ const Skins = {
 }
 
 const MAX_PLAYERS = 6
-const MAP_ATTRIBUTE_KEY = "LEVEL" # To match with EOS Lobbies sample
+const MAP_ATTRIBUTE_KEY = "LEVEL"
 const SKIN_ATTRIBUTE_KEY = "SKIN"
 const OWNER_NAME_ATTRIBUTE_KEY = "OWNER_NAME"
 const USERNAME_ATTRIBUTE_KEY = "USER_NAME"
