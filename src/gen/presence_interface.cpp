@@ -1,5 +1,5 @@
 #include "ieos.h"
-using namespace std;
+using namespace godot;
 
 Dictionary IEOS::presence_interface_copy_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_presenceInterface, {});

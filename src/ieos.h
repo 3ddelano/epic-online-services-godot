@@ -241,12 +241,7 @@ public:
 
 #include "gen/progression_snapshot_interface_methods.h"
 
-    Dictionary presence_interface_copy_presence(Ref<RefCounted> options);
-    Dictionary presence_interface_create_presence_modification(Ref<RefCounted> options);
-    Dictionary presence_interface_get_join_info(Ref<RefCounted> options);
-    bool presence_interface_has_presence(Ref<RefCounted> options);
-    void presence_interface_query_presence(Ref<RefCounted> options);
-    void presence_interface_set_presence(Ref<RefCounted> options);
+#include "gen/presence_interface_methods.h"
 
     Dictionary lobby_interface_copy_lobby_details(Ref<RefCounted> options);
     Dictionary lobby_interface_copy_lobby_details_by_invite_id(Ref<RefCounted> options);

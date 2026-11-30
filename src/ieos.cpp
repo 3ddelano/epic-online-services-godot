@@ -160,12 +160,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(playerdatastorage_interface_read_file);
 #include "gen/playerdatastorage_interface_bind_methods.h"
     IEOS_BIND_METHOD(playerdatastorage_interface_write_file);
-    IEOS_BIND_METHOD(presence_interface_copy_presence);
-    IEOS_BIND_METHOD(presence_interface_create_presence_modification);
-    IEOS_BIND_METHOD(presence_interface_get_join_info);
-    IEOS_BIND_METHOD(presence_interface_has_presence);
-    IEOS_BIND_METHOD(presence_interface_query_presence);
-    IEOS_BIND_METHOD(presence_interface_set_presence);
+#include "gen/presence_interface_bind_methods.h"
 #include "gen/progression_snapshot_interface_bind_methods.h"
 #include "gen/reports_interface_bind_methods.h"
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_render);
@@ -300,10 +295,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(playerdatastorage_interface_write_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_write_file_data_callback);
 #include "gen/playerdatastorage_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(presence_interface_join_game_accepted_callback);
-    IEOS_BIND_SIGNAL(presence_interface_presence_changed_callback);
-    IEOS_BIND_SIGNAL(presence_interface_query_presence_callback);
-    IEOS_BIND_SIGNAL(presence_interface_set_presence_callback);
+#include "gen/presence_interface_bind_signals.h"
 #include "gen/progression_snapshot_interface_bind_signals.h"
 #include "gen/reports_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_render);

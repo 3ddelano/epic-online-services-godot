@@ -1,0 +1,4 @@
+IEOS_BIND_SIGNAL(presence_interface_join_game_accepted_callback);
+IEOS_BIND_SIGNAL(presence_interface_presence_changed_callback);
+IEOS_BIND_SIGNAL(presence_interface_query_presence_callback);
+IEOS_BIND_SIGNAL(presence_interface_set_presence_callback);
