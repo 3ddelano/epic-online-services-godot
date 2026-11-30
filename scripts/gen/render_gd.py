@@ -66,7 +66,11 @@ def _indent(lines):
 
 
 def _enum(enum):
-    return [f"\tenum {enum.name} {{", *[f"\t\t{name} = {value}," for name, value in enum.members], "\t}", ""]
+    lines = [f"\tenum {enum.name} {{"]
+    for (name, value), doc in zip(enum.members, enum.docs or [()] * len(enum.members)):
+        lines += [f"\t\t## {line or '[br]'}" for line in doc]
+        lines.append(f"\t\t{name} = {value},")
+    return [*lines, "\t}", ""]
 
 
 def render(iface):

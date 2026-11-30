@@ -13,6 +13,7 @@ UNION = re.compile(r"union\s*\{([^{}]*)\}\s*(\w+)")
 DECLARATION = re.compile(r"(.*?)\s*\b(\w+)\s*(\[[^\]]+\])?")
 TYPEDEF = re.compile(r"\btypedef\s+(\w+)\s+(\w+)\s*;")
 DIRECTIVE = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.M)
+DOC_COMMENT = re.compile(r"/\*\*(.*?)\*/", re.S)
 
 
 class SdkError(Exception):
@@ -47,6 +48,7 @@ class Struct:
 class EnumMember:
     name: str
     value: str | None
+    doc: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -85,8 +87,24 @@ def normalize_type(text):
     return re.sub(r"\*(?=\w)", "* ", text)
 
 
+def _blank(text):
+    return re.sub(r"[^\n]", " ", text)
+
+
 def strip_comments(source):
-    return COMMENT_OR_STRING.sub(lambda m: m.group(0) if m.group(0).startswith('"') else " ", source)
+    return COMMENT_OR_STRING.sub(lambda m: m.group(0) if m.group(0).startswith('"') else _blank(m.group(0)), source)
+
+
+def _doc(text):
+    comments = DOC_COMMENT.findall(text)
+    if not comments:
+        return ()
+    lines = [re.sub(r"^\s*\*?\s?", "", line).rstrip() for line in comments[-1].split("\n")]
+    while lines and not lines[0].strip():
+        lines = lines[1:]
+    while lines and not lines[-1].strip():
+        lines = lines[:-1]
+    return tuple(line.strip() for line in lines)
 
 
 def _declaration(text, where):
@@ -111,16 +129,17 @@ def _union(match, unions, where):
     return f"union {name}"
 
 
-def _enum_members(body, where):
-    members = []
-    for text in body.split(","):
-        text = " ".join(text.split())
-        if not text:
-            continue
-        match = ENUM_MEMBER.fullmatch(text)
-        if not match:
-            raise SdkError(f"{where}: cannot parse enum member {text!r}")
-        members.append(EnumMember(match.group(1), match.group(2)))
+def _enum_members(body, raw, where):
+    members, start = [], 0
+    for part in body.split(","):
+        end = start + len(part)
+        text = " ".join(part.split())
+        if text:
+            match = ENUM_MEMBER.fullmatch(text)
+            if not match:
+                raise SdkError(f"{where}: cannot parse enum member {text!r}")
+            members.append(EnumMember(match.group(1), match.group(2), _doc(raw[start:end])))
+        start = end + 1
     return tuple(members)
 
 
@@ -139,7 +158,7 @@ def load(include_dir):
     for header in headers:
         raw = header.read_text(encoding="utf-8")
         stripped = strip_comments(raw)
-        source = DIRECTIVE.sub("", stripped)
+        source = DIRECTIVE.sub(lambda m: _blank(m.group(0)), stripped)
         where = header.name
         found = FUNCTION.findall(source)
         if len(found) != source.count("EOS_DECLARE_FUNC("):
@@ -160,11 +179,13 @@ def load(include_dir):
             raise SdkError(f"{where}: some EOS_DECLARE_CALLBACK declarations did not parse")
         for name, info in found:
             _add(callbacks, name, info, where)
-        found = ENUM.findall(source)
+        found = list(ENUM.finditer(source))
         if len(found) != source.count("EOS_ENUM("):
             raise SdkError(f"{where}: some EOS_ENUM declarations did not parse")
-        for name, body in found:
-            _add(enums, name, _enum_members(body, f"{where}:{name}"), where)
+        for match in found:
+            name, body = match.groups()
+            members = _enum_members(body, raw[match.start(2):match.end(2)], f"{where}:{name}")
+            _add(enums, name, members, where)
         for base, name in TYPEDEF.findall(source):
             _add(typedefs, name, base, where)
         for name, value in DEFINE.findall(stripped):
