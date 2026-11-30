@@ -245,19 +245,6 @@ static Variant eosg_mods_mod_info_to_dict_and_release(EOS_Mods_ModInfo *modsInfo
     return ret;
 }
 
-static Variant eosg_mods_mod_identifier_to_dict(const EOS_Mod_Identifier *mod) {
-    if (mod == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["namespace_id"] = EOSG_GET_STRING(mod->NamespaceId);
-    ret["item_id"] = EOSG_GET_STRING(mod->ItemId);
-    ret["artifact_id"] = EOSG_GET_STRING(mod->ArtifactId);
-    ret["title"] = EOSG_GET_STRING(mod->Title);
-    ret["version"] = EOSG_GET_STRING(mod->Version);
-    return ret;
-}
-
 static Variant eosg_presence_presence_info_to_dict_and_release(EOS_Presence_Info *presence) {
     if (presence == nullptr) {
         return Variant();

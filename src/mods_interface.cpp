@@ -76,7 +76,7 @@ void IEOS::mods_interface_install_mod(Ref<RefCounted> p_options) {
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["mod"] = eosg_mods_mod_identifier_to_dict(data->Mod);
+        ret["mod"] = client_data->get("mod");
         IEOS::get_singleton()->emit_signal_deferred("mods_interface_install_mod_callback", ret);
     });
 }
@@ -114,7 +114,7 @@ void IEOS::mods_interface_uninstall_mod(Ref<RefCounted> p_options) {
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["mod"] = eosg_mods_mod_identifier_to_dict(data->Mod);
+        ret["mod"] = client_data->get("mod");
         IEOS::get_singleton()->emit_signal_deferred("mods_interface_uninstall_mod_callback", ret);
     });
 }
@@ -152,7 +152,7 @@ void IEOS::mods_interface_update_mod(Ref<RefCounted> p_options) {
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["mod"] = eosg_mods_mod_identifier_to_dict(data->Mod);
+        ret["mod"] = client_data->get("mod");
         IEOS::get_singleton()->emit_signal_deferred("mods_interface_update_mod_callback", ret);
     });
 }
