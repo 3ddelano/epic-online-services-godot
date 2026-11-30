@@ -39,16 +39,16 @@ func _on_custom_invite_rejected_callback(data: Dictionary):
 	print("--- Custom Invites: custom_invite_rejected_callback: ", data)
 
 func _on_request_to_join_received_callback(data: Dictionary):
-	print("--- Custom Invites: request_to_join_received_callback: ", EOS.result_str(data))
+	print("--- Custom Invites: request_to_join_received_callback: ", data)
 
 func _on_request_to_join_response_received_callback(data: Dictionary):
-	print("--- Custom Invites: request_to_join_response_received_callback: ", EOS.result_str(data))
+	print("--- Custom Invites: request_to_join_response_received_callback: ", data)
 
 func _on_request_to_join_accepted_callback(data: Dictionary):
-	print("--- Custom Invites: request_to_join_accepted_callback: ", EOS.result_str(data))
+	print("--- Custom Invites: request_to_join_accepted_callback: ", data)
 
 func _on_request_to_join_rejected_callback(data: Dictionary):
-	print("--- Custom Invites: request_to_join_rejected_callback: ", EOS.result_str(data))
+	print("--- Custom Invites: request_to_join_rejected_callback: ", data)
 
 func _on_send_invite_btn_pressed():
 	var set_invite_opts = EOS.CustomInvites.SetCustomInviteOptions.new()
