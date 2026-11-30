@@ -8,7 +8,7 @@ from naming import lower_first, plural, singular, snake
 OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
-OPTION_ARRAY_TYPES = {"const char**": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
+OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
                       "EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool"}

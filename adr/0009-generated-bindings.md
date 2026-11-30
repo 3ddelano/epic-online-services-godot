@@ -69,4 +69,4 @@ Not generated, because they are logic rather than mapping: the `heos/` high-leve
 - Fixing a pattern means changing the generator once, and the diff shows every function it touches.
 - Generated files must not be edited by hand. Change the spec or the generator and rerun `python3 scripts/gen`.
 - Regenerating needs the SDK extracted locally, like building does.
-- Achievements, CustomInvites, Friends, KWS, Leaderboards, Metrics, ProgressionSnapshot, Reports, Sanctions, Stats and UserInfo are generated so far, and Connect and PlayerDataStorage in part (`specs/connect.gd`, `specs/player_data_storage.gd`). Until the others move, `src/` mixes generated and hand-written interfaces.
+- Achievements, CustomInvites, Friends, KWS, Leaderboards, Metrics, ProgressionSnapshot, Reports, Sanctions, Stats and UserInfo are generated so far, and Connect, PlayerDataStorage and TitleStorage in part (`specs/connect.gd`, `specs/player_data_storage.gd`, `specs/title_storage.gd`). Until the others move, `src/` mixes generated and hand-written interfaces.

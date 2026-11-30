@@ -436,19 +436,7 @@ static Variant eosg_playerdatastorage_file_tranfer_request_to_wrapper(EOS_HPlaye
     EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGPlayerDataStorageFileTransferRequest);
 }
 
-static Variant eosg_titlestorage_file_metadata_to_dict_and_release(EOS_TitleStorage_FileMetadata *metadata) {
-    if (metadata == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["file_size_bytes"] = metadata->FileSizeBytes;
-    ret["md5_hash"] = EOSG_GET_STRING(metadata->MD5Hash);
-    ret["filename"] = EOSG_GET_STRING(metadata->Filename);
-    ret["unencrypted_data_size_bytes"] = metadata->UnencryptedDataSizeBytes;
-    EOS_TitleStorage_FileMetadata_Release(metadata);
-    return ret;
-}
+#include "gen/titlestorage_interface_utils.h"
 
 static Variant eosg_titlestorage_file_tranfer_request_to_wrapper(EOS_HTitleStorageFileTransferRequest request) {
     EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGTitleStorageFileTransferRequest);

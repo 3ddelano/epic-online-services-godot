@@ -241,13 +241,8 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(sessions_interface_update_session);
     IEOS_BIND_METHOD(sessions_interface_update_session_modification);
 #include "gen/stats_interface_bind_methods.h"
-    IEOS_BIND_METHOD(titlestorage_interface_copy_file_metadata_at_index);
-    IEOS_BIND_METHOD(titlestorage_interface_copy_file_metadata_by_filename);
-    IEOS_BIND_METHOD(titlestorage_interface_delete_cache);
-    IEOS_BIND_METHOD(titlestorage_interface_get_file_metadata_count);
-    IEOS_BIND_METHOD(titlestorage_interface_query_file);
-    IEOS_BIND_METHOD(titlestorage_interface_query_file_list);
     IEOS_BIND_METHOD(titlestorage_interface_read_file);
+#include "gen/titlestorage_interface_bind_methods.h"
     IEOS_BIND_METHOD(ui_interface_acknowledge_event_id);
     IEOS_BIND_METHOD(ui_interface_add_notify_on_screen_keyboard_requested);
     IEOS_BIND_METHOD(ui_interface_configure_on_screen_keyboard);
@@ -403,12 +398,10 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(sessions_interface_unregister_players_callback);
     IEOS_BIND_SIGNAL(sessions_interface_update_session_callback);
 #include "gen/stats_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(titlestorage_interface_delete_cache_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_file_transfer_progress_callback);
-    IEOS_BIND_SIGNAL(titlestorage_interface_query_file_callback);
-    IEOS_BIND_SIGNAL(titlestorage_interface_query_file_list_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_read_file_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_read_file_data_callback);
+#include "gen/titlestorage_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(ui_interface_display_settings_updated_callback);
     IEOS_BIND_SIGNAL(ui_interface_hide_friends_callback);
     IEOS_BIND_SIGNAL(ui_interface_memory_monitor_callback);
