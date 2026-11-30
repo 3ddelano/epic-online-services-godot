@@ -1,0 +1,36 @@
+name = "Lobby"
+prefix = "lobby"
+
+[enums]
+LobbyAttributeVisibility = "EOS_ELobbyAttributeVisibility"
+LobbyMemberStatus = "EOS_ELobbyMemberStatus"
+LobbyRTCRoomJoinActionType = "EOS_ELobbyRTCRoomJoinActionType"
+
+[shared_enums]
+LobbyPermissionLevel = "EOS_ELobbyPermissionLevel"
+
+[functions]
+CopyLobbyDetailsHandle = { rename = "copy_lobby_details", options_class = "CopyLobbyDetailsOptions" }
+CopyLobbyDetailsHandleByInviteId = { rename = "copy_lobby_details_by_invite_id", options_class = "CopyLobbyDetailsByInviteIdOptions" }
+CopyLobbyDetailsHandleByUiEventId = { rename = "copy_lobby_details_by_ui_event_id", options_class = "CopyLobbyDetailsByUiEventIdOptions" }
+CreateLobby = { defaults = { bAllowInvites = true, bEnableJoinById = true, bPresenceEnabled = true }, optional = ["LobbyId", "LocalRTCOptions"] }
+CreateLobbySearch = { defaults = { MaxResults = 10 } }
+DestroyLobby = {}
+GetConnectString = { buffer_length = "EOS_LOBBY_GETCONNECTSTRING_BUFFER_SIZE", key = "connect_string" }
+GetInviteCount = {}
+GetInviteIdByIndex = { buffer_length = "EOS_LOBBY_INVITEID_MAX_LENGTH", key = "invite_id" }
+HardMuteMember = {}
+IsRTCRoomConnected = { options_class = "IsRtcRoomConnectedOptions", key = "is_connected" }
+JoinLobby = { optional = ["LocalRTCOptions"] }
+JoinLobbyById = { optional = ["LocalRTCOptions"] }
+JoinRTCRoom = { optional = ["LocalRTCOptions"] }
+KickMember = {}
+LeaveLobby = {}
+LeaveRTCRoom = {}
+ParseConnectString = { buffer_length = "EOS_LOBBY_PARSECONNECTSTRING_BUFFER_SIZE", key = "lobby_id" }
+PromoteMember = {}
+QueryInvites = {}
+RejectInvite = {}
+SendInvite = {}
+UpdateLobby = {}
+UpdateLobbyModification = {}

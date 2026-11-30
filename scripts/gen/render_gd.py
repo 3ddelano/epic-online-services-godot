@@ -22,6 +22,8 @@ def _var(option):
         return f"var {option.name} = null"
     if option.default:
         return f"var {option.name} = {GD_DEFAULTS[option.type]}"
+    if isinstance(option.default_constant, bool):
+        return f"var {option.name}: bool = {str(option.default_constant).lower()}"
     if isinstance(option.default_constant, int):
         return f"var {option.name}: int = {option.default_constant}"
     if option.default_constant:

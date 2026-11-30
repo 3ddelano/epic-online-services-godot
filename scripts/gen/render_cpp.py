@@ -296,7 +296,7 @@ def _call_and_return(iface, function, eos_function):
         return [
             "",
             f"char {out.var}[{out.c_type} + 1] = {{}};",
-            f"int32_t {out.var}Length = sizeof({out.var});",
+            f"{out.length_type} {out.var}Length = sizeof({out.var});",
             f"EOS_EResult res = {eos_function}({iface.handle}, &options, {out.var}, &{out.var}Length);",
             "",
             "Dictionary ret;",
@@ -330,7 +330,7 @@ def _call_and_return(iface, function, eos_function):
         ]
     if function.kind == "get":
         out = function.out
-        result = f"static_cast<int>({out.var})" if out.enum else out.var
+        result = f"static_cast<int>({out.var})" if out.enum else f"EOSG_GET_BOOL({out.var})" if out.c_type == "EOS_Bool" else out.var
         value = f"res == EOS_EResult::EOS_Success ? Variant({result}) : Variant()"
         return [
             "",
@@ -423,7 +423,7 @@ def _args_function(iface, function):
         call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values, out.var, '&' + out.var + 'Length'])})"
         returns = [
             f"char {out.var}[{out.c_type} + 1] = {{}};",
-            f"int32_t {out.var}Length = sizeof({out.var});",
+            f"{out.length_type} {out.var}Length = sizeof({out.var});",
             f"EOS_EResult res = {call};",
             "",
             "Dictionary ret;",

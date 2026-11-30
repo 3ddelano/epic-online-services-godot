@@ -64,31 +64,8 @@ void IEOS::_bind_methods() {
 #include "gen/friends_interface_bind_methods.h"
 #include "gen/kws_interface_bind_methods.h"
 #include "gen/leaderboards_interface_bind_methods.h"
-    IEOS_BIND_METHOD(lobby_interface_copy_lobby_details);
-    IEOS_BIND_METHOD(lobby_interface_copy_lobby_details_by_invite_id);
-    IEOS_BIND_METHOD(lobby_interface_copy_lobby_details_by_ui_event_id);
-    IEOS_BIND_METHOD(lobby_interface_create_lobby);
-    IEOS_BIND_METHOD(lobby_interface_create_lobby_search);
-    IEOS_BIND_METHOD(lobby_interface_destroy_lobby);
-    IEOS_BIND_METHOD(lobby_interface_get_connect_string);
-    IEOS_BIND_METHOD(lobby_interface_get_invite_count);
-    IEOS_BIND_METHOD(lobby_interface_get_invite_id_by_index);
     IEOS_BIND_METHOD(lobby_interface_get_rtc_room_name);
-    IEOS_BIND_METHOD(lobby_interface_hard_mute_member);
-    IEOS_BIND_METHOD(lobby_interface_is_rtc_room_connected);
-    IEOS_BIND_METHOD(lobby_interface_join_lobby);
-    IEOS_BIND_METHOD(lobby_interface_join_lobby_by_id);
-    IEOS_BIND_METHOD(lobby_interface_join_rtc_room);
-    IEOS_BIND_METHOD(lobby_interface_kick_member);
-    IEOS_BIND_METHOD(lobby_interface_leave_lobby);
-    IEOS_BIND_METHOD(lobby_interface_leave_rtc_room);
-    IEOS_BIND_METHOD(lobby_interface_parse_connect_string);
-    IEOS_BIND_METHOD(lobby_interface_promote_member);
-    IEOS_BIND_METHOD(lobby_interface_query_invites);
-    IEOS_BIND_METHOD(lobby_interface_reject_invite);
-    IEOS_BIND_METHOD(lobby_interface_send_invite);
-    IEOS_BIND_METHOD(lobby_interface_update_lobby);
-    IEOS_BIND_METHOD(lobby_interface_update_lobby_modification);
+#include "gen/lobby_interface_bind_methods.h"
     IEOS_BIND_METHOD(logging_interface_set_log_level);
 #include "gen/metrics_interface_bind_methods.h"
 #include "gen/mods_interface_bind_methods.h"
@@ -159,30 +136,17 @@ void IEOS::_bind_methods() {
 #include "gen/kws_interface_bind_signals.h"
 #include "gen/leaderboards_interface_bind_signals.h"
 #include "gen/metrics_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(lobby_interface_create_lobby_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_destroy_lobby_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_hard_mute_member_callback);
     IEOS_BIND_SIGNAL(lobby_interface_join_lobby_accepted_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_join_lobby_by_id_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_join_lobby_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_join_rtc_room_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_kick_member_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_leave_lobby_callback);
     IEOS_BIND_SIGNAL(lobby_interface_leave_lobby_requested_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_leave_rtc_room_callback);
     IEOS_BIND_SIGNAL(lobby_interface_lobby_invite_accepted_callback);
     IEOS_BIND_SIGNAL(lobby_interface_lobby_invite_received_callback);
     IEOS_BIND_SIGNAL(lobby_interface_lobby_invite_rejected_callback);
     IEOS_BIND_SIGNAL(lobby_interface_lobby_member_status_received_callback);
     IEOS_BIND_SIGNAL(lobby_interface_lobby_member_update_received_callback);
     IEOS_BIND_SIGNAL(lobby_interface_lobby_update_received_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_promote_member_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_query_invites_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_reject_invite_callback);
     IEOS_BIND_SIGNAL(lobby_interface_rtc_room_connection_changed_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_send_invite_callback);
+#include "gen/lobby_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(lobby_interface_send_lobby_native_invite_requested_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_update_lobby_callback);
     IEOS_BIND_SIGNAL(lobby_search_find_callback);
 #include "gen/mods_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(p2p_interface_incoming_packet_queue_full);
