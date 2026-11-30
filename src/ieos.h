@@ -302,15 +302,8 @@ public:
     void _p2p_remove_notify_peer_connection_request(EOS_NotificationId callback_id);
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
 
-    Dictionary playerdatastorage_interface_copy_file_metadata_at_index(Ref<RefCounted> options);
-    Dictionary playerdatastorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> options);
-    int playerdatastorage_interface_delete_cache(Ref<RefCounted> options);
-    void playerdatastorage_interface_delete_file(Ref<RefCounted> options);
-    void playerdatastorage_interface_duplicate_file(Ref<RefCounted> options);
-    Dictionary playerdatastorage_interface_get_file_metadata_count(Ref<RefCounted> options);
-    void playerdatastorage_interface_query_file(Ref<RefCounted> options);
-    void playerdatastorage_interface_query_file_list(Ref<RefCounted> options);
     Variant playerdatastorage_interface_read_file(Ref<RefCounted> options);
+#include "gen/playerdatastorage_interface_methods.h"
     Variant playerdatastorage_interface_write_file(Ref<RefCounted> options);
 
     Dictionary titlestorage_interface_copy_file_metadata_at_index(Ref<RefCounted> options);

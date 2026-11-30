@@ -161,15 +161,8 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(platform_interface_set_override_country_code);
     IEOS_BIND_METHOD(platform_interface_set_override_locale_code);
     IEOS_BIND_METHOD(platform_interface_shutdown);
-    IEOS_BIND_METHOD(playerdatastorage_interface_copy_file_metadata_at_index);
-    IEOS_BIND_METHOD(playerdatastorage_interface_copy_file_metadata_by_filename);
-    IEOS_BIND_METHOD(playerdatastorage_interface_delete_cache);
-    IEOS_BIND_METHOD(playerdatastorage_interface_delete_file);
-    IEOS_BIND_METHOD(playerdatastorage_interface_duplicate_file);
-    IEOS_BIND_METHOD(playerdatastorage_interface_get_file_metadata_count);
-    IEOS_BIND_METHOD(playerdatastorage_interface_query_file);
-    IEOS_BIND_METHOD(playerdatastorage_interface_query_file_list);
     IEOS_BIND_METHOD(playerdatastorage_interface_read_file);
+#include "gen/playerdatastorage_interface_bind_methods.h"
     IEOS_BIND_METHOD(playerdatastorage_interface_write_file);
     IEOS_BIND_METHOD(presence_interface_copy_presence);
     IEOS_BIND_METHOD(presence_interface_create_presence_modification);
@@ -351,16 +344,12 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(mods_interface_update_mod_callback);
     IEOS_BIND_SIGNAL(p2p_interface_incoming_packet_queue_full);
     IEOS_BIND_SIGNAL(p2p_interface_query_nat_type_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_delete_cache_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_delete_file_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_duplicate_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_file_transfer_progress_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_query_file_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_query_file_list_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_data_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_write_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_write_file_data_callback);
+#include "gen/playerdatastorage_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(presence_interface_join_game_accepted_callback);
     IEOS_BIND_SIGNAL(presence_interface_presence_changed_callback);
     IEOS_BIND_SIGNAL(presence_interface_query_presence_callback);

@@ -19,7 +19,7 @@ def _guard(iface, function):
         return f"ERR_FAIL_NULL_V({iface.handle}, {{}});"
     if function.kind == "count":
         return f"ERR_FAIL_NULL_V({iface.handle}, 0);"
-    if function.kind == "result":
+    if function.return_kind == "result":
         return f"ERR_FAIL_NULL_V({iface.handle}, static_cast<int>(EOS_EResult::EOS_InvalidState));"
     if function.kind == "id":
         return f'ERR_FAIL_NULL_V({iface.handle}, "");'
@@ -190,11 +190,21 @@ def _call_and_return(iface, function, eos_function):
         *[line for f in function.callback for line in _callback_lines(f)],
         f'IEOS::get_singleton()->emit_signal_deferred("{function.godot_name}_callback", ret);',
     ]
+    if not function.async_result:
+        call = f"{eos_function}({iface.handle}, &options, begin_request(p_options), [](const {callback_info} *data) {{"
+        return ["", call, *_indent(body), "});"]
+    call = f"EOS_EResult res = {eos_function}({iface.handle}, &options, request, [](const {callback_info} *data) {{"
     return [
         "",
-        f"{eos_function}({iface.handle}, &options, begin_request(p_options), [](const {callback_info} *data) {{",
+        "void *request = begin_request(p_options);",
+        call,
         *_indent(body),
         "});",
+        "if (res != EOS_EResult::EOS_Success) {",
+        f"{INDENT}finish_request(request, res);",
+        "}",
+        "",
+        "return static_cast<int>(res);",
     ]
 
 
@@ -214,7 +224,7 @@ def _function(iface, function):
         *[line for option in function.options if option.type == "union" for line in _union_assignments(option)],
         *_call_and_return(iface, function, f"{iface.eos_prefix}_{function.name}"),
     ]
-    signature = f"{RETURN_TYPES[function.kind]} IEOS::{function.godot_name}(Ref<RefCounted> p_options) {{"
+    signature = f"{RETURN_TYPES[function.return_kind]} IEOS::{function.godot_name}(Ref<RefCounted> p_options) {{"
     return [signature, *_indent(body), "}"]
 
 
@@ -266,7 +276,7 @@ def render(iface, out_dir):
     return {
         out_dir / f"{prefix}.cpp": _file(source),
         out_dir / f"{prefix}_methods.h": _file(
-            [f"{RETURN_TYPES[f.kind]} {f.godot_name}(Ref<RefCounted> options);" for f in iface.functions]),
+            [f"{RETURN_TYPES[f.return_kind]} {f.godot_name}(Ref<RefCounted> options);" for f in iface.functions]),
         out_dir / f"{prefix}_bind_methods.h": _file([f"IEOS_BIND_METHOD({f.godot_name});" for f in iface.functions]),
         out_dir / f"{prefix}_bind_signals.h": _file([f"IEOS_BIND_SIGNAL({s});" for s in iface.signal_names]),
         out_dir / f"{prefix}_utils.h": _file(_blocks(_converter(iface, s) for s in iface.structs)),
