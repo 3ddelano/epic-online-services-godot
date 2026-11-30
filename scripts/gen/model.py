@@ -31,10 +31,11 @@ NOTIFICATION_ID = "EOS_NotificationId"
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken",
+                "EOS_HLobbyDetails": "EOSGLobbyDetails", "EOS_HLobbyModification": "EOSGLobbyModification", "EOS_HLobbySearch": "EOSGLobbySearch",
                 "EOS_HActiveSession": "EOSGActiveSession", "EOS_HSessionDetails": "EOSGSessionDetails",
                 "EOS_HSessionModification": "EOSGSessionModification", "EOS_HSessionSearch": "EOSGSessionSearch"}
 ARG_TYPES = {"int32_t": "int", "uint32_t": "int", "EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
-BUFFER_PARAMS = ("char*", "int32_t*")
+BUFFER_LENGTH_TYPES = ("int32_t*", "uint32_t*")
 SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
@@ -42,6 +43,10 @@ MANUAL_CLASS = re.compile(r"class (\w+)\b")
 MANUAL_FUNCTION = re.compile(r"\tstatic func (\w+)\(")
 MANUAL_DOC = re.compile(r"\t##")
 ENUM_VALUE = re.compile(r"-?\d+|0x[0-9A-Fa-f]+|\(\s*1\s*<<\s*(\d+)\s*\)")
+
+
+def _is_buffer(params):
+    return len(params) == 2 and params[0].type == "char*" and params[1].type in BUFFER_LENGTH_TYPES
 
 
 class SpecError(Exception):
@@ -136,6 +141,7 @@ class Output:
     c_type: str | None = None
     wrapper: str | None = None
     converter: str | None = None
+    length_type: str = "int32_t"
 
 
 @dataclass(frozen=True)
@@ -282,7 +288,7 @@ def _option_struct(sdk, iface_name, struct_name, enums):
     fields = []
     struct = sdk.struct(struct_name)
     for field in struct.fields:
-        if field.name in SKIPPED_OPTION_FIELDS:
+        if field.name in SKIPPED_OPTION_FIELDS or (field.name.startswith("Reserved") and field.type == "void*"):
             continue
         if field.type in enums:
             fields.append(ElementField(field.name, "enum", snake(field.name), enums[field.type]))
@@ -315,10 +321,13 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     for name, constant in defaults.items():
         if name not in by_name:
             raise SpecError(f"{where}: defaults {name!r} is not a field of {struct_name}")
+        if isinstance(constant, bool) != (by_name[name].type == "EOS_Bool"):
+            raise SpecError(f"{where}: defaults {name!r} must be true or false for an EOS_Bool field, and only there")
         if not isinstance(constant, int) and constant not in constants:
             raise SpecError(f"{where}: defaults {name!r} uses {constant!r}, which is neither an integer nor in the constants table")
     for name in optional:
-        if name not in by_name or by_name[name].type not in OPTIONAL_C_TYPES and not _struct_pointer(sdk, by_name[name].type, const=False):
+        field_type = sdk.typedefs.get(by_name[name].type, by_name[name].type) if name in by_name else None
+        if name not in by_name or field_type not in OPTIONAL_C_TYPES and not _struct_pointer(sdk, field_type, const=False):
             raise SpecError(f"{where}: optional {name!r} is not a string, user id, vector, quaternion or struct field of {struct_name}")
     for name in docs:
         if name not in by_name:
@@ -349,7 +358,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if default and kind not in USER_ID_TYPES.values():
             raise SpecError(f"{struct_name}.{field.name}: only user id fields can default to the local user")
         default_constant = defaults.get(field.name)
-        if default_constant is not None and kind not in CONSTANT_DEFAULT_TYPES:
+        if default_constant is not None and kind not in CONSTANT_DEFAULT_TYPES and not isinstance(default_constant, bool):
             raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant")
         count = counts[field.name].name if field.name in counts else None
         item = (singular(name) if singular(name) != name else f"{name}_item") if count and kind != "bytes" else None
@@ -409,9 +418,10 @@ def _callback(sdk, iface_name, info_name, enums, inputs=None):
             continue
         if field.type in sdk.enums:
             raise SpecError(f"{info_name}.{field.name}: add {field.type} to the enums table of the spec")
-        if field.type not in CALLBACK_TYPES:
+        field_type = field.type if field.type in CALLBACK_TYPES else sdk.typedefs.get(field.type)
+        if field_type not in CALLBACK_TYPES:
             raise SpecError(f"{info_name}.{field.name}: unsupported callback type {field.type!r}")
-        result.append(CallbackField(field.name, CALLBACK_TYPES[field.type], snake(field.name)))
+        result.append(CallbackField(field.name, CALLBACK_TYPES[field_type], snake(field.name)))
     return tuple(result)
 
 
@@ -485,12 +495,12 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         kind = "result"
     elif declaration.result == "EOS_Bool" and len(params) == 2:
         kind = "bool"
-    elif declaration.result == "EOS_EResult" and tuple(p.type for p in params[2:]) == BUFFER_PARAMS:
+    elif declaration.result == "EOS_EResult" and _is_buffer(params[2:]):
         kind = "buffer"
         if not buffer_length or not key:
             raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length and key")
         sdk.define(buffer_length)
-        out = Output(None, lower_first(params[2].name), key, c_type=buffer_length)
+        out = Output(None, lower_first(params[2].name), key, c_type=buffer_length, length_type=params[3].type[:-1])
     elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type[:-1] in HANDLE_TYPES:
         kind = "handle"
         c_type = params[2].type[:-1]
@@ -508,7 +518,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         struct = structs[struct_name]
         out = Output(struct, lower_first(params[2].name), key or snake(struct.name))
     elif (declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("*")
-          and (params[2].type[:-1] in sdk.enums or params[2].type[:-1] in GET_INTEGER_TYPES)):
+          and (params[2].type[:-1] in sdk.enums or params[2].type[:-1] in GET_INTEGER_TYPES or params[2].type == "EOS_Bool*")):
         kind = "get"
         c_type = params[2].type[:-1]
         enum = enums.get(c_type)
@@ -560,7 +570,8 @@ def _args_function(sdk, declaration, name, godot_prefix, table, where, enums):
     out_id = params[-1] if params and params[-1].type[:-1] in USER_ID_TYPES and params[-1].type.endswith("*") else None
     if out_id:
         params.pop()
-    buffer = tuple(p.type for p in params[-2:]) == BUFFER_PARAMS and params[-2]
+    buffer = _is_buffer(params[-2:]) and params[-2]
+    length_type = params[-1].type[:-1] if buffer else None
     if buffer:
         del params[-2:]
     args = []
@@ -585,7 +596,7 @@ def _args_function(sdk, declaration, name, godot_prefix, table, where, enums):
         if not buffer_length or not key:
             raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length and key")
         sdk.define(buffer_length)
-        kind, out = "buffer", Output(None, lower_first(buffer.name), key, c_type=buffer_length)
+        kind, out = "buffer", Output(None, lower_first(buffer.name), key, c_type=buffer_length, length_type=length_type)
     elif buffer:
         raise SpecError(f"{where}: a string buffer needs an EOS_EResult return")
     elif out_id and declaration.result == "EOS_EResult":

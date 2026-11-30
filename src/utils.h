@@ -338,37 +338,6 @@ static Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *att
 
 #include "gen/lobby_interface_utils.h"
 
-static EOS_Lobby_LocalRTCOptions eosg_variant_to_lobby_local_rtc_options(Variant p_local_rtc_options) {
-    Dictionary local_rtc_options = p_local_rtc_options;
-
-    int flags = 0;
-    if (local_rtc_options.has("flags")) {
-        flags = local_rtc_options["flags"];
-    }
-    bool use_manual_audio_input = false;
-    if (local_rtc_options.has("use_manual_audio_input")) {
-        use_manual_audio_input = local_rtc_options["use_manual_audio_input"];
-    }
-    bool use_manual_audio_output = false;
-    if (local_rtc_options.has("use_manual_audio_output")) {
-        use_manual_audio_output = local_rtc_options["use_manual_audio_output"];
-    }
-    bool local_audio_device_input_starts_muted = false;
-    if (local_rtc_options.has("local_audio_device_input_starts_muted")) {
-        local_audio_device_input_starts_muted = local_rtc_options["local_audio_device_input_starts_muted"];
-    }
-
-    EOS_Lobby_LocalRTCOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    options.Flags = flags;
-    options.bUseManualAudioInput = use_manual_audio_input ? EOS_TRUE : EOS_FALSE;
-    options.bUseManualAudioOutput = use_manual_audio_output ? EOS_TRUE : EOS_FALSE;
-    options.bLocalAudioDeviceInputStartsMuted = local_audio_device_input_starts_muted ? EOS_TRUE : EOS_FALSE;
-
-    return options;
-}
-
 #include "gen/playerdatastorage_interface_utils.h"
 
 static Variant eosg_playerdatastorage_file_tranfer_request_to_wrapper(EOS_HPlayerDataStorageFileTransferRequest request) {

@@ -12,7 +12,7 @@ CALLBACK = re.compile(r"EOS_DECLARE_CALLBACK\(\s*(\w+)\s*,\s*const\s+(\w+)\s*\*\
 DEFINE = re.compile(r"^[ \t]*#define[ \t]+(\w+)[ \t]+(.+?)[ \t]*$", re.M)
 UNION = re.compile(r"union\s*\{([^{}]*)\}\s*(\w+)")
 DECLARATION = re.compile(r"(.*?)\s*\b(\w+)\s*(\[[^\]]+\])?")
-TYPEDEF = re.compile(r"\btypedef\s+(\w+)\s+(\w+)\s*;")
+TYPEDEF = re.compile(r"\btypedef\s+(const\s+char\s*\*|\w+)\s*\b(\w+)\s*;")
 DIRECTIVE = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.M)
 DOC_COMMENT = re.compile(r"/\*\*(.*?)\*/", re.S)
 
@@ -190,7 +190,7 @@ def load(include_dir):
             _add(enums, name, members, where)
         macro_enums.update(MACRO_ENUM.findall(source))
         for base, name in TYPEDEF.findall(source):
-            _add(typedefs, name, base, where)
+            _add(typedefs, name, normalize_type(base), where)
         for name, value in DEFINE.findall(stripped):
             defines.setdefault(name, value)
     return Sdk(functions, structs, callbacks, defines, enums, typedefs, frozenset(macro_enums))
