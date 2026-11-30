@@ -60,28 +60,15 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(auth_interface_query_id_token);
     IEOS_BIND_METHOD(auth_interface_verify_id_token);
     IEOS_BIND_METHOD(auth_interface_verify_user_auth);
-    IEOS_BIND_METHOD(connect_interface_copy_id_token);
-    IEOS_BIND_METHOD(connect_interface_copy_product_user_external_account_by_account_id);
-    IEOS_BIND_METHOD(connect_interface_copy_product_user_external_account_by_account_type);
-    IEOS_BIND_METHOD(connect_interface_copy_product_user_external_account_by_index);
-    IEOS_BIND_METHOD(connect_interface_copy_product_user_info);
-    IEOS_BIND_METHOD(connect_interface_create_device_id);
     IEOS_BIND_METHOD(connect_interface_create_user);
-    IEOS_BIND_METHOD(connect_interface_delete_device_id);
-    IEOS_BIND_METHOD(connect_interface_get_external_account_mapping);
     IEOS_BIND_METHOD(connect_interface_get_logged_in_user_by_index);
     IEOS_BIND_METHOD(connect_interface_get_logged_in_users_count);
     IEOS_BIND_METHOD(connect_interface_get_login_status);
-    IEOS_BIND_METHOD(connect_interface_get_product_user_external_account_count);
     IEOS_BIND_METHOD(connect_interface_get_product_user_id_mapping);
     IEOS_BIND_METHOD(connect_interface_link_account);
     IEOS_BIND_METHOD(connect_interface_login);
-    IEOS_BIND_METHOD(connect_interface_logout);
-    IEOS_BIND_METHOD(connect_interface_query_external_account_mappings);
-    IEOS_BIND_METHOD(connect_interface_query_product_user_id_mappings);
-    IEOS_BIND_METHOD(connect_interface_transfer_device_id_account);
-    IEOS_BIND_METHOD(connect_interface_unlink_account);
     IEOS_BIND_METHOD(connect_interface_verify_id_token);
+#include "gen/connect_interface_bind_methods.h"
 #include "gen/custom_invites_interface_bind_methods.h"
     IEOS_BIND_METHOD(ecom_interface_checkout);
     IEOS_BIND_METHOD(ecom_interface_copy_entitlement_by_id);
@@ -314,18 +301,12 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(auth_interface_verify_id_token_callback);
     IEOS_BIND_SIGNAL(auth_interface_verify_user_auth_callback);
     IEOS_BIND_SIGNAL(connect_interface_auth_expiration);
-    IEOS_BIND_SIGNAL(connect_interface_create_device_id_callback);
     IEOS_BIND_SIGNAL(connect_interface_create_user_callback);
-    IEOS_BIND_SIGNAL(connect_interface_delete_device_id_callback);
     IEOS_BIND_SIGNAL(connect_interface_link_account_callback);
     IEOS_BIND_SIGNAL(connect_interface_login_callback);
     IEOS_BIND_SIGNAL(connect_interface_login_status_changed);
-    IEOS_BIND_SIGNAL(connect_interface_logout_callback);
-    IEOS_BIND_SIGNAL(connect_interface_query_external_account_mappings_callback);
-    IEOS_BIND_SIGNAL(connect_interface_query_product_user_id_mappings_callback);
-    IEOS_BIND_SIGNAL(connect_interface_transfer_device_id_account_callback);
-    IEOS_BIND_SIGNAL(connect_interface_unlink_account_callback);
     IEOS_BIND_SIGNAL(connect_interface_verify_id_token_callback);
+#include "gen/connect_interface_bind_signals.h"
 #include "gen/custom_invites_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(ecom_interface_checkout_callback);
     IEOS_BIND_SIGNAL(ecom_interface_query_entitlement_token_callback);

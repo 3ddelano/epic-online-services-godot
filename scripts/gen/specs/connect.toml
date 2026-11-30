@@ -1,0 +1,19 @@
+name = "Connect"
+constants = { CONNECT_TIME_UNDEFINED = "EOS_CONNECT_TIME_UNDEFINED" }
+shared_enums = { ExternalAccountType = "EOS_EExternalAccountType" }
+
+[functions]
+CopyIdToken = {}
+CopyProductUserExternalAccountByAccountId = { local_user_defaults = ["TargetUserId"] }
+CopyProductUserExternalAccountByAccountType = { local_user_defaults = ["TargetUserId"] }
+CopyProductUserExternalAccountByIndex = { local_user_defaults = ["TargetUserId"] }
+CopyProductUserInfo = { local_user_defaults = ["TargetUserId"] }
+CreateDeviceId = {}
+DeleteDeviceId = {}
+GetExternalAccountMapping = { options_class = "GetExternalAccountMappingsOptions" }
+GetProductUserExternalAccountCount = { local_user_defaults = ["TargetUserId"], default_options = true }
+Logout = {}
+QueryExternalAccountMappings = {}
+QueryProductUserIdMappings = {}
+TransferDeviceIdAccount = { local_user_defaults = ["PrimaryLocalUserId", "LocalDeviceUserId"] }
+UnlinkAccount = {}
