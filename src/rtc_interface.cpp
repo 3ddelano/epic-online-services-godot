@@ -113,7 +113,7 @@ int IEOS::rtc_interface_set_setting(Ref<RefCounted> p_options) {
 
 int IEOS::rtc_interface_set_room_setting(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString lcoal_user_id = VARIANT_TO_CHARSTRING(p_options->get("lcoal_user_id"));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString setting_name = VARIANT_TO_CHARSTRING(p_options->get("setting_name"));
     CharString setting_value = VARIANT_TO_CHARSTRING(p_options->get("setting_value"));
@@ -121,7 +121,7 @@ int IEOS::rtc_interface_set_room_setting(Ref<RefCounted> p_options) {
     EOS_RTC_SetRoomSettingOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTC_SETROOMSETTING_API_LATEST;
-    options.LocalUserId = eosg_string_to_product_user_id(lcoal_user_id.get_data());
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
     options.SettingName = setting_name.get_data();
     options.SettingValue = setting_value.get_data();

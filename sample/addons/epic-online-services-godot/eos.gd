@@ -3333,14 +3333,14 @@ class RTC:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
-		var setting_key: String
+		var setting_name: String
 		var setting_value: String
 
 	class SetSettingOptions extends BaseClass:
 		func _init():
 			super._init("SetSettingOptions")
 
-		var setting_key: String
+		var setting_name: String
 		var setting_value: String
 
 	class BlockParticipantOptions extends BaseClass:
