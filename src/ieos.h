@@ -307,13 +307,8 @@ public:
 #include "gen/playerdatastorage_interface_methods.h"
     Variant playerdatastorage_interface_write_file(Ref<RefCounted> options);
 
-    Dictionary titlestorage_interface_copy_file_metadata_at_index(Ref<RefCounted> options);
-    Dictionary titlestorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> options);
-    int titlestorage_interface_delete_cache(Ref<RefCounted> options);
-    int titlestorage_interface_get_file_metadata_count(Ref<RefCounted> options);
-    void titlestorage_interface_query_file(Ref<RefCounted> options);
-    void titlestorage_interface_query_file_list(Ref<RefCounted> options);
     Variant titlestorage_interface_read_file(Ref<RefCounted> options);
+#include "gen/titlestorage_interface_methods.h"
 
 #include "gen/sanctions_interface_methods.h"
 
