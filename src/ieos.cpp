@@ -174,30 +174,10 @@ void IEOS::_bind_methods() {
 #include "gen/reports_interface_bind_methods.h"
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_render);
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_send);
-    IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_input_state);
-    IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_output_state);
-    IEOS_BIND_METHOD(rtc_audio_interface_add_notify_participant_updated);
-    IEOS_BIND_METHOD(rtc_audio_interface_copy_input_device_information_by_index);
-    IEOS_BIND_METHOD(rtc_audio_interface_copy_output_device_information_by_index);
-    IEOS_BIND_METHOD(rtc_audio_interface_get_input_devices_count);
-    IEOS_BIND_METHOD(rtc_audio_interface_get_output_devices_count);
     IEOS_BIND_METHOD(rtc_audio_interface_query_input_devices_information);
     IEOS_BIND_METHOD(rtc_audio_interface_query_output_devices_information);
-    IEOS_BIND_METHOD(rtc_audio_interface_register_platform_user);
-    IEOS_BIND_METHOD(rtc_audio_interface_remove_notify_audio_before_render);
-    IEOS_BIND_METHOD(rtc_audio_interface_remove_notify_audio_before_send);
-    IEOS_BIND_METHOD(rtc_audio_interface_remove_notify_audio_input_state);
-    IEOS_BIND_METHOD(rtc_audio_interface_remove_notify_audio_output_state);
-    IEOS_BIND_METHOD(rtc_audio_interface_remove_notify_participant_updated);
     IEOS_BIND_METHOD(rtc_audio_interface_send_audio);
-    IEOS_BIND_METHOD(rtc_audio_interface_set_input_device_settings);
-    IEOS_BIND_METHOD(rtc_audio_interface_set_output_device_settings);
-    IEOS_BIND_METHOD(rtc_audio_interface_unregister_platform_user);
-    IEOS_BIND_METHOD(rtc_audio_interface_update_participant_volume);
-    IEOS_BIND_METHOD(rtc_audio_interface_update_receiving);
-    IEOS_BIND_METHOD(rtc_audio_interface_update_receiving_volume);
-    IEOS_BIND_METHOD(rtc_audio_interface_update_sending);
-    IEOS_BIND_METHOD(rtc_audio_interface_update_sending_volume);
+#include "gen/rtc_audio_interface_bind_methods.h"
 #include "gen/rtc_data_interface_bind_methods.h"
 #include "gen/rtc_interface_bind_methods.h"
 #include "gen/sanctions_interface_bind_methods.h"
@@ -336,20 +316,9 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_render);
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_send);
     IEOS_BIND_SIGNAL(rtc_audio_audio_devices_changed);
-    IEOS_BIND_SIGNAL(rtc_audio_audio_input_state);
-    IEOS_BIND_SIGNAL(rtc_audio_audio_output_state);
     IEOS_BIND_SIGNAL(rtc_audio_interface_query_input_devices_information_callback);
     IEOS_BIND_SIGNAL(rtc_audio_interface_query_output_devices_information_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_register_platform_user_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_set_input_device_settings_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_set_output_device_settings_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_unregister_platform_user_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_update_participant_volume_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_update_receiving_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_update_receiving_volume_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_update_sending_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_update_sending_volume_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_participant_updated);
+#include "gen/rtc_audio_interface_bind_signals.h"
 #include "gen/rtc_data_interface_bind_signals.h"
 #include "gen/rtc_interface_bind_signals.h"
 #include "gen/sanctions_interface_bind_signals.h"
