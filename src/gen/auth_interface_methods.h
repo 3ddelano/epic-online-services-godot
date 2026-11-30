@@ -1,0 +1,11 @@
+    Dictionary auth_interface_copy_id_token(Ref<RefCounted> options);
+    void auth_interface_delete_persistent_auth(Ref<RefCounted> options);
+    String auth_interface_get_logged_in_account_by_index(int index);
+    int auth_interface_get_logged_in_accounts_count();
+    int auth_interface_get_login_status(const String &local_user_id);
+    String auth_interface_get_merged_account_by_index(const String &local_user_id, int index);
+    int auth_interface_get_merged_accounts_count(const String &local_user_id);
+    Dictionary auth_interface_get_selected_account_id(const String &local_user_id);
+    void auth_interface_link_account(Ref<RefCounted> options);
+    void auth_interface_logout(Ref<RefCounted> options);
+    void auth_interface_query_id_token(Ref<RefCounted> options);
