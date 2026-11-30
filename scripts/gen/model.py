@@ -14,6 +14,8 @@ CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool"}
 STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
 COUNT_TYPES = ("int32_t", "uint32_t")
+BYTES_TYPE = "const void*"
+BYTES_LENGTH_SUFFIXES = ("LengthBytes", "SizeBytes")
 COUNT_RESULTS = ("int32_t", "uint32_t")
 GET_INTEGER_TYPES = ("int32_t", "uint32_t")
 UNION_MEMBER_TYPES = ("string", "product_user_id", "epic_account_id")
@@ -203,6 +205,21 @@ def _pair_arrays(fields, is_array, where):
     return [f for f in fields if f.name not in used], counts
 
 
+def _pair_bytes(fields, where):
+    lengths = {}
+    for i, field in enumerate(fields):
+        if field.type != BYTES_TYPE:
+            continue
+        names = {field.name + suffix for suffix in BYTES_LENGTH_SUFFIXES}
+        partners = [fields[j] for j in (i - 1, i + 1)
+                    if 0 <= j < len(fields) and fields[j].name in names and fields[j].type in COUNT_TYPES]
+        if len(partners) != 1:
+            raise SpecError(f"{where}.{field.name}: expected a byte buffer next to its {field.name}LengthBytes field")
+        lengths[field.name] = partners[0]
+    used = {p.name for p in lengths.values()}
+    return [f for f in fields if f.name not in used], lengths
+
+
 def _api_version(sdk, iface_name, struct_name, suffix=""):
     short = struct_name[len(f"EOS_{iface_name}_"):]
     short = short[:-len(suffix)] if suffix and short.endswith(suffix) else short
@@ -237,8 +254,10 @@ def _option_struct(sdk, iface_name, struct_name, enums):
 def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where):
     struct = sdk.struct(struct_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
+    fields, lengths = _pair_bytes(fields, struct_name)
     is_array = lambda f: f.type in OPTION_ARRAY_TYPES or _element_struct_name(sdk, iface_name, f.type) is not None
     fields, counts = _pair_arrays(fields, is_array, struct_name)
+    counts.update(lengths)
     by_name = {f.name: f for f in fields}
     for name in local_user_defaults:
         if name not in by_name or by_name[name].type not in USER_ID_TYPES:
@@ -259,7 +278,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if field.type == "union":
             options.append(_union_option(field, by_name, enums, struct_name))
             continue
-        kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type)
+        kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type) or ("bytes" if field.name in lengths else None)
         element_name = _element_struct_name(sdk, iface_name, field.type)
         element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
         if element:
@@ -279,7 +298,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if default_constant and kind not in CONSTANT_DEFAULT_TYPES:
             raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant")
         count = counts[field.name].name if field.name in counts else None
-        item = (singular(name) if singular(name) != name else f"{name}_item") if count else None
+        item = (singular(name) if singular(name) != name else f"{name}_item") if count and kind != "bytes" else None
         options.append(OptionField(field.name, kind, name, default, count, item, enum,
                                    default_constant, element, field.name in optional, docs.get(field.name)))
     return tuple(options)
@@ -306,11 +325,15 @@ def _union_option(field, by_name, enums, struct_name):
 def _callback(sdk, iface_name, info_name, enums):
     struct = sdk.struct(info_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS]
+    fields, lengths = _pair_bytes(fields, info_name)
     element = lambda f: _element_struct_name(sdk, iface_name, f.type)
     is_array = lambda f: f.type in CALLBACK_ARRAY_TYPES or element(f) is not None
     fields, counts = _pair_arrays(fields, is_array, info_name)
     result = []
     for field in _ordered(fields, is_array):
+        if field.name in lengths:
+            result.append(CallbackField(field.name, "bytes", snake(field.name), lengths[field.name].name))
+            continue
         if element(field):
             result.append(CallbackField(field.name, "struct_array", snake(field.name), counts[field.name].name,
                                         _element_fields(sdk, element(field))))
