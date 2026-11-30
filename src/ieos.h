@@ -322,18 +322,11 @@ public:
     int anticheat_server_interface_unregister_client(Ref<RefCounted> options);
 
     int anticheat_client_interface_add_external_integrity_catalog(Ref<RefCounted> options);
-    int anticheat_client_interface_begin_session(Ref<RefCounted> options);
-    int anticheat_client_interface_end_session(Ref<RefCounted> options);
     int anticheat_client_interface_get_module_build_id(Ref<RefCounted> options);
-    Dictionary anticheat_client_interface_get_protect_message_output_length(Ref<RefCounted> options);
     bool anticheat_client_interface_is_available();
     Dictionary anticheat_client_interface_protect_message(Ref<RefCounted> options);
-    int anticheat_client_interface_receive_message_from_peer(Ref<RefCounted> options);
-    int anticheat_client_interface_receive_message_from_server(Ref<RefCounted> options);
-    int anticheat_client_interface_register_peer(Ref<RefCounted> options);
-    int anticheat_client_interface_reserved02(Ref<RefCounted> options);
     Dictionary anticheat_client_interface_unprotect_message(Ref<RefCounted> options);
-    int anticheat_client_interface_unregister_peer(Ref<RefCounted> options);
+#include "gen/anticheat_client_interface_methods.h"
 
     void *_anticheat_player_id_to_handle(CharString p_player_id) {
         std::string player_id = p_player_id.get_data();
