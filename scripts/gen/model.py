@@ -25,7 +25,7 @@ NOTIFICATION_ID = "EOS_NotificationId"
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken"}
-ARG_TYPES = {"int32_t": "int", "EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
+ARG_TYPES = {"int32_t": "int", "uint32_t": "int", "EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 BUFFER_PARAMS = ("char*", "int32_t*")
 SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
@@ -372,6 +372,9 @@ def _callback(sdk, iface_name, info_name, enums, inputs=None):
         if element(field) and field.name not in struct_arrays and (field.name, field.type) in (inputs or ()):
             result.append(CallbackField(field.name, "echo", snake(field.name)))
             continue
+        if element(field) and field.name not in struct_arrays:
+            result.append(CallbackField(field.name, "struct", snake(field.name), None, _element_fields(sdk, element(field))))
+            continue
         if element(field):
             result.append(CallbackField(field.name, "struct_array", snake(field.name), counts[field.name].name,
                                         _element_fields(sdk, element(field))))
@@ -534,14 +537,24 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
 def _args_function(declaration, name, godot_prefix, table, where, enums):
     if table:
         raise SpecError(f"{where}: a function without an Options struct has no keys")
+    params = list(declaration.params[1:])
+    out_id = params[-1] if params and params[-1].type[:-1] in USER_ID_TYPES and params[-1].type.endswith("*") else None
+    if out_id:
+        params.pop()
     args = []
-    for param in declaration.params[1:]:
-        if param.type not in ARG_TYPES:
+    for param in params:
+        type_ = param.type.removeprefix("const ")
+        if type_ not in ARG_TYPES:
             raise SpecError(f"{where}.{param.name}: unsupported parameter type {param.type!r}")
-        kind = ARG_TYPES[param.type]
-        args.append(Arg(snake(param.name), kind, "local_user" if param.name == LOCAL_USER else None))
+        args.append(Arg(snake(param.name), ARG_TYPES[type_], "local_user" if param.name == LOCAL_USER else None))
+    args = [a if all(b.default for b in args[i:]) else Arg(a.name, a.type) for i, a in enumerate(args)]
     return_enum = enums.get(declaration.result)
-    if declaration.result in COUNT_RESULTS or return_enum:
+    if out_id and declaration.result == "EOS_EResult":
+        kind = "id_result"
+        out = Output(None, lower_first(out_id.name), snake(out_id.name.removeprefix("Out")), None, USER_ID_TYPES[out_id.type[:-1]])
+    elif out_id:
+        raise SpecError(f"{where}: an out user id needs an EOS_EResult return")
+    elif declaration.result in COUNT_RESULTS or return_enum:
         kind, out = "count", None
     elif declaration.result in USER_ID_TYPES:
         kind, out = "id", Output(None, "", "", None, USER_ID_TYPES[declaration.result])

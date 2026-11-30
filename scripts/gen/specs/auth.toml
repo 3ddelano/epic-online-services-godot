@@ -1,0 +1,16 @@
+name = "Auth"
+enums = { AuthTokenType = "EOS_EAuthTokenType", LinkAccountFlags = "EOS_ELinkAccountFlags", ScopeFlags = "EOS_EAuthScopeFlags" }
+shared_enums = { LoginStatus = "EOS_ELoginStatus" }
+
+[functions]
+CopyIdToken = { local_user_defaults = ["AccountId"] }
+DeletePersistentAuth = { optional = ["RefreshToken"] }
+GetLoggedInAccountByIndex = {}
+GetLoggedInAccountsCount = {}
+GetLoginStatus = {}
+GetMergedAccountByIndex = {}
+GetMergedAccountsCount = {}
+GetSelectedAccountId = {}
+LinkAccount = {}
+Logout = {}
+QueryIdToken = { local_user_defaults = ["TargetAccountId"] }

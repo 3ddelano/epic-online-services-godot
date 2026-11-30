@@ -45,20 +45,10 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(anticheat_server_interface_set_game_session_id);
     IEOS_BIND_METHOD(anticheat_server_interface_unprotect_message);
     IEOS_BIND_METHOD(anticheat_server_interface_unregister_client);
-    IEOS_BIND_METHOD(auth_interface_copy_id_token);
     IEOS_BIND_METHOD(auth_interface_copy_user_auth_token);
-    IEOS_BIND_METHOD(auth_interface_delete_persistent_auth);
-    IEOS_BIND_METHOD(auth_interface_get_logged_in_account_by_index);
-    IEOS_BIND_METHOD(auth_interface_get_logged_in_accounts_count);
-    IEOS_BIND_METHOD(auth_interface_get_login_status);
-    IEOS_BIND_METHOD(auth_interface_get_merged_account_by_index);
-    IEOS_BIND_METHOD(auth_interface_get_merged_accounts_count);
-    IEOS_BIND_METHOD(auth_interface_get_selected_account_id);
-    IEOS_BIND_METHOD(auth_interface_link_account);
     IEOS_BIND_METHOD(auth_interface_login);
-    IEOS_BIND_METHOD(auth_interface_logout);
-    IEOS_BIND_METHOD(auth_interface_query_id_token);
     IEOS_BIND_METHOD(auth_interface_verify_id_token);
+#include "gen/auth_interface_bind_methods.h"
     IEOS_BIND_METHOD(auth_interface_verify_user_auth);
     IEOS_BIND_METHOD(connect_interface_login);
     IEOS_BIND_METHOD(connect_interface_verify_id_token);
@@ -227,13 +217,10 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(anticheatserver_interface_client_action_required_callback);
     IEOS_BIND_SIGNAL(anticheatserver_interface_client_auth_status_changed_callback);
     IEOS_BIND_SIGNAL(anticheatserver_interface_message_to_client_callback);
-    IEOS_BIND_SIGNAL(auth_interface_delete_persistent_auth_callback);
-    IEOS_BIND_SIGNAL(auth_interface_link_account_callback);
     IEOS_BIND_SIGNAL(auth_interface_login_callback);
     IEOS_BIND_SIGNAL(auth_interface_login_status_changed);
-    IEOS_BIND_SIGNAL(auth_interface_logout_callback);
-    IEOS_BIND_SIGNAL(auth_interface_query_id_token_callback);
     IEOS_BIND_SIGNAL(auth_interface_verify_id_token_callback);
+#include "gen/auth_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(auth_interface_verify_user_auth_callback);
     IEOS_BIND_SIGNAL(connect_interface_auth_expiration);
     IEOS_BIND_SIGNAL(connect_interface_login_callback);

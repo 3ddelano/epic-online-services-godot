@@ -86,16 +86,7 @@ static Variant eosg_continuance_token_to_wrapper(EOS_ContinuanceToken p_continua
     EOSG_EOS_HANDLE_TO_WRAPPER(p_continuance_token, EOSGContinuanceToken);
 }
 
-static Variant eosg_auth_id_token_to_dict_and_release(EOS_Auth_IdToken *authIdToken) {
-    if (authIdToken == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["account_id"] = eosg_epic_account_id_to_string(authIdToken->AccountId);
-    ret["json_web_token"] = EOSG_GET_STRING(authIdToken->JsonWebToken);
-    EOS_Auth_IdToken_Release(authIdToken);
-    return ret;
-}
+#include "gen/auth_interface_utils.h"
 
 #include "gen/connect_interface_utils.h"
 
