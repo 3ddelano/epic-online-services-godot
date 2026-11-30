@@ -23,6 +23,8 @@ def _file(lines):
 def _failure(function):
     if function.kind in ("copy", "get", "buffer", "handle", "id_result"):
         return "{}"
+    if function.kind == "count" and function.null_result:
+        return f"static_cast<int>({function.return_enum.c_type}::{function.null_result})"
     if function.kind == "count":
         return "0"
     if function.return_kind == "result":
@@ -379,7 +381,7 @@ def _remove_notify(iface, function):
 
 
 USER_ID_C_TYPES = {"product_user_id": "EOS_ProductUserId", "epic_account_id": "EOS_EpicAccountId"}
-ARG_DECLARATIONS = {"int": "int {}", "enum": "int {}", "product_user_id": "const String &{}", "epic_account_id": "const String &{}"}
+ARG_DECLARATIONS = {"int": "int {}", "enum": "int {}", "string": "const String &{}", "product_user_id": "const String &{}", "epic_account_id": "const String &{}"}
 
 
 def _params(function, prefix=""):
@@ -399,13 +401,28 @@ def _arg_value(arg):
         return f"static_cast<{arg.enum.c_type}>(p_{arg.name})"
     if arg.type == "int":
         return f"p_{arg.name}"
+    if arg.type == "string":
+        return f"{arg.name}.get_data()"
     return f"eosg_string_to_{arg.type}({arg.name}.get_data())"
 
 
 def _args_function(iface, function):
-    locals_ = [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.args if a.type in USER_ID_C_TYPES]
+    locals_ = [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.args if a.type in (*USER_ID_C_TYPES, "string")]
     values = [_arg_value(a) for a in function.args]
-    if function.kind == "id_result":
+    if function.kind == "buffer":
+        out = function.out
+        call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values, out.var, '&' + out.var + 'Length'])})"
+        returns = [
+            f"char {out.var}[{out.c_type} + 1] = {{}};",
+            f"int32_t {out.var}Length = sizeof({out.var});",
+            f"EOS_EResult res = {call};",
+            "",
+            "Dictionary ret;",
+            'ret["result_code"] = static_cast<int>(res);',
+            f'ret["{out.key}"] = EOSG_GET_STRING({out.var});',
+            "return ret;",
+        ]
+    elif function.kind == "id_result":
         out = function.out
         call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values, '&' + out.var])})"
         returns = [
