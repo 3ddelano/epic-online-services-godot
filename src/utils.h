@@ -319,6 +319,8 @@ static Variant eosg_presence_presence_modification_to_wrapper(EOS_HPresenceModif
 
 #include "gen/custom_invites_interface_utils.h"
 
+#include "gen/friends_interface_utils.h"
+
 #include "gen/stats_interface_utils.h"
 
 #include "gen/reports_interface_utils.h"
