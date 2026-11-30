@@ -11,6 +11,7 @@ EOSGPacketPeerMediator *EOSGPacketPeerMediator::singleton = nullptr;
 
 void EOSGPacketPeerMediator::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_connect_interface_login"), &EOSGPacketPeerMediator::_on_connect_interface_login);
+    ClassDB::bind_method(D_METHOD("_on_connect_interface_create_user"), &EOSGPacketPeerMediator::_on_connect_interface_create_user);
     ClassDB::bind_method(D_METHOD("_on_process_frame"), &EOSGPacketPeerMediator::_on_process_frame);
     ClassDB::bind_method(D_METHOD("get_connection_request_count"), &EOSGPacketPeerMediator::get_connection_request_count);
     ClassDB::bind_method(D_METHOD("get_packet_count_for_socket", "socket_id"), &EOSGPacketPeerMediator::get_packet_count_for_socket);
@@ -284,7 +285,21 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
     } else {
         ERR_FAIL_MSG("Local user id was not set on connect interface login.");
     }
-    IEOS::get_singleton()->disconnect("connect_interface_login_callback", connect_interface_login_callback);
+    _stop_listening_for_login();
+}
+
+void EOSGPacketPeerMediator::_on_connect_interface_create_user(Dictionary data) {
+    _on_connect_interface_login(data);
+}
+
+void EOSGPacketPeerMediator::_stop_listening_for_login() {
+    IEOS *ieos = IEOS::get_singleton();
+    if (ieos->is_connected("connect_interface_login_callback", connect_interface_login_callback)) {
+        ieos->disconnect("connect_interface_login_callback", connect_interface_login_callback);
+    }
+    if (ieos->is_connected("connect_interface_create_user_callback", connect_interface_create_user_callback)) {
+        ieos->disconnect("connect_interface_create_user_callback", connect_interface_create_user_callback);
+    }
 }
 
 bool EOSGPacketPeerMediator::_add_connection_established_callback() {
@@ -366,6 +381,9 @@ EOSGPacketPeerMediator::EOSGPacketPeerMediator() {
 
     connect_interface_login_callback = Callable(this, "_on_connect_interface_login");
     IEOS::get_singleton()->connect("connect_interface_login_callback", connect_interface_login_callback);
+
+    connect_interface_create_user_callback = Callable(this, "_on_connect_interface_create_user");
+    IEOS::get_singleton()->connect("connect_interface_create_user_callback", connect_interface_create_user_callback);
 }
 
 EOSGPacketPeerMediator::~EOSGPacketPeerMediator() {
