@@ -58,10 +58,10 @@ void IEOS::connect_interface_login(Ref<RefCounted> p_options) {
             ret["pending"] = false;
         } else if (EOS_EResult_IsOperationComplete(data->ResultCode)) {
             ret["success"] = false;
-            ret["pending"] = true;
+            ret["pending"] = false;
         } else {
             ret["success"] = false;
-            ret["pending"] = false;
+            ret["pending"] = true;
         }
 
         IEOS::get_singleton()->emit_signal_deferred("connect_interface_login_callback", ret);
