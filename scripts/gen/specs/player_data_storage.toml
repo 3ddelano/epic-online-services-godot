@@ -1,0 +1,12 @@
+name = "PlayerDataStorage"
+prefix = "playerdatastorage"
+
+[functions]
+CopyFileMetadataAtIndex = { key = "metadata" }
+CopyFileMetadataByFilename = { key = "metadata" }
+DeleteCache = {}
+DeleteFile = {}
+DuplicateFile = {}
+GetFileMetadataCount = {}
+QueryFile = {}
+QueryFileList = {}

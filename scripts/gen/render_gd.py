@@ -44,11 +44,11 @@ def _options_class(function):
 
 def _interface_function(function):
     call = f"IEOS.{function.godot_name}(options)"
-    body = call if function.kind == "async" else f"return {call}"
+    body = call if function.return_kind == "async" else f"return {call}"
     options_class = function.options_class
     default = function.default_options or not function.options
     param = f"options: {options_class}" + (f" = {options_class}.new()" if default else "")
-    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.kind]
+    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
     return [
         f"\t\tstatic func {function.short_name}({param}) -> {result}:",
         f"\t\t\t{body}",
