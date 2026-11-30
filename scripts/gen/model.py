@@ -222,18 +222,29 @@ def _pair_bytes(fields, where):
 
 
 def _api_version(sdk, iface_name, struct_name, suffix=""):
-    short = struct_name[len(f"EOS_{iface_name}_"):]
-    short = short[:-len(suffix)] if suffix and short.endswith(suffix) else short
-    define = f"EOS_{iface_name.upper()}_{short.upper()}_API_LATEST"
+    if struct_name.startswith(f"EOS_{iface_name}_"):
+        short = struct_name[len(f"EOS_{iface_name}_"):]
+        short = short[:-len(suffix)] if suffix and short.endswith(suffix) else short
+        define = f"EOS_{iface_name.upper()}_{short.upper()}_API_LATEST"
+    else:
+        define = f"{struct_name.upper()}_API_LATEST"
     sdk.define(define)
     return define
 
 
-def _element_struct_name(sdk, iface_name, type_):
-    if not (type_.startswith(f"const EOS_{iface_name}_") and type_.endswith("*") and not type_.endswith("**")):
+def _struct_pointer(sdk, type_, const=True):
+    name = type_.removeprefix("const ")
+    if (const and name == type_) or not (name.startswith("EOS_") and name.endswith("*")) or name.endswith("**"):
         return None
-    name = type_[len("const "):-1]
+    name = name[:-1]
     return name if name in sdk.structs else None
+
+
+def _counted_structs(sdk, fields):
+    def counted(i):
+        return any(0 <= j < len(fields) and fields[j].name.endswith("Count") and fields[j].type in COUNT_TYPES
+                   for j in (i - 1, i + 1))
+    return {f.name for i, f in enumerate(fields) if _struct_pointer(sdk, f.type) and counted(i)}
 
 
 def _option_struct(sdk, iface_name, struct_name, enums):
@@ -256,7 +267,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     struct = sdk.struct(struct_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
     fields, lengths = _pair_bytes(fields, struct_name)
-    is_array = lambda f: f.type in OPTION_ARRAY_TYPES or _element_struct_name(sdk, iface_name, f.type) is not None
+    struct_arrays = _counted_structs(sdk, fields)
+    is_array = lambda f: f.type in OPTION_ARRAY_TYPES or f.name in struct_arrays
     fields, counts = _pair_arrays(fields, is_array, struct_name)
     counts.update(lengths)
     by_name = {f.name: f for f in fields}
@@ -280,10 +292,10 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             options.append(_union_option(field, by_name, enums, struct_name))
             continue
         kind = OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type) or ("bytes" if field.name in lengths else None)
-        element_name = _element_struct_name(sdk, iface_name, field.type)
+        element_name = _struct_pointer(sdk, field.type)
         element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
         if element:
-            kind = "struct_array"
+            kind = "struct_array" if field.name in struct_arrays else "struct"
         enum = enums.get(field.type)
         if enum:
             kind = "enum"
@@ -323,17 +335,21 @@ def _union_option(field, by_name, enums, struct_name):
     return OptionField(field.name, "union", snake(field.name), None, None, None, tag=tag.name, union=tuple(members))
 
 
-def _callback(sdk, iface_name, info_name, enums):
+def _callback(sdk, iface_name, info_name, enums, inputs=None):
     struct = sdk.struct(info_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS]
     fields, lengths = _pair_bytes(fields, info_name)
-    element = lambda f: _element_struct_name(sdk, iface_name, f.type)
-    is_array = lambda f: f.type in CALLBACK_ARRAY_TYPES or element(f) is not None
+    element = lambda f: _struct_pointer(sdk, f.type)
+    struct_arrays = _counted_structs(sdk, fields)
+    is_array = lambda f: f.type in CALLBACK_ARRAY_TYPES or f.name in struct_arrays
     fields, counts = _pair_arrays(fields, is_array, info_name)
     result = []
     for field in _ordered(fields, is_array):
         if field.name in lengths:
             result.append(CallbackField(field.name, "bytes", snake(field.name), lengths[field.name].name))
+            continue
+        if element(field) and field.name not in struct_arrays and (field.name, field.type) in (inputs or ()):
+            result.append(CallbackField(field.name, "echo", snake(field.name)))
             continue
         if element(field):
             result.append(CallbackField(field.name, "struct_array", snake(field.name), counts[field.name].name,
@@ -373,13 +389,13 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
     short = iface_name if full_name == f"EOS_{iface_name}" else full_name[len(prefix):]
     struct = sdk.struct(full_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS]
-    is_array = lambda f: f.type.startswith("const EOS_") and f.type.endswith("*") and not f.type.endswith("**")
+    is_array = lambda f: _struct_pointer(sdk, f.type, const=False) is not None
     fields, counts = _pair_arrays(fields, is_array, full_name)
     result = []
     for field in _ordered(fields, is_array):
         if is_array(field):
             key = plural(snake(field.name))
-            element = field.type[len("const "):-1]
+            element = _struct_pointer(sdk, field.type, const=False)
             result.append(StructField(field.name, "array", key, counts[field.name].name, singular(key), _element_fields(sdk, element)))
         elif field.type in STRUCT_TYPES:
             result.append(StructField(field.name, STRUCT_TYPES[field.type], snake(field.name)))
@@ -442,7 +458,8 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
           and params[3].type.removeprefix("const ") in sdk.callbacks):
         kind = "notify" if declaration.result == NOTIFICATION_ID else "async"
         callback_info = sdk.callbacks[params[3].type.removeprefix("const ")]
-        callback = _callback(sdk, iface_name, callback_info, enums)
+        inputs = {(f.name, f.type) for f in sdk.struct(options_struct).fields} if kind == "async" else set()
+        callback = _callback(sdk, iface_name, callback_info, enums, inputs)
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
     if key and kind not in ("copy", "get"):

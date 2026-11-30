@@ -37,6 +37,10 @@ def _option_locals(option):
         return [f'Array p_{n} = p_options->get("{n}");', f"int {n}_count = p_{n}.size();"]
     if option.type == "bytes":
         return [f'PackedByteArray {n} = p_options->get("{n}");']
+    if option.type == "struct":
+        strings = [f for f in option.element.fields if f.type == "string"]
+        return [f'Dictionary p_{n} = p_options->get("{n}");',
+                *[f'CharString {n}_{f.name} = VARIANT_TO_CHARSTRING(p_{n}["{f.name}"]);' for f in strings]]
     return []
 
 
@@ -71,6 +75,13 @@ def _struct_array_setup(option):
 def _option_setup(option):
     if option.type == "struct_array":
         return _struct_array_setup(option)
+    if option.type == "struct":
+        n, element = option.name, option.element
+        lines = [f"{element.c_type} {n};", f"memset(&{n}, 0, sizeof({n}));", f"{n}.ApiVersion = {element.api_version};"]
+        for field in element.fields:
+            value = f"{n}_{field.name}.get_data()" if field.type == "string" else _element_value(field, f'p_{n}["{field.name}"]')
+            lines.append(f"{n}.{field.field} = {value};")
+        return lines
     if option.type == "product_user_id_array":
         n = option.name
         return [
@@ -115,6 +126,8 @@ def _option_assignments(option):
         return [f"{target} = {n}.ptr();", f"options.{option.count} = {n}_count;"]
     if option.type == "bytes":
         return [f"{target} = {n}.ptr();", f"options.{option.count} = static_cast<uint32_t>({n}.size());"]
+    if option.type == "struct":
+        return [f"{target} = &{n};"]
     if option.type == "enum":
         return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "result":
@@ -137,6 +150,8 @@ def _union_assignments(option):
 
 
 def _callback_lines(field):
+    if field.type == "echo":
+        return [f'ret["{field.name}"] = client_data->get("{field.name}");']
     if field.type == "bytes":
         n = f"{field.name}_bytes"
         return [
