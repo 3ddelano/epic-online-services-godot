@@ -279,27 +279,30 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
         return;
     }
     String local_user_id = data["local_user_id"];
-    if (local_user_id != "") {
-        EOSGMultiplayerPeer::set_local_user_id(local_user_id);
-        EOSGPacketPeerMediator::get_singleton()->_init();
-    } else {
-        ERR_FAIL_MSG("Local user id was not set on connect interface login.");
+    ERR_FAIL_COND_MSG(local_user_id.is_empty(), "Local user id was not set on connect interface login.");
+
+    if (initialized && local_user_id == EOSGMultiplayerPeer::get_local_user_id()) {
+        return;
     }
-    _stop_listening_for_login();
+
+    if (initialized) {
+        _terminate();
+        for (const ConnectionRequestData &request : pending_connection_requests) {
+            Dictionary ret;
+            ret["local_user_id"] = request.local_user_id;
+            ret["remote_user_id"] = request.remote_user_id;
+            ret["socket_id"] = request.socket_name;
+            emit_signal("connection_request_removed", ret);
+        }
+        pending_connection_requests.clear();
+    }
+
+    EOSGMultiplayerPeer::set_local_user_id(local_user_id);
+    _init();
 }
 
 void EOSGPacketPeerMediator::_on_connect_interface_create_user(Dictionary data) {
     _on_connect_interface_login(data);
-}
-
-void EOSGPacketPeerMediator::_stop_listening_for_login() {
-    IEOS *ieos = IEOS::get_singleton();
-    if (ieos->is_connected("connect_interface_login_callback", connect_interface_login_callback)) {
-        ieos->disconnect("connect_interface_login_callback", connect_interface_login_callback);
-    }
-    if (ieos->is_connected("connect_interface_create_user_callback", connect_interface_create_user_callback)) {
-        ieos->disconnect("connect_interface_create_user_callback", connect_interface_create_user_callback);
-    }
 }
 
 bool EOSGPacketPeerMediator::_add_connection_established_callback() {

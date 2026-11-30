@@ -75,7 +75,6 @@ private:
     static void EOS_CALL _on_incoming_connection_request(const EOS_P2P_OnIncomingConnectionRequestInfo *data);
     void _on_connect_interface_login(Dictionary data);
     void _on_connect_interface_create_user(Dictionary data);
-    void _stop_listening_for_login();
     bool _add_connection_established_callback();
     bool _add_connection_closed_callback();
     bool _add_connection_interrupted_callback();
