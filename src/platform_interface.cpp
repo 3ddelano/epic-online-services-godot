@@ -98,7 +98,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     } else {
         isEOSPlatformCreated = true;
     }
-    drop_requests_on_tree_exit();
+    detach_requests_on_tree_exit();
 
     s_achievementsInterface = EOS_Platform_GetAchievementsInterface(s_platformInterface);
     if (s_achievementsInterface != nullptr) {
