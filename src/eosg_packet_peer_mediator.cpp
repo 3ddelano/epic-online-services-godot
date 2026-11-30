@@ -287,6 +287,13 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
 
     if (initialized) {
         _terminate();
+        for (const ConnectionRequestData &request : pending_connection_requests) {
+            Dictionary ret;
+            ret["local_user_id"] = request.local_user_id;
+            ret["remote_user_id"] = request.remote_user_id;
+            ret["socket_id"] = request.socket_name;
+            emit_signal("connection_request_removed", ret);
+        }
         pending_connection_requests.clear();
     }
 
