@@ -330,14 +330,36 @@ def _remove_notify(iface, function):
     ]
 
 
+ARG_DECLARATIONS = {"int": "int {}", "product_user_id": "const String &{}", "epic_account_id": "const String &{}"}
+
+
+def _params(function, prefix=""):
+    if function.kind == "remove_notify":
+        return f"int {prefix}notification_id"
+    if function.args is not None:
+        return ", ".join(ARG_DECLARATIONS[a.type].format(prefix + a.name) for a in function.args)
+    return f"Ref<RefCounted> {prefix}options"
+
+
 def _declaration(function):
-    param = "int notification_id" if function.kind == "remove_notify" else "Ref<RefCounted> options"
-    return f"{RETURN_TYPES[function.return_kind]} {function.godot_name}({param});"
+    return f"{RETURN_TYPES[function.return_kind]} {function.godot_name}({_params(function)});"
+
+
+def _args_function(iface, function):
+    locals_ = [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.args if a.type != "int"]
+    values = [f"p_{a.name}" if a.type == "int" else f"eosg_string_to_{a.type}({a.name}.get_data())" for a in function.args]
+    call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values])})"
+    result = f"eosg_{function.out.c_type}_to_string({call})" if function.kind == "id" else f"static_cast<int>({call})"
+    body = [_guard(iface, function), *locals_, *([""] if locals_ else []), f"return {result};"]
+    signature = f"{RETURN_TYPES[function.return_kind]} IEOS::{function.godot_name}({_params(function, 'p_')}) {{"
+    return [signature, *_indent(body), "}"]
 
 
 def _function(iface, function):
     if function.kind == "remove_notify":
         return _remove_notify(iface, function)
+    if function.args is not None:
+        return _args_function(iface, function)
     locals_ = [line for option in function.options for line in _option_locals(option, function)]
     setups = [setup for option in function.options if (setup := _option_setup(option))]
     body = [_guard(iface, function), *locals_]

@@ -21,31 +21,6 @@ class LoginOptions extends BaseClass:
 
 	var client_data = null
 
-class CreateUserOptions extends BaseClass:
-	func _init():
-		super._init("CreateUserOptions")
-
-	var continuance_token: EOSGContinuanceToken
-
-	var client_data = null
-
-class GetProductUserIdMappingOptions extends BaseClass:
-	func _init():
-		super._init("GetProductUserIdMappingOptions")
-
-	var account_id_type: ExternalAccountType
-	var local_user_id = EOSGRuntime.local_product_user_id
-	var target_product_user_id = EOSGRuntime.local_product_user_id
-
-class LinkAccountOptions extends BaseClass:
-	func _init():
-		super._init("LinkAccountOptions")
-
-	var continuance_token: EOSGContinuanceToken
-	var local_user_id = EOSGRuntime.local_product_user_id
-
-	var client_data = null
-
 class IdToken extends BaseClass:
 	func _init():
 		super._init("IdToken")
@@ -64,24 +39,6 @@ class VerifyIdTokenOptions extends BaseClass:
 class ConnectInterface:
 	static func login(options: LoginOptions) -> void:
 		IEOS.connect_interface_login(options)
-
-	static func create_user(options: CreateUserOptions) -> void:
-		IEOS.connect_interface_create_user(options)
-
-	static func get_logged_in_user_by_index(index: int) -> String:
-		return IEOS.connect_interface_get_logged_in_user_by_index(index)
-
-	static func get_logged_in_users_count() -> int:
-		return IEOS.connect_interface_get_logged_in_users_count()
-
-	static func get_login_status(local_user_id: String = EOSGRuntime.local_product_user_id) -> LoginStatus:
-		return IEOS.connect_interface_get_login_status(local_user_id)
-
-	static func get_product_user_id_mapping(options: GetProductUserIdMappingOptions) -> Dictionary:
-		return IEOS.connect_interface_get_product_user_id_mapping(options)
-
-	static func link_account(options: LinkAccountOptions) -> void:
-		IEOS.connect_interface_link_account(options)
 
 	static func verify_id_token(options: VerifyIdTokenOptions) -> void:
 		IEOS.connect_interface_verify_id_token(options)

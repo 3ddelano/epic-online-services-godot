@@ -24,7 +24,8 @@ SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 NOTIFICATION_ID = "EOS_NotificationId"
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
-HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification"}
+HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken"}
+ARG_TYPES = {"int32_t": "int", "EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 BUFFER_PARAMS = ("char*", "int32_t*")
 SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
@@ -92,6 +93,13 @@ class StructField:
 
 
 @dataclass(frozen=True)
+class Arg:
+    name: str
+    type: str
+    default: str | None = None
+
+
+@dataclass(frozen=True)
 class Struct:
     name: str
     c_type: str
@@ -139,6 +147,7 @@ class Function:
     async_result: bool = False
     signal: str | None = None
     callback_result: bool = False
+    args: tuple | None = None
 
     @property
     def return_kind(self):
@@ -437,6 +446,9 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         return Function(name=name, kind="remove_notify", options_struct="", api_version="", short_name=short_name,
                         godot_name=f"{godot_prefix}_{short_name}", options=(), callback=(), callback_info=None, out=None)
     options_prefix = f"const EOS_{iface_name}_"
+    if (params and params[0].type == f"EOS_H{iface_name}"
+            and not any(p.type.startswith(options_prefix) and p.type.endswith("Options*") for p in params[1:])):
+        return _args_function(declaration, name, godot_prefix, table, where, enums)
     if (len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or not params[1].type.startswith(options_prefix)
             or not params[1].type.endswith("Options*")):
         raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const EOS_{iface_name}_*Options* Options, ...)")
@@ -517,6 +529,28 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         signal=(signal or f"{godot_prefix}_{snake(name.removeprefix('AddNotify'))}") if kind == "notify" else None,
         callback_result=kind == "async" or "ResultCode" in callback_fields,
     )
+
+
+def _args_function(declaration, name, godot_prefix, table, where, enums):
+    if table:
+        raise SpecError(f"{where}: a function without an Options struct has no keys")
+    args = []
+    for param in declaration.params[1:]:
+        if param.type not in ARG_TYPES:
+            raise SpecError(f"{where}.{param.name}: unsupported parameter type {param.type!r}")
+        kind = ARG_TYPES[param.type]
+        args.append(Arg(snake(param.name), kind, "local_user" if param.name == LOCAL_USER else None))
+    return_enum = enums.get(declaration.result)
+    if declaration.result in COUNT_RESULTS or return_enum:
+        kind, out = "count", None
+    elif declaration.result in USER_ID_TYPES:
+        kind, out = "id", Output(None, "", "", None, USER_ID_TYPES[declaration.result])
+    else:
+        raise SpecError(f"{where}: unsupported return type {declaration.result} for a function without an Options struct")
+    short_name = snake(name)
+    return Function(name=name, kind=kind, options_struct="", api_version="", short_name=short_name,
+                    godot_name=f"{godot_prefix}_{short_name}", options=(), callback=(), callback_info=None, out=out,
+                    return_enum=return_enum, args=tuple(args))
 
 
 def _constant(sdk, name, define, where):

@@ -169,31 +169,6 @@ class Connect:
 
 		var client_data = null
 
-	class CreateUserOptions extends BaseClass:
-		func _init():
-			super._init("CreateUserOptions")
-
-		var continuance_token: EOSGContinuanceToken
-
-		var client_data = null
-
-	class GetProductUserIdMappingOptions extends BaseClass:
-		func _init():
-			super._init("GetProductUserIdMappingOptions")
-
-		var account_id_type: ExternalAccountType
-		var local_user_id = EOSGRuntime.local_product_user_id
-		var target_product_user_id = EOSGRuntime.local_product_user_id
-
-	class LinkAccountOptions extends BaseClass:
-		func _init():
-			super._init("LinkAccountOptions")
-
-		var continuance_token: EOSGContinuanceToken
-		var local_user_id = EOSGRuntime.local_product_user_id
-
-		var client_data = null
-
 	class IdToken extends BaseClass:
 		func _init():
 			super._init("IdToken")
@@ -250,6 +225,14 @@ class Connect:
 
 		var client_data = null
 
+	class CreateUserOptions extends BaseClass:
+		func _init():
+			super._init("CreateUserOptions")
+
+		var continuance_token: EOSGContinuanceToken
+
+		var client_data = null
+
 	class DeleteDeviceIdOptions extends BaseClass:
 		func _init():
 			super._init("DeleteDeviceIdOptions")
@@ -269,6 +252,23 @@ class Connect:
 			super._init("GetProductUserExternalAccountCountOptions")
 
 		var target_user_id = EOSGRuntime.local_product_user_id
+
+	class GetProductUserIdMappingOptions extends BaseClass:
+		func _init():
+			super._init("GetProductUserIdMappingOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var account_id_type: ExternalAccountType
+		var target_product_user_id = EOSGRuntime.local_product_user_id
+
+	class LinkAccountOptions extends BaseClass:
+		func _init():
+			super._init("LinkAccountOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var continuance_token: EOSGContinuanceToken
+
+		var client_data = null
 
 	class LogoutOptions extends BaseClass:
 		func _init():
