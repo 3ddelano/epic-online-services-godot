@@ -298,28 +298,10 @@ public:
 
 #include "gen/rtc_interface_methods.h"
 
-    int anticheat_server_interface_begin_session(Ref<RefCounted> options);
-    int anticheat_server_interface_end_session(Ref<RefCounted> options);
-    Dictionary anticheat_server_interface_get_protect_message_output_length(Ref<RefCounted> options);
     int anticheat_server_interface_log_event(Ref<RefCounted> options);
-    int anticheat_server_interface_log_game_round_end(Ref<RefCounted> options);
-    int anticheat_server_interface_log_game_round_start(Ref<RefCounted> options);
-    int anticheat_server_interface_log_player_despawn(Ref<RefCounted> options);
-    int anticheat_server_interface_log_player_revive(Ref<RefCounted> options);
-    int anticheat_server_interface_log_player_spawn(Ref<RefCounted> options);
-    int anticheat_server_interface_log_player_take_damage(Ref<RefCounted> options);
-    int anticheat_server_interface_log_player_tick(Ref<RefCounted> options);
-    int anticheat_server_interface_log_player_use_ability(Ref<RefCounted> options);
-    int anticheat_server_interface_log_player_use_weapon(Ref<RefCounted> options);
     Dictionary anticheat_server_interface_protect_message(Ref<RefCounted> options);
-    int anticheat_server_interface_receive_message_from_client(Ref<RefCounted> options);
-    int anticheat_server_interface_register_client(Ref<RefCounted> options);
-    int anticheat_server_interface_register_event(Ref<RefCounted> options);
-    int anticheat_server_interface_set_client_details(Ref<RefCounted> options);
-    int anticheat_server_interface_set_client_network_state(Ref<RefCounted> options);
-    int anticheat_server_interface_set_game_session_id(Ref<RefCounted> options);
     Dictionary anticheat_server_interface_unprotect_message(Ref<RefCounted> options);
-    int anticheat_server_interface_unregister_client(Ref<RefCounted> options);
+#include "gen/anticheat_server_interface_methods.h"
 
     int anticheat_client_interface_add_external_integrity_catalog(Ref<RefCounted> options);
     int anticheat_client_interface_get_module_build_id(Ref<RefCounted> options);

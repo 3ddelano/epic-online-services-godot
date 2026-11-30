@@ -16,28 +16,10 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(anticheat_client_interface_protect_message);
     IEOS_BIND_METHOD(anticheat_client_interface_unprotect_message);
 #include "gen/anticheat_client_interface_bind_methods.h"
-    IEOS_BIND_METHOD(anticheat_server_interface_begin_session);
-    IEOS_BIND_METHOD(anticheat_server_interface_end_session);
-    IEOS_BIND_METHOD(anticheat_server_interface_get_protect_message_output_length);
     IEOS_BIND_METHOD(anticheat_server_interface_log_event);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_game_round_end);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_game_round_start);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_player_despawn);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_player_revive);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_player_spawn);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_player_take_damage);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_player_tick);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_player_use_ability);
-    IEOS_BIND_METHOD(anticheat_server_interface_log_player_use_weapon);
     IEOS_BIND_METHOD(anticheat_server_interface_protect_message);
-    IEOS_BIND_METHOD(anticheat_server_interface_receive_message_from_client);
-    IEOS_BIND_METHOD(anticheat_server_interface_register_client);
-    IEOS_BIND_METHOD(anticheat_server_interface_register_event);
-    IEOS_BIND_METHOD(anticheat_server_interface_set_client_details);
-    IEOS_BIND_METHOD(anticheat_server_interface_set_client_network_state);
-    IEOS_BIND_METHOD(anticheat_server_interface_set_game_session_id);
     IEOS_BIND_METHOD(anticheat_server_interface_unprotect_message);
-    IEOS_BIND_METHOD(anticheat_server_interface_unregister_client);
+#include "gen/anticheat_server_interface_bind_methods.h"
     IEOS_BIND_METHOD(auth_interface_copy_user_auth_token);
     IEOS_BIND_METHOD(auth_interface_login);
     IEOS_BIND_METHOD(auth_interface_verify_id_token);

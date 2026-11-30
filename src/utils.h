@@ -24,6 +24,25 @@ static inline CharString eosg_variant_to_charstring(const Variant &p_value) {
     return p_value.get_type() == Variant::NIL ? CharString() : String(p_value).utf8();
 }
 
+static inline EOS_AntiCheatCommon_Vec3f eosg_variant_to_anticheat_vec3f(const Variant &p_value) {
+    Vector3 value = p_value.get_type() == Variant::VECTOR3 ? Vector3(p_value) : Vector3();
+    EOS_AntiCheatCommon_Vec3f ret;
+    ret.x = value.x;
+    ret.y = value.y;
+    ret.z = value.z;
+    return ret;
+}
+
+static inline EOS_AntiCheatCommon_Quat eosg_variant_to_anticheat_quat(const Variant &p_value) {
+    Quaternion value = p_value.get_type() == Variant::QUATERNION ? Quaternion(p_value) : Quaternion();
+    EOS_AntiCheatCommon_Quat ret;
+    ret.w = value.w;
+    ret.x = value.x;
+    ret.y = value.y;
+    ret.z = value.z;
+    return ret;
+}
+
 #define VARIANT_TO_CHARSTRING(str) eosg_variant_to_charstring(str)
 #define VARIANT_TO_EOS_BOOL(var) \
     ((var.get_type() == Variant::BOOL) ? ((var.operator bool()) ? EOS_TRUE : EOS_FALSE) : EOS_FALSE)

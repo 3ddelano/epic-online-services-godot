@@ -1,0 +1,36 @@
+name = "AntiCheatServer"
+prefix = "anticheat_server"
+
+[shared_enums]
+AntiCheatCommonClientFlags = "EOS_EAntiCheatCommonClientFlags"
+AntiCheatCommonClientInput = "EOS_EAntiCheatCommonClientInput"
+AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform"
+AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType"
+AntiCheatCommonEventParamType = "EOS_EAntiCheatCommonEventParamType"
+AntiCheatCommonEventType = "EOS_EAntiCheatCommonEventType"
+AntiCheatCommonGameRoundCompetitionType = "EOS_EAntiCheatCommonGameRoundCompetitionType"
+AntiCheatCommonPlayerMovementState = "EOS_EAntiCheatCommonPlayerMovementState"
+AntiCheatCommonPlayerTakeDamageResult = "EOS_EAntiCheatCommonPlayerTakeDamageResult"
+AntiCheatCommonPlayerTakeDamageSource = "EOS_EAntiCheatCommonPlayerTakeDamageSource"
+AntiCheatCommonPlayerTakeDamageType = "EOS_EAntiCheatCommonPlayerTakeDamageType"
+
+[functions]
+BeginSession = { defaults = { RegisterTimeoutSeconds = 60 }, optional = ["LocalUserId", "ServerName"] }
+EndSession = {}
+GetProtectMessageOutputLength = {}
+LogGameRoundEnd = {}
+LogGameRoundStart = { optional = ["SessionIdentifier", "LevelName", "ModeName"] }
+LogPlayerDespawn = {}
+LogPlayerRevive = {}
+LogPlayerSpawn = {}
+LogPlayerTakeDamage = { optional = ["AttackerPlayerPosition", "AttackerPlayerViewRotation", "PlayerUseWeaponData", "DamagePosition", "AttackerPlayerViewPosition"] }
+LogPlayerTick = {}
+LogPlayerUseAbility = {}
+LogPlayerUseWeapon = {}
+ReceiveMessageFromClient = {}
+RegisterClient = { optional = ["IpAddress"], skip = ["Reserved01"] }
+RegisterEvent = {}
+SetClientDetails = {}
+SetClientNetworkState = {}
+SetGameSessionId = {}
+UnregisterClient = {}
