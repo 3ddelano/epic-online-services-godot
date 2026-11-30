@@ -336,17 +336,7 @@ static Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *att
     return ret;
 }
 
-static Variant eosg_lobby_lobby_modification_to_wrapper(EOS_HLobbyModification lobbyModification) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(lobbyModification, EOSGLobbyModification);
-}
-
-static Variant eosg_lobby_lobby_search_to_wrapper(EOS_HLobbySearch lobbySearch) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(lobbySearch, EOSGLobbySearch);
-}
-
-static Variant eosg_lobby_lobby_details_to_wrapper(EOS_HLobbyDetails lobbyDetails) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(lobbyDetails, EOSGLobbyDetails);
-}
+#include "gen/lobby_interface_utils.h"
 
 static EOS_Lobby_LocalRTCOptions eosg_variant_to_lobby_local_rtc_options(Variant p_local_rtc_options) {
     Dictionary local_rtc_options = p_local_rtc_options;
