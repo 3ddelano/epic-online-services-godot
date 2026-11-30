@@ -158,8 +158,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(lobby_interface_update_lobby);
     IEOS_BIND_METHOD(lobby_interface_update_lobby_modification);
     IEOS_BIND_METHOD(logging_interface_set_log_level);
-    IEOS_BIND_METHOD(metrics_interface_begin_player_session);
-    IEOS_BIND_METHOD(metrics_interface_end_player_session);
+#include "gen/metrics_interface_bind_methods.h"
     IEOS_BIND_METHOD(mods_interface_copy_mod_info);
     IEOS_BIND_METHOD(mods_interface_enumerate_mods);
     IEOS_BIND_METHOD(mods_interface_install_mod);
@@ -382,6 +381,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(friends_interface_send_invite_callback);
 #include "gen/kws_interface_bind_signals.h"
 #include "gen/leaderboards_interface_bind_signals.h"
+#include "gen/metrics_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(lobby_interface_create_lobby_callback);
     IEOS_BIND_SIGNAL(lobby_interface_destroy_lobby_callback);
     IEOS_BIND_SIGNAL(lobby_interface_hard_mute_member_callback);

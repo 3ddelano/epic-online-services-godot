@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 COMMENT_OR_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)
@@ -9,7 +9,7 @@ ENUM = re.compile(r"EOS_ENUM\(\s*(\w+)\s*,(.*?)\)\s*;", re.S)
 ENUM_MEMBER = re.compile(r"(\w+)(?:\s*=\s*(.+?))?")
 CALLBACK = re.compile(r"EOS_DECLARE_CALLBACK\(\s*(\w+)\s*,\s*const\s+(\w+)\s*\*\s*\w+\s*\)\s*;")
 DEFINE = re.compile(r"^[ \t]*#define[ \t]+(\w+)[ \t]+(.+?)[ \t]*$", re.M)
-UNION = re.compile(r"union\s*\{[^{}]*\}\s*(\w+)")
+UNION = re.compile(r"union\s*\{([^{}]*)\}\s*(\w+)")
 DECLARATION = re.compile(r"(.*?)\s*\b(\w+)\s*(\[[^\]]+\])?")
 DIRECTIVE = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.M)
 
@@ -22,6 +22,7 @@ class SdkError(Exception):
 class Variable:
     type: str
     name: str
+    members: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,12 @@ def _params(text, where):
     return tuple(_declaration(p, where) for p in stripped.split(","))
 
 
+def _union(match, unions, where):
+    body, name = match.groups()
+    unions[name] = tuple(_declaration(f, f"{where}.{name}") for f in body.split(";") if f.strip())
+    return f"union {name}"
+
+
 def _enum_members(body, where):
     members = []
     for text in body.split(","):
@@ -141,8 +148,10 @@ def load(include_dir):
         if len(found) != source.count("EOS_STRUCT("):
             raise SdkError(f"{where}: some EOS_STRUCT declarations did not parse")
         for name, body in found:
-            body = UNION.sub(lambda m: f"union {m.group(1)}", body)
+            unions = {}
+            body = UNION.sub(lambda m: _union(m, unions, f"{where}:{name}"), body)
             fields = tuple(_declaration(f, f"{where}:{name}") for f in body.split(";") if f.strip())
+            fields = tuple(replace(f, members=unions[f.name]) if f.type == "union" else f for f in fields)
             _add(structs, name, Struct(name, fields), where)
         found = CALLBACK.findall(source)
         if len(found) != source.count("EOS_DECLARE_CALLBACK("):

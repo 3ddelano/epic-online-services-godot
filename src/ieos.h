@@ -251,8 +251,7 @@ public:
 
 #include "gen/kws_interface_methods.h"
 
-    int metrics_interface_begin_player_session(Ref<RefCounted> options);
-    int metrics_interface_end_player_session(Ref<RefCounted> options);
+#include "gen/metrics_interface_methods.h"
 
     Dictionary mods_interface_copy_mod_info(Ref<RefCounted> options);
     void mods_interface_enumerate_mods(Ref<RefCounted> options);

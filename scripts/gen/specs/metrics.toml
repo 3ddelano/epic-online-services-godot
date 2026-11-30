@@ -1,0 +1,6 @@
+name = "Metrics"
+enums = { MetricsAccountIdType = "EOS_EMetricsAccountIdType", UserControllerType = "EOS_EUserControllerType" }
+
+[functions]
+BeginPlayerSession = { optional = ["ServerIp", "GameSessionId"] }
+EndPlayerSession = {}
