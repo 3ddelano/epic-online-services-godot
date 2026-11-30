@@ -100,22 +100,12 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(p2p_interface_set_packet_queue_size);
     IEOS_BIND_METHOD(p2p_interface_set_port_range);
     IEOS_BIND_METHOD(p2p_interface_set_relay_control);
-    IEOS_BIND_METHOD(platform_interface_check_for_launcher_and_restart);
     IEOS_BIND_METHOD(platform_interface_create);
-    IEOS_BIND_METHOD(platform_interface_get_active_country_code);
-    IEOS_BIND_METHOD(platform_interface_get_active_locale_code);
-    IEOS_BIND_METHOD(platform_interface_get_application_status);
     IEOS_BIND_METHOD(platform_interface_get_desktop_crossplay_status_info);
-    IEOS_BIND_METHOD(platform_interface_get_network_status);
-    IEOS_BIND_METHOD(platform_interface_get_override_country_code);
-    IEOS_BIND_METHOD(platform_interface_get_override_locale_code);
     IEOS_BIND_METHOD(platform_interface_initialize);
     IEOS_BIND_METHOD(platform_interface_release);
-    IEOS_BIND_METHOD(platform_interface_set_application_status);
-    IEOS_BIND_METHOD(platform_interface_set_network_status);
-    IEOS_BIND_METHOD(platform_interface_set_override_country_code);
-    IEOS_BIND_METHOD(platform_interface_set_override_locale_code);
     IEOS_BIND_METHOD(platform_interface_shutdown);
+#include "gen/platform_interface_bind_methods.h"
     IEOS_BIND_METHOD(playerdatastorage_interface_read_file);
 #include "gen/playerdatastorage_interface_bind_methods.h"
     IEOS_BIND_METHOD(playerdatastorage_interface_write_file);

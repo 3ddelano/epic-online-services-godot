@@ -1,0 +1,11 @@
+    int platform_interface_check_for_launcher_and_restart();
+    Dictionary platform_interface_get_active_country_code(const String &local_user_id);
+    Dictionary platform_interface_get_active_locale_code(const String &local_user_id);
+    int platform_interface_get_application_status();
+    int platform_interface_get_network_status();
+    Dictionary platform_interface_get_override_country_code();
+    Dictionary platform_interface_get_override_locale_code();
+    int platform_interface_set_application_status(int status);
+    int platform_interface_set_network_status(int status);
+    int platform_interface_set_override_country_code(const String &country_code);
+    int platform_interface_set_override_locale_code(const String &locale_code);
