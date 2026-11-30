@@ -13,6 +13,7 @@ DEFINE = re.compile(r"^[ \t]*#define[ \t]+(\w+)[ \t]+(.+?)[ \t]*$", re.M)
 UNION = re.compile(r"union\s*\{([^{}]*)\}\s*(\w+)")
 DECLARATION = re.compile(r"(.*?)\s*\b(\w+)\s*(\[[^\]]+\])?")
 TYPEDEF = re.compile(r"\btypedef\s+(const\s+char\s*\*|\w+)\s*\b(\w+)\s*;")
+TYPEDEF_USE = re.compile(r"(const )?(\w+)(\*)?")
 DIRECTIVE = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.M)
 DOC_COMMENT = re.compile(r"/\*\*(.*?)\*/", re.S)
 
@@ -76,6 +77,16 @@ class Sdk:
         if name not in self.enums:
             raise SdkError(f"{name} is not declared in the EOS SDK headers")
         return self.enums[name]
+
+    def resolve(self, c_type):
+        match = TYPEDEF_USE.fullmatch(c_type)
+        if not match or match.group(2) not in self.typedefs:
+            return c_type
+        const, name, pointer = match.groups()
+        base = self.typedefs[name]
+        if not pointer:
+            return base
+        return normalize_type(f"{base} const*" if const and base.endswith("*") else f"{const or ''}{base}*")
 
     def define(self, name):
         if name not in self.defines:

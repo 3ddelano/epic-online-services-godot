@@ -18,7 +18,9 @@ OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "str
                       "EOS_ProductUserId*": "product_user_id_array", "const uint32_t*": "uint32_array"}
 CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool", "float": "float", "EOS_EResult": "result"}
-STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "double": "value"}
+STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "EOS_EResult": "enum",
+                "uint8_t": "value", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "uint64_t": "value", "double": "value"}
+STRUCT_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 BYTES_TYPE = "const void*"
 BYTES_LENGTH_SUFFIXES = ("LengthBytes", "SizeBytes")
@@ -30,7 +32,7 @@ SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 NOTIFICATION_ID = "EOS_NotificationId"
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
-HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken",
+HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken", "EOS_Ecom_HTransaction": "EOSGTransaction",
                 "EOS_HLobbyDetails": "EOSGLobbyDetails", "EOS_HLobbyModification": "EOSGLobbyModification", "EOS_HLobbySearch": "EOSGLobbySearch",
                 "EOS_HActiveSession": "EOSGActiveSession", "EOS_HSessionDetails": "EOSGSessionDetails",
                 "EOS_HSessionModification": "EOSGSessionModification", "EOS_HSessionSearch": "EOSGSessionSearch"}
@@ -225,7 +227,7 @@ def _ordered(fields, is_array):
 def _count_partner(fields, index, where):
     candidates = [fields[i] for i in (index - 1, index + 1)
                   if 0 <= i < len(fields) and fields[i].name.endswith("Count") and fields[i].type in COUNT_TYPES]
-    named = [c for c in candidates if c.name == f"{fields[index].name}Count"]
+    named = [c for c in candidates if c.name in (f"{fields[index].name}Count", f"{singular(fields[index].name)}Count")]
     candidates = named or candidates
     if len(candidates) != 1:
         raise SpecError(f"{where}.{fields[index].name}: expected exactly one adjacent count field, found {len(candidates)}")
@@ -261,6 +263,8 @@ def _api_version(sdk, iface_name, struct_name, suffix=""):
         short = struct_name[len(f"EOS_{iface_name}_"):]
         short = short[:-len(suffix)] if suffix and short.endswith(suffix) else short
         define = f"EOS_{iface_name.upper()}_{short.upper()}_API_LATEST"
+        full = f"EOS_{iface_name.upper()}_{struct_name[len(f'EOS_{iface_name}_'):].upper()}_API_LATEST"
+        define = full if define not in sdk.defines and full in sdk.defines else define
     elif (match := STRUCT_NAME.fullmatch(struct_name)) and suffix and match.group(2).endswith(suffix):
         define = f"EOS_{match.group(1).upper()}_{match.group(2)[:-len(suffix)].upper()}_API_LATEST"
     else:
@@ -295,9 +299,10 @@ def _option_struct(sdk, iface_name, struct_name, enums):
             continue
         if field.type in sdk.enums:
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
-        if field.type not in ELEMENT_TYPES:
+        element_type = field.type if field.type in ELEMENT_TYPES else sdk.resolve(field.type)
+        if element_type not in ELEMENT_TYPES:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option element type {field.type!r}")
-        fields.append(ElementField(field.name, ELEMENT_TYPES[field.type], snake(field.name)))
+        fields.append(ElementField(field.name, ELEMENT_TYPES[element_type], snake(field.name)))
     versioned = any(f.name == "ApiVersion" for f in struct.fields)
     return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields))
 
@@ -311,7 +316,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
               if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED") and f.name not in skip]
     fields, lengths = _pair_bytes(fields, struct_name)
     struct_arrays = _counted_structs(sdk, fields)
-    is_array = lambda f: f.type in OPTION_ARRAY_TYPES or f.name in struct_arrays
+    is_array = lambda f: sdk.resolve(f.type) in OPTION_ARRAY_TYPES or f.name in struct_arrays
     fields, counts = _pair_arrays(fields, is_array, struct_name)
     counts.update(lengths)
     by_name = {f.name: f for f in fields}
@@ -326,7 +331,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if not isinstance(constant, int) and constant not in constants:
             raise SpecError(f"{where}: defaults {name!r} uses {constant!r}, which is neither an integer nor in the constants table")
     for name in optional:
-        field_type = sdk.typedefs.get(by_name[name].type, by_name[name].type) if name in by_name else None
+        field_type = sdk.resolve(by_name[name].type) if name in by_name else None
         if name not in by_name or field_type not in OPTIONAL_C_TYPES and not _struct_pointer(sdk, field_type, const=False):
             raise SpecError(f"{where}: optional {name!r} is not a string, user id, vector, quaternion or struct field of {struct_name}")
     for name in docs:
@@ -338,7 +343,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             options.append(_union_option(field, by_name, enums, struct_name))
             continue
         kind = (OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type) or ("bytes" if field.name in lengths else None)
-                or OPTION_TYPES.get(sdk.typedefs.get(field.type))
+                or OPTION_TYPES.get(sdk.resolve(field.type)) or OPTION_ARRAY_TYPES.get(sdk.resolve(field.type))
                 or ("handle" if field.type in HANDLE_TYPES else None))
         element_name = None if kind else _struct_pointer(sdk, field.type, const=field.name in struct_arrays)
         element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
@@ -403,11 +408,11 @@ def _callback(sdk, iface_name, info_name, enums, inputs=None):
             result.append(CallbackField(field.name, "echo", snake(field.name)))
             continue
         if element(field) and field.name not in struct_arrays:
-            result.append(CallbackField(field.name, "struct", snake(field.name), None, _element_fields(sdk, element(field))))
+            result.append(CallbackField(field.name, "struct", snake(field.name), None, _element_fields(sdk, element(field), enums)))
             continue
         if element(field):
             result.append(CallbackField(field.name, "struct_array", snake(field.name), counts[field.name].name,
-                                        _element_fields(sdk, element(field))))
+                                        _element_fields(sdk, element(field), enums)))
             continue
         if is_array(field):
             result.append(CallbackField(field.name, CALLBACK_ARRAY_TYPES[field.type], plural(snake(field.name)),
@@ -418,22 +423,38 @@ def _callback(sdk, iface_name, info_name, enums, inputs=None):
             continue
         if field.type in sdk.enums:
             raise SpecError(f"{info_name}.{field.name}: add {field.type} to the enums table of the spec")
-        field_type = field.type if field.type in CALLBACK_TYPES else sdk.typedefs.get(field.type)
+        field_type = field.type if field.type in CALLBACK_TYPES else sdk.resolve(field.type)
         if field_type not in CALLBACK_TYPES:
             raise SpecError(f"{info_name}.{field.name}: unsupported callback type {field.type!r}")
         result.append(CallbackField(field.name, CALLBACK_TYPES[field_type], snake(field.name)))
     return tuple(result)
 
 
-def _element_fields(sdk, struct_name):
-    fields = []
-    for field in sdk.struct(struct_name).fields:
-        if field.name in SKIPPED_OPTION_FIELDS:
+def _scalar_struct_field(sdk, field, enums, where):
+    field_type = field.type if field.type in STRUCT_TYPES or field.type in enums else sdk.resolve(field.type)
+    if field_type in STRUCT_TYPES:
+        return StructField(field.name, STRUCT_TYPES[field_type], snake(field.name))
+    if field_type in enums:
+        return StructField(field.name, "enum", snake(field.name))
+    if field_type in sdk.enums:
+        raise SpecError(f"{where}.{field.name}: add {field_type} to the enums table of the spec")
+    return None
+
+
+def _element_fields(sdk, struct_name, enums):
+    fields = [f for f in sdk.struct(struct_name).fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
+    is_array = lambda f: sdk.resolve(f.type) in STRUCT_ARRAY_TYPES
+    fields, counts = _pair_arrays(fields, is_array, struct_name)
+    result = []
+    for field in _ordered(fields, is_array):
+        if is_array(field):
+            result.append(StructField(field.name, "string_array", snake(field.name), counts[field.name].name))
             continue
-        if field.type not in STRUCT_TYPES:
+        scalar = _scalar_struct_field(sdk, field, enums, struct_name)
+        if scalar is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported array element type {field.type!r}")
-        fields.append(StructField(field.name, STRUCT_TYPES[field.type], snake(field.name)))
-    return tuple(fields)
+        result.append(scalar)
+    return tuple(result)
 
 
 def _struct(sdk, iface_name, snake_name, full_name, enums):
@@ -443,21 +464,21 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
     sdk.function(f"{full_name}_Release")
     short = iface_name if full_name == f"EOS_{iface_name}" else full_name[len(prefix):]
     struct = sdk.struct(full_name)
-    fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS]
-    is_array = lambda f: _struct_pointer(sdk, f.type, const=False) is not None
+    fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
+    is_struct_array = lambda f: _struct_pointer(sdk, f.type, const=False) is not None
+    is_string_array = lambda f: sdk.resolve(f.type) in STRUCT_ARRAY_TYPES
+    is_array = lambda f: is_struct_array(f) or is_string_array(f)
     fields, counts = _pair_arrays(fields, is_array, full_name)
     result = []
     for field in _ordered(fields, is_array):
-        if is_array(field):
+        if is_struct_array(field):
             key = plural(snake(field.name))
             element = _struct_pointer(sdk, field.type, const=False)
-            result.append(StructField(field.name, "array", key, counts[field.name].name, singular(key), _element_fields(sdk, element)))
-        elif field.type in STRUCT_TYPES:
-            result.append(StructField(field.name, STRUCT_TYPES[field.type], snake(field.name)))
-        elif field.type in enums:
-            result.append(StructField(field.name, "enum", snake(field.name)))
-        elif field.type in sdk.enums:
-            raise SpecError(f"{full_name}.{field.name}: add {field.type} to the enums table of the spec")
+            result.append(StructField(field.name, "array", key, counts[field.name].name, singular(key), _element_fields(sdk, element, enums)))
+        elif is_string_array(field):
+            result.append(StructField(field.name, "string_array", snake(field.name), counts[field.name].name))
+        elif scalar := _scalar_struct_field(sdk, field, enums, full_name):
+            result.append(scalar)
         else:
             raise SpecError(f"{full_name}.{field.name}: unsupported output field type {field.type!r}")
     var = snake(short)
@@ -504,7 +525,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
     elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type[:-1] in HANDLE_TYPES:
         kind = "handle"
         c_type = params[2].type[:-1]
-        short = snake(c_type.removeprefix("EOS_H"))
+        short = snake(HANDLE_TYPES[c_type].removeprefix("EOSG"))
         out = Output(None, lower_first(params[2].name), key or short, c_type=c_type, wrapper=HANDLE_TYPES[c_type],
                      converter=f"eosg_{snake_name}_{short}_to_wrapper")
     elif declaration.result in USER_ID_TYPES and len(params) == 2:

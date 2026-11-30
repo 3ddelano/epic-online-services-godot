@@ -10,10 +10,8 @@
     "# see issue #70). Android builds therefore require Godot 4.5+."
   ],
   "sample/addons/epic-online-services-godot/eos.gd": [
-    "# Array[Dictionary] {offer_id: String}",
     "# Copyright (c) 2023-present Delano Lourenco",
     "# MIT License",
-    "# String",
     "# https://github.com/3ddelano/epic-online-services-godot/"
   ],
   "sample/addons/epic-online-services-godot/export_plugin.gd": [
