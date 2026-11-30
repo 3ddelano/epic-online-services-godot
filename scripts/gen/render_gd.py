@@ -5,7 +5,7 @@ GD_TYPES = {"int": "int", "result": "Result", "bool": "bool", "float": "float", 
             "string_array": "Array", "struct_array": "Array", "struct": "Dictionary", "product_user_id_array": "Array"}
 GD_DEFAULTS = {"product_user_id": "EOSGRuntime.local_product_user_id", "epic_account_id": "EOSGRuntime.local_epic_account_id"}
 RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "void",
-                "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary"}
+                "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary"}
 
 
 class SpliceError(Exception):
