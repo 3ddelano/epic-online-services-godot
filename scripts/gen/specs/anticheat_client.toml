@@ -1,0 +1,14 @@
+name = "AntiCheatClient"
+prefix = "anticheat_client"
+signals = ["ClientIntegrityViolated", "MessageToPeer", "MessageToServer", "PeerActionRequired", "PeerAuthStatusChanged"]
+shared_enums = { AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform", AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType" }
+
+[functions]
+BeginSession = {}
+EndSession = {}
+GetProtectMessageOutputLength = {}
+ReceiveMessageFromPeer = {}
+ReceiveMessageFromServer = {}
+RegisterPeer = { defaults = { AuthenticationTimeout = 60 }, optional = ["IpAddress"] }
+Reserved02 = { skip = ["Reserved4"] }
+UnregisterPeer = {}

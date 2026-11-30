@@ -5,7 +5,8 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "uint64_t": "uint64", "EOS_Bool": "bool", "float": "float"}
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "uint64_t": "uint64", "EOS_Bool": "bool", "float": "float",
+                "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32"}
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
 OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
@@ -302,8 +303,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     for name, constant in defaults.items():
         if name not in by_name:
             raise SpecError(f"{where}: defaults {name!r} is not a field of {struct_name}")
-        if constant not in constants:
-            raise SpecError(f"{where}: defaults {name!r} uses {constant!r}, which is not in the constants table")
+        if not isinstance(constant, int) and constant not in constants:
+            raise SpecError(f"{where}: defaults {name!r} uses {constant!r}, which is neither an integer nor in the constants table")
     for name in optional:
         if name not in by_name or by_name[name].type != "const char*":
             raise SpecError(f"{where}: optional {name!r} is not a string field of {struct_name}")
@@ -334,7 +335,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if default and kind not in USER_ID_TYPES.values():
             raise SpecError(f"{struct_name}.{field.name}: only user id fields can default to the local user")
         default_constant = defaults.get(field.name)
-        if default_constant and kind not in CONSTANT_DEFAULT_TYPES:
+        if default_constant is not None and kind not in CONSTANT_DEFAULT_TYPES:
             raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant")
         count = counts[field.name].name if field.name in counts else None
         item = (singular(name) if singular(name) != name else f"{name}_item") if count and kind != "bytes" else None

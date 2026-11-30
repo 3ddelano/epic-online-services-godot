@@ -55,7 +55,7 @@ def _option_locals(option, function):
             _fail_null(function, n, f"{where} is null."),
             _fail_null(function, f"{n}->get_internal()", f"{where} has no EOS handle."),
         ]
-    if option.type in ("string", "product_user_id", "epic_account_id", "union"):
+    if option.type in ("string", "product_user_id", "epic_account_id", "union", "anticheat_handle"):
         return [f'CharString {n} = VARIANT_TO_CHARSTRING(p_options->get("{n}"));']
     if option.type in ("string_array", "struct_array", "product_user_id_array"):
         return [f'Array p_{n} = p_options->get("{n}");', f"int {n}_count = p_{n}.size();"]
@@ -156,6 +156,8 @@ def _option_assignments(option):
         return [f"{target} = &{n};"]
     if option.type == "handle":
         return [f"{target} = {n}->get_internal();"]
+    if option.type == "anticheat_handle":
+        return [f"{target} = _anticheat_player_id_to_handle({n});"]
     if option.type == "enum":
         return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "result":
