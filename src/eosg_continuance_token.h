@@ -28,7 +28,6 @@ public:
         int32_t outBufferLength = 0;
         EOS_ContinuanceToken_ToString(m_internal, nullptr, &outBufferLength);
 
-        // outBufferLength is set to required length
         LocalVector<char> outBuffer;
         outBuffer.resize(outBufferLength + 1);
 
@@ -41,4 +40,4 @@ public:
         return "ContinuanceToken[to_string failed]";
     }
 };
-} // namespace godot
+}

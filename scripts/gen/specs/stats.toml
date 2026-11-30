@@ -1,0 +1,9 @@
+name = "Stats"
+constants = { STATS_TIME_UNDEFINED = "EOS_STATS_TIME_UNDEFINED" }
+
+[functions]
+CopyStatByIndex = { local_user_defaults = ["TargetUserId"] }
+CopyStatByName = { local_user_defaults = ["TargetUserId"] }
+GetStatsCount = { local_user_defaults = ["TargetUserId"] }
+IngestStat = { local_user_defaults = ["TargetUserId"] }
+QueryStats = { local_user_defaults = ["TargetUserId"], defaults = { StartTime = "STATS_TIME_UNDEFINED", EndTime = "STATS_TIME_UNDEFINED" } }

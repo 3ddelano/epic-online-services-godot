@@ -3,13 +3,15 @@
 import argparse
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / 'scripts' / 'gen'))
+import sdk as eos_sdk
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--godot', required=True, type=Path)
 parser.add_argument('--retries', type=int, default=2)
@@ -25,18 +27,11 @@ with tempfile.TemporaryDirectory(prefix='eosg-issue31-') as directory:
     project = Path(directory)
     copied = project / framework.name
     shutil.copytree(framework, copied)
-    # Only the temporary copy gets a replacement SDK. The real SDK is re-exported
-    # for pure helpers, including EOS_EResult_IsOperationComplete.
     real_sdk = project / 'libEOSSDK-real.dylib'
     shutil.copy2(sdk / 'Bin/libEOSSDK-Mac-Shipping.dylib', real_sdk)
     subprocess.run(['install_name_tool', '-id', str(real_sdk), str(real_sdk)], check=True)
     subprocess.run(['codesign', '--force', '--sign', '-', str(real_sdk)], check=True, capture_output=True)
-    # Match the installed SDK's declarations so every stub has the exact ABI.
-    declarations = {}
-    for header in (sdk / 'Include').glob('*.h'):
-        for result_type, name, parameters in re.findall(
-                r'EOS_DECLARE_FUNC\(([^)]+)\)\s+(EOS_\w+)\(([^;]*?)\);', header.read_text()):
-            declarations[name] = (result_type, parameters)
+    declarations = {f.name: (f.result, f.params_text) for f in eos_sdk.load(sdk / 'Include').functions.values()}
     names = {name for name in declarations if (
         name.startswith('EOS_Platform_Get') and name.endswith('Interface')
         and name != 'EOS_Platform_GetSessionsInterface'

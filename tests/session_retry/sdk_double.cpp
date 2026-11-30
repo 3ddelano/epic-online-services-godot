@@ -1,4 +1,3 @@
-// Deterministic SDK callback delivery; never contacts Epic services.
 #include "eos_sdk.h"
 #include "eos_sessions.h"
 #include <cstdio>

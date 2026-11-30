@@ -11,7 +11,6 @@ export function SupportSection() {
       id="support"
       className="py-20 sm:py-24 bg-[#030712] relative overflow-hidden"
     >
-      {/* Background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-blue-600/5 rounded-full blur-[120px]"></div>
 
       <div className="container mx-auto px-6 text-center relative z-10">

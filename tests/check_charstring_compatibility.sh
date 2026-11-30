@@ -1,6 +1,4 @@
 #!/bin/sh
-# Compile the real call sites that relied on CharString's implicit conversion.
-# Use a godot-cpp revision without operator const char * (see tests/README.md).
 set -eu
 cd "$(dirname "$0")/.."
 scons dev_build=yes "$@" \

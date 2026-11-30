@@ -148,7 +148,6 @@ jobs:
 
       - name: (Windows) Install mingw64
         if: ${{ matrix.platform == 'windows' }}
-        # change to egor-tensin/setup-mingw@v2 once pr #16 is merged
         uses: 3ddelano/setup-mingw@patch-1
 
       - name: (Linux) Install dependencies
@@ -219,6 +218,31 @@ jobs:
             ${{ github.workspace }}/artifact-${{ matrix.identifier }}/
           compression-level: 9
           retention-days: 14
+
+  generated-bindings:
+    runs-on: ubuntu-24.04
+    name: ⚙️ Generated bindings up to date
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Checkout private EOS SDK mirror repo
+        uses: actions/checkout@v4
+        with:
+          token: "${{secrets.EOS_SDK_MIRROR_PAT}}"
+          repository: 3ddelano/eos-sdk-mirror
+          path: thirdparty/eos-sdk
+          ref: "819cd0ffb3be1b28576bb9f23c502bec6c182d6b"
+
+      - name: Check generated bindings
+        run: python scripts/gen --check
 
   merge-platforms:
     runs-on: ubuntu-latest

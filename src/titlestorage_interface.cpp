@@ -154,14 +154,12 @@ Variant IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["is_last_chunk"] = EOSG_GET_BOOL(data->bIsLastChunk);
         ret["data_chunk_length_bytes"] = static_cast<int>(data->DataChunkLengthBytes);
 
-        // Copy data into a PackedByteArray
         PackedByteArray data_chunk;
         data_chunk.resize(data->DataChunkLengthBytes);
         memcpy(data_chunk.ptrw(), data->DataChunk, data->DataChunkLengthBytes);
         ret["data_chunk"] = data_chunk;
 
         IEOS::get_singleton()->emit_signal("titlestorage_interface_read_file_data_callback", ret);
-        // TODO: emit the signal on the EOSGFileTransferRequest object instead of IEOS
         return EOS_TitleStorage_EReadResult::EOS_TS_RR_ContinueReading;
     };
     options.FileTransferProgressCallback = [](const EOS_TitleStorage_FileTransferProgressCallbackInfo *data) {
@@ -173,7 +171,6 @@ Variant IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["bytes_transferred"] = static_cast<int>(data->BytesTransferred);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal("titlestorage_interface_file_transfer_progress_callback", ret);
-        // TODO: emit the signal on the EOSGFileTransferRequest object instead of IEOS
     };
     p_options->reference();
 

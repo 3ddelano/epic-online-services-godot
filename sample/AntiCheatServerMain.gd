@@ -23,11 +23,7 @@ func _ready() -> void:
 	_start_server()
 
 func _load_and_init_sdk() -> bool:
-	# -----
-	# EOS Setup
-	# -----
 
-	# Initialize the SDK
 	var init_opts = EOS.Platform.InitializeOptions.new()
 	init_opts.product_name = PRODUCT_NAME
 	init_opts.product_version = PRODUCT_VERSION
@@ -43,7 +39,6 @@ func _load_and_init_sdk() -> bool:
 		return false
 	print("Initialized EOS platform")
 
-	# Create platform
 	var create_opts = EOS.Platform.CreateOptions.new()
 	create_opts.product_id = PRODUCT_ID
 	create_opts.sandbox_id = SANDBOX_ID

@@ -1,0 +1,16 @@
+name: 🧹 Lint
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "*"
+  pull_request:
+jobs:
+  no-comments:
+    runs-on: ubuntu-24.04
+    name: 🚫 No comments (ratchet)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check for new comments
+        run: python3 scripts/check_comments.py

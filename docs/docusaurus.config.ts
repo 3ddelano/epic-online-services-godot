@@ -2,8 +2,6 @@ import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 
-// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
-
 const config: Config = {
   title: "Epic Online Services Godot",
   tagline: "Easiest way to use Epic Online Services in Godot 4.2+",
@@ -12,7 +10,6 @@ const config: Config = {
   url: "https://3ddelano.github.io",
   baseUrl: "/epic-online-services-godot/",
 
-  // GitHub pages deployment config
   organizationName: "3ddelano",
   projectName: "epic-online-services-godot",
   deploymentBranch: "gh-pages",

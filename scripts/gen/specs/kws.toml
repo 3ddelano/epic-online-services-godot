@@ -1,0 +1,14 @@
+name = "KWS"
+handle = "s_kwsInterface"
+signals = ["PermissionsUpdateReceived"]
+enums = { KWSPermissionStatus = "EOS_EKWSPermissionStatus" }
+
+[functions]
+CopyPermissionByIndex = { key = "permission" }
+CreateUser = { docs = { DateOfBirth = "Date of birth in ISO8601 form (YYYY-MM-DD)" } }
+GetPermissionByKey = {}
+GetPermissionsCount = {}
+QueryAgeGate = {}
+QueryPermissions = {}
+RequestPermissions = {}
+UpdateParentEmail = {}

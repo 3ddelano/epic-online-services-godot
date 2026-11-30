@@ -1,4 +1,3 @@
-# Good article about the EOS login flows: https://eoshelp.epicgames.com/s/article/What-is-the-correct-login-flow-for-a-game-that-supports-crossplay
 extends Node
 
 #region Signals
@@ -509,7 +508,6 @@ func _connect_account_async() -> bool:
 		if opts and opts.credentials and EOS.ExternalCredentialType.DeviceidAccessToken == opts.credentials.type:
 			return await login_game_services_async(opts)
 
-	# Copy the user auth token
 	var auth_token_ret = EOS.Auth.AuthInterface.copy_user_auth_token(EOS.Auth.CopyUserAuthTokenOptions.new(), epic_account_id)
 	if not EOS.is_success(auth_token_ret):
 		_log.error("Failed to get user auth token: result_code=%s" % EOS.result_str(auth_token_ret))
@@ -523,7 +521,6 @@ func _connect_account_async() -> bool:
 	login_options.credentials.type = EOS.ExternalCredentialType.Epic
 	login_options.credentials.token = token.access_token
 
-	# Emit signal only if we are not refreshing the login
 	if not epic_account_id:
 		logged_in_auth.emit()
 

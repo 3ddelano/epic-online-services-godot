@@ -1,0 +1,5 @@
+name = "Reports"
+enums = { PlayerReportsCategory = "EOS_EPlayerReportsCategory" }
+
+[functions]
+SendPlayerBehaviorReport = { local_user_defaults = ["ReporterUserId"], optional = ["Message", "Context"] }

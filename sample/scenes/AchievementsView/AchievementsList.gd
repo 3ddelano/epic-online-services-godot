@@ -10,7 +10,6 @@ func _ready() -> void:
 
 
 func _clear() -> void:
-	# Clear existing achievements
 	for child in $SC/VB.get_children():
 		child.queue_free()
 
@@ -18,7 +17,6 @@ func _clear() -> void:
 func from_achievements_array(arr: Array):
 	_clear()
 
-	# Populate new achievements
 	for achievement_data in arr:
 		var achievement = ACHIEVEMENTS_LIST_ACHIEVEMENT.instantiate()
 		$SC/VB.add_child(achievement)

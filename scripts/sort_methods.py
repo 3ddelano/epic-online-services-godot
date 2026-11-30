@@ -24,21 +24,17 @@ def is_method_declaration(line):
         return False
     if not re.search(r'\([^)]*\)', s):
         return False
-    # Exclude preprocessor, control flow, etc.
     if s.startswith('#') or s.startswith('//') or s.startswith('/*') or s.startswith('*'):
         return False
     if s.startswith('typedef') or s.startswith('using ') or s.startswith('template'):
         return False
     if s.startswith('for(') or s.startswith('if(') or s.startswith('while(') or s.startswith('switch('):
         return False
-    # Exclude member variable init: Type name = ...;
     if re.match(r'^\s*\w[\w<>_:*&]*\s+\*?\s*\w[\w_]*\s*[=;]', s) and not re.match(r'^\s*(virtual|static|_FORCE_INLINE_)', s):
-        # Has return-type-like start but no opening paren before = or ;
         if '=' in s and not re.search(r'\(\s*\)', s):
             return False
         if not re.search(r'\)\s*(const\s*)?(override\s*)?(=\s*0\s*)?;', s):
-            pass  # could still be a method
-    # Must have a return type or be ctor/dtor or be void
+            pass
     return True
 
 
@@ -55,14 +51,12 @@ def extract_method_name(line):
     )
     if m:
         return ('~' if m.group(1) else '') + m.group(2)
-    # Fallback: grab first word before (
     m2 = re.search(r'(\w[\w_]*)\s*\(', line)
     return m2.group(1) if m2 else ''
 
 
 def parse_class_body(lines):
     """Find class body boundaries and return (body_start, body_end) or None."""
-    # Find class definition
     class_start = None
     for i, line in enumerate(lines):
         if re.match(r'^\s*(class|struct)\s+\w+', line):
@@ -71,7 +65,6 @@ def parse_class_body(lines):
     if class_start is None:
         return None
 
-    # Find opening brace of class
     open_brace = None
     for i in range(class_start, len(lines)):
         if '{' in lines[i]:
@@ -80,11 +73,9 @@ def parse_class_body(lines):
     if open_brace is None:
         return None
 
-    # Find matching closing brace using depth counting
     depth = 0
     for i in range(open_brace, len(lines)):
         line = lines[i]
-        # Exclude braces inside strings/comments for accuracy, but we keep it simple
         opens = line.count('{')
         closes = line.count('}')
         depth += opens - closes
@@ -100,7 +91,7 @@ def is_member_var(line):
     if not s.endswith(';'):
         return False
     if '(' in s and ')' in s:
-        return False  # has function params -> not a member var
+        return False
     if re.match(r'^\s*(EOS_\w+|int|bool|String|void|Dictionary|Variant|unsigned|char|float|double|uint32_t|uint64_t|int32_t|int64_t|Ref<|EOS_NotificationId|EOS_EResult|std::)', s):
         return True
     return False
@@ -116,10 +107,8 @@ def sort_header_file(content):
 
     body_start, body_end = body
 
-    # Collect lines in the class body, tracking block depth
-    # Depth 0 = class-level scope
     depth = 0
-    lines_at_depth = []  # list of (original_index, depth_at_start, is_method_decl, text)
+    lines_at_depth = []
 
     for i in range(body_start + 1, body_end):
         line = lines[i]
@@ -128,7 +117,6 @@ def sort_header_file(content):
         closes = line.count('}')
 
         if depth == 0:
-            # Class-level line
             is_meth = is_method_declaration(line) and not is_member_var(line) and not stripped.startswith('GDCLASS')
             lines_at_depth.append((i, depth, is_meth, line))
         else:
@@ -136,7 +124,6 @@ def sort_header_file(content):
 
         depth += opens - closes
 
-    # Now group consecutive method declarations
     groups = []
     current_group = []
     current_indices = []
@@ -163,11 +150,9 @@ def sort_header_file(content):
     if current_group:
         groups.append((current_indices, current_group, True))
 
-    # Sort method groups by method name
     sorted_groups = []
     for indices, texts, is_method_group in groups:
         if is_method_group:
-            # Pair each text with its extracted method name and sort
             paired = [(extract_method_name(t), t) for t in texts]
             paired.sort(key=lambda x: x[0])
             sorted_texts = [p[1] for p in paired]
@@ -175,7 +160,6 @@ def sort_header_file(content):
         else:
             sorted_groups.append((indices, texts))
 
-    # Rebuild, preserving original indices
     result = list(lines)
     pos = 0
     for indices, texts in sorted_groups:
@@ -190,7 +174,6 @@ def sort_cpp_bind_methods(content):
     """Sort _bind_methods() entries alphabetically within a cpp file."""
     lines = content.split('\n')
 
-    # Find the _bind_methods function body
     func_start = None
     open_brace = None
     close_brace = None
@@ -203,7 +186,6 @@ def sort_cpp_bind_methods(content):
     if func_start is None:
         return content
 
-    # Locate opening brace
     for i in range(func_start, len(lines)):
         if '{' in lines[i]:
             open_brace = i
@@ -212,7 +194,6 @@ def sort_cpp_bind_methods(content):
     if open_brace is None:
         return content
 
-    # Find matching closing brace
     depth = 0
     for i in range(open_brace, len(lines)):
         depth += lines[i].count('{') - lines[i].count('}')
@@ -225,11 +206,10 @@ def sort_cpp_bind_methods(content):
 
     body_lines = lines[open_brace + 1 : close_brace]
 
-    # Categorize lines
     bind_re = re.compile(r'^\s*(?:IEOS_BIND_METHOD|ClassDB::bind_(?:static_)?method)')
     signal_re = re.compile(r'^\s*((?:IEOS_BIND_SIGNAL|ADD_SIGNAL)\()')
 
-    categories = []  # (category, index_in_body, line)
+    categories = []
     for idx, line in enumerate(body_lines):
         s = line.strip()
         if s == '':
@@ -241,7 +221,6 @@ def sort_cpp_bind_methods(content):
         else:
             categories.append(('other', idx, line))
 
-    # Group consecutive same-category
     groups = []
     current_cat = None
     current = []
@@ -255,7 +234,6 @@ def sort_cpp_bind_methods(content):
     if current:
         groups.append((current_cat, current))
 
-    # Sort bind/signal groups by name
     def extract_bind_name(line):
         m = re.search(r'\(\s*(?:D_METHOD\()?["\']?(\w[\w_]*)', line.strip())
         if m:
@@ -274,7 +252,6 @@ def sort_cpp_bind_methods(content):
             group.sort(key=lambda x: extract_bind_name(x[1]))
         new_body.extend(line for _, line in group)
 
-    # Rebuild
     result = lines[:open_brace + 1] + new_body + lines[close_brace:]
     return '\n'.join(result)
 

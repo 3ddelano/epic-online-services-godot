@@ -105,7 +105,7 @@ In the above `.ini` file, the `APPLICATION_PATH_HERE` can either be the path to 
 
 ## Initialization on Android
 
-The plugin supports the Android platform, but needs a few one-time steps to initialize and configure android exports.
+The plugin supports the Android platform on Godot 4.5 or newer, but needs a few one-time steps to initialize and configure android exports.
 
 ### Pre-requisites
 
