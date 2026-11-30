@@ -1,4 +1,5 @@
 #include "ieos.h"
+using namespace godot;
 
 Dictionary IEOS::sessions_interface_copy_active_session_details(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_sessionsInterface, {});
@@ -132,6 +133,25 @@ Dictionary IEOS::sessions_interface_create_session_search(Ref<RefCounted> p_opti
     return ret;
 }
 
+void IEOS::sessions_interface_destroy_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_sessionsInterface);
+    CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
+
+    EOS_Sessions_DestroySessionOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_SESSIONS_DESTROYSESSION_API_LATEST;
+    options.SessionName = session_name.get_data();
+
+    EOS_Sessions_DestroySession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_DestroySessionCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        IEOS::get_singleton()->emit_signal_deferred("sessions_interface_destroy_session_callback", ret);
+    });
+}
+
 int IEOS::sessions_interface_dump_session_state(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
@@ -142,6 +162,34 @@ int IEOS::sessions_interface_dump_session_state(Ref<RefCounted> p_options) {
     options.SessionName = session_name.get_data();
 
     return static_cast<int>(EOS_Sessions_DumpSessionState(s_sessionsInterface, &options));
+}
+
+void IEOS::sessions_interface_end_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_sessionsInterface);
+    CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
+
+    EOS_Sessions_EndSessionOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_SESSIONS_ENDSESSION_API_LATEST;
+    options.SessionName = session_name.get_data();
+
+    EOS_Sessions_EndSession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_EndSessionCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        IEOS::get_singleton()->emit_signal_deferred("sessions_interface_end_session_callback", ret);
+    });
+}
+
+int IEOS::sessions_interface_get_invite_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_sessionsInterface, 0);
+    EOS_Sessions_GetInviteCountOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_SESSIONS_GETINVITECOUNT_API_LATEST;
+
+    return static_cast<int>(EOS_Sessions_GetInviteCount(s_sessionsInterface, &options));
 }
 
 Dictionary IEOS::sessions_interface_get_invite_id_by_index(Ref<RefCounted> p_options) {
@@ -176,71 +224,6 @@ int IEOS::sessions_interface_is_user_in_session(Ref<RefCounted> p_options) {
 
     EOS_EResult res = EOS_Sessions_IsUserInSession(s_sessionsInterface, &options);
     return static_cast<int>(res);
-}
-
-Dictionary IEOS::sessions_interface_update_session_modification(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
-    CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
-
-    EOS_Sessions_UpdateSessionModificationOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_SESSIONS_UPDATESESSIONMODIFICATION_API_LATEST;
-    options.SessionName = session_name.get_data();
-
-    EOS_HSessionModification outSessionModificationHandle = nullptr;
-    EOS_EResult res = EOS_Sessions_UpdateSessionModification(s_sessionsInterface, &options, &outSessionModificationHandle);
-
-    Dictionary ret;
-    ret["result_code"] = static_cast<int>(res);
-    ret["session_modification"] = eosg_sessions_session_modification_to_wrapper(outSessionModificationHandle);
-    return ret;
-}
-
-int IEOS::sessions_interface_get_invite_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, 0);
-    EOS_Sessions_GetInviteCountOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_SESSIONS_GETINVITECOUNT_API_LATEST;
-
-    return static_cast<int>(EOS_Sessions_GetInviteCount(s_sessionsInterface, &options));
-}
-
-void IEOS::sessions_interface_destroy_session(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_sessionsInterface);
-    CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
-
-    EOS_Sessions_DestroySessionOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_SESSIONS_DESTROYSESSION_API_LATEST;
-    options.SessionName = session_name.get_data();
-
-    EOS_Sessions_DestroySession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_DestroySessionCallbackInfo *data) {
-        Dictionary ret;
-        ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("sessions_interface_destroy_session_callback", ret);
-    });
-}
-
-void IEOS::sessions_interface_end_session(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_sessionsInterface);
-    CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
-
-    EOS_Sessions_EndSessionOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_SESSIONS_ENDSESSION_API_LATEST;
-    options.SessionName = session_name.get_data();
-
-    EOS_Sessions_EndSession(s_sessionsInterface, &options, begin_request(p_options), [](const EOS_Sessions_EndSessionCallbackInfo *data) {
-        Dictionary ret;
-        ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("sessions_interface_end_session_callback", ret);
-    });
 }
 
 void IEOS::sessions_interface_join_session(Ref<RefCounted> p_options) {
@@ -448,4 +431,22 @@ void IEOS::sessions_interface_update_session(Ref<RefCounted> p_options) {
         ret["session_id"] = EOSG_GET_STRING(data->SessionId);
         IEOS::get_singleton()->emit_signal_deferred("sessions_interface_update_session_callback", ret);
     });
+}
+
+Dictionary IEOS::sessions_interface_update_session_modification(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
+
+    EOS_Sessions_UpdateSessionModificationOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_SESSIONS_UPDATESESSIONMODIFICATION_API_LATEST;
+    options.SessionName = session_name.get_data();
+
+    EOS_HSessionModification outSessionModificationHandle = nullptr;
+    EOS_EResult res = EOS_Sessions_UpdateSessionModification(s_sessionsInterface, &options, &outSessionModificationHandle);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["session_modification"] = eosg_sessions_session_modification_to_wrapper(outSessionModificationHandle);
+    return ret;
 }

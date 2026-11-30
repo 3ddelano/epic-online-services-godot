@@ -121,27 +121,7 @@ void IEOS::_bind_methods() {
 #include "gen/rtc_data_interface_bind_methods.h"
 #include "gen/rtc_interface_bind_methods.h"
 #include "gen/sanctions_interface_bind_methods.h"
-    IEOS_BIND_METHOD(sessions_interface_copy_active_session_details);
-    IEOS_BIND_METHOD(sessions_interface_copy_session_details_by_invite_id);
-    IEOS_BIND_METHOD(sessions_interface_copy_session_details_by_ui_event_id);
-    IEOS_BIND_METHOD(sessions_interface_copy_session_details_for_presence);
-    IEOS_BIND_METHOD(sessions_interface_create_session_modification);
-    IEOS_BIND_METHOD(sessions_interface_create_session_search);
-    IEOS_BIND_METHOD(sessions_interface_destroy_session);
-    IEOS_BIND_METHOD(sessions_interface_dump_session_state);
-    IEOS_BIND_METHOD(sessions_interface_end_session);
-    IEOS_BIND_METHOD(sessions_interface_get_invite_count);
-    IEOS_BIND_METHOD(sessions_interface_get_invite_id_by_index);
-    IEOS_BIND_METHOD(sessions_interface_is_user_in_session);
-    IEOS_BIND_METHOD(sessions_interface_join_session);
-    IEOS_BIND_METHOD(sessions_interface_query_invites);
-    IEOS_BIND_METHOD(sessions_interface_register_players);
-    IEOS_BIND_METHOD(sessions_interface_reject_invite);
-    IEOS_BIND_METHOD(sessions_interface_send_invite);
-    IEOS_BIND_METHOD(sessions_interface_start_session);
-    IEOS_BIND_METHOD(sessions_interface_unregister_players);
-    IEOS_BIND_METHOD(sessions_interface_update_session);
-    IEOS_BIND_METHOD(sessions_interface_update_session_modification);
+#include "gen/sessions_interface_bind_methods.h"
 #include "gen/stats_interface_bind_methods.h"
     IEOS_BIND_METHOD(titlestorage_interface_read_file);
 #include "gen/titlestorage_interface_bind_methods.h"
@@ -226,22 +206,13 @@ void IEOS::_bind_methods() {
 #include "gen/rtc_interface_bind_signals.h"
 #include "gen/sanctions_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(session_search_find_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_destroy_session_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_end_session_callback);
     IEOS_BIND_SIGNAL(sessions_interface_join_session_accepted_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_join_session_callback);
     IEOS_BIND_SIGNAL(sessions_interface_leave_session_requested_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_query_invites_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_register_players_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_reject_invite_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_send_invite_callback);
     IEOS_BIND_SIGNAL(sessions_interface_send_session_native_invite_requested_callback);
     IEOS_BIND_SIGNAL(sessions_interface_session_invite_accepted_callback);
     IEOS_BIND_SIGNAL(sessions_interface_session_invite_received_callback);
+#include "gen/sessions_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(sessions_interface_session_invite_rejected_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_start_session_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_unregister_players_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_update_session_callback);
 #include "gen/stats_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(titlestorage_interface_file_transfer_progress_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_read_file_callback);
