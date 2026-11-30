@@ -368,6 +368,8 @@ static Variant eosg_presence_presence_modification_to_wrapper(EOS_HPresenceModif
 
 #include "gen/metrics_interface_utils.h"
 
+#include "gen/progression_snapshot_interface_utils.h"
+
 #include "gen/kws_interface_utils.h"
 
 static Variant eosg_lobby_details_info_to_dict_and_release(EOS_LobbyDetails_Info *info) {

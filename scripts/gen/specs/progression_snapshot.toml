@@ -1,0 +1,8 @@
+name = "ProgressionSnapshot"
+
+[functions]
+AddProgression = {}
+BeginSnapshot = {}
+DeleteSnapshot = {}
+EndSnapshot = {}
+SubmitSnapshot = {}

@@ -146,10 +146,11 @@ def _call_and_return(iface, function, eos_function):
         ]
     if function.kind == "get":
         out = function.out
-        value = f"res == EOS_EResult::EOS_Success ? Variant(static_cast<int>({out.var})) : Variant()"
+        result = f"static_cast<int>({out.var})" if out.enum else out.var
+        value = f"res == EOS_EResult::EOS_Success ? Variant({result}) : Variant()"
         return [
             "",
-            f"{out.enum.c_type} {out.var} = {{}};",
+            f"{out.c_type} {out.var} = {{}};",
             f"EOS_EResult res = {eos_function}({iface.handle}, &options, &{out.var});",
             "",
             "Dictionary ret;",
