@@ -33,4 +33,4 @@ RegisterEvent = {}
 SetClientDetails = {}
 SetClientNetworkState = {}
 SetGameSessionId = {}
-UnregisterClient = {}
+UnregisterClient = { release_handle = "ClientHandle" }

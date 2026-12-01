@@ -86,7 +86,13 @@ protected:
     EOS_HAntiCheatServer s_antiCheatServerInterface = nullptr;
     EOS_HAntiCheatClient s_antiCheatClientInterface = nullptr;
 
-    std::unordered_map<std::string, void *> anticheat_client_map;
+    struct AntiCheatHandles {
+        std::unordered_map<std::string, void *> by_id;
+        std::unordered_map<void *, std::string> by_handle;
+    };
+    AntiCheatHandles anticheat_server_handles;
+    AntiCheatHandles anticheat_client_handles;
+    uintptr_t anticheat_last_handle = 0;
 
     struct PendingRequest {
         Ref<RefCounted> options;
@@ -233,29 +239,43 @@ public:
     Dictionary anticheat_client_interface_unprotect_message(Ref<RefCounted> options);
 #include "gen/anticheat_client_interface_methods.h"
 
-    void *_anticheat_player_id_to_handle(CharString p_player_id) {
-        std::string player_id = p_player_id.get_data();
-
-        if (anticheat_client_map.count(player_id) == 0) {
-            anticheat_client_map[player_id] = memalloc(1);
+    void *_anticheat_id_to_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
+        std::string id = p_id.get_data();
+        auto it = p_handles.by_id.find(id);
+        if (it != p_handles.by_id.end()) {
+            return it->second;
         }
-        return anticheat_client_map[player_id];
+        void *handle;
+        do {
+            handle = reinterpret_cast<void *>(++anticheat_last_handle);
+        } while (handle == nullptr || handle == EOS_ANTICHEATCLIENT_PEER_SELF);
+        p_handles.by_id[id] = handle;
+        p_handles.by_handle[handle] = id;
+        return handle;
     }
 
-    String _anticheat_player_handle_to_id(void *p_player_handle) {
-        for (auto const &[key, val] : anticheat_client_map) {
-            if (val == p_player_handle) {
-                return String(key.c_str());
-            }
+    String _anticheat_handle_to_id(const AntiCheatHandles &p_handles, void *p_handle) {
+        auto it = p_handles.by_handle.find(p_handle);
+        if (it == p_handles.by_handle.end()) {
+            return String("");
         }
-        return String("");
+        return String(it->second.c_str());
+    }
+
+    void _anticheat_release_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
+        auto it = p_handles.by_id.find(p_id.get_data());
+        if (it == p_handles.by_id.end()) {
+            return;
+        }
+        p_handles.by_handle.erase(it->second);
+        p_handles.by_id.erase(it);
     }
 
     String _anticheat_peer_handle_to_id(void *p_peer_handle) {
         if (p_peer_handle == EOS_ANTICHEATCLIENT_PEER_SELF) {
             return String("self");
         }
-        return _anticheat_player_handle_to_id(p_peer_handle);
+        return _anticheat_handle_to_id(anticheat_client_handles, p_peer_handle);
     }
 };
 

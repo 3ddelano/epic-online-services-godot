@@ -119,7 +119,7 @@ def _struct_array_setup(option):
     ]
 
 
-def _option_setup(option):
+def _option_setup(iface, option):
     if option.type == "struct_array":
         return _struct_array_setup(option)
     if option.type == "struct":
@@ -132,7 +132,7 @@ def _option_setup(option):
             if field.type == "string":
                 value = f"{local}.get_data()"
             elif field.type == "anticheat_handle":
-                value = f"_anticheat_player_id_to_handle({local})"
+                value = f"_anticheat_id_to_handle({iface.anticheat_handles}, {local})"
             elif field.type in VECTOR_TYPES:
                 value = f"&{local}"
             else:
@@ -168,7 +168,7 @@ def _option_setup(option):
     ]
 
 
-def _option_assignments(option):
+def _option_assignments(iface, option):
     n, target = option.name, f"options.{option.field}"
     if option.type == "string" and option.optional:
         return [f"if ({n}.length() != 0) {{", f"{INDENT}{target} = {n}.get_data();", "}"]
@@ -205,7 +205,7 @@ def _option_assignments(option):
     if option.type == "handle":
         return [f"{target} = {n}->get_internal();"]
     if option.type == "anticheat_handle":
-        return [f"{target} = _anticheat_player_id_to_handle({n});"]
+        return [f"{target} = _anticheat_id_to_handle({iface.anticheat_handles}, {n});"]
     if option.type == "enum":
         return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "result":
@@ -289,6 +289,15 @@ def _callback_value(field):
 
 
 def _call_and_return(iface, function, eos_function):
+    if function.release_handle:
+        return [
+            "",
+            f"EOS_EResult res = {eos_function}({iface.handle}, &options);",
+            "if (res == EOS_EResult::EOS_Success) {",
+            f"{INDENT}_anticheat_release_handle({iface.anticheat_handles}, {function.release_handle});",
+            "}",
+            "return static_cast<int>(res);",
+        ]
     if function.kind in ("count", "result"):
         return ["", f"return static_cast<int>({eos_function}({iface.handle}, &options));"]
     if function.kind == "id":
@@ -467,7 +476,7 @@ def _function(iface, function):
     if function.args is not None:
         return _args_function(iface, function)
     locals_ = [line for option in function.options for line in _option_locals(option, function)]
-    setups = [setup for option in function.options if (setup := _option_setup(option))]
+    setups = [setup for option in function.options if (setup := _option_setup(iface, option))]
     body = [_guard(iface, function), *locals_]
     for setup in setups:
         body += ["", *setup]
@@ -477,7 +486,7 @@ def _function(iface, function):
         f"{function.options_struct} options;",
         "memset(&options, 0, sizeof(options));",
         f"options.ApiVersion = {function.api_version};",
-        *[line for option in function.options for line in _option_assignments(option)],
+        *[line for option in function.options for line in _option_assignments(iface, option)],
         *[line for option in function.options if option.type == "union" for line in _union_assignments(option)],
         *_call_and_return(iface, function, f"{iface.eos_prefix}_{function.name}"),
     ]
