@@ -100,3 +100,65 @@ text = "Check"
 [node name="CheckStatusLabel" type="Label" parent="VB/CheckHB"]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="HSeparator3" type="HSeparator" parent="VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="RequestLabel" type="Label" parent="VB"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3")
+text = "Request permissions"
+
+[node name="RequestHB" type="HBoxContainer" parent="VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="RequestKeysLineEdit" type="LineEdit" parent="VB/RequestHB"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+placeholder_text = "Permission keys, comma separated"
+
+[node name="RequestBtn" parent="VB/RequestHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+disabled = true
+text = "Request"
+
+[node name="RequestStatusLabel" type="Label" parent="VB/RequestHB"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HSeparator4" type="HSeparator" parent="VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ParentEmailLabel" type="Label" parent="VB"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3")
+text = "Update parent email"
+
+[node name="ParentEmailHB" type="HBoxContainer" parent="VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ParentEmailLineEdit" type="LineEdit" parent="VB/ParentEmailHB"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+placeholder_text = "Parent email"
+
+[node name="ParentEmailBtn" parent="VB/ParentEmailHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+disabled = true
+text = "Update"
+
+[node name="ParentEmailStatusLabel" type="Label" parent="VB/ParentEmailHB"]
+unique_name_in_owner = true
+layout_mode = 2
