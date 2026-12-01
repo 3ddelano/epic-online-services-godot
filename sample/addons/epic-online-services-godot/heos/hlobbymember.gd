@@ -14,7 +14,15 @@ signal rtc_state_updated
 #region Public vars
 
 var product_user_id: String
+
+## The member's Epic account id, or empty if they have no linked Epic account.[br]
+## Filled in asynchronously after the member is first seen. [signal HLobby.lobby_updated] is emitted when it arrives.[br]
+## Stays empty in lobbies returned by a search, which carry no member ids.
 var epic_account_id: String
+
+## The member's display name, or empty if they have none.[br]
+## Filled in asynchronously after the member is first seen. [signal HLobby.lobby_updated] is emitted when it arrives.[br]
+## Stays empty in lobbies returned by a search, which carry no member ids.
 var display_name: String
 
 ## [Array] of [Dictionary] having {"key": String, "value": Variant, "visibility": [enum EOS.Lobby.LobbyAttributeVisibility] }

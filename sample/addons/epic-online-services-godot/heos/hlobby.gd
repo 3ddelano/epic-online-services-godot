@@ -448,6 +448,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 			member.attributes.append(make_attribute(attr.data.key, attr.data.value, attr.visibility))
 		HLog._check_attr_diff(orig_mem_attr, member.attributes, "member:%s" % member.product_user_id)
 	
+	HLobbies._fill_member_info(self)
 	_subscribe_rtc_events()
 
 
