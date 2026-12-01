@@ -11,8 +11,8 @@ const GROUP_MAP = "GRP_MAP"
 
 var display_name = ""
 
-var second_epic_account_id = "e5d94c924f204a63bd343b976ae662cd"
-var second_product_user_id = "0002620f4b524b099abf1b48db7137a2"
+@onready var second_epic_account_id: String = Env.get_var("SECOND_EPIC_ACCOUNT_ID", "")
+@onready var second_product_user_id: String = Env.get_var("SECOND_PRODUCT_USER_ID", "")
 
 var _main_node: Control
 var network: MyNetwork
