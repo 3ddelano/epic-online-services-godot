@@ -516,7 +516,7 @@ class Driver extends Node:
 				"cmd", "meta", "command", "super": mods.meta = true
 				_:
 					if not key_name.is_empty():
-						return {"error": _err("bad_key", "'%s' has more than one non-modifier key ('%s', '%s')" % [combo, key_name, p], "use one key plus modifiers, e.g. Cmd+A")}
+						return {"error": _err("bad_key", "'%s' has more than one non-modifier key ('%s', '%s')" % [combo, key_name, p], "use one key plus modifiers, e.g. Ctrl+A or Cmd+A")}
 					key_name = p
 		var code := OS.find_keycode_from_string(key_name)
 		if code == KEY_NONE:

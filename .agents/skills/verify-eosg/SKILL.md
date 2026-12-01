@@ -1,6 +1,6 @@
 ---
 name: verify-eosg
-description: Launch, control and verify the EOSG Godot sample app (sample/, macOS or Linux desktop, 1 to 4 instances) through real UI input, with screenshots and logs as evidence. Use after changing src/, eos.gd, heos/ or sample/, when reproducing a bug end to end, or whenever you need proof that the plugin works in a running game rather than just compiles.
+description: Launch, control and verify the EOSG Godot sample app (sample/, macOS, Linux or Windows desktop, 1 to 4 instances) through real UI input, with screenshots and logs as evidence. Use after changing src/, eos.gd, heos/ or sample/, when reproducing a bug end to end, or whenever you need proof that the plugin works in a running game rather than just compiles.
 ---
 
 # verify-eosg
@@ -53,7 +53,7 @@ $E get host LoginTypeButton                        # full detail incl. items, re
 $E select host LoginTypeButton "Developer App"     # opens the popup by click, arrows, Enter
 $E click host LoginView/HB/Right/LoginButton --shot open-creds \
     --wait-visible LoginView/HB/Right/EnterCredentials
-$E type host IdLineEdit "localhost:4545" --clear   # click to focus, Cmd+A, Backspace, keys
+$E type host IdLineEdit "localhost:4545" --clear   # click to focus, select all, Backspace, keys
 $E type host TokenLineEdit "host" --submit         # Enter afterwards
 $E type host IngestAmount "102" --clear --submit    # SpinBox: types into its LineEdit, Enter applies
 $E key host Escape
@@ -131,10 +131,14 @@ evidence folder stays. Run `$E stop --all` after failed attempts too.
 
 ## Isolation and gotchas
 
-- macOS uses the `.framework` debug library, Linux `bin/linux/libeosg.linux.template_debug.dev.x86_64.so`.
+- The plugin library is this platform's debug entry in `eosg.gdextension` (macOS `.framework`,
+  Linux `.so` for x86_64 or arm64, Windows `.dll`). Windows support is untested.
   Godot comes from `EOSG_GODOT`, then `/Applications/godot47.app` and `/Applications/Godot.app`
-  on macOS, then `godot4.7` (the `config/features` version), `godot4` and `godot` on PATH; its
-  version must match `config/features` in `sample/project.godot`.
+  on macOS, then `godot4.7` (the `config/features` version), `godot4`, `godot` and `Godot` on
+  PATH, then `Godot_v<version>*` in PATH dirs, `~/.local/bin` and `~/Applications`; its version
+  must match `config/features` in `sample/project.godot`. scons comes from PATH, else
+  `python -m SCons`.
+- Select all is Cmd+A on macOS and Ctrl+A elsewhere.
 - On Linux each session starts its own Xvfb (1920x1080) on a free display and stops it when the
   last instance stops, so runs never touch a desktop someone is using and the real mouse cannot
   interfere. Set `EOSG_DISPLAY=:N` to run on an existing display instead, for example a VNC
