@@ -179,14 +179,7 @@ public:
     Dictionary lobby_interface_get_rtc_room_name(Ref<RefCounted> options);
 #include "gen/lobby_interface_methods.h"
 
-    Dictionary p2p_interface_get_nat_type();
-    Dictionary p2p_interface_get_packet_queue_info();
-    Dictionary p2p_interface_get_port_range();
-    Dictionary p2p_interface_get_relay_control();
-    void p2p_interface_query_nat_type();
-    int p2p_interface_set_packet_queue_size(Ref<RefCounted> options);
-    int p2p_interface_set_port_range(Ref<RefCounted> options);
-    int p2p_interface_set_relay_control(int control);
+#include "gen/p2p_interface_methods.h"
 
     EOS_EResult _p2p_accept_connection(const EOS_P2P_AcceptConnectionOptions *options);
     EOS_NotificationId _p2p_add_notify_peer_connection_closed(const EOS_P2P_AddNotifyPeerConnectionClosedOptions *options, EOS_P2P_OnRemoteConnectionClosedCallback callback);
