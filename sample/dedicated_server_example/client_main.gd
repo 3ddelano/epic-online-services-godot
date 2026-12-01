@@ -10,6 +10,9 @@ extends Control
 @onready var CLIENT_ID: String = Env.get_var("CLIENT_ID")
 @onready var CLIENT_SECRET: String = Env.get_var("CLIENT_SECRET")
 
+const SESSION_SEARCH_TIMEOUT_SEC = 60.0
+const SESSION_SEARCH_MAX_DELAY_SEC = 8.0
+
 func _log(msg: String):
 	print_rich("[color=WEB_GREEN]Client " + HAuth.product_user_id + ": " + msg + "[/color]")
 
@@ -46,13 +49,11 @@ func _login_as_client(devusername: String):
 	
 	_log("Client logged in")
 	
-	await get_tree().create_timer(5).timeout
-	
-	var sessions = await HSessions.search_by_attribute_async({key = "level", value = "margao"})
-	if not sessions:
+	var session_details = await _find_session()
+	if not session_details:
+		_log("No session found within %s seconds" % SESSION_SEARCH_TIMEOUT_SEC)
 		return
 	
-	var session_details = sessions[-1]
 	var session_info = session_details.copy_info().info
 	_log("Joining session: %s" % session_info)
 	
@@ -73,6 +74,20 @@ func _login_as_client(devusername: String):
 		_log("Failed to copy id token: result_code=%s" % EOS.result_str(id_token_ret))
 		return
 	c_s_register_player.rpc_id(1, id_token_ret.id_token.product_user_id, id_token_ret.id_token.json_web_token)
+
+
+func _find_session():
+	var deadline := Time.get_ticks_msec() + SESSION_SEARCH_TIMEOUT_SEC * 1000
+	var delay := 1.0
+	while true:
+		var sessions = await HSessions.search_by_attribute_async({key = "level", value = "margao"})
+		if sessions:
+			return sessions[-1]
+		if Time.get_ticks_msec() + delay * 1000 > deadline:
+			return null
+		_log("No session found yet, searching again in %s seconds" % delay)
+		await get_tree().create_timer(delay).timeout
+		delay = minf(delay * 2, SESSION_SEARCH_MAX_DELAY_SEC)
 
 	
 @rpc("any_peer", "reliable")
