@@ -19,6 +19,7 @@
 
 #include "eosg_multiplayer_peer.h"
 #include "eosg_packet_peer_mediator.h"
+#include "godot_cpp/variant/char_utils.hpp"
 #include "ieos.h"
 
 using namespace godot;
@@ -945,22 +946,8 @@ bool EOSGMultiplayerPeer::EOSGSocket::_socket_id_is_valid(const String &socket_i
         return false;
     }
 
-    int numeric_range_min = 48;
-    int numeric_range_max = 57;
-    int alpha_capitalized_range_min = 65;
-    int alpha_capitalized_range_max = 90;
-    int alpha_lowercase_range_min = 97;
-    int alpha_lowercase_range_max = 122;
-
-    CharString str = socket_id.ascii();
-    for (int i = 0; i < str.length(); i++) {
-        if (str[i] >= numeric_range_min && str[i] <= numeric_range_max) {
-            continue;
-        } else if (str[i] >= alpha_capitalized_range_min && str[i] <= alpha_capitalized_range_max) {
-            continue;
-        } else if (str[i] >= alpha_lowercase_range_min && str[i] <= alpha_lowercase_range_max) {
-            continue;
-        } else {
+    for (int i = 0; i < socket_id.length(); i++) {
+        if (!is_ascii_alphanumeric_char(socket_id[i])) {
             return false;
         }
     }
