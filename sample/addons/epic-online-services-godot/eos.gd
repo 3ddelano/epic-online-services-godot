@@ -3750,7 +3750,7 @@ class RTCAudio:
 
 		var local_user_id: String = HAuth.product_user_id
 		var room_name: String
-		var frames: PackedInt32Array
+		var frames: PackedInt32Array ## Interleaved signed 16-bit samples, [member channels] values per frame
 		var sample_rate = 48000
 		var channels = 1
 

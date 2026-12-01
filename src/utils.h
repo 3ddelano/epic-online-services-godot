@@ -358,7 +358,8 @@ static Variant eosg_rtc_audio_audio_buffer_to_dict(EOS_RTCAudio_AudioBuffer *aud
     Dictionary ret;
     ret["frames_count"] = static_cast<int>(audio_buffer->FramesCount);
     Array frames = Array();
-    for (int i = 0; i < audio_buffer->FramesCount; i++) {
+    const uint32_t samples_count = audio_buffer->FramesCount * audio_buffer->Channels;
+    for (uint32_t i = 0; i < samples_count; i++) {
         frames.append(audio_buffer->Frames[i]);
     }
     ret["frames"] = frames;
