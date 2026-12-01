@@ -1,12 +1,15 @@
 extends Node
 
 var _env = {}
+var _has_file := false
 
 
 func load_env(p_path := "res://.env"):
 	if not FileAccess.file_exists(p_path):
+		push_error("%s not found. Copy sample/.env.example to sample/.env and fill in your Epic Developer Portal credentials." % p_path)
 		return {}
 
+	_has_file = true
 	var file = FileAccess.open(p_path, FileAccess.READ)
 	var ret = {}
 	while not file.eof_reached():
@@ -25,4 +28,8 @@ func _ready() -> void:
 func get_var(p_name: String, p_default = null):
 	if _env.has(p_name):
 		return _env[p_name]
+	if p_default == null:
+		if _has_file:
+			push_error("%s is missing from sample/.env. See sample/.env.example." % p_name)
+		return ""
 	return p_default

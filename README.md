@@ -275,10 +275,11 @@ codesign --entitlements debug-entitlements.plist -f -s - /Applications/Godot.app
 2. Download the [latest release](https://github.com/3ddelano/epic-online-services-godot/releases/latest) from the
    Releases section and replace the existing `/addons/epic-online-services-godot` with the one from the Release (this
    includes the built shared libraries).
-3. Copy your credentials (`Product Id`, `Sandbox Id`, `Deployment Id`, `Client Id`, `Client Secret`) of your Epic
-   Games "Product" from the Epic Games Dev Portal and paste them in `Main.gd` script in the relevant sections. The
-   encryption key is a random 64 character long string. These credentials need to be kept as private as possible. One
-   way is to make sure to encrypt all scripts when exporting the final game. (
+3. Copy `sample/.env.example` to `sample/.env` and fill in the credentials (`Product Id`, `Sandbox Id`,
+   `Deployment Id`, `Client Id`, `Client Secret`) of your Epic Games "Product" from the Epic Games Dev Portal. The
+   `SERVER_CLIENT_*` values are only needed for the dedicated server example. The encryption key is a random 64
+   character long string. `sample/.env` is gitignored; never commit it. In your own game, keep these credentials as
+   private as possible. One way is to encrypt all scripts when exporting the final game. (
    See [Compiling with script key encryption](https://docs.godotengine.org/en/stable/development/compiling/compiling_with_script_encryption_key.html))
 
 4. Configure your Product on the EOS Dev Portal with the following configuration:
