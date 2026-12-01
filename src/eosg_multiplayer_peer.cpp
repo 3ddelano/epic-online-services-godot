@@ -446,6 +446,7 @@ int EOSGMultiplayerPeer::get_active_mode() {
 }
 
 Error EOSGMultiplayerPeer::_get_packet(const uint8_t **r_buffer, int32_t *r_buffer_size) {
+    ERR_FAIL_COND_V_MSG(!socket.has_packet(), ERR_UNAVAILABLE, "No packets available.");
     current_packet = socket.pop_packet();
 
     *r_buffer = current_packet.get_payload();
@@ -501,11 +502,15 @@ int32_t EOSGMultiplayerPeer::_get_available_packet_count() const {
 }
 
 int32_t EOSGMultiplayerPeer::_get_max_packet_size() const {
-    return EOS_P2P_MAX_PACKET_SIZE;
+    return EOS_P2P_MAX_PACKET_SIZE - PACKET_HEADER_SIZE;
 }
 
 int32_t EOSGMultiplayerPeer::_get_packet_channel() const {
-    return socket.get_packet_channel();
+    int32_t channel = socket.get_packet_channel();
+    if (channel >= CH_MAX) {
+        return channel - CH_MAX + 1;
+    }
+    return 0;
 }
 
 MultiplayerPeer::TransferMode EOSGMultiplayerPeer::_get_packet_mode() const {
@@ -594,12 +599,16 @@ void EOSGMultiplayerPeer::_poll() {
                 ERR_CONTINUE_MSG(active_mode == MODE_CLIENT && connection_status == CONNECTION_CONNECTED, "Client has recieved a EVENT_RECIEVE_PEER_ID packet when already connected. This shouldn't have happened!");
 
                 uint32_t peer_id = *reinterpret_cast<uint32_t *>(data_ptr->ptrw() + INDEX_PEER_ID);
+                EOS_ProductUserId remote_user = eosg_string_to_product_user_id(packet_data.get_sender().utf8().get_data());
+                if (peer_id > static_cast<uint32_t>(INT32_MAX)) {
+                    _disconnect_remote_user(remote_user);
+                    break;
+                }
                 if (active_mode == MODE_CLIENT && peer_id != 1) {
                     _close();
                     ERR_FAIL_MSG("Failed to connect. Instance is not a server.");
                 }
 
-                EOS_ProductUserId remote_user = eosg_string_to_product_user_id(packet_data.get_sender().utf8().get_data());
                 if (peer_id < 1 || peers.has(peer_id) || unique_id == peer_id) {
                     _disconnect_remote_user(remote_user);
                     break;
@@ -650,12 +659,11 @@ void EOSGMultiplayerPeer::_disconnect_peer(int32_t p_peer, bool p_force) {
     ERR_FAIL_NULL_MSG(s_local_user_id, "Cannot close connection. Local user id is not set");
 
     EOS_ProductUserId user_id = peers.get(p_peer);
-    _disconnect_remote_user(user_id);
-
-    if (p_force && peers.has(p_peer)) {
+    if (p_force) {
+        _clear_peer_packet_queue(p_peer);
         peers.erase(p_peer);
-        emit_signal("peer_disconnected", p_peer);
     }
+    _disconnect_remote_user(user_id);
 }
 
 int32_t EOSGMultiplayerPeer::_get_unique_id() const {
@@ -695,7 +703,7 @@ String EOSGMultiplayerPeer::get_local_user_id() {
 }
 
 Error EOSGMultiplayerPeer::_broadcast(const EOSGPacket &packet, int exclude) {
-    ERR_FAIL_COND_V_MSG(packet.packet_size() > _get_max_packet_size(), ERR_OUT_OF_MEMORY, "Failed to send packet. Packet exceeds max size limits.");
+    ERR_FAIL_COND_V_MSG(packet.packet_size() > EOS_P2P_MAX_PACKET_SIZE, ERR_OUT_OF_MEMORY, "Failed to send packet. Packet exceeds max size limits.");
 
     EOS_P2P_SendPacketOptions options;
     options.ApiVersion = EOS_P2P_SENDPACKET_API_LATEST;
@@ -708,6 +716,7 @@ Error EOSGMultiplayerPeer::_broadcast(const EOSGPacket &packet, int exclude) {
     options.bDisableAutoAcceptConnection = EOS_FALSE;
     options.SocketId = socket.get_id();
 
+    Error ret = OK;
     for (KeyValue<uint32_t, EOS_ProductUserId> &E : peers) {
         if (E.key == exclude) {
             continue;
@@ -716,16 +725,23 @@ Error EOSGMultiplayerPeer::_broadcast(const EOSGPacket &packet, int exclude) {
         options.RemoteUserId = E.value;
         EOS_EResult result = IEOS::get_singleton()->_p2p_send_packet(&options);
 
-        ERR_FAIL_COND_V_MSG(result == EOS_EResult::EOS_InvalidParameters, ERR_INVALID_PARAMETER, "Failed to send packet! Invalid parameters.");
-        ERR_FAIL_COND_V_MSG(result == EOS_EResult::EOS_LimitExceeded, FAILED, "Failed to send packet! Packet is either too large or outgoing packet queue is full.");
-        ERR_FAIL_COND_V_MSG(result == EOS_EResult::EOS_NoConnection, ERR_CANT_CONNECT, "Failed to send packet! No connection.");
+        if (result == EOS_EResult::EOS_InvalidParameters) {
+            ERR_PRINT(vformat("Failed to send packet to peer %d! Invalid parameters.", E.key));
+            ret = ERR_INVALID_PARAMETER;
+        } else if (result == EOS_EResult::EOS_LimitExceeded) {
+            ERR_PRINT(vformat("Failed to send packet to peer %d! Packet is either too large or outgoing packet queue is full.", E.key));
+            ret = FAILED;
+        } else if (result == EOS_EResult::EOS_NoConnection) {
+            ERR_PRINT(vformat("Failed to send packet to peer %d! No connection.", E.key));
+            ret = ERR_CANT_CONNECT;
+        }
     }
 
-    return OK;
+    return ret;
 }
 
 Error EOSGMultiplayerPeer::_send_to(const EOS_ProductUserId &remote_peer, const EOSGPacket &packet) {
-    ERR_FAIL_COND_V_MSG(packet.packet_size() > _get_max_packet_size(), ERR_OUT_OF_MEMORY, "Failed to send packet. Packet exceeds max size limits.");
+    ERR_FAIL_COND_V_MSG(packet.packet_size() > EOS_P2P_MAX_PACKET_SIZE, ERR_OUT_OF_MEMORY, "Failed to send packet. Packet exceeds max size limits.");
 
     EOS_P2P_SendPacketOptions options;
     options.ApiVersion = EOS_P2P_SENDPACKET_API_LATEST;
