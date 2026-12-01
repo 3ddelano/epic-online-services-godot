@@ -1,5 +1,5 @@
 name = "CustomInvites"
-signals = ["CustomInviteAccepted", "CustomInviteReceived", "CustomInviteRejected", "RequestToJoinAccepted", "RequestToJoinReceived", "RequestToJoinRejected", "RequestToJoinResponseReceived"]
+signals = ["CustomInviteAccepted", "CustomInviteReceived", "CustomInviteRejected", "RequestToJoinAccepted", "RequestToJoinReceived", "RequestToJoinRejected", "RequestToJoinResponseReceived", "SendCustomNativeInviteRequested"]
 enums = { RequestToJoinResponse = "EOS_ERequestToJoinResponse" }
 
 [functions]
