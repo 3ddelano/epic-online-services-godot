@@ -21,8 +21,10 @@ static func print_result(p_result) -> void:
 static func result_str(p_result) -> String:
 	if typeof(p_result) == TYPE_DICTIONARY:
 		p_result = p_result["result_code"]
-	var idx: int = Result.values().find(p_result)
-	return Result.keys()[idx]
+	var key = Result.find_key(p_result)
+	if key == null:
+		return str(p_result)
+	return key
 
 
 ## Returns whether the operation was completed.[br]
@@ -2162,7 +2164,8 @@ class P2P:
 		ConnectionFailed = 7,
 		ConnectionClosed = 8,
 		NegotiationFailed = 9,
-		UnexpectedError = 10
+		UnexpectedError = 10,
+		ConnectionIgnored = 11
 	}
 
 	enum ConnectionEstablishedType {NewConnection = 0, Reconnection = 1}
