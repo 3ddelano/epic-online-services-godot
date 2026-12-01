@@ -19,12 +19,14 @@ def region_start(iface):
 
 
 def _var(option):
-    if option.optional and option.type in NULLABLE_TYPES:
+    if option.optional and option.type in NULLABLE_TYPES or option.nullable:
         return f"var {option.name} = null"
     if option.default:
         return f"var {option.name} = {GD_DEFAULTS[option.type]}"
     if isinstance(option.default_constant, bool):
         return f"var {option.name}: bool = {str(option.default_constant).lower()}"
+    if option.enum and isinstance(option.default_constant, int):
+        return f"var {option.name}: {option.enum.name} = {option.default_constant}"
     if isinstance(option.default_constant, int):
         return f"var {option.name}: int = {option.default_constant}"
     if option.default_constant:
@@ -61,12 +63,23 @@ def _options_class(function):
     return lines
 
 
+def _element_var(field):
+    if field.nullable:
+        return f"var {field.name} = null"
+    gd_type = field.enum.name if field.enum else GD_TYPES[field.type]
+    if isinstance(field.default_constant, bool):
+        return f"var {field.name}: {gd_type} = {str(field.default_constant).lower()}"
+    if field.default_constant is not None:
+        return f"var {field.name}: {gd_type} = {field.default_constant}"
+    return f"var {field.name}: {gd_type}"
+
+
 def _struct_class(name, element):
     lines = [f"\tclass {name} extends BaseClass:", "\t\tfunc _init():", f'\t\t\tsuper._init("{name}")']
     if element.fields:
         lines.append("")
     for field in element.fields:
-        lines.append(f"\t\tvar {field.name}: {field.enum.name if field.enum else GD_TYPES[field.type]}")
+        lines.append(f"\t\t{_element_var(field)}")
     return lines
 
 

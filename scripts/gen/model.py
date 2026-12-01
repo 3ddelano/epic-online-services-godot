@@ -11,6 +11,8 @@ ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint3
                  "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat", "EOS_ProductUserId": "product_user_id",
                  "EOS_EpicAccountId": "epic_account_id"}
 ARRAY_ELEMENT_TYPES = ("string", "int32", "uint32", "bool", "enum")
+OPTIONAL_ELEMENT_TYPES = ("string", "product_user_id", "epic_account_id")
+INTEGER_ELEMENT_TYPES = ("int32", "uint32", "enum")
 OPTIONAL_C_TYPES = ("const char*", "EOS_ProductUserId", "EOS_EpicAccountId", "EOS_AntiCheatCommon_Vec3f*", "EOS_AntiCheatCommon_Quat*")
 OPTIONS_PARAM = re.compile(r"const EOS_[A-Za-z0-9]+_\w*Options\*")
 STRUCT_NAME = re.compile(r"EOS_([A-Za-z0-9]+)_(\w+)")
@@ -74,6 +76,7 @@ class OptionField:
     union: tuple = ()
     wrapper: str | None = None
     struct_class: str | None = None
+    nullable: bool = False
 
 
 @dataclass(frozen=True)
@@ -82,6 +85,9 @@ class ElementField:
     type: str
     name: str
     enum: "Enum | None" = None
+    optional: bool = False
+    default_constant: int | None = None
+    nullable: bool = False
 
 
 @dataclass(frozen=True)
@@ -301,7 +307,8 @@ def _counted_structs(sdk, fields):
     return {f.name for i, f in enumerate(fields) if _struct_pointer(sdk, f.type) and counted(i)}
 
 
-def _option_struct(sdk, iface_name, struct_name, enums):
+def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
+    optional, defaults, nullable = nested or ((), {}, ())
     fields = []
     struct = sdk.struct(struct_name)
     for field in struct.fields:
@@ -316,11 +323,41 @@ def _option_struct(sdk, iface_name, struct_name, enums):
         if element_type not in ELEMENT_TYPES:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option element type {field.type!r}")
         fields.append(ElementField(field.name, ELEMENT_TYPES[element_type], snake(field.name)))
+    by_name = {f.field: f for f in fields}
+    for name in optional:
+        if name not in by_name or by_name[name].type not in OPTIONAL_ELEMENT_TYPES:
+            raise SpecError(f"{where}: optional {name!r} is not a string or user id field of {struct_name}")
+    for name, value in defaults.items():
+        if name not in by_name or by_name[name].type not in ("bool", *INTEGER_ELEMENT_TYPES):
+            raise SpecError(f"{where}: defaults {name!r} is not an integer, enum or EOS_Bool field of {struct_name}")
+        if isinstance(value, bool) != (by_name[name].type == "bool") or not isinstance(value, int):
+            raise SpecError(f"{where}: defaults {name!r} must be true or false for an EOS_Bool field, and an integer otherwise")
+    for name in nullable:
+        if name not in optional or by_name[name].type != "string":
+            raise SpecError(f"{where}: nullable {name!r} is not an optional string field of {struct_name}")
+    fields = [ElementField(f.field, f.type, f.name, f.enum, f.field in optional, defaults.get(f.field), f.field in nullable) for f in fields]
     versioned = any(f.name == "ApiVersion" for f in struct.fields)
     return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields))
 
 
-def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where, skip=(), classes=None):
+def _split_nested(names):
+    top, nested = [], {}
+    for name in names:
+        struct, _, field = name.partition(".")
+        if field:
+            nested.setdefault(struct, []).append(field)
+        else:
+            top.append(name)
+    return top, nested
+
+
+def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where, skip=(), classes=None,
+             nullable=()):
+    optional, nested_optional = _split_nested(optional)
+    nullable, nested_nullable = _split_nested(nullable)
+    top_defaults, nested_defaults = _split_nested(defaults)
+    nested_defaults = {struct: {field: defaults[f"{struct}.{field}"] for field in fields_} for struct, fields_ in nested_defaults.items()}
+    defaults = {name: defaults[name] for name in top_defaults}
     struct = sdk.struct(struct_name)
     for name in skip:
         if name not in {f.name for f in struct.fields}:
@@ -350,12 +387,20 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     for name in docs:
         if name not in by_name:
             raise SpecError(f"{where}: docs {name!r} is not a field of {struct_name}")
+    for name in nullable:
+        if name not in optional or sdk.resolve(by_name[name].type) != "const char*":
+            raise SpecError(f"{where}: nullable {name!r} is not an optional string field of {struct_name}")
+    is_struct = lambda name: name in by_name and name not in struct_arrays and _struct_pointer(sdk, by_name[name].type, const=False)
+    for name in (*nested_optional, *nested_defaults, *nested_nullable):
+        if not is_struct(name):
+            raise SpecError(f"{where}: {name!r} in a nested key is not a struct field of {struct_name}")
     classes = classes or {}
     for name in classes:
-        if name not in by_name or name in struct_arrays or not _struct_pointer(sdk, by_name[name].type, const=False):
+        if not is_struct(name):
             raise SpecError(f"{where}: classes {name!r} is not a struct field of {struct_name}")
-        if name in optional:
-            raise SpecError(f"{where}: classes {name!r} cannot be optional")
+    for name in (*nested_defaults, *nested_nullable):
+        if name not in classes:
+            raise SpecError(f"{where}: nested defaults and nullable only apply to struct fields with a classes entry, not {name!r}")
     options = []
     for field in _ordered(fields, is_array):
         if field.type == "union":
@@ -365,7 +410,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
                 or OPTION_TYPES.get(sdk.resolve(field.type)) or OPTION_ARRAY_TYPES.get(sdk.resolve(field.type))
                 or ("handle" if field.type in HANDLE_TYPES else None))
         element_name = None if kind else _struct_pointer(sdk, field.type, const=field.name in struct_arrays)
-        element = _option_struct(sdk, iface_name, element_name, enums) if element_name else None
+        nested = (nested_optional.get(field.name, ()), nested_defaults.get(field.name, {}), nested_nullable.get(field.name, ()))
+        element = _option_struct(sdk, iface_name, element_name, enums, nested, where) if element_name else None
         if element:
             kind = "struct_array" if field.name in struct_arrays else "struct"
         if kind == "struct_array" and any(f.type not in ARRAY_ELEMENT_TYPES for f in element.fields):
@@ -382,13 +428,15 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if default and kind not in USER_ID_TYPES.values():
             raise SpecError(f"{struct_name}.{field.name}: only user id fields can default to the local user")
         default_constant = defaults.get(field.name)
-        if default_constant is not None and kind not in CONSTANT_DEFAULT_TYPES and not isinstance(default_constant, bool):
-            raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant")
+        if (default_constant is not None and kind not in CONSTANT_DEFAULT_TYPES and not isinstance(default_constant, bool)
+                and not (kind == "enum" and isinstance(default_constant, int))):
+            raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant, and enum fields to an integer")
         count = counts[field.name].name if field.name in counts else None
         item = (singular(name) if singular(name) != name else f"{name}_item") if count and kind != "bytes" else None
         options.append(OptionField(field.name, kind, name, default, count, item, enum,
                                    default_constant, element, field.name in optional, docs.get(field.name),
-                                   wrapper=HANDLE_TYPES.get(field.type), struct_class=classes.get(field.name)))
+                                   wrapper=HANDLE_TYPES.get(field.type), struct_class=classes.get(field.name),
+                                   nullable=field.name in nullable))
     return tuple(options)
 
 
@@ -507,9 +555,9 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
 def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
     godot_prefix = f"{snake_name}_interface"
     (local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip, null_result, rename,
-     release_handle, classes) = _take(
+     release_handle, classes, nullable) = _take(
         table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
-                                "signal", "buffer_length", "skip", "null_result", "rename", "release_handle", "classes"))
+                                "signal", "buffer_length", "skip", "null_result", "rename", "release_handle", "classes", "nullable"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -583,7 +631,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
     if kind == "notify" and not name.startswith("AddNotify"):
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify*")
     options = _options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {},
-                       tuple(optional or ()), docs or {}, constants, enums, where, tuple(skip or ()), classes)
+                       tuple(optional or ()), docs or {}, constants, enums, where, tuple(skip or ()), classes, tuple(nullable or ()))
     released = None
     if release_handle is not None:
         released = next((o for o in options if o.field == release_handle and o.type == "anticheat_handle"), None)

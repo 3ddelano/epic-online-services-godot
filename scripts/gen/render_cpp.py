@@ -72,7 +72,10 @@ def _option_locals(option, function):
         return [f'{c_type} {n} = {helper}(p_options->get("{n}"));']
     if option.type == "struct":
         lines = [f'{"Variant" if option.struct_class else "Dictionary"} p_{n} = p_options->get("{n}");']
-        if option.optional:
+        if option.optional and option.struct_class:
+            filled = " || ".join(f"{_struct_get(option, f.name)}.booleanize()" for f in option.element.fields)
+            lines.append(f"bool has_{n} = {filled};")
+        elif option.optional:
             lines.append(f"bool has_{n} = !p_{n}.is_empty();")
         for f in option.element.fields:
             source = _struct_get(option, f.name)
@@ -136,6 +139,9 @@ def _option_setup(iface, option):
             lines.append(f"{n}.ApiVersion = {element.api_version};")
         for field in element.fields:
             local = f"{n}_{field.name}"
+            if field.optional:
+                lines += [f"if ({local}.length() != 0) {{", f"{INDENT}{n}.{field.field} = {_id_value(field.type, local)};", "}"]
+                continue
             if field.type == "string":
                 value = f"{local}.get_data()"
             elif field.type == "anticheat_handle":
