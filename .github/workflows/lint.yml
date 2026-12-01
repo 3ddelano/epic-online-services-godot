@@ -12,8 +12,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Check for new comments
         run: python3 scripts/check_comments.py
+      - name: Check the baseline did not grow
+        if: ${{ github.event_name == 'pull_request' }}
+        run: python3 scripts/check_comments.py --base ${{ github.event.pull_request.base.sha }}
 
   clang-format:
     runs-on: ubuntu-24.04
