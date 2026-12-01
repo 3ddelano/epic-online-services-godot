@@ -149,15 +149,27 @@ void IEOS::_bind_methods() {
 #include "gen/user_info_interface_bind_signals.h"
 }
 
-void *IEOS::begin_request(const Ref<RefCounted> &p_options) {
+void *IEOS::begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGFileTransferRequest> &p_transfer_request) {
     last_request_id++;
-    pending_requests.insert(last_request_id, p_options);
+    pending_requests.insert(last_request_id, { p_options, p_transfer_request });
     return reinterpret_cast<void *>(static_cast<uintptr_t>(last_request_id));
 }
 
 Ref<RefCounted> IEOS::get_request(void *p_client_data) const {
-    const Ref<RefCounted> *options = pending_requests.getptr(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
-    return options == nullptr ? Ref<RefCounted>() : *options;
+    const PendingRequest *request = pending_requests.getptr(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
+    return request == nullptr ? Ref<RefCounted>() : request->options;
+}
+
+Ref<EOSGFileTransferRequest> IEOS::get_transfer_request(void *p_client_data) const {
+    const PendingRequest *request = pending_requests.getptr(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
+    return request == nullptr ? Ref<EOSGFileTransferRequest>() : request->transfer_request;
+}
+
+void IEOS::emit_transfer_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const {
+    Ref<EOSGFileTransferRequest> transfer_request = get_transfer_request(p_client_data);
+    if (transfer_request.is_valid()) {
+        transfer_request->emit_signal_deferred(p_signal, p_data);
+    }
 }
 
 Ref<RefCounted> IEOS::finish_request(void *p_client_data, EOS_EResult p_result_code) {
@@ -178,8 +190,8 @@ void IEOS::detach_requests() {
     }
     Ref<RefCounted> detached;
     detached.instantiate();
-    for (KeyValue<uint64_t, Ref<RefCounted>> &request : pending_requests) {
-        request.value = detached;
+    for (KeyValue<uint64_t, PendingRequest> &request : pending_requests) {
+        request.value = { detached, Ref<EOSGFileTransferRequest>() };
     }
 }
 

@@ -3093,6 +3093,8 @@ class TitleStorage:
 		static func query_file_list(options: QueryFileListOptions) -> void:
 			IEOS.titlestorage_interface_query_file_list(options)
 
+		## Starts reading the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.read_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
 		static func read_file(options: ReadFileOptions) -> Variant:
 			return IEOS.titlestorage_interface_read_file(options)
 #endregion
@@ -3213,9 +3215,13 @@ class PlayerDataStorage:
 		static func query_file_list(options: QueryFileListOptions) -> void:
 			IEOS.playerdatastorage_interface_query_file_list(options)
 
+		## Starts reading the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.read_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
 		static func read_file(options: ReadFileOptions) -> Variant:
 			return IEOS.playerdatastorage_interface_read_file(options)
 
+		## Starts writing the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.write_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
 		static func write_file(options: WriteFileOptions) -> Variant:
 			return IEOS.playerdatastorage_interface_write_file(options)
 #endregion
