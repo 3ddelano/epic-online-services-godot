@@ -327,7 +327,7 @@ func _on_toggle_hard_mute_btn_pressed(mem: HLobbyMember):
 		return
 	
 
-func _on_rtc_data_received(raw_data: PackedByteArray):
+func _on_rtc_data_received(raw_data: PackedByteArray, _participant_id: String):
 	var data = bytes_to_var(raw_data)
 	if typeof(data) != TYPE_DICTIONARY or typeof(data.get("t")) != TYPE_INT:
 		print("Got invalid rtc data")
