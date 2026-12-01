@@ -77,6 +77,8 @@ int EOSGLobbySearch::set_parameter(const String &p_key, Variant p_value, int p_c
         value = VARIANT_TO_CHARSTRING(p_value);
         attributeData.ValueType = EOS_ELobbyAttributeType::EOS_AT_STRING;
         attributeData.Value.AsUtf8 = value.get_data();
+    } else {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Attribute values must be bool, int, float or String.");
     }
 
     EOS_LobbySearch_SetParameterOptions options;
