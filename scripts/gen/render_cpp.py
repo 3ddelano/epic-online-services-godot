@@ -9,7 +9,7 @@ INDENT = "    "
 USER_ID_C_TYPES = {"product_user_id": "EOS_ProductUserId", "epic_account_id": "EOS_EpicAccountId"}
 VECTOR_TYPES = {"vec3f": ("EOS_AntiCheatCommon_Vec3f", "eosg_variant_to_anticheat_vec3f"), "quat": ("EOS_AntiCheatCommon_Quat", "eosg_variant_to_anticheat_quat")}
 
-RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "result": "int", "id": "String", "async": "void",
+RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "int", "id": "String", "async": "void",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary"}
 
 
@@ -22,7 +22,7 @@ def _file(lines):
 
 
 def _failure(function):
-    if function.kind in ("copy", "get", "buffer", "handle", "id_result"):
+    if function.kind in ("copy", "fill", "get", "buffer", "handle", "id_result"):
         return "{}"
     if function.kind == "count" and function.null_result:
         return f"static_cast<int>({function.return_enum.c_type}::{function.null_result})"
@@ -360,6 +360,20 @@ def _call_and_return(iface, function, eos_function):
             f'ret["{out.key}"] = {out.struct.converter}({out.var});',
             "return ret;",
         ]
+    if function.kind == "fill":
+        out = function.out
+        return [
+            "",
+            f"{out.struct.c_type} {out.var};",
+            f"memset(&{out.var}, 0, sizeof({out.var}));",
+            *([f"{out.var}.ApiVersion = {out.struct.api_version};"] if out.struct.api_version else []),
+            f"EOS_EResult res = {eos_function}({iface.handle}, &options, &{out.var});",
+            "",
+            "Dictionary ret;",
+            'ret["result_code"] = static_cast<int>(res);',
+            f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? {out.struct.converter}(&{out.var}) : Variant();',
+            "return ret;",
+        ]
     if function.kind == "get":
         lines = [""] + [f"{out.c_type} {out.var} = {{}};" for out in function.outs]
         lines += [
@@ -562,8 +576,10 @@ def _converter(iface, struct):
             "}",
             f'ret["{field.key}"] = {field.key};',
         ]
-    body += [f"{struct.c_type}_Release({v});", "return ret;"]
-    return [f"static Variant {struct.converter}({struct.c_type} *{v}) {{", *_indent(body), "}"]
+    if struct.release:
+        body += [f"{struct.c_type}_Release({v});", "return ret;"]
+        return [f"static Variant {struct.converter}({struct.c_type} *{v}) {{", *_indent(body), "}"]
+    return [f"static Variant {struct.converter}(const {struct.c_type} *{v}) {{", *_indent([*body, "return ret;"]), "}"]
 
 
 def _wrapper_converter(out):
