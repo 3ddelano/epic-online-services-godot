@@ -189,7 +189,9 @@ func search_async(lobby_search: EOSGLobbySearch):
 
 	lobby_search.find(HAuth.product_user_id)
 
-	var search_ret = await IEOS.lobby_search_find_callback
+	var search_ret: Dictionary = await IEOS.lobby_search_find_callback
+	while not (is_same(search_ret.lobby_search, lobby_search) and EOS.is_operation_complete(search_ret)):
+		search_ret = await IEOS.lobby_search_find_callback
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for lobbies: result_code=%s" % EOS.result_str(search_ret))
 		return null
