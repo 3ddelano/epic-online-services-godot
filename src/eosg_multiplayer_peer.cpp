@@ -630,16 +630,18 @@ void EOSGMultiplayerPeer::_close() {
     }
 
     polling = false;
-    socket.close();
+    EOSGPacketPeerMediator *mediator = EOSGPacketPeerMediator::get_singleton();
+    if (mediator != nullptr && mediator->unregister_peer(this)) {
+        socket.close();
+    } else {
+        socket.clear_packet_queue();
+    }
+    peers.clear();
     active_mode = MODE_NONE;
     connection_status = CONNECTION_DISCONNECTED;
     pending_connection_requests.clear();
     unique_id = 0;
     set_refuse_new_connections(false);
-
-    if (peers.is_empty()) {
-        EOSGPacketPeerMediator::get_singleton()->unregister_peer(this);
-    }
 }
 
 void EOSGMultiplayerPeer::_disconnect_peer(int32_t p_peer, bool p_force) {
@@ -836,12 +838,7 @@ void EOSGMultiplayerPeer::remote_connection_closed_callback(const EOS_P2P_OnRemo
     }
 
     if (active_mode == MODE_CLIENT && data->Reason != EOS_EConnectionClosedReason::EOS_CCR_ClosedByLocalUser) {
-        EOSGPacketPeerMediator::get_singleton()->unregister_peer(this);
         _close();
-    }
-
-    if (connection_status == CONNECTION_DISCONNECTED && peers.is_empty()) {
-        EOSGPacketPeerMediator::get_singleton()->unregister_peer(this);
     }
 
     Dictionary ret;
@@ -883,8 +880,10 @@ void EOSGMultiplayerPeer::connection_request_callback(const ConnectionRequestDat
 }
 
 EOSGMultiplayerPeer::~EOSGMultiplayerPeer() {
-    if (active_mode != MODE_NONE) {
-        _close();
+    _close();
+    EOSGPacketPeerMediator *mediator = EOSGPacketPeerMediator::get_singleton();
+    if (mediator != nullptr) {
+        mediator->unregister_peer(this);
     }
 }
 

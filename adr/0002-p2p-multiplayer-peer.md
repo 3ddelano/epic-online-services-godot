@@ -47,8 +47,8 @@ EOS has no unreliable-ordered reliability. `_set_transfer_mode(TRANSFER_MODE_UNR
 
 ### Lifecycle
 
-- `_close` sets `polling = false` before closing the socket, so no further packets are accepted.
-- An instance unregisters from the mediator immediately only if it has no peers. Otherwise it waits for each peer's remote connection closed notification, and unregisters once the last peer is gone.
+- `_close` sets `polling = false`, unregisters from the mediator, closes the socket's connections and drops all peers, all at once. As Godot documents for `MultiplayerPeer.close()`, dropped peers get no `peer_disconnected`. It does not wait for EOS close notifications, which never arrive if the local product user changed in between. The instance can be reused or freed right after.
+- Unregistering only removes the mediator entry if it belongs to that instance, and the destructor always unregisters, so the mediator never keeps a pointer to a freed instance.
 - A client that receives a remote close for any reason other than `EOS_CCR_ClosedByLocalUser` treats it as losing the server and closes.
 
 ### Socket ids

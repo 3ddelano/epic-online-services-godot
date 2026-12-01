@@ -133,7 +133,7 @@ public:
     bool poll_next_packet(const String &socket_id, PacketData *out_packet);
     bool next_packet_is_peer_id_packet(const String &socket_id);
     bool register_peer(EOSGMultiplayerPeer *peer);
-    void unregister_peer(EOSGMultiplayerPeer *peer);
+    bool unregister_peer(EOSGMultiplayerPeer *peer);
     void clear_packet_queue(const String &socket_id);
     void clear_packets_from_remote_user(const String &socket_id, const String &remote_user_id);
 
