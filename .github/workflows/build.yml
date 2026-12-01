@@ -175,7 +175,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.scons-cache/
-          key: ${{ matrix.identifier }}
+          key: ${{ matrix.identifier }}-${{ github.sha }}
           restore-keys: |
             ${{ matrix.identifier }}
         continue-on-error: true
