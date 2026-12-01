@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3 uid="uid://gcoi8ld0uvkl"]
+[gd_scene load_steps=31 format=3 uid="uid://gcoi8ld0uvkl"]
 
 [ext_resource type="Theme" uid="uid://dwns7wwoyi1hy" path="res://components/StyledPopupWindow/StyledPopupWindowTheme.tres" id="1_dhxmx"]
 [ext_resource type="PackedScene" uid="uid://d3hxdkoy73pf1" path="res://scenes/AchievementsView/AchievementsView.tscn" id="2"]
@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" uid="uid://sko7r8816d2t" path="res://scenes/KWSView/KWSView.tscn" id="17_kws"]
 [ext_resource type="PackedScene" uid="uid://gr4av34u0s7r" path="res://scenes/ProgressionSnapshotView/ProgressionSnapshotView.tscn" id="18_psnap"]
 [ext_resource type="PackedScene" uid="uid://dajijnt7rrwpl" path="res://scenes/StorageView/StorageView.tscn" id="19_strg"]
+[ext_resource type="PackedScene" uid="uid://fv0sso56vjs" path="res://scenes/SessionsView/SessionsView.tscn" id="19_sess"]
 [ext_resource type="Script" uid="uid://bb2nerxdrhped" path="res://test.gd" id="16_4rltv"]
 [ext_resource type="Script" uid="uid://d0vgtesnrato5" path="res://scripts/network.gd" id="17_ailes"]
 [ext_resource type="Script" uid="uid://k3lb65sounwm" path="res://test_manual_audio_output.gd" id="17_bg4s2"]
@@ -141,6 +142,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Storage"
 
+[node name="SessionsBtn" parent="MC/ViewManager/HB/NeedsLoginBtns" instance=ExtResource("6")]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sessions"
+
 [node name="LogsBtn" parent="MC/ViewManager/HB" instance=ExtResource("6")]
 unique_name_in_owner = true
 layout_mode = 2
@@ -222,6 +228,11 @@ custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 
 [node name="StorageView" parent="MC/ViewManager/VSC/VB" instance=ExtResource("19_strg")]
+visible = false
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="SessionsView" parent="MC/ViewManager/VSC/VB" instance=ExtResource("19_sess")]
 visible = false
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
