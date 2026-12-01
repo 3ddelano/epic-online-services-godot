@@ -215,6 +215,17 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
             IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_rejected_callback", ret);
         });
+        EOS_CustomInvites_AddNotifySendCustomNativeInviteRequestedOptions notifySendCustomNativeInviteRequestedOptions;
+        notifySendCustomNativeInviteRequestedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYSENDCUSTOMNATIVEINVITEREQUESTED_API_LATEST;
+        EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested(s_customInvitesInterface, &notifySendCustomNativeInviteRequestedOptions, nullptr, [](const EOS_CustomInvites_SendCustomNativeInviteRequestedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["ui_event_id"] = data->UiEventId;
+            ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
+            ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
+            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_send_custom_native_invite_requested_callback", ret);
+        });
     }
 
     s_ecomInterface = EOS_Platform_GetEcomInterface(s_platformInterface);
