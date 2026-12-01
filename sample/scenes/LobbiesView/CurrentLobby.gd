@@ -325,18 +325,19 @@ func _on_toggle_hard_mute_btn_pressed(mem: HLobbyMember):
 
 func _on_rtc_data_received(raw_data: PackedByteArray):
 	var data = bytes_to_var(raw_data)
-	
-	if not (typeof(data) == TYPE_DICTIONARY and data.t):
+	if typeof(data) != TYPE_DICTIONARY or typeof(data.get("t")) != TYPE_INT:
 		print("Got invalid rtc data")
 		return
-	
-	var msg_type = data.t
-	
-	if msg_type == RTCDataTypes.CHAT_MSG:
-		chat_history_label.set_text.call_deferred(chat_history_label.text + data.u + ": " + data.m + "\n")
-	if msg_type == RTCDataTypes.JOIN_GAME:
-		if cached_lobby.is_valid() and not cached_lobby.is_owner():
-			Store.network.join_game.call_deferred(cached_lobby.owner_product_user_id)
+
+	match data.t:
+		RTCDataTypes.CHAT_MSG:
+			if typeof(data.get("u")) != TYPE_STRING or typeof(data.get("m")) != TYPE_STRING:
+				print("Got invalid rtc chat message")
+				return
+			chat_history_label.set_text.call_deferred(chat_history_label.text + data.u + ": " + data.m + "\n")
+		RTCDataTypes.JOIN_GAME:
+			if cached_lobby.is_valid() and not cached_lobby.is_owner():
+				Store.network.join_game.call_deferred(cached_lobby.owner_product_user_id)
 
 
 func _make_chat_message_data(username: String, msg: String):
