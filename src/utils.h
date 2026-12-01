@@ -206,7 +206,7 @@ static Variant eosg_lobby_attribute_data_to_dict(EOS_Lobby_AttributeData *attrib
 
     switch (attributeData->ValueType) {
         case EOS_EAttributeType::EOS_AT_BOOLEAN:
-            ret["value"] = attributeData->Value.AsBool;
+            ret["value"] = EOSG_GET_BOOL(attributeData->Value.AsBool);
             break;
         case EOS_EAttributeType::EOS_AT_INT64:
             ret["value"] = attributeData->Value.AsInt64;
@@ -317,6 +317,9 @@ static Variant eosg_sessions_attribute_data_to_dict(EOS_Sessions_AttributeData *
     ret["value_type"] = static_cast<int>(attributeData->ValueType);
 
     switch (attributeData->ValueType) {
+        case EOS_EAttributeType::EOS_AT_BOOLEAN:
+            ret["value"] = EOSG_GET_BOOL(attributeData->Value.AsBool);
+            break;
         case EOS_EAttributeType::EOS_AT_INT64:
             ret["value"] = attributeData->Value.AsInt64;
             break;

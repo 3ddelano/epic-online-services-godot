@@ -38,6 +38,8 @@ int EOSGSessionModification::add_attribute(const String &p_key, Variant p_value,
         value = VARIANT_TO_CHARSTRING(p_value);
         sessionAttribute.ValueType = EOS_ESessionAttributeType::EOS_AT_STRING;
         sessionAttribute.Value.AsUtf8 = value.get_data();
+    } else {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Attribute values must be bool, int, float or String.");
     }
 
     EOS_SessionModification_AddAttributeOptions options;
