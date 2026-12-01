@@ -229,7 +229,7 @@ To develop this plugin, follow the below steps:
 
 1. Run the command:
   ```bash
-  git submodule update --init --recursive
+  git submodule update --init godot-cpp
   ```
 
 1. Extract the `EOS C SDK` zip downloaded from Epic Games, rename it to `eos-sdk` and paste it in the `thirdparty/`
