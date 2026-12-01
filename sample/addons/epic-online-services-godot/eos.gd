@@ -109,6 +109,7 @@ class Achievements:
 			super._init("UnlockAchievementsOptions")
 
 		var user_id: String
+		## Array of String
 		var achievement_ids: Array
 
 		var client_data = null
@@ -286,6 +287,7 @@ class Connect:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var account_id_type: ExternalAccountType
+		## Array of String
 		var external_account_ids: Array
 
 		var client_data = null
@@ -295,6 +297,7 @@ class Connect:
 			super._init("QueryProductUserIdMappingsOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var product_user_ids: Array
 
 		var client_data = null
@@ -656,6 +659,7 @@ class CustomInvites:
 			super._init("SendCustomInviteOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var target_user_ids: Array
 
 		var client_data = null
@@ -744,6 +748,7 @@ class Stats:
 		var start_time = STATS_TIME_UNDEFINED
 		var end_time = STATS_TIME_UNDEFINED
 		var target_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var stat_names: Array
 
 		var client_data = null
@@ -1163,6 +1168,7 @@ class Ecom:
 			super._init("QueryEntitlementTokenOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
+		## Array of String
 		var entitlement_names: Array
 
 		var client_data = null
@@ -1174,6 +1180,7 @@ class Ecom:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var include_redeemed: bool
 		var override_catalog_namespace: String
+		## Array of String
 		var entitlement_names: Array
 
 		var client_data = null
@@ -1193,6 +1200,7 @@ class Ecom:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var catalog_namespace: String
+		## Array of String
 		var catalog_item_ids: Array
 
 		var client_data = null
@@ -1202,6 +1210,7 @@ class Ecom:
 			super._init("QueryOwnershipBySandboxIdsOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
+		## Array of String
 		var sandbox_ids: Array
 
 		var client_data = null
@@ -1212,6 +1221,7 @@ class Ecom:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var catalog_namespace: String
+		## Array of String
 		var catalog_item_ids: Array
 
 		var client_data = null
@@ -1221,6 +1231,7 @@ class Ecom:
 			super._init("RedeemEntitlementsOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
+		## Array of String
 		var entitlement_ids: Array
 
 		var client_data = null
@@ -1506,6 +1517,7 @@ class KWS:
 			super._init("RequestPermissionsOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var permission_keys: Array
 
 		var client_data = null
@@ -1640,6 +1652,7 @@ class Leaderboards:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var start_time = LEADERBOARD_TIME_UNDEFINED
 		var end_time = LEADERBOARD_TIME_UNDEFINED
+		## Array of String
 		var user_ids: Array
 		## Array[Dictionary] {stat_name: String, aggregation: LeaderboardAggregation}
 		var stat_info: Array
@@ -1768,6 +1781,7 @@ class Lobby:
 		var rejoin_after_kick_requires_invite: bool
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
+		## Array of int
 		var allowed_platform_ids: Array
 
 		var client_data = null
@@ -2249,6 +2263,7 @@ class Presence:
 		func _init():
 			super._init("PresenceModificationDeleteDataOptions")
 
+		## Array of String
 		var records: Array
 
 	class PresenceModificationSetJoinInfoOptions extends BaseClass:
@@ -3070,6 +3085,7 @@ class TitleStorage:
 			super._init("QueryFileListOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var list_of_tags: Array
 
 		var client_data = null
@@ -3362,6 +3378,7 @@ class Sessions:
 		var presence_enabled: bool
 		var session_id: String
 		var sanctions_enabled: bool
+		## Array of int
 		var allowed_platform_ids: Array
 
 	class CreateSessionSearchOptions extends BaseClass:
@@ -3436,6 +3453,7 @@ class Sessions:
 			super._init("RegisterPlayersOptions")
 
 		var session_name: String
+		## Array of String
 		var players_to_register: Array
 
 		var client_data = null
@@ -3472,6 +3490,7 @@ class Sessions:
 			super._init("UnregisterPlayersOptions")
 
 		var session_name: String
+		## Array of String
 		var players_to_unregister: Array
 
 		var client_data = null

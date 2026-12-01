@@ -5,6 +5,7 @@ GD_TYPES = {"int": "int", "uint64": "int", "result": "Result", "bool": "bool", "
             "string_array": "Array", "struct_array": "Array", "struct": "Dictionary", "product_user_id_array": "Array", "uint32_array": "Array"}
 GD_DEFAULTS = {"product_user_id": "EOSGRuntime.local_product_user_id", "epic_account_id": "EOSGRuntime.local_epic_account_id"}
 NULLABLE_TYPES = ("vec3f", "quat")
+ARRAY_ELEMENTS = {"string_array": "String", "product_user_id_array": "String", "uint32_array": "int"}
 RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "void",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary"}
 
@@ -46,6 +47,8 @@ def _options_class(function):
                 container = "Dictionary" if option.type == "struct" else "Array[Dictionary]"
                 unset = ", or empty when not available" if option.optional else ""
                 lines.append(f"\t\t## {container} {{{keys}}}{unset}")
+            if option.type in ARRAY_ELEMENTS:
+                lines.append(f"\t\t## Array of {ARRAY_ELEMENTS[option.type]}")
             if option.optional and option.type in NULLABLE_TYPES:
                 lines.append(f"\t\t## {GD_TYPES[option.type]}, or null when not available")
             if option.doc:
