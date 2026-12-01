@@ -129,13 +129,14 @@ bool EOSGPacketPeerMediator::register_peer(EOSGMultiplayerPeer *peer) {
     return true;
 }
 
-void EOSGPacketPeerMediator::unregister_peer(EOSGMultiplayerPeer *peer) {
-    if (!active_peers.has(peer->get_socket()))
-        return;
+bool EOSGPacketPeerMediator::unregister_peer(EOSGMultiplayerPeer *peer) {
+    String socket_id = peer->get_socket();
+    if (!active_peers.has(socket_id) || active_peers[socket_id] != peer)
+        return false;
 
-    clear_packet_queue(peer->get_socket());
-    socket_packet_queues.erase(peer->get_socket());
-    active_peers.erase(peer->get_socket());
+    socket_packet_queues.erase(socket_id);
+    active_peers.erase(socket_id);
+    return true;
 }
 
 void EOSGPacketPeerMediator::clear_packet_queue(const String &socket_id) {
