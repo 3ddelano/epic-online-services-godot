@@ -15,7 +15,7 @@ void IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
     PERSISTENT_CHAR_ARRAY_CREATE(offer_ids, offer_id_charstrings, entries_count)
     for (int i = 0; i < entries_count; i++) {
         Dictionary p_entry = p_entries[i];
-        PERSISTENT_CHAR_ARRAY_SET(offer_ids, offer_id_charstrings, i, p_entry["offer_id"]);
+        PERSISTENT_CHAR_ARRAY_SET(offer_ids, offer_id_charstrings, i, p_entry.get("offer_id", Variant()));
         entries[i].ApiVersion = EOS_ECOM_CHECKOUTENTRY_API_LATEST;
         entries[i].OfferId = offer_ids[i];
     }
