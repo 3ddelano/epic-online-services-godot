@@ -32,3 +32,4 @@ func _disable_plugin():
 	remove_autoload_singleton("HLeaderboards")
 	remove_autoload_singleton("HLobbies")
 	remove_autoload_singleton("HP2P")
+	remove_autoload_singleton("HSessions")
