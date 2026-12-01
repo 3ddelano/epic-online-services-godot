@@ -33,6 +33,8 @@ def _var(option):
         return f"var {option.name}: {option.enum.name}"
     if option.wrapper:
         return f"var {option.name}: {option.wrapper}"
+    if option.struct_class:
+        return f"var {option.name}: {option.struct_class}"
     return f"var {option.name}: {GD_TYPES[option.type]}"
 
 
@@ -42,7 +44,7 @@ def _options_class(function):
     if function.options:
         lines.append("")
         for option in function.options:
-            if option.element:
+            if option.element and not option.struct_class:
                 keys = ", ".join(f"{f.name}: {f.enum.name if f.enum else GD_TYPES[f.type]}" for f in option.element.fields)
                 container = "Dictionary" if option.type == "struct" else "Array[Dictionary]"
                 unset = ", or empty when not available" if option.optional else ""
@@ -56,6 +58,15 @@ def _options_class(function):
             lines.append(f"\t\t{_var(option)}")
     if function.kind == "async":
         lines += ["", "\t\tvar client_data = null"]
+    return lines
+
+
+def _struct_class(name, element):
+    lines = [f"\tclass {name} extends BaseClass:", "\t\tfunc _init():", f'\t\t\tsuper._init("{name}")']
+    if element.fields:
+        lines.append("")
+    for field in element.fields:
+        lines.append(f"\t\tvar {field.name}: {field.enum.name if field.enum else GD_TYPES[field.type]}")
     return lines
 
 
@@ -105,6 +116,8 @@ def render(iface):
         lines += [*[f"\t{c}" for c in iface.gd_constants], ""]
     if iface.manual_members:
         lines += [*_indent(iface.manual_members), ""]
+    for name, element in iface.struct_classes:
+        lines += [*_struct_class(name, element), ""]
     for function in sorted(iface.functions, key=lambda f: f.name):
         if function.kind != "remove_notify" and function.args is None:
             lines += [*_options_class(function), ""]
