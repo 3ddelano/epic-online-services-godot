@@ -250,11 +250,14 @@ func _on_leave_lobby_btn_pressed():
 
 
 func _on_start_game_pressed():
-	var map_attr = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
+	var map_name = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY).get("value", "")
+	if not LobbiesView.Maps.has(map_name):
+		print("cannot start game: unknown map %s" % map_name)
+		return
 	
 	await _hide_from_lobby_search()
 	
-	Store.network.start_game(LobbiesView.Maps.get(map_attr.value))
+	Store.network.start_game(LobbiesView.Maps[map_name])
 	
 	var data = _make_join_game_data()
 	var ret := cached_lobby.rtc_send_data(data)
@@ -284,7 +287,7 @@ func _on_random_skin_btn_pressed():
 
 
 func _on_random_map_btn_pressed():
-	var map_attr = cached_lobby.get_current_member_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
+	var map_attr = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
 	var current_map = map_attr.get("value", null)
 	cached_lobby.add_attribute(LobbiesView.MAP_ATTRIBUTE_KEY, Store.get_new_random(LobbiesView.Maps.keys(), current_map))
 	await cached_lobby.update_async()
