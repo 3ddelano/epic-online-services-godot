@@ -37,9 +37,9 @@ func _ready() -> void:
 func get_leaderboard_definitions_async() -> Array:
 	_log.debug("Getting leaderboards...")
 	var query_opts = EOS.Leaderboards.QueryLeaderboardDefinitionsOptions.new()
-	EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(query_opts)
+	EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(HRequest.tag(query_opts))
 
-	var ret: Dictionary = await IEOS.leaderboards_interface_query_leaderboard_definitions_callback
+	var ret: Dictionary = await HRequest.wait_async(IEOS.leaderboards_interface_query_leaderboard_definitions_callback, query_opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to query leaderboards: result_code=%s" % EOS.result_str(ret))
 		return []
@@ -75,9 +75,9 @@ func get_leaderboard_records_async(leaderboard_id: String) -> Array:
 	_log.debug("Getting leaderboard ranks: leaderboard_id=%s" % leaderboard_id)
 	var query_opts = EOS.Leaderboards.QueryLeaderboardRanksOptions.new()
 	query_opts.leaderboard_id = leaderboard_id
-	EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_ranks(query_opts)
+	EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_ranks(HRequest.tag(query_opts))
 
-	var ret = await IEOS.leaderboards_interface_query_leaderboard_ranks_callback
+	var ret = await HRequest.wait_async(IEOS.leaderboards_interface_query_leaderboard_ranks_callback, query_opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to query leaderboard ranks: result_code=%s" % EOS.result_str(ret))
 		return []

@@ -36,9 +36,9 @@ func _ready() -> void:
 func get_stats_async() -> Array:
 	_log.debug("Getting stats for user...")
 	var query_opts = EOS.Stats.QueryStatsOptions.new()
-	EOS.Stats.StatsInterface.query_stats(query_opts)
+	EOS.Stats.StatsInterface.query_stats(HRequest.tag(query_opts))
 
-	var ret = await IEOS.stats_interface_query_stats_callback
+	var ret = await HRequest.wait_async(IEOS.stats_interface_query_stats_callback, query_opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to query stats: result_code=%s" % EOS.result_str(ret))
 		return []
@@ -67,9 +67,9 @@ func ingest_stat_async(stat_name: String, _ingest_amount: int) -> EOS.Result:
 	opts.stats = [
 		{stat_name = stat_name, ingest_amount = _ingest_amount},
 	]
-	EOS.Stats.StatsInterface.ingest_stat(opts)
+	EOS.Stats.StatsInterface.ingest_stat(HRequest.tag(opts))
 
-	var ret = await IEOS.stats_interface_ingest_stat_callback
+	var ret = await HRequest.wait_async(IEOS.stats_interface_ingest_stat_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to ingest stat: result_code=%s" % EOS.result_str(ret))
 	return ret.result_code
