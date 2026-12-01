@@ -200,6 +200,14 @@ jobs:
           chmod +x ./build-ios.sh && ./build-ios.sh
           find "$SCONS_CACHE" -mindepth 2 -type f ! -newer .scons-cache-start -delete
 
+      - name: (iOS) Check xcframeworks
+        shell: sh
+        if: ${{ matrix.platform == 'ios' }}
+        run: |
+          for name in EOSSDK libgodot-cpp.ios.template_debug libgodot-cpp.ios.template_release libeosg.ios.template_debug libeosg.ios.template_release; do
+            test -d "sample/addons/epic-online-services-godot/bin/ios/$name.xcframework" || { echo "Missing $name.xcframework"; exit 1; }
+          done
+
       - name: Copy extra files to addon folder
         shell: sh
         run: |
