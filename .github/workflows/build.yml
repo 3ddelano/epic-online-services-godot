@@ -9,6 +9,7 @@ on:
   pull_request:
 jobs:
   build:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ${{ matrix.runner }}
     name: ${{ matrix.name }}
     strategy:
@@ -216,6 +217,7 @@ jobs:
           retention-days: 14
 
   generated-bindings:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
     name: ⚙️ Generated bindings up to date
     steps:
