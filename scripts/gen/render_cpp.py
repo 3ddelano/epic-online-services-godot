@@ -349,7 +349,7 @@ def _call_and_return(iface, function, eos_function):
             "Dictionary ret;",
             *(['ret["result_code"] = static_cast<int>(data->ResultCode);'] if function.callback_result else []),
             *fields,
-            f'IEOS::get_singleton()->emit_signal("{function.signal}", ret);',
+            f'IEOS::get_singleton()->{"emit_signal_deferred" if function.off_thread else "emit_signal"}("{function.signal}", ret);',
         ]
         call = f"return static_cast<int>({eos_function}({iface.handle}, &options, nullptr, [](const {callback_info} *data) {{"
         return ["", call, *_indent(body), "}));"]

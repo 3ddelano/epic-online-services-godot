@@ -12,6 +12,8 @@ Completion delegates emit their `IEOS` signal with `IEOS::emit_signal_deferred`,
 
 Notifications (`AddNotify*`), the logging callback, RTC events and the `EOSGMultiplayerPeer` signals are emitted immediately. They never fire inside the user's call, and log lines must not be lost when the game crashes or quits.
 
+The exceptions are notifications whose SDK header says the delegate "may be called from a thread other than the one from which the SDK is ticking": `EOS_RTCData_AddNotifyDataReceived`, `EOS_RTCAudio_AddNotifyAudioBeforeSend` and `EOS_RTCAudio_AddNotifyAudioBeforeRender`. Emitting there would run GDScript handlers on an SDK thread, so they are emitted with `emit_signal_deferred` too, which queues the signal for the main thread.
+
 ## Consequences
 
 - `call(); await IEOS.<name>_callback` works for every result, including errors reported immediately.

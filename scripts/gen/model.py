@@ -30,6 +30,7 @@ UNION_MEMBER_TYPES = ("string", "product_user_id", "epic_account_id")
 SKIPPED_OPTION_FIELDS = ("ApiVersion",)
 SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 NOTIFICATION_ID = "EOS_NotificationId"
+OFF_THREAD_NOTE = "may be called from a thread other than the one from which the SDK is ticking"
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken", "EOS_Ecom_HTransaction": "EOSGTransaction",
@@ -166,6 +167,7 @@ class Function:
     callback_result: bool = False
     args: tuple | None = None
     null_result: str | None = None
+    off_thread: bool = False
 
     @property
     def return_kind(self):
@@ -582,6 +584,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         async_result=kind == "async" and declaration.result == "EOS_EResult",
         signal=(signal or f"{godot_prefix}_{snake(name.removeprefix('AddNotify'))}") if kind == "notify" else None,
         callback_result=kind == "async" or "ResultCode" in callback_fields,
+        off_thread=kind == "notify" and OFF_THREAD_NOTE in " ".join(declaration.doc),
     )
 
 
