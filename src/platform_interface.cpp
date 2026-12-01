@@ -1,5 +1,8 @@
 #include "eosg_packet_peer_mediator.h"
 #include "ieos.h"
+#ifdef __ANDROID__
+#include "Android/eos_android.h"
+#endif
 using namespace godot;
 
 bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
@@ -635,6 +638,19 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
     initOptions.Reserved = nullptr;
     initOptions.SystemInitializeOptions = nullptr;
     initOptions.OverrideThreadAffinity = nullptr;
+
+#ifdef __ANDROID__
+    CharString androidInternalDirectory = VARIANT_TO_CHARSTRING(p_options->get("android_internal_directory"));
+    CharString androidExternalDirectory = VARIANT_TO_CHARSTRING(p_options->get("android_external_directory"));
+
+    EOS_Android_InitializeOptions androidInitOptions;
+    memset(&androidInitOptions, 0, sizeof(androidInitOptions));
+    androidInitOptions.ApiVersion = EOS_ANDROID_INITIALIZEOPTIONS_API_LATEST;
+    androidInitOptions.Reserved = nullptr;
+    androidInitOptions.OptionalInternalDirectory = androidInternalDirectory.length() > 0 ? androidInternalDirectory.get_data() : nullptr;
+    androidInitOptions.OptionalExternalDirectory = androidExternalDirectory.length() > 0 ? androidExternalDirectory.get_data() : nullptr;
+    initOptions.SystemInitializeOptions = &androidInitOptions;
+#endif
 
     EOS_EResult res = EOS_Initialize(&initOptions);
     if (res == EOS_EResult::EOS_Success) {

@@ -23,6 +23,11 @@ class InitializeOptions extends BaseClass:
 	var product_name: String
 	var product_version: String
 
+	## Android only. Full path of the internal directory the SDK uses. Leave empty to let the SDK choose.
+	var android_internal_directory: String
+	## Android only. Full path of the external directory the SDK uses. Leave empty to let the SDK choose.
+	var android_external_directory: String
+
 class RTCOptions extends BaseClass:
 	func _init():
 		super._init("RTCOptions")
