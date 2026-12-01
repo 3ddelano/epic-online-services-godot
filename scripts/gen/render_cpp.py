@@ -197,6 +197,8 @@ def _option_assignments(iface, option):
         return []
     if option.type == "uint32":
         return [f'{target} = static_cast<uint32_t>(static_cast<int>(p_options->get("{n}")));']
+    if option.type == "uint16":
+        return [f'{target} = static_cast<uint16_t>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "int32":
         return [f'{target} = static_cast<int32_t>(static_cast<int>(p_options->get("{n}")));']
     if option.type == "int64":
@@ -359,19 +361,17 @@ def _call_and_return(iface, function, eos_function):
             "return ret;",
         ]
     if function.kind == "get":
-        out = function.out
-        result = f"static_cast<int>({out.var})" if out.enum else f"EOSG_GET_BOOL({out.var})" if out.c_type == "EOS_Bool" else out.var
-        value = f"res == EOS_EResult::EOS_Success ? Variant({result}) : Variant()"
-        return [
-            "",
-            f"{out.c_type} {out.var} = {{}};",
-            f"EOS_EResult res = {eos_function}({iface.handle}, &options, &{out.var});",
+        lines = [""] + [f"{out.c_type} {out.var} = {{}};" for out in function.outs]
+        lines += [
+            f"EOS_EResult res = {eos_function}({', '.join([iface.handle, '&options', *('&' + out.var for out in function.outs)])});",
             "",
             "Dictionary ret;",
             'ret["result_code"] = static_cast<int>(res);',
-            f'ret["{out.key}"] = {value};',
-            "return ret;",
         ]
+        for out in function.outs:
+            result = f"static_cast<int>({out.var})" if out.enum else f"EOSG_GET_BOOL({out.var})" if out.c_type == "EOS_Bool" else out.var
+            lines.append(f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? Variant({result}) : Variant();')
+        return [*lines, "return ret;"]
     callback_info = function.callback_info
     fields = [line for f in function.callback for line in _callback_lines(f)]
     if function.kind == "notify":
