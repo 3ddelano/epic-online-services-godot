@@ -44,6 +44,7 @@ EOS has no unreliable-ordered reliability. `_set_transfer_mode(TRANSFER_MODE_UNR
 - It forwards connection established, interrupted and closed notifications to the instance that owns the notification's socket.
 - A connection request for a socket that no instance has open is held. It is forwarded when an instance registers that socket, and dropped (`connection_request_removed`) when EOS reports the connection closed, for example on timeout.
 - It initializes on Connect login, because P2P needs the local product user id. `EOSGMultiplayerPeer.set_local_user_id` must be set before any mode is created.
+- It terminates when that user logs out of Connect, when a different user logs in, and when the platform is released: it removes its notifications, drops held connection requests and clears the local user id. The next login initializes it again, even for the same user.
 
 ### Lifecycle
 

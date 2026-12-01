@@ -1,3 +1,4 @@
+#include "eosg_packet_peer_mediator.h"
 #include "ieos.h"
 using namespace godot;
 
@@ -677,6 +678,9 @@ Dictionary IEOS::platform_interface_get_desktop_crossplay_status_info() {
 }
 
 void IEOS::platform_interface_release() {
+    if (EOSGPacketPeerMediator::get_singleton() != nullptr) {
+        EOSGPacketPeerMediator::get_singleton()->terminate();
+    }
     isEOSPlatformCreated = false;
 
     s_achievementsInterface = nullptr;
