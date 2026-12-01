@@ -73,6 +73,7 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
     options.ChunkLengthBytes = static_cast<uint32_t>(chunk_length_bytes);
+    p_options->set("written_buffer_length_bytes", 0);
 
     options.WriteFileDataCallback = [](const EOS_PlayerDataStorage_WriteFileDataCallbackInfo *data, void *outDataBuffer, uint32_t *bytesWritten) {
         Dictionary ret;
@@ -83,17 +84,14 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
         ret["filename"] = data->Filename;
         ret["data_buffer_length_bytes"] = static_cast<int>(data->DataBufferLengthBytes);
 
-        int written_buffer_length_bytes = 0;
-        if (client_data->get("written_buffer_length_bytes")) {
-            written_buffer_length_bytes = client_data->get("written_buffer_length_bytes");
-        }
-
+        int written_buffer_length_bytes = client_data->get("written_buffer_length_bytes");
         PackedByteArray data_buffer = client_data->get("data");
-        int chunk_length_bytes = client_data->get("chunk_length_bytes");
 
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_write_file_data_callback", ret);
 
-        uint32_t bytes_to_write = std::min((uint32_t)chunk_length_bytes, (uint32_t)(data_buffer.size() - written_buffer_length_bytes));
+        *bytesWritten = 0;
+        uint32_t remaining = static_cast<uint32_t>(MAX(data_buffer.size() - written_buffer_length_bytes, 0));
+        uint32_t bytes_to_write = std::min(data->DataBufferLengthBytes, remaining);
         if (bytes_to_write > 0) {
             memcpy(outDataBuffer, data_buffer.ptr() + written_buffer_length_bytes, bytes_to_write);
             *bytesWritten = static_cast<uint32_t>(bytes_to_write);
