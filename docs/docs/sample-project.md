@@ -15,3 +15,5 @@ To run the sample project which showcases most of the EOS features, follow these
   In the `Achievements` section in `Game Services`, use the `Bulk Import` option and import the `HelloProduct.zip` file located at `res://HelloProduct.zip`
 
 5. Finally open the `./sample` folder in Godot.
+
+The sample shows EOS logs in its Logs panel. To also print them to the terminal, pass `--eos-logs-stdout` after `--` on the command line, for example `godot --path sample -- --eos-logs-stdout`.
