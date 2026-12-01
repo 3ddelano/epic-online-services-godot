@@ -1,0 +1,215 @@
+[gd_scene load_steps=6 format=3 uid="uid://dajijnt7rrwpl"]
+
+[ext_resource type="Script" uid="uid://w71ykoe0rj8l" path="res://scenes/StorageView/StorageView.gd" id="1"]
+[ext_resource type="LabelSettings" uid="uid://dcb771ib3tfno" path="res://styles/ViewTitleLabelSettings.tres" id="2"]
+[ext_resource type="FontFile" uid="uid://bghbav6kh0lsl" path="res://fonts/roboto-16b.tres" id="3"]
+[ext_resource type="PackedScene" uid="uid://t8s6xh1ax7uy" path="res://scenes/UI/PrimaryButton.tscn" id="4"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[node name="StorageView" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+size_flags_vertical = 1
+text = "Storage"
+label_settings = ExtResource("2")
+
+[node name="SC" type="ScrollContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="VB" type="VBoxContainer" parent="SC"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="PlayerDataStorageLabel" type="Label" parent="SC/VB"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3")
+text = "Player Data Storage"
+
+[node name="PDSFilesHB" type="HBoxContainer" parent="SC/VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PDSRefreshBtn" parent="SC/VB/PDSFilesHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Refresh files"
+
+[node name="PDSFilesStatusLabel" type="Label" parent="SC/VB/PDSFilesHB"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PDSFilesRichTextLabel" type="RichTextLabel" parent="SC/VB"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+theme_override_constants/table_h_separation = 16
+theme_override_constants/table_v_separation = 4
+theme_override_fonts/bold_font = ExtResource("3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+bbcode_enabled = true
+fit_content = true
+context_menu_enabled = true
+selection_enabled = true
+
+[node name="PDSWriteHB" type="HBoxContainer" parent="SC/VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PDSFilenameLineEdit" type="LineEdit" parent="SC/VB/PDSWriteHB"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+size_flags_horizontal = 0
+placeholder_text = "File name"
+text = "eosg-sample.txt"
+
+[node name="PDSContentsLineEdit" type="LineEdit" parent="SC/VB/PDSWriteHB"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(320, 0)
+size_flags_horizontal = 0
+placeholder_text = "Contents to write"
+
+[node name="PDSWriteBtn" parent="SC/VB/PDSWriteHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Write"
+
+[node name="PDSActionsHB" type="HBoxContainer" parent="SC/VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PDSQueryBtn" parent="SC/VB/PDSActionsHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Query"
+
+[node name="PDSReadBtn" parent="SC/VB/PDSActionsHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Read"
+
+[node name="PDSDeleteBtn" parent="SC/VB/PDSActionsHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Delete"
+
+[node name="PDSDestinationLineEdit" type="LineEdit" parent="SC/VB/PDSActionsHB"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+size_flags_horizontal = 0
+placeholder_text = "Duplicate to"
+text = "eosg-sample-copy.txt"
+
+[node name="PDSDuplicateBtn" parent="SC/VB/PDSActionsHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Duplicate"
+
+[node name="PDSDeleteCacheBtn" parent="SC/VB/PDSActionsHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Delete cache"
+
+[node name="PDSResultLabel" type="Label" parent="SC/VB"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="HSeparator" type="HSeparator" parent="SC/VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleStorageLabel" type="Label" parent="SC/VB"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3")
+text = "Title Storage"
+
+[node name="TSFilesHB" type="HBoxContainer" parent="SC/VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TSTagsLineEdit" type="LineEdit" parent="SC/VB/TSFilesHB"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+size_flags_horizontal = 0
+placeholder_text = "Tags, comma separated"
+
+[node name="TSListBtn" parent="SC/VB/TSFilesHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "List files"
+
+[node name="TSFilesStatusLabel" type="Label" parent="SC/VB/TSFilesHB"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TSFilesRichTextLabel" type="RichTextLabel" parent="SC/VB"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+theme_override_constants/table_h_separation = 16
+theme_override_constants/table_v_separation = 4
+theme_override_fonts/bold_font = ExtResource("3")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+bbcode_enabled = true
+fit_content = true
+context_menu_enabled = true
+selection_enabled = true
+
+[node name="TSActionsHB" type="HBoxContainer" parent="SC/VB"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TSFilenameLineEdit" type="LineEdit" parent="SC/VB/TSActionsHB"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+size_flags_horizontal = 0
+placeholder_text = "File name"
+
+[node name="TSQueryBtn" parent="SC/VB/TSActionsHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Query"
+
+[node name="TSReadBtn" parent="SC/VB/TSActionsHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Read"
+
+[node name="TSDeleteCacheBtn" parent="SC/VB/TSActionsHB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Delete cache"
+
+[node name="TSResultLabel" type="Label" parent="SC/VB"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
