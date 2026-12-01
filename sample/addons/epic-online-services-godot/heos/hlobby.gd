@@ -14,8 +14,10 @@ signal kicked_from_lobby
 ## Emitted when another member is promoted to the lobby owner. Use get_owner to get the new owner
 signal lobby_owner_changed
 
-## Emitted when the current user in the lobby receives data through the RTC data channel
-signal rtc_data_received
+## Emitted when the current user in the lobby receives data through the RTC data channel.[br]
+## [param data] is the raw bytes sent with [method rtc_send_data_raw] (use [method @GlobalScope.bytes_to_var] for [method rtc_send_data]),
+## and [param participant_id] is the product user id of the member who sent it.
+signal rtc_data_received(data: PackedByteArray, participant_id: String)
 
 #endregion
 
@@ -646,7 +648,7 @@ func _on_rtc_data_data_received(p_data: Dictionary):
 	if not is_valid() or p_data.room_name != rtc_room_name:
 		return
 	
-	rtc_data_received.emit(p_data.data)
+	rtc_data_received.emit(p_data.data, p_data.participant_id)
 
 
 func _disconnect_from_signals() -> void:
