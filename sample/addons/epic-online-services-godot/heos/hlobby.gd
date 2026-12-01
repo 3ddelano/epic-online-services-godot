@@ -201,6 +201,8 @@ func update_async() -> bool:
 		return false
 	
 	var lobby_mod: EOSGLobbyModification = lobby_mod_ret.lobby_modification
+	var sent_attribute_count := 0
+	var sent_member_attribute_count := 0
 
 	if is_owner(HAuth.product_user_id):
 		_log.debug("Updating lobby as owner...")
@@ -232,11 +234,11 @@ func update_async() -> bool:
 
 		var new_attrs = attributes.duplicate(true)
 		new_attrs.append_array(_attributes_to_add)
+		sent_attribute_count = _attributes_to_add.size()
 		for attr in new_attrs:
 			var add_ret = lobby_mod.add_attribute(attr.key, attr.value, attr.visibility)
 			if not EOS.is_success(add_ret):
 				_log.error("Failed to add attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility])
-		_attributes_to_add = []
 	
 	else:
 		_log.debug("Updating lobby as user...")
@@ -245,11 +247,11 @@ func update_async() -> bool:
 	if member:
 		var mem_attrs = member.attributes.duplicate(true)
 		mem_attrs.append_array(member._attributes_to_add)
+		sent_member_attribute_count = member._attributes_to_add.size()
 		for attr in mem_attrs:
 			var add_ret = lobby_mod.add_member_attribute(attr.key, attr.value, attr.visibility)
 			if not EOS.is_success(add_ret):
 				_log.error("Failed to add member attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility])
-		member._attributes_to_add = []
 
 	var update_opts = EOS.Lobby.UpdateLobbyOptions.new()
 	update_opts.lobby_modification = lobby_mod
@@ -261,6 +263,10 @@ func update_async() -> bool:
 		return false
 	
 	_log.debug("Lobby updated successfully: lobby_id=%s" % lobby_id)
+
+	_attributes_to_add = _attributes_to_add.slice(sent_attribute_count)
+	if member:
+		member._attributes_to_add = member._attributes_to_add.slice(sent_member_attribute_count)
 
 	_copy_lobby_data()
 	lobby_updated.emit()
@@ -285,6 +291,7 @@ func leave_async() -> bool:
 		return false
 	
 	_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
+	lobby_id = ""
 	_disconnect_from_signals()
 	return true
 
