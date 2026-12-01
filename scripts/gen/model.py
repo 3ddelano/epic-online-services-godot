@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "uint64_t": "uint64", "EOS_Bool": "bool", "float": "float",
+OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "uint16_t": "uint16", "int64_t": "int64", "uint64_t": "uint64", "EOS_Bool": "bool", "float": "float",
                 "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle", "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "EOS_Bool": "bool", "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle",
                  "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat", "EOS_ProductUserId": "product_user_id",
@@ -28,7 +28,7 @@ COUNT_TYPES = ("int32_t", "uint32_t")
 BYTES_TYPE = "const void*"
 BYTES_LENGTH_SUFFIXES = ("LengthBytes", "SizeBytes")
 COUNT_RESULTS = ("int32_t", "uint32_t")
-GET_INTEGER_TYPES = ("int32_t", "uint32_t")
+GET_INTEGER_TYPES = ("int32_t", "uint32_t", "uint16_t")
 UNION_MEMBER_TYPES = ("string", "product_user_id", "epic_account_id")
 SKIPPED_OPTION_FIELDS = ("ApiVersion",)
 SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
@@ -50,6 +50,11 @@ MANUAL_CLASS = re.compile(r"class (\w+)\b")
 MANUAL_FUNCTION = re.compile(r"\tstatic func (\w+)\(")
 MANUAL_DOC = re.compile(r"\t##")
 ENUM_VALUE = re.compile(r"-?\d+|0x[0-9A-Fa-f]+|\(\s*1\s*<<\s*(\d+)\s*\)")
+
+
+def _is_get_param(sdk, param):
+    c_type = param.type[:-1]
+    return param.type.endswith("*") and (c_type in sdk.enums or c_type in GET_INTEGER_TYPES or c_type == "EOS_Bool")
 
 
 def _is_buffer(params):
@@ -180,6 +185,7 @@ class Function:
     off_thread: bool = False
     release_handle: str | None = None
     pending: bool = False
+    outs: tuple = ()
 
     @property
     def return_kind(self):
@@ -590,7 +596,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         raise SpecError(f"{where}: null_result only applies to functions without an Options struct")
     options_struct = params[1].type[len("const "):-1]
     api_version = _api_version(sdk, iface_name, options_struct, "Options")
-    out, callback, callback_info, return_enum = None, (), None, None
+    out, callback, callback_info, return_enum, outs = None, (), None, None, []
     if (declaration.result in COUNT_RESULTS or declaration.result in enums) and len(params) == 2:
         kind = "count"
         return_enum = enums.get(declaration.result)
@@ -617,14 +623,18 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
             structs[struct_name] = _struct(sdk, iface_name, snake_name, struct_name, enums)
         struct = structs[struct_name]
         out = Output(struct, lower_first(params[2].name), key or snake(struct.name))
-    elif (declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("*")
-          and (params[2].type[:-1] in sdk.enums or params[2].type[:-1] in GET_INTEGER_TYPES or params[2].type == "EOS_Bool*")):
+    elif declaration.result == "EOS_EResult" and len(params) >= 3 and all(_is_get_param(sdk, p) for p in params[2:]):
         kind = "get"
-        c_type = params[2].type[:-1]
-        enum = enums.get(c_type)
-        if enum is None and c_type in sdk.enums:
-            raise SpecError(f"{eos_name}.{params[2].name}: add {c_type} to the enums table of the spec")
-        out = Output(None, lower_first(params[2].name), key or snake(params[2].name.removeprefix("Out")), enum, c_type)
+        if key and len(params) > 3:
+            raise SpecError(f"{where}: key only applies to a function with one out parameter")
+        outs = []
+        for param in params[2:]:
+            c_type = param.type[:-1]
+            enum = enums.get(c_type)
+            if enum is None and c_type in sdk.enums:
+                raise SpecError(f"{eos_name}.{param.name}: add {c_type} to the enums table of the spec")
+            outs.append(Output(None, lower_first(param.name), key or snake(param.name.removeprefix("Out")), enum, c_type))
+        out = outs[0]
     elif (declaration.result in ("void", "EOS_EResult", NOTIFICATION_ID) and len(params) == 4 and params[2].type == "void*"
           and params[3].type.removeprefix("const ") in sdk.callbacks):
         kind = "notify" if declaration.result == NOTIFICATION_ID else "async"
@@ -674,6 +684,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         off_thread=kind == "notify" and OFF_THREAD_NOTE in " ".join(declaration.doc),
         release_handle=released.name if released else None,
         pending=bool(pending),
+        outs=tuple(outs),
     )
 
 
