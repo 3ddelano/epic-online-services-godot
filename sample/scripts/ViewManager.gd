@@ -15,6 +15,7 @@ extends VBoxContainer
 @onready var reports_btn = %ReportsBtn
 @onready var kws_btn = %KWSBtn
 @onready var progression_snapshot_btn = %ProgressionSnapshotBtn
+@onready var storage_btn = %StorageBtn
 @onready var needs_login_btns = %NeedsLoginBtns
 @onready var logs_btn = %LogsBtn
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	reports_btn.pressed.connect(Callable(self, "set_view").bind("Reports"))
 	kws_btn.pressed.connect(Callable(self, "set_view").bind("KWS"))
 	progression_snapshot_btn.pressed.connect(Callable(self, "set_view").bind("ProgressionSnapshot"))
+	storage_btn.pressed.connect(Callable(self, "set_view").bind("Storage"))
 	logs_btn.pressed.connect(_toggle_logs)
 
 
