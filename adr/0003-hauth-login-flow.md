@@ -16,7 +16,7 @@ EOS has two account layers. Epic Account Services (the Auth interface, an Epic a
 2. Emit `logged_in_auth`. With `auto_connect_account`, copy the user auth token and log in with the Connect interface as `ExternalCredentialType.Epic` (`_connect_account_async`). Without it, emit `logged_in` too and stop.
 3. Connect `InvalidUser` creates a product user from the continuance token (`_create_user_async`).
 4. Anonymous players skip Auth and use a device id with Connect (`login_anonymous_async`).
-5. On `connect_interface_auth_expiration`, run the Connect step again to refresh. Device id logins re-run their stored Connect options. Epic account logins re-copy the auth token.
+5. On `connect_interface_auth_expiration`, refresh from the credentials of the last Connect login. Epic account logins re-copy the auth token. Device id logins re-run their stored Connect options. Any other external credential (Steam, OpenID, Apple) is a token only the game can renew, so `HAuth` emits `connect_auth_expiring` and the game calls `login_game_services_async` again with a fresh one. Logging out of Connect forgets the stored options, so a later Epic login never reuses a device id.
 
 ## Consequences
 
