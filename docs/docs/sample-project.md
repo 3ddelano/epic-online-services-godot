@@ -1,5 +1,7 @@
 # Sample Project
 
+The sample project is made with Godot 4.7 and needs Godot 4.7 or newer, even though the plugin itself supports Godot 4.2 and newer.
+
 To run the sample project which showcases most of the EOS features, follow these steps:
 
 1. Clone/Download the [plugin repo](https://github.com/3ddelano/epic-online-services-godot)

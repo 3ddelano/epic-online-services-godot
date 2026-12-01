@@ -268,6 +268,8 @@ codesign --entitlements debug-entitlements.plist -f -s - /Applications/Godot.app
 ### How to run the sample project?
 
 > The sample Godot project is located in the **sample** folder
+>
+> The sample project is made with Godot 4.7 and needs Godot 4.7 or newer. The plugin itself supports Godot 4.2+.
 
 1. Clone/Download the repo.
 2. Download the [latest release](https://github.com/3ddelano/epic-online-services-godot/releases/latest) from the
