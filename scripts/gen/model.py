@@ -138,6 +138,8 @@ class Struct:
     var: str
     converter: str
     fields: tuple
+    release: bool = True
+    api_version: str | None = None
 
 
 @dataclass(frozen=True)
@@ -543,11 +545,12 @@ def _element_fields(sdk, struct_name, enums):
     return tuple(result)
 
 
-def _struct(sdk, iface_name, snake_name, full_name, enums):
+def _struct(sdk, iface_name, snake_name, full_name, enums, release=True):
     prefix = f"EOS_{iface_name}_"
     if full_name != f"EOS_{iface_name}" and not full_name.startswith(prefix):
         raise SpecError(f"{full_name}: output structs must belong to the {iface_name} interface")
-    sdk.function(f"{full_name}_Release")
+    if release:
+        sdk.function(f"{full_name}_Release")
     short = iface_name if full_name == f"EOS_{iface_name}" else full_name[len(prefix):]
     struct = sdk.struct(full_name)
     fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
@@ -568,6 +571,10 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
         else:
             raise SpecError(f"{full_name}.{field.name}: unsupported output field type {field.type!r}")
     var = snake(short)
+    if not release:
+        versioned = any(f.name == "ApiVersion" for f in struct.fields)
+        return Struct(short, full_name, var, f"eosg_{snake_name}_{var}_to_dict", tuple(result), False,
+                      _api_version(sdk, iface_name, full_name) if versioned else None)
     return Struct(short, full_name, var, f"eosg_{snake_name}_{var}_to_dict_and_release", tuple(result))
 
 
@@ -622,6 +629,18 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         if struct_name not in structs:
             structs[struct_name] = _struct(sdk, iface_name, snake_name, struct_name, enums)
         struct = structs[struct_name]
+        if not struct.release:
+            raise SpecError(f"{eos_name}: {struct_name} is both copied and filled by value")
+        out = Output(struct, lower_first(params[2].name), key or snake(struct.name))
+    elif (declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("*")
+          and params[2].type[:-1] in sdk.structs):
+        kind = "fill"
+        struct_name = params[2].type[:-1]
+        if struct_name not in structs:
+            structs[struct_name] = _struct(sdk, iface_name, snake_name, struct_name, enums, release=False)
+        struct = structs[struct_name]
+        if struct.release:
+            raise SpecError(f"{eos_name}: {struct_name} is both copied and filled by value")
         out = Output(struct, lower_first(params[2].name), key or snake(struct.name))
     elif declaration.result == "EOS_EResult" and len(params) >= 3 and all(_is_get_param(sdk, p) for p in params[2:]):
         kind = "get"
@@ -645,7 +664,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
     if buffer_length and kind != "buffer":
         raise SpecError(f"{where}: buffer_length only applies to functions that fill a string buffer")
-    if key and kind not in ("copy", "get", "buffer", "handle"):
+    if key and kind not in ("copy", "fill", "get", "buffer", "handle"):
         raise SpecError(f"{where}: key only applies to functions with an out parameter")
     if signal and kind != "notify":
         raise SpecError(f"{where}: signal only applies to AddNotify functions")

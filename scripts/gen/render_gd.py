@@ -6,7 +6,7 @@ GD_TYPES = {"int": "int", "uint64": "int", "result": "Result", "bool": "bool", "
 GD_DEFAULTS = {"product_user_id": "EOSGRuntime.local_product_user_id", "epic_account_id": "EOSGRuntime.local_epic_account_id"}
 NULLABLE_TYPES = ("vec3f", "quat")
 ARRAY_ELEMENTS = {"string_array": "String", "product_user_id_array": "String", "uint32_array": "int"}
-RETURN_TYPES = {"copy": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "void",
+RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "void",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary"}
 
 
