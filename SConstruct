@@ -86,8 +86,8 @@ def on_complete(target, source, env):
 env.Append(LIBPATH=[eos_sdk_folder + "Lib/"])
 env.Append(LIBPATH=[eos_sdk_folder + "Bin/"])
 if env["platform"] == "windows":
-	env.Append(LINKFLAGS=["/ignore:4099"])
-	
+	if env.get("is_msvc", False):
+		env["CCFLAGS"] = ["/Z7" if flag == "/Zi" else flag for flag in env["CCFLAGS"]]
 	env.Append(LIBS=["EOSSDK-Win64-Shipping"])
 
 elif env["platform"] == "linux":
