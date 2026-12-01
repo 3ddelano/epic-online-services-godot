@@ -74,7 +74,7 @@ def _option_locals(option, function):
         if option.optional:
             lines.append(f"bool has_{n} = !p_{n}.is_empty();")
         for f in option.element.fields:
-            source = f'p_{n}["{f.name}"]'
+            source = _dict_get(f"p_{n}", f.name)
             if f.type in ("string", "anticheat_handle"):
                 lines.append(f"CharString {n}_{f.name} = VARIANT_TO_CHARSTRING({source});")
             elif f.type in VECTOR_TYPES:
@@ -82,6 +82,10 @@ def _option_locals(option, function):
                 lines.append(f"{c_type} {n}_{f.name} = {helper}({source});")
         return lines
     return []
+
+
+def _dict_get(dictionary, key):
+    return f'{dictionary}.get("{key}", Variant())'
 
 
 def _element_value(field, source):
@@ -98,11 +102,11 @@ def _struct_array_setup(option):
     n, item, element = option.name, f"p_{option.item}", option.element
     strings = [f for f in element.fields if f.type == "string"]
     loop = [f"Dictionary {item} = p_{n}[i];"]
-    loop += [f'PERSISTENT_CHAR_ARRAY_SET({plural(f.name)}, {f.name}_charstrings, i, {item}["{f.name}"]);' for f in strings]
+    loop += [f'PERSISTENT_CHAR_ARRAY_SET({plural(f.name)}, {f.name}_charstrings, i, {_dict_get(item, f.name)});' for f in strings]
     if element.api_version:
         loop.append(f"{n}[i].ApiVersion = {element.api_version};")
     for field in element.fields:
-        source = f'{item}["{field.name}"]'
+        source = _dict_get(item, field.name)
         value = f"{plural(field.name)}[i]" if field.type == "string" else _element_value(field, source)
         loop.append(f"{n}[i].{field.field} = {value};")
     return [
@@ -132,7 +136,7 @@ def _option_setup(option):
             elif field.type in VECTOR_TYPES:
                 value = f"&{local}"
             else:
-                value = _element_value(field, f'p_{n}["{field.name}"]')
+                value = _element_value(field, _dict_get(f"p_{n}", field.name))
             lines.append(f"{n}.{field.field} = {value};")
         return lines
     if option.type == "uint32_array":

@@ -134,10 +134,10 @@ int IEOS::anticheat_server_interface_log_player_take_damage(Ref<RefCounted> p_op
     EOS_AntiCheatCommon_Quat attacker_player_view_rotation = eosg_variant_to_anticheat_quat(p_attacker_player_view_rotation);
     Dictionary p_player_use_weapon_data = p_options->get("player_use_weapon_data");
     bool has_player_use_weapon_data = !p_player_use_weapon_data.is_empty();
-    CharString player_use_weapon_data_player_handle = VARIANT_TO_CHARSTRING(p_player_use_weapon_data["player_handle"]);
-    EOS_AntiCheatCommon_Vec3f player_use_weapon_data_player_position = eosg_variant_to_anticheat_vec3f(p_player_use_weapon_data["player_position"]);
-    EOS_AntiCheatCommon_Quat player_use_weapon_data_player_view_rotation = eosg_variant_to_anticheat_quat(p_player_use_weapon_data["player_view_rotation"]);
-    CharString player_use_weapon_data_weapon_name = VARIANT_TO_CHARSTRING(p_player_use_weapon_data["weapon_name"]);
+    CharString player_use_weapon_data_player_handle = VARIANT_TO_CHARSTRING(p_player_use_weapon_data.get("player_handle", Variant()));
+    EOS_AntiCheatCommon_Vec3f player_use_weapon_data_player_position = eosg_variant_to_anticheat_vec3f(p_player_use_weapon_data.get("player_position", Variant()));
+    EOS_AntiCheatCommon_Quat player_use_weapon_data_player_view_rotation = eosg_variant_to_anticheat_quat(p_player_use_weapon_data.get("player_view_rotation", Variant()));
+    CharString player_use_weapon_data_weapon_name = VARIANT_TO_CHARSTRING(p_player_use_weapon_data.get("weapon_name", Variant()));
     Variant p_damage_position = p_options->get("damage_position");
     EOS_AntiCheatCommon_Vec3f damage_position = eosg_variant_to_anticheat_vec3f(p_damage_position);
     Variant p_attacker_player_view_position = p_options->get("attacker_player_view_position");
@@ -148,8 +148,8 @@ int IEOS::anticheat_server_interface_log_player_take_damage(Ref<RefCounted> p_op
     player_use_weapon_data.PlayerHandle = _anticheat_player_id_to_handle(player_use_weapon_data_player_handle);
     player_use_weapon_data.PlayerPosition = &player_use_weapon_data_player_position;
     player_use_weapon_data.PlayerViewRotation = &player_use_weapon_data_player_view_rotation;
-    player_use_weapon_data.bIsPlayerViewZoomed = static_cast<bool>(p_player_use_weapon_data["is_player_view_zoomed"]) ? EOS_TRUE : EOS_FALSE;
-    player_use_weapon_data.bIsMeleeAttack = static_cast<bool>(p_player_use_weapon_data["is_melee_attack"]) ? EOS_TRUE : EOS_FALSE;
+    player_use_weapon_data.bIsPlayerViewZoomed = static_cast<bool>(p_player_use_weapon_data.get("is_player_view_zoomed", Variant())) ? EOS_TRUE : EOS_FALSE;
+    player_use_weapon_data.bIsMeleeAttack = static_cast<bool>(p_player_use_weapon_data.get("is_melee_attack", Variant())) ? EOS_TRUE : EOS_FALSE;
     player_use_weapon_data.WeaponName = player_use_weapon_data_weapon_name.get_data();
 
     EOS_AntiCheatCommon_LogPlayerTakeDamageOptions options;
@@ -226,18 +226,18 @@ int IEOS::anticheat_server_interface_log_player_use_ability(Ref<RefCounted> p_op
 int IEOS::anticheat_server_interface_log_player_use_weapon(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     Dictionary p_use_weapon_data = p_options->get("use_weapon_data");
-    CharString use_weapon_data_player_handle = VARIANT_TO_CHARSTRING(p_use_weapon_data["player_handle"]);
-    EOS_AntiCheatCommon_Vec3f use_weapon_data_player_position = eosg_variant_to_anticheat_vec3f(p_use_weapon_data["player_position"]);
-    EOS_AntiCheatCommon_Quat use_weapon_data_player_view_rotation = eosg_variant_to_anticheat_quat(p_use_weapon_data["player_view_rotation"]);
-    CharString use_weapon_data_weapon_name = VARIANT_TO_CHARSTRING(p_use_weapon_data["weapon_name"]);
+    CharString use_weapon_data_player_handle = VARIANT_TO_CHARSTRING(p_use_weapon_data.get("player_handle", Variant()));
+    EOS_AntiCheatCommon_Vec3f use_weapon_data_player_position = eosg_variant_to_anticheat_vec3f(p_use_weapon_data.get("player_position", Variant()));
+    EOS_AntiCheatCommon_Quat use_weapon_data_player_view_rotation = eosg_variant_to_anticheat_quat(p_use_weapon_data.get("player_view_rotation", Variant()));
+    CharString use_weapon_data_weapon_name = VARIANT_TO_CHARSTRING(p_use_weapon_data.get("weapon_name", Variant()));
 
     EOS_AntiCheatCommon_LogPlayerUseWeaponData use_weapon_data;
     memset(&use_weapon_data, 0, sizeof(use_weapon_data));
     use_weapon_data.PlayerHandle = _anticheat_player_id_to_handle(use_weapon_data_player_handle);
     use_weapon_data.PlayerPosition = &use_weapon_data_player_position;
     use_weapon_data.PlayerViewRotation = &use_weapon_data_player_view_rotation;
-    use_weapon_data.bIsPlayerViewZoomed = static_cast<bool>(p_use_weapon_data["is_player_view_zoomed"]) ? EOS_TRUE : EOS_FALSE;
-    use_weapon_data.bIsMeleeAttack = static_cast<bool>(p_use_weapon_data["is_melee_attack"]) ? EOS_TRUE : EOS_FALSE;
+    use_weapon_data.bIsPlayerViewZoomed = static_cast<bool>(p_use_weapon_data.get("is_player_view_zoomed", Variant())) ? EOS_TRUE : EOS_FALSE;
+    use_weapon_data.bIsMeleeAttack = static_cast<bool>(p_use_weapon_data.get("is_melee_attack", Variant())) ? EOS_TRUE : EOS_FALSE;
     use_weapon_data.WeaponName = use_weapon_data_weapon_name.get_data();
 
     EOS_AntiCheatCommon_LogPlayerUseWeaponOptions options;
@@ -294,9 +294,9 @@ int IEOS::anticheat_server_interface_register_event(Ref<RefCounted> p_options) {
     PERSISTENT_CHAR_ARRAY_CREATE(param_names, param_name_charstrings, param_defs_count)
     for (int i = 0; i < param_defs_count; i++) {
         Dictionary p_param_def = p_param_defs[i];
-        PERSISTENT_CHAR_ARRAY_SET(param_names, param_name_charstrings, i, p_param_def["param_name"]);
+        PERSISTENT_CHAR_ARRAY_SET(param_names, param_name_charstrings, i, p_param_def.get("param_name", Variant()));
         param_defs[i].ParamName = param_names[i];
-        param_defs[i].ParamType = static_cast<EOS_EAntiCheatCommonEventParamType>(static_cast<int>(p_param_def["param_type"]));
+        param_defs[i].ParamType = static_cast<EOS_EAntiCheatCommonEventParamType>(static_cast<int>(p_param_def.get("param_type", Variant())));
     }
 
     EOS_AntiCheatCommon_RegisterEventOptions options;

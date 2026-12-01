@@ -48,11 +48,11 @@ void IEOS::mods_interface_install_mod(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_modsInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Dictionary p_mod = p_options->get("mod");
-    CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod["namespace_id"]);
-    CharString mod_item_id = VARIANT_TO_CHARSTRING(p_mod["item_id"]);
-    CharString mod_artifact_id = VARIANT_TO_CHARSTRING(p_mod["artifact_id"]);
-    CharString mod_title = VARIANT_TO_CHARSTRING(p_mod["title"]);
-    CharString mod_version = VARIANT_TO_CHARSTRING(p_mod["version"]);
+    CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod.get("namespace_id", Variant()));
+    CharString mod_item_id = VARIANT_TO_CHARSTRING(p_mod.get("item_id", Variant()));
+    CharString mod_artifact_id = VARIANT_TO_CHARSTRING(p_mod.get("artifact_id", Variant()));
+    CharString mod_title = VARIANT_TO_CHARSTRING(p_mod.get("title", Variant()));
+    CharString mod_version = VARIANT_TO_CHARSTRING(p_mod.get("version", Variant()));
 
     EOS_Mod_Identifier mod;
     memset(&mod, 0, sizeof(mod));
@@ -86,11 +86,11 @@ void IEOS::mods_interface_uninstall_mod(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_modsInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Dictionary p_mod = p_options->get("mod");
-    CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod["namespace_id"]);
-    CharString mod_item_id = VARIANT_TO_CHARSTRING(p_mod["item_id"]);
-    CharString mod_artifact_id = VARIANT_TO_CHARSTRING(p_mod["artifact_id"]);
-    CharString mod_title = VARIANT_TO_CHARSTRING(p_mod["title"]);
-    CharString mod_version = VARIANT_TO_CHARSTRING(p_mod["version"]);
+    CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod.get("namespace_id", Variant()));
+    CharString mod_item_id = VARIANT_TO_CHARSTRING(p_mod.get("item_id", Variant()));
+    CharString mod_artifact_id = VARIANT_TO_CHARSTRING(p_mod.get("artifact_id", Variant()));
+    CharString mod_title = VARIANT_TO_CHARSTRING(p_mod.get("title", Variant()));
+    CharString mod_version = VARIANT_TO_CHARSTRING(p_mod.get("version", Variant()));
 
     EOS_Mod_Identifier mod;
     memset(&mod, 0, sizeof(mod));
@@ -123,11 +123,11 @@ void IEOS::mods_interface_update_mod(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_modsInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Dictionary p_mod = p_options->get("mod");
-    CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod["namespace_id"]);
-    CharString mod_item_id = VARIANT_TO_CHARSTRING(p_mod["item_id"]);
-    CharString mod_artifact_id = VARIANT_TO_CHARSTRING(p_mod["artifact_id"]);
-    CharString mod_title = VARIANT_TO_CHARSTRING(p_mod["title"]);
-    CharString mod_version = VARIANT_TO_CHARSTRING(p_mod["version"]);
+    CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod.get("namespace_id", Variant()));
+    CharString mod_item_id = VARIANT_TO_CHARSTRING(p_mod.get("item_id", Variant()));
+    CharString mod_artifact_id = VARIANT_TO_CHARSTRING(p_mod.get("artifact_id", Variant()));
+    CharString mod_title = VARIANT_TO_CHARSTRING(p_mod.get("title", Variant()));
+    CharString mod_version = VARIANT_TO_CHARSTRING(p_mod.get("version", Variant()));
 
     EOS_Mod_Identifier mod;
     memset(&mod, 0, sizeof(mod));

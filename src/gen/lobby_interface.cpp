@@ -70,10 +70,10 @@ void IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
     EOS_Lobby_LocalRTCOptions local_rtc_options;
     memset(&local_rtc_options, 0, sizeof(local_rtc_options));
     local_rtc_options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options["flags"]));
-    local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options["use_manual_audio_input"]) ? EOS_TRUE : EOS_FALSE;
-    local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options["use_manual_audio_output"]) ? EOS_TRUE : EOS_FALSE;
-    local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options["local_audio_device_input_starts_muted"]) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options.get("flags", Variant())));
+    local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_input", Variant())) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_output", Variant())) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options.get("local_audio_device_input_starts_muted", Variant())) ? EOS_TRUE : EOS_FALSE;
 
     LocalVector<uint32_t> allowed_platform_ids;
     allowed_platform_ids.resize(allowed_platform_ids_count);
@@ -265,10 +265,10 @@ void IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
     EOS_Lobby_LocalRTCOptions local_rtc_options;
     memset(&local_rtc_options, 0, sizeof(local_rtc_options));
     local_rtc_options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options["flags"]));
-    local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options["use_manual_audio_input"]) ? EOS_TRUE : EOS_FALSE;
-    local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options["use_manual_audio_output"]) ? EOS_TRUE : EOS_FALSE;
-    local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options["local_audio_device_input_starts_muted"]) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options.get("flags", Variant())));
+    local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_input", Variant())) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_output", Variant())) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options.get("local_audio_device_input_starts_muted", Variant())) ? EOS_TRUE : EOS_FALSE;
 
     EOS_Lobby_JoinLobbyOptions options;
     memset(&options, 0, sizeof(options));
@@ -303,10 +303,10 @@ void IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_options) {
     EOS_Lobby_LocalRTCOptions local_rtc_options;
     memset(&local_rtc_options, 0, sizeof(local_rtc_options));
     local_rtc_options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options["flags"]));
-    local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options["use_manual_audio_input"]) ? EOS_TRUE : EOS_FALSE;
-    local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options["use_manual_audio_output"]) ? EOS_TRUE : EOS_FALSE;
-    local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options["local_audio_device_input_starts_muted"]) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options.get("flags", Variant())));
+    local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_input", Variant())) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_output", Variant())) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options.get("local_audio_device_input_starts_muted", Variant())) ? EOS_TRUE : EOS_FALSE;
 
     EOS_Lobby_JoinLobbyByIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -341,10 +341,10 @@ void IEOS::lobby_interface_join_rtc_room(Ref<RefCounted> p_options) {
     EOS_Lobby_LocalRTCOptions local_rtc_options;
     memset(&local_rtc_options, 0, sizeof(local_rtc_options));
     local_rtc_options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options["flags"]));
-    local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options["use_manual_audio_input"]) ? EOS_TRUE : EOS_FALSE;
-    local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options["use_manual_audio_output"]) ? EOS_TRUE : EOS_FALSE;
-    local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options["local_audio_device_input_starts_muted"]) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options.get("flags", Variant())));
+    local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_input", Variant())) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_output", Variant())) ? EOS_TRUE : EOS_FALSE;
+    local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options.get("local_audio_device_input_starts_muted", Variant())) ? EOS_TRUE : EOS_FALSE;
 
     EOS_Lobby_JoinRTCRoomOptions options;
     memset(&options, 0, sizeof(options));
