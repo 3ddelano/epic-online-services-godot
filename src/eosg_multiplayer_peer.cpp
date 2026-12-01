@@ -687,6 +687,10 @@ MultiplayerPeer::ConnectionStatus EOSGMultiplayerPeer::_get_connection_status() 
 }
 
 void EOSGMultiplayerPeer::set_local_user_id(const String &p_local_user_id) {
+    if (p_local_user_id.is_empty()) {
+        s_local_user_id = nullptr;
+        return;
+    }
     CharString local_user_id = p_local_user_id.utf8();
     s_local_user_id = eosg_string_to_product_user_id(local_user_id.get_data());
 }
