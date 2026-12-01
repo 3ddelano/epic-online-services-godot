@@ -68,11 +68,15 @@ func _login_as_client(devusername: String):
 	multiplayer.multiplayer_peer = peer
 	
 	await multiplayer.connected_to_server
-	c_s_register_player.rpc_id(0, HAuth.product_user_id)
+	var id_token_ret := EOS.Connect.ConnectInterface.copy_id_token(EOS.Connect.CopyIdTokenOptions.new())
+	if not EOS.is_success(id_token_ret):
+		_log("Failed to copy id token: result_code=%s" % EOS.result_str(id_token_ret))
+		return
+	c_s_register_player.rpc_id(1, id_token_ret.id_token.product_user_id, id_token_ret.id_token.json_web_token)
 
 	
 @rpc("any_peer", "reliable")
-func c_s_register_player(puid: String):
+func c_s_register_player(_product_user_id: String, _json_web_token: String):
 	pass
 
 
