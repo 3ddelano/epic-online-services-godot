@@ -158,6 +158,8 @@ static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
 
 #include "gen/rtc_data_interface_utils.h"
 
+#include "gen/p2p_interface_utils.h"
+
 static Variant eosg_lobby_details_info_to_dict_and_release(EOS_LobbyDetails_Info *info) {
     if (info == nullptr) {
         return Variant();

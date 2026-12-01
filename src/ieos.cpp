@@ -36,14 +36,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(logging_interface_set_log_level);
 #include "gen/metrics_interface_bind_methods.h"
 #include "gen/mods_interface_bind_methods.h"
-    IEOS_BIND_METHOD(p2p_interface_get_nat_type);
-    IEOS_BIND_METHOD(p2p_interface_get_packet_queue_info);
-    IEOS_BIND_METHOD(p2p_interface_get_port_range);
-    IEOS_BIND_METHOD(p2p_interface_get_relay_control);
-    IEOS_BIND_METHOD(p2p_interface_query_nat_type);
-    IEOS_BIND_METHOD(p2p_interface_set_packet_queue_size);
-    IEOS_BIND_METHOD(p2p_interface_set_port_range);
-    IEOS_BIND_METHOD(p2p_interface_set_relay_control);
+#include "gen/p2p_interface_bind_methods.h"
     IEOS_BIND_METHOD(platform_interface_create);
     IEOS_BIND_METHOD(platform_interface_get_desktop_crossplay_status_info);
     IEOS_BIND_METHOD(platform_interface_initialize);
@@ -108,7 +101,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(lobby_search_find_callback);
 #include "gen/mods_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(p2p_interface_incoming_packet_queue_full);
-    IEOS_BIND_SIGNAL(p2p_interface_query_nat_type_callback);
+#include "gen/p2p_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(playerdatastorage_interface_file_transfer_progress_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_data_callback);
