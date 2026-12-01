@@ -1,6 +1,6 @@
 ---
 name: verify-eosg
-description: Launch, control and verify the EOSG Godot sample app (sample/, macOS desktop, 1 to 4 instances) through real UI input, with screenshots and logs as evidence. Use after changing src/, eos.gd, heos/ or sample/, when reproducing a bug end to end, or whenever you need proof that the plugin works in a running game rather than just compiles.
+description: Launch, control and verify the EOSG Godot sample app (sample/, macOS or Linux desktop, 1 to 4 instances) through real UI input, with screenshots and logs as evidence. Use after changing src/, eos.gd, heos/ or sample/, when reproducing a bug end to end, or whenever you need proof that the plugin works in a running game rather than just compiles.
 ---
 
 # verify-eosg
@@ -30,8 +30,8 @@ $E start host --devuser=<cred>     # also logs in via the Dev Auth Tool; ready =
 $E start client --devuser=<cred2>  # second instance, next window quadrant
 ```
 
-- Rebuilds with `scons dev_build=yes` first if any file in `src/` is newer than the macOS
-  library (log in the evidence folder). Pass `--no-build` when someone else is mid-edit in `src/`.
+- Rebuilds with `scons dev_build=yes` first if any file in `src/` is newer than the platform's
+  debug library (log in the evidence folder). Pass `--no-build` when someone else is mid-edit in `src/`.
 - Runs `--headless --import` once if `sample/.godot/` is missing.
 - Idempotent: starting a running instance reports its state and changes nothing.
 - `--devuser` fails fast with `devauth_down` if nothing listens on `localhost:4545`. On macOS,
@@ -131,9 +131,14 @@ evidence folder stays. Run `$E stop --all` after failed attempts too.
 
 ## Isolation and gotchas
 
-- macOS only for now (uses the `.framework` debug library). Godot comes from `EOSG_GODOT`, then
-  `/Applications/godot47.app`, then `/Applications/Godot.app`, then `godot` on PATH; its version
-  must match `config/features` in `sample/project.godot`.
+- macOS uses the `.framework` debug library, Linux `bin/linux/libeosg.linux.template_debug.dev.x86_64.so`.
+  Godot comes from `EOSG_GODOT`, then `/Applications/godot47.app` and `/Applications/Godot.app`
+  on macOS, then `godot4.7` (the `config/features` version), `godot4` and `godot` on PATH; its
+  version must match `config/features` in `sample/project.godot`.
+- On Linux each session starts its own Xvfb (1920x1080) on a free display and stops it when the
+  last instance stops, so runs never touch a desktop someone is using and the real mouse cannot
+  interfere. Set `EOSG_DISPLAY=:N` to run on an existing display instead, for example a VNC
+  desktop you want to watch.
 - Up to 4 instances, one window quadrant each (`--screenpos`). Each logged-in instance needs its
   own Dev Auth Tool credential; two instances with the same credential are the same player.
 - Instances share `user://` (EOS cache, Godot logs). Do not run two verification sessions at
