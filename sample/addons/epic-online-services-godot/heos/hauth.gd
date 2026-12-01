@@ -29,6 +29,11 @@ signal logged_out_connect
 ## Related to Epic Game Services
 signal login_connect_error(result_code: EOS.Result)
 
+## Emitted when the Epic Game Services login is about to expire and HAuth cannot refresh it itself.
+## This happens when the user logged in with [method login_game_services_async] using external credentials (Steam, OpenID, Apple, ...).
+## Get fresh credentials from the identity provider and call [method login_game_services_async] again to keep the session.
+signal connect_auth_expiring
+
 ## Emitted when the display name is changed. Get the display name using HAuth.display_name.
 ## When user logs in, this event will be emitted when we receive the user's display name.
 ## When user logs out, this event will be emitted as display name will be empty string.
@@ -215,6 +220,7 @@ func logout_async() -> EOS.Result:
 		else:
 			_log.debug("Logged out from EOS connect: product_user_id=%s" % product_user_id)
 			product_user_id = ""
+			_last_connect_login_opts = null
 			_logged_out = true
 			logged_out_connect.emit()
 
@@ -498,16 +504,20 @@ func get_product_user_info_async(p_product_user_id: String = product_user_id):
 
 func _on_connect_interface_auth_expiration(data: Dictionary):
 	_log.debug("Connect Auth Expiring...")
-	_connect_account_async()
+	if not _last_connect_login_opts or not _last_connect_login_opts.credentials:
+		return
+
+	var credential_type = _last_connect_login_opts.credentials.type
+	if credential_type == EOS.ExternalCredentialType.Epic:
+		_connect_account_async()
+	elif credential_type == EOS.ExternalCredentialType.DeviceidAccessToken:
+		login_game_services_async(_last_connect_login_opts)
+	else:
+		connect_auth_expiring.emit()
 
 
 func _connect_account_async() -> bool:
 	_log.debug("Connecting account to Epic Game Services...")
-	
-	if _last_connect_login_opts:
-		var opts = _last_connect_login_opts
-		if opts and opts.credentials and EOS.ExternalCredentialType.DeviceidAccessToken == opts.credentials.type:
-			return await login_game_services_async(opts)
 
 	var auth_token_ret = EOS.Auth.AuthInterface.copy_user_auth_token(EOS.Auth.CopyUserAuthTokenOptions.new(), epic_account_id)
 	if not EOS.is_success(auth_token_ret):
