@@ -186,9 +186,10 @@ func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	
 	if epic_account_id:
 		_log.info("Logged into Epic Account Services with Epic Account ID: %s" % epic_account_id)
-	
+
+	logged_in_auth.emit()
+
 	if not auto_connect_account:
-		logged_in_auth.emit()
 		logged_in.emit()
 		return true
 
@@ -520,9 +521,6 @@ func _connect_account_async() -> bool:
 	login_options.credentials = EOS.Connect.Credentials.new()
 	login_options.credentials.type = EOS.ExternalCredentialType.Epic
 	login_options.credentials.token = token.access_token
-
-	if not epic_account_id:
-		logged_in_auth.emit()
 
 	return await login_game_services_async(login_options)
 
