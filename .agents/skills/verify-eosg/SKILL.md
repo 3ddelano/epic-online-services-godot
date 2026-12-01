@@ -34,8 +34,9 @@ $E start client --devuser=<cred2>  # second instance, next window quadrant
   library (log in the evidence folder). Pass `--no-build` when someone else is mid-edit in `src/`.
 - Runs `--headless --import` once if `sample/.godot/` is missing.
 - Idempotent: starting a running instance reports its state and changes nothing.
-- `--devuser` fails fast with `devauth_down` if nothing listens on `localhost:4545`. Only the
-  user can fix that: run the EOS Dev Auth Tool, log in, and name a credential.
+- `--devuser` fails fast with `devauth_down` if nothing listens on `localhost:4545`. On macOS,
+  only the user can fix that: run the EOS Dev Auth Tool, log in, and name a credential. On Linux,
+  the headless service from `scripts/devauth` serves the same port; see "Dev Auth on Linux".
 - Fails with `crashed`, `eos_setup_failed`, `login_error` or `not_ready`, each with the log
   lines that explain it.
 
@@ -97,6 +98,24 @@ Proof standards:
 - Check side effects, not just the screen: the log line from the plugin (`$E logs --new`), the
   second instance seeing the first (lobby member, P2P packet), the value after a re-query.
 - Report what the screenshot shows. A test that passed with a visibly broken UI is a failure.
+
+## Dev Auth on Linux
+
+Epic ships the Dev Auth Tool only for Windows and macOS. On Linux, `scripts/devauth` serves the
+same `localhost:4545/<cred>/exchange_code` endpoint and keeps its own Epic sessions refreshed
+(`adr/0015-headless-dev-auth-service.md`). One-time setup per machine:
+
+```sh
+python3 scripts/devauth install                      # systemd user service, survives reboots
+python3 scripts/devauth add user1                    # browser login: paste the eossdkauth?code= URL
+python3 scripts/devauth import user1 user2 --from http://localhost:14545   # or copy from a Mac's tool
+python3 scripts/devauth list                         # names, accounts, expiry, status
+```
+
+`import` needs the Mac's Dev Auth Tool reachable, for example through
+`ssh -R 14545:localhost:4545 <linux-host>` run on the Mac. It creates new sessions; the Mac's
+credentials keep working. A credential shown as `invalid` needs `add` or `import` again.
+Service logs: `journalctl --user -u eosg-devauth`.
 
 ## Cleanup
 
