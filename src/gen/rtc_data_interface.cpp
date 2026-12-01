@@ -26,7 +26,7 @@ int IEOS::rtc_data_interface_add_notify_data_received(Ref<RefCounted> p_options)
         }
         ret["data"] = data_bytes;
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
-        IEOS::get_singleton()->emit_signal("rtc_data_data_received", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_data_data_received", ret);
     }));
 }
 
