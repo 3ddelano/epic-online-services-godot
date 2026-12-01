@@ -11,6 +11,7 @@ jobs:
   build:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -23,6 +24,7 @@ jobs:
             dev_build: yes
             platform: linux
             arch: x86_64
+            container: quay.io/pypa/manylinux_2_28_x86_64
           - identifier: linux-x86-64-release
             name: 🐧Linux x86_64 Release
             runner: ubuntu-24.04
@@ -30,6 +32,7 @@ jobs:
             dev_build: no
             platform: linux
             arch: x86_64
+            container: quay.io/pypa/manylinux_2_28_x86_64
           - identifier: linux-arm64-debug
             name: 🐧 Linux arm64 Debug
             runner: ubuntu-24.04-arm
@@ -37,6 +40,7 @@ jobs:
             dev_build: yes
             platform: linux
             arch: arm64
+            container: quay.io/pypa/manylinux_2_28_aarch64
           - identifier: linux-arm64-release
             name: 🐧Linux arm64 Release
             runner: ubuntu-24.04-arm
@@ -44,6 +48,7 @@ jobs:
             dev_build: no
             platform: linux
             arch: arm64
+            container: quay.io/pypa/manylinux_2_28_aarch64
           - identifier: macos-debug
             name: 🍎 macOS (universal) Debug
             runner: macos-latest
@@ -110,9 +115,14 @@ jobs:
             platform: ios
     steps:
       - name: Set up Python
+        if: ${{ !matrix.container }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+
+      - name: (Container) Set up Python
+        if: ${{ matrix.container }}
+        run: echo /opt/python/cp312-cp312/bin >> "$GITHUB_PATH"
 
       - name: Set up SCons
         shell: bash
@@ -129,7 +139,9 @@ jobs:
       - name: Get godot-cpp submodule commit
         id: godot_cpp
         shell: bash
-        run: echo "sha=$(git rev-parse HEAD:godot-cpp)" >> "$GITHUB_OUTPUT"
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          echo "sha=$(git rev-parse HEAD:godot-cpp)" >> "$GITHUB_OUTPUT"
 
       - name: Checkout godot-cpp
         uses: actions/checkout@v4
@@ -146,12 +158,6 @@ jobs:
           repository: 3ddelano/eos-sdk-mirror
           path: thirdparty/eos-sdk
           ref: "819cd0ffb3be1b28576bb9f23c502bec6c182d6b"
-
-      - name: (Linux) Install dependencies
-        if: ${{ matrix.platform == 'linux' }}
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -qqq build-essential pkg-config
 
       - name: (Android) Install dependencies
         if: ${{ matrix.platform == 'android' }}
@@ -190,17 +196,17 @@ jobs:
       - name: Copy extra files to addon folder
         shell: sh
         run: |
-          cp -n '${{ github.workspace }}/README.md' '${{ github.workspace }}/LICENSE.md' '${{ github.workspace }}/sample/addons/epic-online-services-godot/'
+          cp -n 'README.md' 'LICENSE.md' 'sample/addons/epic-online-services-godot/'
 
       - name: Create artifact folder
         shell: sh
         run: |
-          mkdir -p '${{ github.workspace }}/artifact-${{ matrix.identifier }}/${{ github.event.repository.name }}/'
+          mkdir -p 'artifact-${{ matrix.identifier }}/${{ github.event.repository.name }}/'
 
       - name: Copy addons folder to artifact folder
         shell: sh
         run: |
-          cp -n -r '${{ github.workspace }}/sample/addons' '${{ github.workspace }}/artifact-${{ matrix.identifier }}/${{ github.event.repository.name }}/'
+          cp -n -r 'sample/addons' 'artifact-${{ matrix.identifier }}/${{ github.event.repository.name }}/'
 
       - name: (Windows) Delete compilation files
         if: ${{ matrix.platform == 'windows' }}
@@ -212,7 +218,7 @@ jobs:
         with:
           name: ${{ github.event.repository.name }}-${{ matrix.identifier }}-${{ github.sha }}
           path: |
-            ${{ github.workspace }}/artifact-${{ matrix.identifier }}/
+            artifact-${{ matrix.identifier }}/
           compression-level: 9
           retention-days: 14
 
