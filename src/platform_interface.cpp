@@ -2,6 +2,7 @@
 using namespace godot;
 
 bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
+    ERR_FAIL_COND_V_MSG(s_platformInterface != nullptr, false, "An EOS platform already exists. Release it before creating another.");
     CharString productId = VARIANT_TO_CHARSTRING(p_options->get("product_id"));
     CharString sandboxId = VARIANT_TO_CHARSTRING(p_options->get("sandbox_id"));
     CharString deploymentId = VARIANT_TO_CHARSTRING(p_options->get("deployment_id"));
@@ -713,7 +714,9 @@ void IEOS::platform_interface_release() {
 }
 
 int IEOS::platform_interface_shutdown() {
-    isEOSPlatformCreated = false;
+    if (s_platformInterface != nullptr) {
+        platform_interface_release();
+    }
     isEOSInitialized = false;
     EOS_EResult res = EOS_Shutdown();
     return static_cast<int>(res);
