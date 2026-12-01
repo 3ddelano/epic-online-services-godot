@@ -346,6 +346,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
             IEOS::get_singleton()->emit_signal("lobby_interface_send_lobby_native_invite_requested_callback", ret);
         });
         EOS_Lobby_AddNotifyRTCRoomConnectionChangedOptions notifyRTCRoomConnectionChangedOptions;
+        memset(&notifyRTCRoomConnectionChangedOptions, 0, sizeof(notifyRTCRoomConnectionChangedOptions));
         notifyRTCRoomConnectionChangedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYRTCROOMCONNECTIONCHANGED_API_LATEST;
         EOS_Lobby_AddNotifyRTCRoomConnectionChanged(s_lobbyInterface, &notifyRTCRoomConnectionChangedOptions, nullptr, [](const EOS_Lobby_RTCRoomConnectionChangedCallbackInfo *data) {
             Dictionary ret;
