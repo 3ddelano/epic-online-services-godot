@@ -44,6 +44,11 @@ func _ready() -> void:
 	logs_btn.pressed.connect(_toggle_logs)
 
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo() and event.keycode == KEY_QUOTELEFT:
+		_toggle_logs()
+
+
 func get_view(view_name: String):
 	if view_name == "Logs":
 		return $VSC/LogsView

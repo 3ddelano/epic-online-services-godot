@@ -77,6 +77,10 @@ func _check_for_dedicated_server_sample() -> bool:
 			get_window().position = Vector2(x * scale_x, y * scale_y)
 			get_window().size = Vector2(screen_size.x / cols, screen_size.y / rows)
 	
+	if Env.get_var("IS_ANTICHEAT_SERVER", "false") != "false":
+		add_child(AntiCheatServerMain.new())
+		return true
+
 	if "--eosg-dedicated-server-example" in args:
 		if "--eosg-server" in args:
 			_load_dedicated_server_script()
