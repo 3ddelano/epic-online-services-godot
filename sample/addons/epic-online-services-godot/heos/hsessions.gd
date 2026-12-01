@@ -124,7 +124,9 @@ func search_async(session_search: EOSGSessionSearch):
 
 	session_search.find(HAuth.product_user_id)
 
-	var search_ret = await IEOS.session_search_find_callback
+	var search_ret: Dictionary = await IEOS.session_search_find_callback
+	while not (is_same(search_ret.session_search, session_search) and EOS.is_operation_complete(search_ret)):
+		search_ret = await IEOS.session_search_find_callback
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for sessions: result_code=%s" % EOS.result_str(search_ret))
 		return null
