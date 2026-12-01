@@ -99,6 +99,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         return false;
     } else {
         isEOSPlatformCreated = true;
+        platformGeneration++;
     }
     detach_requests_on_tree_exit();
 

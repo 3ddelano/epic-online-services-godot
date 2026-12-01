@@ -93,6 +93,7 @@ protected:
 
 public:
     bool isEOSPlatformCreated = false;
+    uint64_t platformGeneration = 0;
     bool isEOSInitialized = false;
 
     static IEOS *get_singleton();

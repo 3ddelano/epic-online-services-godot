@@ -1,5 +1,6 @@
 #pragma once
 #include "eos_lobby.h"
+#include "eosg_platform_generation.h"
 #include "godot_cpp/classes/ref_counted.hpp"
 #include "godot_cpp/variant/dictionary.hpp"
 
@@ -10,6 +11,7 @@ class EOSGLobbyDetails : public RefCounted {
 
 private:
     EOS_HLobbyDetails m_internal = nullptr;
+    uint64_t m_platform_generation = 0;
     static void _bind_methods();
 
 public:
@@ -27,7 +29,7 @@ public:
 
     EOSGLobbyDetails(){};
     ~EOSGLobbyDetails() {
-        if (m_internal != nullptr) {
+        if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {
             EOS_LobbyDetails_Release(m_internal);
             m_internal = nullptr;
         }
@@ -35,6 +37,7 @@ public:
 
     void set_internal(EOS_HLobbyDetails p_internal) {
         m_internal = p_internal;
+        m_platform_generation = eosg_current_platform_generation();
     }
 
     EOS_HLobbyDetails get_internal() {

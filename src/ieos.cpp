@@ -1,4 +1,5 @@
 #include "ieos.h"
+#include "eosg_platform_generation.h"
 
 using namespace godot;
 
@@ -200,6 +201,18 @@ bool IEOS::is_operation_complete(int p_result_code) {
 IEOS *IEOS::singleton = nullptr;
 
 IEOS *IEOS::get_singleton() { return singleton; }
+
+uint64_t godot::eosg_current_platform_generation() {
+    IEOS *ieos = IEOS::get_singleton();
+    if (ieos == nullptr || !ieos->isEOSPlatformCreated) {
+        return 0;
+    }
+    return ieos->platformGeneration;
+}
+
+bool godot::eosg_is_current_platform(uint64_t p_generation) {
+    return p_generation != 0 && p_generation == eosg_current_platform_generation();
+}
 
 IEOS::IEOS() {
     ERR_FAIL_COND(singleton != nullptr);
