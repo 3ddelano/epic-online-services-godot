@@ -8,7 +8,8 @@ from naming import lower_first, plural, singular, snake
 OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "uint64_t": "uint64", "EOS_Bool": "bool", "float": "float",
                 "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle", "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat"}
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "EOS_Bool": "bool", "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle",
-                 "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat"}
+                 "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat", "EOS_ProductUserId": "product_user_id",
+                 "EOS_EpicAccountId": "epic_account_id"}
 ARRAY_ELEMENT_TYPES = ("string", "int32", "uint32", "bool", "enum")
 OPTIONAL_C_TYPES = ("const char*", "EOS_ProductUserId", "EOS_EpicAccountId", "EOS_AntiCheatCommon_Vec3f*", "EOS_AntiCheatCommon_Quat*")
 OPTIONS_PARAM = re.compile(r"const EOS_[A-Za-z0-9]+_\w*Options\*")
@@ -72,6 +73,7 @@ class OptionField:
     tag: str | None = None
     union: tuple = ()
     wrapper: str | None = None
+    struct_class: str | None = None
 
 
 @dataclass(frozen=True)
@@ -208,6 +210,10 @@ class Interface:
         return tuple(sorted(names))
 
     @property
+    def struct_classes(self):
+        return tuple(sorted({(o.struct_class, o.element) for f in self.functions for o in f.options if o.struct_class}, key=lambda c: c[0]))
+
+    @property
     def wrappers(self):
         return tuple(sorted({f.out for f in self.functions if f.kind == "handle"}, key=lambda o: o.converter))
 
@@ -314,7 +320,7 @@ def _option_struct(sdk, iface_name, struct_name, enums):
     return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields))
 
 
-def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where, skip=()):
+def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where, skip=(), classes=None):
     struct = sdk.struct(struct_name)
     for name in skip:
         if name not in {f.name for f in struct.fields}:
@@ -344,6 +350,12 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     for name in docs:
         if name not in by_name:
             raise SpecError(f"{where}: docs {name!r} is not a field of {struct_name}")
+    classes = classes or {}
+    for name in classes:
+        if name not in by_name or name in struct_arrays or not _struct_pointer(sdk, by_name[name].type, const=False):
+            raise SpecError(f"{where}: classes {name!r} is not a struct field of {struct_name}")
+        if name in optional:
+            raise SpecError(f"{where}: classes {name!r} cannot be optional")
     options = []
     for field in _ordered(fields, is_array):
         if field.type == "union":
@@ -376,7 +388,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         item = (singular(name) if singular(name) != name else f"{name}_item") if count and kind != "bytes" else None
         options.append(OptionField(field.name, kind, name, default, count, item, enum,
                                    default_constant, element, field.name in optional, docs.get(field.name),
-                                   wrapper=HANDLE_TYPES.get(field.type)))
+                                   wrapper=HANDLE_TYPES.get(field.type), struct_class=classes.get(field.name)))
     return tuple(options)
 
 
@@ -495,9 +507,9 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
 def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
     godot_prefix = f"{snake_name}_interface"
     (local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip, null_result, rename,
-     release_handle) = _take(
+     release_handle, classes) = _take(
         table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
-                                "signal", "buffer_length", "skip", "null_result", "rename", "release_handle"))
+                                "signal", "buffer_length", "skip", "null_result", "rename", "release_handle", "classes"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -571,7 +583,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
     if kind == "notify" and not name.startswith("AddNotify"):
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify*")
     options = _options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {},
-                       tuple(optional or ()), docs or {}, constants, enums, where, tuple(skip or ()))
+                       tuple(optional or ()), docs or {}, constants, enums, where, tuple(skip or ()), classes)
     released = None
     if release_handle is not None:
         released = next((o for o in options if o.field == release_handle and o.type == "anticheat_handle"), None)
@@ -713,6 +725,7 @@ def load(path, sdk):
     structs = {}
     parsed = [_function(sdk, name, snake_name, f, t, f"{where}.functions.{f}", structs, by_type, set(constants or {}))
               for f, t in functions.items()]
+    _check_classes(parsed, where)
     manual_members, manual_functions = _manual(path.with_suffix(".gd"), name, parsed)
     return Interface(
         name=name,
@@ -726,6 +739,19 @@ def load(path, sdk):
         manual_members=manual_members,
         manual_functions=manual_functions,
     )
+
+
+def _check_classes(functions, where):
+    structs = {}
+    options_classes = {f.options_class for f in functions}
+    for function in functions:
+        for option in function.options:
+            if not option.struct_class:
+                continue
+            if option.struct_class in options_classes:
+                raise SpecError(f"{where}: class {option.struct_class} is also an Options class")
+            if structs.setdefault(option.struct_class, option.element) != option.element:
+                raise SpecError(f"{where}: class {option.struct_class} names two different structs")
 
 
 def _trim(lines):
@@ -746,7 +772,7 @@ def _manual(path, iface_name, functions):
     if len(starts) != 1:
         raise SpecError(f"{where}: expected exactly one {header!r} line")
     members = _trim(lines[:starts[0]])
-    generated_classes = {f.options_class for f in functions}
+    generated_classes = {f.options_class for f in functions} | {o.struct_class for f in functions for o in f.options if o.struct_class}
     for line in members:
         match = MANUAL_CLASS.match(line)
         if match and match.group(1) in generated_classes:
