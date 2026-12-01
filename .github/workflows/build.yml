@@ -177,7 +177,7 @@ jobs:
           path: ${{ github.workspace }}/.scons-cache/
           key: ${{ matrix.identifier }}-${{ github.sha }}
           restore-keys: |
-            ${{ matrix.identifier }}
+            ${{ matrix.identifier }}-
         continue-on-error: true
 
       - name: Compile extension
