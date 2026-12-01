@@ -574,7 +574,7 @@ void EOSGMultiplayerPeer::_poll() {
             case Event::EVENT_STORE_PACKET: {
                 uint32_t peer_id = *reinterpret_cast<uint32_t *>(data_ptr->ptrw() + INDEX_PEER_ID);
                 if (!peers.has(peer_id) || get_peer_id(packet_data.get_sender()) != static_cast<int>(peer_id)) {
-                    return;
+                    continue;
                 }
 
                 EOS_EPacketReliability reliability = static_cast<EOS_EPacketReliability>(data_ptr->ptrw()[INDEX_TRANSFER_MODE]);
@@ -590,7 +590,7 @@ void EOSGMultiplayerPeer::_poll() {
                 break;
             }
             case Event::EVENT_RECIEVE_PEER_ID: {
-                ERR_FAIL_COND_MSG(active_mode == MODE_CLIENT && connection_status == CONNECTION_CONNECTED, "Client has recieved a EVENT_RECIEVE_PEER_ID packet when already connected. This shouldn't have happened!");
+                ERR_CONTINUE_MSG(active_mode == MODE_CLIENT && connection_status == CONNECTION_CONNECTED, "Client has recieved a EVENT_RECIEVE_PEER_ID packet when already connected. This shouldn't have happened!");
 
                 uint32_t peer_id = *reinterpret_cast<uint32_t *>(data_ptr->ptrw() + INDEX_PEER_ID);
                 if (active_mode == MODE_CLIENT && peer_id != 1) {

@@ -84,7 +84,7 @@ void EOSGPacketPeerMediator::_on_process_frame() {
             }
 
             if (!socket_packet_queues.has(socket_id_str))
-                return;
+                continue;
 
             PacketData packet;
             packet.store(packet_data.ptrw(), max_packet_size);
