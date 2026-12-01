@@ -40,6 +40,7 @@
 #include "godot_cpp/core/class_db.hpp"
 #include "godot_cpp/templates/hash_map.hpp"
 #include "godot_cpp/variant/utility_functions.hpp"
+#include "string"
 #include "unordered_map"
 #include "utils.h"
 #ifdef _WIN32
