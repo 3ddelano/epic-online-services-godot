@@ -168,6 +168,7 @@ class Function:
     args: tuple | None = None
     null_result: str | None = None
     off_thread: bool = False
+    release_handle: str | None = None
 
     @property
     def return_kind(self):
@@ -194,6 +195,10 @@ class Interface:
     @property
     def gd_interface_class(self):
         return f"{self.name}Interface"
+
+    @property
+    def anticheat_handles(self):
+        return f"{self.godot_prefix.removesuffix('_interface')}_handles"
 
     @property
     def signal_names(self):
@@ -489,9 +494,10 @@ def _struct(sdk, iface_name, snake_name, full_name, enums):
 
 def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
     godot_prefix = f"{snake_name}_interface"
-    local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip, null_result, rename = _take(
+    (local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip, null_result, rename,
+     release_handle) = _take(
         table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
-                                "signal", "buffer_length", "skip", "null_result", "rename"))
+                                "signal", "buffer_length", "skip", "null_result", "rename", "release_handle"))
     eos_name = f"EOS_{iface_name}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
@@ -564,6 +570,15 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         raise SpecError(f"{where}: signal only applies to AddNotify functions")
     if kind == "notify" and not name.startswith("AddNotify"):
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify*")
+    options = _options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {},
+                       tuple(optional or ()), docs or {}, constants, enums, where, tuple(skip or ()))
+    released = None
+    if release_handle is not None:
+        released = next((o for o in options if o.field == release_handle and o.type == "anticheat_handle"), None)
+        if released is None:
+            raise SpecError(f"{where}: release_handle {release_handle!r} is not an anti-cheat handle field of {options_struct}")
+        if kind != "result":
+            raise SpecError(f"{where}: release_handle only applies to functions that return an EOS_EResult")
     callback_fields = {f.name for f in sdk.struct(callback_info).fields} if callback_info else set()
     short_name = rename or snake(name)
     return Function(
@@ -573,8 +588,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         api_version=api_version,
         short_name=short_name,
         godot_name=f"{godot_prefix}_{short_name}",
-        options=_options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {},
-                         tuple(optional or ()), docs or {}, constants, enums, where, tuple(skip or ())),
+        options=options,
         callback=callback,
         callback_info=callback_info,
         out=out,
@@ -585,6 +599,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         signal=(signal or f"{godot_prefix}_{snake(name.removeprefix('AddNotify'))}") if kind == "notify" else None,
         callback_result=kind == "async" or "ResultCode" in callback_fields,
         off_thread=kind == "notify" and OFF_THREAD_NOTE in " ".join(declaration.doc),
+        release_handle=released.name if released else None,
     )
 
 

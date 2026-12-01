@@ -89,7 +89,7 @@ int IEOS::anticheat_server_interface_log_player_despawn(Ref<RefCounted> p_option
     EOS_AntiCheatCommon_LogPlayerDespawnOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCOMMON_LOGPLAYERDESPAWN_API_LATEST;
-    options.DespawnedPlayerHandle = _anticheat_player_id_to_handle(despawned_player_handle);
+    options.DespawnedPlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, despawned_player_handle);
 
     return static_cast<int>(EOS_AntiCheatServer_LogPlayerDespawn(s_antiCheatServerInterface, &options));
 }
@@ -102,8 +102,8 @@ int IEOS::anticheat_server_interface_log_player_revive(Ref<RefCounted> p_options
     EOS_AntiCheatCommon_LogPlayerReviveOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCOMMON_LOGPLAYERREVIVE_API_LATEST;
-    options.RevivedPlayerHandle = _anticheat_player_id_to_handle(revived_player_handle);
-    options.ReviverPlayerHandle = _anticheat_player_id_to_handle(reviver_player_handle);
+    options.RevivedPlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, revived_player_handle);
+    options.ReviverPlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, reviver_player_handle);
 
     return static_cast<int>(EOS_AntiCheatServer_LogPlayerRevive(s_antiCheatServerInterface, &options));
 }
@@ -115,7 +115,7 @@ int IEOS::anticheat_server_interface_log_player_spawn(Ref<RefCounted> p_options)
     EOS_AntiCheatCommon_LogPlayerSpawnOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCOMMON_LOGPLAYERSPAWN_API_LATEST;
-    options.SpawnedPlayerHandle = _anticheat_player_id_to_handle(spawned_player_handle);
+    options.SpawnedPlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, spawned_player_handle);
     options.TeamId = static_cast<uint32_t>(static_cast<int>(p_options->get("team_id")));
     options.CharacterId = static_cast<uint32_t>(static_cast<int>(p_options->get("character_id")));
 
@@ -145,7 +145,7 @@ int IEOS::anticheat_server_interface_log_player_take_damage(Ref<RefCounted> p_op
 
     EOS_AntiCheatCommon_LogPlayerUseWeaponData player_use_weapon_data;
     memset(&player_use_weapon_data, 0, sizeof(player_use_weapon_data));
-    player_use_weapon_data.PlayerHandle = _anticheat_player_id_to_handle(player_use_weapon_data_player_handle);
+    player_use_weapon_data.PlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, player_use_weapon_data_player_handle);
     player_use_weapon_data.PlayerPosition = &player_use_weapon_data_player_position;
     player_use_weapon_data.PlayerViewRotation = &player_use_weapon_data_player_view_rotation;
     player_use_weapon_data.bIsPlayerViewZoomed = static_cast<bool>(p_player_use_weapon_data.get("is_player_view_zoomed", Variant())) ? EOS_TRUE : EOS_FALSE;
@@ -155,10 +155,10 @@ int IEOS::anticheat_server_interface_log_player_take_damage(Ref<RefCounted> p_op
     EOS_AntiCheatCommon_LogPlayerTakeDamageOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCOMMON_LOGPLAYERTAKEDAMAGE_API_LATEST;
-    options.VictimPlayerHandle = _anticheat_player_id_to_handle(victim_player_handle);
+    options.VictimPlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, victim_player_handle);
     options.VictimPlayerPosition = &victim_player_position;
     options.VictimPlayerViewRotation = &victim_player_view_rotation;
-    options.AttackerPlayerHandle = _anticheat_player_id_to_handle(attacker_player_handle);
+    options.AttackerPlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, attacker_player_handle);
     if (p_attacker_player_position.get_type() != Variant::NIL) {
         options.AttackerPlayerPosition = &attacker_player_position;
     }
@@ -197,7 +197,7 @@ int IEOS::anticheat_server_interface_log_player_tick(Ref<RefCounted> p_options) 
     EOS_AntiCheatCommon_LogPlayerTickOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCOMMON_LOGPLAYERTICK_API_LATEST;
-    options.PlayerHandle = _anticheat_player_id_to_handle(player_handle);
+    options.PlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, player_handle);
     options.PlayerPosition = &player_position;
     options.PlayerViewRotation = &player_view_rotation;
     options.bIsPlayerViewZoomed = static_cast<bool>(p_options->get("is_player_view_zoomed")) ? EOS_TRUE : EOS_FALSE;
@@ -215,7 +215,7 @@ int IEOS::anticheat_server_interface_log_player_use_ability(Ref<RefCounted> p_op
     EOS_AntiCheatCommon_LogPlayerUseAbilityOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCOMMON_LOGPLAYERUSEABILITY_API_LATEST;
-    options.PlayerHandle = _anticheat_player_id_to_handle(player_handle);
+    options.PlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, player_handle);
     options.AbilityId = static_cast<uint32_t>(static_cast<int>(p_options->get("ability_id")));
     options.AbilityDurationMs = static_cast<uint32_t>(static_cast<int>(p_options->get("ability_duration_ms")));
     options.AbilityCooldownMs = static_cast<uint32_t>(static_cast<int>(p_options->get("ability_cooldown_ms")));
@@ -233,7 +233,7 @@ int IEOS::anticheat_server_interface_log_player_use_weapon(Ref<RefCounted> p_opt
 
     EOS_AntiCheatCommon_LogPlayerUseWeaponData use_weapon_data;
     memset(&use_weapon_data, 0, sizeof(use_weapon_data));
-    use_weapon_data.PlayerHandle = _anticheat_player_id_to_handle(use_weapon_data_player_handle);
+    use_weapon_data.PlayerHandle = _anticheat_id_to_handle(anticheat_server_handles, use_weapon_data_player_handle);
     use_weapon_data.PlayerPosition = &use_weapon_data_player_position;
     use_weapon_data.PlayerViewRotation = &use_weapon_data_player_view_rotation;
     use_weapon_data.bIsPlayerViewZoomed = static_cast<bool>(p_use_weapon_data.get("is_player_view_zoomed", Variant())) ? EOS_TRUE : EOS_FALSE;
@@ -256,7 +256,7 @@ int IEOS::anticheat_server_interface_receive_message_from_client(Ref<RefCounted>
     EOS_AntiCheatServer_ReceiveMessageFromClientOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATSERVER_RECEIVEMESSAGEFROMCLIENT_API_LATEST;
-    options.ClientHandle = _anticheat_player_id_to_handle(client_handle);
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, client_handle);
     options.Data = data.ptr();
     options.DataLengthBytes = static_cast<uint32_t>(data.size());
 
@@ -272,7 +272,7 @@ int IEOS::anticheat_server_interface_register_client(Ref<RefCounted> p_options) 
     EOS_AntiCheatServer_RegisterClientOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATSERVER_REGISTERCLIENT_API_LATEST;
-    options.ClientHandle = _anticheat_player_id_to_handle(client_handle);
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, client_handle);
     options.ClientType = static_cast<EOS_EAntiCheatCommonClientType>(static_cast<int>(p_options->get("client_type")));
     options.ClientPlatform = static_cast<EOS_EAntiCheatCommonClientPlatform>(static_cast<int>(p_options->get("client_platform")));
     if (ip_address.length() != 0) {
@@ -318,7 +318,7 @@ int IEOS::anticheat_server_interface_set_client_details(Ref<RefCounted> p_option
     EOS_AntiCheatCommon_SetClientDetailsOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCOMMON_SETCLIENTDETAILS_API_LATEST;
-    options.ClientHandle = _anticheat_player_id_to_handle(client_handle);
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, client_handle);
     options.ClientFlags = static_cast<EOS_EAntiCheatCommonClientFlags>(static_cast<int>(p_options->get("client_flags")));
     options.ClientInputMethod = static_cast<EOS_EAntiCheatCommonClientInput>(static_cast<int>(p_options->get("client_input_method")));
 
@@ -332,7 +332,7 @@ int IEOS::anticheat_server_interface_set_client_network_state(Ref<RefCounted> p_
     EOS_AntiCheatServer_SetClientNetworkStateOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATSERVER_SETCLIENTNETWORKSTATE_API_LATEST;
-    options.ClientHandle = _anticheat_player_id_to_handle(client_handle);
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, client_handle);
     options.bIsNetworkActive = static_cast<bool>(p_options->get("is_network_active")) ? EOS_TRUE : EOS_FALSE;
 
     return static_cast<int>(EOS_AntiCheatServer_SetClientNetworkState(s_antiCheatServerInterface, &options));
@@ -357,7 +357,11 @@ int IEOS::anticheat_server_interface_unregister_client(Ref<RefCounted> p_options
     EOS_AntiCheatServer_UnregisterClientOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATSERVER_UNREGISTERCLIENT_API_LATEST;
-    options.ClientHandle = _anticheat_player_id_to_handle(client_handle);
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, client_handle);
 
-    return static_cast<int>(EOS_AntiCheatServer_UnregisterClient(s_antiCheatServerInterface, &options));
+    EOS_EResult res = EOS_AntiCheatServer_UnregisterClient(s_antiCheatServerInterface, &options);
+    if (res == EOS_EResult::EOS_Success) {
+        _anticheat_release_handle(anticheat_server_handles, client_handle);
+    }
+    return static_cast<int>(res);
 }

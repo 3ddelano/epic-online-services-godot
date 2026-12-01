@@ -228,11 +228,6 @@ IEOS::~IEOS() {
         platform_interface_shutdown();
     }
 
-    for (auto const &[key, val] : anticheat_client_map) {
-        memfree(val);
-    }
-    anticheat_client_map.clear();
-
     singleton = nullptr;
 }
 

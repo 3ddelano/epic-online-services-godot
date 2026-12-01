@@ -525,7 +525,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
             buffer.resize(data->MessageDataSizeBytes);
             std::memcpy(buffer.ptrw(), data->MessageData, data->MessageDataSizeBytes);
 
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
 
             Dictionary ret;
             ret["client_handle"] = client_handle;
@@ -537,7 +537,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         notifyClientActionRequiredOptions.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTACTIONREQUIRED_API_LATEST;
         EOS_AntiCheatServer_AddNotifyClientActionRequired(s_antiCheatServerInterface, &notifyClientActionRequiredOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
             Dictionary ret;
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
             ret["client_handle"] = client_handle;
             ret["client_action"] = static_cast<int>(data->ClientAction);
             ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
@@ -549,7 +549,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         notifyClientAuthStatusChangedOptions.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTAUTHSTATUSCHANGED_API_LATEST;
         EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged(s_antiCheatServerInterface, &notifyClientAuthStatusChangedOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
             Dictionary ret;
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
             ret["client_handle"] = client_handle;
             ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
             IEOS::get_singleton()->emit_signal("anticheatserver_interface_client_auth_status_changed_callback", ret);
@@ -577,7 +577,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
             buffer.resize(data->MessageDataSizeBytes);
             std::memcpy(buffer.ptrw(), data->MessageData, data->MessageDataSizeBytes);
 
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
 
             Dictionary ret;
             ret["client_handle"] = client_handle;
