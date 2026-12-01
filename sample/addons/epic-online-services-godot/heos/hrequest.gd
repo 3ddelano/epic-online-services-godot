@@ -12,9 +12,12 @@ static func tag(opts):
 
 
 ## Waits until [param callback] delivers the final result of the request started with [param opts], and returns it.[br]
-## Results of other requests, and results that are not final (see [method EOS.is_operation_complete]), are skipped.
-static func wait_async(callback: Signal, opts) -> Dictionary:
+## Results of other requests are skipped. Results of this request that are not final (see [method EOS.is_operation_complete])
+## are passed to [param on_pending] when it is valid, and the wait continues.
+static func wait_async(callback: Signal, opts, on_pending := Callable()) -> Dictionary:
 	var ret: Dictionary = await callback
 	while not (is_same(ret.client_data, opts.client_data) and EOS.is_operation_complete(ret)):
+		if on_pending.is_valid() and is_same(ret.client_data, opts.client_data):
+			on_pending.call(ret)
 		ret = await callback
 	return ret

@@ -34,6 +34,16 @@ signal login_connect_error(result_code: EOS.Result)
 ## Get fresh credentials from the identity provider and call [method login_game_services_async] again to keep the session.
 signal connect_auth_expiring
 
+## Emitted while logging in to Epic Account Services when the user has to finish the login on another device (PIN grant, used on consoles).
+## Show the code and the URL to the user. The pending [method login_async] call returns once they complete it, or with an error when it expires.[br]
+## [param pin_grant_info] has the following keys:[codeblock]
+## user_code: String - code the user enters on the other device
+## verification_uri: String - URL where the user enters the code
+## verification_uri_complete: String - URL with the code already filled in
+## expires_in: int - seconds the user has to complete the login
+## [/codeblock]
+signal pin_grant_requested(pin_grant_info: Dictionary)
+
 ## Emitted when the display name is changed. Get the display name using HAuth.display_name.
 ## When user logs in, this event will be emitted when we receive the user's display name.
 ## When user logs out, this event will be emitted as display name will be empty string.
@@ -157,7 +167,7 @@ func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	_log.debug("Logging into Epic Account Services (AuthInterface)...")
 	EOS.Auth.AuthInterface.login(HRequest.tag(opts))
 
-	var auth_login_ret: Dictionary = await HRequest.wait_async(IEOS.auth_interface_login_callback, opts)
+	var auth_login_ret: Dictionary = await HRequest.wait_async(IEOS.auth_interface_login_callback, opts, _on_auth_login_pending)
 	var auth_res: EOS.Result = auth_login_ret.result_code
 	
 	if auth_res == EOS.Result.AuthMFARequired:
@@ -517,6 +527,12 @@ func _on_connect_interface_auth_expiration(data: Dictionary):
 		connect_auth_expiring.emit()
 
 
+func _on_auth_login_pending(ret: Dictionary) -> void:
+	_log.debug("Login pending: result_code=%s" % EOS.result_str(ret.result_code))
+	if ret.get("pin_grant_info"):
+		pin_grant_requested.emit(ret.pin_grant_info)
+
+
 func _connect_account_async() -> bool:
 	_log.debug("Connecting account to Epic Game Services...")
 
@@ -542,7 +558,7 @@ func _continue_login_async(continuance_token: EOSGContinuanceToken) -> bool:
 	link_opts.continuance_token = continuance_token
 	EOS.Auth.AuthInterface.link_account(HRequest.tag(link_opts))
 
-	var link_ret: Dictionary = await HRequest.wait_async(IEOS.auth_interface_link_account_callback, link_opts)
+	var link_ret: Dictionary = await HRequest.wait_async(IEOS.auth_interface_link_account_callback, link_opts, _on_auth_login_pending)
 	if not EOS.is_success(link_ret):
 		_log.error("Failed to link account: result_code=%s" % EOS.result_str(link_ret))
 		_emit_login_auth_error(link_ret.result_code)
