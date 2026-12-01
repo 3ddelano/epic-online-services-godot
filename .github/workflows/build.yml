@@ -146,10 +146,6 @@ jobs:
           path: thirdparty/eos-sdk
           ref: "819cd0ffb3be1b28576bb9f23c502bec6c182d6b"
 
-      - name: (Windows) Install mingw64
-        if: ${{ matrix.platform == 'windows' }}
-        uses: 3ddelano/setup-mingw@patch-1
-
       - name: (Linux) Install dependencies
         if: ${{ matrix.platform == 'linux' }}
         run: |
