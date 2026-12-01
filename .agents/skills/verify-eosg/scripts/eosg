@@ -258,8 +258,26 @@ def stop_display() -> None:
         os.kill(pid, signal.SIGTERM)
 
 
+CLASS_CACHE = SAMPLE / ".godot" / "global_script_class_cache.cfg"
+CLASS_NAME_RE = re.compile(r"^class_name\s", re.M)
+
+
+def import_state() -> tuple[str, str]:
+    if not (SAMPLE / ".godot").is_dir():
+        return "pending", "start will run --import first"
+    if not CLASS_CACHE.exists():
+        return "stale", "no global class cache; start re-imports"
+    cache_m = CLASS_CACHE.stat().st_mtime
+    for f in SAMPLE.rglob("*.gd"):
+        if ".godot" in f.parts or f.stat().st_mtime <= cache_m:
+            continue
+        if CLASS_NAME_RE.search(f.read_text(errors="replace")):
+            return "stale", f"{f.relative_to(REPO)} declares a class_name newer than the class cache; start re-imports"
+    return "ok", "sample/.godot present"
+
+
 def ensure_imported(godot: str, log_path: Path) -> bool:
-    if (SAMPLE / ".godot").is_dir():
+    if import_state()[0] == "ok":
         return False
     with open(log_path, "w") as f:
         subprocess.run([godot, "--headless", "--path", str(SAMPLE), "--import"], stdout=f, stderr=subprocess.STDOUT, timeout=600)
@@ -455,8 +473,8 @@ def cmd_status(a) -> int:
     dst, ddetail = display_state()
     checks.append({"check": "display", "status": dst, "detail": ddetail})
     blocking |= dst == "FAIL"
-    imported = (SAMPLE / ".godot").is_dir()
-    checks.append({"check": "import", "status": "ok" if imported else "pending", "detail": "sample/.godot present" if imported else "start will run --import first"})
+    ist, idetail = import_state()
+    checks.append({"check": "import", "status": ist, "detail": idetail})
     checks.append({"check": "devauth", "status": "up" if devauth_up() else "down",
                    "detail": f"{DEVAUTH_HOST}:{DEVAUTH_PORT} " + ("listening" if devauth_up() else "not listening; only --devuser logins need it")})
     rows = [instance_state(n) for n in instance_names()]

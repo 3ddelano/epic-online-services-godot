@@ -32,7 +32,8 @@ $E start client --devuser=<cred2>  # second instance, next window quadrant
 
 - Rebuilds with `scons dev_build=yes` first if any file in `src/` is newer than the platform's
   debug library (log in the evidence folder). Pass `--no-build` when someone else is mid-edit in `src/`.
-- Runs `--headless --import` once if `sample/.godot/` is missing.
+- Runs `--headless --import` if `sample/.godot/` is missing, or if a script declaring a
+  `class_name` is newer than Godot's global class cache (otherwise new classes fail to parse).
 - Idempotent: starting a running instance reports its state and changes nothing.
 - `--devuser` fails fast with `devauth_down` if nothing listens on `localhost:4545`. On macOS,
   only the user can fix that: run the EOS Dev Auth Tool, log in, and name a credential. On Linux,
