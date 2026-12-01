@@ -6,6 +6,7 @@ shared_enums = { AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatComm
 [functions]
 BeginSession = {}
 EndSession = {}
+GetModuleBuildId = {}
 GetProtectMessageOutputLength = {}
 ReceiveMessageFromPeer = {}
 ReceiveMessageFromServer = {}
