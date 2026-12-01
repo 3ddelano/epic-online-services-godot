@@ -14,7 +14,7 @@ const MAP_NEW_YORK = preload("res://game/maps/map_new_york.tscn")
 @onready var _canvas_layer: CanvasLayer = $Game/CanvasLayer
 
 
-var peer = EOSGMultiplayerPeer.new()
+var peer: EOSGMultiplayerPeer
 
 func _ready() -> void:
 	Store.network = self
@@ -25,10 +25,17 @@ func _ready() -> void:
 
 func create_server():
 	print("Creating server...")
+	_reset_peer()
 	peer.create_server(Store.GAME_SOCKET_NAME)
 	peer.peer_connected.connect(_on_peer_connected)
-	peer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.multiplayer_peer = peer
+
+
+func close_peer():
+	if peer:
+		peer.close()
+		peer = null
+	multiplayer.multiplayer_peer = null
 
 
 func start_game(map: LobbiesView.Maps):
@@ -40,8 +47,8 @@ func start_game(map: LobbiesView.Maps):
 
 func join_game(remote_puid: String):
 	print("Joining game: remote_puid=%s" % remote_puid)
+	_reset_peer()
 	peer.create_client(Store.GAME_SOCKET_NAME, remote_puid)
-	peer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.multiplayer_peer = peer
 	_show_map()
 
@@ -53,6 +60,12 @@ func add_score(peer_id: int, amt: int):
 		player.score += amt
 	Store.player_score_changed.emit()
 
+
+
+func _reset_peer():
+	close_peer()
+	peer = EOSGMultiplayerPeer.new()
+	peer.peer_disconnected.connect(_on_peer_disconnected)
 
 
 func _on_peer_connected(peer_id: int):

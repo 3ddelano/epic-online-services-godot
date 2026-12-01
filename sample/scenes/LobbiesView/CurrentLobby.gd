@@ -44,12 +44,14 @@ func update(lobby: HLobby):
 	cached_lobby = lobby
 	Store.current_lobby = cached_lobby
 	
-	if cached_lobby.is_valid():
-		if cached_lobby.is_owner():
-			Store.network.create_server()
+	if cached_lobby.is_valid() and cached_lobby.is_owner():
+		Store.network.create_server()
+	else:
+		Store.network.close_peer()
 	
 	cached_lobby.lobby_updated.connect(_update)
 	cached_lobby.kicked_from_lobby.connect(func():
+		Store.network.close_peer()
 		_reset()
 		hide()
 	)
@@ -57,6 +59,8 @@ func update(lobby: HLobby):
 	cached_lobby.lobby_owner_changed.connect(func():
 		if not cached_lobby.is_owner():
 			return
+
+		Store.network.create_server()
 
 		var mem = cached_lobby.get_owner()
 		if not mem:
