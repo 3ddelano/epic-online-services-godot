@@ -409,7 +409,8 @@ void EOSGMultiplayerPeer::accept_all_connection_requests() {
     ERR_FAIL_COND_MSG(active_mode == MODE_CLIENT, "Clients are not allowed to accept connection requests.");
     ERR_FAIL_NULL_MSG(s_local_user_id, "Cannot accept connection requests. Local user id has not been set.");
 
-    for (const EOS_ProductUserId &remote_user_id : pending_connection_requests) {
+    List<EOS_ProductUserId> requests = pending_connection_requests;
+    for (const EOS_ProductUserId &remote_user_id : requests) {
         String remote_user_id_str = eosg_product_user_id_to_string(remote_user_id);
         accept_connection_request(remote_user_id_str);
     }
@@ -424,7 +425,8 @@ void EOSGMultiplayerPeer::deny_all_connection_requests() {
     if (active_mode == MODE_NONE || active_mode == MODE_CLIENT)
         return;
 
-    for (const EOS_ProductUserId &remote_user_id : pending_connection_requests) {
+    List<EOS_ProductUserId> requests = pending_connection_requests;
+    for (const EOS_ProductUserId &remote_user_id : requests) {
         String remote_user_id_str = eosg_product_user_id_to_string(remote_user_id);
         deny_connection_request(remote_user_id_str);
     }
