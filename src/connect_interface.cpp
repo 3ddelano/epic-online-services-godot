@@ -27,12 +27,11 @@ void IEOS::connect_interface_login(Ref<RefCounted> p_options) {
 
     EOS_Connect_UserLoginInfo userLoginInfo;
     memset(&userLoginInfo, 0, sizeof(userLoginInfo));
+    userLoginInfo.ApiVersion = EOS_CONNECT_USERLOGININFO_API_LATEST;
     if (!p_display_name.is_empty()) {
-        userLoginInfo.ApiVersion = EOS_CONNECT_USERLOGININFO_API_LATEST;
         userLoginInfo.DisplayName = display_name.get_data();
     }
     if (!p_nsa_id_token.is_empty()) {
-        userLoginInfo.ApiVersion = EOS_CONNECT_USERLOGININFO_API_LATEST;
         userLoginInfo.NsaIdToken = nsa_id_token.get_data();
     }
 
@@ -40,7 +39,7 @@ void IEOS::connect_interface_login(Ref<RefCounted> p_options) {
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CONNECT_LOGIN_API_LATEST;
     options.Credentials = &credentials;
-    if (!p_display_name.is_empty()) {
+    if (!p_display_name.is_empty() || !p_nsa_id_token.is_empty()) {
         options.UserLoginInfo = &userLoginInfo;
     }
 
