@@ -4363,10 +4363,6 @@ class AntiCheatClient:
 
 		var path_to_bin_file: String
 
-	class GetModuleBuildIdOptions extends BaseClass:
-		func _init():
-			super._init("GetModuleBuildIdOptions")
-
 	class ProtectMessageOptions extends BaseClass:
 		func _init():
 			super._init("ProtectMessageOptions")
@@ -4391,6 +4387,10 @@ class AntiCheatClient:
 	class EndSessionOptions extends BaseClass:
 		func _init():
 			super._init("EndSessionOptions")
+
+	class GetModuleBuildIdOptions extends BaseClass:
+		func _init():
+			super._init("GetModuleBuildIdOptions")
 
 	class GetProtectMessageOutputLengthOptions extends BaseClass:
 		func _init():
@@ -4446,7 +4446,7 @@ class AntiCheatClient:
 		static func end_session(options: EndSessionOptions = EndSessionOptions.new()) -> Result:
 			return IEOS.anticheat_client_interface_end_session(options)
 
-		static func get_module_build_id(options: GetModuleBuildIdOptions) -> int:
+		static func get_module_build_id(options: GetModuleBuildIdOptions = GetModuleBuildIdOptions.new()) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_module_build_id(options)
 
 		static func get_protect_message_output_length(options: GetProtectMessageOutputLengthOptions) -> Dictionary:

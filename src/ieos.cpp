@@ -12,7 +12,6 @@ void IEOS::_bind_methods() {
 
 #include "gen/achievements_interface_bind_methods.h"
     IEOS_BIND_METHOD(anticheat_client_interface_add_external_integrity_catalog);
-    IEOS_BIND_METHOD(anticheat_client_interface_get_module_build_id);
     IEOS_BIND_METHOD(anticheat_client_interface_is_available);
     IEOS_BIND_METHOD(anticheat_client_interface_protect_message);
     IEOS_BIND_METHOD(anticheat_client_interface_unprotect_message);

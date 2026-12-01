@@ -25,6 +25,21 @@ int IEOS::anticheat_client_interface_end_session(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_AntiCheatClient_EndSession(s_antiCheatClientInterface, &options));
 }
 
+Dictionary IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
+    EOS_AntiCheatClient_GetModuleBuildIdOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_GETMODULEBUILDID_API_LATEST;
+
+    uint32_t outModuleBuildId = {};
+    EOS_EResult res = EOS_AntiCheatClient_GetModuleBuildId(s_antiCheatClientInterface, &options, &outModuleBuildId);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["module_build_id"] = res == EOS_EResult::EOS_Success ? Variant(outModuleBuildId) : Variant();
+    return ret;
+}
+
 Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
     EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions options;
