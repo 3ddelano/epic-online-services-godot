@@ -243,6 +243,8 @@ def _union_assignments(option):
 
 
 def _callback_lines(field):
+    if field.type == "handle":
+        return [f'ret["{field.name}"] = {field.handle.converter}(data->{field.field});']
     if field.type == "echo":
         return [f'ret["{field.name}"] = client_data->get("{field.name}");']
     if field.type == "struct":
@@ -388,6 +390,8 @@ def _call_and_return(iface, function, eos_function):
         "ERR_FAIL_NULL(client_data);",
         'ret["client_data"] = client_data->get("client_data");',
         *fields,
+        *(['ret["success"] = data->ResultCode == EOS_EResult::EOS_Success;',
+           'ret["pending"] = EOS_EResult_IsOperationComplete(data->ResultCode) == EOS_FALSE;'] if function.pending else []),
         f'IEOS::get_singleton()->emit_signal_deferred("{function.godot_name}_callback", ret);',
     ]
     if not function.async_result:
