@@ -185,18 +185,20 @@ jobs:
         if: ${{ matrix.platform != 'ios' }}
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
-          SCONS_CACHE_LIMIT: 7168
         run: |
+          touch .scons-cache-start && sleep 1
           scons target='${{ matrix.target }}' platform='${{ matrix.platform }}' arch='${{ matrix.arch }}' dev_build='${{ matrix.dev_build }}'
+          find "$SCONS_CACHE" -mindepth 2 -type f ! -newer .scons-cache-start -delete
 
       - name: (iOS) Compile extension
         shell: sh
         if: ${{ matrix.platform == 'ios' }}
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
-          SCONS_CACHE_LIMIT: 7168
         run: |
+          touch .scons-cache-start && sleep 1
           chmod +x ./build-ios.sh && ./build-ios.sh
+          find "$SCONS_CACHE" -mindepth 2 -type f ! -newer .scons-cache-start -delete
 
       - name: Copy extra files to addon folder
         shell: sh
