@@ -63,7 +63,11 @@ func get_active_session(p_session_name: String) -> EOSGActiveSession:
 func join_async(session: EOSGSessionDetails, session_name: String, presence_enabled = false) -> bool:
 	if not session:
 		return false
-	var session_id = session.copy_info().info.session_id
+	var info_ret: Dictionary = session.copy_info()
+	if not info_ret.get("info"):
+		_log.error("Failed to copy session info: result_code=%s" % EOS.result_str(info_ret.get("result_code", EOS.Result.InvalidParameters)))
+		return false
+	var session_id = info_ret.info.session_id
 	_log.debug("Joining session... session_name=%s, session_id=%s" % [session_name, session_id])
 
 	var opts = EOS.Sessions.JoinSessionOptions.new()
