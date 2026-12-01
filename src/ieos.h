@@ -146,8 +146,6 @@ public:
 #include "gen/auth_interface_methods.h"
     void auth_interface_verify_user_auth(Ref<RefCounted> _options);
 
-    void connect_interface_login(Ref<RefCounted> options);
-    void connect_interface_verify_id_token(Ref<RefCounted> options);
 #include "gen/connect_interface_methods.h"
 
 #include "gen/achievements_interface_methods.h"

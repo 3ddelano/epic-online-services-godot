@@ -153,24 +153,8 @@ class Connect:
 		func _init():
 			super._init("Credentials")
 
-		var type: ExternalCredentialType = -1
 		var token = null
-
-	class UserLoginInfo extends BaseClass:
-		func _init():
-			super._init("UserLoginInfo")
-
-		var display_name: String
-		var nsa_id_token: String
-
-	class LoginOptions extends BaseClass:
-		func _init():
-			super._init("LoginOptions")
-
-		var credentials: Credentials
-		var user_login_info: UserLoginInfo
-
-		var client_data = null
+		var type: ExternalCredentialType = -1
 
 	class IdToken extends BaseClass:
 		func _init():
@@ -179,13 +163,12 @@ class Connect:
 		var product_user_id: String
 		var json_web_token: String
 
-	class VerifyIdTokenOptions extends BaseClass:
+	class UserLoginInfo extends BaseClass:
 		func _init():
-			super._init("VerifyIdTokenOptions")
+			super._init("UserLoginInfo")
 
-		var id_token: IdToken
-
-		var client_data = null
+		var display_name: String
+		var nsa_id_token: String
 
 	class CopyIdTokenOptions extends BaseClass:
 		func _init():
@@ -273,6 +256,15 @@ class Connect:
 
 		var client_data = null
 
+	class LoginOptions extends BaseClass:
+		func _init():
+			super._init("LoginOptions")
+
+		var credentials: Credentials
+		var user_login_info: UserLoginInfo
+
+		var client_data = null
+
 	class LogoutOptions extends BaseClass:
 		func _init():
 			super._init("LogoutOptions")
@@ -317,6 +309,14 @@ class Connect:
 			super._init("UnlinkAccountOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+
+		var client_data = null
+
+	class VerifyIdTokenOptions extends BaseClass:
+		func _init():
+			super._init("VerifyIdTokenOptions")
+
+		var id_token: IdToken
 
 		var client_data = null
 

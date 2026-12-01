@@ -23,3 +23,7 @@ static Variant eosg_connect_id_token_to_dict_and_release(EOS_Connect_IdToken *id
     EOS_Connect_IdToken_Release(id_token);
     return ret;
 }
+
+static Variant eosg_connect_continuance_token_to_wrapper(EOS_ContinuanceToken p_continuance_token) {
+    EOSG_EOS_HANDLE_TO_WRAPPER(p_continuance_token, EOSGContinuanceToken);
+}
