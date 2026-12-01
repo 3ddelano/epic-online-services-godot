@@ -25,8 +25,6 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(auth_interface_verify_id_token);
 #include "gen/auth_interface_bind_methods.h"
     IEOS_BIND_METHOD(auth_interface_verify_user_auth);
-    IEOS_BIND_METHOD(connect_interface_login);
-    IEOS_BIND_METHOD(connect_interface_verify_id_token);
 #include "gen/connect_interface_bind_methods.h"
 #include "gen/custom_invites_interface_bind_methods.h"
 #include "gen/ecom_interface_bind_methods.h"
@@ -88,9 +86,7 @@ void IEOS::_bind_methods() {
 #include "gen/auth_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(auth_interface_verify_user_auth_callback);
     IEOS_BIND_SIGNAL(connect_interface_auth_expiration);
-    IEOS_BIND_SIGNAL(connect_interface_login_callback);
     IEOS_BIND_SIGNAL(connect_interface_login_status_changed);
-    IEOS_BIND_SIGNAL(connect_interface_verify_id_token_callback);
 #include "gen/connect_interface_bind_signals.h"
 #include "gen/custom_invites_interface_bind_signals.h"
 #include "gen/ecom_interface_bind_signals.h"
