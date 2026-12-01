@@ -36,9 +36,9 @@ var _log = HLog.logger("HLobbies")
 ## Create a new lobby. Returns [HLobby] or [null]
 func create_lobby_async(opts: EOS.Lobby.CreateLobbyOptions) -> HLobby:
 	_log.debug("Creating lobby...")
-	EOS.Lobby.LobbyInterface.create_lobby(opts)
+	EOS.Lobby.LobbyInterface.create_lobby(HRequest.tag(opts))
 
-	var ret = await IEOS.lobby_interface_create_lobby_callback
+	var ret = await HRequest.wait_async(IEOS.lobby_interface_create_lobby_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to create lobby: %s" % EOS.result_str(ret))
 		return null
@@ -60,9 +60,9 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 	opts.lobby_id = lobby_id
 	opts.presence_enabled = presence_enabled
 	opts.local_rtc_options = local_rtc_options
-	EOS.Lobby.LobbyInterface.join_lobby_by_id(opts)
+	EOS.Lobby.LobbyInterface.join_lobby_by_id(HRequest.tag(opts))
 
-	var ret = await IEOS.lobby_interface_join_lobby_by_id_callback
+	var ret = await HRequest.wait_async(IEOS.lobby_interface_join_lobby_by_id_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		return null
@@ -85,9 +85,9 @@ func join_async(lobby: HLobby):
 	opts.lobby_details = lobby._lobby_details
 	opts.presence_enabled = presence_enabled
 	opts.local_rtc_options = local_rtc_options
-	EOS.Lobby.LobbyInterface.join_lobby(opts)
+	EOS.Lobby.LobbyInterface.join_lobby(HRequest.tag(opts))
 
-	var ret = await IEOS.lobby_interface_join_lobby_callback
+	var ret = await HRequest.wait_async(IEOS.lobby_interface_join_lobby_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		return null

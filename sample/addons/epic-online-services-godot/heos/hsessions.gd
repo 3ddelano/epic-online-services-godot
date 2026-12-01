@@ -36,8 +36,8 @@ func update_session_async(p_session: EOSGSessionModification) -> bool:
 	
 	var opts: EOS.Sessions.UpdateSessionOptions = EOS.Sessions.UpdateSessionOptions.new()
 	opts.session_modification = p_session
-	EOS.Sessions.SessionsInterface.update_session(opts)
-	var ret = await IEOS.sessions_interface_update_session_callback
+	EOS.Sessions.SessionsInterface.update_session(HRequest.tag(opts))
+	var ret = await HRequest.wait_async(IEOS.sessions_interface_update_session_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to update session: %s" % EOS.result_str(ret))
 		return false
@@ -74,9 +74,9 @@ func join_async(session: EOSGSessionDetails, session_name: String, presence_enab
 	opts.session_details = session
 	opts.presence_enabled = presence_enabled
 	opts.session_name = session_name
-	EOS.Sessions.SessionsInterface.join_session(opts)
+	EOS.Sessions.SessionsInterface.join_session(HRequest.tag(opts))
 
-	var ret = await IEOS.sessions_interface_join_session_callback
+	var ret = await HRequest.wait_async(IEOS.sessions_interface_join_session_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to join session session_id=%s: result_code=%s" % [session_id, EOS.result_str(ret)])
 		return false
