@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import subprocess
 
 env = SConscript("godot-cpp/SConstruct")
 
@@ -78,7 +79,7 @@ def on_complete(target, source, env):
 		copy_file(eos_sdk_folder + "Bin/libEOSSDK-Mac-Shipping.dylib", framework_folder + f"/libEOSSDK-Mac-Shipping.dylib")
 		lib_path = f"{framework_folder}/{lib_name}.{platform}.{build_target}"
 		print(f"Updating libEOSSDK-Mac-Shipping.dylib path in {lib_path}")
-		os.system(f"install_name_tool -change @rpath/libEOSSDK-Mac-Shipping.dylib @loader_path/libEOSSDK-Mac-Shipping.dylib {lib_path}")
+		return subprocess.call(["install_name_tool", "-change", "@rpath/libEOSSDK-Mac-Shipping.dylib", "@loader_path/libEOSSDK-Mac-Shipping.dylib", lib_path])
 
 
 
@@ -106,8 +107,9 @@ elif env["platform"] == "ios":
 	
 	env.Append(ENV={'IPHONEOS_DEPLOYMENT_TARGET': '15.0'})
 
+	ios_slice = "ios-arm64-simulator" if env["ios_simulator"] else "ios-arm64"
 	env.Append(LINKFLAGS=[
-		"-F", plugin_bin_folder + f"/ios/EOSSDK.xcframework/ios-arm64{"-simulator" if env["ios_simulator"] else ""}",
+		"-F", f"{plugin_bin_folder}/ios/EOSSDK.xcframework/{ios_slice}",
 		'-framework', 'AuthenticationServices',
 		'-framework', 'EOSSDK',
 	])
