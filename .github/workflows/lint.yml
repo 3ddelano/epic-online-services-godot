@@ -5,6 +5,8 @@ on:
     branches:
       - "*"
   pull_request:
+permissions:
+  contents: read
 jobs:
   no-comments:
     runs-on: ubuntu-24.04
@@ -14,6 +16,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Check for new comments
         run: python3 scripts/check_comments.py
       - name: Check the baseline did not grow
@@ -26,5 +29,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Check C++ formatting
         run: pipx run pre-commit run clang-format --all-files --show-diff-on-failure

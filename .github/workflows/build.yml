@@ -7,6 +7,8 @@ on:
     tags:
       - "*"
   pull_request:
+permissions:
+  contents: read
 jobs:
   build:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
@@ -135,6 +137,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: false
+          persist-credentials: false
 
       - name: Get godot-cpp submodule commit
         id: godot_cpp
@@ -149,6 +152,7 @@ jobs:
           repository: godotengine/godot-cpp
           path: godot-cpp
           submodules: recursive
+          persist-credentials: false
           ref: ${{ matrix.godot_cpp_ref || steps.godot_cpp.outputs.sha }}
 
       - name: Checkout private EOS SDK mirror repo
@@ -158,10 +162,11 @@ jobs:
           repository: 3ddelano/eos-sdk-mirror
           path: thirdparty/eos-sdk
           ref: "819cd0ffb3be1b28576bb9f23c502bec6c182d6b"
+          persist-credentials: false
 
       - name: (Android) Install dependencies
         if: ${{ matrix.platform == 'android' }}
-        uses: nttld/setup-ndk@v1
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
         with:
           ndk-version: r28b
           link-to-sdk: true
@@ -236,6 +241,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: false
+          persist-credentials: false
 
       - name: Checkout private EOS SDK mirror repo
         uses: actions/checkout@v4
@@ -244,6 +250,7 @@ jobs:
           repository: 3ddelano/eos-sdk-mirror
           path: thirdparty/eos-sdk
           ref: "819cd0ffb3be1b28576bb9f23c502bec6c182d6b"
+          persist-credentials: false
 
       - name: Check generated bindings
         run: python scripts/gen --check
@@ -362,7 +369,7 @@ jobs:
           cd ..
 
       - name: Create draft release and upload assets
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         if: startsWith(github.ref, 'refs/tags/')
         with:
           tag_name: ${{ github.ref_name }}
