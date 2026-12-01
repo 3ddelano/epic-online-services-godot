@@ -240,15 +240,7 @@ static Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *att
 
 #include "gen/playerdatastorage_interface_utils.h"
 
-static Variant eosg_playerdatastorage_file_tranfer_request_to_wrapper(EOS_HPlayerDataStorageFileTransferRequest request) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGPlayerDataStorageFileTransferRequest);
-}
-
 #include "gen/titlestorage_interface_utils.h"
-
-static Variant eosg_titlestorage_file_tranfer_request_to_wrapper(EOS_HTitleStorageFileTransferRequest request) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGTitleStorageFileTransferRequest);
-}
 
 #include "gen/sanctions_interface_utils.h"
 

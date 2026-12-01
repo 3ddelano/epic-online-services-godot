@@ -1,6 +1,6 @@
 #pragma once
-#include "eosg_file_transfer_request.h"
 #include "godot_cpp/classes/ref_counted.hpp"
+#include "godot_cpp/variant/callable_method_pointer.hpp"
 
 namespace godot {
 
@@ -19,7 +19,16 @@ private:
         BIND_VIRTUAL_METHOD(EOSGFileTransferRequest, get_filename);
         BIND_VIRTUAL_METHOD(EOSGFileTransferRequest, cancel_request);
 #endif
+
+        ADD_SIGNAL(MethodInfo("read_file_data", PropertyInfo(Variant::DICTIONARY, "data")));
+        ADD_SIGNAL(MethodInfo("write_file_data", PropertyInfo(Variant::DICTIONARY, "data")));
+        ADD_SIGNAL(MethodInfo("file_transfer_progress", PropertyInfo(Variant::DICTIONARY, "data")));
+        ADD_SIGNAL(MethodInfo("completed", PropertyInfo(Variant::DICTIONARY, "data")));
     };
+
+    void _emit_kept_alive(const Variant &p_self, const StringName &p_signal, const Dictionary &p_data) {
+        emit_signal(p_signal, p_data);
+    }
 
 public:
     virtual int get_file_request_state() {
@@ -30,6 +39,10 @@ public:
     }
     virtual int cancel_request() {
         return -1;
+    }
+
+    void emit_signal_deferred(const StringName &p_signal, const Dictionary &p_data) {
+        callable_mp(this, &EOSGFileTransferRequest::_emit_kept_alive).call_deferred(Ref<EOSGFileTransferRequest>(this), p_signal, p_data);
     }
 
     EOSGFileTransferRequest(){};

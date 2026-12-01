@@ -88,7 +88,11 @@ protected:
 
     std::unordered_map<std::string, void *> anticheat_client_map;
 
-    HashMap<uint64_t, Ref<RefCounted>> pending_requests;
+    struct PendingRequest {
+        Ref<RefCounted> options;
+        Ref<EOSGFileTransferRequest> transfer_request;
+    };
+    HashMap<uint64_t, PendingRequest> pending_requests;
     uint64_t last_request_id = 0;
 
 public:
@@ -108,8 +112,10 @@ public:
         call_deferred("emit_signal", p_signal, p_args...);
     }
 
-    void *begin_request(const Ref<RefCounted> &p_options);
+    void *begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGFileTransferRequest> &p_transfer_request = Ref<EOSGFileTransferRequest>());
     Ref<RefCounted> get_request(void *p_client_data) const;
+    Ref<EOSGFileTransferRequest> get_transfer_request(void *p_client_data) const;
+    void emit_transfer_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const;
     Ref<RefCounted> finish_request(void *p_client_data, EOS_EResult p_result_code);
     void drop_requests();
     void detach_requests();
