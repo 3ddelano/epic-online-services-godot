@@ -1,6 +1,7 @@
 name = "Connect"
 constants = { CONNECT_TIME_UNDEFINED = "EOS_CONNECT_TIME_UNDEFINED" }
 shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", ExternalCredentialType = "EOS_EExternalCredentialType", LoginStatus = "EOS_ELoginStatus" }
+manual = ["AddNotifyAuthExpiration", "AddNotifyLoginStatusChanged"]
 
 [functions]
 CopyIdToken = {}

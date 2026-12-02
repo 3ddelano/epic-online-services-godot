@@ -1,6 +1,7 @@
 name = "Auth"
 enums = { AuthTokenType = "EOS_EAuthTokenType", LinkAccountFlags = "EOS_ELinkAccountFlags", ScopeFlags = "EOS_EAuthScopeFlags" }
 shared_enums = { LoginStatus = "EOS_ELoginStatus" }
+manual = ["AddNotifyLoginStatusChanged", "CopyUserAuthToken", "Login", "VerifyIdToken", "VerifyUserAuth"]
 
 [functions]
 CopyIdToken = { local_user_defaults = ["AccountId"] }

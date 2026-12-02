@@ -26,16 +26,26 @@ def _write(path, text):
         f.write(text)
 
 
+def _hand_written():
+    sources = sorted([*(REPO / "src").glob("*.cpp"), *(REPO / "src").glob("*.h")])
+    return "\n".join(_read(p) for p in sources)
+
+
 def outputs(sdk_include):
     sdk = eos_sdk.load(sdk_include)
     files = {}
     eos_gd = _read(EOS_GD)
+    hand_written = _hand_written()
     ifaces = []
     for spec in sorted(SPECS.glob("*.toml")):
-        iface = model.load(spec, sdk)
+        iface = model.load(spec, sdk, hand_written)
         ifaces.append(iface)
         files.update(render_cpp.render(iface, GEN_DIR))
         eos_gd = render_gd.splice(eos_gd, iface, render_gd.render(iface))
+    model.check_handles(sdk, ifaces)
+    stale = render_gd.stale_regions(eos_gd, ifaces)
+    if stale:
+        raise render_gd.SpliceError(f"eos.gd has generated regions {stale} that no spec produces, delete them")
     files.update(render_cpp.render_handles(ifaces, GEN_DIR))
     files[EOS_GD] = eos_gd
     return files

@@ -2,6 +2,24 @@ name = "P2P"
 handle = "s_p2pInterface"
 prefix = "p2p"
 enums = { ConnectionClosedReason = "EOS_EConnectionClosedReason", ConnectionEstablishedType = "EOS_EConnectionEstablishedType", NATType = "EOS_ENATType", NetworkType = "EOS_ENetworkConnectionType", PacketReliability = "EOS_EPacketReliability", RelayControl = "EOS_ERelayControl" }
+manual = [
+  "AcceptConnection",
+  "AddNotifyIncomingPacketQueueFull",
+  "AddNotifyPeerConnectionClosed",
+  "AddNotifyPeerConnectionEstablished",
+  "AddNotifyPeerConnectionInterrupted",
+  "AddNotifyPeerConnectionRequest",
+  "ClearPacketQueue",
+  "CloseConnection",
+  "CloseConnections",
+  "GetNextReceivedPacketSize",
+  "ReceivePacket",
+  "RemoveNotifyPeerConnectionClosed",
+  "RemoveNotifyPeerConnectionEstablished",
+  "RemoveNotifyPeerConnectionInterrupted",
+  "RemoveNotifyPeerConnectionRequest",
+  "SendPacket",
+]
 
 [functions]
 GetNATType = {}

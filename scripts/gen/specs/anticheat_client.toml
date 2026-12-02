@@ -2,6 +2,8 @@ name = "AntiCheatClient"
 prefix = "anticheat_client"
 signals = ["ClientIntegrityViolated", "MessageToPeer", "MessageToServer", "PeerActionRequired", "PeerAuthStatusChanged"]
 shared_enums = { AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform", AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType" }
+manual = ["AddExternalIntegrityCatalog", "ProtectMessage", "UnprotectMessage"]
+skip = { Reserved01 = "reserved by the SDK, must not be called" }
 
 [functions]
 BeginSession = {}

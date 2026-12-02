@@ -1,5 +1,6 @@
 name = "TitleStorage"
 prefix = "titlestorage"
+manual = ["ReadFile"]
 
 [functions]
 CopyFileMetadataAtIndex = { key = "metadata" }
