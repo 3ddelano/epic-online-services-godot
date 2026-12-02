@@ -1,0 +1,177 @@
+---
+title: RTCData
+---
+
+# RTCData
+
+GDScript: `EOS.RTCData`. C#: `EOSG.RTCData`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### DataStatus
+
+SDK: [EOS_ERTCDataStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-data-status)
+
+| Name | Value |
+| --- | --- |
+| `Unsupported` | 0 |
+| `Enabled` | 1 |
+| `Disabled` | 2 |
+
+## Functions
+
+### add_notify_data_received
+
+```gdscript
+EOS.RTCData.RTCDataInterface.add_notify_data_received(options: AddNotifyDataReceivedOptions) -> int
+```
+
+C#: `RTCData.RTCDataInterface.AddNotifyDataReceived` returns `long`.
+
+SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received)
+
+Options: `AddNotifyDataReceivedOptions` ([EOS_RTCData_AddNotifyDataReceivedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-add-notify-data-received-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+
+### add_notify_participant_updated
+
+```gdscript
+EOS.RTCData.RTCDataInterface.add_notify_participant_updated(options: AddNotifyParticipantUpdatedOptions) -> int
+```
+
+C#: `RTCData.RTCDataInterface.AddNotifyParticipantUpdated` returns `long`.
+
+SDK: [EOS_RTCData_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated)
+
+Options: `AddNotifyParticipantUpdatedOptions` ([EOS_RTCData_AddNotifyParticipantUpdatedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-add-notify-participant-updated-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+
+### remove_notify_data_received
+
+```gdscript
+EOS.RTCData.RTCDataInterface.remove_notify_data_received(notification_id: int) -> void
+```
+
+C#: `RTCData.RTCDataInterface.RemoveNotifyDataReceived` returns `void`.
+
+SDK: [EOS_RTCData_RemoveNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-remove-notify-data-received)
+
+### remove_notify_participant_updated
+
+```gdscript
+EOS.RTCData.RTCDataInterface.remove_notify_participant_updated(notification_id: int) -> void
+```
+
+C#: `RTCData.RTCDataInterface.RemoveNotifyParticipantUpdated` returns `void`.
+
+SDK: [EOS_RTCData_RemoveNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-remove-notify-participant-updated)
+
+### send_data
+
+```gdscript
+EOS.RTCData.RTCDataInterface.send_data(options: SendDataOptions) -> Result
+```
+
+C#: `RTCData.RTCDataInterface.SendData` returns `Result`.
+
+SDK: [EOS_RTCData_SendData](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-send-data)
+
+Options: `SendDataOptions` ([EOS_RTCData_SendDataOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-send-data-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+| `data` | PackedByteArray |  |
+
+### update_receiving
+
+```gdscript
+EOS.RTCData.RTCDataInterface.update_receiving(options: UpdateReceivingOptions) -> EOSGRequest
+```
+
+C#: `RTCData.RTCDataInterface.UpdateReceiving` returns `Request<UpdateReceivingResult>`.
+
+SDK: [EOS_RTCData_UpdateReceiving](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-receiving)
+
+Options: `UpdateReceivingOptions` ([EOS_RTCData_UpdateReceivingOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-receiving-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+| `participant_id` | String |  |
+| `data_enabled` | bool |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `room_name` | String |
+| `participant_id` | String |
+| `data_enabled` | bool |
+
+### update_sending
+
+```gdscript
+EOS.RTCData.RTCDataInterface.update_sending(options: UpdateSendingOptions) -> EOSGRequest
+```
+
+C#: `RTCData.RTCDataInterface.UpdateSending` returns `Request<UpdateSendingResult>`.
+
+SDK: [EOS_RTCData_UpdateSending](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-sending)
+
+Options: `UpdateSendingOptions` ([EOS_RTCData_UpdateSendingOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-sending-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+| `data_enabled` | bool |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `room_name` | String |
+| `data_enabled` | bool |
+
+## Notifications
+
+### rtc_data_data_received
+
+Signal on `IEOS`. C#: event `RTCData.RTCDataInterface.DataReceived`.
+
+SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received)
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `room_name` | String |
+| `data` | PackedByteArray |
+| `participant_id` | String |
+
+### rtc_data_participant_updated
+
+Signal on `IEOS`. C#: event `RTCData.RTCDataInterface.ParticipantUpdated`.
+
+SDK: [EOS_RTCData_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated)
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `room_name` | String |
+| `participant_id` | String |
+| `data_status` | int |

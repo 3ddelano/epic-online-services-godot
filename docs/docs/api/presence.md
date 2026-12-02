@@ -1,0 +1,205 @@
+---
+title: Presence
+---
+
+# Presence
+
+GDScript: `EOS.Presence`. C#: `EOSG.Presence`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### Status
+
+SDK: [EOS_Presence_EStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-presence-e-status)
+
+| Name | Value |
+| --- | --- |
+| `Offline` | 0 |
+| `Online` | 1 |
+| `Away` | 2 |
+| `ExtendedAway` | 3 |
+| `DoNotDisturb` | 4 |
+
+## Functions
+
+### copy_presence
+
+```gdscript
+EOS.Presence.PresenceInterface.copy_presence(options: CopyPresenceOptions) -> Dictionary
+```
+
+C#: `Presence.PresenceInterface.CopyPresence` returns `CopyPresenceResult`.
+
+SDK: [EOS_Presence_CopyPresence](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-copy-presence)
+
+Options: `CopyPresenceOptions` ([EOS_Presence_CopyPresenceOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-copy-presence-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `presence_info` | Dictionary (EOS_Presence_Info) |
+
+### create_presence_modification
+
+```gdscript
+EOS.Presence.PresenceInterface.create_presence_modification(options: CreatePresenceModificationOptions) -> Dictionary
+```
+
+C#: `Presence.PresenceInterface.CreatePresenceModification` returns `CreatePresenceModificationResult`.
+
+SDK: [EOS_Presence_CreatePresenceModification](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-create-presence-modification)
+
+Options: `CreatePresenceModificationOptions` ([EOS_Presence_CreatePresenceModificationOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-create-presence-modification-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `presence_modification` | EOSGPresenceModification |
+
+### get_join_info
+
+```gdscript
+EOS.Presence.PresenceInterface.get_join_info(options: GetJoinInfoOptions) -> Dictionary
+```
+
+C#: `Presence.PresenceInterface.GetJoinInfo` returns `GetJoinInfoResult`.
+
+SDK: [EOS_Presence_GetJoinInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-get-join-info)
+
+Options: `GetJoinInfoOptions` ([EOS_Presence_GetJoinInfoOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-get-join-info-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `join_info` | String |
+
+### has_presence
+
+```gdscript
+EOS.Presence.PresenceInterface.has_presence(options: HasPresenceOptions) -> bool
+```
+
+C#: `Presence.PresenceInterface.HasPresence` returns `bool`.
+
+SDK: [EOS_Presence_HasPresence](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-has-presence)
+
+Options: `HasPresenceOptions` ([EOS_Presence_HasPresenceOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-has-presence-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+### query_presence
+
+```gdscript
+EOS.Presence.PresenceInterface.query_presence(options: QueryPresenceOptions) -> EOSGRequest
+```
+
+C#: `Presence.PresenceInterface.QueryPresence` returns `Request<QueryPresenceResult>`.
+
+SDK: [EOS_Presence_QueryPresence](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-query-presence)
+
+Options: `QueryPresenceOptions` ([EOS_Presence_QueryPresenceOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-query-presence-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
+
+### set_presence
+
+```gdscript
+EOS.Presence.PresenceInterface.set_presence(options: SetPresenceOptions) -> EOSGRequest
+```
+
+C#: `Presence.PresenceInterface.SetPresence` returns `Request<SetPresenceResult>`.
+
+SDK: [EOS_Presence_SetPresence](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-set-presence)
+
+Options: `SetPresenceOptions` ([EOS_Presence_SetPresenceOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-set-presence-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `presence_modification` | EOSGPresenceModification |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `rich_presence_result_code` | Result |
+
+## Notifications
+
+### presence_interface_join_game_accepted_callback
+
+Signal on `IEOS`. C#: event `Presence.PresenceInterface.JoinGameAccepted`.
+
+SDK: [EOS_Presence_AddNotifyJoinGameAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `join_info` | String |
+| `target_user_id` | String |
+| `ui_event_id` | int |
+
+### presence_interface_presence_changed_callback
+
+Signal on `IEOS`. C#: event `Presence.PresenceInterface.OnPresenceChanged`.
+
+SDK: [EOS_Presence_AddNotifyOnPresenceChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `presence_user_id` | String |
+
+## EOSGPresenceModification
+
+C#: `PresenceModification`. Released with [EOS_PresenceModification_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-release).
+
+| Method | SDK |
+| --- | --- |
+| `delete_data(records: Array) -> Result` | [EOS_PresenceModification_DeleteData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-delete-data) |
+| `set_data(records: Array) -> Result` | [EOS_PresenceModification_SetData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-data) |
+| `set_join_info(join_info: String) -> Result` | [EOS_PresenceModification_SetJoinInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-join-info) |
+| `set_raw_rich_text(rich_text: String) -> Result` | [EOS_PresenceModification_SetRawRichText](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-raw-rich-text) |
+| `set_status(status: Status) -> Result` | [EOS_PresenceModification_SetStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-status) |
+| `set_template_data(key: String, value: Variant) -> Result` | [EOS_PresenceModification_SetTemplateData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-template-data) |
+| `set_template_id(template_id: String) -> Result` | [EOS_PresenceModification_SetTemplateId](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-template-id) |

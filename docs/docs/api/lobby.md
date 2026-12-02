@@ -1,0 +1,823 @@
+---
+title: Lobby
+---
+
+# Lobby
+
+GDScript: `EOS.Lobby`. C#: `EOSG.Lobby`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### LobbyAttributeVisibility
+
+SDK: [EOS_ELobbyAttributeVisibility](https://dev.epicgames.com/docs/api-ref/enums/eos-e-lobby-attribute-visibility)
+
+| Name | Value |
+| --- | --- |
+| `Public` | 0 |
+| `Private` | 1 |
+
+### LobbyMemberStatus
+
+SDK: [EOS_ELobbyMemberStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-e-lobby-member-status)
+
+| Name | Value |
+| --- | --- |
+| `Joined` | 0 |
+| `Left` | 1 |
+| `Disconnected` | 2 |
+| `Kicked` | 3 |
+| `Promoted` | 4 |
+| `Closed` | 5 |
+
+### LobbyRTCRoomJoinActionType
+
+SDK: [EOS_ELobbyRTCRoomJoinActionType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-lobby-rtc-room-join-action-type)
+
+| Name | Value |
+| --- | --- |
+| `AutomaticJoin` | 0 |
+| `ManualJoin` | 1 |
+
+## Functions
+
+### copy_lobby_details
+
+```gdscript
+EOS.Lobby.LobbyInterface.copy_lobby_details(options: CopyLobbyDetailsOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.CopyLobbyDetails` returns `CopyLobbyDetailsResult`.
+
+SDK: [EOS_Lobby_CopyLobbyDetailsHandle](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle)
+
+Options: `CopyLobbyDetailsOptions` ([EOS_Lobby_CopyLobbyDetailsHandleOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_details` | EOSGLobbyDetails |
+
+### copy_lobby_details_by_invite_id
+
+```gdscript
+EOS.Lobby.LobbyInterface.copy_lobby_details_by_invite_id(options: CopyLobbyDetailsByInviteIdOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.CopyLobbyDetailsByInviteId` returns `CopyLobbyDetailsByInviteIdResult`.
+
+SDK: [EOS_Lobby_CopyLobbyDetailsHandleByInviteId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-invite-id)
+
+Options: `CopyLobbyDetailsByInviteIdOptions` ([EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-invite-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `invite_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_details` | EOSGLobbyDetails |
+
+### copy_lobby_details_by_ui_event_id
+
+```gdscript
+EOS.Lobby.LobbyInterface.copy_lobby_details_by_ui_event_id(options: CopyLobbyDetailsByUiEventIdOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.CopyLobbyDetailsByUiEventId` returns `CopyLobbyDetailsByUiEventIdResult`.
+
+SDK: [EOS_Lobby_CopyLobbyDetailsHandleByUiEventId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-ui-event-id)
+
+Options: `CopyLobbyDetailsByUiEventIdOptions` ([EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-ui-event-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `ui_event_id` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_details` | EOSGLobbyDetails |
+
+### create_lobby
+
+```gdscript
+EOS.Lobby.LobbyInterface.create_lobby(options: CreateLobbyOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.CreateLobby` returns `Request<CreateLobbyResult>`.
+
+SDK: [EOS_Lobby_CreateLobby](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby)
+
+Options: `CreateLobbyOptions` ([EOS_Lobby_CreateLobbyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `max_lobby_members` | int |  |
+| `permission_level` | LobbyPermissionLevel |  |
+| `presence_enabled` | bool | defaults to True |
+| `allow_invites` | bool | defaults to True |
+| `bucket_id` | String |  |
+| `disable_host_migration` | bool |  |
+| `enable_rtc_room` | bool |  |
+| `local_rtc_options` | Dictionary | optional |
+| `lobby_id` | String | optional |
+| `enable_join_by_id` | bool | defaults to True |
+| `rejoin_after_kick_requires_invite` | bool |  |
+| `crossplay_opt_out` | bool |  |
+| `rtc_room_join_action_type` | LobbyRTCRoomJoinActionType |  |
+| `allowed_platform_ids` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### create_lobby_search
+
+```gdscript
+EOS.Lobby.LobbyInterface.create_lobby_search(options: CreateLobbySearchOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.CreateLobbySearch` returns `CreateLobbySearchResult`.
+
+SDK: [EOS_Lobby_CreateLobbySearch](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby-search)
+
+Options: `CreateLobbySearchOptions` ([EOS_Lobby_CreateLobbySearchOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-search-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `max_results` | int | defaults to 10 |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_search` | EOSGLobbySearch |
+
+### destroy_lobby
+
+```gdscript
+EOS.Lobby.LobbyInterface.destroy_lobby(options: DestroyLobbyOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.DestroyLobby` returns `Request<DestroyLobbyResult>`.
+
+SDK: [EOS_Lobby_DestroyLobby](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-destroy-lobby)
+
+Options: `DestroyLobbyOptions` ([EOS_Lobby_DestroyLobbyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-destroy-lobby-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### get_connect_string
+
+```gdscript
+EOS.Lobby.LobbyInterface.get_connect_string(options: GetConnectStringOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.GetConnectString` returns `GetConnectStringResult`.
+
+SDK: [EOS_Lobby_GetConnectString](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-connect-string)
+
+Options: `GetConnectStringOptions` ([EOS_Lobby_GetConnectStringOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-connect-string-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `connect_string` | String |
+
+### get_invite_count
+
+```gdscript
+EOS.Lobby.LobbyInterface.get_invite_count(options: GetInviteCountOptions) -> int
+```
+
+C#: `Lobby.LobbyInterface.GetInviteCount` returns `long`.
+
+SDK: [EOS_Lobby_GetInviteCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-count)
+
+Options: `GetInviteCountOptions` ([EOS_Lobby_GetInviteCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_invite_id_by_index
+
+```gdscript
+EOS.Lobby.LobbyInterface.get_invite_id_by_index(options: GetInviteIdByIndexOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.GetInviteIdByIndex` returns `GetInviteIdByIndexResult`.
+
+SDK: [EOS_Lobby_GetInviteIdByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-id-by-index)
+
+Options: `GetInviteIdByIndexOptions` ([EOS_Lobby_GetInviteIdByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `invite_id` | String |
+
+### hard_mute_member
+
+```gdscript
+EOS.Lobby.LobbyInterface.hard_mute_member(options: HardMuteMemberOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.HardMuteMember` returns `Request<HardMuteMemberResult>`.
+
+SDK: [EOS_Lobby_HardMuteMember](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-hard-mute-member)
+
+Options: `HardMuteMemberOptions` ([EOS_Lobby_HardMuteMemberOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-hard-mute-member-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+| `target_user_id` | String |  |
+| `hard_mute` | bool |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+| `target_user_id` | String |
+
+### is_rtc_room_connected
+
+```gdscript
+EOS.Lobby.LobbyInterface.is_rtc_room_connected(options: IsRtcRoomConnectedOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.IsRtcRoomConnected` returns `IsRtcRoomConnectedResult`.
+
+SDK: [EOS_Lobby_IsRTCRoomConnected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-is-rtc-room-connected)
+
+Options: `IsRtcRoomConnectedOptions` ([EOS_Lobby_IsRTCRoomConnectedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `is_connected` | bool |
+
+### join_lobby
+
+```gdscript
+EOS.Lobby.LobbyInterface.join_lobby(options: JoinLobbyOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.JoinLobby` returns `Request<JoinLobbyResult>`.
+
+SDK: [EOS_Lobby_JoinLobby](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby)
+
+Options: `JoinLobbyOptions` ([EOS_Lobby_JoinLobbyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_details` | EOSGLobbyDetails |  |
+| `presence_enabled` | bool |  |
+| `local_rtc_options` | Dictionary | optional |
+| `crossplay_opt_out` | bool |  |
+| `rtc_room_join_action_type` | LobbyRTCRoomJoinActionType |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### join_lobby_by_id
+
+```gdscript
+EOS.Lobby.LobbyInterface.join_lobby_by_id(options: JoinLobbyByIdOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.JoinLobbyById` returns `Request<JoinLobbyByIdResult>`.
+
+SDK: [EOS_Lobby_JoinLobbyById](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby-by-id)
+
+Options: `JoinLobbyByIdOptions` ([EOS_Lobby_JoinLobbyByIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-by-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+| `presence_enabled` | bool |  |
+| `local_rtc_options` | Dictionary | optional |
+| `crossplay_opt_out` | bool |  |
+| `rtc_room_join_action_type` | LobbyRTCRoomJoinActionType |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### join_rtc_room
+
+```gdscript
+EOS.Lobby.LobbyInterface.join_rtc_room(options: JoinRTCRoomOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.JoinRtcRoom` returns `Request<JoinRtcRoomResult>`.
+
+SDK: [EOS_Lobby_JoinRTCRoom](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-rtc-room)
+
+Options: `JoinRTCRoomOptions` ([EOS_Lobby_JoinRTCRoomOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-rtc-room-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+| `local_rtc_options` | Dictionary | optional |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### kick_member
+
+```gdscript
+EOS.Lobby.LobbyInterface.kick_member(options: KickMemberOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.KickMember` returns `Request<KickMemberResult>`.
+
+SDK: [EOS_Lobby_KickMember](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-kick-member)
+
+Options: `KickMemberOptions` ([EOS_Lobby_KickMemberOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-kick-member-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+| `target_user_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### leave_lobby
+
+```gdscript
+EOS.Lobby.LobbyInterface.leave_lobby(options: LeaveLobbyOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.LeaveLobby` returns `Request<LeaveLobbyResult>`.
+
+SDK: [EOS_Lobby_LeaveLobby](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-lobby)
+
+Options: `LeaveLobbyOptions` ([EOS_Lobby_LeaveLobbyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-lobby-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### leave_rtc_room
+
+```gdscript
+EOS.Lobby.LobbyInterface.leave_rtc_room(options: LeaveRTCRoomOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.LeaveRtcRoom` returns `Request<LeaveRtcRoomResult>`.
+
+SDK: [EOS_Lobby_LeaveRTCRoom](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-rtc-room)
+
+Options: `LeaveRTCRoomOptions` ([EOS_Lobby_LeaveRTCRoomOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-rtc-room-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### parse_connect_string
+
+```gdscript
+EOS.Lobby.LobbyInterface.parse_connect_string(options: ParseConnectStringOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.ParseConnectString` returns `ParseConnectStringResult`.
+
+SDK: [EOS_Lobby_ParseConnectString](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-parse-connect-string)
+
+Options: `ParseConnectStringOptions` ([EOS_Lobby_ParseConnectStringOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-parse-connect-string-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `connect_string` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### promote_member
+
+```gdscript
+EOS.Lobby.LobbyInterface.promote_member(options: PromoteMemberOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.PromoteMember` returns `Request<PromoteMemberResult>`.
+
+SDK: [EOS_Lobby_PromoteMember](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-promote-member)
+
+Options: `PromoteMemberOptions` ([EOS_Lobby_PromoteMemberOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-promote-member-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+| `target_user_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### query_invites
+
+```gdscript
+EOS.Lobby.LobbyInterface.query_invites(options: QueryInvitesOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.QueryInvites` returns `Request<QueryInvitesResult>`.
+
+SDK: [EOS_Lobby_QueryInvites](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-query-invites)
+
+Options: `QueryInvitesOptions` ([EOS_Lobby_QueryInvitesOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-query-invites-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### reject_invite
+
+```gdscript
+EOS.Lobby.LobbyInterface.reject_invite(options: RejectInviteOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.RejectInvite` returns `Request<RejectInviteResult>`.
+
+SDK: [EOS_Lobby_RejectInvite](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-reject-invite)
+
+Options: `RejectInviteOptions` ([EOS_Lobby_RejectInviteOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-reject-invite-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `invite_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `invite_id` | String |
+
+### send_invite
+
+```gdscript
+EOS.Lobby.LobbyInterface.send_invite(options: SendInviteOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.SendInvite` returns `Request<SendInviteResult>`.
+
+SDK: [EOS_Lobby_SendInvite](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-send-invite)
+
+Options: `SendInviteOptions` ([EOS_Lobby_SendInviteOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-send-invite-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+| `target_user_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### update_lobby
+
+```gdscript
+EOS.Lobby.LobbyInterface.update_lobby(options: UpdateLobbyOptions) -> EOSGRequest
+```
+
+C#: `Lobby.LobbyInterface.UpdateLobby` returns `Request<UpdateLobbyResult>`.
+
+SDK: [EOS_Lobby_UpdateLobby](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby)
+
+Options: `UpdateLobbyOptions` ([EOS_Lobby_UpdateLobbyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `lobby_modification` | EOSGLobbyModification |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_id` | String |
+
+### update_lobby_modification
+
+```gdscript
+EOS.Lobby.LobbyInterface.update_lobby_modification(options: UpdateLobbyModificationOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.UpdateLobbyModification` returns `UpdateLobbyModificationResult`.
+
+SDK: [EOS_Lobby_UpdateLobbyModification](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby-modification)
+
+Options: `UpdateLobbyModificationOptions` ([EOS_Lobby_UpdateLobbyModificationOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-modification-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_modification` | EOSGLobbyModification |
+
+## Notifications
+
+### lobby_interface_join_lobby_accepted_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.JoinLobbyAccepted`.
+
+SDK: [EOS_Lobby_AddNotifyJoinLobbyAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `ui_event_id` | int |
+
+### lobby_interface_leave_lobby_requested_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LeaveLobbyRequested`.
+
+SDK: [EOS_Lobby_AddNotifyLeaveLobbyRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `lobby_id` | String |
+
+### lobby_interface_lobby_invite_accepted_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteAccepted`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `invite_id` | String |
+| `target_user_id` | String |
+| `lobby_id` | String |
+
+### lobby_interface_lobby_invite_received_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteReceived`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `invite_id` | String |
+| `target_user_id` | String |
+
+### lobby_interface_lobby_invite_rejected_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteRejected`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `invite_id` | String |
+| `target_user_id` | String |
+| `lobby_id` | String |
+
+### lobby_interface_lobby_member_status_received_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberStatusReceived`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyMemberStatusReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `lobby_id` | String |
+| `target_user_id` | String |
+| `current_status` | int |
+
+### lobby_interface_lobby_member_update_received_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberUpdateReceived`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyMemberUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `lobby_id` | String |
+| `target_user_id` | String |
+
+### lobby_interface_lobby_update_received_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyUpdateReceived`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `lobby_id` | String |
+
+### lobby_interface_rtc_room_connection_changed_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.RTCRoomConnectionChanged`.
+
+SDK: [EOS_Lobby_AddNotifyRTCRoomConnectionChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `lobby_id` | String |
+| `is_connected` | bool |
+| `disconnect_reason` | Result |
+
+### lobby_interface_send_lobby_native_invite_requested_callback
+
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.SendLobbyNativeInviteRequested`.
+
+SDK: [EOS_Lobby_AddNotifySendLobbyNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `ui_event_id` | int |
+| `target_native_account_type` | String |
+| `target_user_native_account_id` | String |
+| `lobby_id` | String |
+
+## EOSGLobbyDetails
+
+C#: `LobbyDetails`. Released with [EOS_LobbyDetails_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-release).
+
+| Method | SDK |
+| --- | --- |
+| `copy_attribute_by_index(attr_index: int) -> Dictionary` | [EOS_LobbyDetails_CopyAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-index) |
+| `copy_attribute_by_key(attr_key: String) -> Dictionary` | [EOS_LobbyDetails_CopyAttributeByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-key) |
+| `copy_info() -> Dictionary` | [EOS_LobbyDetails_CopyInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-info) |
+| `copy_member_attribute_by_index(target_user_id: String, attr_index: int) -> Dictionary` | [EOS_LobbyDetails_CopyMemberAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-index) |
+| `copy_member_attribute_by_key(target_user_id: String, attr_key: String) -> Dictionary` | [EOS_LobbyDetails_CopyMemberAttributeByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-key) |
+| `copy_member_info(target_user_id: String) -> Dictionary` | [EOS_LobbyDetails_CopyMemberInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-info) |
+| `get_attribute_count() -> int` | [EOS_LobbyDetails_GetAttributeCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-attribute-count) |
+| `get_lobby_owner() -> String` | [EOS_LobbyDetails_GetLobbyOwner](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-lobby-owner) |
+| `get_member_attribute_count(target_user_id: String) -> int` | [EOS_LobbyDetails_GetMemberAttributeCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-attribute-count) |
+| `get_member_by_index(member_index: int) -> String` | [EOS_LobbyDetails_GetMemberByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-by-index) |
+| `get_member_count() -> int` | [EOS_LobbyDetails_GetMemberCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-count) |
+
+## EOSGLobbyModification
+
+C#: `LobbyModification`. Released with [EOS_LobbyModification_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-release).
+
+| Method | SDK |
+| --- | --- |
+| `add_attribute(key: String, value: Variant, visibility: LobbyAttributeVisibility) -> Result` | [EOS_LobbyModification_AddAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-add-attribute) |
+| `add_member_attribute(key: String, value: Variant, visibility: LobbyAttributeVisibility) -> Result` | [EOS_LobbyModification_AddMemberAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-add-member-attribute) |
+| `remove_attribute(key: String) -> Result` | [EOS_LobbyModification_RemoveAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-remove-attribute) |
+| `remove_member_attribute(key: String) -> Result` | [EOS_LobbyModification_RemoveMemberAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-remove-member-attribute) |
+| `set_allowed_platform_ids(allowed_platform_ids: Array) -> Result` | [EOS_LobbyModification_SetAllowedPlatformIds](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-allowed-platform-ids) |
+| `set_bucket_id(bucket_id: String) -> Result` | [EOS_LobbyModification_SetBucketId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-bucket-id) |
+| `set_invites_allowed(invites_allowed: bool) -> Result` | [EOS_LobbyModification_SetInvitesAllowed](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-invites-allowed) |
+| `set_max_members(max_members: int) -> Result` | [EOS_LobbyModification_SetMaxMembers](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-max-members) |
+| `set_permission_level(permission_level: LobbyPermissionLevel) -> Result` | [EOS_LobbyModification_SetPermissionLevel](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-permission-level) |
+
+## EOSGLobbySearch
+
+C#: `LobbySearch`. Released with [EOS_LobbySearch_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-release).
+
+| Method | SDK |
+| --- | --- |
+| `copy_search_result_by_index(lobby_index: int) -> Dictionary` | [EOS_LobbySearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index) |
+| `find(local_user_id: String) -> EOSGRequest` | [EOS_LobbySearch_Find](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-find) |
+| `get_search_result_count() -> int` | [EOS_LobbySearch_GetSearchResultCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-get-search-result-count) |
+| `remove_parameter(key: String, comparison_op: ComparisonOp) -> Result` | [EOS_LobbySearch_RemoveParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-remove-parameter) |
+| `set_lobby_id(lobby_id: String) -> Result` | [EOS_LobbySearch_SetLobbyId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-lobby-id) |
+| `set_max_results(max_results: int) -> Result` | [EOS_LobbySearch_SetMaxResults](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-max-results) |
+| `set_parameter(key: String, value: Variant, comparison_op: ComparisonOp) -> Result` | [EOS_LobbySearch_SetParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-parameter) |
+| `set_target_user_id(target_user_id: String) -> Result` | [EOS_LobbySearch_SetTargetUserId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-target-user-id) |

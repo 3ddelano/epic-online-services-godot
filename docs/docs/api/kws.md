@@ -1,0 +1,223 @@
+---
+title: KWS
+---
+
+# KWS
+
+GDScript: `EOS.KWS`. C#: `EOSG.KWS`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### KWSPermissionStatus
+
+SDK: [EOS_EKWSPermissionStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ekws-permission-status)
+
+| Name | Value |
+| --- | --- |
+| `Granted` | 0 |
+| `Rejected` | 1 |
+| `Pending` | 2 |
+
+## Functions
+
+### copy_permission_by_index
+
+```gdscript
+EOS.KWS.KWSInterface.copy_permission_by_index(options: CopyPermissionByIndexOptions) -> Dictionary
+```
+
+C#: `KWS.KWSInterface.CopyPermissionByIndex` returns `CopyPermissionByIndexResult`.
+
+SDK: [EOS_KWS_CopyPermissionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index)
+
+Options: `CopyPermissionByIndexOptions` ([EOS_KWS_CopyPermissionByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `permission` | Dictionary (EOS_KWS_PermissionStatus) |
+
+### create_user
+
+```gdscript
+EOS.KWS.KWSInterface.create_user(options: CreateUserOptions) -> EOSGRequest
+```
+
+C#: `KWS.KWSInterface.CreateUser` returns `Request<CreateUserResult>`.
+
+SDK: [EOS_KWS_CreateUser](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-create-user)
+
+Options: `CreateUserOptions` ([EOS_KWS_CreateUserOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-create-user-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `date_of_birth` | String |  |
+| `parent_email` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `kws_user_id` | String |
+| `is_minor` | bool |
+
+### get_permission_by_key
+
+```gdscript
+EOS.KWS.KWSInterface.get_permission_by_key(options: GetPermissionByKeyOptions) -> Dictionary
+```
+
+C#: `KWS.KWSInterface.GetPermissionByKey` returns `GetPermissionByKeyResult`.
+
+SDK: [EOS_KWS_GetPermissionByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-get-permission-by-key)
+
+Options: `GetPermissionByKeyOptions` ([EOS_KWS_GetPermissionByKeyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permission-by-key-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `key` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `permission` | KWSPermissionStatus |
+
+### get_permissions_count
+
+```gdscript
+EOS.KWS.KWSInterface.get_permissions_count(options: GetPermissionsCountOptions) -> int
+```
+
+C#: `KWS.KWSInterface.GetPermissionsCount` returns `long`.
+
+SDK: [EOS_KWS_GetPermissionsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-get-permissions-count)
+
+Options: `GetPermissionsCountOptions` ([EOS_KWS_GetPermissionsCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permissions-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### query_age_gate
+
+```gdscript
+EOS.KWS.KWSInterface.query_age_gate(options: QueryAgeGateOptions = new()) -> EOSGRequest
+```
+
+C#: `KWS.KWSInterface.QueryAgeGate` returns `Request<QueryAgeGateResult>`.
+
+SDK: [EOS_KWS_QueryAgeGate](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-age-gate)
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `country_code` | String |
+| `age_of_consent` | int |
+
+### query_permissions
+
+```gdscript
+EOS.KWS.KWSInterface.query_permissions(options: QueryPermissionsOptions) -> EOSGRequest
+```
+
+C#: `KWS.KWSInterface.QueryPermissions` returns `Request<QueryPermissionsResult>`.
+
+SDK: [EOS_KWS_QueryPermissions](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-permissions)
+
+Options: `QueryPermissionsOptions` ([EOS_KWS_QueryPermissionsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-query-permissions-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `kws_user_id` | String |
+| `date_of_birth` | String |
+| `is_minor` | bool |
+| `parent_email` | String |
+
+### request_permissions
+
+```gdscript
+EOS.KWS.KWSInterface.request_permissions(options: RequestPermissionsOptions) -> EOSGRequest
+```
+
+C#: `KWS.KWSInterface.RequestPermissions` returns `Request<RequestPermissionsResult>`.
+
+SDK: [EOS_KWS_RequestPermissions](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-request-permissions)
+
+Options: `RequestPermissionsOptions` ([EOS_KWS_RequestPermissionsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-request-permissions-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `permission_keys` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### update_parent_email
+
+```gdscript
+EOS.KWS.KWSInterface.update_parent_email(options: UpdateParentEmailOptions) -> EOSGRequest
+```
+
+C#: `KWS.KWSInterface.UpdateParentEmail` returns `Request<UpdateParentEmailResult>`.
+
+SDK: [EOS_KWS_UpdateParentEmail](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-update-parent-email)
+
+Options: `UpdateParentEmailOptions` ([EOS_KWS_UpdateParentEmailOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-update-parent-email-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `parent_email` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+## Notifications
+
+### kws_interface_permissions_update_received_callback
+
+Signal on `IEOS`. C#: event `KWS.KWSInterface.PermissionsUpdateReceived`.
+
+SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `kws_user_id` | String |
+| `date_of_birth` | String |
+| `is_minor` | bool |
+| `parent_email` | String |

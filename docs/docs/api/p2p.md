@@ -1,0 +1,234 @@
+---
+title: P2P
+---
+
+# P2P
+
+GDScript: `EOS.P2P`. C#: `EOSG.P2P`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### ConnectionClosedReason
+
+SDK: [EOS_EConnectionClosedReason](https://dev.epicgames.com/docs/api-ref/enums/eos-e-connection-closed-reason)
+
+| Name | Value |
+| --- | --- |
+| `Unknown` | 0 |
+| `ClosedByLocalUser` | 1 |
+| `ClosedByPeer` | 2 |
+| `TimedOut` | 3 |
+| `TooManyConnections` | 4 |
+| `InvalidMessage` | 5 |
+| `InvalidData` | 6 |
+| `ConnectionFailed` | 7 |
+| `ConnectionClosed` | 8 |
+| `NegotiationFailed` | 9 |
+| `UnexpectedError` | 10 |
+| `ConnectionIgnored` | 11 |
+
+### ConnectionEstablishedType
+
+SDK: [EOS_EConnectionEstablishedType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-connection-established-type)
+
+| Name | Value |
+| --- | --- |
+| `NewConnection` | 0 |
+| `Reconnection` | 1 |
+
+### NATType
+
+SDK: [EOS_ENATType](https://dev.epicgames.com/docs/api-ref/enums/eos-enat-type)
+
+| Name | Value |
+| --- | --- |
+| `Unknown` | 0 |
+| `Open` | 1 |
+| `Moderate` | 2 |
+| `Strict` | 3 |
+
+### NetworkType
+
+SDK: [EOS_ENetworkConnectionType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-network-connection-type)
+
+| Name | Value |
+| --- | --- |
+| `NoConnection` | 0 |
+| `DirectConnection` | 1 |
+| `RelayedConnection` | 2 |
+
+### PacketReliability
+
+SDK: [EOS_EPacketReliability](https://dev.epicgames.com/docs/api-ref/enums/eos-e-packet-reliability)
+
+| Name | Value |
+| --- | --- |
+| `UnreliableUnordered` | 0 |
+| `ReliableUnordered` | 1 |
+| `ReliableOrdered` | 2 |
+
+### RelayControl
+
+SDK: [EOS_ERelayControl](https://dev.epicgames.com/docs/api-ref/enums/eos-e-relay-control)
+
+| Name | Value |
+| --- | --- |
+| `NoRelays` | 0 |
+| `AllowRelays` | 1 |
+| `ForceRelays` | 2 |
+
+## Functions
+
+### get_nat_type
+
+```gdscript
+EOS.P2P.P2PInterface.get_nat_type(options: GetNATTypeOptions = new()) -> Dictionary
+```
+
+C#: `P2P.P2PInterface.GetNatType` returns `GetNatTypeResult`.
+
+SDK: [EOS_P2P_GetNATType](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-nat-type)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `nat_type` | NATType |
+
+### get_packet_queue_info
+
+```gdscript
+EOS.P2P.P2PInterface.get_packet_queue_info(options: GetPacketQueueInfoOptions = new()) -> Dictionary
+```
+
+C#: `P2P.P2PInterface.GetPacketQueueInfo` returns `GetPacketQueueInfoResult`.
+
+SDK: [EOS_P2P_GetPacketQueueInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-packet-queue-info)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `packet_queue_info` | Dictionary (EOS_P2P_PacketQueueInfo) |
+
+### get_port_range
+
+```gdscript
+EOS.P2P.P2PInterface.get_port_range(options: GetPortRangeOptions = new()) -> Dictionary
+```
+
+C#: `P2P.P2PInterface.GetPortRange` returns `GetPortRangeResult`.
+
+SDK: [EOS_P2P_GetPortRange](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-port-range)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `port` | int |
+| `num_additional_ports_to_try` | int |
+
+### get_relay_control
+
+```gdscript
+EOS.P2P.P2PInterface.get_relay_control(options: GetRelayControlOptions = new()) -> Dictionary
+```
+
+C#: `P2P.P2PInterface.GetRelayControl` returns `GetRelayControlResult`.
+
+SDK: [EOS_P2P_GetRelayControl](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-relay-control)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `relay_control` | RelayControl |
+
+### query_nat_type
+
+```gdscript
+EOS.P2P.P2PInterface.query_nat_type(options: QueryNATTypeOptions = new()) -> EOSGRequest
+```
+
+C#: `P2P.P2PInterface.QueryNatType` returns `Request<QueryNatTypeResult>`.
+
+SDK: [EOS_P2P_QueryNATType](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-query-nat-type)
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `nat_type` | int |
+
+### set_packet_queue_size
+
+```gdscript
+EOS.P2P.P2PInterface.set_packet_queue_size(options: SetPacketQueueSizeOptions) -> Result
+```
+
+C#: `P2P.P2PInterface.SetPacketQueueSize` returns `Result`.
+
+SDK: [EOS_P2P_SetPacketQueueSize](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-set-packet-queue-size)
+
+Options: `SetPacketQueueSizeOptions` ([EOS_P2P_SetPacketQueueSizeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-packet-queue-size-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `incoming_packet_queue_max_size_bytes` | int |  |
+| `outgoing_packet_queue_max_size_bytes` | int |  |
+
+### set_port_range
+
+```gdscript
+EOS.P2P.P2PInterface.set_port_range(options: SetPortRangeOptions) -> Result
+```
+
+C#: `P2P.P2PInterface.SetPortRange` returns `Result`.
+
+SDK: [EOS_P2P_SetPortRange](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-set-port-range)
+
+Options: `SetPortRangeOptions` ([EOS_P2P_SetPortRangeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-port-range-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `port` | int |  |
+| `max_additional_ports_to_try` | int |  |
+
+### set_relay_control
+
+```gdscript
+EOS.P2P.P2PInterface.set_relay_control(options: SetRelayControlOptions) -> Result
+```
+
+C#: `P2P.P2PInterface.SetRelayControl` returns `Result`.
+
+SDK: [EOS_P2P_SetRelayControl](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-set-relay-control)
+
+Options: `SetRelayControlOptions` ([EOS_P2P_SetRelayControlOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-relay-control-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `relay_control` | RelayControl |  |
+
+## Notifications
+
+### p2p_interface_incoming_packet_queue_full
+
+Signal on `IEOS`. C#: event `P2P.P2PInterface.IncomingPacketQueueFull`.
+
+SDK: [EOS_P2P_AddNotifyIncomingPacketQueueFull](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `packet_queue_max_size_bytes` | int |
+| `packet_queue_current_size_bytes` | int |
+| `overflow_packet_local_user_id` | String |
+| `overflow_packet_channel` | int |
+| `overflow_packet_size_bytes` | int |

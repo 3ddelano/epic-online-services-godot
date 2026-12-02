@@ -1,0 +1,301 @@
+---
+title: RTC
+---
+
+# RTC
+
+GDScript: `EOS.RTC`. C#: `EOSG.RTC`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### ParticipantStatus
+
+SDK: [EOS_ERTCParticipantStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-participant-status)
+
+| Name | Value |
+| --- | --- |
+| `Joined` | 0 |
+| `Left` | 1 |
+
+## Functions
+
+### add_notify_disconnected
+
+```gdscript
+EOS.RTC.RTCInterface.add_notify_disconnected(options: AddNotifyDisconnectedOptions) -> int
+```
+
+C#: `RTC.RTCInterface.AddNotifyDisconnected` returns `long`.
+
+SDK: [EOS_RTC_AddNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected)
+
+Options: `AddNotifyDisconnectedOptions` ([EOS_RTC_AddNotifyDisconnectedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-disconnected-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+
+### add_notify_participant_status_changed
+
+```gdscript
+EOS.RTC.RTCInterface.add_notify_participant_status_changed(options: AddNotifyParticipantStatusChangedOptions) -> int
+```
+
+C#: `RTC.RTCInterface.AddNotifyParticipantStatusChanged` returns `long`.
+
+SDK: [EOS_RTC_AddNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed)
+
+Options: `AddNotifyParticipantStatusChangedOptions` ([EOS_RTC_AddNotifyParticipantStatusChangedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-participant-status-changed-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+
+### add_notify_room_before_join
+
+```gdscript
+EOS.RTC.RTCInterface.add_notify_room_before_join(options: AddNotifyRoomBeforeJoinOptions) -> int
+```
+
+C#: `RTC.RTCInterface.AddNotifyRoomBeforeJoin` returns `long`.
+
+SDK: [EOS_RTC_AddNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join)
+
+Options: `AddNotifyRoomBeforeJoinOptions` ([EOS_RTC_AddNotifyRoomBeforeJoinOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-before-join-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### add_notify_room_statistics_updated
+
+```gdscript
+EOS.RTC.RTCInterface.add_notify_room_statistics_updated(options: AddNotifyRoomStatisticsUpdatedOptions) -> int
+```
+
+C#: `RTC.RTCInterface.AddNotifyRoomStatisticsUpdated` returns `long`.
+
+SDK: [EOS_RTC_AddNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated)
+
+Options: `AddNotifyRoomStatisticsUpdatedOptions` ([EOS_RTC_AddNotifyRoomStatisticsUpdatedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-statistics-updated-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+
+### block_participant
+
+```gdscript
+EOS.RTC.RTCInterface.block_participant(options: BlockParticipantOptions) -> EOSGRequest
+```
+
+C#: `RTC.RTCInterface.BlockParticipant` returns `Request<BlockParticipantResult>`.
+
+SDK: [EOS_RTC_BlockParticipant](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-block-participant)
+
+Options: `BlockParticipantOptions` ([EOS_RTC_BlockParticipantOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-block-participant-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+| `participant_id` | String |  |
+| `blocked` | bool |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `room_name` | String |
+| `participant_id` | String |
+| `blocked` | bool |
+
+### join_room
+
+```gdscript
+EOS.RTC.RTCInterface.join_room(options: JoinRoomOptions) -> EOSGRequest
+```
+
+C#: `RTC.RTCInterface.JoinRoom` returns `Request<JoinRoomResult>`.
+
+SDK: [EOS_RTC_JoinRoom](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-join-room)
+
+Options: `JoinRoomOptions` ([EOS_RTC_JoinRoomOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-join-room-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+| `client_base_url` | String |  |
+| `participant_token` | String |  |
+| `participant_id` | String |  |
+| `flags` | int |  |
+| `manual_audio_input_enabled` | bool |  |
+| `manual_audio_output_enabled` | bool |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `room_name` | String |
+| `room_options` | Array |
+
+### leave_room
+
+```gdscript
+EOS.RTC.RTCInterface.leave_room(options: LeaveRoomOptions) -> EOSGRequest
+```
+
+C#: `RTC.RTCInterface.LeaveRoom` returns `Request<LeaveRoomResult>`.
+
+SDK: [EOS_RTC_LeaveRoom](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-leave-room)
+
+Options: `LeaveRoomOptions` ([EOS_RTC_LeaveRoomOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-leave-room-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `room_name` | String |
+
+### remove_notify_disconnected
+
+```gdscript
+EOS.RTC.RTCInterface.remove_notify_disconnected(notification_id: int) -> void
+```
+
+C#: `RTC.RTCInterface.RemoveNotifyDisconnected` returns `void`.
+
+SDK: [EOS_RTC_RemoveNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-disconnected)
+
+### remove_notify_participant_status_changed
+
+```gdscript
+EOS.RTC.RTCInterface.remove_notify_participant_status_changed(notification_id: int) -> void
+```
+
+C#: `RTC.RTCInterface.RemoveNotifyParticipantStatusChanged` returns `void`.
+
+SDK: [EOS_RTC_RemoveNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-participant-status-changed)
+
+### remove_notify_room_before_join
+
+```gdscript
+EOS.RTC.RTCInterface.remove_notify_room_before_join(notification_id: int) -> void
+```
+
+C#: `RTC.RTCInterface.RemoveNotifyRoomBeforeJoin` returns `void`.
+
+SDK: [EOS_RTC_RemoveNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-room-before-join)
+
+### remove_notify_room_statistics_updated
+
+```gdscript
+EOS.RTC.RTCInterface.remove_notify_room_statistics_updated(notification_id: int) -> void
+```
+
+C#: `RTC.RTCInterface.RemoveNotifyRoomStatisticsUpdated` returns `void`.
+
+SDK: [EOS_RTC_RemoveNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-room-statistics-updated)
+
+### set_room_setting
+
+```gdscript
+EOS.RTC.RTCInterface.set_room_setting(options: SetRoomSettingOptions) -> Result
+```
+
+C#: `RTC.RTCInterface.SetRoomSetting` returns `Result`.
+
+SDK: [EOS_RTC_SetRoomSetting](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-set-room-setting)
+
+Options: `SetRoomSettingOptions` ([EOS_RTC_SetRoomSettingOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-set-room-setting-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+| `setting_name` | String |  |
+| `setting_value` | String |  |
+
+### set_setting
+
+```gdscript
+EOS.RTC.RTCInterface.set_setting(options: SetSettingOptions) -> Result
+```
+
+C#: `RTC.RTCInterface.SetSetting` returns `Result`.
+
+SDK: [EOS_RTC_SetSetting](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-set-setting)
+
+Options: `SetSettingOptions` ([EOS_RTC_SetSettingOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-set-setting-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `setting_name` | String |  |
+| `setting_value` | String |  |
+
+## Notifications
+
+### rtc_interface_disconnected
+
+Signal on `IEOS`. C#: event `RTC.RTCInterface.Disconnected`.
+
+SDK: [EOS_RTC_AddNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected)
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `room_name` | String |
+
+### rtc_interface_participant_status_changed
+
+Signal on `IEOS`. C#: event `RTC.RTCInterface.ParticipantStatusChanged`.
+
+SDK: [EOS_RTC_AddNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed)
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `room_name` | String |
+| `participant_id` | String |
+| `participant_status` | int |
+| `participant_in_blocklist` | bool |
+| `participant_metadata` | Array |
+
+### rtc_interface_room_before_join
+
+Signal on `IEOS`. C#: event `RTC.RTCInterface.RoomBeforeJoin`.
+
+SDK: [EOS_RTC_AddNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join)
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `room_name` | String |
+
+### rtc_interface_room_statistics_updated
+
+Signal on `IEOS`. C#: event `RTC.RTCInterface.RoomStatisticsUpdated`.
+
+SDK: [EOS_RTC_AddNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated)
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `room_name` | String |
+| `statistic` | String |

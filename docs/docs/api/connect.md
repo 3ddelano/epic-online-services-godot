@@ -1,0 +1,506 @@
+---
+title: Connect
+---
+
+# Connect
+
+GDScript: `EOS.Connect`. C#: `EOSG.Connect`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Functions
+
+### copy_id_token
+
+```gdscript
+EOS.Connect.ConnectInterface.copy_id_token(options: CopyIdTokenOptions) -> Dictionary
+```
+
+C#: `Connect.ConnectInterface.CopyIdToken` returns `CopyIdTokenResult`.
+
+SDK: [EOS_Connect_CopyIdToken](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-id-token)
+
+Options: `CopyIdTokenOptions` ([EOS_Connect_CopyIdTokenOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-id-token-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `id_token` | Dictionary (EOS_Connect_IdToken) |
+
+### copy_product_user_external_account_by_account_id
+
+```gdscript
+EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_id(options: CopyProductUserExternalAccountByAccountIdOptions) -> Dictionary
+```
+
+C#: `Connect.ConnectInterface.CopyProductUserExternalAccountByAccountId` returns `CopyProductUserExternalAccountByAccountIdResult`.
+
+SDK: [EOS_Connect_CopyProductUserExternalAccountByAccountId](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-account-id)
+
+Options: `CopyProductUserExternalAccountByAccountIdOptions` ([EOS_Connect_CopyProductUserExternalAccountByAccountIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-account-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+| `account_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `external_account_info` | Dictionary (EOS_Connect_ExternalAccountInfo) |
+
+### copy_product_user_external_account_by_account_type
+
+```gdscript
+EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_type(options: CopyProductUserExternalAccountByAccountTypeOptions) -> Dictionary
+```
+
+C#: `Connect.ConnectInterface.CopyProductUserExternalAccountByAccountType` returns `CopyProductUserExternalAccountByAccountTypeResult`.
+
+SDK: [EOS_Connect_CopyProductUserExternalAccountByAccountType](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-account-type)
+
+Options: `CopyProductUserExternalAccountByAccountTypeOptions` ([EOS_Connect_CopyProductUserExternalAccountByAccountTypeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-account-type-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+| `account_id_type` | ExternalAccountType |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `external_account_info` | Dictionary (EOS_Connect_ExternalAccountInfo) |
+
+### copy_product_user_external_account_by_index
+
+```gdscript
+EOS.Connect.ConnectInterface.copy_product_user_external_account_by_index(options: CopyProductUserExternalAccountByIndexOptions) -> Dictionary
+```
+
+C#: `Connect.ConnectInterface.CopyProductUserExternalAccountByIndex` returns `CopyProductUserExternalAccountByIndexResult`.
+
+SDK: [EOS_Connect_CopyProductUserExternalAccountByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index)
+
+Options: `CopyProductUserExternalAccountByIndexOptions` ([EOS_Connect_CopyProductUserExternalAccountByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+| `external_account_info_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `external_account_info` | Dictionary (EOS_Connect_ExternalAccountInfo) |
+
+### copy_product_user_info
+
+```gdscript
+EOS.Connect.ConnectInterface.copy_product_user_info(options: CopyProductUserInfoOptions) -> Dictionary
+```
+
+C#: `Connect.ConnectInterface.CopyProductUserInfo` returns `CopyProductUserInfoResult`.
+
+SDK: [EOS_Connect_CopyProductUserInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-info)
+
+Options: `CopyProductUserInfoOptions` ([EOS_Connect_CopyProductUserInfoOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-info-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `external_account_info` | Dictionary (EOS_Connect_ExternalAccountInfo) |
+
+### create_device_id
+
+```gdscript
+EOS.Connect.ConnectInterface.create_device_id(options: CreateDeviceIdOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.CreateDeviceId` returns `Request<CreateDeviceIdResult>`.
+
+SDK: [EOS_Connect_CreateDeviceId](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-device-id)
+
+Options: `CreateDeviceIdOptions` ([EOS_Connect_CreateDeviceIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-device-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `device_model` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+
+### create_user
+
+```gdscript
+EOS.Connect.ConnectInterface.create_user(options: CreateUserOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.CreateUser` returns `Request<CreateUserResult>`.
+
+SDK: [EOS_Connect_CreateUser](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-user)
+
+Options: `CreateUserOptions` ([EOS_Connect_CreateUserOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-user-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `continuance_token` | EOSGContinuanceToken |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### delete_device_id
+
+```gdscript
+EOS.Connect.ConnectInterface.delete_device_id(options: DeleteDeviceIdOptions = new()) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.DeleteDeviceId` returns `Request<DeleteDeviceIdResult>`.
+
+SDK: [EOS_Connect_DeleteDeviceId](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-delete-device-id)
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+
+### get_external_account_mapping
+
+```gdscript
+EOS.Connect.ConnectInterface.get_external_account_mapping(options: GetExternalAccountMappingsOptions) -> String
+```
+
+C#: `Connect.ConnectInterface.GetExternalAccountMapping` returns `string`.
+
+SDK: [EOS_Connect_GetExternalAccountMapping](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-external-account-mapping)
+
+Options: `GetExternalAccountMappingsOptions` ([EOS_Connect_GetExternalAccountMappingsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-external-account-mappings-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `account_id_type` | ExternalAccountType |  |
+| `target_external_user_id` | String |  |
+
+### get_logged_in_user_by_index
+
+```gdscript
+EOS.Connect.ConnectInterface.get_logged_in_user_by_index(index: int) -> String
+```
+
+C#: `Connect.ConnectInterface.GetLoggedInUserByIndex` returns `string`.
+
+SDK: [EOS_Connect_GetLoggedInUserByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-logged-in-user-by-index)
+
+### get_logged_in_users_count
+
+```gdscript
+EOS.Connect.ConnectInterface.get_logged_in_users_count() -> int
+```
+
+C#: `Connect.ConnectInterface.GetLoggedInUsersCount` returns `long`.
+
+SDK: [EOS_Connect_GetLoggedInUsersCount](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-logged-in-users-count)
+
+### get_login_status
+
+```gdscript
+EOS.Connect.ConnectInterface.get_login_status(local_user_id: String = EOSGRuntime.local_product_user_id) -> LoginStatus
+```
+
+C#: `Connect.ConnectInterface.GetLoginStatus` returns `long`.
+
+SDK: [EOS_Connect_GetLoginStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-login-status)
+
+### get_product_user_external_account_count
+
+```gdscript
+EOS.Connect.ConnectInterface.get_product_user_external_account_count(options: GetProductUserExternalAccountCountOptions = new()) -> int
+```
+
+C#: `Connect.ConnectInterface.GetProductUserExternalAccountCount` returns `long`.
+
+SDK: [EOS_Connect_GetProductUserExternalAccountCount](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-product-user-external-account-count)
+
+Options: `GetProductUserExternalAccountCountOptions` ([EOS_Connect_GetProductUserExternalAccountCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-product-user-external-account-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+
+### get_product_user_id_mapping
+
+```gdscript
+EOS.Connect.ConnectInterface.get_product_user_id_mapping(options: GetProductUserIdMappingOptions) -> Dictionary
+```
+
+C#: `Connect.ConnectInterface.GetProductUserIdMapping` returns `GetProductUserIdMappingResult`.
+
+SDK: [EOS_Connect_GetProductUserIdMapping](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-product-user-id-mapping)
+
+Options: `GetProductUserIdMappingOptions` ([EOS_Connect_GetProductUserIdMappingOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-product-user-id-mapping-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `account_id_type` | ExternalAccountType |  |
+| `target_product_user_id` | String | defaults to the local user |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `account_id` | String |
+
+### link_account
+
+```gdscript
+EOS.Connect.ConnectInterface.link_account(options: LinkAccountOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.LinkAccount` returns `Request<LinkAccountResult>`.
+
+SDK: [EOS_Connect_LinkAccount](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-link-account)
+
+Options: `LinkAccountOptions` ([EOS_Connect_LinkAccountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-link-account-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `continuance_token` | EOSGContinuanceToken |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### login
+
+```gdscript
+EOS.Connect.ConnectInterface.login(options: LoginOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.Login` returns `Request<LoginResult>`.
+
+SDK: [EOS_Connect_Login](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-login)
+
+Options: `LoginOptions` ([EOS_Connect_LoginOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-login-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `credentials` | Credentials |  |
+| `user_login_info` | UserLoginInfo | optional |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `continuance_token` | EOSGContinuanceToken |
+
+### logout
+
+```gdscript
+EOS.Connect.ConnectInterface.logout(options: LogoutOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.Logout` returns `Request<LogoutResult>`.
+
+SDK: [EOS_Connect_Logout](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-logout)
+
+Options: `LogoutOptions` ([EOS_Connect_LogoutOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-logout-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### query_external_account_mappings
+
+```gdscript
+EOS.Connect.ConnectInterface.query_external_account_mappings(options: QueryExternalAccountMappingsOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.QueryExternalAccountMappings` returns `Request<QueryExternalAccountMappingsResult>`.
+
+SDK: [EOS_Connect_QueryExternalAccountMappings](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-external-account-mappings)
+
+Options: `QueryExternalAccountMappingsOptions` ([EOS_Connect_QueryExternalAccountMappingsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-external-account-mappings-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `account_id_type` | ExternalAccountType |  |
+| `external_account_ids` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### query_product_user_id_mappings
+
+```gdscript
+EOS.Connect.ConnectInterface.query_product_user_id_mappings(options: QueryProductUserIdMappingsOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.QueryProductUserIdMappings` returns `Request<QueryProductUserIdMappingsResult>`.
+
+SDK: [EOS_Connect_QueryProductUserIdMappings](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-product-user-id-mappings)
+
+Options: `QueryProductUserIdMappingsOptions` ([EOS_Connect_QueryProductUserIdMappingsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-product-user-id-mappings-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `product_user_ids` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### transfer_device_id_account
+
+```gdscript
+EOS.Connect.ConnectInterface.transfer_device_id_account(options: TransferDeviceIdAccountOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.TransferDeviceIdAccount` returns `Request<TransferDeviceIdAccountResult>`.
+
+SDK: [EOS_Connect_TransferDeviceIdAccount](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-transfer-device-id-account)
+
+Options: `TransferDeviceIdAccountOptions` ([EOS_Connect_TransferDeviceIdAccountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-transfer-device-id-account-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `primary_local_user_id` | String | defaults to the local user |
+| `local_device_user_id` | String | defaults to the local user |
+| `product_user_id_to_preserve` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### unlink_account
+
+```gdscript
+EOS.Connect.ConnectInterface.unlink_account(options: UnlinkAccountOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.UnlinkAccount` returns `Request<UnlinkAccountResult>`.
+
+SDK: [EOS_Connect_UnlinkAccount](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-unlink-account)
+
+Options: `UnlinkAccountOptions` ([EOS_Connect_UnlinkAccountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-unlink-account-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### verify_id_token
+
+```gdscript
+EOS.Connect.ConnectInterface.verify_id_token(options: VerifyIdTokenOptions) -> EOSGRequest
+```
+
+C#: `Connect.ConnectInterface.VerifyIdToken` returns `Request<VerifyIdTokenResult>`.
+
+SDK: [EOS_Connect_VerifyIdToken](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-verify-id-token)
+
+Options: `VerifyIdTokenOptions` ([EOS_Connect_VerifyIdTokenOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-verify-id-token-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id_token` | IdToken |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `product_user_id` | String |
+| `is_account_info_present` | bool |
+| `account_id_type` | int |
+| `account_id` | String |
+| `platform` | String |
+| `device_type` | String |
+| `client_id` | String |
+| `product_id` | String |
+| `sandbox_id` | String |
+| `deployment_id` | String |
+
+## Notifications
+
+### connect_interface_auth_expiration
+
+Signal on `IEOS`. C#: event `Connect.ConnectInterface.AuthExpiration`.
+
+SDK: [EOS_Connect_AddNotifyAuthExpiration](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+
+### connect_interface_login_status_changed
+
+Signal on `IEOS`. C#: event `Connect.ConnectInterface.LoginStatusChanged`.
+
+SDK: [EOS_Connect_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `previous_status` | int |
+| `current_status` | int |

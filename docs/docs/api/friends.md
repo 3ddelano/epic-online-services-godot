@@ -1,0 +1,234 @@
+---
+title: Friends
+---
+
+# Friends
+
+GDScript: `EOS.Friends`. C#: `EOSG.Friends`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### FriendsStatus
+
+SDK: [EOS_EFriendsStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-e-friends-status)
+
+| Name | Value |
+| --- | --- |
+| `NotFriends` | 0 |
+| `InviteSent` | 1 |
+| `InviteReceived` | 2 |
+| `Friends` | 3 |
+
+## Functions
+
+### accept_invite
+
+```gdscript
+EOS.Friends.FriendsInterface.accept_invite(options: AcceptInviteOptions) -> EOSGRequest
+```
+
+C#: `Friends.FriendsInterface.AcceptInvite` returns `Request<AcceptInviteResult>`.
+
+SDK: [EOS_Friends_AcceptInvite](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-accept-invite)
+
+Options: `AcceptInviteOptions` ([EOS_Friends_AcceptInviteOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-accept-invite-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
+
+### get_blocked_user_at_index
+
+```gdscript
+EOS.Friends.FriendsInterface.get_blocked_user_at_index(options: GetBlockedUserAtIndexOptions) -> String
+```
+
+C#: `Friends.FriendsInterface.GetBlockedUserAtIndex` returns `string`.
+
+SDK: [EOS_Friends_GetBlockedUserAtIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index)
+
+Options: `GetBlockedUserAtIndexOptions` ([EOS_Friends_GetBlockedUserAtIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `index` | int |  |
+
+### get_blocked_users_count
+
+```gdscript
+EOS.Friends.FriendsInterface.get_blocked_users_count(options: GetBlockedUsersCountOptions) -> int
+```
+
+C#: `Friends.FriendsInterface.GetBlockedUsersCount` returns `long`.
+
+SDK: [EOS_Friends_GetBlockedUsersCount](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-users-count)
+
+Options: `GetBlockedUsersCountOptions` ([EOS_Friends_GetBlockedUsersCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-users-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_friend_at_index
+
+```gdscript
+EOS.Friends.FriendsInterface.get_friend_at_index(options: GetFriendAtIndexOptions) -> String
+```
+
+C#: `Friends.FriendsInterface.GetFriendAtIndex` returns `string`.
+
+SDK: [EOS_Friends_GetFriendAtIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friend-at-index)
+
+Options: `GetFriendAtIndexOptions` ([EOS_Friends_GetFriendAtIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friend-at-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `index` | int |  |
+
+### get_friends_count
+
+```gdscript
+EOS.Friends.FriendsInterface.get_friends_count(options: GetFriendsCountOptions) -> int
+```
+
+C#: `Friends.FriendsInterface.GetFriendsCount` returns `long`.
+
+SDK: [EOS_Friends_GetFriendsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friends-count)
+
+Options: `GetFriendsCountOptions` ([EOS_Friends_GetFriendsCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friends-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_status
+
+```gdscript
+EOS.Friends.FriendsInterface.get_status(options: GetStatusOptions) -> FriendsStatus
+```
+
+C#: `Friends.FriendsInterface.GetStatus` returns `long`.
+
+SDK: [EOS_Friends_GetStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-status)
+
+Options: `GetStatusOptions` ([EOS_Friends_GetStatusOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-status-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+### query_friends
+
+```gdscript
+EOS.Friends.FriendsInterface.query_friends(options: QueryFriendsOptions) -> EOSGRequest
+```
+
+C#: `Friends.FriendsInterface.QueryFriends` returns `Request<QueryFriendsResult>`.
+
+SDK: [EOS_Friends_QueryFriends](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-query-friends)
+
+Options: `QueryFriendsOptions` ([EOS_Friends_QueryFriendsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-query-friends-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### reject_invite
+
+```gdscript
+EOS.Friends.FriendsInterface.reject_invite(options: RejectInviteOptions) -> EOSGRequest
+```
+
+C#: `Friends.FriendsInterface.RejectInvite` returns `Request<RejectInviteResult>`.
+
+SDK: [EOS_Friends_RejectInvite](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-reject-invite)
+
+Options: `RejectInviteOptions` ([EOS_Friends_RejectInviteOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-reject-invite-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
+
+### send_invite
+
+```gdscript
+EOS.Friends.FriendsInterface.send_invite(options: SendInviteOptions) -> EOSGRequest
+```
+
+C#: `Friends.FriendsInterface.SendInvite` returns `Request<SendInviteResult>`.
+
+SDK: [EOS_Friends_SendInvite](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-send-invite)
+
+Options: `SendInviteOptions` ([EOS_Friends_SendInviteOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-send-invite-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
+
+## Notifications
+
+### friends_interface_blocked_users_update_callback
+
+Signal on `IEOS`. C#: event `Friends.FriendsInterface.BlockedUsersUpdate`.
+
+SDK: [EOS_Friends_AddNotifyBlockedUsersUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `target_user_id` | String |
+| `blocked` | bool |
+
+### friends_interface_friends_update_callback
+
+Signal on `IEOS`. C#: event `Friends.FriendsInterface.FriendsUpdate`.
+
+SDK: [EOS_Friends_AddNotifyFriendsUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `target_user_id` | String |
+| `previous_status` | int |
+| `current_status` | int |

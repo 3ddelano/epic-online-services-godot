@@ -1,0 +1,449 @@
+---
+title: UI
+---
+
+# UI
+
+GDScript: `EOS.UI`. C#: `EOSG.UI`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### NotificationLocation
+
+SDK: [EOS_UI_ENotificationLocation](https://dev.epicgames.com/docs/api-ref/enums/eos-ui-e-notification-location)
+
+| Name | Value |
+| --- | --- |
+| `TopLeft` | 0 |
+| `TopRight` | 1 |
+| `BottomLeft` | 2 |
+| `BottomRight` | 3 |
+
+### OnScreenKeyboardBehavior
+
+SDK: [EOS_UI_EOnScreenKeyboardBehavior](https://dev.epicgames.com/docs/api-ref/enums/eos-ui-e-on-screen-keyboard-behavior)
+
+| Name | Value |
+| --- | --- |
+| `None` | 0 |
+| `Notification` | 1 |
+| `Native` | 2 |
+
+### OnScreenKeyboardType
+
+SDK: [EOS_UI_EOnScreenKeyboardType](https://dev.epicgames.com/docs/api-ref/enums/eos-ui-e-on-screen-keyboard-type)
+
+| Name | Value |
+| --- | --- |
+| `None` | 0 |
+| `Default` | 1 |
+| `Text` | 2 |
+| `TelephoneNumber` | 3 |
+| `URL` | 4 |
+| `Email` | 5 |
+| `Numeric` | 6 |
+| `Decimal` | 7 |
+| `Search` | 8 |
+
+## Functions
+
+### acknowledge_event_id
+
+```gdscript
+EOS.UI.UIInterface.acknowledge_event_id(options: AcknowledgeEventIdOptions) -> Result
+```
+
+C#: `UI.UIInterface.AcknowledgeEventId` returns `Result`.
+
+SDK: [EOS_UI_AcknowledgeEventId](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-acknowledge-event-id)
+
+Options: `AcknowledgeEventIdOptions` ([EOS_UI_AcknowledgeEventIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-acknowledge-event-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `ui_event_id` | int |  |
+| `result` | Result |  |
+
+### add_notify_on_screen_keyboard_requested
+
+```gdscript
+EOS.UI.UIInterface.add_notify_on_screen_keyboard_requested(options: AddNotifyOnScreenKeyboardRequestedOptions = new()) -> int
+```
+
+C#: `UI.UIInterface.AddNotifyOnScreenKeyboardRequested` returns `long`.
+
+SDK: [EOS_UI_AddNotifyOnScreenKeyboardRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested)
+
+### configure_on_screen_keyboard
+
+```gdscript
+EOS.UI.UIInterface.configure_on_screen_keyboard(options: ConfigureOnScreenKeyboardOptions) -> Result
+```
+
+C#: `UI.UIInterface.ConfigureOnScreenKeyboard` returns `Result`.
+
+SDK: [EOS_UI_ConfigureOnScreenKeyboard](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-configure-on-screen-keyboard)
+
+Options: `ConfigureOnScreenKeyboardOptions` ([EOS_UI_ConfigureOnScreenKeyboardOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-configure-on-screen-keyboard-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `behavior` | OnScreenKeyboardBehavior |  |
+| `is_device_checks_enabled` | bool |  |
+
+### get_friends_exclusive_input
+
+```gdscript
+EOS.UI.UIInterface.get_friends_exclusive_input(options: GetFriendsExclusiveInputOptions) -> bool
+```
+
+C#: `UI.UIInterface.GetFriendsExclusiveInput` returns `bool`.
+
+SDK: [EOS_UI_GetFriendsExclusiveInput](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-friends-exclusive-input)
+
+Options: `GetFriendsExclusiveInputOptions` ([EOS_UI_GetFriendsExclusiveInputOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-friends-exclusive-input-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_friends_visible
+
+```gdscript
+EOS.UI.UIInterface.get_friends_visible(options: GetFriendsVisibleOptions) -> bool
+```
+
+C#: `UI.UIInterface.GetFriendsVisible` returns `bool`.
+
+SDK: [EOS_UI_GetFriendsVisible](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-friends-visible)
+
+Options: `GetFriendsVisibleOptions` ([EOS_UI_GetFriendsVisibleOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-friends-visible-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_notification_location_preference
+
+```gdscript
+EOS.UI.UIInterface.get_notification_location_preference() -> NotificationLocation
+```
+
+C#: `UI.UIInterface.GetNotificationLocationPreference` returns `long`.
+
+SDK: [EOS_UI_GetNotificationLocationPreference](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-notification-location-preference)
+
+### get_toggle_friends_button
+
+```gdscript
+EOS.UI.UIInterface.get_toggle_friends_button(options: GetToggleFriendsButtonOptions = new()) -> InputStateButtonFlags
+```
+
+C#: `UI.UIInterface.GetToggleFriendsButton` returns `long`.
+
+SDK: [EOS_UI_GetToggleFriendsButton](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-toggle-friends-button)
+
+### get_toggle_friends_key
+
+```gdscript
+EOS.UI.UIInterface.get_toggle_friends_key(options: GetToggleFriendsKeyOptions = new()) -> KeyCombination
+```
+
+C#: `UI.UIInterface.GetToggleFriendsKey` returns `long`.
+
+SDK: [EOS_UI_GetToggleFriendsKey](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-toggle-friends-key)
+
+### hide_friends
+
+```gdscript
+EOS.UI.UIInterface.hide_friends(options: HideFriendsOptions) -> EOSGRequest
+```
+
+C#: `UI.UIInterface.HideFriends` returns `Request<HideFriendsResult>`.
+
+SDK: [EOS_UI_HideFriends](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-hide-friends)
+
+Options: `HideFriendsOptions` ([EOS_UI_HideFriendsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-hide-friends-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### is_social_overlay_paused
+
+```gdscript
+EOS.UI.UIInterface.is_social_overlay_paused(options: IsSocialOverlayPausedOptions = new()) -> bool
+```
+
+C#: `UI.UIInterface.IsSocialOverlayPaused` returns `bool`.
+
+SDK: [EOS_UI_IsSocialOverlayPaused](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-is-social-overlay-paused)
+
+### is_valid_button_combination
+
+```gdscript
+EOS.UI.UIInterface.is_valid_button_combination(button_combination: InputStateButtonFlags) -> bool
+```
+
+C#: `UI.UIInterface.IsValidButtonCombination` returns `bool`.
+
+SDK: [EOS_UI_IsValidButtonCombination](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-is-valid-button-combination)
+
+### is_valid_key_combination
+
+```gdscript
+EOS.UI.UIInterface.is_valid_key_combination(key_combination: KeyCombination) -> bool
+```
+
+C#: `UI.UIInterface.IsValidKeyCombination` returns `bool`.
+
+SDK: [EOS_UI_IsValidKeyCombination](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-is-valid-key-combination)
+
+### pause_social_overlay
+
+```gdscript
+EOS.UI.UIInterface.pause_social_overlay(options: PauseSocialOverlayOptions) -> Result
+```
+
+C#: `UI.UIInterface.PauseSocialOverlay` returns `Result`.
+
+SDK: [EOS_UI_PauseSocialOverlay](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-pause-social-overlay)
+
+Options: `PauseSocialOverlayOptions` ([EOS_UI_PauseSocialOverlayOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-pause-social-overlay-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `is_paused` | bool |  |
+
+### pre_present
+
+```gdscript
+EOS.UI.UIInterface.pre_present(options: PrePresentOptions = new()) -> Result
+```
+
+C#: `UI.UIInterface.PrePresent` returns `Result`.
+
+SDK: [EOS_UI_PrePresent](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-pre-present)
+
+### remove_notify_on_screen_keyboard_requested
+
+```gdscript
+EOS.UI.UIInterface.remove_notify_on_screen_keyboard_requested(notification_id: int) -> void
+```
+
+C#: `UI.UIInterface.RemoveNotifyOnScreenKeyboardRequested` returns `void`.
+
+SDK: [EOS_UI_RemoveNotifyOnScreenKeyboardRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-on-screen-keyboard-requested)
+
+### report_input_state
+
+```gdscript
+EOS.UI.UIInterface.report_input_state(options: ReportInputStateOptions) -> Result
+```
+
+C#: `UI.UIInterface.ReportInputState` returns `Result`.
+
+SDK: [EOS_UI_ReportInputState](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-report-input-state)
+
+Options: `ReportInputStateOptions` ([EOS_UI_ReportInputStateOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-report-input-state-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `button_down_flags` | InputStateButtonFlags |  |
+| `accept_is_face_button_right` | bool |  |
+| `mouse_button_down` | bool |  |
+| `mouse_pos_x` | int |  |
+| `mouse_pos_y` | int |  |
+| `gamepad_index` | int |  |
+| `left_stick_x` | float |  |
+| `left_stick_y` | float |  |
+| `right_stick_x` | float |  |
+| `right_stick_y` | float |  |
+| `left_trigger` | float |  |
+| `right_trigger` | float |  |
+
+### set_display_preference
+
+```gdscript
+EOS.UI.UIInterface.set_display_preference(options: SetDisplayPreferenceOptions) -> Result
+```
+
+C#: `UI.UIInterface.SetDisplayPreference` returns `Result`.
+
+SDK: [EOS_UI_SetDisplayPreference](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-display-preference)
+
+Options: `SetDisplayPreferenceOptions` ([EOS_UI_SetDisplayPreferenceOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-display-preference-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `notification_location` | NotificationLocation |  |
+
+### set_toggle_friends_button
+
+```gdscript
+EOS.UI.UIInterface.set_toggle_friends_button(options: SetToggleFriendsButtonOptions) -> Result
+```
+
+C#: `UI.UIInterface.SetToggleFriendsButton` returns `Result`.
+
+SDK: [EOS_UI_SetToggleFriendsButton](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-toggle-friends-button)
+
+Options: `SetToggleFriendsButtonOptions` ([EOS_UI_SetToggleFriendsButtonOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-toggle-friends-button-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `button_combination` | InputStateButtonFlags |  |
+
+### set_toggle_friends_key
+
+```gdscript
+EOS.UI.UIInterface.set_toggle_friends_key(options: SetToggleFriendsKeyOptions) -> Result
+```
+
+C#: `UI.UIInterface.SetToggleFriendsKey` returns `Result`.
+
+SDK: [EOS_UI_SetToggleFriendsKey](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-toggle-friends-key)
+
+Options: `SetToggleFriendsKeyOptions` ([EOS_UI_SetToggleFriendsKeyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-toggle-friends-key-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key_combination` | KeyCombination |  |
+
+### show_block_player
+
+```gdscript
+EOS.UI.UIInterface.show_block_player(options: ShowBlockPlayerOptions) -> EOSGRequest
+```
+
+C#: `UI.UIInterface.ShowBlockPlayer` returns `Request<ShowBlockPlayerResult>`.
+
+SDK: [EOS_UI_ShowBlockPlayer](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-block-player)
+
+Options: `ShowBlockPlayerOptions` ([EOS_UI_ShowBlockPlayerOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-block-player-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
+
+### show_friends
+
+```gdscript
+EOS.UI.UIInterface.show_friends(options: ShowFriendsOptions) -> EOSGRequest
+```
+
+C#: `UI.UIInterface.ShowFriends` returns `Request<ShowFriendsResult>`.
+
+SDK: [EOS_UI_ShowFriends](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-friends)
+
+Options: `ShowFriendsOptions` ([EOS_UI_ShowFriendsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-friends-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### show_native_profile
+
+```gdscript
+EOS.UI.UIInterface.show_native_profile(options: ShowNativeProfileOptions) -> EOSGRequest
+```
+
+C#: `UI.UIInterface.ShowNativeProfile` returns `Request<ShowNativeProfileResult>`.
+
+SDK: [EOS_UI_ShowNativeProfile](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-native-profile)
+
+Options: `ShowNativeProfileOptions` ([EOS_UI_ShowNativeProfileOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-native-profile-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
+
+### show_report_player
+
+```gdscript
+EOS.UI.UIInterface.show_report_player(options: ShowReportPlayerOptions) -> EOSGRequest
+```
+
+C#: `UI.UIInterface.ShowReportPlayer` returns `Request<ShowReportPlayerResult>`.
+
+SDK: [EOS_UI_ShowReportPlayer](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-report-player)
+
+Options: `ShowReportPlayerOptions` ([EOS_UI_ShowReportPlayerOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-report-player-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
+
+## Notifications
+
+### ui_interface_display_settings_updated_callback
+
+Signal on `IEOS`. C#: event `UI.UIInterface.DisplaySettingsUpdated`.
+
+SDK: [EOS_UI_AddNotifyDisplaySettingsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `is_visible` | bool |
+| `is_exclusive_input` | bool |
+
+### ui_interface_memory_monitor_callback
+
+Signal on `IEOS`. C#: event `UI.UIInterface.MemoryMonitor`.
+
+SDK: [EOS_UI_AddNotifyMemoryMonitor](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor)
+
+Registered for the lifetime of the platform.
+
+### ui_interface_on_screen_keyboard_requested
+
+Signal on `IEOS`. C#: event `UI.UIInterface.OnScreenKeyboardRequested`.
+
+SDK: [EOS_UI_AddNotifyOnScreenKeyboardRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested)
+
+| Key | Type |
+| --- | --- |
+| `type` | int |

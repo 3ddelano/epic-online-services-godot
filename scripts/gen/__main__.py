@@ -11,6 +11,7 @@ import model
 import sdk as eos_sdk
 import render_cpp
 import render_cs
+import render_docs
 import render_gd
 import render_sdk
 import render_tests
@@ -37,7 +38,7 @@ def _hand_written():
     return "\n".join(_read(p) for p in sources)
 
 
-EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit, render_cs.emit)
+EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit, render_cs.emit, render_docs.emit)
 
 
 def outputs(sdk_include):

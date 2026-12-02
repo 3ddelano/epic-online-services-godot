@@ -1,0 +1,113 @@
+---
+title: Sanctions
+---
+
+# Sanctions
+
+GDScript: `EOS.Sanctions`. C#: `EOSG.Sanctions`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### AppealReason
+
+SDK: [EOS_ESanctionAppealReason](https://dev.epicgames.com/docs/api-ref/enums/eos-e-sanction-appeal-reason)
+
+| Name | Value |
+| --- | --- |
+| `Invalid` | 0 |
+| `IncorrectSanction` | 1 |
+| `CompromisedAccount` | 2 |
+| `UnfairPunishment` | 3 |
+| `AppealForForgiveness` | 4 |
+
+## Functions
+
+### copy_player_sanction_by_index
+
+```gdscript
+EOS.Sanctions.SanctionsInterface.copy_player_sanction_by_index(options: CopyPlayerSanctionByIndexOptions) -> Dictionary
+```
+
+C#: `Sanctions.SanctionsInterface.CopyPlayerSanctionByIndex` returns `CopyPlayerSanctionByIndexResult`.
+
+SDK: [EOS_Sanctions_CopyPlayerSanctionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index)
+
+Options: `CopyPlayerSanctionByIndexOptions` ([EOS_Sanctions_CopyPlayerSanctionByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+| `sanction_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `sanction` | Dictionary (EOS_Sanctions_PlayerSanction) |
+
+### create_player_sanction_appeal
+
+```gdscript
+EOS.Sanctions.SanctionsInterface.create_player_sanction_appeal(options: CreatePlayerSanctionAppealOptions) -> EOSGRequest
+```
+
+C#: `Sanctions.SanctionsInterface.CreatePlayerSanctionAppeal` returns `Request<CreatePlayerSanctionAppealResult>`.
+
+SDK: [EOS_Sanctions_CreatePlayerSanctionAppeal](https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-create-player-sanction-appeal)
+
+Options: `CreatePlayerSanctionAppealOptions` ([EOS_Sanctions_CreatePlayerSanctionAppealOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-create-player-sanction-appeal-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `reason` | AppealReason |  |
+| `reference_id` | String |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `reference_id` | String |
+
+### get_player_sanction_count
+
+```gdscript
+EOS.Sanctions.SanctionsInterface.get_player_sanction_count(options: GetPlayerSanctionCountOptions) -> int
+```
+
+C#: `Sanctions.SanctionsInterface.GetPlayerSanctionCount` returns `long`.
+
+SDK: [EOS_Sanctions_GetPlayerSanctionCount](https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-get-player-sanction-count)
+
+Options: `GetPlayerSanctionCountOptions` ([EOS_Sanctions_GetPlayerSanctionCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-get-player-sanction-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+
+### query_active_player_sanctions
+
+```gdscript
+EOS.Sanctions.SanctionsInterface.query_active_player_sanctions(options: QueryActivePlayerSanctionsOptions) -> EOSGRequest
+```
+
+C#: `Sanctions.SanctionsInterface.QueryActivePlayerSanctions` returns `Request<QueryActivePlayerSanctionsResult>`.
+
+SDK: [EOS_Sanctions_QueryActivePlayerSanctions](https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-query-active-player-sanctions)
+
+Options: `QueryActivePlayerSanctionsOptions` ([EOS_Sanctions_QueryActivePlayerSanctionsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-query-active-player-sanctions-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
