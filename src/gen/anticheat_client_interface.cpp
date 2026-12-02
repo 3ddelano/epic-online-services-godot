@@ -3,6 +3,18 @@
 
 using namespace godot;
 
+int IEOS::anticheat_client_interface_add_external_integrity_catalog(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    CharString path_to_bin_file = ProjectSettings::get_singleton()->globalize_path(String::utf8(VARIANT_TO_CHARSTRING(p_options->get("path_to_bin_file")).get_data())).utf8();
+
+    EOS_AntiCheatClient_AddExternalIntegrityCatalogOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_ADDEXTERNALINTEGRITYCATALOG_API_LATEST;
+    options.PathToBinFile = path_to_bin_file.get_data();
+
+    return static_cast<int>(EOS_AntiCheatClient_AddExternalIntegrityCatalog(s_antiCheatClientInterface, &options));
+}
+
 int IEOS::anticheat_client_interface_begin_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -53,6 +65,34 @@ Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Re
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
     ret["buffer_size_bytes"] = res == EOS_EResult::EOS_Success ? Variant(outBufferSizeBytes) : Variant();
+    return ret;
+}
+
+Dictionary IEOS::anticheat_client_interface_protect_message(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
+    PackedByteArray data = p_options->get("data");
+
+    EOS_AntiCheatClient_ProtectMessageOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_PROTECTMESSAGE_API_LATEST;
+    options.Data = data.ptr();
+    options.DataLengthBytes = static_cast<uint32_t>(data.size());
+    options.OutBufferSizeBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("out_buffer_size_bytes")));
+
+    PackedByteArray outBuffer;
+    outBuffer.resize(options.OutBufferSizeBytes);
+    uint32_t outBytesWritten = 0;
+    EOS_EResult res = EOS_AntiCheatClient_ProtectMessage(s_antiCheatClientInterface, &options, outBuffer.ptrw(), &outBytesWritten);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["out_buffer"] = Variant();
+    ret["out_bytes_written"] = 0;
+    if (res == EOS_EResult::EOS_Success) {
+        outBuffer.resize(MIN(outBytesWritten, options.OutBufferSizeBytes));
+        ret["out_buffer"] = outBuffer;
+        ret["out_bytes_written"] = outBytesWritten;
+    }
     return ret;
 }
 
@@ -115,6 +155,34 @@ int IEOS::anticheat_client_interface_reserved02(Ref<RefCounted> p_options) {
     options.Reserved3 = static_cast<uint32_t>(static_cast<int>(p_options->get("reserved3")));
 
     return static_cast<int>(EOS_AntiCheatClient_Reserved02(s_antiCheatClientInterface, &options));
+}
+
+Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
+    PackedByteArray data = p_options->get("data");
+
+    EOS_AntiCheatClient_UnprotectMessageOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_UNPROTECTMESSAGE_API_LATEST;
+    options.Data = data.ptr();
+    options.DataLengthBytes = static_cast<uint32_t>(data.size());
+    options.OutBufferSizeBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("out_buffer_size_bytes")));
+
+    PackedByteArray outBuffer;
+    outBuffer.resize(options.OutBufferSizeBytes);
+    uint32_t outBytesWritten = 0;
+    EOS_EResult res = EOS_AntiCheatClient_UnprotectMessage(s_antiCheatClientInterface, &options, outBuffer.ptrw(), &outBytesWritten);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["out_buffer"] = Variant();
+    ret["out_bytes_written"] = 0;
+    if (res == EOS_EResult::EOS_Success) {
+        outBuffer.resize(MIN(outBytesWritten, options.OutBufferSizeBytes));
+        ret["out_buffer"] = outBuffer;
+        ret["out_bytes_written"] = outBytesWritten;
+    }
+    return ret;
 }
 
 int IEOS::anticheat_client_interface_unregister_peer(Ref<RefCounted> p_options) {

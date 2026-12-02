@@ -219,15 +219,9 @@ public:
 
 #include "gen/rtc_interface_methods.h"
 
-    int anticheat_server_interface_log_event(Ref<RefCounted> options);
-    Dictionary anticheat_server_interface_protect_message(Ref<RefCounted> options);
-    Dictionary anticheat_server_interface_unprotect_message(Ref<RefCounted> options);
 #include "gen/anticheat_server_interface_methods.h"
 
-    int anticheat_client_interface_add_external_integrity_catalog(Ref<RefCounted> options);
     bool anticheat_client_interface_is_available();
-    Dictionary anticheat_client_interface_protect_message(Ref<RefCounted> options);
-    Dictionary anticheat_client_interface_unprotect_message(Ref<RefCounted> options);
 #include "gen/anticheat_client_interface_methods.h"
 
     void *_anticheat_id_to_handle(AntiCheatHandles &p_handles, const CharString &p_id) {

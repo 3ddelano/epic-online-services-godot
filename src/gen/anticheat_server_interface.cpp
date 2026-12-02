@@ -48,6 +48,49 @@ Dictionary IEOS::anticheat_server_interface_get_protect_message_output_length(Re
     return ret;
 }
 
+int IEOS::anticheat_server_interface_log_event(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
+    Array p_params = p_options->get("params");
+    int params_count = p_params.size();
+
+    Vector<CharString> params_param_value_strings;
+    params_param_value_strings.resize(params_count);
+    LocalVector<EOS_AntiCheatCommon_LogEventParamPair> params;
+    params.resize(params_count);
+    for (int i = 0; i < params_count; i++) {
+        if (p_params[i].get_type() == Variant::STRING || p_params[i].get_type() == Variant::STRING_NAME) {
+            params[i].ParamValueType = EOS_EAntiCheatCommonEventParamType::EOS_ACCEPT_String;
+            params_param_value_strings.write[i] = VARIANT_TO_CHARSTRING(p_params[i]);
+            params[i].ParamValue.String = params_param_value_strings.write[i].get_data();
+        } else if (p_params[i].get_type() == Variant::INT) {
+            params[i].ParamValueType = EOS_EAntiCheatCommonEventParamType::EOS_ACCEPT_Int64;
+            params[i].ParamValue.Int64 = static_cast<int64_t>(p_params[i]);
+        } else if (p_params[i].get_type() == Variant::VECTOR3) {
+            params[i].ParamValueType = EOS_EAntiCheatCommonEventParamType::EOS_ACCEPT_Vector3f;
+            params[i].ParamValue.Vec3f = eosg_variant_to_anticheat_vec3f(p_params[i]);
+        } else if (p_params[i].get_type() == Variant::QUATERNION) {
+            params[i].ParamValueType = EOS_EAntiCheatCommonEventParamType::EOS_ACCEPT_Quat;
+            params[i].ParamValue.Quat = eosg_variant_to_anticheat_quat(p_params[i]);
+        } else if (p_params[i].get_type() == Variant::FLOAT) {
+            params[i].ParamValueType = EOS_EAntiCheatCommonEventParamType::EOS_ACCEPT_Float;
+            params[i].ParamValue.Float = static_cast<float>(p_params[i]);
+        } else {
+            ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "param_value must be String, int, Vector3, Quaternion or float.");
+        }
+    }
+
+    EOS_AntiCheatCommon_LogEventOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCOMMON_LOGEVENT_API_LATEST;
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, client_handle);
+    options.EventId = static_cast<uint32_t>(static_cast<int>(p_options->get("event_id")));
+    options.Params = params.ptr();
+    options.ParamsCount = params_count;
+
+    return static_cast<int>(EOS_AntiCheatServer_LogEvent(s_antiCheatServerInterface, &options));
+}
+
 int IEOS::anticheat_server_interface_log_game_round_end(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_AntiCheatCommon_LogGameRoundEndOptions options;
@@ -248,6 +291,36 @@ int IEOS::anticheat_server_interface_log_player_use_weapon(Ref<RefCounted> p_opt
     return static_cast<int>(EOS_AntiCheatServer_LogPlayerUseWeapon(s_antiCheatServerInterface, &options));
 }
 
+Dictionary IEOS::anticheat_server_interface_protect_message(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, {});
+    CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
+    PackedByteArray data = p_options->get("data");
+
+    EOS_AntiCheatServer_ProtectMessageOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATSERVER_PROTECTMESSAGE_API_LATEST;
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, client_handle);
+    options.Data = data.ptr();
+    options.DataLengthBytes = static_cast<uint32_t>(data.size());
+    options.OutBufferSizeBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("out_buffer_size_bytes")));
+
+    PackedByteArray outBuffer;
+    outBuffer.resize(options.OutBufferSizeBytes);
+    uint32_t outBytesWritten = 0;
+    EOS_EResult res = EOS_AntiCheatServer_ProtectMessage(s_antiCheatServerInterface, &options, outBuffer.ptrw(), &outBytesWritten);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["out_buffer"] = Variant();
+    ret["out_bytes_written"] = 0;
+    if (res == EOS_EResult::EOS_Success) {
+        outBuffer.resize(MIN(outBytesWritten, options.OutBufferSizeBytes));
+        ret["out_buffer"] = outBuffer;
+        ret["out_bytes_written"] = outBytesWritten;
+    }
+    return ret;
+}
+
 int IEOS::anticheat_server_interface_receive_message_from_client(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
@@ -348,6 +421,36 @@ int IEOS::anticheat_server_interface_set_game_session_id(Ref<RefCounted> p_optio
     options.GameSessionId = game_session_id.get_data();
 
     return static_cast<int>(EOS_AntiCheatServer_SetGameSessionId(s_antiCheatServerInterface, &options));
+}
+
+Dictionary IEOS::anticheat_server_interface_unprotect_message(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, {});
+    CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
+    PackedByteArray data = p_options->get("data");
+
+    EOS_AntiCheatServer_UnprotectMessageOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATSERVER_UNPROTECTMESSAGE_API_LATEST;
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, client_handle);
+    options.Data = data.ptr();
+    options.DataLengthBytes = static_cast<uint32_t>(data.size());
+    options.OutBufferSizeBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("out_buffer_size_bytes")));
+
+    PackedByteArray outBuffer;
+    outBuffer.resize(options.OutBufferSizeBytes);
+    uint32_t outBytesWritten = 0;
+    EOS_EResult res = EOS_AntiCheatServer_UnprotectMessage(s_antiCheatServerInterface, &options, outBuffer.ptrw(), &outBytesWritten);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["out_buffer"] = Variant();
+    ret["out_bytes_written"] = 0;
+    if (res == EOS_EResult::EOS_Success) {
+        outBuffer.resize(MIN(outBytesWritten, options.OutBufferSizeBytes));
+        ret["out_buffer"] = outBuffer;
+        ret["out_bytes_written"] = outBytesWritten;
+    }
+    return ret;
 }
 
 int IEOS::anticheat_server_interface_unregister_client(Ref<RefCounted> p_options) {

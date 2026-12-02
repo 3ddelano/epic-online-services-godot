@@ -11,14 +11,8 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(is_operation_complete);
 
 #include "gen/achievements_interface_bind_methods.h"
-    IEOS_BIND_METHOD(anticheat_client_interface_add_external_integrity_catalog);
     IEOS_BIND_METHOD(anticheat_client_interface_is_available);
-    IEOS_BIND_METHOD(anticheat_client_interface_protect_message);
-    IEOS_BIND_METHOD(anticheat_client_interface_unprotect_message);
 #include "gen/anticheat_client_interface_bind_methods.h"
-    IEOS_BIND_METHOD(anticheat_server_interface_log_event);
-    IEOS_BIND_METHOD(anticheat_server_interface_protect_message);
-    IEOS_BIND_METHOD(anticheat_server_interface_unprotect_message);
 #include "gen/anticheat_server_interface_bind_methods.h"
     IEOS_BIND_METHOD(auth_interface_copy_user_auth_token);
     IEOS_BIND_METHOD(auth_interface_login);
