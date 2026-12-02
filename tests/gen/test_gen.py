@@ -21,11 +21,12 @@ EXPECTED = HERE / "expected"
 
 
 def _outputs(sdk, spec=SPEC):
-    iface = model.load(spec, sdk)
+    iface = model.load(spec, sdk, wired=["Widgets"])
     files = {path.name: text for path, text in render_cpp.render(iface, pathlib.Path("gen")).items()}
     files["eos_region.gd"] = render_gd.render(iface)
     files["handles.h"] = render_cpp.render_handles([iface], pathlib.Path("gen"))[pathlib.Path("gen") / "handles.h"]
     files["cases.json"] = render_tests.render([iface])
+    files.update({path.name: text for path, text in render_cpp.render_wiring([iface], pathlib.Path("gen")).items()})
     return files
 
 

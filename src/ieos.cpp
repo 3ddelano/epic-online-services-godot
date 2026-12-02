@@ -10,95 +10,40 @@ void IEOS::_bind_methods() {
     ClassDB::bind_static_method("IEOS", D_METHOD("tick"), &IEOS::tick);
     IEOS_BIND_METHOD(is_operation_complete);
 
-#include "gen/achievements_interface_bind_methods.h"
+#include "gen/interface_bind_methods.h"
     IEOS_BIND_METHOD(anticheat_client_interface_is_available);
-#include "gen/anticheat_client_interface_bind_methods.h"
-#include "gen/anticheat_server_interface_bind_methods.h"
-#include "gen/auth_interface_bind_methods.h"
-#include "gen/connect_interface_bind_methods.h"
-#include "gen/custom_invites_interface_bind_methods.h"
-#include "gen/ecom_interface_bind_methods.h"
-#include "gen/friends_interface_bind_methods.h"
-#include "gen/kws_interface_bind_methods.h"
-#include "gen/leaderboards_interface_bind_methods.h"
     IEOS_BIND_METHOD(lobby_interface_get_rtc_room_name);
-#include "gen/lobby_interface_bind_methods.h"
     IEOS_BIND_METHOD(logging_interface_set_log_level);
-#include "gen/metrics_interface_bind_methods.h"
-#include "gen/mods_interface_bind_methods.h"
-#include "gen/p2p_interface_bind_methods.h"
     IEOS_BIND_METHOD(platform_interface_create);
     IEOS_BIND_METHOD(platform_interface_get_desktop_crossplay_status_info);
     IEOS_BIND_METHOD(platform_interface_initialize);
     IEOS_BIND_METHOD(platform_interface_release);
     IEOS_BIND_METHOD(platform_interface_shutdown);
-#include "gen/platform_interface_bind_methods.h"
     IEOS_BIND_METHOD(playerdatastorage_interface_read_file);
-#include "gen/playerdatastorage_interface_bind_methods.h"
     IEOS_BIND_METHOD(playerdatastorage_interface_write_file);
-#include "gen/presence_interface_bind_methods.h"
-#include "gen/progression_snapshot_interface_bind_methods.h"
-#include "gen/reports_interface_bind_methods.h"
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_render);
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_send);
     IEOS_BIND_METHOD(rtc_audio_interface_query_input_devices_information);
     IEOS_BIND_METHOD(rtc_audio_interface_query_output_devices_information);
     IEOS_BIND_METHOD(rtc_audio_interface_send_audio);
-#include "gen/rtc_admin_interface_bind_methods.h"
-#include "gen/rtc_audio_interface_bind_methods.h"
-#include "gen/rtc_data_interface_bind_methods.h"
-#include "gen/rtc_interface_bind_methods.h"
-#include "gen/sanctions_interface_bind_methods.h"
-#include "gen/sessions_interface_bind_methods.h"
-#include "gen/stats_interface_bind_methods.h"
     IEOS_BIND_METHOD(titlestorage_interface_read_file);
-#include "gen/titlestorage_interface_bind_methods.h"
-#include "gen/ui_interface_bind_methods.h"
-#include "gen/user_info_interface_bind_methods.h"
     IEOS_BIND_METHOD(version_interface_get_constants);
     IEOS_BIND_METHOD(version_interface_get_version);
 
     ADD_SIGNAL(MethodInfo("logging_interface_callback", PropertyInfo(Variant::DICTIONARY, "log_message")));
-#include "gen/achievements_interface_bind_signals.h"
-#include "gen/anticheat_client_interface_bind_signals.h"
-#include "gen/anticheat_server_interface_bind_signals.h"
-#include "gen/auth_interface_bind_signals.h"
-#include "gen/connect_interface_bind_signals.h"
-#include "gen/custom_invites_interface_bind_signals.h"
-#include "gen/ecom_interface_bind_signals.h"
-#include "gen/friends_interface_bind_signals.h"
-#include "gen/kws_interface_bind_signals.h"
-#include "gen/leaderboards_interface_bind_signals.h"
-#include "gen/lobby_interface_bind_signals.h"
-#include "gen/metrics_interface_bind_signals.h"
-#include "gen/mods_interface_bind_signals.h"
-#include "gen/p2p_interface_bind_signals.h"
+#include "gen/interface_bind_signals.h"
     IEOS_BIND_SIGNAL(playerdatastorage_interface_file_transfer_progress_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_data_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_write_file_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_write_file_data_callback);
-#include "gen/playerdatastorage_interface_bind_signals.h"
-#include "gen/presence_interface_bind_signals.h"
-#include "gen/progression_snapshot_interface_bind_signals.h"
-#include "gen/reports_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_render);
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_send);
     IEOS_BIND_SIGNAL(rtc_audio_interface_query_input_devices_information_callback);
     IEOS_BIND_SIGNAL(rtc_audio_interface_query_output_devices_information_callback);
-#include "gen/rtc_admin_interface_bind_signals.h"
-#include "gen/rtc_audio_interface_bind_signals.h"
-#include "gen/rtc_data_interface_bind_signals.h"
-#include "gen/rtc_interface_bind_signals.h"
-#include "gen/sanctions_interface_bind_signals.h"
-#include "gen/sessions_interface_bind_signals.h"
-#include "gen/stats_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(titlestorage_interface_file_transfer_progress_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_read_file_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_read_file_data_callback);
-#include "gen/titlestorage_interface_bind_signals.h"
-#include "gen/ui_interface_bind_signals.h"
-#include "gen/user_info_interface_bind_signals.h"
 }
 
 void *IEOS::begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGFileTransferRequest> &p_transfer_request) {

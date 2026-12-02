@@ -35,7 +35,7 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
 - `docs/`: Docusaurus site.
 - `adr/`: architecture decision records.
 
-Adding an EOS interface touches: the interface file in `src/`, `register_types.cpp`, Options classes in `eos.gd`, and optionally a `heos/` wrapper. For a generated interface, the spec in `scripts/gen/specs/` replaces the `src/` file and the `eos.gd` Options classes.
+Adding an EOS interface is one new spec in `scripts/gen/specs/` and a run of `python3 scripts/gen`: the generator writes its bindings, its `eos.gd` region, its handle member and `Get*Interface` acquisition in `IEOS`, its notification registrations and its include lines. Optionally add a `heos/` wrapper. Only code the generator cannot produce yet goes in `src/<interface>_interface.cpp` and the spec's `manual` list.
 
 ## Testing
 

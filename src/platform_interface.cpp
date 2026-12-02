@@ -106,75 +106,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     }
     detach_requests_on_tree_exit();
 
-    s_achievementsInterface = EOS_Platform_GetAchievementsInterface(s_platformInterface);
-    achievements_interface_register_notifications();
-
-    s_authInterface = EOS_Platform_GetAuthInterface(s_platformInterface);
-    auth_interface_register_notifications();
-
-    s_connectInterface = EOS_Platform_GetConnectInterface(s_platformInterface);
-    connect_interface_register_notifications();
-
-    s_customInvitesInterface = EOS_Platform_GetCustomInvitesInterface(s_platformInterface);
-    custom_invites_interface_register_notifications();
-
-    s_ecomInterface = EOS_Platform_GetEcomInterface(s_platformInterface);
-
-    s_friendsInterface = EOS_Platform_GetFriendsInterface(s_platformInterface);
-    friends_interface_register_notifications();
-
-    s_kwsInterface = EOS_Platform_GetKWSInterface(s_platformInterface);
-    kws_interface_register_notifications();
-
-    s_leaderboardsInterface = EOS_Platform_GetLeaderboardsInterface(s_platformInterface);
-
-    s_lobbyInterface = EOS_Platform_GetLobbyInterface(s_platformInterface);
-    lobby_interface_register_notifications();
-
-    s_metricsInterface = EOS_Platform_GetMetricsInterface(s_platformInterface);
-
-    s_modsInterface = EOS_Platform_GetModsInterface(s_platformInterface);
-
-    s_p2pInterface = EOS_Platform_GetP2PInterface(s_platformInterface);
-    p2p_interface_register_notifications();
-
-    s_playerDataStorageInterface = EOS_Platform_GetPlayerDataStorageInterface(s_platformInterface);
-
-    s_presenceInterface = EOS_Platform_GetPresenceInterface(s_platformInterface);
-    presence_interface_register_notifications();
-
-    s_progressionSnapshotInterface = EOS_Platform_GetProgressionSnapshotInterface(s_platformInterface);
-
-    s_reportsInterface = EOS_Platform_GetReportsInterface(s_platformInterface);
-
-    s_sanctionsInterface = EOS_Platform_GetSanctionsInterface(s_platformInterface);
-
-    s_sessionsInterface = EOS_Platform_GetSessionsInterface(s_platformInterface);
-    sessions_interface_register_notifications();
-
-    s_statsInterface = EOS_Platform_GetStatsInterface(s_platformInterface);
-
-    s_rtcInterface = EOS_Platform_GetRTCInterface(s_platformInterface);
-
-    s_rtcAudioInterface = EOS_RTC_GetAudioInterface(s_rtcInterface);
-    rtc_audio_interface_register_notifications();
-
-    s_rtcDataInterface = EOS_RTC_GetDataInterface(s_rtcInterface);
-
-    s_rtcAdminInterface = EOS_Platform_GetRTCAdminInterface(s_platformInterface);
-
-    s_titleStorageInterface = EOS_Platform_GetTitleStorageInterface(s_platformInterface);
-
-    s_uiInterface = EOS_Platform_GetUIInterface(s_platformInterface);
-    ui_interface_register_notifications();
-
-    s_userInfoInterface = EOS_Platform_GetUserInfoInterface(s_platformInterface);
-
-    s_antiCheatServerInterface = EOS_Platform_GetAntiCheatServerInterface(s_platformInterface);
-    anticheat_server_interface_register_notifications();
-
-    s_antiCheatClientInterface = EOS_Platform_GetAntiCheatClientInterface(s_platformInterface);
-    anticheat_client_interface_register_notifications();
+    _acquire_interfaces();
 
     return true;
 }
@@ -256,34 +188,7 @@ void IEOS::platform_interface_release() {
     }
     isEOSPlatformCreated = false;
 
-    s_achievementsInterface = nullptr;
-    s_authInterface = nullptr;
-    s_connectInterface = nullptr;
-    s_customInvitesInterface = nullptr;
-    s_ecomInterface = nullptr;
-    s_friendsInterface = nullptr;
-    s_kwsInterface = nullptr;
-    s_leaderboardsInterface = nullptr;
-    s_lobbyInterface = nullptr;
-    s_metricsInterface = nullptr;
-    s_modsInterface = nullptr;
-    s_p2pInterface = nullptr;
-    s_playerDataStorageInterface = nullptr;
-    s_presenceInterface = nullptr;
-    s_progressionSnapshotInterface = nullptr;
-    s_reportsInterface = nullptr;
-    s_rtcAdminInterface = nullptr;
-    s_rtcAudioInterface = nullptr;
-    s_rtcDataInterface = nullptr;
-    s_rtcInterface = nullptr;
-    s_sanctionsInterface = nullptr;
-    s_sessionsInterface = nullptr;
-    s_statsInterface = nullptr;
-    s_titleStorageInterface = nullptr;
-    s_uiInterface = nullptr;
-    s_userInfoInterface = nullptr;
-    s_antiCheatServerInterface = nullptr;
-    s_antiCheatClientInterface = nullptr;
+    _release_interfaces();
 
     if (s_platformInterface != nullptr) {
         EOS_Platform_Release(s_platformInterface);

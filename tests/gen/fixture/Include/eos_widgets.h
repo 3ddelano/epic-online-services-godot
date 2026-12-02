@@ -15,6 +15,7 @@
 #define EOS_WIDGETDETAILS_ADDPARTS_API_LATEST 1
 #define EOS_WIDGETDETAILS_PART_API_LATEST 1
 
+typedef struct EOS_PlatformHandle *EOS_HPlatform;
 typedef struct EOS_WidgetsHandle *EOS_HWidgets;
 typedef struct EOS_WidgetDetailsHandle *EOS_HWidgetDetails;
 typedef const char *EOS_WidgetId;
@@ -122,3 +123,5 @@ EOS_DECLARE_FUNC(EOS_EResult)
 EOS_WidgetDetails_AddParts(EOS_HWidgetDetails Handle, const EOS_WidgetDetails_AddPartsOptions *Options);
 EOS_DECLARE_FUNC(void)
 EOS_WidgetDetails_Release(EOS_HWidgetDetails WidgetDetailsHandle);
+EOS_DECLARE_FUNC(EOS_HWidgets)
+EOS_Platform_GetWidgetsInterface(EOS_HPlatform Handle);

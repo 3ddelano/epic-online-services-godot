@@ -86,55 +86,7 @@ static EOS_ProductUserId eosg_string_to_product_user_id(const char *p_account_id
     return productUserId;
 }
 
-#include "gen/auth_interface_utils.h"
-
-#include "gen/connect_interface_utils.h"
-
-#include "gen/ecom_interface_utils.h"
-
-#include "gen/user_info_interface_utils.h"
-
-#include "gen/mods_interface_utils.h"
-
-#include "gen/presence_interface_utils.h"
-
-#include "gen/achievements_interface_utils.h"
-
-#include "gen/custom_invites_interface_utils.h"
-
-#include "gen/friends_interface_utils.h"
-
-#include "gen/stats_interface_utils.h"
-
-#include "gen/reports_interface_utils.h"
-
-#include "gen/leaderboards_interface_utils.h"
-
-#include "gen/metrics_interface_utils.h"
-
-#include "gen/progression_snapshot_interface_utils.h"
-
-#include "gen/kws_interface_utils.h"
-
-#include "gen/rtc_interface_utils.h"
-
-#include "gen/rtc_admin_interface_utils.h"
-
-#include "gen/rtc_data_interface_utils.h"
-
-#include "gen/p2p_interface_utils.h"
-
-#include "gen/lobby_interface_utils.h"
-
-#include "gen/playerdatastorage_interface_utils.h"
-
-#include "gen/titlestorage_interface_utils.h"
-
-#include "gen/sanctions_interface_utils.h"
-
-#include "gen/sessions_interface_utils.h"
-
-#include "gen/rtc_audio_interface_utils.h"
+#include "gen/interface_utils.h"
 
 static Variant eosg_rtc_audio_audio_buffer_to_dict(EOS_RTCAudio_AudioBuffer *audio_buffer) {
     if (audio_buffer == nullptr) {

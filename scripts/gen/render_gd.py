@@ -184,6 +184,8 @@ def splice(text, iface, section):
     lines = text.splitlines(keepends=True)
     start_line = region_start(iface) + "\n"
     starts = [i for i, line in enumerate(lines) if line == start_line]
+    if not starts:
+        return text.rstrip("\n") + "\n\n\n" + section
     if len(starts) != 1:
         raise SpliceError(f"expected exactly one {start_line.strip()!r} line, found {len(starts)}")
     start = starts[0]

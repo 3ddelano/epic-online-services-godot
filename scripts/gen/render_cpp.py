@@ -831,3 +831,49 @@ def render_handles(ifaces, out_dir):
         out_dir / "handles.h": _file(["#pragma once", *[f'#include "gen/eosg_{h.snake_name}.h"' for h in handles]]),
         out_dir / "register_handles.h": _file([f"ClassDB::register_class<godot::{h.wrapper}>();" for h in handles]),
     }
+
+
+def _wiring_order(ifaces):
+    by_type = {f"EOS_H{i.name}": i for i in ifaces}
+    ordered, seen = [], set()
+
+    def visit(iface):
+        if iface.name in seen or not iface.getter:
+            return
+        seen.add(iface.name)
+        parent = by_type.get(iface.parent)
+        if parent:
+            visit(parent)
+        ordered.append(iface)
+
+    for iface in sorted(ifaces, key=lambda i: i.godot_prefix):
+        visit(iface)
+    return ordered
+
+
+def render_wiring(ifaces, out_dir):
+    handles = {"EOS_HPlatform": "s_platformInterface", **{f"EOS_H{i.name}": i.handle for i in ifaces}}
+    wired = _wiring_order(ifaces)
+    acquire = []
+    for iface in wired:
+        acquire.append(f"{INDENT}{iface.handle} = {iface.getter}({handles[iface.parent]});")
+        if any(f.platform for f in iface.functions):
+            acquire.append(f"{INDENT}{iface.godot_prefix}_register_notifications();")
+    release = [f"{INDENT}{iface.handle} = nullptr;" for iface in reversed(wired)]
+    by_prefix = sorted(ifaces, key=lambda i: i.godot_prefix)
+    return {
+        out_dir / "interface_sdk_includes.h": _file(["#pragma once", *sorted({f'#include "{i.header}"' for i in ifaces})]),
+        out_dir / "interface_members.h": _file([
+            *[f"EOS_H{i.name} {i.handle} = nullptr;" for i in sorted(wired, key=lambda i: i.handle)],
+            "",
+            "void _acquire_interfaces();",
+            "void _release_interfaces();",
+        ]),
+        out_dir / "interface_methods.h": _file([f'#include "gen/{i.godot_prefix}_methods.h"' for i in by_prefix]),
+        out_dir / "interface_bind_methods.h": _file([f'#include "gen/{i.godot_prefix}_bind_methods.h"' for i in by_prefix]),
+        out_dir / "interface_bind_signals.h": _file([f'#include "gen/{i.godot_prefix}_bind_signals.h"' for i in by_prefix]),
+        out_dir / "interface_utils.h": _file([f'#include "gen/{i.godot_prefix}_utils.h"' for i in by_prefix]),
+        out_dir / "interface_wiring.cpp": _file(['#include "ieos.h"', "", "using namespace godot;", "",
+                                           "void IEOS::_acquire_interfaces() {", *acquire, "}", "",
+                                           "void IEOS::_release_interfaces() {", *release, "}"]),
+    }
