@@ -616,7 +616,8 @@ class Auth:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-user-auth-token]EOS_Auth_CopyUserAuthToken[/url].
 		static func copy_user_auth_token(options: CopyUserAuthTokenOptions = CopyUserAuthTokenOptions.new(), local_user_id: String = EOSGRuntime.local_epic_account_id) -> Dictionary:
 			var ret: Dictionary = IEOS.auth_interface_copy_user_auth_token(options, local_user_id)
-			ret.token = Token.new().from_dict(ret.token if ret.token != null else {})
+			if ret.has("token"):
+				ret.token = Token.new().from_dict(ret.token if ret.token != null else {})
 			return ret
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-delete-persistent-auth]EOS_Auth_DeletePersistentAuth[/url].

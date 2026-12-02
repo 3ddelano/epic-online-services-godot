@@ -1,0 +1,5938 @@
+{
+ "cases": [
+  {
+   "binding": "EOSGActiveSession.copy_info",
+   "handle": "EOSGActiveSession",
+   "method": "copy_info",
+   "args": [],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGActiveSession.get_registered_player_by_index",
+   "handle": "EOSGActiveSession",
+   "method": "get_registered_player_by_index",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "string": ""
+   }
+  },
+  {
+   "binding": "EOSGActiveSession.get_registered_player_count",
+   "handle": "EOSGActiveSession",
+   "method": "get_registered_player_count",
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.copy_attribute_by_index",
+   "handle": "EOSGLobbyDetails",
+   "method": "copy_attribute_by_index",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.copy_attribute_by_key",
+   "handle": "EOSGLobbyDetails",
+   "method": "copy_attribute_by_key",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.copy_info",
+   "handle": "EOSGLobbyDetails",
+   "method": "copy_info",
+   "args": [],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.copy_member_attribute_by_index",
+   "handle": "EOSGLobbyDetails",
+   "method": "copy_member_attribute_by_index",
+   "args": [
+    "String",
+    "int"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.copy_member_attribute_by_key",
+   "handle": "EOSGLobbyDetails",
+   "method": "copy_member_attribute_by_key",
+   "args": [
+    "String",
+    "String"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.copy_member_info",
+   "handle": "EOSGLobbyDetails",
+   "method": "copy_member_info",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.get_attribute_count",
+   "handle": "EOSGLobbyDetails",
+   "method": "get_attribute_count",
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.get_lobby_owner",
+   "handle": "EOSGLobbyDetails",
+   "method": "get_lobby_owner",
+   "args": [],
+   "expected": {
+    "string": ""
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.get_member_attribute_count",
+   "handle": "EOSGLobbyDetails",
+   "method": "get_member_attribute_count",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.get_member_by_index",
+   "handle": "EOSGLobbyDetails",
+   "method": "get_member_by_index",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "string": ""
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.get_member_count",
+   "handle": "EOSGLobbyDetails",
+   "method": "get_member_count",
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.add_attribute",
+   "handle": "EOSGLobbyModification",
+   "method": "add_attribute",
+   "args": [
+    "String",
+    "Variant",
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.add_member_attribute",
+   "handle": "EOSGLobbyModification",
+   "method": "add_member_attribute",
+   "args": [
+    "String",
+    "Variant",
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.remove_attribute",
+   "handle": "EOSGLobbyModification",
+   "method": "remove_attribute",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.remove_member_attribute",
+   "handle": "EOSGLobbyModification",
+   "method": "remove_member_attribute",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.set_allowed_platform_ids",
+   "handle": "EOSGLobbyModification",
+   "method": "set_allowed_platform_ids",
+   "args": [
+    "Array"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.set_bucket_id",
+   "handle": "EOSGLobbyModification",
+   "method": "set_bucket_id",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.set_invites_allowed",
+   "handle": "EOSGLobbyModification",
+   "method": "set_invites_allowed",
+   "args": [
+    "bool"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.set_max_members",
+   "handle": "EOSGLobbyModification",
+   "method": "set_max_members",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyModification.set_permission_level",
+   "handle": "EOSGLobbyModification",
+   "method": "set_permission_level",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.copy_search_result_by_index",
+   "handle": "EOSGLobbySearch",
+   "method": "copy_search_result_by_index",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.find",
+   "handle": "EOSGLobbySearch",
+   "method": "find",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "void": null
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.get_search_result_count",
+   "handle": "EOSGLobbySearch",
+   "method": "get_search_result_count",
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.remove_parameter",
+   "handle": "EOSGLobbySearch",
+   "method": "remove_parameter",
+   "args": [
+    "String",
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.set_lobby_id",
+   "handle": "EOSGLobbySearch",
+   "method": "set_lobby_id",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.set_max_results",
+   "handle": "EOSGLobbySearch",
+   "method": "set_max_results",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.set_parameter",
+   "handle": "EOSGLobbySearch",
+   "method": "set_parameter",
+   "args": [
+    "String",
+    "Variant",
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.set_target_user_id",
+   "handle": "EOSGLobbySearch",
+   "method": "set_target_user_id",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGPresenceModification.delete_data",
+   "handle": "EOSGPresenceModification",
+   "method": "delete_data",
+   "args": [
+    "Array"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGPresenceModification.set_data",
+   "handle": "EOSGPresenceModification",
+   "method": "set_data",
+   "args": [
+    "Dictionary"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGPresenceModification.set_join_info",
+   "handle": "EOSGPresenceModification",
+   "method": "set_join_info",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGPresenceModification.set_raw_rich_text",
+   "handle": "EOSGPresenceModification",
+   "method": "set_raw_rich_text",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGPresenceModification.set_status",
+   "handle": "EOSGPresenceModification",
+   "method": "set_status",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGPresenceModification.set_template_data",
+   "handle": "EOSGPresenceModification",
+   "method": "set_template_data",
+   "args": [
+    "String",
+    "Variant"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGPresenceModification.set_template_id",
+   "handle": "EOSGPresenceModification",
+   "method": "set_template_id",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionDetails.copy_info",
+   "handle": "EOSGSessionDetails",
+   "method": "copy_info",
+   "args": [],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionDetails.copy_session_attribute_by_index",
+   "handle": "EOSGSessionDetails",
+   "method": "copy_session_attribute_by_index",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionDetails.copy_session_attribute_by_key",
+   "handle": "EOSGSessionDetails",
+   "method": "copy_session_attribute_by_key",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionDetails.get_session_attribute_count",
+   "handle": "EOSGSessionDetails",
+   "method": "get_session_attribute_count",
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.add_attribute",
+   "handle": "EOSGSessionModification",
+   "method": "add_attribute",
+   "args": [
+    "String",
+    "Variant",
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.remove_attribute",
+   "handle": "EOSGSessionModification",
+   "method": "remove_attribute",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.set_allowed_platform_ids",
+   "handle": "EOSGSessionModification",
+   "method": "set_allowed_platform_ids",
+   "args": [
+    "Array"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.set_bucket_id",
+   "handle": "EOSGSessionModification",
+   "method": "set_bucket_id",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.set_host_address",
+   "handle": "EOSGSessionModification",
+   "method": "set_host_address",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.set_invites_allowed",
+   "handle": "EOSGSessionModification",
+   "method": "set_invites_allowed",
+   "args": [
+    "bool"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.set_join_in_progress_allowed",
+   "handle": "EOSGSessionModification",
+   "method": "set_join_in_progress_allowed",
+   "args": [
+    "bool"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.set_max_players",
+   "handle": "EOSGSessionModification",
+   "method": "set_max_players",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionModification.set_permission_level",
+   "handle": "EOSGSessionModification",
+   "method": "set_permission_level",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionSearch.copy_search_result_by_index",
+   "handle": "EOSGSessionSearch",
+   "method": "copy_search_result_by_index",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionSearch.find",
+   "handle": "EOSGSessionSearch",
+   "method": "find",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "void": null
+   }
+  },
+  {
+   "binding": "EOSGSessionSearch.get_search_result_count",
+   "handle": "EOSGSessionSearch",
+   "method": "get_search_result_count",
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGSessionSearch.remove_parameter",
+   "handle": "EOSGSessionSearch",
+   "method": "remove_parameter",
+   "args": [
+    "String",
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionSearch.set_max_results",
+   "handle": "EOSGSessionSearch",
+   "method": "set_max_results",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionSearch.set_parameter",
+   "handle": "EOSGSessionSearch",
+   "method": "set_parameter",
+   "args": [
+    "String",
+    "Variant",
+    "int"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionSearch.set_session_id",
+   "handle": "EOSGSessionSearch",
+   "method": "set_session_id",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGSessionSearch.set_target_user_id",
+   "handle": "EOSGSessionSearch",
+   "method": "set_target_user_id",
+   "args": [
+    "String"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGTransaction.copy_entitlement_by_index",
+   "handle": "EOSGTransaction",
+   "method": "copy_entitlement_by_index",
+   "args": [
+    "int"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGTransaction.get_entitlement_count",
+   "handle": "EOSGTransaction",
+   "method": "get_entitlement_count",
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGTransaction.get_id",
+   "handle": "EOSGTransaction",
+   "method": "get_id",
+   "args": [],
+   "expected": {
+    "string": ""
+   }
+  },
+  {
+   "binding": "achievements_interface_copy_achievement_definition_v2_by_achievement_id",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "copy_achievement_definition_v2_by_achievement_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Achievements",
+    "CopyAchievementDefinitionV2ByAchievementIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_copy_achievement_definition_v2_by_index",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "copy_achievement_definition_v2_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Achievements",
+    "CopyAchievementDefinitionV2ByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_copy_player_achievement_by_achievement_id",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "copy_player_achievement_by_achievement_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Achievements",
+    "CopyPlayerAchievementByAchievementIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_copy_player_achievement_by_index",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "copy_player_achievement_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Achievements",
+    "CopyPlayerAchievementByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_get_achievement_definition_count",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "get_achievement_definition_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Achievements",
+    "GetAchievementDefinitionCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_get_player_achievement_count",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "get_player_achievement_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Achievements",
+    "GetPlayerAchievementCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_query_definitions",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "query_definitions"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Achievements",
+    "QueryDefinitionsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_query_player_achievements",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "query_player_achievements"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Achievements",
+    "QueryPlayerAchievementsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_unlock_achievements",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "unlock_achievements"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Achievements",
+    "UnlockAchievementsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_add_external_integrity_catalog",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "add_external_integrity_catalog"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "AddExternalIntegrityCatalogOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_begin_session",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "begin_session"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "BeginSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_end_session",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "end_session"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "EndSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_get_module_build_id",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "get_module_build_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "GetModuleBuildIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_get_protect_message_output_length",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "get_protect_message_output_length"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "GetProtectMessageOutputLengthOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_protect_message",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "protect_message"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "ProtectMessageOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_receive_message_from_peer",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "receive_message_from_peer"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "ReceiveMessageFromPeerOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_receive_message_from_server",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "receive_message_from_server"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "ReceiveMessageFromServerOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_register_peer",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "register_peer"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "RegisterPeerOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_reserved02",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "reserved02"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "Reserved02Options"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_unprotect_message",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "unprotect_message"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "UnprotectMessageOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_unregister_peer",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "unregister_peer"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "UnregisterPeerOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_begin_session",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "begin_session"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "BeginSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_end_session",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "end_session"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "EndSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_get_protect_message_output_length",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "get_protect_message_output_length"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "GetProtectMessageOutputLengthOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_event",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_event"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogEventOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_game_round_end",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_game_round_end"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogGameRoundEndOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_game_round_start",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_game_round_start"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogGameRoundStartOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_player_despawn",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_player_despawn"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogPlayerDespawnOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_player_revive",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_player_revive"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogPlayerReviveOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_player_spawn",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_player_spawn"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogPlayerSpawnOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_player_take_damage",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_player_take_damage"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogPlayerTakeDamageOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_player_tick",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_player_tick"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogPlayerTickOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_player_use_ability",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_player_use_ability"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogPlayerUseAbilityOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_log_player_use_weapon",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "log_player_use_weapon"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "LogPlayerUseWeaponOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_protect_message",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "protect_message"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "ProtectMessageOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_receive_message_from_client",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "receive_message_from_client"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "ReceiveMessageFromClientOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_register_client",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "register_client"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "RegisterClientOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_register_event",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "register_event"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "RegisterEventOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_set_client_details",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "set_client_details"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "SetClientDetailsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_set_client_network_state",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "set_client_network_state"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "SetClientNetworkStateOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_set_game_session_id",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "set_game_session_id"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "SetGameSessionIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_unprotect_message",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "unprotect_message"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "UnprotectMessageOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_unregister_client",
+   "path": [
+    "AntiCheatServer",
+    "AntiCheatServerInterface",
+    "unregister_client"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatServer",
+    "UnregisterClientOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_copy_id_token",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "copy_id_token"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Auth",
+    "CopyIdTokenOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_copy_user_auth_token",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "copy_user_auth_token"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Auth",
+    "CopyUserAuthTokenOptions"
+   ],
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "auth_interface_delete_persistent_auth",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "delete_persistent_auth"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Auth",
+    "DeletePersistentAuthOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_get_logged_in_account_by_index",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "get_logged_in_account_by_index"
+   ],
+   "expected": {
+    "string": ""
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "auth_interface_get_logged_in_accounts_count",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "get_logged_in_accounts_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "args": []
+  },
+  {
+   "binding": "auth_interface_get_login_status",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "get_login_status"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "auth_interface_get_merged_account_by_index",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "get_merged_account_by_index"
+   ],
+   "expected": {
+    "string": ""
+   },
+   "args": [
+    "String",
+    "int"
+   ]
+  },
+  {
+   "binding": "auth_interface_get_merged_accounts_count",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "get_merged_accounts_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "auth_interface_get_selected_account_id",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "get_selected_account_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "auth_interface_link_account",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "link_account"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Auth",
+    "LinkAccountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_login",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "login"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Auth",
+    "LoginOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_logout",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "logout"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Auth",
+    "LogoutOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_query_id_token",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "query_id_token"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Auth",
+    "QueryIdTokenOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_verify_id_token",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "verify_id_token"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Auth",
+    "VerifyIdTokenOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_verify_user_auth",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "verify_user_auth"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Auth",
+    "VerifyUserAuthOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_copy_id_token",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "copy_id_token"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Connect",
+    "CopyIdTokenOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_copy_product_user_external_account_by_account_id",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "copy_product_user_external_account_by_account_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Connect",
+    "CopyProductUserExternalAccountByAccountIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_copy_product_user_external_account_by_account_type",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "copy_product_user_external_account_by_account_type"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Connect",
+    "CopyProductUserExternalAccountByAccountTypeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_copy_product_user_external_account_by_index",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "copy_product_user_external_account_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Connect",
+    "CopyProductUserExternalAccountByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_copy_product_user_info",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "copy_product_user_info"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Connect",
+    "CopyProductUserInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_create_device_id",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "create_device_id"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "CreateDeviceIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_create_user",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "create_user"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "CreateUserOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_delete_device_id",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "delete_device_id"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "DeleteDeviceIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_get_external_account_mapping",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "get_external_account_mapping"
+   ],
+   "expected": {
+    "string": ""
+   },
+   "options": [
+    "Connect",
+    "GetExternalAccountMappingsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_get_logged_in_user_by_index",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "get_logged_in_user_by_index"
+   ],
+   "expected": {
+    "string": ""
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "connect_interface_get_logged_in_users_count",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "get_logged_in_users_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "args": []
+  },
+  {
+   "binding": "connect_interface_get_login_status",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "get_login_status"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "connect_interface_get_product_user_external_account_count",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "get_product_user_external_account_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Connect",
+    "GetProductUserExternalAccountCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_get_product_user_id_mapping",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "get_product_user_id_mapping"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Connect",
+    "GetProductUserIdMappingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_link_account",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "link_account"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "LinkAccountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_login",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "login"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "LoginOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_logout",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "logout"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "LogoutOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_query_external_account_mappings",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "query_external_account_mappings"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "QueryExternalAccountMappingsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_query_product_user_id_mappings",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "query_product_user_id_mappings"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "QueryProductUserIdMappingsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_transfer_device_id_account",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "transfer_device_id_account"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "TransferDeviceIdAccountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_unlink_account",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "unlink_account"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "UnlinkAccountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "connect_interface_verify_id_token",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "verify_id_token"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Connect",
+    "VerifyIdTokenOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "custom_invites_interface_accept_request_to_join",
+   "path": [
+    "CustomInvites",
+    "CustomInvitesInterface",
+    "accept_request_to_join"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "CustomInvites",
+    "AcceptRequestToJoinOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "custom_invites_interface_disable_request_to_join",
+   "path": [
+    "CustomInvites",
+    "CustomInvitesInterface",
+    "disable_request_to_join"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "CustomInvites",
+    "DisableRequestToJoinOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "custom_invites_interface_finalize_invite",
+   "path": [
+    "CustomInvites",
+    "CustomInvitesInterface",
+    "finalize_invite"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "CustomInvites",
+    "FinalizeInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "custom_invites_interface_reject_request_to_join",
+   "path": [
+    "CustomInvites",
+    "CustomInvitesInterface",
+    "reject_request_to_join"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "CustomInvites",
+    "RejectRequestToJoinOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "custom_invites_interface_send_custom_invite",
+   "path": [
+    "CustomInvites",
+    "CustomInvitesInterface",
+    "send_custom_invite"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "CustomInvites",
+    "SendCustomInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "custom_invites_interface_send_request_to_join",
+   "path": [
+    "CustomInvites",
+    "CustomInvitesInterface",
+    "send_request_to_join"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "CustomInvites",
+    "SendRequestToJoinOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "custom_invites_interface_set_custom_invite",
+   "path": [
+    "CustomInvites",
+    "CustomInvitesInterface",
+    "set_custom_invite"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "CustomInvites",
+    "SetCustomInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_checkout",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "checkout"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Ecom",
+    "CheckoutOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_entitlement_by_id",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_entitlement_by_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyEntitlementByIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_entitlement_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_entitlement_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyEntitlementByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_entitlement_by_name_and_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_entitlement_by_name_and_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyEntitlementByNameAndIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_item_by_id",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_item_by_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyItemByIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_item_image_info_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_item_image_info_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyItemImageInfoByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_item_release_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_item_release_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyItemReleaseByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_last_redeem_entitlements_result_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_last_redeem_entitlements_result_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyLastRedeemEntitlementsResultByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_last_redeemed_entitlement_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_last_redeemed_entitlement_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyLastRedeemedEntitlementByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_offer_by_id",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_offer_by_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyOfferByIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_offer_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_offer_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyOfferByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_offer_image_info_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_offer_image_info_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyOfferImageInfoByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_offer_item_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_offer_item_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyOfferItemByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_transaction_by_id",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_transaction_by_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyTransactionByIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_transaction_by_index",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_transaction_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Ecom",
+    "CopyTransactionByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_entitlements_by_name_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_entitlements_by_name_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetEntitlementsByNameCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_entitlements_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_entitlements_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetEntitlementsCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_item_image_info_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_item_image_info_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetItemImageInfoCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_item_release_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_item_release_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetItemReleaseCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_last_redeem_entitlements_result_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_last_redeem_entitlements_result_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetLastRedeemEntitlementsResultCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_last_redeemed_entitlements_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_last_redeemed_entitlements_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetLastRedeemedEntitlementsCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_offer_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_offer_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetOfferCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_offer_image_info_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_offer_image_info_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetOfferImageInfoCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_offer_item_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_offer_item_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetOfferItemCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_get_transaction_count",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "get_transaction_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Ecom",
+    "GetTransactionCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_query_entitlement_token",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "query_entitlement_token"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Ecom",
+    "QueryEntitlementTokenOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_query_entitlements",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "query_entitlements"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Ecom",
+    "QueryEntitlementsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_query_offers",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "query_offers"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Ecom",
+    "QueryOffersOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_query_ownership",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "query_ownership"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Ecom",
+    "QueryOwnershipOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_query_ownership_by_sandbox_ids",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "query_ownership_by_sandbox_ids"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Ecom",
+    "QueryOwnershipBySandboxIdsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_query_ownership_token",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "query_ownership_token"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Ecom",
+    "QueryOwnershipTokenOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_redeem_entitlements",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "redeem_entitlements"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Ecom",
+    "RedeemEntitlementsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_accept_invite",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "accept_invite"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Friends",
+    "AcceptInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_get_blocked_user_at_index",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "get_blocked_user_at_index"
+   ],
+   "expected": {
+    "string": ""
+   },
+   "options": [
+    "Friends",
+    "GetBlockedUserAtIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_get_blocked_users_count",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "get_blocked_users_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Friends",
+    "GetBlockedUsersCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_get_friend_at_index",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "get_friend_at_index"
+   ],
+   "expected": {
+    "string": ""
+   },
+   "options": [
+    "Friends",
+    "GetFriendAtIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_get_friends_count",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "get_friends_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Friends",
+    "GetFriendsCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_get_status",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "get_status"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Friends",
+    "GetStatusOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_query_friends",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "query_friends"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Friends",
+    "QueryFriendsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_reject_invite",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "reject_invite"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Friends",
+    "RejectInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_send_invite",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "send_invite"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Friends",
+    "SendInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "kws_interface_copy_permission_by_index",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "copy_permission_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "KWS",
+    "CopyPermissionByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "kws_interface_create_user",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "create_user"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "KWS",
+    "CreateUserOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "kws_interface_get_permission_by_key",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "get_permission_by_key"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "KWS",
+    "GetPermissionByKeyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "kws_interface_get_permissions_count",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "get_permissions_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "KWS",
+    "GetPermissionsCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "kws_interface_query_age_gate",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "query_age_gate"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "KWS",
+    "QueryAgeGateOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "kws_interface_query_permissions",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "query_permissions"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "KWS",
+    "QueryPermissionsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "kws_interface_request_permissions",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "request_permissions"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "KWS",
+    "RequestPermissionsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "kws_interface_update_parent_email",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "update_parent_email"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "KWS",
+    "UpdateParentEmailOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_leaderboard_definition_by_index",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_leaderboard_definition_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyLeaderboardDefinitionByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_leaderboard_definition_by_leaderboard_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyLeaderboardDefinitionByLeaderboardIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_leaderboard_record_by_index",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_leaderboard_record_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyLeaderboardRecordByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_leaderboard_record_by_user_id",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_leaderboard_record_by_user_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyLeaderboardRecordByUserIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_leaderboard_user_score_by_index",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_leaderboard_user_score_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyLeaderboardUserScoreByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_leaderboard_user_score_by_user_id",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_leaderboard_user_score_by_user_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyLeaderboardUserScoreByUserIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_get_leaderboard_definition_count",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "get_leaderboard_definition_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Leaderboards",
+    "GetLeaderboardDefinitionCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_get_leaderboard_record_count",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "get_leaderboard_record_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Leaderboards",
+    "GetLeaderboardRecordCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_get_leaderboard_user_score_count",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "get_leaderboard_user_score_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Leaderboards",
+    "GetLeaderboardUserScoreCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_query_leaderboard_definitions",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "query_leaderboard_definitions"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Leaderboards",
+    "QueryLeaderboardDefinitionsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_query_leaderboard_ranks",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "query_leaderboard_ranks"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Leaderboards",
+    "QueryLeaderboardRanksOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_query_leaderboard_user_scores",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "query_leaderboard_user_scores"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Leaderboards",
+    "QueryLeaderboardUserScoresOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_copy_lobby_details",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "copy_lobby_details"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "CopyLobbyDetailsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_copy_lobby_details_by_invite_id",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "copy_lobby_details_by_invite_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "CopyLobbyDetailsByInviteIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_copy_lobby_details_by_ui_event_id",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "copy_lobby_details_by_ui_event_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "CopyLobbyDetailsByUiEventIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_create_lobby",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "create_lobby"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "CreateLobbyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_create_lobby_search",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "create_lobby_search"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "CreateLobbySearchOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_destroy_lobby",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "destroy_lobby"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "DestroyLobbyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_get_connect_string",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "get_connect_string"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "GetConnectStringOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_get_invite_count",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "get_invite_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Lobby",
+    "GetInviteCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_get_invite_id_by_index",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "get_invite_id_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "GetInviteIdByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_hard_mute_member",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "hard_mute_member"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "HardMuteMemberOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_is_rtc_room_connected",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "is_rtc_room_connected"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "IsRtcRoomConnectedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_join_lobby",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "join_lobby"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "JoinLobbyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_join_lobby_by_id",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "join_lobby_by_id"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "JoinLobbyByIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_join_rtc_room",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "join_rtc_room"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "JoinRTCRoomOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_kick_member",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "kick_member"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "KickMemberOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_leave_lobby",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "leave_lobby"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "LeaveLobbyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_leave_rtc_room",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "leave_rtc_room"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "LeaveRTCRoomOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_parse_connect_string",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "parse_connect_string"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "ParseConnectStringOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_promote_member",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "promote_member"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "PromoteMemberOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_query_invites",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "query_invites"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "QueryInvitesOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_reject_invite",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "reject_invite"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "RejectInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_send_invite",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "send_invite"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "SendInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_update_lobby",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "update_lobby"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Lobby",
+    "UpdateLobbyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_update_lobby_modification",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "update_lobby_modification"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "UpdateLobbyModificationOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "metrics_interface_begin_player_session",
+   "path": [
+    "Metrics",
+    "MetricsInterface",
+    "begin_player_session"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Metrics",
+    "BeginPlayerSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "metrics_interface_end_player_session",
+   "path": [
+    "Metrics",
+    "MetricsInterface",
+    "end_player_session"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Metrics",
+    "EndPlayerSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "mods_interface_copy_mod_info",
+   "path": [
+    "Mods",
+    "ModsInterface",
+    "copy_mod_info"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Mods",
+    "CopyModInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "mods_interface_enumerate_mods",
+   "path": [
+    "Mods",
+    "ModsInterface",
+    "enumerate_mods"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Mods",
+    "EnumerateModsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "mods_interface_install_mod",
+   "path": [
+    "Mods",
+    "ModsInterface",
+    "install_mod"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Mods",
+    "InstallModOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "mods_interface_uninstall_mod",
+   "path": [
+    "Mods",
+    "ModsInterface",
+    "uninstall_mod"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Mods",
+    "UninstallModOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "mods_interface_update_mod",
+   "path": [
+    "Mods",
+    "ModsInterface",
+    "update_mod"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Mods",
+    "UpdateModOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "p2p_interface_get_nat_type",
+   "path": [
+    "P2P",
+    "P2PInterface",
+    "get_nat_type"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "P2P",
+    "GetNATTypeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "p2p_interface_get_packet_queue_info",
+   "path": [
+    "P2P",
+    "P2PInterface",
+    "get_packet_queue_info"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "P2P",
+    "GetPacketQueueInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "p2p_interface_get_port_range",
+   "path": [
+    "P2P",
+    "P2PInterface",
+    "get_port_range"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "P2P",
+    "GetPortRangeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "p2p_interface_get_relay_control",
+   "path": [
+    "P2P",
+    "P2PInterface",
+    "get_relay_control"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "P2P",
+    "GetRelayControlOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "p2p_interface_query_nat_type",
+   "path": [
+    "P2P",
+    "P2PInterface",
+    "query_nat_type"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "P2P",
+    "QueryNATTypeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "p2p_interface_set_packet_queue_size",
+   "path": [
+    "P2P",
+    "P2PInterface",
+    "set_packet_queue_size"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "P2P",
+    "SetPacketQueueSizeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "p2p_interface_set_port_range",
+   "path": [
+    "P2P",
+    "P2PInterface",
+    "set_port_range"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "P2P",
+    "SetPortRangeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "p2p_interface_set_relay_control",
+   "path": [
+    "P2P",
+    "P2PInterface",
+    "set_relay_control"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "P2P",
+    "SetRelayControlOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "platform_interface_check_for_launcher_and_restart",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "check_for_launcher_and_restart"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "args": []
+  },
+  {
+   "binding": "platform_interface_get_active_country_code",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "get_active_country_code"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "platform_interface_get_active_locale_code",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "get_active_locale_code"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "platform_interface_get_application_status",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "get_application_status"
+   ],
+   "expected": {
+    "int": 3
+   },
+   "args": []
+  },
+  {
+   "binding": "platform_interface_get_network_status",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "get_network_status"
+   ],
+   "expected": {
+    "int": 2
+   },
+   "args": []
+  },
+  {
+   "binding": "platform_interface_get_override_country_code",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "get_override_country_code"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "args": []
+  },
+  {
+   "binding": "platform_interface_get_override_locale_code",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "get_override_locale_code"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "args": []
+  },
+  {
+   "binding": "platform_interface_set_application_status",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "set_application_status"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "platform_interface_set_network_status",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "set_network_status"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "platform_interface_set_override_country_code",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "set_override_country_code"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "platform_interface_set_override_locale_code",
+   "path": [
+    "Platform",
+    "PlatformInterface",
+    "set_override_locale_code"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "playerdatastorage_interface_copy_file_metadata_at_index",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "copy_file_metadata_at_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "PlayerDataStorage",
+    "CopyFileMetadataAtIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "playerdatastorage_interface_copy_file_metadata_by_filename",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "copy_file_metadata_by_filename"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "PlayerDataStorage",
+    "CopyFileMetadataByFilenameOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "playerdatastorage_interface_delete_cache",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "delete_cache"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "PlayerDataStorage",
+    "DeleteCacheOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "playerdatastorage_interface_delete_file",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "delete_file"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "PlayerDataStorage",
+    "DeleteFileOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "playerdatastorage_interface_duplicate_file",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "duplicate_file"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "PlayerDataStorage",
+    "DuplicateFileOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "playerdatastorage_interface_get_file_metadata_count",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "get_file_metadata_count"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "PlayerDataStorage",
+    "GetFileMetadataCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "playerdatastorage_interface_query_file",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "query_file"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "PlayerDataStorage",
+    "QueryFileOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "playerdatastorage_interface_query_file_list",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "query_file_list"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "PlayerDataStorage",
+    "QueryFileListOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "presence_interface_copy_presence",
+   "path": [
+    "Presence",
+    "PresenceInterface",
+    "copy_presence"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Presence",
+    "CopyPresenceOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "presence_interface_create_presence_modification",
+   "path": [
+    "Presence",
+    "PresenceInterface",
+    "create_presence_modification"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Presence",
+    "CreatePresenceModificationOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "presence_interface_get_join_info",
+   "path": [
+    "Presence",
+    "PresenceInterface",
+    "get_join_info"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Presence",
+    "GetJoinInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "presence_interface_has_presence",
+   "path": [
+    "Presence",
+    "PresenceInterface",
+    "has_presence"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "options": [
+    "Presence",
+    "HasPresenceOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "presence_interface_query_presence",
+   "path": [
+    "Presence",
+    "PresenceInterface",
+    "query_presence"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Presence",
+    "QueryPresenceOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "presence_interface_set_presence",
+   "path": [
+    "Presence",
+    "PresenceInterface",
+    "set_presence"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Presence",
+    "SetPresenceOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "progression_snapshot_interface_add_progression",
+   "path": [
+    "ProgressionSnapshot",
+    "ProgressionSnapshotInterface",
+    "add_progression"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "ProgressionSnapshot",
+    "AddProgressionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "progression_snapshot_interface_begin_snapshot",
+   "path": [
+    "ProgressionSnapshot",
+    "ProgressionSnapshotInterface",
+    "begin_snapshot"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "ProgressionSnapshot",
+    "BeginSnapshotOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "progression_snapshot_interface_delete_snapshot",
+   "path": [
+    "ProgressionSnapshot",
+    "ProgressionSnapshotInterface",
+    "delete_snapshot"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "ProgressionSnapshot",
+    "DeleteSnapshotOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "progression_snapshot_interface_end_snapshot",
+   "path": [
+    "ProgressionSnapshot",
+    "ProgressionSnapshotInterface",
+    "end_snapshot"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "ProgressionSnapshot",
+    "EndSnapshotOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "progression_snapshot_interface_submit_snapshot",
+   "path": [
+    "ProgressionSnapshot",
+    "ProgressionSnapshotInterface",
+    "submit_snapshot"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "ProgressionSnapshot",
+    "SubmitSnapshotOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "reports_interface_send_player_behavior_report",
+   "path": [
+    "Reports",
+    "ReportsInterface",
+    "send_player_behavior_report"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Reports",
+    "SendPlayerBehaviorReportOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_admin_interface_copy_user_token_by_index",
+   "path": [
+    "RTCAdmin",
+    "RTCAdminInterface",
+    "copy_user_token_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "RTCAdmin",
+    "CopyUserTokenByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_admin_interface_copy_user_token_by_user_id",
+   "path": [
+    "RTCAdmin",
+    "RTCAdminInterface",
+    "copy_user_token_by_user_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "RTCAdmin",
+    "CopyUserTokenByUserIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_admin_interface_kick",
+   "path": [
+    "RTCAdmin",
+    "RTCAdminInterface",
+    "kick"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAdmin",
+    "KickOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_admin_interface_query_join_room_token",
+   "path": [
+    "RTCAdmin",
+    "RTCAdminInterface",
+    "query_join_room_token"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAdmin",
+    "QueryJoinRoomTokenOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_admin_interface_set_participant_hard_mute",
+   "path": [
+    "RTCAdmin",
+    "RTCAdminInterface",
+    "set_participant_hard_mute"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAdmin",
+    "SetParticipantHardMuteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_add_notify_audio_input_state",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "add_notify_audio_input_state"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCAudio",
+    "AddNotifyAudioInputStateOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_add_notify_audio_output_state",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "add_notify_audio_output_state"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCAudio",
+    "AddNotifyAudioOutputStateOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_add_notify_participant_updated",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "add_notify_participant_updated"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCAudio",
+    "AddNotifyParticipantUpdatedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_copy_input_device_information_by_index",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "copy_input_device_information_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "RTCAudio",
+    "CopyInputDeviceInformationByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_copy_output_device_information_by_index",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "copy_output_device_information_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "RTCAudio",
+    "CopyOutputDeviceInformationByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_get_input_devices_count",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "get_input_devices_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCAudio",
+    "GetInputDevicesCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_get_output_devices_count",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "get_output_devices_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCAudio",
+    "GetOutputDevicesCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_register_platform_user",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "register_platform_user"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "RegisterPlatformUserOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_remove_notify_audio_before_render",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "remove_notify_audio_before_render"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_audio_interface_remove_notify_audio_before_send",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "remove_notify_audio_before_send"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_audio_interface_remove_notify_audio_input_state",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "remove_notify_audio_input_state"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_audio_interface_remove_notify_audio_output_state",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "remove_notify_audio_output_state"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_audio_interface_remove_notify_participant_updated",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "remove_notify_participant_updated"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_audio_interface_set_input_device_settings",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "set_input_device_settings"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "SetInputDeviceSettingsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_set_output_device_settings",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "set_output_device_settings"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "SetOutputDeviceSettingsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_unregister_platform_user",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "unregister_platform_user"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "UnregisterPlatformUserOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_update_participant_volume",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "update_participant_volume"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "UpdateParticipantVolumeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_update_receiving",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "update_receiving"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "UpdateReceivingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_update_receiving_volume",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "update_receiving_volume"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "UpdateReceivingVolumeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_update_sending",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "update_sending"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "UpdateSendingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_update_sending_volume",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "update_sending_volume"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCAudio",
+    "UpdateSendingVolumeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_data_interface_add_notify_data_received",
+   "path": [
+    "RTCData",
+    "RTCDataInterface",
+    "add_notify_data_received"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCData",
+    "AddNotifyDataReceivedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_data_interface_add_notify_participant_updated",
+   "path": [
+    "RTCData",
+    "RTCDataInterface",
+    "add_notify_participant_updated"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCData",
+    "AddNotifyParticipantUpdatedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_data_interface_remove_notify_data_received",
+   "path": [
+    "RTCData",
+    "RTCDataInterface",
+    "remove_notify_data_received"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_data_interface_remove_notify_participant_updated",
+   "path": [
+    "RTCData",
+    "RTCDataInterface",
+    "remove_notify_participant_updated"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_data_interface_send_data",
+   "path": [
+    "RTCData",
+    "RTCDataInterface",
+    "send_data"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "RTCData",
+    "SendDataOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_data_interface_update_receiving",
+   "path": [
+    "RTCData",
+    "RTCDataInterface",
+    "update_receiving"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCData",
+    "UpdateReceivingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_data_interface_update_sending",
+   "path": [
+    "RTCData",
+    "RTCDataInterface",
+    "update_sending"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTCData",
+    "UpdateSendingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_add_notify_disconnected",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "add_notify_disconnected"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTC",
+    "AddNotifyDisconnectedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_add_notify_participant_status_changed",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "add_notify_participant_status_changed"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTC",
+    "AddNotifyParticipantStatusChangedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_add_notify_room_before_join",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "add_notify_room_before_join"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTC",
+    "AddNotifyRoomBeforeJoinOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_add_notify_room_statistics_updated",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "add_notify_room_statistics_updated"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTC",
+    "AddNotifyRoomStatisticsUpdatedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_block_participant",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "block_participant"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTC",
+    "BlockParticipantOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_join_room",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "join_room"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTC",
+    "JoinRoomOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_leave_room",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "leave_room"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "RTC",
+    "LeaveRoomOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_remove_notify_disconnected",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "remove_notify_disconnected"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_interface_remove_notify_participant_status_changed",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "remove_notify_participant_status_changed"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_interface_remove_notify_room_before_join",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "remove_notify_room_before_join"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_interface_remove_notify_room_statistics_updated",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "remove_notify_room_statistics_updated"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "rtc_interface_set_room_setting",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "set_room_setting"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "RTC",
+    "SetRoomSettingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_interface_set_setting",
+   "path": [
+    "RTC",
+    "RTCInterface",
+    "set_setting"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "RTC",
+    "SetSettingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sanctions_interface_copy_player_sanction_by_index",
+   "path": [
+    "Sanctions",
+    "SanctionsInterface",
+    "copy_player_sanction_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sanctions",
+    "CopyPlayerSanctionByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sanctions_interface_create_player_sanction_appeal",
+   "path": [
+    "Sanctions",
+    "SanctionsInterface",
+    "create_player_sanction_appeal"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sanctions",
+    "CreatePlayerSanctionAppealOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sanctions_interface_get_player_sanction_count",
+   "path": [
+    "Sanctions",
+    "SanctionsInterface",
+    "get_player_sanction_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Sanctions",
+    "GetPlayerSanctionCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sanctions_interface_query_active_player_sanctions",
+   "path": [
+    "Sanctions",
+    "SanctionsInterface",
+    "query_active_player_sanctions"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sanctions",
+    "QueryActivePlayerSanctionsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_copy_active_session_details",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "copy_active_session_details"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "CopyActiveSessionDetailsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_copy_session_details_by_invite_id",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "copy_session_details_by_invite_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "CopySessionDetailsByInviteIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_copy_session_details_by_ui_event_id",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "copy_session_details_by_ui_event_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "CopySessionDetailsByUiEventIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_copy_session_details_for_presence",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "copy_session_details_for_presence"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "CopySessionDetailsForPresenceOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_create_session_modification",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "create_session_modification"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "CreateSessionModificationOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_create_session_search",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "create_session_search"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "CreateSessionSearchOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_destroy_session",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "destroy_session"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "DestroySessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_dump_session_state",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "dump_session_state"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "DumpSessionStateOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_end_session",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "end_session"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "EndSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_get_invite_count",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "get_invite_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Sessions",
+    "GetInviteCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_get_invite_id_by_index",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "get_invite_id_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "GetInviteIdByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_is_user_in_session",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "is_user_in_session"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "IsUserInSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_join_session",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "join_session"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "JoinSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_query_invites",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "query_invites"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "QueryInvitesOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_register_players",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "register_players"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "RegisterPlayersOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_reject_invite",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "reject_invite"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "RejectInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_send_invite",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "send_invite"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "SendInviteOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_start_session",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "start_session"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "StartSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_unregister_players",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "unregister_players"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "UnregisterPlayersOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_update_session",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "update_session"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Sessions",
+    "UpdateSessionOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "sessions_interface_update_session_modification",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "update_session_modification"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Sessions",
+    "UpdateSessionModificationOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "stats_interface_copy_stat_by_index",
+   "path": [
+    "Stats",
+    "StatsInterface",
+    "copy_stat_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Stats",
+    "CopyStatByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "stats_interface_copy_stat_by_name",
+   "path": [
+    "Stats",
+    "StatsInterface",
+    "copy_stat_by_name"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Stats",
+    "CopyStatByNameOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "stats_interface_get_stats_count",
+   "path": [
+    "Stats",
+    "StatsInterface",
+    "get_stats_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Stats",
+    "GetStatsCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "stats_interface_ingest_stat",
+   "path": [
+    "Stats",
+    "StatsInterface",
+    "ingest_stat"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Stats",
+    "IngestStatOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "stats_interface_query_stats",
+   "path": [
+    "Stats",
+    "StatsInterface",
+    "query_stats"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Stats",
+    "QueryStatsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "titlestorage_interface_copy_file_metadata_at_index",
+   "path": [
+    "TitleStorage",
+    "TitleStorageInterface",
+    "copy_file_metadata_at_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "TitleStorage",
+    "CopyFileMetadataAtIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "titlestorage_interface_copy_file_metadata_by_filename",
+   "path": [
+    "TitleStorage",
+    "TitleStorageInterface",
+    "copy_file_metadata_by_filename"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "TitleStorage",
+    "CopyFileMetadataByFilenameOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "titlestorage_interface_delete_cache",
+   "path": [
+    "TitleStorage",
+    "TitleStorageInterface",
+    "delete_cache"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "TitleStorage",
+    "DeleteCacheOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "titlestorage_interface_get_file_metadata_count",
+   "path": [
+    "TitleStorage",
+    "TitleStorageInterface",
+    "get_file_metadata_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "TitleStorage",
+    "GetFileMetadataCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "titlestorage_interface_query_file",
+   "path": [
+    "TitleStorage",
+    "TitleStorageInterface",
+    "query_file"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "TitleStorage",
+    "QueryFileOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "titlestorage_interface_query_file_list",
+   "path": [
+    "TitleStorage",
+    "TitleStorageInterface",
+    "query_file_list"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "TitleStorage",
+    "QueryFileListOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_acknowledge_event_id",
+   "path": [
+    "UI",
+    "UIInterface",
+    "acknowledge_event_id"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "UI",
+    "AcknowledgeEventIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_add_notify_on_screen_keyboard_requested",
+   "path": [
+    "UI",
+    "UIInterface",
+    "add_notify_on_screen_keyboard_requested"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "UI",
+    "AddNotifyOnScreenKeyboardRequestedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_configure_on_screen_keyboard",
+   "path": [
+    "UI",
+    "UIInterface",
+    "configure_on_screen_keyboard"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "UI",
+    "ConfigureOnScreenKeyboardOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_get_friends_exclusive_input",
+   "path": [
+    "UI",
+    "UIInterface",
+    "get_friends_exclusive_input"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "options": [
+    "UI",
+    "GetFriendsExclusiveInputOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_get_friends_visible",
+   "path": [
+    "UI",
+    "UIInterface",
+    "get_friends_visible"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "options": [
+    "UI",
+    "GetFriendsVisibleOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_get_notification_location_preference",
+   "path": [
+    "UI",
+    "UIInterface",
+    "get_notification_location_preference"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "args": []
+  },
+  {
+   "binding": "ui_interface_get_toggle_friends_button",
+   "path": [
+    "UI",
+    "UIInterface",
+    "get_toggle_friends_button"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "UI",
+    "GetToggleFriendsButtonOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_get_toggle_friends_key",
+   "path": [
+    "UI",
+    "UIInterface",
+    "get_toggle_friends_key"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "UI",
+    "GetToggleFriendsKeyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_hide_friends",
+   "path": [
+    "UI",
+    "UIInterface",
+    "hide_friends"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "UI",
+    "HideFriendsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_is_social_overlay_paused",
+   "path": [
+    "UI",
+    "UIInterface",
+    "is_social_overlay_paused"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "options": [
+    "UI",
+    "IsSocialOverlayPausedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_is_valid_button_combination",
+   "path": [
+    "UI",
+    "UIInterface",
+    "is_valid_button_combination"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "ui_interface_is_valid_key_combination",
+   "path": [
+    "UI",
+    "UIInterface",
+    "is_valid_key_combination"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "ui_interface_pause_social_overlay",
+   "path": [
+    "UI",
+    "UIInterface",
+    "pause_social_overlay"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "UI",
+    "PauseSocialOverlayOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_pre_present",
+   "path": [
+    "UI",
+    "UIInterface",
+    "pre_present"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "UI",
+    "PrePresentOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_remove_notify_on_screen_keyboard_requested",
+   "path": [
+    "UI",
+    "UIInterface",
+    "remove_notify_on_screen_keyboard_requested"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "ui_interface_report_input_state",
+   "path": [
+    "UI",
+    "UIInterface",
+    "report_input_state"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "UI",
+    "ReportInputStateOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_set_display_preference",
+   "path": [
+    "UI",
+    "UIInterface",
+    "set_display_preference"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "UI",
+    "SetDisplayPreferenceOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_set_toggle_friends_button",
+   "path": [
+    "UI",
+    "UIInterface",
+    "set_toggle_friends_button"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "UI",
+    "SetToggleFriendsButtonOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_set_toggle_friends_key",
+   "path": [
+    "UI",
+    "UIInterface",
+    "set_toggle_friends_key"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "UI",
+    "SetToggleFriendsKeyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_show_block_player",
+   "path": [
+    "UI",
+    "UIInterface",
+    "show_block_player"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "UI",
+    "ShowBlockPlayerOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_show_friends",
+   "path": [
+    "UI",
+    "UIInterface",
+    "show_friends"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "UI",
+    "ShowFriendsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_show_native_profile",
+   "path": [
+    "UI",
+    "UIInterface",
+    "show_native_profile"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "UI",
+    "ShowNativeProfileOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ui_interface_show_report_player",
+   "path": [
+    "UI",
+    "UIInterface",
+    "show_report_player"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "UI",
+    "ShowReportPlayerOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_copy_best_display_name",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "copy_best_display_name"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "UserInfo",
+    "CopyBestDisplayNameOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_copy_best_display_name_with_platform",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "copy_best_display_name_with_platform"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "UserInfo",
+    "CopyBestDisplayNameWithPlatformOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_copy_external_user_info_by_account_id",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "copy_external_user_info_by_account_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "UserInfo",
+    "CopyExternalUserInfoByAccountIdOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_copy_external_user_info_by_account_type",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "copy_external_user_info_by_account_type"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "UserInfo",
+    "CopyExternalUserInfoByAccountTypeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_copy_external_user_info_by_index",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "copy_external_user_info_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "UserInfo",
+    "CopyExternalUserInfoByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_copy_user_info",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "copy_user_info"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "UserInfo",
+    "CopyUserInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_get_external_user_info_count",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "get_external_user_info_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "UserInfo",
+    "GetExternalUserInfoCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_get_local_platform_type",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "get_local_platform_type"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "UserInfo",
+    "GetLocalPlatformTypeOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_query_user_info",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "query_user_info"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "UserInfo",
+    "QueryUserInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_query_user_info_by_display_name",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "query_user_info_by_display_name"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "UserInfo",
+    "QueryUserInfoByDisplayNameOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_query_user_info_by_external_account",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "query_user_info_by_external_account"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "UserInfo",
+    "QueryUserInfoByExternalAccountOptions"
+   ],
+   "args": []
+  }
+ ]
+}

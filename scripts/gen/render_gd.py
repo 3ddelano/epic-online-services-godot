@@ -126,7 +126,8 @@ def _function_body(function):
     if function.result_class:
         key = function.out.key
         body = [f"var ret: Dictionary = {call}",
-                f"ret.{key} = {function.result_class}.new().from_dict(ret.{key} if ret.{key} != null else {{}})",
+                f'if ret.has("{key}"):',
+                f"\tret.{key} = {function.result_class}.new().from_dict(ret.{key} if ret.{key} != null else {{}})",
                 "return ret"]
     options_class = function.options_class
     default = (function.default_options or not function.options) and all(a.default for a in function.extra_args)

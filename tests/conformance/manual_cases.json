@@ -1,0 +1,24 @@
+{
+ "cases": [
+  {"binding": "anticheat_client_interface_is_available", "path": ["AntiCheatClient", "AntiCheatClientInterface", "is_available"], "args": [], "expected": {"bool": false}},
+  {"binding": "is_operation_complete", "path": ["is_operation_complete"], "args": ["int"], "expected": {"bool": true}},
+  {"binding": "lobby_interface_get_rtc_room_name", "path": ["Lobby", "LobbyInterface", "get_rtc_room_name"], "options": ["Lobby", "GetRtcRoomNameOptions"], "args": [], "expected": {"dict": "InvalidState"}},
+  {"binding": "logging_interface_set_log_level", "skip": "changes the SDK's global log level, which works without a platform"},
+  {"binding": "platform_interface_create", "skip": "creates the platform this test runs without"},
+  {"binding": "platform_interface_get_desktop_crossplay_status_info", "path": ["Platform", "PlatformInterface", "get_desktop_crossplay_status_info"], "args": [], "expected": {"dict": "InvalidState"}},
+  {"binding": "platform_interface_initialize", "skip": "initializes the SDK, which the sample does once per process"},
+  {"binding": "platform_interface_release", "skip": "releases the platform this test runs without"},
+  {"binding": "platform_interface_shutdown", "skip": "shuts the SDK down for the rest of the process"},
+  {"binding": "playerdatastorage_interface_read_file", "path": ["PlayerDataStorage", "PlayerDataStorageInterface", "read_file"], "options": ["PlayerDataStorage", "ReadFileOptions"], "args": [], "expected": {"void": null}},
+  {"binding": "playerdatastorage_interface_write_file", "path": ["PlayerDataStorage", "PlayerDataStorageInterface", "write_file"], "options": ["PlayerDataStorage", "WriteFileOptions"], "args": [], "expected": {"void": null}},
+  {"binding": "rtc_audio_interface_add_notify_audio_before_render", "path": ["RTCAudio", "RTCAudioInterface", "add_notify_audio_before_render"], "options": ["RTCAudio", "AddNotifyAudioBeforeRenderOptions"], "args": [], "expected": {"int": 0}},
+  {"binding": "rtc_audio_interface_add_notify_audio_before_send", "path": ["RTCAudio", "RTCAudioInterface", "add_notify_audio_before_send"], "options": ["RTCAudio", "AddNotifyAudioBeforeSendOptions"], "args": [], "expected": {"int": 0}},
+  {"binding": "rtc_audio_interface_query_input_devices_information", "path": ["RTCAudio", "RTCAudioInterface", "query_input_devices_information"], "options": ["RTCAudio", "QueryInputDevicesInformationOptions"], "args": [], "expected": {"void": null}},
+  {"binding": "rtc_audio_interface_query_output_devices_information", "path": ["RTCAudio", "RTCAudioInterface", "query_output_devices_information"], "options": ["RTCAudio", "QueryOutputDevicesInformationOptions"], "args": [], "expected": {"void": null}},
+  {"binding": "rtc_audio_interface_send_audio", "path": ["RTCAudio", "RTCAudioInterface", "send_audio"], "options": ["RTCAudio", "SendAudioOptions"], "args": [], "expected": {"result": "InvalidState"}},
+  {"binding": "tick", "skip": "runtime.gd already calls it every frame"},
+  {"binding": "titlestorage_interface_read_file", "path": ["TitleStorage", "TitleStorageInterface", "read_file"], "options": ["TitleStorage", "ReadFileOptions"], "args": [], "expected": {"void": null}},
+  {"binding": "version_interface_get_constants", "path": ["Version", "VersionInterface", "get_constants"], "args": [], "expected": {"type": "Dictionary"}},
+  {"binding": "version_interface_get_version", "path": ["Version", "VersionInterface", "get_version"], "args": [], "expected": {"type": "String"}}
+ ]
+}

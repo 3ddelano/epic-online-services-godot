@@ -42,7 +42,7 @@ static Array eosg_rtc_audio_copy_output_devices(EOS_HRTCAudio handle) {
 }
 
 int IEOS::rtc_audio_interface_send_audio(const Ref<RefCounted> &p_options) {
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_EResult::EOS_InvalidParameters));
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
 
     const CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     const CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
