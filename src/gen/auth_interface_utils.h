@@ -9,3 +9,26 @@ static Variant eosg_auth_id_token_to_dict_and_release(EOS_Auth_IdToken *id_token
     EOS_Auth_IdToken_Release(id_token);
     return ret;
 }
+
+static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *token) {
+    if (token == nullptr) {
+        return Variant();
+    }
+    Dictionary ret;
+    ret["app"] = EOSG_GET_STRING(token->App);
+    ret["client_id"] = EOSG_GET_STRING(token->ClientId);
+    ret["account_id"] = eosg_epic_account_id_to_string(token->AccountId);
+    ret["access_token"] = EOSG_GET_STRING(token->AccessToken);
+    ret["expires_in"] = token->ExpiresIn;
+    ret["expires_at"] = EOSG_GET_STRING(token->ExpiresAt);
+    ret["auth_type"] = static_cast<int>(token->AuthType);
+    ret["refresh_token"] = EOSG_GET_STRING(token->RefreshToken);
+    ret["refresh_expires_in"] = token->RefreshExpiresIn;
+    ret["refresh_expires_at"] = EOSG_GET_STRING(token->RefreshExpiresAt);
+    EOS_Auth_Token_Release(token);
+    return ret;
+}
+
+static Variant eosg_auth_continuance_token_to_wrapper(EOS_ContinuanceToken p_continuance_token) {
+    EOSG_EOS_HANDLE_TO_WRAPPER(p_continuance_token, EOSGContinuanceToken);
+}

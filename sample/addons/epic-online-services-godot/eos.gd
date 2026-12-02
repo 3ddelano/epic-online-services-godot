@@ -450,24 +450,10 @@ class Auth:
 		func _init():
 			super._init("Credentials")
 
-		var external_type: ExternalCredentialType = -1
 		var id: String
 		var token: String
 		var type: LoginCredentialType = -1
-
-	class LoginOptions extends BaseClass:
-		func _init():
-			super._init("LoginOptions")
-
-		var credentials: Credentials
-		var login_flags: LoginFlags = LoginFlags.None
-		var scope_flags: ScopeFlags = ScopeFlags.NoFlags
-
-		var client_data = null
-
-	class CopyUserAuthTokenOptions extends BaseClass:
-		func _init():
-			super._init("CopyUserAuthTokenOptions")
+		var external_type: ExternalCredentialType
 
 	class IdToken extends BaseClass:
 		func _init():
@@ -476,42 +462,30 @@ class Auth:
 		var account_id: String
 		var json_web_token: String
 
-	class VerifyIdTokenOptions extends BaseClass:
-		func _init():
-			super._init("VerifyIdTokenOptions")
-
-		var id_token: IdToken
-
-		var client_data = null
-
 	class Token extends BaseClass:
 		func _init():
 			super._init("Token")
 
-		var access_token: String
-		var account_id: String
 		var app: String
-		var auth_type: int
 		var client_id: String
-		var expires_at: String
+		var account_id: String
+		var access_token: String
 		var expires_in: float
-		var refresh_expires_at: String
-		var refresh_expires_in: float
+		var expires_at: String
+		var auth_type: AuthTokenType
 		var refresh_token: String
-
-	class VerifyUserAuthOptions extends BaseClass:
-		func _init():
-			super._init("VerifyUserAuthOptions")
-
-		var auth_token: Token
-
-		var client_data = null
+		var refresh_expires_in: float
+		var refresh_expires_at: String
 
 	class CopyIdTokenOptions extends BaseClass:
 		func _init():
 			super._init("CopyIdTokenOptions")
 
 		var account_id = EOSGRuntime.local_epic_account_id
+
+	class CopyUserAuthTokenOptions extends BaseClass:
+		func _init():
+			super._init("CopyUserAuthTokenOptions")
 
 	class DeletePersistentAuthOptions extends BaseClass:
 		func _init():
@@ -528,6 +502,16 @@ class Auth:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var link_account_flags: LinkAccountFlags
 		var continuance_token: EOSGContinuanceToken
+
+		var client_data = null
+
+	class LoginOptions extends BaseClass:
+		func _init():
+			super._init("LoginOptions")
+
+		var credentials: Credentials
+		var scope_flags: ScopeFlags
+		var login_flags: int
 
 		var client_data = null
 
@@ -548,29 +532,30 @@ class Auth:
 
 		var client_data = null
 
+	class VerifyIdTokenOptions extends BaseClass:
+		func _init():
+			super._init("VerifyIdTokenOptions")
+
+		var id_token: IdToken
+
+		var client_data = null
+
+	class VerifyUserAuthOptions extends BaseClass:
+		func _init():
+			super._init("VerifyUserAuthOptions")
+
+		var auth_token: Token
+
+		var client_data = null
+
 	class AuthInterface:
 		static func copy_id_token(options: CopyIdTokenOptions) -> Dictionary:
 			return IEOS.auth_interface_copy_id_token(options)
 
-		static func copy_user_auth_token(options: CopyUserAuthTokenOptions, local_user_id: String = EOSGRuntime.local_epic_account_id) -> Dictionary:
-			var func_result: Dictionary = IEOS.auth_interface_copy_user_auth_token(
-				options, local_user_id
-			)
-			var token: Token = Token.new()
-			if func_result.token:
-				var token_dict = func_result.token
-				token.access_token = token_dict.access_token
-				token.account_id = token_dict.account_id
-				token.app = token_dict.app
-				token.auth_type = token_dict.auth_type
-				token.client_id = token_dict.client_id
-				token.expires_at = token_dict.expires_at
-				token.expires_in = token_dict.expires_in
-				token.refresh_expires_at = token_dict.refresh_expires_at
-				token.refresh_expires_in = token_dict.refresh_expires_in
-				token.refresh_token = token_dict.refresh_token
-
-			return {result_code = func_result.result_code, token = token}
+		static func copy_user_auth_token(options: CopyUserAuthTokenOptions = CopyUserAuthTokenOptions.new(), local_user_id: String = EOSGRuntime.local_epic_account_id) -> Dictionary:
+			var ret: Dictionary = IEOS.auth_interface_copy_user_auth_token(options, local_user_id)
+			ret.token = Token.new().from_dict(ret.token if ret.token != null else {})
+			return ret
 
 		static func delete_persistent_auth(options: DeletePersistentAuthOptions) -> void:
 			IEOS.auth_interface_delete_persistent_auth(options)

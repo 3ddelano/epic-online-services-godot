@@ -43,6 +43,7 @@ def outputs(sdk_include):
         files.update(render_cpp.render(iface, GEN_DIR))
         eos_gd = render_gd.splice(eos_gd, iface, render_gd.render(iface))
     model.check_handles(sdk, ifaces)
+    model.check_bindings(ifaces, hand_written)
     stale = render_gd.stale_regions(eos_gd, ifaces)
     if stale:
         raise render_gd.SpliceError(f"eos.gd has generated regions {stale} that no spec produces, delete them")

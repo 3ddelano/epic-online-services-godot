@@ -80,45 +80,9 @@ static EOS_ProductUserId eosg_string_to_product_user_id(const char *p_account_id
     return productUserId;
 }
 
-static Variant eosg_auth_pin_grant_info_to_dict(const EOS_Auth_PinGrantInfo *pinGrantInfo) {
-    if (pinGrantInfo == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["user_code"] = EOSG_GET_STRING(pinGrantInfo->UserCode);
-    ret["verification_uri"] = EOSG_GET_STRING(pinGrantInfo->VerificationURI);
-    ret["expires_in"] = pinGrantInfo->ExpiresIn;
-    ret["verification_uri_complete"] = EOSG_GET_STRING(pinGrantInfo->VerificationURIComplete);
-
-    return ret;
-}
-
-static Variant eosg_continuance_token_to_wrapper(EOS_ContinuanceToken p_continuance_token) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(p_continuance_token, EOSGContinuanceToken);
-}
-
 #include "gen/auth_interface_utils.h"
 
 #include "gen/connect_interface_utils.h"
-
-static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
-    if (authToken == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["app"] = EOSG_GET_STRING(authToken->App);
-    ret["client_id"] = EOSG_GET_STRING(authToken->ClientId);
-    ret["account_id"] = eosg_epic_account_id_to_string(authToken->AccountId);
-    ret["access_token"] = EOSG_GET_STRING(authToken->AccessToken);
-    ret["expires_in"] = authToken->ExpiresIn;
-    ret["expires_at"] = EOSG_GET_STRING(authToken->ExpiresAt);
-    ret["auth_type"] = static_cast<int>(authToken->AuthType);
-    ret["refresh_token"] = EOSG_GET_STRING(authToken->RefreshToken);
-    ret["refresh_expires_in"] = authToken->RefreshExpiresIn;
-    ret["refresh_expires_at"] = EOSG_GET_STRING(authToken->RefreshExpiresAt);
-    EOS_Auth_Token_Release(authToken);
-    return ret;
-}
 
 #include "gen/ecom_interface_utils.h"
 

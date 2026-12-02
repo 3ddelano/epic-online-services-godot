@@ -21,6 +21,23 @@ Dictionary IEOS::auth_interface_copy_id_token(Ref<RefCounted> p_options) {
     return ret;
 }
 
+Dictionary IEOS::auth_interface_copy_user_auth_token(Ref<RefCounted> p_options, const String &p_local_user_id) {
+    ERR_FAIL_NULL_V(s_authInterface, {});
+    CharString local_user_id = p_local_user_id.utf8();
+
+    EOS_Auth_CopyUserAuthTokenOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_AUTH_COPYUSERAUTHTOKEN_API_LATEST;
+
+    EOS_Auth_Token *outUserAuthToken = nullptr;
+    EOS_EResult res = EOS_Auth_CopyUserAuthToken(s_authInterface, &options, eosg_string_to_epic_account_id(local_user_id.get_data()), &outUserAuthToken);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["token"] = eosg_auth_token_to_dict_and_release(outUserAuthToken);
+    return ret;
+}
+
 void IEOS::auth_interface_delete_persistent_auth(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_authInterface);
     CharString refresh_token = VARIANT_TO_CHARSTRING(p_options->get("refresh_token"));
@@ -123,6 +140,57 @@ void IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
     });
 }
 
+void IEOS::auth_interface_login(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_authInterface);
+    Variant p_credentials = p_options->get("credentials");
+    CharString credentials_id = VARIANT_TO_CHARSTRING(p_credentials.get("id"));
+    CharString credentials_token = VARIANT_TO_CHARSTRING(p_credentials.get("token"));
+
+    EOS_Auth_Credentials credentials;
+    memset(&credentials, 0, sizeof(credentials));
+    credentials.ApiVersion = EOS_AUTH_CREDENTIALS_API_LATEST;
+    if (credentials_id.length() != 0) {
+        credentials.Id = credentials_id.get_data();
+    }
+    if (credentials_token.length() != 0) {
+        credentials.Token = credentials_token.get_data();
+    }
+    credentials.Type = static_cast<EOS_ELoginCredentialType>(static_cast<int>(p_credentials.get("type")));
+    credentials.ExternalType = static_cast<EOS_EExternalCredentialType>(static_cast<int>(p_credentials.get("external_type")));
+
+    EOS_Auth_LoginOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_AUTH_LOGIN_API_LATEST;
+    options.Credentials = &credentials;
+    options.ScopeFlags = static_cast<EOS_EAuthScopeFlags>(static_cast<int>(p_options->get("scope_flags")));
+    options.LoginFlags = static_cast<uint64_t>(p_options->get("login_flags"));
+
+    EOS_Auth_Login(s_authInterface, &options, begin_request(p_options), [](const EOS_Auth_LoginCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+
+        if (data->PinGrantInfo != nullptr) {
+            Dictionary pin_grant_info_dict;
+            pin_grant_info_dict["user_code"] = EOSG_GET_STRING(data->PinGrantInfo->UserCode);
+            pin_grant_info_dict["verification_uri"] = EOSG_GET_STRING(data->PinGrantInfo->VerificationURI);
+            pin_grant_info_dict["expires_in"] = data->PinGrantInfo->ExpiresIn;
+            pin_grant_info_dict["verification_uri_complete"] = EOSG_GET_STRING(data->PinGrantInfo->VerificationURIComplete);
+            ret["pin_grant_info"] = pin_grant_info_dict;
+        } else {
+            ret["pin_grant_info"] = Variant();
+        }
+        ret["continuance_token"] = eosg_auth_continuance_token_to_wrapper(data->ContinuanceToken);
+        ret["selected_account_id"] = eosg_epic_account_id_to_string(data->SelectedAccountId);
+        ret["success"] = data->ResultCode == EOS_EResult::EOS_Success;
+        ret["pending"] = EOS_EResult_IsOperationComplete(data->ResultCode) == EOS_FALSE;
+        IEOS::get_singleton()->emit_signal_deferred("auth_interface_login_callback", ret);
+    });
+}
+
 void IEOS::auth_interface_logout(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_authInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -163,5 +231,83 @@ void IEOS::auth_interface_query_id_token(Ref<RefCounted> p_options) {
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_account_id"] = eosg_epic_account_id_to_string(data->TargetAccountId);
         IEOS::get_singleton()->emit_signal_deferred("auth_interface_query_id_token_callback", ret);
+    });
+}
+
+void IEOS::auth_interface_verify_id_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_authInterface);
+    Variant p_id_token = p_options->get("id_token");
+    CharString id_token_account_id = VARIANT_TO_CHARSTRING(p_id_token.get("account_id"));
+    CharString id_token_json_web_token = VARIANT_TO_CHARSTRING(p_id_token.get("json_web_token"));
+
+    EOS_Auth_IdToken id_token;
+    memset(&id_token, 0, sizeof(id_token));
+    id_token.ApiVersion = EOS_AUTH_IDTOKEN_API_LATEST;
+    id_token.AccountId = eosg_string_to_epic_account_id(id_token_account_id.get_data());
+    id_token.JsonWebToken = id_token_json_web_token.get_data();
+
+    EOS_Auth_VerifyIdTokenOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_AUTH_VERIFYIDTOKEN_API_LATEST;
+    options.IdToken = &id_token;
+
+    EOS_Auth_VerifyIdToken(s_authInterface, &options, begin_request(p_options), [](const EOS_Auth_VerifyIdTokenCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        ret["application_id"] = EOSG_GET_STRING(data->ApplicationId);
+        ret["client_id"] = EOSG_GET_STRING(data->ClientId);
+        ret["product_id"] = EOSG_GET_STRING(data->ProductId);
+        ret["sandbox_id"] = EOSG_GET_STRING(data->SandboxId);
+        ret["deployment_id"] = EOSG_GET_STRING(data->DeploymentId);
+        ret["display_name"] = EOSG_GET_STRING(data->DisplayName);
+        ret["is_external_account_info_present"] = EOSG_GET_BOOL(data->bIsExternalAccountInfoPresent);
+        ret["external_account_id_type"] = static_cast<int>(data->ExternalAccountIdType);
+        ret["external_account_id"] = EOSG_GET_STRING(data->ExternalAccountId);
+        ret["external_account_display_name"] = EOSG_GET_STRING(data->ExternalAccountDisplayName);
+        ret["platform"] = EOSG_GET_STRING(data->Platform);
+        IEOS::get_singleton()->emit_signal_deferred("auth_interface_verify_id_token_callback", ret);
+    });
+}
+
+void IEOS::auth_interface_verify_user_auth(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_authInterface);
+    Variant p_auth_token = p_options->get("auth_token");
+    CharString auth_token_app = VARIANT_TO_CHARSTRING(p_auth_token.get("app"));
+    CharString auth_token_client_id = VARIANT_TO_CHARSTRING(p_auth_token.get("client_id"));
+    CharString auth_token_account_id = VARIANT_TO_CHARSTRING(p_auth_token.get("account_id"));
+    CharString auth_token_access_token = VARIANT_TO_CHARSTRING(p_auth_token.get("access_token"));
+    CharString auth_token_expires_at = VARIANT_TO_CHARSTRING(p_auth_token.get("expires_at"));
+    CharString auth_token_refresh_token = VARIANT_TO_CHARSTRING(p_auth_token.get("refresh_token"));
+    CharString auth_token_refresh_expires_at = VARIANT_TO_CHARSTRING(p_auth_token.get("refresh_expires_at"));
+
+    EOS_Auth_Token auth_token;
+    memset(&auth_token, 0, sizeof(auth_token));
+    auth_token.ApiVersion = EOS_AUTH_TOKEN_API_LATEST;
+    auth_token.App = auth_token_app.get_data();
+    auth_token.ClientId = auth_token_client_id.get_data();
+    auth_token.AccountId = eosg_string_to_epic_account_id(auth_token_account_id.get_data());
+    auth_token.AccessToken = auth_token_access_token.get_data();
+    auth_token.ExpiresIn = static_cast<double>(p_auth_token.get("expires_in"));
+    auth_token.ExpiresAt = auth_token_expires_at.get_data();
+    auth_token.AuthType = static_cast<EOS_EAuthTokenType>(static_cast<int>(p_auth_token.get("auth_type")));
+    auth_token.RefreshToken = auth_token_refresh_token.get_data();
+    auth_token.RefreshExpiresIn = static_cast<double>(p_auth_token.get("refresh_expires_in"));
+    auth_token.RefreshExpiresAt = auth_token_refresh_expires_at.get_data();
+
+    EOS_Auth_VerifyUserAuthOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_AUTH_VERIFYUSERAUTH_API_LATEST;
+    options.AuthToken = &auth_token;
+
+    EOS_Auth_VerifyUserAuth(s_authInterface, &options, begin_request(p_options), [](const EOS_Auth_VerifyUserAuthCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        IEOS::get_singleton()->emit_signal_deferred("auth_interface_verify_user_auth_callback", ret);
     });
 }
