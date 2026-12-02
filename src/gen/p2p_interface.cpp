@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::p2p_interface_get_nat_type(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, {});
+    ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
     EOS_P2P_GetNATTypeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_GETNATTYPE_API_LATEST;
@@ -19,7 +19,7 @@ Dictionary IEOS::p2p_interface_get_nat_type(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::p2p_interface_get_packet_queue_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, {});
+    ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
     EOS_P2P_GetPacketQueueInfoOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_GETPACKETQUEUEINFO_API_LATEST;
@@ -35,7 +35,7 @@ Dictionary IEOS::p2p_interface_get_packet_queue_info(Ref<RefCounted> p_options) 
 }
 
 Dictionary IEOS::p2p_interface_get_port_range(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, {});
+    ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
     EOS_P2P_GetPortRangeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_GETPORTRANGE_API_LATEST;
@@ -52,7 +52,7 @@ Dictionary IEOS::p2p_interface_get_port_range(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::p2p_interface_get_relay_control(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, {});
+    ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
     EOS_P2P_GetRelayControlOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_GETRELAYCONTROL_API_LATEST;

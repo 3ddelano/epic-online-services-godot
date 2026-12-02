@@ -3,7 +3,7 @@
 using namespace godot;
 
 Dictionary IEOS::lobby_interface_get_rtc_room_name(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 

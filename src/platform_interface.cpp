@@ -678,7 +678,7 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::platform_interface_get_desktop_crossplay_status_info() {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
+    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
     EOS_Platform_GetDesktopCrossplayStatusOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PLATFORM_GETDESKTOPCROSSPLAYSTATUS_API_LATEST;

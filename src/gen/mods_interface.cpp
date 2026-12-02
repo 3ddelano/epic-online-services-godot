@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::mods_interface_copy_mod_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_modsInterface, {});
+    ERR_FAIL_NULL_V(s_modsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Mods_CopyModInfoOptions options;

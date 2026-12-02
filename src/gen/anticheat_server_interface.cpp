@@ -33,7 +33,7 @@ int IEOS::anticheat_server_interface_end_session(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::anticheat_server_interface_get_protect_message_output_length(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatServerInterface, {});
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, eosg_invalid_state_result());
     EOS_AntiCheatServer_GetProtectMessageOutputLengthOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATSERVER_GETPROTECTMESSAGEOUTPUTLENGTH_API_LATEST;
@@ -292,7 +292,7 @@ int IEOS::anticheat_server_interface_log_player_use_weapon(Ref<RefCounted> p_opt
 }
 
 Dictionary IEOS::anticheat_server_interface_protect_message(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatServerInterface, {});
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, eosg_invalid_state_result());
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
     PackedByteArray data = p_options->get("data");
 
@@ -424,7 +424,7 @@ int IEOS::anticheat_server_interface_set_game_session_id(Ref<RefCounted> p_optio
 }
 
 Dictionary IEOS::anticheat_server_interface_unprotect_message(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatServerInterface, {});
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, eosg_invalid_state_result());
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
     PackedByteArray data = p_options->get("data");
 

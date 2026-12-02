@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::stats_interface_copy_stat_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_statsInterface, {});
+    ERR_FAIL_NULL_V(s_statsInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Stats_CopyStatByIndexOptions options;
@@ -23,7 +23,7 @@ Dictionary IEOS::stats_interface_copy_stat_by_index(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::stats_interface_copy_stat_by_name(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_statsInterface, {});
+    ERR_FAIL_NULL_V(s_statsInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString name = VARIANT_TO_CHARSTRING(p_options->get("name"));
 

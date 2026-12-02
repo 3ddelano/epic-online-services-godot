@@ -18,7 +18,7 @@ void EOSGLobbyDetails::_bind_methods() {
 }
 
 Dictionary EOSGLobbyDetails::copy_attribute_by_index(int p_attr_index) {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     EOS_LobbyDetails_CopyAttributeByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_COPYATTRIBUTEBYINDEX_API_LATEST;
@@ -34,7 +34,7 @@ Dictionary EOSGLobbyDetails::copy_attribute_by_index(int p_attr_index) {
 }
 
 Dictionary EOSGLobbyDetails::copy_attribute_by_key(const String &p_attr_key) {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     CharString attr_key = VARIANT_TO_CHARSTRING(p_attr_key);
 
     EOS_LobbyDetails_CopyAttributeByKeyOptions options;
@@ -52,7 +52,7 @@ Dictionary EOSGLobbyDetails::copy_attribute_by_key(const String &p_attr_key) {
 }
 
 Dictionary EOSGLobbyDetails::copy_info() {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     EOS_LobbyDetails_CopyInfoOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_COPYINFO_API_LATEST;
@@ -67,7 +67,7 @@ Dictionary EOSGLobbyDetails::copy_info() {
 }
 
 Dictionary EOSGLobbyDetails::copy_member_attribute_by_index(const String &p_target_user_id, int p_attr_index) {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_target_user_id);
 
     EOS_LobbyDetails_CopyMemberAttributeByIndexOptions options;
@@ -86,7 +86,7 @@ Dictionary EOSGLobbyDetails::copy_member_attribute_by_index(const String &p_targ
 }
 
 Dictionary EOSGLobbyDetails::copy_member_attribute_by_key(const String &p_target_user_id, const String &p_attr_key) {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_target_user_id);
     CharString attr_key = VARIANT_TO_CHARSTRING(p_attr_key);
 
@@ -106,7 +106,7 @@ Dictionary EOSGLobbyDetails::copy_member_attribute_by_key(const String &p_target
 }
 
 Dictionary EOSGLobbyDetails::copy_member_info(const String &p_target_user_id) {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_target_user_id);
 
     EOS_LobbyDetails_CopyMemberInfoOptions options;

@@ -44,7 +44,7 @@ void IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString entitlement_id = VARIANT_TO_CHARSTRING(p_options->get("entitlement_id"));
 
@@ -64,7 +64,7 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_id(Ref<RefCounted> p_options
 }
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyEntitlementByIndexOptions options;
@@ -83,7 +83,7 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_index(Ref<RefCounted> p_opti
 }
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_name_and_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString entitlement_name = VARIANT_TO_CHARSTRING(p_options->get("entitlement_name"));
 
@@ -104,7 +104,7 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_name_and_index(Ref<RefCounte
 }
 
 Dictionary IEOS::ecom_interface_copy_item_by_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -124,7 +124,7 @@ Dictionary IEOS::ecom_interface_copy_item_by_id(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::ecom_interface_copy_item_image_info_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -145,7 +145,7 @@ Dictionary IEOS::ecom_interface_copy_item_image_info_by_index(Ref<RefCounted> p_
 }
 
 Dictionary IEOS::ecom_interface_copy_item_release_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -166,7 +166,7 @@ Dictionary IEOS::ecom_interface_copy_item_release_by_index(Ref<RefCounted> p_opt
 }
 
 Dictionary IEOS::ecom_interface_copy_last_redeem_entitlements_result_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions options;
@@ -187,7 +187,7 @@ Dictionary IEOS::ecom_interface_copy_last_redeem_entitlements_result_by_index(Re
 }
 
 Dictionary IEOS::ecom_interface_copy_last_redeemed_entitlement_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions options;
@@ -207,7 +207,7 @@ Dictionary IEOS::ecom_interface_copy_last_redeemed_entitlement_by_index(Ref<RefC
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_by_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -227,7 +227,7 @@ Dictionary IEOS::ecom_interface_copy_offer_by_id(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyOfferByIndexOptions options;
@@ -246,7 +246,7 @@ Dictionary IEOS::ecom_interface_copy_offer_by_index(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_image_info_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -267,7 +267,7 @@ Dictionary IEOS::ecom_interface_copy_offer_image_info_by_index(Ref<RefCounted> p
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_item_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -288,7 +288,7 @@ Dictionary IEOS::ecom_interface_copy_offer_item_by_index(Ref<RefCounted> p_optio
 }
 
 Dictionary IEOS::ecom_interface_copy_transaction_by_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString transaction_id = VARIANT_TO_CHARSTRING(p_options->get("transaction_id"));
 
@@ -308,7 +308,7 @@ Dictionary IEOS::ecom_interface_copy_transaction_by_id(Ref<RefCounted> p_options
 }
 
 Dictionary IEOS::ecom_interface_copy_transaction_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_ecomInterface, {});
+    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyTransactionByIndexOptions options;

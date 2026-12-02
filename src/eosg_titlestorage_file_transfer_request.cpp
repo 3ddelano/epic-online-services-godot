@@ -18,7 +18,7 @@ int EOSGTitleStorageFileTransferRequest::get_file_request_state() {
 }
 
 Dictionary EOSGTitleStorageFileTransferRequest::get_filename() {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     char outBuffer[EOS_TITLESTORAGE_FILENAME_MAX_LENGTH_BYTES + 1] = {};
     int32_t outBufferLength = 0;
     EOS_EResult result = EOS_TitleStorageFileTransferRequest_GetFilename(m_internal, sizeof(outBuffer), outBuffer, &outBufferLength);

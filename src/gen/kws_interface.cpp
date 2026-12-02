@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_kwsInterface, {});
+    ERR_FAIL_NULL_V(s_kwsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_KWS_CopyPermissionByIndexOptions options;
@@ -49,7 +49,7 @@ void IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::kws_interface_get_permission_by_key(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_kwsInterface, {});
+    ERR_FAIL_NULL_V(s_kwsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
