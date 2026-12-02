@@ -1,0 +1,146 @@
+{
+ "cases": [
+  {
+   "binding": "EOSGWidgetDetails.add_parts",
+   "handle": "EOSGWidgetDetails",
+   "method": "add_parts",
+   "args": [
+    "Dictionary"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGWidgetDetails.get_part_count",
+   "handle": "EOSGWidgetDetails",
+   "method": "get_part_count",
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGWidgetDetails.set_label",
+   "handle": "EOSGWidgetDetails",
+   "method": "set_label",
+   "args": [
+    "String",
+    "bool"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "widgets_interface_add_notify_widget_changed",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "add_notify_widget_changed"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "AddNotifyWidgetChangedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_copy_widget_by_index",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "copy_widget_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "CopyWidgetByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_copy_widget_details_handle",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "copy_widget_details_handle"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "CopyWidgetDetailsHandleOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_create_widget",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "create_widget"
+   ],
+   "expected": {
+    "void": null
+   },
+   "options": [
+    "Widgets",
+    "CreateWidgetOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_get_widget_count",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_widget_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "GetWidgetCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_get_widget_name",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_widget_name"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "GetWidgetNameOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_remove_notify_widget_changed",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "remove_notify_widget_changed"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  }
+ ]
+}

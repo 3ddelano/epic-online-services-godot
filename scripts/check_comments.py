@@ -14,7 +14,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 BASELINE = REPO / "scripts" / "comment-baseline.json"
-EXCLUDED_PREFIXES = ("thirdparty/", "godot-cpp/")
+EXCLUDED_PREFIXES = ("thirdparty/", "godot-cpp/", "tests/gen/fixture/", "tests/gen/expected/")
 EXCLUDED_NAMES = {"package-lock.json"}
 
 KINDS_BY_SUFFIX = {
