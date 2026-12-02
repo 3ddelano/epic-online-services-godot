@@ -29,6 +29,21 @@ signal logged_out_connect
 ## Related to Epic Game Services
 signal login_connect_error(result_code: EOS.Result)
 
+## Emitted when the Epic Game Services login is about to expire and HAuth cannot refresh it itself.
+## This happens when the user logged in with [method login_game_services_async] using external credentials (Steam, OpenID, Apple, ...).
+## Get fresh credentials from the identity provider and call [method login_game_services_async] again to keep the session.
+signal connect_auth_expiring
+
+## Emitted while logging in to Epic Account Services when the user has to finish the login on another device (PIN grant, used on consoles).
+## Show the code and the URL to the user. The pending [method login_async] call returns once they complete it, or with an error when it expires.[br]
+## [param pin_grant_info] has the following keys:[codeblock]
+## user_code: String - code the user enters on the other device
+## verification_uri: String - URL where the user enters the code
+## verification_uri_complete: String - URL with the code already filled in
+## expires_in: int - seconds the user has to complete the login
+## [/codeblock]
+signal pin_grant_requested(pin_grant_info: Dictionary)
+
 ## Emitted when the display name is changed. Get the display name using HAuth.display_name.
 ## When user logs in, this event will be emitted when we receive the user's display name.
 ## When user logs out, this event will be emitted as display name will be empty string.
@@ -150,9 +165,9 @@ func login_launcher_async() -> bool:
 ## This is the recommended way of logging in as you get many additional features compared to [login_game_services_async]
 func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	_log.debug("Logging into Epic Account Services (AuthInterface)...")
-	EOS.Auth.AuthInterface.login(opts)
+	EOS.Auth.AuthInterface.login(HRequest.tag(opts))
 
-	var auth_login_ret: Dictionary = await IEOS.auth_interface_login_callback
+	var auth_login_ret: Dictionary = await HRequest.wait_async(IEOS.auth_interface_login_callback, opts, _on_auth_login_pending)
 	var auth_res: EOS.Result = auth_login_ret.result_code
 	
 	if auth_res == EOS.Result.AuthMFARequired:
@@ -186,9 +201,10 @@ func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	
 	if epic_account_id:
 		_log.info("Logged into Epic Account Services with Epic Account ID: %s" % epic_account_id)
-	
+
+	logged_in_auth.emit()
+
 	if not auto_connect_account:
-		logged_in_auth.emit()
 		logged_in.emit()
 		return true
 
@@ -204,8 +220,8 @@ func logout_async() -> EOS.Result:
 	if product_user_id:
 		_log.debug("Logging out from EOS Connect")
 		var logout_connect_opts = EOS.Connect.LogoutOptions.new()
-		EOS.Connect.ConnectInterface.logout(logout_connect_opts)
-		var logout_connect_ret = await IEOS.connect_interface_logout_callback
+		EOS.Connect.ConnectInterface.logout(HRequest.tag(logout_connect_opts))
+		var logout_connect_ret = await HRequest.wait_async(IEOS.connect_interface_logout_callback, logout_connect_opts)
 		ret = logout_connect_ret.result_code
 
 		if not EOS.is_success(ret):
@@ -214,6 +230,7 @@ func logout_async() -> EOS.Result:
 		else:
 			_log.debug("Logged out from EOS connect: product_user_id=%s" % product_user_id)
 			product_user_id = ""
+			_last_connect_login_opts = null
 			_logged_out = true
 			logged_out_connect.emit()
 
@@ -221,8 +238,8 @@ func logout_async() -> EOS.Result:
 	if epic_account_id:
 		_log.debug("Logging out from EOS Auth")
 		var logout_auth_opts = EOS.Auth.LogoutOptions.new()
-		EOS.Auth.AuthInterface.logout(logout_auth_opts)
-		var logout_auth_ret = await IEOS.auth_interface_logout_callback
+		EOS.Auth.AuthInterface.logout(HRequest.tag(logout_auth_opts))
+		var logout_auth_ret = await HRequest.wait_async(IEOS.auth_interface_logout_callback, logout_auth_opts)
 		ret = logout_auth_ret.result_code
 	
 		if not EOS.is_success(ret):
@@ -248,9 +265,9 @@ func logout_async() -> EOS.Result:
 func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool:
 	_log.debug("Logging into Epic Game Services (ConnectInterface)...")
 	_last_connect_login_opts = opts
-	EOS.Connect.ConnectInterface.login(opts)
+	EOS.Connect.ConnectInterface.login(HRequest.tag(opts))
 
-	var login_ret: Dictionary = await IEOS.connect_interface_login_callback
+	var login_ret: Dictionary = await HRequest.wait_async(IEOS.connect_interface_login_callback, opts)
 	var login_res: EOS.Result = login_ret.result_code
 	
 	if login_res == EOS.Result.InvalidUser:
@@ -294,9 +311,9 @@ func delete_persistent_auth_async(refresh_token: String = "") -> bool:
 	_log.debug("Deleting persistent auth...")
 	var opts = EOS.Auth.DeletePersistentAuthOptions.new()
 	opts.refresh_token = refresh_token
-	EOS.Auth.AuthInterface.delete_persistent_auth(opts)
+	EOS.Auth.AuthInterface.delete_persistent_auth(HRequest.tag(opts))
 
-	var ret = await IEOS.auth_interface_delete_persistent_auth_callback
+	var ret = await HRequest.wait_async(IEOS.auth_interface_delete_persistent_auth_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to delete persistent auth: result_code=%s" % EOS.result_str(ret))
 		return false
@@ -316,9 +333,9 @@ func login_anonymous_async(p_user_display_name: String) -> bool:
 
 	var opts = EOS.Connect.CreateDeviceIdOptions.new()
 	opts.device_model = " ".join(PackedStringArray([OS.get_name(), OS.get_model_name()]))
-	EOS.Connect.ConnectInterface.create_device_id(opts)
+	EOS.Connect.ConnectInterface.create_device_id(HRequest.tag(opts))
 
-	var create_ret: Dictionary = await IEOS.connect_interface_create_device_id_callback
+	var create_ret: Dictionary = await HRequest.wait_async(IEOS.connect_interface_create_device_id_callback, opts)
 	if create_ret.result_code == EOS.Result.DuplicateNotAllowed:
 		_log.debug("Device id already exists. Using existing device id")
 	elif not EOS.is_success(create_ret):
@@ -341,9 +358,10 @@ func login_anonymous_async(p_user_display_name: String) -> bool:
 ## The next [method login_anonymous_async] will create a new device id and a new Product User ID.
 func delete_device_id_async() -> bool:
 	_log.debug("Deleting device id...")
-	EOS.Connect.ConnectInterface.delete_device_id(EOS.Connect.DeleteDeviceIdOptions.new())
+	var opts = EOS.Connect.DeleteDeviceIdOptions.new()
+	EOS.Connect.ConnectInterface.delete_device_id(HRequest.tag(opts))
 
-	var ret: Dictionary = await IEOS.connect_interface_delete_device_id_callback
+	var ret: Dictionary = await HRequest.wait_async(IEOS.connect_interface_delete_device_id_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to delete device id: result_code=%s" % EOS.result_str(ret))
 		return false
@@ -365,9 +383,9 @@ func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Diction
 	var query_opts = EOS.UserInfo.QueryUserInfoOptions.new()
 	query_opts.local_user_id = epic_account_id
 	query_opts.target_user_id = p_epic_account_id
-	EOS.UserInfo.UserInfoInterface.query_user_info(query_opts)
+	EOS.UserInfo.UserInfoInterface.query_user_info(HRequest.tag(query_opts))
 
-	var ret: Dictionary = await IEOS.user_info_interface_query_user_info_callback
+	var ret: Dictionary = await HRequest.wait_async(IEOS.user_info_interface_query_user_info_callback, query_opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to query user info: result_code=%s" % EOS.result_str(ret))
 		return {}
@@ -397,8 +415,8 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 
 	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
 	opts.product_user_ids = [p_product_user_id]
-	EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts)
-	var ret = await IEOS.connect_interface_query_product_user_id_mappings_callback
+	EOS.Connect.ConnectInterface.query_product_user_id_mappings(HRequest.tag(opts))
+	var ret = await HRequest.wait_async(IEOS.connect_interface_query_product_user_id_mappings_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		return {}
@@ -428,8 +446,8 @@ func get_external_accounts_async(p_product_user_id: String = product_user_id) ->
 
 	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
 	opts.product_user_ids = [p_product_user_id]
-	EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts)
-	var ret = await IEOS.connect_interface_query_product_user_id_mappings_callback
+	EOS.Connect.ConnectInterface.query_product_user_id_mappings(HRequest.tag(opts))
+	var ret = await HRequest.wait_async(IEOS.connect_interface_query_product_user_id_mappings_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		return []
@@ -462,8 +480,8 @@ func get_product_user_info_async(p_product_user_id: String = product_user_id):
 
 	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
 	opts.product_user_ids = [p_product_user_id]
-	EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts)
-	var ret = await IEOS.connect_interface_query_product_user_id_mappings_callback
+	EOS.Connect.ConnectInterface.query_product_user_id_mappings(HRequest.tag(opts))
+	var ret = await HRequest.wait_async(IEOS.connect_interface_query_product_user_id_mappings_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		return {}
@@ -497,16 +515,26 @@ func get_product_user_info_async(p_product_user_id: String = product_user_id):
 
 func _on_connect_interface_auth_expiration(data: Dictionary):
 	_log.debug("Connect Auth Expiring...")
-	_connect_account_async()
+	if not _last_connect_login_opts or not _last_connect_login_opts.credentials:
+		return
+
+	var credential_type = _last_connect_login_opts.credentials.type
+	if credential_type == EOS.ExternalCredentialType.Epic:
+		_connect_account_async()
+	elif credential_type == EOS.ExternalCredentialType.DeviceidAccessToken:
+		login_game_services_async(_last_connect_login_opts)
+	else:
+		connect_auth_expiring.emit()
+
+
+func _on_auth_login_pending(ret: Dictionary) -> void:
+	_log.debug("Login pending: result_code=%s" % EOS.result_str(ret.result_code))
+	if ret.get("pin_grant_info"):
+		pin_grant_requested.emit(ret.pin_grant_info)
 
 
 func _connect_account_async() -> bool:
 	_log.debug("Connecting account to Epic Game Services...")
-	
-	if _last_connect_login_opts:
-		var opts = _last_connect_login_opts
-		if opts and opts.credentials and EOS.ExternalCredentialType.DeviceidAccessToken == opts.credentials.type:
-			return await login_game_services_async(opts)
 
 	var auth_token_ret = EOS.Auth.AuthInterface.copy_user_auth_token(EOS.Auth.CopyUserAuthTokenOptions.new(), epic_account_id)
 	if not EOS.is_success(auth_token_ret):
@@ -521,9 +549,6 @@ func _connect_account_async() -> bool:
 	login_options.credentials.type = EOS.ExternalCredentialType.Epic
 	login_options.credentials.token = token.access_token
 
-	if not epic_account_id:
-		logged_in_auth.emit()
-
 	return await login_game_services_async(login_options)
 
 
@@ -531,9 +556,9 @@ func _continue_login_async(continuance_token: EOSGContinuanceToken) -> bool:
 	_log.debug("Continuing login...")
 	var link_opts = EOS.Auth.LinkAccountOptions.new()
 	link_opts.continuance_token = continuance_token
-	EOS.Auth.AuthInterface.link_account(link_opts)
+	EOS.Auth.AuthInterface.link_account(HRequest.tag(link_opts))
 
-	var link_ret: Dictionary = await IEOS.auth_interface_link_account_callback
+	var link_ret: Dictionary = await HRequest.wait_async(IEOS.auth_interface_link_account_callback, link_opts, _on_auth_login_pending)
 	if not EOS.is_success(link_ret):
 		_log.error("Failed to link account: result_code=%s" % EOS.result_str(link_ret))
 		_emit_login_auth_error(link_ret.result_code)
@@ -549,9 +574,9 @@ func _create_user_async(continuance_token: EOSGContinuanceToken) -> bool:
 	_log.debug("Creating user...")
 	var create_opts = EOS.Connect.CreateUserOptions.new()
 	create_opts.continuance_token = continuance_token
-	EOS.Connect.ConnectInterface.create_user(create_opts)
+	EOS.Connect.ConnectInterface.create_user(HRequest.tag(create_opts))
 
-	var create_ret: Dictionary = await IEOS.connect_interface_create_user_callback
+	var create_ret: Dictionary = await HRequest.wait_async(IEOS.connect_interface_create_user_callback, create_opts)
 
 	if not EOS.is_success(create_ret):
 		_log.error("Failed to create user: result_code=%s" % EOS.result_str(create_ret))

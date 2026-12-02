@@ -21,8 +21,10 @@ static func print_result(p_result) -> void:
 static func result_str(p_result) -> String:
 	if typeof(p_result) == TYPE_DICTIONARY:
 		p_result = p_result["result_code"]
-	var idx: int = Result.values().find(p_result)
-	return Result.keys()[idx]
+	var key = Result.find_key(p_result)
+	if key == null:
+		return str(p_result)
+	return key
 
 
 ## Returns whether the operation was completed.[br]
@@ -107,6 +109,7 @@ class Achievements:
 			super._init("UnlockAchievementsOptions")
 
 		var user_id: String
+		## Array of String
 		var achievement_ids: Array
 
 		var client_data = null
@@ -150,24 +153,8 @@ class Connect:
 		func _init():
 			super._init("Credentials")
 
-		var type: ExternalCredentialType = -1
 		var token = null
-
-	class UserLoginInfo extends BaseClass:
-		func _init():
-			super._init("UserLoginInfo")
-
-		var display_name: String
-		var nsa_id_token: String
-
-	class LoginOptions extends BaseClass:
-		func _init():
-			super._init("LoginOptions")
-
-		var credentials: Credentials
-		var user_login_info: UserLoginInfo
-
-		var client_data = null
+		var type: ExternalCredentialType = -1
 
 	class IdToken extends BaseClass:
 		func _init():
@@ -176,13 +163,12 @@ class Connect:
 		var product_user_id: String
 		var json_web_token: String
 
-	class VerifyIdTokenOptions extends BaseClass:
+	class UserLoginInfo extends BaseClass:
 		func _init():
-			super._init("VerifyIdTokenOptions")
+			super._init("UserLoginInfo")
 
-		var id_token: IdToken
-
-		var client_data = null
+		var display_name: String
+		var nsa_id_token: String
 
 	class CopyIdTokenOptions extends BaseClass:
 		func _init():
@@ -270,6 +256,15 @@ class Connect:
 
 		var client_data = null
 
+	class LoginOptions extends BaseClass:
+		func _init():
+			super._init("LoginOptions")
+
+		var credentials: Credentials
+		var user_login_info: UserLoginInfo
+
+		var client_data = null
+
 	class LogoutOptions extends BaseClass:
 		func _init():
 			super._init("LogoutOptions")
@@ -284,6 +279,7 @@ class Connect:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var account_id_type: ExternalAccountType
+		## Array of String
 		var external_account_ids: Array
 
 		var client_data = null
@@ -293,6 +289,7 @@ class Connect:
 			super._init("QueryProductUserIdMappingsOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var product_user_ids: Array
 
 		var client_data = null
@@ -312,6 +309,14 @@ class Connect:
 			super._init("UnlinkAccountOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+
+		var client_data = null
+
+	class VerifyIdTokenOptions extends BaseClass:
+		func _init():
+			super._init("VerifyIdTokenOptions")
+
+		var id_token: IdToken
 
 		var client_data = null
 
@@ -654,6 +659,7 @@ class CustomInvites:
 			super._init("SendCustomInviteOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var target_user_ids: Array
 
 		var client_data = null
@@ -742,6 +748,7 @@ class Stats:
 		var start_time = STATS_TIME_UNDEFINED
 		var end_time = STATS_TIME_UNDEFINED
 		var target_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var stat_names: Array
 
 		var client_data = null
@@ -856,6 +863,11 @@ class Platform:
 
 		var product_name: String
 		var product_version: String
+
+		## Android only. Full path of the internal directory the SDK uses. Leave empty to let the SDK choose.
+		var android_internal_directory: String
+		## Android only. Full path of the external directory the SDK uses. Leave empty to let the SDK choose.
+		var android_external_directory: String
 
 	class RTCOptions extends BaseClass:
 		func _init():
@@ -1161,6 +1173,7 @@ class Ecom:
 			super._init("QueryEntitlementTokenOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
+		## Array of String
 		var entitlement_names: Array
 
 		var client_data = null
@@ -1172,6 +1185,7 @@ class Ecom:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var include_redeemed: bool
 		var override_catalog_namespace: String
+		## Array of String
 		var entitlement_names: Array
 
 		var client_data = null
@@ -1191,6 +1205,7 @@ class Ecom:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var catalog_namespace: String
+		## Array of String
 		var catalog_item_ids: Array
 
 		var client_data = null
@@ -1200,6 +1215,7 @@ class Ecom:
 			super._init("QueryOwnershipBySandboxIdsOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
+		## Array of String
 		var sandbox_ids: Array
 
 		var client_data = null
@@ -1210,6 +1226,7 @@ class Ecom:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var catalog_namespace: String
+		## Array of String
 		var catalog_item_ids: Array
 
 		var client_data = null
@@ -1219,6 +1236,7 @@ class Ecom:
 			super._init("RedeemEntitlementsOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
+		## Array of String
 		var entitlement_ids: Array
 
 		var client_data = null
@@ -1504,6 +1522,7 @@ class KWS:
 			super._init("RequestPermissionsOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var permission_keys: Array
 
 		var client_data = null
@@ -1638,6 +1657,7 @@ class Leaderboards:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var start_time = LEADERBOARD_TIME_UNDEFINED
 		var end_time = LEADERBOARD_TIME_UNDEFINED
+		## Array of String
 		var user_ids: Array
 		## Array[Dictionary] {stat_name: String, aggregation: LeaderboardAggregation}
 		var stat_info: Array
@@ -1766,6 +1786,7 @@ class Lobby:
 		var rejoin_after_kick_requires_invite: bool
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
+		## Array of int
 		var allowed_platform_ids: Array
 
 		var client_data = null
@@ -2150,41 +2171,105 @@ class Mods:
 
 
 
+#region P2P (GENERATED by scripts/gen, DO NOT EDIT)
 class P2P:
 	enum ConnectionClosedReason {
+		## The connection was closed for unknown reasons. This most notably happens during application shutdown.
 		Unknown = 0,
+		## The connection was at least locally accepted, but was closed by the local user via a call to EOS_P2P_CloseConnection / EOS_P2P_CloseConnections.
 		ClosedByLocalUser = 1,
+		## The connection was at least locally accepted, but was gracefully closed by the remote user via a call to EOS_P2P_CloseConnection / EOS_P2P_CloseConnections.
 		ClosedByPeer = 2,
+		## The connection was at least locally accepted, but was not remotely accepted in time.
 		TimedOut = 3,
+		## The connection was accepted, but the connection could not be created due to too many other existing connections
 		TooManyConnections = 4,
+		## The connection was accepted, The remote user sent an invalid message
 		InvalidMessage = 5,
+		## The connection was accepted, but the remote user sent us invalid data
 		InvalidData = 6,
+		## The connection was accepted, but we failed to ever establish a connection with the remote user due to connectivity issues.
 		ConnectionFailed = 7,
+		## The connection was accepted and established, but the peer silently went away.
 		ConnectionClosed = 8,
+		## The connection was locally accepted, but we failed to negotiate a connection with the remote user. This most commonly occurs if the local user goes offline or is logged-out during the connection process.
 		NegotiationFailed = 9,
-		UnexpectedError = 10
+		## The connection was accepted, but an internal error occurred and the connection cannot be created or continue.
+		UnexpectedError = 10,
+		## The connection was ignored because no connection listeners were bound.
+		ConnectionIgnored = 11,
 	}
 
-	enum ConnectionEstablishedType {NewConnection = 0, Reconnection = 1}
+	enum ConnectionEstablishedType {
+		## The connection is brand new
+		NewConnection = 0,
+		## The connection is reestablished (reconnection)
+		Reconnection = 1,
+	}
 
-	enum NATType {Unknown = 0, Open = 1, Moderate = 2, Strict = 3}
+	enum NATType {
+		## NAT type either unknown (remote) or we are unable to determine it (local)
+		Unknown = 0,
+		## All peers can directly-connect to you
+		Open = 1,
+		## You can directly-connect to other Moderate and Open peers
+		Moderate = 2,
+		## You can only directly-connect to Open peers
+		Strict = 3,
+	}
 
-	enum PacketReliability {UnreliableUnordered = 0, ReliableUnordered = 1, ReliableOrdered = 2}
+	enum NetworkType {
+		## There is no established connection
+		NoConnection = 0,
+		## A direct connection to the peer over the Internet or Local Network
+		DirectConnection = 1,
+		## A relayed connection using Epic-provided servers to the peer over the Internet
+		RelayedConnection = 2,
+	}
 
-	enum RelayControl {NoRelays = 0, AllowRelays = 1, ForceRelays = 2}
+	enum PacketReliability {
+		## Packets will only be sent once and may be received out of order
+		UnreliableUnordered = 0,
+		## Packets may be sent multiple times and may be received out of order
+		ReliableUnordered = 1,
+		## Packets may be sent multiple times and will be received in order
+		ReliableOrdered = 2,
+	}
 
-	enum NetworkType {NoConnection = 0, DirectConnection = 1, RelayedConnection = 2}
+	enum RelayControl {
+		## Peer connections will never attempt to use relay servers. Clients with restrictive NATs may not be able to connect to peers.
+		NoRelays = 0,
+		## Peer connections will attempt to use relay servers, but only after direct connection attempts fail. This is the default value if not changed.
+		AllowRelays = 1,
+		## Peer connections will only ever use relay servers. This will add latency to all connections, but will hide IP Addresses from peers.
+		ForceRelays = 2,
+	}
 
 	enum Mode {None = 0, Server = 1, Client = 2, Mesh = 3}
 
 	enum ConnectionStatus {Disconnected = 0, Connecting = 1, Connected = 2}
 
-	class SetPortRangeOptions extends BaseClass:
+	class GetNATTypeOptions extends BaseClass:
 		func _init():
-			super._init("SetPortRangeOptions")
+			super._init("GetNATTypeOptions")
 
-		var port: int
-		var max_additional_ports_to_try: int
+	class GetPacketQueueInfoOptions extends BaseClass:
+		func _init():
+			super._init("GetPacketQueueInfoOptions")
+
+	class GetPortRangeOptions extends BaseClass:
+		func _init():
+			super._init("GetPortRangeOptions")
+
+	class GetRelayControlOptions extends BaseClass:
+		func _init():
+			super._init("GetRelayControlOptions")
+
+	class QueryNATTypeOptions extends BaseClass:
+		func _init():
+			super._init("QueryNATTypeOptions")
+
+		var client_data = null
 
 	class SetPacketQueueSizeOptions extends BaseClass:
 		func _init():
@@ -2193,30 +2278,44 @@ class P2P:
 		var incoming_packet_queue_max_size_bytes: int
 		var outgoing_packet_queue_max_size_bytes: int
 
+	class SetPortRangeOptions extends BaseClass:
+		func _init():
+			super._init("SetPortRangeOptions")
+
+		var port: int
+		var max_additional_ports_to_try: int
+
+	class SetRelayControlOptions extends BaseClass:
+		func _init():
+			super._init("SetRelayControlOptions")
+
+		var relay_control: RelayControl
+
 	class P2PInterface:
-		static func get_packet_queue_info() -> Dictionary:
-			return IEOS.p2p_interface_get_packet_queue_info()
+		static func get_nat_type(options: GetNATTypeOptions = GetNATTypeOptions.new()) -> Dictionary:
+			return IEOS.p2p_interface_get_nat_type(options)
 
-		static func get_port_range() -> Dictionary:
-			return IEOS.p2p_interface_get_port_range()
+		static func get_packet_queue_info(options: GetPacketQueueInfoOptions = GetPacketQueueInfoOptions.new()) -> Dictionary:
+			return IEOS.p2p_interface_get_packet_queue_info(options)
 
-		static func get_nat_type() -> Dictionary:
-			return IEOS.p2p_interface_get_nat_type()
+		static func get_port_range(options: GetPortRangeOptions = GetPortRangeOptions.new()) -> Dictionary:
+			return IEOS.p2p_interface_get_port_range(options)
 
-		static func get_relay_control() -> Dictionary:
-			return IEOS.p2p_interface_get_relay_control()
+		static func get_relay_control(options: GetRelayControlOptions = GetRelayControlOptions.new()) -> Dictionary:
+			return IEOS.p2p_interface_get_relay_control(options)
 
-		static func query_nat_type() -> void:
-			IEOS.p2p_interface_query_nat_type()
+		static func query_nat_type(options: QueryNATTypeOptions = QueryNATTypeOptions.new()) -> void:
+			IEOS.p2p_interface_query_nat_type(options)
 
-		static func set_packet_queue_size(options: SetPacketQueueSizeOptions) -> EOS.Result:
+		static func set_packet_queue_size(options: SetPacketQueueSizeOptions) -> Result:
 			return IEOS.p2p_interface_set_packet_queue_size(options)
 
-		static func set_port_range(options: SetPortRangeOptions) -> EOS.Result:
+		static func set_port_range(options: SetPortRangeOptions) -> Result:
 			return IEOS.p2p_interface_set_port_range(options)
 
-		static func set_relay_control(relay_control: RelayControl) -> EOS.Result:
-			return IEOS.p2p_interface_set_relay_control(relay_control)
+		static func set_relay_control(options: SetRelayControlOptions) -> Result:
+			return IEOS.p2p_interface_set_relay_control(options)
+#endregion
 
 
 
@@ -2246,6 +2345,7 @@ class Presence:
 		func _init():
 			super._init("PresenceModificationDeleteDataOptions")
 
+		## Array of String
 		var records: Array
 
 	class PresenceModificationSetJoinInfoOptions extends BaseClass:
@@ -3067,6 +3167,7 @@ class TitleStorage:
 			super._init("QueryFileListOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
+		## Array of String
 		var list_of_tags: Array
 
 		var client_data = null
@@ -3090,6 +3191,8 @@ class TitleStorage:
 		static func query_file_list(options: QueryFileListOptions) -> void:
 			IEOS.titlestorage_interface_query_file_list(options)
 
+		## Starts reading the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.read_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
 		static func read_file(options: ReadFileOptions) -> Variant:
 			return IEOS.titlestorage_interface_read_file(options)
 #endregion
@@ -3210,9 +3313,13 @@ class PlayerDataStorage:
 		static func query_file_list(options: QueryFileListOptions) -> void:
 			IEOS.playerdatastorage_interface_query_file_list(options)
 
+		## Starts reading the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.read_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
 		static func read_file(options: ReadFileOptions) -> Variant:
 			return IEOS.playerdatastorage_interface_read_file(options)
 
+		## Starts writing the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.write_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
 		static func write_file(options: WriteFileOptions) -> Variant:
 			return IEOS.playerdatastorage_interface_write_file(options)
 #endregion
@@ -3359,6 +3466,7 @@ class Sessions:
 		var presence_enabled: bool
 		var session_id: String
 		var sanctions_enabled: bool
+		## Array of int
 		var allowed_platform_ids: Array
 
 	class CreateSessionSearchOptions extends BaseClass:
@@ -3433,6 +3541,7 @@ class Sessions:
 			super._init("RegisterPlayersOptions")
 
 		var session_name: String
+		## Array of String
 		var players_to_register: Array
 
 		var client_data = null
@@ -3469,6 +3578,7 @@ class Sessions:
 			super._init("UnregisterPlayersOptions")
 
 		var session_name: String
+		## Array of String
 		var players_to_unregister: Array
 
 		var client_data = null
@@ -3750,7 +3860,7 @@ class RTCAudio:
 
 		var local_user_id: String = HAuth.product_user_id
 		var room_name: String
-		var frames: PackedInt32Array
+		var frames: PackedInt32Array ## Interleaved signed 16-bit samples, [member channels] values per frame
 		var sample_rate = 48000
 		var channels = 1
 
@@ -4331,10 +4441,6 @@ class AntiCheatClient:
 
 		var path_to_bin_file: String
 
-	class GetModuleBuildIdOptions extends BaseClass:
-		func _init():
-			super._init("GetModuleBuildIdOptions")
-
 	class ProtectMessageOptions extends BaseClass:
 		func _init():
 			super._init("ProtectMessageOptions")
@@ -4359,6 +4465,10 @@ class AntiCheatClient:
 	class EndSessionOptions extends BaseClass:
 		func _init():
 			super._init("EndSessionOptions")
+
+	class GetModuleBuildIdOptions extends BaseClass:
+		func _init():
+			super._init("GetModuleBuildIdOptions")
 
 	class GetProtectMessageOutputLengthOptions extends BaseClass:
 		func _init():
@@ -4414,7 +4524,7 @@ class AntiCheatClient:
 		static func end_session(options: EndSessionOptions = EndSessionOptions.new()) -> Result:
 			return IEOS.anticheat_client_interface_end_session(options)
 
-		static func get_module_build_id(options: GetModuleBuildIdOptions) -> int:
+		static func get_module_build_id(options: GetModuleBuildIdOptions = GetModuleBuildIdOptions.new()) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_module_build_id(options)
 
 		static func get_protect_message_output_length(options: GetProtectMessageOutputLengthOptions) -> Dictionary:

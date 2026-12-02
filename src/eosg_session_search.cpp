@@ -86,6 +86,8 @@ int EOSGSessionSearch::set_parameter(const String &p_key, Variant p_value, int p
         value = VARIANT_TO_CHARSTRING(p_value);
         attributeData.ValueType = EOS_ESessionAttributeType::EOS_AT_STRING;
         attributeData.Value.AsUtf8 = value.get_data();
+    } else {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Attribute values must be bool, int, float or String.");
     }
 
     EOS_SessionSearch_SetParameterOptions options;
@@ -132,10 +134,13 @@ void EOSGSessionSearch::find(const String &p_local_user_id) {
     options.ApiVersion = EOS_SESSIONSEARCH_FIND_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    EOS_SessionSearch_Find(m_internal, &options, nullptr, [](const EOS_SessionSearch_FindCallbackInfo *data) {
+    EOS_SessionSearch_Find(m_internal, &options, IEOS::get_singleton()->begin_request(Ref<RefCounted>(this)), [](const EOS_SessionSearch_FindCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> request = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(request);
         ret["client_data"] = Variant();
+        ret["session_search"] = Ref<EOSGSessionSearch>(Object::cast_to<EOSGSessionSearch>(request.ptr()));
         IEOS::get_singleton()->emit_signal_deferred("session_search_find_callback", ret);
     });
 }

@@ -246,6 +246,55 @@ void IEOS::connect_interface_link_account(Ref<RefCounted> p_options) {
     });
 }
 
+void IEOS::connect_interface_login(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_connectInterface);
+    Variant p_credentials = p_options->get("credentials");
+    CharString credentials_token = VARIANT_TO_CHARSTRING(p_credentials.get("token"));
+    Variant p_user_login_info = p_options->get("user_login_info");
+    bool has_user_login_info = p_user_login_info.get("display_name").booleanize() || p_user_login_info.get("nsa_id_token").booleanize();
+    CharString user_login_info_display_name = VARIANT_TO_CHARSTRING(p_user_login_info.get("display_name"));
+    CharString user_login_info_nsa_id_token = VARIANT_TO_CHARSTRING(p_user_login_info.get("nsa_id_token"));
+
+    EOS_Connect_Credentials credentials;
+    memset(&credentials, 0, sizeof(credentials));
+    credentials.ApiVersion = EOS_CONNECT_CREDENTIALS_API_LATEST;
+    if (credentials_token.length() != 0) {
+        credentials.Token = credentials_token.get_data();
+    }
+    credentials.Type = static_cast<EOS_EExternalCredentialType>(static_cast<int>(p_credentials.get("type")));
+
+    EOS_Connect_UserLoginInfo user_login_info;
+    memset(&user_login_info, 0, sizeof(user_login_info));
+    user_login_info.ApiVersion = EOS_CONNECT_USERLOGININFO_API_LATEST;
+    if (user_login_info_display_name.length() != 0) {
+        user_login_info.DisplayName = user_login_info_display_name.get_data();
+    }
+    if (user_login_info_nsa_id_token.length() != 0) {
+        user_login_info.NsaIdToken = user_login_info_nsa_id_token.get_data();
+    }
+
+    EOS_Connect_LoginOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_CONNECT_LOGIN_API_LATEST;
+    options.Credentials = &credentials;
+    if (has_user_login_info) {
+        options.UserLoginInfo = &user_login_info;
+    }
+
+    EOS_Connect_Login(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_LoginCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        ret["continuance_token"] = eosg_connect_continuance_token_to_wrapper(data->ContinuanceToken);
+        ret["success"] = data->ResultCode == EOS_EResult::EOS_Success;
+        ret["pending"] = EOS_EResult_IsOperationComplete(data->ResultCode) == EOS_FALSE;
+        IEOS::get_singleton()->emit_signal_deferred("connect_interface_login_callback", ret);
+    });
+}
+
 void IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL(s_connectInterface);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -367,5 +416,42 @@ void IEOS::connect_interface_unlink_account(Ref<RefCounted> p_options) {
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal_deferred("connect_interface_unlink_account_callback", ret);
+    });
+}
+
+void IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL(s_connectInterface);
+    Variant p_id_token = p_options->get("id_token");
+    CharString id_token_product_user_id = VARIANT_TO_CHARSTRING(p_id_token.get("product_user_id"));
+    CharString id_token_json_web_token = VARIANT_TO_CHARSTRING(p_id_token.get("json_web_token"));
+
+    EOS_Connect_IdToken id_token;
+    memset(&id_token, 0, sizeof(id_token));
+    id_token.ApiVersion = EOS_CONNECT_IDTOKEN_API_LATEST;
+    id_token.ProductUserId = eosg_string_to_product_user_id(id_token_product_user_id.get_data());
+    id_token.JsonWebToken = id_token_json_web_token.get_data();
+
+    EOS_Connect_VerifyIdTokenOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_CONNECT_VERIFYIDTOKEN_API_LATEST;
+    options.IdToken = &id_token;
+
+    EOS_Connect_VerifyIdToken(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_VerifyIdTokenCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(client_data);
+        ret["client_data"] = client_data->get("client_data");
+        ret["product_user_id"] = eosg_product_user_id_to_string(data->ProductUserId);
+        ret["is_account_info_present"] = EOSG_GET_BOOL(data->bIsAccountInfoPresent);
+        ret["account_id_type"] = static_cast<int>(data->AccountIdType);
+        ret["account_id"] = EOSG_GET_STRING(data->AccountId);
+        ret["platform"] = EOSG_GET_STRING(data->Platform);
+        ret["device_type"] = EOSG_GET_STRING(data->DeviceType);
+        ret["client_id"] = EOSG_GET_STRING(data->ClientId);
+        ret["product_id"] = EOSG_GET_STRING(data->ProductId);
+        ret["sandbox_id"] = EOSG_GET_STRING(data->SandboxId);
+        ret["deployment_id"] = EOSG_GET_STRING(data->DeploymentId);
+        IEOS::get_singleton()->emit_signal_deferred("connect_interface_verify_id_token_callback", ret);
     });
 }

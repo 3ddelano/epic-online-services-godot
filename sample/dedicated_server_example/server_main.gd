@@ -75,9 +75,23 @@ func _ready() -> void:
 
 
 @rpc("any_peer", "reliable")
-func c_s_register_player(puid: String):
+func c_s_register_player(product_user_id: String, json_web_token: String):
 	var peerid = multiplayer.get_remote_sender_id()
-	
+
+	var id_token = EOS.Connect.IdToken.new()
+	id_token.product_user_id = product_user_id
+	id_token.json_web_token = json_web_token
+	var verify_opts = EOS.Connect.VerifyIdTokenOptions.new()
+	verify_opts.id_token = id_token
+	EOS.Connect.ConnectInterface.verify_id_token(verify_opts)
+
+	var verify_ret: Dictionary = await IEOS.connect_interface_verify_id_token_callback
+	if not EOS.is_success(verify_ret):
+		_log("Failed to verify id token: peer=%s, result_code=%s" % [peerid, EOS.result_str(verify_ret)])
+		s_c_register_player_completed.rpc_id(peerid, false)
+		return
+
+	var puid: String = verify_ret.product_user_id
 	var opts = EOS.Sessions.RegisterPlayersOptions.new()
 	opts.session_name = "Party"
 	opts.players_to_register = [puid]
@@ -89,7 +103,7 @@ func c_s_register_player(puid: String):
 		s_c_register_player_completed.rpc_id(peerid, false)
 		return
 	
-	_log("Registered player: puid")
+	_log("Registered player: puid=%s" % puid)
 	
 	s_c_register_player_completed.rpc_id(peerid, true)
 

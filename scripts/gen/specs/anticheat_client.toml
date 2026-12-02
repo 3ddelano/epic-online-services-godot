@@ -6,9 +6,10 @@ shared_enums = { AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatComm
 [functions]
 BeginSession = {}
 EndSession = {}
+GetModuleBuildId = {}
 GetProtectMessageOutputLength = {}
 ReceiveMessageFromPeer = {}
 ReceiveMessageFromServer = {}
 RegisterPeer = { defaults = { AuthenticationTimeout = 60 }, optional = ["IpAddress"] }
 Reserved02 = { skip = ["Reserved4"] }
-UnregisterPeer = {}
+UnregisterPeer = { release_handle = "PeerHandle" }

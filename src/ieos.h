@@ -33,6 +33,7 @@
 #include "eos_version.h"
 #include "eosg_file_transfer_request.h"
 
+#include "string"
 #include "unordered_map"
 #include "utils.h"
 #ifdef _WIN32
@@ -76,13 +77,24 @@ protected:
     EOS_HAntiCheatServer s_antiCheatServerInterface = nullptr;
     EOS_HAntiCheatClient s_antiCheatClientInterface = nullptr;
 
-    std::unordered_map<std::string, void *> anticheat_client_map;
+    struct AntiCheatHandles {
+        std::unordered_map<std::string, void *> by_id;
+        std::unordered_map<void *, std::string> by_handle;
+    };
+    AntiCheatHandles anticheat_server_handles;
+    AntiCheatHandles anticheat_client_handles;
+    uintptr_t anticheat_last_handle = 0;
 
-    HashMap<uint64_t, Ref<RefCounted>> pending_requests;
+    struct PendingRequest {
+        Ref<RefCounted> options;
+        Ref<EOSGFileTransferRequest> transfer_request;
+    };
+    HashMap<uint64_t, PendingRequest> pending_requests;
     uint64_t last_request_id = 0;
 
 public:
     bool isEOSPlatformCreated = false;
+    uint64_t platformGeneration = 0;
     bool isEOSInitialized = false;
 
     static IEOS *get_singleton();
@@ -97,8 +109,10 @@ public:
         call_deferred("emit_signal", p_signal, p_args...);
     }
 
-    void *begin_request(const Ref<RefCounted> &p_options);
+    void *begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGFileTransferRequest> &p_transfer_request = Ref<EOSGFileTransferRequest>());
     Ref<RefCounted> get_request(void *p_client_data) const;
+    Ref<EOSGFileTransferRequest> get_transfer_request(void *p_client_data) const;
+    void emit_transfer_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const;
     Ref<RefCounted> finish_request(void *p_client_data, EOS_EResult p_result_code);
     void drop_requests();
     void detach_requests();
@@ -123,8 +137,6 @@ public:
 #include "gen/auth_interface_methods.h"
     void auth_interface_verify_user_auth(Ref<RefCounted> _options);
 
-    void connect_interface_login(Ref<RefCounted> options);
-    void connect_interface_verify_id_token(Ref<RefCounted> options);
 #include "gen/connect_interface_methods.h"
 
 #include "gen/achievements_interface_methods.h"
@@ -158,14 +170,7 @@ public:
     Dictionary lobby_interface_get_rtc_room_name(Ref<RefCounted> options);
 #include "gen/lobby_interface_methods.h"
 
-    Dictionary p2p_interface_get_nat_type();
-    Dictionary p2p_interface_get_packet_queue_info();
-    Dictionary p2p_interface_get_port_range();
-    Dictionary p2p_interface_get_relay_control();
-    void p2p_interface_query_nat_type();
-    int p2p_interface_set_packet_queue_size(Ref<RefCounted> options);
-    int p2p_interface_set_port_range(Ref<RefCounted> options);
-    int p2p_interface_set_relay_control(int control);
+#include "gen/p2p_interface_methods.h"
 
     EOS_EResult _p2p_accept_connection(const EOS_P2P_AcceptConnectionOptions *options);
     EOS_NotificationId _p2p_add_notify_peer_connection_closed(const EOS_P2P_AddNotifyPeerConnectionClosedOptions *options, EOS_P2P_OnRemoteConnectionClosedCallback callback);
@@ -211,34 +216,47 @@ public:
 #include "gen/anticheat_server_interface_methods.h"
 
     int anticheat_client_interface_add_external_integrity_catalog(Ref<RefCounted> options);
-    int anticheat_client_interface_get_module_build_id(Ref<RefCounted> options);
     bool anticheat_client_interface_is_available();
     Dictionary anticheat_client_interface_protect_message(Ref<RefCounted> options);
     Dictionary anticheat_client_interface_unprotect_message(Ref<RefCounted> options);
 #include "gen/anticheat_client_interface_methods.h"
 
-    void *_anticheat_player_id_to_handle(CharString p_player_id) {
-        std::string player_id = p_player_id.get_data();
-
-        if (anticheat_client_map.count(player_id) == 0) {
-            anticheat_client_map[player_id] = memalloc(1);
+    void *_anticheat_id_to_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
+        std::string id = p_id.get_data();
+        auto it = p_handles.by_id.find(id);
+        if (it != p_handles.by_id.end()) {
+            return it->second;
         }
-        return anticheat_client_map[player_id];
+        void *handle;
+        do {
+            handle = reinterpret_cast<void *>(++anticheat_last_handle);
+        } while (handle == nullptr || handle == EOS_ANTICHEATCLIENT_PEER_SELF);
+        p_handles.by_id[id] = handle;
+        p_handles.by_handle[handle] = id;
+        return handle;
     }
 
-    String _anticheat_player_handle_to_id(void *p_player_handle) {
-        for (auto const &[key, val] : anticheat_client_map) {
-            if (val == p_player_handle) {
-                return String(key.c_str());
-            }
+    String _anticheat_handle_to_id(const AntiCheatHandles &p_handles, void *p_handle) {
+        auto it = p_handles.by_handle.find(p_handle);
+        if (it == p_handles.by_handle.end()) {
+            return String("");
         }
-        return String("");
+        return String(it->second.c_str());
+    }
+
+    void _anticheat_release_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
+        auto it = p_handles.by_id.find(p_id.get_data());
+        if (it == p_handles.by_id.end()) {
+            return;
+        }
+        p_handles.by_handle.erase(it->second);
+        p_handles.by_id.erase(it);
     }
 
     String _anticheat_peer_handle_to_id(void *p_peer_handle) {
         if (p_peer_handle == EOS_ANTICHEATCLIENT_PEER_SELF) {
             return String("self");
         }
-        return _anticheat_player_handle_to_id(p_peer_handle);
+        return _anticheat_handle_to_id(anticheat_client_handles, p_peer_handle);
     }
 };

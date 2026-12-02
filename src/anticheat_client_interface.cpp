@@ -77,20 +77,3 @@ Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_
 bool IEOS::anticheat_client_interface_is_available() {
     return s_antiCheatClientInterface != nullptr;
 }
-
-int IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
-
-    EOS_AntiCheatClient_GetModuleBuildIdOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_ANTICHEATCLIENT_GETMODULEBUILDID_API_LATEST;
-
-    uint32_t outModuleBuildId = 0;
-    EOS_EResult res = EOS_AntiCheatClient_GetModuleBuildId(s_antiCheatClientInterface, &options, &outModuleBuildId);
-
-    if (res != EOS_EResult::EOS_Success) {
-        return 0;
-    }
-
-    return static_cast<int>(outModuleBuildId);
-}

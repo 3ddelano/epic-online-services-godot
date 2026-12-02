@@ -29,6 +29,7 @@ Variant IEOS::playerdatastorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["data_chunk"] = data_chunk;
 
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_read_file_data_callback", ret);
+        IEOS::get_singleton()->emit_transfer_request_signal(data->ClientData, "read_file_data", ret);
         return EOS_PlayerDataStorage_EReadResult::EOS_RR_ContinueReading;
     };
     options.FileTransferProgressCallback = [](const EOS_PlayerDataStorage_FileTransferProgressCallbackInfo *data) {
@@ -41,20 +42,28 @@ Variant IEOS::playerdatastorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["bytes_transferred"] = static_cast<int>(data->BytesTransferred);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_file_transfer_progress_callback", ret);
+        IEOS::get_singleton()->emit_transfer_request_signal(data->ClientData, "file_transfer_progress", ret);
     };
 
-    EOS_HPlayerDataStorageFileTransferRequest fileTranferRequest = EOS_PlayerDataStorage_ReadFile(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_ReadFileCallbackInfo *data) {
+    Ref<EOSGPlayerDataStorageFileTransferRequest> transfer_request;
+    transfer_request.instantiate();
+    EOS_HPlayerDataStorageFileTransferRequest handle = EOS_PlayerDataStorage_ReadFile(s_playerDataStorageInterface, &options, begin_request(p_options, transfer_request), [](const EOS_PlayerDataStorage_ReadFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<EOSGFileTransferRequest> transfer_request = IEOS::get_singleton()->get_transfer_request(data->ClientData);
         Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_read_file_callback", ret);
+        if (transfer_request.is_valid()) {
+            transfer_request->emit_signal_deferred("completed", ret);
+        }
     });
 
-    return eosg_playerdatastorage_file_tranfer_request_to_wrapper(fileTranferRequest);
+    transfer_request->set_internal(handle);
+    return transfer_request;
 }
 
 Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) {
@@ -70,6 +79,7 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
     options.ChunkLengthBytes = static_cast<uint32_t>(chunk_length_bytes);
+    p_options->set("written_buffer_length_bytes", 0);
 
     options.WriteFileDataCallback = [](const EOS_PlayerDataStorage_WriteFileDataCallbackInfo *data, void *outDataBuffer, uint32_t *bytesWritten) {
         Dictionary ret;
@@ -80,17 +90,15 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
         ret["filename"] = data->Filename;
         ret["data_buffer_length_bytes"] = static_cast<int>(data->DataBufferLengthBytes);
 
-        int written_buffer_length_bytes = 0;
-        if (client_data->get("written_buffer_length_bytes")) {
-            written_buffer_length_bytes = client_data->get("written_buffer_length_bytes");
-        }
-
+        int written_buffer_length_bytes = client_data->get("written_buffer_length_bytes");
         PackedByteArray data_buffer = client_data->get("data");
-        int chunk_length_bytes = client_data->get("chunk_length_bytes");
 
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_write_file_data_callback", ret);
+        IEOS::get_singleton()->emit_transfer_request_signal(data->ClientData, "write_file_data", ret);
 
-        uint32_t bytes_to_write = std::min((uint32_t)chunk_length_bytes, (uint32_t)(data_buffer.size() - written_buffer_length_bytes));
+        *bytesWritten = 0;
+        uint32_t remaining = static_cast<uint32_t>(MAX(data_buffer.size() - written_buffer_length_bytes, 0));
+        uint32_t bytes_to_write = std::min(data->DataBufferLengthBytes, remaining);
         if (bytes_to_write > 0) {
             memcpy(outDataBuffer, data_buffer.ptr() + written_buffer_length_bytes, bytes_to_write);
             *bytesWritten = static_cast<uint32_t>(bytes_to_write);
@@ -114,18 +122,26 @@ Variant IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) 
         ret["bytes_transferred"] = static_cast<int>(data->BytesTransferred);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_file_transfer_progress_callback", ret);
+        IEOS::get_singleton()->emit_transfer_request_signal(data->ClientData, "file_transfer_progress", ret);
     };
 
-    EOS_HPlayerDataStorageFileTransferRequest fileTranferRequest = EOS_PlayerDataStorage_WriteFile(s_playerDataStorageInterface, &options, begin_request(p_options), [](const EOS_PlayerDataStorage_WriteFileCallbackInfo *data) {
+    Ref<EOSGPlayerDataStorageFileTransferRequest> transfer_request;
+    transfer_request.instantiate();
+    EOS_HPlayerDataStorageFileTransferRequest handle = EOS_PlayerDataStorage_WriteFile(s_playerDataStorageInterface, &options, begin_request(p_options, transfer_request), [](const EOS_PlayerDataStorage_WriteFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<EOSGFileTransferRequest> transfer_request = IEOS::get_singleton()->get_transfer_request(data->ClientData);
         Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_write_file_callback", ret);
+        if (transfer_request.is_valid()) {
+            transfer_request->emit_signal_deferred("completed", ret);
+        }
     });
 
-    return eosg_playerdatastorage_file_tranfer_request_to_wrapper(fileTranferRequest);
+    transfer_request->set_internal(handle);
+    return transfer_request;
 }

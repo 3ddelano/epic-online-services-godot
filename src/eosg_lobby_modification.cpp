@@ -77,6 +77,8 @@ int EOSGLobbyModification::add_attribute(const String &p_key, Variant p_value, i
         value = VARIANT_TO_CHARSTRING(p_value);
         attributeData.ValueType = EOS_ELobbyAttributeType::EOS_AT_STRING;
         attributeData.Value.AsUtf8 = value.get_data();
+    } else {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Attribute values must be bool, int, float or String.");
     }
 
     EOS_LobbyModification_AddAttributeOptions options;
@@ -123,6 +125,8 @@ int EOSGLobbyModification::add_member_attribute(const String &p_key, Variant p_v
         value = VARIANT_TO_CHARSTRING(p_value);
         attributeData.ValueType = EOS_ELobbyAttributeType::EOS_AT_STRING;
         attributeData.Value.AsUtf8 = value.get_data();
+    } else {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Attribute values must be bool, int, float or String.");
     }
 
     EOS_LobbyModification_AddMemberAttributeOptions options;

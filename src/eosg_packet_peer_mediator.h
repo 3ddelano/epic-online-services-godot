@@ -52,6 +52,7 @@ private:
     Callable process_frame_callback;
     Callable connect_interface_login_callback;
     Callable connect_interface_create_user_callback;
+    Callable connect_interface_logout_callback;
     static void _bind_methods();
 
     HashMap<String, EOSGMultiplayerPeer *> active_peers;
@@ -70,6 +71,7 @@ private:
     static void EOS_CALL _on_incoming_connection_request(const EOS_P2P_OnIncomingConnectionRequestInfo *data);
     void _on_connect_interface_login(Dictionary data);
     void _on_connect_interface_create_user(Dictionary data);
+    void _on_connect_interface_logout(Dictionary data);
     bool _add_connection_established_callback();
     bool _add_connection_closed_callback();
     bool _add_connection_interrupted_callback();
@@ -128,9 +130,10 @@ public:
     bool poll_next_packet(const String &socket_id, PacketData *out_packet);
     bool next_packet_is_peer_id_packet(const String &socket_id);
     bool register_peer(EOSGMultiplayerPeer *peer);
-    void unregister_peer(EOSGMultiplayerPeer *peer);
+    bool unregister_peer(EOSGMultiplayerPeer *peer);
     void clear_packet_queue(const String &socket_id);
     void clear_packets_from_remote_user(const String &socket_id, const String &remote_user_id);
+    void terminate();
 
     EOSGPacketPeerMediator();
     ~EOSGPacketPeerMediator();

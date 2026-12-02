@@ -10,7 +10,7 @@ Dictionary IEOS::anticheat_server_interface_protect_message(Ref<RefCounted> p_op
     EOS_AntiCheatServer_ProtectMessageOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATSERVER_PROTECTMESSAGE_API_LATEST;
-    options.ClientHandle = _anticheat_player_id_to_handle(p_client_handle);
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, p_client_handle);
     options.DataLengthBytes = static_cast<uint32_t>(data_length_bytes);
     options.Data = p_data.ptr();
     options.OutBufferSizeBytes = static_cast<uint32_t>(out_buffer_size_bytes);
@@ -44,7 +44,7 @@ Dictionary IEOS::anticheat_server_interface_unprotect_message(Ref<RefCounted> p_
     EOS_AntiCheatServer_UnprotectMessageOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATSERVER_UNPROTECTMESSAGE_API_LATEST;
-    options.ClientHandle = _anticheat_player_id_to_handle(p_client_handle);
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, p_client_handle);
     options.DataLengthBytes = static_cast<uint32_t>(data_length_bytes);
     options.Data = p_data.ptr();
     options.OutBufferSizeBytes = static_cast<uint32_t>(out_buffer_size_bytes);
@@ -112,7 +112,7 @@ int IEOS::anticheat_server_interface_log_event(Ref<RefCounted> p_options) {
     EOS_AntiCheatCommon_LogEventOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCOMMON_LOGEVENT_API_LATEST;
-    options.ClientHandle = _anticheat_player_id_to_handle(p_client_handle);
+    options.ClientHandle = _anticheat_id_to_handle(anticheat_server_handles, p_client_handle);
     options.EventId = static_cast<uint32_t>(p_event_id);
     options.ParamsCount = params_count;
     options.Params = params.ptr();

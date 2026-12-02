@@ -68,10 +68,10 @@ void IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
     PERSISTENT_CHAR_ARRAY_CREATE(stat_names, stat_name_charstrings, stats_count)
     for (int i = 0; i < stats_count; i++) {
         Dictionary p_stat = p_stats[i];
-        PERSISTENT_CHAR_ARRAY_SET(stat_names, stat_name_charstrings, i, p_stat["stat_name"]);
+        PERSISTENT_CHAR_ARRAY_SET(stat_names, stat_name_charstrings, i, p_stat.get("stat_name", Variant()));
         stats[i].ApiVersion = EOS_STATS_INGESTDATA_API_LATEST;
         stats[i].StatName = stat_names[i];
-        stats[i].IngestAmount = static_cast<int32_t>(static_cast<int>(p_stat["ingest_amount"]));
+        stats[i].IngestAmount = static_cast<int32_t>(static_cast<int>(p_stat.get("ingest_amount", Variant())));
     }
 
     EOS_Stats_IngestStatOptions options;

@@ -1,0 +1,14 @@
+name = "P2P"
+handle = "s_p2pInterface"
+prefix = "p2p"
+enums = { ConnectionClosedReason = "EOS_EConnectionClosedReason", ConnectionEstablishedType = "EOS_EConnectionEstablishedType", NATType = "EOS_ENATType", NetworkType = "EOS_ENetworkConnectionType", PacketReliability = "EOS_EPacketReliability", RelayControl = "EOS_ERelayControl" }
+
+[functions]
+GetNATType = {}
+GetPacketQueueInfo = {}
+GetPortRange = {}
+GetRelayControl = {}
+QueryNATType = {}
+SetPacketQueueSize = {}
+SetPortRange = {}
+SetRelayControl = {}

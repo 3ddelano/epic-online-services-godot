@@ -3,13 +3,17 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - "*"
+      - main
     tags:
       - "*"
   pull_request:
+permissions:
+  contents: read
 jobs:
   build:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -22,6 +26,7 @@ jobs:
             dev_build: yes
             platform: linux
             arch: x86_64
+            container: quay.io/pypa/manylinux_2_28_x86_64
           - identifier: linux-x86-64-release
             name: 🐧Linux x86_64 Release
             runner: ubuntu-24.04
@@ -29,6 +34,7 @@ jobs:
             dev_build: no
             platform: linux
             arch: x86_64
+            container: quay.io/pypa/manylinux_2_28_x86_64
           - identifier: linux-arm64-debug
             name: 🐧 Linux arm64 Debug
             runner: ubuntu-24.04-arm
@@ -36,6 +42,7 @@ jobs:
             dev_build: yes
             platform: linux
             arch: arm64
+            container: quay.io/pypa/manylinux_2_28_aarch64
           - identifier: linux-arm64-release
             name: 🐧Linux arm64 Release
             runner: ubuntu-24.04-arm
@@ -43,6 +50,7 @@ jobs:
             dev_build: no
             platform: linux
             arch: arm64
+            container: quay.io/pypa/manylinux_2_28_aarch64
           - identifier: macos-debug
             name: 🍎 macOS (universal) Debug
             runner: macos-latest
@@ -109,9 +117,14 @@ jobs:
             platform: ios
     steps:
       - name: Set up Python
+        if: ${{ !matrix.container }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+
+      - name: (Container) Set up Python
+        if: ${{ matrix.container }}
+        run: echo /opt/python/cp312-cp312/bin >> "$GITHUB_PATH"
 
       - name: Set up SCons
         shell: bash
@@ -124,11 +137,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: false
+          persist-credentials: false
 
       - name: Get godot-cpp submodule commit
         id: godot_cpp
         shell: bash
-        run: echo "sha=$(git rev-parse HEAD:godot-cpp)" >> "$GITHUB_OUTPUT"
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          echo "sha=$(git rev-parse HEAD:godot-cpp)" >> "$GITHUB_OUTPUT"
 
       - name: Checkout godot-cpp
         uses: actions/checkout@v4
@@ -136,6 +152,7 @@ jobs:
           repository: godotengine/godot-cpp
           path: godot-cpp
           submodules: recursive
+          persist-credentials: false
           ref: ${{ matrix.godot_cpp_ref || steps.godot_cpp.outputs.sha }}
 
       - name: Checkout private EOS SDK mirror repo
@@ -145,20 +162,11 @@ jobs:
           repository: 3ddelano/eos-sdk-mirror
           path: thirdparty/eos-sdk
           ref: "819cd0ffb3be1b28576bb9f23c502bec6c182d6b"
-
-      - name: (Windows) Install mingw64
-        if: ${{ matrix.platform == 'windows' }}
-        uses: 3ddelano/setup-mingw@patch-1
-
-      - name: (Linux) Install dependencies
-        if: ${{ matrix.platform == 'linux' }}
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -qqq build-essential pkg-config
+          persist-credentials: false
 
       - name: (Android) Install dependencies
         if: ${{ matrix.platform == 'android' }}
-        uses: nttld/setup-ndk@v1
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
         with:
           ndk-version: r28b
           link-to-sdk: true
@@ -167,9 +175,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.scons-cache/
-          key: ${{ matrix.identifier }}
+          key: ${{ matrix.identifier }}-${{ github.sha }}
           restore-keys: |
-            ${{ matrix.identifier }}
+            ${{ matrix.identifier }}-
         continue-on-error: true
 
       - name: Compile extension
@@ -177,33 +185,43 @@ jobs:
         if: ${{ matrix.platform != 'ios' }}
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
-          SCONS_CACHE_LIMIT: 7168
         run: |
+          touch .scons-cache-start && sleep 1
           scons target='${{ matrix.target }}' platform='${{ matrix.platform }}' arch='${{ matrix.arch }}' dev_build='${{ matrix.dev_build }}'
+          find "$SCONS_CACHE" -mindepth 2 -type f ! -newer .scons-cache-start -delete
 
       - name: (iOS) Compile extension
         shell: sh
         if: ${{ matrix.platform == 'ios' }}
         env:
           SCONS_CACHE: ${{ github.workspace }}/.scons-cache/
-          SCONS_CACHE_LIMIT: 7168
         run: |
+          touch .scons-cache-start && sleep 1
           chmod +x ./build-ios.sh && ./build-ios.sh
+          find "$SCONS_CACHE" -mindepth 2 -type f ! -newer .scons-cache-start -delete
+
+      - name: (iOS) Check xcframeworks
+        shell: sh
+        if: ${{ matrix.platform == 'ios' }}
+        run: |
+          for name in EOSSDK libgodot-cpp.ios.template_debug libgodot-cpp.ios.template_release libeosg.ios.template_debug libeosg.ios.template_release; do
+            test -d "sample/addons/epic-online-services-godot/bin/ios/$name.xcframework" || { echo "Missing $name.xcframework"; exit 1; }
+          done
 
       - name: Copy extra files to addon folder
         shell: sh
         run: |
-          cp -n '${{ github.workspace }}/README.md' '${{ github.workspace }}/LICENSE.md' '${{ github.workspace }}/sample/addons/epic-online-services-godot/'
+          cp -n 'README.md' 'LICENSE.md' 'sample/addons/epic-online-services-godot/'
 
       - name: Create artifact folder
         shell: sh
         run: |
-          mkdir -p '${{ github.workspace }}/artifact-${{ matrix.identifier }}/${{ github.event.repository.name }}/'
+          mkdir -p 'artifact-${{ matrix.identifier }}/${{ github.event.repository.name }}/'
 
       - name: Copy addons folder to artifact folder
         shell: sh
         run: |
-          cp -n -r '${{ github.workspace }}/sample/addons' '${{ github.workspace }}/artifact-${{ matrix.identifier }}/${{ github.event.repository.name }}/'
+          cp -n -r 'sample/addons' 'artifact-${{ matrix.identifier }}/${{ github.event.repository.name }}/'
 
       - name: (Windows) Delete compilation files
         if: ${{ matrix.platform == 'windows' }}
@@ -215,11 +233,12 @@ jobs:
         with:
           name: ${{ github.event.repository.name }}-${{ matrix.identifier }}-${{ github.sha }}
           path: |
-            ${{ github.workspace }}/artifact-${{ matrix.identifier }}/
+            artifact-${{ matrix.identifier }}/
           compression-level: 9
           retention-days: 14
 
   generated-bindings:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
     name: ⚙️ Generated bindings up to date
     steps:
@@ -232,6 +251,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: false
+          persist-credentials: false
 
       - name: Checkout private EOS SDK mirror repo
         uses: actions/checkout@v4
@@ -240,6 +260,7 @@ jobs:
           repository: 3ddelano/eos-sdk-mirror
           path: thirdparty/eos-sdk
           ref: "819cd0ffb3be1b28576bb9f23c502bec6c182d6b"
+          persist-credentials: false
 
       - name: Check generated bindings
         run: python scripts/gen --check
@@ -358,7 +379,7 @@ jobs:
           cd ..
 
       - name: Create draft release and upload assets
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         if: startsWith(github.ref, 'refs/tags/')
         with:
           tag_name: ${{ github.ref_name }}

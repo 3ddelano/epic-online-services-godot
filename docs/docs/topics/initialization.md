@@ -211,6 +211,17 @@ The plugin supports the Android platform on Godot 4.5 or newer, but needs a few 
 
 9. You can now export the Android APK by clicking the `Export Project` button.
 
+### Storage directories
+
+On Android, `EOS.Platform.InitializeOptions` has two extra fields that are passed to the SDK as `EOS_Android_InitializeOptions`. Leave them empty to let the SDK pick its default directories.
+
+```gdscript
+init_opts.android_internal_directory = OS.get_user_data_dir()
+init_opts.android_external_directory = ""
+```
+
+Both fields are ignored on other platforms.
+
 
 ## Initialization on iOS
 

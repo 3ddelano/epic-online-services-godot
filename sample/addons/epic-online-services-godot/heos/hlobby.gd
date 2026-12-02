@@ -14,8 +14,10 @@ signal kicked_from_lobby
 ## Emitted when another member is promoted to the lobby owner. Use get_owner to get the new owner
 signal lobby_owner_changed
 
-## Emitted when the current user in the lobby receives data through the RTC data channel
-signal rtc_data_received
+## Emitted when the current user in the lobby receives data through the RTC data channel.[br]
+## [param data] is the raw bytes sent with [method rtc_send_data_raw] (use [method @GlobalScope.bytes_to_var] for [method rtc_send_data]),
+## and [param participant_id] is the product user id of the member who sent it.
+signal rtc_data_received(data: PackedByteArray, participant_id: String)
 
 #endregion
 
@@ -201,6 +203,8 @@ func update_async() -> bool:
 		return false
 	
 	var lobby_mod: EOSGLobbyModification = lobby_mod_ret.lobby_modification
+	var sent_attribute_count := 0
+	var sent_member_attribute_count := 0
 
 	if is_owner(HAuth.product_user_id):
 		_log.debug("Updating lobby as owner...")
@@ -232,11 +236,11 @@ func update_async() -> bool:
 
 		var new_attrs = attributes.duplicate(true)
 		new_attrs.append_array(_attributes_to_add)
+		sent_attribute_count = _attributes_to_add.size()
 		for attr in new_attrs:
 			var add_ret = lobby_mod.add_attribute(attr.key, attr.value, attr.visibility)
 			if not EOS.is_success(add_ret):
 				_log.error("Failed to add attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility])
-		_attributes_to_add = []
 	
 	else:
 		_log.debug("Updating lobby as user...")
@@ -245,22 +249,26 @@ func update_async() -> bool:
 	if member:
 		var mem_attrs = member.attributes.duplicate(true)
 		mem_attrs.append_array(member._attributes_to_add)
+		sent_member_attribute_count = member._attributes_to_add.size()
 		for attr in mem_attrs:
 			var add_ret = lobby_mod.add_member_attribute(attr.key, attr.value, attr.visibility)
 			if not EOS.is_success(add_ret):
 				_log.error("Failed to add member attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility])
-		member._attributes_to_add = []
 
 	var update_opts = EOS.Lobby.UpdateLobbyOptions.new()
 	update_opts.lobby_modification = lobby_mod
-	EOS.Lobby.LobbyInterface.update_lobby(update_opts)
+	EOS.Lobby.LobbyInterface.update_lobby(HRequest.tag(update_opts))
 	
-	var update_ret = await IEOS.lobby_interface_update_lobby_callback
+	var update_ret = await HRequest.wait_async(IEOS.lobby_interface_update_lobby_callback, update_opts)
 	if not EOS.is_success(update_ret):
 		_log.error("Failed to update lobby: result_code=%s. lobby_id=%s" % [EOS.result_str(update_ret), lobby_id])
 		return false
 	
 	_log.debug("Lobby updated successfully: lobby_id=%s" % lobby_id)
+
+	_attributes_to_add = _attributes_to_add.slice(sent_attribute_count)
+	if member:
+		member._attributes_to_add = member._attributes_to_add.slice(sent_member_attribute_count)
 
 	_copy_lobby_data()
 	lobby_updated.emit()
@@ -277,14 +285,15 @@ func leave_async() -> bool:
 	_log.debug("Leaving lobby: lobby_id=%s" % lobby_id)
 	var opts = EOS.Lobby.LeaveLobbyOptions.new()
 	opts.lobby_id = lobby_id
-	EOS.Lobby.LobbyInterface.leave_lobby(opts)
+	EOS.Lobby.LobbyInterface.leave_lobby(HRequest.tag(opts))
 
-	var ret = await IEOS.lobby_interface_leave_lobby_callback
+	var ret = await HRequest.wait_async(IEOS.lobby_interface_leave_lobby_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
 		return false
 	
 	_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
+	lobby_id = ""
 	_disconnect_from_signals()
 	return true
 
@@ -301,9 +310,9 @@ func destroy_async() -> bool:
 	_log.debug("Destroying lobby: lobby_id=%s" % lobby_id)
 	var opts = EOS.Lobby.DestroyLobbyOptions.new()
 	opts.lobby_id = lobby_id
-	EOS.Lobby.LobbyInterface.destroy_lobby(opts)
+	EOS.Lobby.LobbyInterface.destroy_lobby(HRequest.tag(opts))
 
-	var ret = await IEOS.lobby_interface_destroy_lobby_callback
+	var ret = await HRequest.wait_async(IEOS.lobby_interface_destroy_lobby_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
 		return false
@@ -441,6 +450,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 			member.attributes.append(make_attribute(attr.data.key, attr.data.value, attr.visibility))
 		HLog._check_attr_diff(orig_mem_attr, member.attributes, "member:%s" % member.product_user_id)
 	
+	HLobbies._fill_member_info(self)
 	_subscribe_rtc_events()
 
 
@@ -639,7 +649,7 @@ func _on_rtc_data_data_received(p_data: Dictionary):
 	if not is_valid() or p_data.room_name != rtc_room_name:
 		return
 	
-	rtc_data_received.emit(p_data.data)
+	rtc_data_received.emit(p_data.data, p_data.participant_id)
 
 
 func _disconnect_from_signals() -> void:

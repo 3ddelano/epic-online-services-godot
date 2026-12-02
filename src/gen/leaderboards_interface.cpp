@@ -204,10 +204,10 @@ void IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> 
     PERSISTENT_CHAR_ARRAY_CREATE(stat_names, stat_name_charstrings, stat_info_count)
     for (int i = 0; i < stat_info_count; i++) {
         Dictionary p_stat_info_item = p_stat_info[i];
-        PERSISTENT_CHAR_ARRAY_SET(stat_names, stat_name_charstrings, i, p_stat_info_item["stat_name"]);
+        PERSISTENT_CHAR_ARRAY_SET(stat_names, stat_name_charstrings, i, p_stat_info_item.get("stat_name", Variant()));
         stat_info[i].ApiVersion = EOS_LEADERBOARDS_USERSCORESQUERYSTATINFO_API_LATEST;
         stat_info[i].StatName = stat_names[i];
-        stat_info[i].Aggregation = static_cast<EOS_ELeaderboardAggregation>(static_cast<int>(p_stat_info_item["aggregation"]));
+        stat_info[i].Aggregation = static_cast<EOS_ELeaderboardAggregation>(static_cast<int>(p_stat_info_item.get("aggregation", Variant())));
     }
 
     EOS_Leaderboards_QueryLeaderboardUserScoresOptions options;

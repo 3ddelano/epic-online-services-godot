@@ -2,7 +2,7 @@ extends Node
 
 
 var user1_puid = ""
-var user2_puid = Store.second_product_user_id
+var user2_puid = ""
 
 
 const BUCKET_ID = "test_manual_audio_output"
@@ -19,23 +19,19 @@ var _audio_input: AudioStreamPlayer
 var _audio_effect_capture: AudioEffectCapture
 var _audio_bus_index: int
 const SAMPLE_RATE = 48000
-const CHANNELS = 1
 const CHUNK_DURATION_MS = 10
 const FRAMES_PER_CHUNK = int(SAMPLE_RATE * CHUNK_DURATION_MS / 1000.0)
 
 var is_recording = false
-var audio_buffer = PackedFloat32Array()
-
-var voice_threshold = 0.01
-var silence_frames = 0
-var max_silence_frames = 10
 
 
 func _ready():
-	pass
+	if "--manual-audio-sample" in OS.get_cmdline_user_args():
+		_run()
 
 
 func _run():
+	user2_puid = Store.second_product_user_id
 	IEOS.rtc_audio_audio_before_render.connect(_on_rtc_audio_audio_before_render)
 	
 	await HAuth.logged_in
@@ -110,21 +106,6 @@ func _connect_rtc_signals():
 		opts.unmixed_audio = true
 		opts.room_name = _rtc_room_name
 		EOS.RTCAudio.RTCAudioInterface.add_notify_audio_before_render(opts)
-		
-		var stream_generator = AudioStreamGenerator.new()
-		stream_generator.mix_rate = SAMPLE_RATE
-		stream_generator.buffer_length = CHUNK_DURATION_MS / 1000.0
-		
-		var audio_player = AudioStreamPlayer.new()
-		add_child(audio_player)
-		audio_player.stream = stream_generator
-		audio_player.autoplay = true
-		audio_player.play()
-		
-		player_voices[user2_puid] = {
-			audio_player = audio_player,
-			playback = audio_player.get_stream_playback()
-		}
 
 
 func _setup_audio_capture():
@@ -142,23 +123,49 @@ func _setup_audio_capture():
 
 func _on_rtc_audio_audio_before_render(data: Dictionary):
 	var puid = data.participant_id
-	if puid in player_voices:
-		var buffer_data = data.buffer
-		var playback = player_voices[puid].playback
-		
-		var frames = buffer_data["frames"]
-		@warning_ignore("unused_variable")
-		var sample_rate = buffer_data["sample_rate"]
-		@warning_ignore("unused_variable")
-		var channels = buffer_data["channels"]
-		
-		var audio_data = PackedVector2Array()
-		
-		for frame in frames:
-			var sample = float(frame) / 32768.0
-			audio_data.append(Vector2(sample, sample))
-		
-		playback.push_buffer(audio_data)
+	if puid != user2_puid:
+		return
+
+	var buffer_data: Dictionary = data.buffer
+	var frames: Array = buffer_data.frames
+	var sample_rate: int = buffer_data.sample_rate
+	var channels: int = buffer_data.channels
+	if channels < 1:
+		return
+
+	var playback := _get_voice_playback(puid, sample_rate)
+	var audio_data = PackedVector2Array()
+	for i in range(0, frames.size() - channels + 1, channels):
+		var left = frames[i] / 32768.0
+		var right = frames[i + 1] / 32768.0 if channels > 1 else left
+		audio_data.append(Vector2(left, right))
+
+	playback.push_buffer(audio_data)
+
+
+func _get_voice_playback(puid: String, sample_rate: int) -> AudioStreamGeneratorPlayback:
+	var voice = player_voices.get(puid)
+	if voice and voice.sample_rate == sample_rate:
+		return voice.playback
+	if voice:
+		voice.audio_player.queue_free()
+
+	_log("Playing audio of %s at %s Hz" % [puid, sample_rate])
+	var stream_generator = AudioStreamGenerator.new()
+	stream_generator.mix_rate = sample_rate
+	stream_generator.buffer_length = CHUNK_DURATION_MS / 1000.0
+
+	var audio_player = AudioStreamPlayer.new()
+	add_child(audio_player)
+	audio_player.stream = stream_generator
+	audio_player.play()
+
+	player_voices[puid] = {
+		audio_player = audio_player,
+		playback = audio_player.get_stream_playback(),
+		sample_rate = sample_rate,
+	}
+	return player_voices[puid].playback
 
 
 func _process(_delta: float):
@@ -180,7 +187,6 @@ func start_voice_recording():
 		return
 	
 	is_recording = true
-	audio_buffer.clear()
 	
 	_audio_input.play()
 	
@@ -229,17 +235,6 @@ func convert_to_16bit(float_samples: PackedFloat32Array) -> Array:
 		int_samples.append(int_sample)
 	
 	return int_samples
-
-
-func has_voice_activity(samples: PackedFloat32Array) -> bool:
-	var rms = 0.0
-	
-	for sample in samples:
-		rms += sample * sample
-	
-	rms = sqrt(rms / samples.size())
-	
-	return rms > voice_threshold
 
 
 func _input(_event: InputEvent) -> void:

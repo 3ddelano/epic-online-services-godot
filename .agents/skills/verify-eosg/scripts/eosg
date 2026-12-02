@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import re
 import shutil
 import signal
@@ -21,13 +22,17 @@ HARNESS = SKILL / "harness" / "verify_tree.gd"
 VERIF = REPO / ".verification" / "eosg"
 RUN = VERIF / ".run"
 SESSION_FILE = RUN / "session.json"
+XVFB_FILE = RUN / "xvfb.json"
+XVFB_SCREEN = "1920x1080x24"
 SRC = REPO / "src"
-LIB = SAMPLE / "addons/epic-online-services-godot/bin/macos/libeosg.macos.template_debug.framework/libeosg.macos.template_debug"
-DEVAUTH_HOST, DEVAUTH_PORT = "localhost", 4545
+GDEXTENSION = SAMPLE / "addons/epic-online-services-godot/eosg.gdextension"
+HOST_OS = "macos" if sys.platform == "darwin" else "windows" if sys.platform.startswith("win") else "linux"
+HOST_ARCH = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
 GODOT_CANDIDATES = [
     "/Applications/godot47.app/Contents/MacOS/Godot",
     "/Applications/Godot.app/Contents/MacOS/Godot",
-]
+] if HOST_OS == "macos" else []
+DEVAUTH_HOST, DEVAUTH_PORT = "localhost", 4545
 
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_NOT_RUNNING, EXIT_ENV, EXIT_INTERNAL = 0, 1, 2, 3, 4, 5
 READY_LINE = "EOS SDK Version:"
@@ -111,11 +116,13 @@ def project_godot_feature() -> str:
 
 
 def find_godot() -> tuple[str, str]:
-    candidates = [os.environ["EOSG_GODOT"]] if os.environ.get("EOSG_GODOT") else list(GODOT_CANDIDATES)
-    which = shutil.which("godot")
-    if which and not os.environ.get("EOSG_GODOT"):
-        candidates.append(which)
     want = project_godot_feature()
+    candidates = [os.environ["EOSG_GODOT"]] if os.environ.get("EOSG_GODOT") else list(GODOT_CANDIDATES)
+    if not os.environ.get("EOSG_GODOT"):
+        candidates += [w for w in (shutil.which(n) for n in (f"godot{want}", "godot4", "godot", "Godot")) if w]
+        dirs = [Path(d) for d in os.environ.get("PATH", "").split(os.pathsep) if d] + [Path.home() / ".local" / "bin", Path.home() / "Applications"]
+        candidates += [str(f) for d in dirs if d.is_dir() for f in sorted(d.glob(f"Godot_v{want or '4'}*")) if f.is_file()]
+        candidates = list(dict.fromkeys(candidates))
     seen = []
     for c in candidates:
         if not Path(c).is_file():
@@ -139,10 +146,23 @@ def newest_src_mtime() -> float:
     return newest
 
 
+def plugin_lib() -> Path | None:
+    section = GDEXTENSION.read_text().split("[libraries]", 1)[-1].split("\n[", 1)[0]
+    entries = dict(re.findall(r'^\s*([\w.]+)\s*=\s*"([^"]+)"', section, re.M))
+    for key in (f"{HOST_OS}.debug.{HOST_ARCH}", f"{HOST_OS}.debug"):
+        if key in entries:
+            p = GDEXTENSION.parent / entries[key]
+            return p / p.stem if p.suffix == ".framework" else p
+    return None
+
+
 def build_state() -> tuple[str, str]:
-    if not LIB.exists():
-        return "missing", f"{LIB.relative_to(REPO)} not built"
-    lib_m = LIB.stat().st_mtime
+    lib = plugin_lib()
+    if lib is None:
+        return "missing", f"no {HOST_OS}.debug library for {HOST_ARCH} in {GDEXTENSION.relative_to(REPO)}"
+    if not lib.exists():
+        return "missing", f"{lib.relative_to(REPO)} not built"
+    lib_m = lib.stat().st_mtime
     built = datetime.fromtimestamp(lib_m).strftime("%Y-%m-%d %H:%M")
     if newest_src_mtime() > lib_m:
         return "stale", f"src/ changed after last build ({built}); start rebuilds unless --no-build"
@@ -157,17 +177,107 @@ def devauth_up() -> bool:
         return False
 
 
+def scons_cmd() -> list[str] | None:
+    if shutil.which("scons"):
+        return [shutil.which("scons")]
+    try:
+        import SCons
+    except ImportError:
+        return None
+    return [sys.executable, "-m", "SCons"]
+
+
 def run_build(log_path: Path) -> None:
+    scons = scons_cmd()
+    if scons is None:
+        raise CliError("scons_missing", "scons is not on PATH or importable", "install it: pip install scons (or your package manager)", EXIT_ENV)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with open(log_path, "w") as f:
-        rc = subprocess.run(["scons", "dev_build=yes"], cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
+        rc = subprocess.run([*scons, "dev_build=yes"], cwd=REPO, stdout=f, stderr=subprocess.STDOUT).returncode
     if rc != 0:
         tail = log_path.read_text(errors="replace").splitlines()[-15:]
         raise CliError("build_failed", f"scons dev_build=yes exited {rc}", f"read {log_path}", EXIT_ENV, {"log_tail": tail})
 
 
+def uses_xvfb() -> bool:
+    return HOST_OS == "linux" and not os.environ.get("EOSG_DISPLAY")
+
+
+def display_state() -> tuple[str, str]:
+    if HOST_OS != "linux":
+        return "ok", f"{HOST_OS} desktop"
+    if os.environ.get("EOSG_DISPLAY"):
+        return "ok", f"EOSG_DISPLAY={os.environ['EOSG_DISPLAY']}"
+    if shutil.which("Xvfb"):
+        return "ok", "private Xvfb per session (set EOSG_DISPLAY=:N to use a visible display)"
+    return "FAIL", "Xvfb not installed and EOSG_DISPLAY not set"
+
+
+def xvfb_pid_ok(pid: int) -> bool:
+    try:
+        return Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")[0].endswith(b"Xvfb")
+    except OSError:
+        return False
+
+
+def ensure_display() -> dict:
+    env = dict(os.environ)
+    if HOST_OS != "linux":
+        return env
+    if not uses_xvfb():
+        env["DISPLAY"] = os.environ["EOSG_DISPLAY"]
+        return env
+    if XVFB_FILE.exists():
+        x = json.loads(XVFB_FILE.read_text())
+        if xvfb_pid_ok(x["pid"]):
+            env["DISPLAY"] = x["display"]
+            return env
+    if not shutil.which("Xvfb"):
+        raise CliError("no_display", "Linux needs Xvfb (or EOSG_DISPLAY=:N for an existing display)", "install xvfb, or set EOSG_DISPLAY", EXIT_ENV)
+    r, w = os.pipe()
+    proc = subprocess.Popen(["Xvfb", "-displayfd", str(w), "-screen", "0", XVFB_SCREEN, "-nolisten", "tcp"], pass_fds=(w,),
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, start_new_session=True)
+    os.close(w)
+    with os.fdopen(r) as f:
+        number = f.readline().strip()
+    if not number.isdigit():
+        proc.kill()
+        raise CliError("no_display", "Xvfb did not report a display number", "run Xvfb -displayfd 1 by hand to see why", EXIT_ENV)
+    RUN.mkdir(parents=True, exist_ok=True)
+    XVFB_FILE.write_text(json.dumps({"display": f":{number}", "pid": proc.pid}))
+    transcript({"cmd": "xvfb", "display": f":{number}", "pid": proc.pid})
+    env["DISPLAY"] = f":{number}"
+    return env
+
+
+def stop_display() -> None:
+    if not XVFB_FILE.exists():
+        return
+    pid = json.loads(XVFB_FILE.read_text())["pid"]
+    if xvfb_pid_ok(pid):
+        os.kill(pid, signal.SIGTERM)
+
+
+CLASS_CACHE = SAMPLE / ".godot" / "global_script_class_cache.cfg"
+CLASS_NAME_RE = re.compile(r"^class_name\s", re.M)
+
+
+def import_state() -> tuple[str, str]:
+    if not (SAMPLE / ".godot").is_dir():
+        return "pending", "start will run --import first"
+    if not CLASS_CACHE.exists():
+        return "stale", "no global class cache; start re-imports"
+    cache_m = CLASS_CACHE.stat().st_mtime
+    for f in SAMPLE.rglob("*.gd"):
+        if ".godot" in f.parts or f.stat().st_mtime <= cache_m:
+            continue
+        if CLASS_NAME_RE.search(f.read_text(errors="replace")):
+            return "stale", f"{f.relative_to(REPO)} declares a class_name newer than the class cache; start re-imports"
+    return "ok", "sample/.godot present"
+
+
 def ensure_imported(godot: str, log_path: Path) -> bool:
-    if (SAMPLE / ".godot").is_dir():
+    if import_state()[0] == "ok":
         return False
     with open(log_path, "w") as f:
         subprocess.run([godot, "--headless", "--path", str(SAMPLE), "--import"], stdout=f, stderr=subprocess.STDOUT, timeout=600)
@@ -221,12 +331,24 @@ def instance_names() -> list[str]:
     return sorted(d.name for d in RUN.iterdir() if d.is_dir() and (d / "meta.json").exists())
 
 
-def pid_is_ours(pid: int, name: str) -> bool:
+def process_cmdline(pid: int) -> str:
+    if HOST_OS == "linux":
+        try:
+            return Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
+        except OSError:
+            return ""
+    if HOST_OS == "windows":
+        argv = ["powershell", "-NoProfile", "-Command", f"(Get-CimInstance Win32_Process -Filter 'ProcessId={pid}').CommandLine"]
+    else:
+        argv = ["ps", "-p", str(pid), "-o", "command="]
     try:
-        cmd = subprocess.run(["ps", "-p", str(pid), "-o", "command="], capture_output=True, text=True).stdout
-    except OSError:
-        return False
-    return f"--eosg-verify-dir={inst_dir(name)}" in cmd
+        return subprocess.run(argv, capture_output=True, text=True, timeout=15).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def pid_is_ours(pid: int, name: str) -> bool:
+    return f"--eosg-verify-dir={inst_dir(name)}" in process_cmdline(pid)
 
 
 def alive(name: str) -> bool:
@@ -332,7 +454,7 @@ def instance_state(name: str) -> dict:
 # region Commands
 
 def cmd_status(a) -> int:
-    checks = []
+    checks = [{"check": "platform", "status": "ok", "detail": f"{HOST_OS} {HOST_ARCH}"}]
     blocking = False
     try:
         godot, ver = find_godot()
@@ -342,11 +464,17 @@ def cmd_status(a) -> int:
         blocking = True
     st, detail = build_state()
     checks.append({"check": "build", "status": st if st != "missing" else "FAIL", "detail": detail})
+    scons = scons_cmd()
+    checks.append({"check": "scons", "status": "ok" if scons else ("FAIL" if st != "ok" else "missing"),
+                   "detail": " ".join(scons) if scons else "not found; needed to build (pip install scons)"})
     env_ok = (SAMPLE / ".env").exists()
     checks.append({"check": "env", "status": "ok" if env_ok else "FAIL", "detail": "sample/.env present" if env_ok else "sample/.env missing (EOS credentials)"})
     blocking |= not env_ok
-    imported = (SAMPLE / ".godot").is_dir()
-    checks.append({"check": "import", "status": "ok" if imported else "pending", "detail": "sample/.godot present" if imported else "start will run --import first"})
+    dst, ddetail = display_state()
+    checks.append({"check": "display", "status": dst, "detail": ddetail})
+    blocking |= dst == "FAIL"
+    ist, idetail = import_state()
+    checks.append({"check": "import", "status": ist, "detail": idetail})
     checks.append({"check": "devauth", "status": "up" if devauth_up() else "down",
                    "detail": f"{DEVAUTH_HOST}:{DEVAUTH_PORT} " + ("listening" if devauth_up() else "not listening; only --devuser logins need it")})
     rows = [instance_state(n) for n in instance_names()]
@@ -376,7 +504,7 @@ def cmd_build(a) -> int:
     log = (session() or VERIF) / "build.log"
     t = time.time()
     run_build(log)
-    emit({"build": "ok", "seconds": round(time.time() - t, 1), "log": str(log), "lib": str(LIB.relative_to(REPO))}, ["eosg start host"])
+    emit({"build": "ok", "seconds": round(time.time() - t, 1), "log": str(log), "lib": str(plugin_lib().relative_to(REPO))}, ["eosg start host"])
     return EXIT_OK
 
 
@@ -420,8 +548,10 @@ def cmd_start(a) -> int:
     if a.devuser:
         user_args.append(f"--devuser={a.devuser}")
     argv = [godot, "--path", str(SAMPLE), "--script", str(HARNESS), *a.godot_arg, "--", *user_args]
+    env = ensure_display()
     with open(log, "w") as f:
-        proc = subprocess.Popen(argv, cwd=SAMPLE, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True)
+        detach = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if HOST_OS == "windows" else {"start_new_session": True}
+        proc = subprocess.Popen(argv, cwd=SAMPLE, env=env, stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **detach)
     (d / "meta.json").write_text(json.dumps({"name": name, "pid": proc.pid, "devuser": a.devuser or "", "screenpos": screenpos,
                                              "log": str(log), "started": time.time(), "argv": argv}))
     transcript({"instance": name, "cmd": "start", "argv": argv, "pid": proc.pid})
@@ -632,7 +762,7 @@ def _stop_one(name: str) -> dict:
             harness_request(name, "quit", timeout=5)
         except CliError:
             how = "quit unanswered"
-        for sig, wait_s in ((None, 10), (signal.SIGTERM, 5), (signal.SIGKILL, 3)):
+        for sig, wait_s in ((None, 10), (signal.SIGTERM, 5), (getattr(signal, "SIGKILL", signal.SIGTERM), 3)):
             if sig is not None and pid_is_ours(pid, name):
                 os.kill(pid, sig)
                 how = sig.name
@@ -656,6 +786,7 @@ def cmd_stop(a) -> int:
     rows = [_stop_one(n) for n in names]
     out = {"stopped": rows}
     if not instance_names():
+        stop_display()
         if SESSION_FILE.exists():
             SESSION_FILE.unlink()
         shutil.rmtree(RUN, ignore_errors=True)

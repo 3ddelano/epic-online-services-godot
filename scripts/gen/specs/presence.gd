@@ -9,6 +9,7 @@ class PresenceModificationDeleteDataOptions extends BaseClass:
 	func _init():
 		super._init("PresenceModificationDeleteDataOptions")
 
+	## Array of String
 	var records: Array
 
 class PresenceModificationSetJoinInfoOptions extends BaseClass:

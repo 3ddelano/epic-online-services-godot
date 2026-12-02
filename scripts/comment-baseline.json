@@ -38,9 +38,6 @@
     "# MIT License",
     "## RESPONSIVE TOUCHSCREEN JOYSTICK 1.0.2 ##"
   ],
-  "src/connect_interface.cpp": [
-    "It needs to be nullptr for deviceid, otherwise login will fail"
-  ],
   "src/eosg_file_transfer_request.h": [
     "godot-cpp >= 4.4 added a hash argument to BIND_VIRTUAL_METHOD."
   ],

@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import subprocess
 
 env = SConscript("godot-cpp/SConstruct")
 env.Append(CPPDEFINES=["GDEXTENSION"])
@@ -76,42 +77,30 @@ genv = env
 
 
 def on_complete(target, source, env):
-    if platform == "windows":
-        shutil.rmtree(plugin_bin_folder + "/windows/x64", ignore_errors=True)
-        shutil.copytree(eos_sdk_folder + "Bin/x64", plugin_bin_folder + "/windows/x64")
-        copy_file(
-            eos_sdk_folder + "Bin/EOSSDK-Win64-Shipping.dll",
-            plugin_bin_folder + "/windows/EOSSDK-Win64-Shipping.dll",
-        )
+  if platform == "windows":
+    shutil.rmtree(plugin_bin_folder + "/windows/x64", ignore_errors=True)
+    shutil.copytree(eos_sdk_folder + "Bin/x64", plugin_bin_folder + "/windows/x64")
+    copy_file(eos_sdk_folder + "Bin/EOSSDK-Win64-Shipping.dll", plugin_bin_folder + "/windows/EOSSDK-Win64-Shipping.dll")
+  
+  elif platform == "linux":
+    so_variant = "LinuxArm64" if genv["arch"] == "arm64" else "Linux"
+    copy_file(eos_sdk_folder + f"Bin/libEOSSDK-{so_variant}-Shipping.so", plugin_bin_folder + f"/linux/libEOSSDK-{so_variant}-Shipping.so")
+  
+  elif platform == "macos":
+    framework_folder = plugin_bin_folder + f"/macos/{lib_name}.{platform}.{build_target}.framework"
+    copy_file(eos_sdk_folder + "Bin/libEOSSDK-Mac-Shipping.dylib", framework_folder + f"/libEOSSDK-Mac-Shipping.dylib")
+    lib_path = f"{framework_folder}/{lib_name}.{platform}.{build_target}"
+    print(f"Updating libEOSSDK-Mac-Shipping.dylib path in {lib_path}")
+    return subprocess.call(["install_name_tool", "-change", "@rpath/libEOSSDK-Mac-Shipping.dylib", "@loader_path/libEOSSDK-Mac-Shipping.dylib", lib_path])
 
-    elif platform == "linux":
-        so_variant = "LinuxArm64" if genv["arch"] == "arm64" else "Linux"
-        copy_file(
-            eos_sdk_folder + f"Bin/libEOSSDK-{so_variant}-Shipping.so",
-            plugin_bin_folder + f"/linux/libEOSSDK-{so_variant}-Shipping.so",
-        )
-
-    elif platform == "macos":
-        framework_folder = (
-            plugin_bin_folder + f"/macos/{lib_name}.{platform}.{build_target}.framework"
-        )
-        copy_file(
-            eos_sdk_folder + "Bin/libEOSSDK-Mac-Shipping.dylib",
-            framework_folder + f"/libEOSSDK-Mac-Shipping.dylib",
-        )
-        lib_path = f"{framework_folder}/{lib_name}.{platform}.{build_target}"
-        print(f"Updating libEOSSDK-Mac-Shipping.dylib path in {lib_path}")
-        os.system(
-            f"install_name_tool -change @rpath/libEOSSDK-Mac-Shipping.dylib @loader_path/libEOSSDK-Mac-Shipping.dylib {lib_path}"
-        )
 
 
 env.Append(LIBPATH=[eos_sdk_folder + "Lib/"])
 env.Append(LIBPATH=[eos_sdk_folder + "Bin/"])
 if env["platform"] == "windows":
-    env.Append(LINKFLAGS=["/ignore:4099"])
-
-    env.Append(LIBS=["EOSSDK-Win64-Shipping"])
+  if env.get("is_msvc", False):
+    env["CCFLAGS"] = ["/Z7" if flag == "/Zi" else flag for flag in env["CCFLAGS"]]
+  env.Append(LIBS=["EOSSDK-Win64-Shipping"])
 
 elif env["platform"] == "linux":
     env.Append(LINKFLAGS=["-static-libgcc", "-static-libstdc++"])
@@ -135,18 +124,13 @@ elif env["platform"] == "ios":
 
     env.Append(ENV={"IPHONEOS_DEPLOYMENT_TARGET": "15.0"})
 
-    env.Append(
-        LINKFLAGS=[
-            "-F",
-            plugin_bin_folder
-            + f"/ios/EOSSDK.xcframework/ios-arm64{"-simulator" if env["ios_simulator"] else ""}",
-            "-framework",
-            "AuthenticationServices",
-            "-framework",
-            "EOSSDK",
-        ]
-    )
-
+    ios_slice = "ios-arm64-simulator" if env["ios_simulator"] else "ios-arm64"
+    env.Append(LINKFLAGS=[
+      "-F", f"{plugin_bin_folder}/ios/EOSSDK.xcframework/{ios_slice}",
+      '-framework', 'AuthenticationServices',
+      '-framework', 'EOSSDK',
+    ])
+  
 
 elif env["platform"] == "android":
     eos_android_arch = "arm64-v8a"

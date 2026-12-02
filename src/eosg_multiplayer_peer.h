@@ -48,8 +48,8 @@ private:
         std::shared_ptr<PackedByteArray> packet;
         uint8_t channel = 0;
         int32_t size_bytes = 0;
-        EOS_EPacketReliability reliability;
-        Event event;
+        EOS_EPacketReliability reliability = EOS_EPacketReliability::EOS_PR_ReliableOrdered;
+        Event event = EVENT_STORE_PACKET;
         int from = 0;
 
         void _alloc_packet(int size_bytes = PACKET_HEADER_SIZE) {
@@ -121,7 +121,7 @@ private:
 
     class EOSGSocket {
     private:
-        EOS_P2P_SocketId socket;
+        EOS_P2P_SocketId socket = {};
         List<EOSGPacket> incoming_packets;
 
     public:
@@ -138,6 +138,7 @@ private:
         }
 
         EOSGPacket pop_packet() {
+            ERR_FAIL_COND_V(incoming_packets.is_empty(), EOSGPacket());
             EOSGPacket ret = incoming_packets.front()->get();
             incoming_packets.pop_front();
             return ret;
@@ -156,16 +157,19 @@ private:
         }
 
         EOS_EPacketReliability get_packet_reliability() const {
+            ERR_FAIL_COND_V(incoming_packets.is_empty(), EOS_EPacketReliability::EOS_PR_ReliableOrdered);
             EOSGPacket packet = incoming_packets.front()->get();
             return packet.get_reliability();
         }
 
         int32_t get_packet_channel() const {
+            ERR_FAIL_COND_V(incoming_packets.is_empty(), 0);
             EOSGPacket packet = incoming_packets.front()->get();
             return packet.get_channel();
         }
 
         int32_t get_packet_peer() const {
+            ERR_FAIL_COND_V(incoming_packets.is_empty(), 0);
             EOSGPacket packet = incoming_packets.front()->get();
             return packet.get_sender();
         }
@@ -201,7 +205,7 @@ private:
     static EOS_ProductUserId s_local_user_id;
 
     EOSGPacket current_packet;
-    uint32_t unique_id;
+    uint32_t unique_id = 0;
     int target_peer = 0;
     ConnectionStatus connection_status = CONNECTION_DISCONNECTED;
     Mode active_mode = MODE_NONE;

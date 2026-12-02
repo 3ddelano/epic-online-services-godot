@@ -148,6 +148,12 @@ inline Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
 
 #include "gen/kws_interface_utils.h"
 
+#include "gen/rtc_interface_utils.h"
+
+#include "gen/rtc_data_interface_utils.h"
+
+#include "gen/p2p_interface_utils.h"
+
 inline Variant eosg_lobby_details_info_to_dict_and_release(EOS_LobbyDetails_Info *info) {
     if (info == nullptr) {
         return Variant();
@@ -196,7 +202,7 @@ inline Variant eosg_lobby_attribute_data_to_dict(EOS_Lobby_AttributeData *attrib
 
     switch (attributeData->ValueType) {
         case EOS_EAttributeType::EOS_AT_BOOLEAN:
-            ret["value"] = attributeData->Value.AsBool;
+            ret["value"] = EOSG_GET_BOOL(attributeData->Value.AsBool);
             break;
         case EOS_EAttributeType::EOS_AT_INT64:
             ret["value"] = attributeData->Value.AsInt64;
@@ -230,15 +236,7 @@ inline Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *att
 
 #include "gen/playerdatastorage_interface_utils.h"
 
-inline Variant eosg_playerdatastorage_file_tranfer_request_to_wrapper(EOS_HPlayerDataStorageFileTransferRequest request) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGPlayerDataStorageFileTransferRequest);
-}
-
 #include "gen/titlestorage_interface_utils.h"
-
-inline Variant eosg_titlestorage_file_tranfer_request_to_wrapper(EOS_HTitleStorageFileTransferRequest request) {
-    EOSG_EOS_HANDLE_TO_WRAPPER(request, EOSGTitleStorageFileTransferRequest);
-}
 
 #include "gen/sanctions_interface_utils.h"
 
@@ -307,6 +305,9 @@ inline Variant eosg_sessions_attribute_data_to_dict(EOS_Sessions_AttributeData *
     ret["value_type"] = static_cast<int>(attributeData->ValueType);
 
     switch (attributeData->ValueType) {
+        case EOS_EAttributeType::EOS_AT_BOOLEAN:
+            ret["value"] = EOSG_GET_BOOL(attributeData->Value.AsBool);
+            break;
         case EOS_EAttributeType::EOS_AT_INT64:
             ret["value"] = attributeData->Value.AsInt64;
             break;
@@ -348,7 +349,8 @@ inline Variant eosg_rtc_audio_audio_buffer_to_dict(EOS_RTCAudio_AudioBuffer *aud
     Dictionary ret;
     ret["frames_count"] = static_cast<int>(audio_buffer->FramesCount);
     Array frames = Array();
-    for (int i = 0; i < audio_buffer->FramesCount; i++) {
+    const uint32_t samples_count = audio_buffer->FramesCount * audio_buffer->Channels;
+    for (uint32_t i = 0; i < samples_count; i++) {
         frames.append(audio_buffer->Frames[i]);
     }
     ret["frames"] = frames;

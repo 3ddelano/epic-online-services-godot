@@ -35,6 +35,7 @@ class Function:
     result: str
     params_text: str
     params: tuple
+    doc: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,13 @@ def _doc(text):
     return tuple(line.strip() for line in lines)
 
 
+def _function_doc(raw, start, end):
+    comments = list(DOC_COMMENT.finditer(raw, start, end))
+    if not comments or raw[comments[-1].end():end].strip():
+        return ()
+    return _doc(comments[-1].group(0))
+
+
 def _declaration(text, where):
     text = " ".join(text.split())
     match = DECLARATION.fullmatch(text)
@@ -173,11 +181,15 @@ def load(include_dir):
         stripped = strip_comments(raw)
         source = DIRECTIVE.sub(lambda m: _blank(m.group(0)), stripped)
         where = header.name
-        found = FUNCTION.findall(source)
+        found = list(FUNCTION.finditer(source))
         if len(found) != source.count("EOS_DECLARE_FUNC("):
             raise SdkError(f"{where}: some EOS_DECLARE_FUNC declarations did not parse")
-        for result, name, params in found:
-            _add(functions, name, Function(name, normalize_type(result), " ".join(params.split()), _params(params, f"{where}:{name}")), where)
+        previous = 0
+        for match in found:
+            result, name, params = match.groups()
+            doc = _function_doc(raw, previous, match.start())
+            previous = match.end()
+            _add(functions, name, Function(name, normalize_type(result), " ".join(params.split()), _params(params, f"{where}:{name}"), doc), where)
         found = STRUCT.findall(source)
         if len(found) != source.count("EOS_STRUCT("):
             raise SdkError(f"{where}: some EOS_STRUCT declarations did not parse")

@@ -29,6 +29,7 @@ Variant IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["data_chunk"] = data_chunk;
 
         IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_read_file_data_callback", ret);
+        IEOS::get_singleton()->emit_transfer_request_signal(data->ClientData, "read_file_data", ret);
         return EOS_TitleStorage_EReadResult::EOS_TS_RR_ContinueReading;
     };
     options.FileTransferProgressCallback = [](const EOS_TitleStorage_FileTransferProgressCallbackInfo *data) {
@@ -41,18 +42,26 @@ Variant IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
         ret["bytes_transferred"] = static_cast<int>(data->BytesTransferred);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_file_transfer_progress_callback", ret);
+        IEOS::get_singleton()->emit_transfer_request_signal(data->ClientData, "file_transfer_progress", ret);
     };
 
-    EOS_HTitleStorageFileTransferRequest fileTranferRequest = EOS_TitleStorage_ReadFile(s_titleStorageInterface, &options, begin_request(p_options), [](const EOS_TitleStorage_ReadFileCallbackInfo *data) {
+    Ref<EOSGTitleStorageFileTransferRequest> transfer_request;
+    transfer_request.instantiate();
+    EOS_HTitleStorageFileTransferRequest handle = EOS_TitleStorage_ReadFile(s_titleStorageInterface, &options, begin_request(p_options, transfer_request), [](const EOS_TitleStorage_ReadFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
+        Ref<EOSGFileTransferRequest> transfer_request = IEOS::get_singleton()->get_transfer_request(data->ClientData);
         Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["filename"] = data->Filename;
         IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_read_file_callback", ret);
+        if (transfer_request.is_valid()) {
+            transfer_request->emit_signal_deferred("completed", ret);
+        }
     });
 
-    return eosg_titlestorage_file_tranfer_request_to_wrapper(fileTranferRequest);
+    transfer_request->set_internal(handle);
+    return transfer_request;
 }

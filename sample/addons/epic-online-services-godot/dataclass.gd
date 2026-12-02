@@ -70,8 +70,8 @@ func get_class() -> String:
 
 
 func __get_props() -> Array:
-	var all_props = get_property_list()
-	all_props = all_props.slice(3, all_props.size() - 4)
+	var all_props = get_property_list().filter(func(prop: Dictionary) -> bool:
+		return prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and not prop.name in ["__name__", "__options__"])
 
 	if __options__.sort_keys:
 		all_props.sort_custom(func sort_ascending(a, b):

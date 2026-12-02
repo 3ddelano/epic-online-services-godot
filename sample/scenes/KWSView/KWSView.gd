@@ -11,6 +11,12 @@ var permissions = []
 @onready var permission_key_line_edit = %PermissionKeyLineEdit
 @onready var check_btn = %CheckBtn
 @onready var check_status_label = %CheckStatusLabel
+@onready var request_keys_line_edit = %RequestKeysLineEdit
+@onready var request_btn = %RequestBtn
+@onready var request_status_label = %RequestStatusLabel
+@onready var parent_email_line_edit = %ParentEmailLineEdit
+@onready var parent_email_btn = %ParentEmailBtn
+@onready var parent_email_status_label = %ParentEmailStatusLabel
 
 
 func _ready() -> void:
@@ -21,6 +27,10 @@ func _ready() -> void:
 	refresh_btn.pressed.connect(_on_query_permissions)
 	permission_key_line_edit.text_changed.connect(_on_permission_key_text_changed)
 	check_btn.pressed.connect(_on_check_btn_pressed)
+	request_keys_line_edit.text_changed.connect(_on_request_keys_text_changed)
+	request_btn.pressed.connect(_on_request_btn_pressed)
+	parent_email_line_edit.text_changed.connect(_on_parent_email_text_changed)
+	parent_email_btn.pressed.connect(_on_parent_email_btn_pressed)
 	_rebuild_ui()
 
 
@@ -69,6 +79,8 @@ func _on_logged_out():
 	age_gate_label.text = ""
 	status_label.text = ""
 	check_status_label.text = ""
+	request_status_label.text = ""
+	parent_email_status_label.text = ""
 	_rebuild_ui()
 
 
@@ -84,6 +96,48 @@ func _on_check_btn_pressed():
 		check_status_label.text = "Check Failed: " + EOS.result_str(ret)
 		return
 	check_status_label.text = "%s is %s" % [opts.key, _status_name(ret.permission)]
+
+
+func _request_keys() -> Array:
+	var keys = []
+	for key in request_keys_line_edit.text.split(",", false):
+		if key.strip_edges() != "":
+			keys.append(key.strip_edges())
+	return keys
+
+
+func _on_request_keys_text_changed(_new_text: String):
+	request_btn.disabled = _request_keys().is_empty()
+
+
+func _on_request_btn_pressed():
+	request_btn.disabled = true
+	request_status_label.text = "Requesting permissions..."
+
+	var opts = EOS.KWS.RequestPermissionsOptions.new()
+	opts.permission_keys = _request_keys()
+	EOS.KWS.KWSInterface.request_permissions(opts)
+	var ret: Dictionary = await IEOS.kws_interface_request_permissions_callback
+	request_btn.disabled = false
+	request_status_label.text = "Request permissions: " + EOS.result_str(ret)
+	if EOS.is_success(ret):
+		_on_query_permissions()
+
+
+func _on_parent_email_text_changed(new_text: String):
+	parent_email_btn.disabled = new_text.strip_edges() == ""
+
+
+func _on_parent_email_btn_pressed():
+	parent_email_btn.disabled = true
+	parent_email_status_label.text = "Updating parent email..."
+
+	var opts = EOS.KWS.UpdateParentEmailOptions.new()
+	opts.parent_email = parent_email_line_edit.text.strip_edges()
+	EOS.KWS.KWSInterface.update_parent_email(opts)
+	var ret: Dictionary = await IEOS.kws_interface_update_parent_email_callback
+	parent_email_btn.disabled = false
+	parent_email_status_label.text = "Update parent email: " + EOS.result_str(ret)
 
 
 func _status_name(status: int) -> String:

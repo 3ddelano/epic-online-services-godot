@@ -31,7 +31,7 @@ Dictionary EOSGTransaction::copy_entitlement_by_index(int p_entitlement_index) {
     options.ApiVersion = EOS_ECOM_TRANSACTION_COPYENTITLEMENTBYINDEX_API_LATEST;
     options.EntitlementIndex = static_cast<uint32_t>(p_entitlement_index);
 
-    EOS_Ecom_Entitlement *outEntitlement;
+    EOS_Ecom_Entitlement *outEntitlement = nullptr;
     EOS_EResult res = EOS_Ecom_Transaction_CopyEntitlementByIndex(m_internal, &options, &outEntitlement);
 
     Dictionary ret;

@@ -1,12 +1,14 @@
 #pragma once
 #include "eosg_includes.h"
 #include "eos_ecom.h"
+#include "eosg_platform_generation.h"
 
 class EOSGTransaction : public RefCounted {
     GDCLASS(EOSGTransaction, RefCounted)
 
 protected:
     EOS_Ecom_HTransaction m_internal = nullptr;
+    uint64_t m_platform_generation = 0;
     static void _bind_methods();
 
 public:
@@ -16,7 +18,7 @@ public:
 
     EOSGTransaction(){};
     ~EOSGTransaction() {
-        if (m_internal != nullptr) {
+        if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {
             EOS_Ecom_Transaction_Release(m_internal);
             m_internal = nullptr;
         }
@@ -24,6 +26,7 @@ public:
 
     void set_internal(EOS_Ecom_HTransaction p_internal) {
         m_internal = p_internal;
+        m_platform_generation = eosg_current_platform_generation();
     }
 
     EOS_Ecom_HTransaction get_internal() {

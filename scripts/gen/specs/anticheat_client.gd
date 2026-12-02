@@ -4,10 +4,6 @@ class AddExternalIntegrityCatalogOptions extends BaseClass:
 
 	var path_to_bin_file: String
 
-class GetModuleBuildIdOptions extends BaseClass:
-	func _init():
-		super._init("GetModuleBuildIdOptions")
-
 class ProtectMessageOptions extends BaseClass:
 	func _init():
 		super._init("ProtectMessageOptions")
@@ -29,9 +25,6 @@ class AntiCheatClientInterface:
 
 	static func add_external_integrity_catalog(options: AddExternalIntegrityCatalogOptions) -> EOS.Result:
 		return IEOS.anticheat_client_interface_add_external_integrity_catalog(options)
-
-	static func get_module_build_id(options: GetModuleBuildIdOptions) -> int:
-		return IEOS.anticheat_client_interface_get_module_build_id(options)
 
 	static func protect_message(options: ProtectMessageOptions) -> Dictionary:
 		return IEOS.anticheat_client_interface_protect_message(options)

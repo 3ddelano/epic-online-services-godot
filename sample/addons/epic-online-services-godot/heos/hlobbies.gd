@@ -26,7 +26,23 @@ var local_rtc_options = {
 
 #region Private vars 
 
+const _MEMBER_INFO_BATCH_SIZE = 128
+
 var _log = HLog.logger("HLobbies")
+
+var _member_infos = {}
+var _member_info_queue = []
+var _member_info_in_flight = {}
+var _member_info_lobbies: Array[WeakRef] = []
+var _member_info_flush_queued = false
+
+#endregion
+
+
+#region Built-in methods
+
+func _ready() -> void:
+	HAuth.logged_out.connect(_on_logged_out)
 
 #endregion
 
@@ -36,9 +52,9 @@ var _log = HLog.logger("HLobbies")
 ## Create a new lobby. Returns [HLobby] or [null]
 func create_lobby_async(opts: EOS.Lobby.CreateLobbyOptions) -> HLobby:
 	_log.debug("Creating lobby...")
-	EOS.Lobby.LobbyInterface.create_lobby(opts)
+	EOS.Lobby.LobbyInterface.create_lobby(HRequest.tag(opts))
 
-	var ret = await IEOS.lobby_interface_create_lobby_callback
+	var ret = await HRequest.wait_async(IEOS.lobby_interface_create_lobby_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to create lobby: %s" % EOS.result_str(ret))
 		return null
@@ -60,9 +76,9 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 	opts.lobby_id = lobby_id
 	opts.presence_enabled = presence_enabled
 	opts.local_rtc_options = local_rtc_options
-	EOS.Lobby.LobbyInterface.join_lobby_by_id(opts)
+	EOS.Lobby.LobbyInterface.join_lobby_by_id(HRequest.tag(opts))
 
-	var ret = await IEOS.lobby_interface_join_lobby_by_id_callback
+	var ret = await HRequest.wait_async(IEOS.lobby_interface_join_lobby_by_id_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		return null
@@ -85,9 +101,9 @@ func join_async(lobby: HLobby):
 	opts.lobby_details = lobby._lobby_details
 	opts.presence_enabled = presence_enabled
 	opts.local_rtc_options = local_rtc_options
-	EOS.Lobby.LobbyInterface.join_lobby(opts)
+	EOS.Lobby.LobbyInterface.join_lobby(HRequest.tag(opts))
 
-	var ret = await IEOS.lobby_interface_join_lobby_callback
+	var ret = await HRequest.wait_async(IEOS.lobby_interface_join_lobby_callback, opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		return null
@@ -189,7 +205,9 @@ func search_async(lobby_search: EOSGLobbySearch):
 
 	lobby_search.find(HAuth.product_user_id)
 
-	var search_ret = await IEOS.lobby_search_find_callback
+	var search_ret: Dictionary = await IEOS.lobby_search_find_callback
+	while not (is_same(search_ret.lobby_search, lobby_search) and EOS.is_operation_complete(search_ret)):
+		search_ret = await IEOS.lobby_search_find_callback
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for lobbies: result_code=%s" % EOS.result_str(search_ret))
 		return null
@@ -210,5 +228,122 @@ func search_async(lobby_search: EOSGLobbySearch):
 		lobbies.append(lobby)
 	
 	return lobbies
+
+#endregion
+
+
+#region Private methods
+
+func _fill_member_info(lobby: HLobby) -> void:
+	if not HAuth.product_user_id:
+		return
+
+	var waiting = false
+	for member: HLobbyMember in lobby.members:
+		var puid = member.product_user_id
+		if not puid:
+			continue
+		if _member_infos.has(puid):
+			_apply_member_info(member)
+			continue
+		waiting = true
+		if not _member_info_in_flight.has(puid) and not _member_info_queue.has(puid):
+			_member_info_queue.append(puid)
+
+	if not waiting:
+		return
+	if not _member_info_lobbies.any(func(ref: WeakRef): return ref.get_ref() == lobby):
+		_member_info_lobbies.append(weakref(lobby))
+	if _member_info_queue.size() > 0 and not _member_info_flush_queued:
+		_member_info_flush_queued = true
+		_flush_member_info_queue.call_deferred()
+
+
+func _flush_member_info_queue() -> void:
+	_member_info_flush_queued = false
+	while _member_info_queue.size() > 0:
+		var batch = _member_info_queue.slice(0, _MEMBER_INFO_BATCH_SIZE)
+		_member_info_queue = _member_info_queue.slice(_MEMBER_INFO_BATCH_SIZE)
+		_query_member_info_async(batch)
+
+
+func _query_member_info_async(product_user_ids: Array) -> void:
+	_log.debug("Querying lobby member info: count=%d" % product_user_ids.size())
+	for puid in product_user_ids:
+		_member_info_in_flight[puid] = true
+
+	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
+	opts.local_user_id = HAuth.product_user_id
+	opts.product_user_ids = product_user_ids
+	EOS.Connect.ConnectInterface.query_product_user_id_mappings(HRequest.tag(opts))
+	var ret = await HRequest.wait_async(IEOS.connect_interface_query_product_user_id_mappings_callback, opts)
+
+	for puid in product_user_ids:
+		_member_info_in_flight.erase(puid)
+	if EOS.is_success(ret):
+		for puid in product_user_ids:
+			_member_infos[puid] = _copy_member_info(puid)
+	else:
+		_log.error("Failed to query lobby member info: result_code=%s" % EOS.result_str(ret))
+
+	_update_member_info_lobbies()
+
+
+func _copy_member_info(product_user_id: String) -> Dictionary:
+	var info = {epic_account_id = "", display_name = ""}
+
+	var epic_opts = EOS.Connect.CopyProductUserExternalAccountByAccountTypeOptions.new()
+	epic_opts.target_user_id = product_user_id
+	epic_opts.account_id_type = EOS.ExternalAccountType.Epic
+	var epic_ret = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_type(epic_opts)
+	if EOS.is_success(epic_ret) and epic_ret.external_account_info:
+		var epic_acc: Dictionary = epic_ret.external_account_info
+		info.epic_account_id = epic_acc.account_id if epic_acc.account_id else ""
+		info.display_name = epic_acc.display_name if epic_acc.display_name else ""
+
+	if not info.display_name:
+		var user_opts = EOS.Connect.CopyProductUserInfoOptions.new()
+		user_opts.target_user_id = product_user_id
+		var user_ret = EOS.Connect.ConnectInterface.copy_product_user_info(user_opts)
+		if EOS.is_success(user_ret) and user_ret.external_account_info and user_ret.external_account_info.display_name:
+			info.display_name = user_ret.external_account_info.display_name
+
+	return info
+
+
+func _apply_member_info(member: HLobbyMember) -> bool:
+	var info: Dictionary = _member_infos[member.product_user_id]
+	var did_change = member.epic_account_id != info.epic_account_id or member.display_name != info.display_name
+	member.epic_account_id = info.epic_account_id
+	member.display_name = info.display_name
+	return did_change
+
+
+func _update_member_info_lobbies() -> void:
+	var still_waiting: Array[WeakRef] = []
+	for ref in _member_info_lobbies:
+		var lobby: HLobby = ref.get_ref()
+		if lobby == null:
+			continue
+
+		var did_change = false
+		var waiting = false
+		for member: HLobbyMember in lobby.members:
+			var puid = member.product_user_id
+			if _member_infos.has(puid):
+				did_change = _apply_member_info(member) or did_change
+			elif _member_info_in_flight.has(puid) or _member_info_queue.has(puid):
+				waiting = true
+
+		if waiting:
+			still_waiting.append(ref)
+		if did_change:
+			lobby.lobby_updated.emit()
+
+	_member_info_lobbies = still_waiting
+
+
+func _on_logged_out() -> void:
+	_member_infos.clear()
 
 #endregion

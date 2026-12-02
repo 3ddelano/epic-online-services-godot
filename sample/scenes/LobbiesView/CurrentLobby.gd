@@ -44,12 +44,14 @@ func update(lobby: HLobby):
 	cached_lobby = lobby
 	Store.current_lobby = cached_lobby
 	
-	if cached_lobby.is_valid():
-		if cached_lobby.is_owner():
-			Store.network.create_server()
+	if cached_lobby.is_valid() and cached_lobby.is_owner():
+		Store.network.create_server()
+	else:
+		Store.network.close_peer()
 	
 	cached_lobby.lobby_updated.connect(_update)
 	cached_lobby.kicked_from_lobby.connect(func():
+		Store.network.close_peer()
 		_reset()
 		hide()
 	)
@@ -57,6 +59,8 @@ func update(lobby: HLobby):
 	cached_lobby.lobby_owner_changed.connect(func():
 		if not cached_lobby.is_owner():
 			return
+
+		Store.network.create_server()
 
 		var mem = cached_lobby.get_owner()
 		if not mem:
@@ -250,11 +254,14 @@ func _on_leave_lobby_btn_pressed():
 
 
 func _on_start_game_pressed():
-	var map_attr = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
+	var map_name = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY).get("value", "")
+	if not LobbiesView.Maps.has(map_name):
+		print("cannot start game: unknown map %s" % map_name)
+		return
 	
 	await _hide_from_lobby_search()
 	
-	Store.network.start_game(LobbiesView.Maps.get(map_attr.value))
+	Store.network.start_game(LobbiesView.Maps[map_name])
 	
 	var data = _make_join_game_data()
 	var ret := cached_lobby.rtc_send_data(data)
@@ -284,7 +291,7 @@ func _on_random_skin_btn_pressed():
 
 
 func _on_random_map_btn_pressed():
-	var map_attr = cached_lobby.get_current_member_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
+	var map_attr = cached_lobby.get_attribute(LobbiesView.MAP_ATTRIBUTE_KEY)
 	var current_map = map_attr.get("value", null)
 	cached_lobby.add_attribute(LobbiesView.MAP_ATTRIBUTE_KEY, Store.get_new_random(LobbiesView.Maps.keys(), current_map))
 	await cached_lobby.update_async()
@@ -320,20 +327,21 @@ func _on_toggle_hard_mute_btn_pressed(mem: HLobbyMember):
 		return
 	
 
-func _on_rtc_data_received(raw_data: PackedByteArray):
+func _on_rtc_data_received(raw_data: PackedByteArray, _participant_id: String):
 	var data = bytes_to_var(raw_data)
-	
-	if not (typeof(data) == TYPE_DICTIONARY and data.t):
+	if typeof(data) != TYPE_DICTIONARY or typeof(data.get("t")) != TYPE_INT:
 		print("Got invalid rtc data")
 		return
-	
-	var msg_type = data.t
-	
-	if msg_type == RTCDataTypes.CHAT_MSG:
-		chat_history_label.set_text.call_deferred(chat_history_label.text + data.u + ": " + data.m + "\n")
-	if msg_type == RTCDataTypes.JOIN_GAME:
-		if cached_lobby.is_valid() and not cached_lobby.is_owner():
-			Store.network.join_game.call_deferred(cached_lobby.owner_product_user_id)
+
+	match data.t:
+		RTCDataTypes.CHAT_MSG:
+			if typeof(data.get("u")) != TYPE_STRING or typeof(data.get("m")) != TYPE_STRING:
+				print("Got invalid rtc chat message")
+				return
+			chat_history_label.set_text.call_deferred(chat_history_label.text + data.u + ": " + data.m + "\n")
+		RTCDataTypes.JOIN_GAME:
+			if cached_lobby.is_valid() and not cached_lobby.is_owner():
+				Store.network.join_game.call_deferred(cached_lobby.owner_product_user_id)
 
 
 func _make_chat_message_data(username: String, msg: String):

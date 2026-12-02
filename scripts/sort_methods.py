@@ -17,6 +17,44 @@ import difflib
 SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src')
 
 
+def code_only(lines):
+    out = []
+    in_block = False
+    for line in lines:
+        buf = []
+        i = 0
+        n = len(line)
+        while i < n:
+            ch = line[i]
+            if in_block:
+                if line.startswith('*/', i):
+                    in_block = False
+                    i += 2
+                else:
+                    i += 1
+                continue
+            if line.startswith('/*', i):
+                in_block = True
+                i += 2
+                continue
+            if line.startswith('//', i):
+                break
+            if ch in ('"', "'"):
+                buf.append(ch)
+                i += 1
+                while i < n and line[i] != ch:
+                    i += 2 if line[i] == '\\' else 1
+                if i < n:
+                    buf.append(ch)
+                i += 1
+                continue
+            buf.append(ch)
+            i += 1
+        out.append(''.join(buf))
+    return out
+
+
+
 def is_method_declaration(line):
     """True if line is a class-scope method declaration (not inside a body)."""
     s = line.strip()
@@ -57,8 +95,9 @@ def extract_method_name(line):
 
 def parse_class_body(lines):
     """Find class body boundaries and return (body_start, body_end) or None."""
+    code = code_only(lines)
     class_start = None
-    for i, line in enumerate(lines):
+    for i, line in enumerate(code):
         if re.match(r'^\s*(class|struct)\s+\w+', line):
             class_start = i
             break
@@ -67,7 +106,7 @@ def parse_class_body(lines):
 
     open_brace = None
     for i in range(class_start, len(lines)):
-        if '{' in lines[i]:
+        if '{' in code[i]:
             open_brace = i
             break
     if open_brace is None:
@@ -75,7 +114,7 @@ def parse_class_body(lines):
 
     depth = 0
     for i in range(open_brace, len(lines)):
-        line = lines[i]
+        line = code[i]
         opens = line.count('{')
         closes = line.count('}')
         depth += opens - closes
@@ -107,14 +146,15 @@ def sort_header_file(content):
 
     body_start, body_end = body
 
+    code = code_only(lines)
     depth = 0
     lines_at_depth = []
 
     for i in range(body_start + 1, body_end):
         line = lines[i]
         stripped = line.strip()
-        opens = line.count('{')
-        closes = line.count('}')
+        opens = code[i].count('{')
+        closes = code[i].count('}')
 
         if depth == 0:
             is_meth = is_method_declaration(line) and not is_member_var(line) and not stripped.startswith('GDCLASS')
@@ -173,12 +213,13 @@ def sort_header_file(content):
 def sort_cpp_bind_methods(content):
     """Sort _bind_methods() entries alphabetically within a cpp file."""
     lines = content.split('\n')
+    code = code_only(lines)
 
     func_start = None
     open_brace = None
     close_brace = None
 
-    for i, line in enumerate(lines):
+    for i, line in enumerate(code):
         if '_bind_methods' in line and '{' in line:
             func_start = i
             break
@@ -187,7 +228,7 @@ def sort_cpp_bind_methods(content):
         return content
 
     for i in range(func_start, len(lines)):
-        if '{' in lines[i]:
+        if '{' in code[i]:
             open_brace = i
             break
 
@@ -196,7 +237,7 @@ def sort_cpp_bind_methods(content):
 
     depth = 0
     for i in range(open_brace, len(lines)):
-        depth += lines[i].count('{') - lines[i].count('}')
+        depth += code[i].count('{') - code[i].count('}')
         if depth <= 0:
             close_brace = i
             break

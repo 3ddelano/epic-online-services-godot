@@ -1,6 +1,6 @@
 ---
 name: verify-eosg
-description: Launch, control and verify the EOSG Godot sample app (sample/, macOS desktop, 1 to 4 instances) through real UI input, with screenshots and logs as evidence. Use after changing src/, eos.gd, heos/ or sample/, when reproducing a bug end to end, or whenever you need proof that the plugin works in a running game rather than just compiles.
+description: Launch, control and verify the EOSG Godot sample app (sample/, macOS, Linux or Windows desktop, 1 to 4 instances) through real UI input, with screenshots and logs as evidence. Use after changing src/, eos.gd, heos/ or sample/, when reproducing a bug end to end, or whenever you need proof that the plugin works in a running game rather than just compiles.
 ---
 
 # verify-eosg
@@ -30,12 +30,14 @@ $E start host --devuser=<cred>     # also logs in via the Dev Auth Tool; ready =
 $E start client --devuser=<cred2>  # second instance, next window quadrant
 ```
 
-- Rebuilds with `scons dev_build=yes` first if any file in `src/` is newer than the macOS
-  library (log in the evidence folder). Pass `--no-build` when someone else is mid-edit in `src/`.
-- Runs `--headless --import` once if `sample/.godot/` is missing.
+- Rebuilds with `scons dev_build=yes` first if any file in `src/` is newer than the platform's
+  debug library (log in the evidence folder). Pass `--no-build` when someone else is mid-edit in `src/`.
+- Runs `--headless --import` if `sample/.godot/` is missing, or if a script declaring a
+  `class_name` is newer than Godot's global class cache (otherwise new classes fail to parse).
 - Idempotent: starting a running instance reports its state and changes nothing.
-- `--devuser` fails fast with `devauth_down` if nothing listens on `localhost:4545`. Only the
-  user can fix that: run the EOS Dev Auth Tool, log in, and name a credential.
+- `--devuser` fails fast with `devauth_down` if nothing listens on `localhost:4545`. On macOS,
+  only the user can fix that: run the EOS Dev Auth Tool, log in, and name a credential. On Linux,
+  the headless service from `scripts/devauth` serves the same port; see "Dev Auth on Linux".
 - Fails with `crashed`, `eos_setup_failed`, `login_error` or `not_ready`, each with the log
   lines that explain it.
 
@@ -52,7 +54,7 @@ $E get host LoginTypeButton                        # full detail incl. items, re
 $E select host LoginTypeButton "Developer App"     # opens the popup by click, arrows, Enter
 $E click host LoginView/HB/Right/LoginButton --shot open-creds \
     --wait-visible LoginView/HB/Right/EnterCredentials
-$E type host IdLineEdit "localhost:4545" --clear   # click to focus, Cmd+A, Backspace, keys
+$E type host IdLineEdit "localhost:4545" --clear   # click to focus, select all, Backspace, keys
 $E type host TokenLineEdit "host" --submit         # Enter afterwards
 $E type host IngestAmount "102" --clear --submit    # SpinBox: types into its LineEdit, Enter applies
 $E key host Escape
@@ -98,6 +100,24 @@ Proof standards:
   second instance seeing the first (lobby member, P2P packet), the value after a re-query.
 - Report what the screenshot shows. A test that passed with a visibly broken UI is a failure.
 
+## Dev Auth on Linux
+
+Epic ships the Dev Auth Tool only for Windows and macOS. On Linux, `scripts/devauth` serves the
+same `localhost:4545/<cred>/exchange_code` endpoint and keeps its own Epic sessions refreshed
+(`adr/0015-headless-dev-auth-service.md`). One-time setup per machine:
+
+```sh
+python3 scripts/devauth install                      # systemd user service, survives reboots
+python3 scripts/devauth add user1                    # browser login: paste the eossdkauth?code= URL
+python3 scripts/devauth import user1 user2 --from http://localhost:14545   # or copy from a Mac's tool
+python3 scripts/devauth list                         # names, accounts, expiry, status
+```
+
+`import` needs the Mac's Dev Auth Tool reachable, for example through
+`ssh -R 14545:localhost:4545 <linux-host>` run on the Mac. It creates new sessions; the Mac's
+credentials keep working. A credential shown as `invalid` needs `add` or `import` again.
+Service logs: `journalctl --user -u eosg-devauth`.
+
 ## Cleanup
 
 ```sh
@@ -112,9 +132,18 @@ evidence folder stays. Run `$E stop --all` after failed attempts too.
 
 ## Isolation and gotchas
 
-- macOS only for now (uses the `.framework` debug library). Godot comes from `EOSG_GODOT`, then
-  `/Applications/godot47.app`, then `/Applications/Godot.app`, then `godot` on PATH; its version
-  must match `config/features` in `sample/project.godot`.
+- The plugin library is this platform's debug entry in `eosg.gdextension` (macOS `.framework`,
+  Linux `.so` for x86_64 or arm64, Windows `.dll`). Windows support is untested.
+  Godot comes from `EOSG_GODOT`, then `/Applications/godot47.app` and `/Applications/Godot.app`
+  on macOS, then `godot4.7` (the `config/features` version), `godot4`, `godot` and `Godot` on
+  PATH, then `Godot_v<version>*` in PATH dirs, `~/.local/bin` and `~/Applications`; its version
+  must match `config/features` in `sample/project.godot`. scons comes from PATH, else
+  `python -m SCons`.
+- Select all is Cmd+A on macOS and Ctrl+A elsewhere.
+- On Linux each session starts its own Xvfb (1920x1080) on a free display and stops it when the
+  last instance stops, so runs never touch a desktop someone is using and the real mouse cannot
+  interfere. Set `EOSG_DISPLAY=:N` to run on an existing display instead, for example a VNC
+  desktop you want to watch.
 - Up to 4 instances, one window quadrant each (`--screenpos`). Each logged-in instance needs its
   own Dev Auth Tool credential; two instances with the same credential are the same player.
 - Instances share `user://` (EOS cache, Godot logs). Do not run two verification sessions at

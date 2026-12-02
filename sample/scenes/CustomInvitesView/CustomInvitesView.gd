@@ -51,6 +51,10 @@ func _on_request_to_join_rejected_callback(data: Dictionary):
 	print("--- Custom Invites: request_to_join_rejected_callback: ", data)
 
 func _on_send_invite_btn_pressed():
+	if not Store.second_product_user_id:
+		print("--- Custom Invites: set SECOND_PRODUCT_USER_ID in sample/.env to choose who receives the invite")
+		return
+
 	var set_invite_opts = EOS.CustomInvites.SetCustomInviteOptions.new()
 	set_invite_opts.payload = payload_textedit.text
 	var set_res: EOS.Result = EOS.CustomInvites.CustomInvitesInterface.set_custom_invite(set_invite_opts)

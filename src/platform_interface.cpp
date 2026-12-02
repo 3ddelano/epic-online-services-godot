@@ -1,6 +1,11 @@
+#include "eosg_packet_peer_mediator.h"
 #include "ieos.h"
+#ifdef __ANDROID__
+#include "Android/eos_android.h"
+#endif
 
 bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
+    ERR_FAIL_COND_V_MSG(s_platformInterface != nullptr, false, "An EOS platform already exists. Release it before creating another.");
     CharString productId = VARIANT_TO_CHARSTRING(p_options->get("product_id"));
     CharString sandboxId = VARIANT_TO_CHARSTRING(p_options->get("sandbox_id"));
     CharString deploymentId = VARIANT_TO_CHARSTRING(p_options->get("deployment_id"));
@@ -96,6 +101,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         return false;
     } else {
         isEOSPlatformCreated = true;
+        platformGeneration++;
     }
     detach_requests_on_tree_exit();
 
@@ -213,6 +219,17 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
             ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
             IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_rejected_callback", ret);
+        });
+        EOS_CustomInvites_AddNotifySendCustomNativeInviteRequestedOptions notifySendCustomNativeInviteRequestedOptions;
+        notifySendCustomNativeInviteRequestedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYSENDCUSTOMNATIVEINVITEREQUESTED_API_LATEST;
+        EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested(s_customInvitesInterface, &notifySendCustomNativeInviteRequestedOptions, nullptr, [](const EOS_CustomInvites_SendCustomNativeInviteRequestedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["ui_event_id"] = data->UiEventId;
+            ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
+            ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
+            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_send_custom_native_invite_requested_callback", ret);
         });
     }
 
@@ -333,6 +350,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
             IEOS::get_singleton()->emit_signal("lobby_interface_send_lobby_native_invite_requested_callback", ret);
         });
         EOS_Lobby_AddNotifyRTCRoomConnectionChangedOptions notifyRTCRoomConnectionChangedOptions;
+        memset(&notifyRTCRoomConnectionChangedOptions, 0, sizeof(notifyRTCRoomConnectionChangedOptions));
         notifyRTCRoomConnectionChangedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYRTCROOMCONNECTIONCHANGED_API_LATEST;
         EOS_Lobby_AddNotifyRTCRoomConnectionChanged(s_lobbyInterface, &notifyRTCRoomConnectionChangedOptions, nullptr, [](const EOS_Lobby_RTCRoomConnectionChangedCallbackInfo *data) {
             Dictionary ret;
@@ -509,7 +527,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
             buffer.resize(data->MessageDataSizeBytes);
             std::memcpy(buffer.ptrw(), data->MessageData, data->MessageDataSizeBytes);
 
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
 
             Dictionary ret;
             ret["client_handle"] = client_handle;
@@ -521,7 +539,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         notifyClientActionRequiredOptions.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTACTIONREQUIRED_API_LATEST;
         EOS_AntiCheatServer_AddNotifyClientActionRequired(s_antiCheatServerInterface, &notifyClientActionRequiredOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
             Dictionary ret;
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
             ret["client_handle"] = client_handle;
             ret["client_action"] = static_cast<int>(data->ClientAction);
             ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
@@ -533,7 +551,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         notifyClientAuthStatusChangedOptions.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTAUTHSTATUSCHANGED_API_LATEST;
         EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged(s_antiCheatServerInterface, &notifyClientAuthStatusChangedOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
             Dictionary ret;
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
             ret["client_handle"] = client_handle;
             ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
             IEOS::get_singleton()->emit_signal("anticheatserver_interface_client_auth_status_changed_callback", ret);
@@ -561,7 +579,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
             buffer.resize(data->MessageDataSizeBytes);
             std::memcpy(buffer.ptrw(), data->MessageData, data->MessageDataSizeBytes);
 
-            String client_handle = IEOS::get_singleton()->_anticheat_player_handle_to_id(data->ClientHandle);
+            String client_handle = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
 
             Dictionary ret;
             ret["client_handle"] = client_handle;
@@ -620,6 +638,19 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
     initOptions.SystemInitializeOptions = nullptr;
     initOptions.OverrideThreadAffinity = nullptr;
 
+#ifdef __ANDROID__
+    CharString androidInternalDirectory = VARIANT_TO_CHARSTRING(p_options->get("android_internal_directory"));
+    CharString androidExternalDirectory = VARIANT_TO_CHARSTRING(p_options->get("android_external_directory"));
+
+    EOS_Android_InitializeOptions androidInitOptions;
+    memset(&androidInitOptions, 0, sizeof(androidInitOptions));
+    androidInitOptions.ApiVersion = EOS_ANDROID_INITIALIZEOPTIONS_API_LATEST;
+    androidInitOptions.Reserved = nullptr;
+    androidInitOptions.OptionalInternalDirectory = androidInternalDirectory.length() > 0 ? androidInternalDirectory.get_data() : nullptr;
+    androidInitOptions.OptionalExternalDirectory = androidExternalDirectory.length() > 0 ? androidExternalDirectory.get_data() : nullptr;
+    initOptions.SystemInitializeOptions = &androidInitOptions;
+#endif
+
     EOS_EResult res = EOS_Initialize(&initOptions);
     if (res == EOS_EResult::EOS_Success) {
         isEOSInitialized = true;
@@ -663,6 +694,9 @@ Dictionary IEOS::platform_interface_get_desktop_crossplay_status_info() {
 }
 
 void IEOS::platform_interface_release() {
+    if (EOSGPacketPeerMediator::get_singleton() != nullptr) {
+        EOSGPacketPeerMediator::get_singleton()->terminate();
+    }
     isEOSPlatformCreated = false;
 
     s_achievementsInterface = nullptr;
@@ -701,7 +735,9 @@ void IEOS::platform_interface_release() {
 }
 
 int IEOS::platform_interface_shutdown() {
-    isEOSPlatformCreated = false;
+    if (s_platformInterface != nullptr) {
+        platform_interface_release();
+    }
     isEOSInitialized = false;
     EOS_EResult res = EOS_Shutdown();
     return static_cast<int>(res);

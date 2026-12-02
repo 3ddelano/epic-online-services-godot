@@ -49,11 +49,13 @@ int IEOS::rtc_audio_interface_send_audio(const Ref<RefCounted> &p_options) {
     const int sample_rate = p_options->get("sample_rate");
     const int channels = p_options->get("channels");
     PackedInt32Array frames_array = p_options->get("frames");
-    const int frames_count = frames_array.size();
+    const int samples_count = frames_array.size();
+    ERR_FAIL_COND_V_MSG(channels <= 0, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "channels must be at least 1.");
+    ERR_FAIL_COND_V_MSG(samples_count % channels != 0, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "frames must hold the same number of samples for every channel.");
 
     LocalVector<int16_t> frames_data;
-    frames_data.resize(frames_count);
-    for (int i = 0; i < frames_count; i++) {
+    frames_data.resize(samples_count);
+    for (int i = 0; i < samples_count; i++) {
         frames_data[i] = static_cast<int16_t>(static_cast<int>(frames_array[i]));
     }
 
@@ -61,7 +63,7 @@ int IEOS::rtc_audio_interface_send_audio(const Ref<RefCounted> &p_options) {
     memset(&audio_buffer, 0, sizeof(audio_buffer));
     audio_buffer.ApiVersion = EOS_RTCAUDIO_AUDIOBUFFER_API_LATEST;
     audio_buffer.Frames = frames_data.ptr();
-    audio_buffer.FramesCount = static_cast<uint32_t>(frames_count);
+    audio_buffer.FramesCount = static_cast<uint32_t>(samples_count / channels);
     audio_buffer.SampleRate = static_cast<uint32_t>(sample_rate);
     audio_buffer.Channels = static_cast<uint32_t>(channels);
 
@@ -130,7 +132,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_o
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["buffer"] = eosg_rtc_audio_audio_buffer_to_dict(data->Buffer);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
-        IEOS::get_singleton()->emit_signal("rtc_audio_audio_before_render", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_audio_before_render", ret);
     });
 
     return static_cast<int>(notification_id);
@@ -152,7 +154,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p_opt
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["buffer"] = eosg_rtc_audio_audio_buffer_to_dict(data->Buffer);
-        IEOS::get_singleton()->emit_signal("rtc_audio_audio_before_send", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_audio_before_send", ret);
     });
     return static_cast<int>(notification_id);
 }

@@ -27,6 +27,21 @@ int IEOS::anticheat_client_interface_end_session(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_AntiCheatClient_EndSession(s_antiCheatClientInterface, &options));
 }
 
+Dictionary IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
+    EOS_AntiCheatClient_GetModuleBuildIdOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_GETMODULEBUILDID_API_LATEST;
+
+    uint32_t outModuleBuildId = {};
+    EOS_EResult res = EOS_AntiCheatClient_GetModuleBuildId(s_antiCheatClientInterface, &options, &outModuleBuildId);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["module_build_id"] = res == EOS_EResult::EOS_Success ? Variant(outModuleBuildId) : Variant();
+    return ret;
+}
+
 Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
     EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions options;
@@ -51,7 +66,7 @@ int IEOS::anticheat_client_interface_receive_message_from_peer(Ref<RefCounted> p
     EOS_AntiCheatClient_ReceiveMessageFromPeerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_RECEIVEMESSAGEFROMPEER_API_LATEST;
-    options.PeerHandle = _anticheat_player_id_to_handle(peer_handle);
+    options.PeerHandle = _anticheat_id_to_handle(anticheat_client_handles, peer_handle);
     options.Data = data.ptr();
     options.DataLengthBytes = static_cast<uint32_t>(data.size());
 
@@ -80,7 +95,7 @@ int IEOS::anticheat_client_interface_register_peer(Ref<RefCounted> p_options) {
     EOS_AntiCheatClient_RegisterPeerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_REGISTERPEER_API_LATEST;
-    options.PeerHandle = _anticheat_player_id_to_handle(peer_handle);
+    options.PeerHandle = _anticheat_id_to_handle(anticheat_client_handles, peer_handle);
     options.ClientType = static_cast<EOS_EAntiCheatCommonClientType>(static_cast<int>(p_options->get("client_type")));
     options.ClientPlatform = static_cast<EOS_EAntiCheatCommonClientPlatform>(static_cast<int>(p_options->get("client_platform")));
     options.AuthenticationTimeout = static_cast<uint32_t>(static_cast<int>(p_options->get("authentication_timeout")));
@@ -111,7 +126,11 @@ int IEOS::anticheat_client_interface_unregister_peer(Ref<RefCounted> p_options) 
     EOS_AntiCheatClient_UnregisterPeerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_UNREGISTERPEER_API_LATEST;
-    options.PeerHandle = _anticheat_player_id_to_handle(peer_handle);
+    options.PeerHandle = _anticheat_id_to_handle(anticheat_client_handles, peer_handle);
 
-    return static_cast<int>(EOS_AntiCheatClient_UnregisterPeer(s_antiCheatClientInterface, &options));
+    EOS_EResult res = EOS_AntiCheatClient_UnregisterPeer(s_antiCheatClientInterface, &options);
+    if (res == EOS_EResult::EOS_Success) {
+        _anticheat_release_handle(anticheat_client_handles, peer_handle);
+    }
+    return static_cast<int>(res);
 }

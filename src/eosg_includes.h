@@ -24,10 +24,12 @@
 #include "godot_cpp/templates/local_vector.hpp"
 #include "godot_cpp/templates/vector.hpp"
 #include "godot_cpp/variant/char_string.hpp"
+#include "godot_cpp/variant/char_utils.hpp"
 #include "godot_cpp/variant/dictionary.hpp"
 #include "godot_cpp/variant/packed_byte_array.hpp"
 #include "godot_cpp/variant/packed_int32_array.hpp"
 #include "godot_cpp/variant/utility_functions.hpp"
+#include "godot_cpp/variant/callable_method_pointer.hpp"
 
 using namespace godot;
 
@@ -41,6 +43,7 @@ using namespace godot;
 #include "core/os/memory.h"
 #include "core/os/os.h"
 #include "core/string/ustring.h"
+#include "core/string/char_utils.h"
 #include "core/templates/hash_map.h"
 #include "core/templates/local_vector.h"
 #include "core/templates/vector.h"

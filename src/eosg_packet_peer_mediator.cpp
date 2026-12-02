@@ -11,6 +11,7 @@ EOSGPacketPeerMediator *EOSGPacketPeerMediator::singleton = nullptr;
 void EOSGPacketPeerMediator::_bind_methods() {
     ClassDB::bind_method(D_METHOD("_on_connect_interface_login"), &EOSGPacketPeerMediator::_on_connect_interface_login);
     ClassDB::bind_method(D_METHOD("_on_connect_interface_create_user"), &EOSGPacketPeerMediator::_on_connect_interface_create_user);
+    ClassDB::bind_method(D_METHOD("_on_connect_interface_logout"), &EOSGPacketPeerMediator::_on_connect_interface_logout);
     ClassDB::bind_method(D_METHOD("_on_process_frame"), &EOSGPacketPeerMediator::_on_process_frame);
     ClassDB::bind_method(D_METHOD("get_connection_request_count"), &EOSGPacketPeerMediator::get_connection_request_count);
     ClassDB::bind_method(D_METHOD("get_packet_count_for_socket", "socket_id"), &EOSGPacketPeerMediator::get_packet_count_for_socket);
@@ -83,7 +84,7 @@ void EOSGPacketPeerMediator::_on_process_frame() {
             }
 
             if (!socket_packet_queues.has(socket_id_str))
-                return;
+                continue;
 
             PacketData packet;
             packet.store(packet_data.ptrw(), max_packet_size);
@@ -128,13 +129,14 @@ bool EOSGPacketPeerMediator::register_peer(EOSGMultiplayerPeer *peer) {
     return true;
 }
 
-void EOSGPacketPeerMediator::unregister_peer(EOSGMultiplayerPeer *peer) {
-    if (!active_peers.has(peer->get_socket()))
-        return;
+bool EOSGPacketPeerMediator::unregister_peer(EOSGMultiplayerPeer *peer) {
+    String socket_id = peer->get_socket();
+    if (!active_peers.has(socket_id) || active_peers[socket_id] != peer)
+        return false;
 
-    clear_packet_queue(peer->get_socket());
-    socket_packet_queues.erase(peer->get_socket());
-    active_peers.erase(peer->get_socket());
+    socket_packet_queues.erase(socket_id);
+    active_peers.erase(socket_id);
+    return true;
 }
 
 void EOSGPacketPeerMediator::clear_packet_queue(const String &socket_id) {
@@ -188,14 +190,37 @@ void EOSGPacketPeerMediator::_terminate() {
     #else
     MainLoop *main_loop = OS::get_singleton()->get_main_loop();
     #endif
-    main_loop->disconnect("process_frame", process_frame_callback);
+    if (main_loop != nullptr && main_loop->is_connected("process_frame", process_frame_callback)) {
+        main_loop->disconnect("process_frame", process_frame_callback);
+    }
 
-    IEOS::get_singleton()->_p2p_remove_notify_peer_connection_established(connection_established_callback_id);
-    IEOS::get_singleton()->_p2p_remove_notify_peer_connection_interrupted(connection_interrupted_callback_id);
-    IEOS::get_singleton()->_p2p_remove_notify_peer_connection_closed(connection_closed_callback_id);
-    IEOS::get_singleton()->_p2p_remove_notify_peer_connection_request(connection_request_callback_id);
+    IEOS *ieos = IEOS::get_singleton();
+    if (ieos != nullptr) {
+        ieos->_p2p_remove_notify_peer_connection_established(connection_established_callback_id);
+        ieos->_p2p_remove_notify_peer_connection_interrupted(connection_interrupted_callback_id);
+        ieos->_p2p_remove_notify_peer_connection_closed(connection_closed_callback_id);
+        ieos->_p2p_remove_notify_peer_connection_request(connection_request_callback_id);
+    }
+    connection_established_callback_id = EOS_INVALID_NOTIFICATIONID;
+    connection_interrupted_callback_id = EOS_INVALID_NOTIFICATIONID;
+    connection_closed_callback_id = EOS_INVALID_NOTIFICATIONID;
+    connection_request_callback_id = EOS_INVALID_NOTIFICATIONID;
+
+    for (const ConnectionRequestData &request : pending_connection_requests) {
+        Dictionary ret;
+        ret["local_user_id"] = request.local_user_id;
+        ret["remote_user_id"] = request.remote_user_id;
+        ret["socket_id"] = request.socket_name;
+        emit_signal("connection_request_removed", ret);
+    }
+    pending_connection_requests.clear();
 
     initialized = false;
+}
+
+void EOSGPacketPeerMediator::terminate() {
+    _terminate();
+    EOSGMultiplayerPeer::set_local_user_id("");
 }
 
 /****************************************
@@ -293,17 +318,7 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
         return;
     }
 
-    if (initialized) {
-        _terminate();
-        for (const ConnectionRequestData &request : pending_connection_requests) {
-            Dictionary ret;
-            ret["local_user_id"] = request.local_user_id;
-            ret["remote_user_id"] = request.remote_user_id;
-            ret["socket_id"] = request.socket_name;
-            emit_signal("connection_request_removed", ret);
-        }
-        pending_connection_requests.clear();
-    }
+    _terminate();
 
     EOSGMultiplayerPeer::set_local_user_id(local_user_id);
     _init();
@@ -311,6 +326,18 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
 
 void EOSGPacketPeerMediator::_on_connect_interface_create_user(Dictionary data) {
     _on_connect_interface_login(data);
+}
+
+void EOSGPacketPeerMediator::_on_connect_interface_logout(Dictionary data) {
+    int result_code = data["result_code"];
+    if (static_cast<EOS_EResult>(result_code) != EOS_EResult::EOS_Success) {
+        return;
+    }
+    String local_user_id = data["local_user_id"];
+    if (local_user_id != EOSGMultiplayerPeer::get_local_user_id()) {
+        return;
+    }
+    terminate();
 }
 
 bool EOSGPacketPeerMediator::_add_connection_established_callback() {
@@ -395,6 +422,9 @@ EOSGPacketPeerMediator::EOSGPacketPeerMediator() {
 
     connect_interface_create_user_callback = Callable(this, "_on_connect_interface_create_user");
     IEOS::get_singleton()->connect("connect_interface_create_user_callback", connect_interface_create_user_callback);
+
+    connect_interface_logout_callback = Callable(this, "_on_connect_interface_logout");
+    IEOS::get_singleton()->connect("connect_interface_logout_callback", connect_interface_logout_callback);
 }
 
 EOSGPacketPeerMediator::~EOSGPacketPeerMediator() {

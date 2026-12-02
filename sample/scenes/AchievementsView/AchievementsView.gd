@@ -23,15 +23,19 @@ func _ready() -> void:
 func _get_achievements():
 	if not visible: return
 
+	await _fetch_achievements()
+	_rebuild_ui()
+
+
+func _fetch_achievements():
 	var achievements_arr := await HAchievements.get_all_achievements_async()
 	for achievement in achievements_arr:
 		achievements[achievement.achievement_id] = achievement
 	
 	var player_achievements_arr := await HAchievements.get_player_achievements_async()
 	for player_achievement in player_achievements_arr:
-		achievements[player_achievement.achievement_id].unlock_time = player_achievement.unlock_time
-
-	_rebuild_ui()
+		if achievements.has(player_achievement.achievement_id):
+			achievements[player_achievement.achievement_id].unlock_time = player_achievement.unlock_time
 
 
 func _on_logged_out():
@@ -50,11 +54,14 @@ func _on_achievement_pressed(node: AchievementsListAchievement):
 
 func _on_achievement_unlocked(data: Dictionary):
 	var achievement_id = data.achievement_id
-	if achievements.has(achievement_id):
-		achievements[data.achievement_id].unlock_time = data.unlock_time
-	
+	if not achievements.has(achievement_id):
+		await _fetch_achievements()
+	if not achievements.has(achievement_id):
+		return
+
+	achievements[achievement_id].unlock_time = data.unlock_time
 	_rebuild_ui()
 
 	var notif = AchievementUnlockNotificationScene.instantiate()
 	Store.get_view("Notifications").add_notification(notif)
-	notif.from_achievement_data(achievements[data.achievement_id])
+	notif.from_achievement_data(achievements[achievement_id])
