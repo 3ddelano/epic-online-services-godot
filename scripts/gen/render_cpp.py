@@ -263,6 +263,13 @@ def _option_setup(ctx, option, function):
 
 def _option_assignments(ctx, option, function):
     n, target = option.name, f"options.{option.field}"
+    if option.parallel and option.type in ("string_array", "product_user_id_array", "uint32_array"):
+        value = f"{n}.ptr()" if option.type != "string_array" else n
+        message = f"{n} must be empty or have one entry per {option.parallel}."
+        return [f"if ({n}_count != 0) {{", f"{INDENT}if ({n}_count != {option.parallel}_count) {{", f"{INDENT * 2}{_fail_msg(function, message)}",
+                f"{INDENT}}}", f"{INDENT}{target} = {value};", "}"]
+    if option.parallel:
+        raise ValueError(f"no parallel array assignment for {option.type!r}")
     if option.type == "string" and option.optional:
         return [f"if ({n}.length() != 0) {{", f"{INDENT}{target} = {n}.get_data();", "}"]
     if option.type == "string":

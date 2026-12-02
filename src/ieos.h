@@ -18,6 +18,7 @@
 #include "eos_progressionsnapshot.h"
 #include "eos_reports.h"
 #include "eos_rtc.h"
+#include "eos_rtc_admin.h"
 #include "eos_rtc_audio.h"
 #include "eos_rtc_data.h"
 #include "eos_sanctions.h"
@@ -76,6 +77,7 @@ protected:
     EOS_HReports s_reportsInterface = nullptr;
     EOS_HRTC s_rtcInterface = nullptr;
     EOS_HRTCAudio s_rtcAudioInterface = nullptr;
+    EOS_HRTCAdmin s_rtcAdminInterface = nullptr;
     EOS_HRTCData s_rtcDataInterface = nullptr;
     EOS_HSanctions s_sanctionsInterface = nullptr;
     EOS_HSessions s_sessionsInterface = nullptr;
@@ -210,6 +212,8 @@ public:
     void rtc_audio_interface_query_output_devices_information(Ref<RefCounted> options);
     int rtc_audio_interface_send_audio(const Ref<RefCounted> &options);
 #include "gen/rtc_audio_interface_methods.h"
+
+#include "gen/rtc_admin_interface_methods.h"
 
 #include "gen/rtc_data_interface_methods.h"
 

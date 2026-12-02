@@ -44,6 +44,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(rtc_audio_interface_query_input_devices_information);
     IEOS_BIND_METHOD(rtc_audio_interface_query_output_devices_information);
     IEOS_BIND_METHOD(rtc_audio_interface_send_audio);
+#include "gen/rtc_admin_interface_bind_methods.h"
 #include "gen/rtc_audio_interface_bind_methods.h"
 #include "gen/rtc_data_interface_bind_methods.h"
 #include "gen/rtc_interface_bind_methods.h"
@@ -102,6 +103,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(rtc_audio_audio_devices_changed);
     IEOS_BIND_SIGNAL(rtc_audio_interface_query_input_devices_information_callback);
     IEOS_BIND_SIGNAL(rtc_audio_interface_query_output_devices_information_callback);
+#include "gen/rtc_admin_interface_bind_signals.h"
 #include "gen/rtc_audio_interface_bind_signals.h"
 #include "gen/rtc_data_interface_bind_signals.h"
 #include "gen/rtc_interface_bind_signals.h"

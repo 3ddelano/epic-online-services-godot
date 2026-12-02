@@ -1,0 +1,10 @@
+name = "RTCAdmin"
+handle = "s_rtcAdminInterface"
+prefix = "rtc_admin"
+
+[functions]
+CopyUserTokenByIndex = {}
+CopyUserTokenByUserId = {}
+Kick = {}
+QueryJoinRoomToken = { docs = { TargetUserIpAddresses = "One IP address per entry of target_user_ids, or empty to send none" } }
+SetParticipantHardMute = {}
