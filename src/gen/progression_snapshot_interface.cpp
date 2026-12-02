@@ -79,7 +79,7 @@ void IEOS::progression_snapshot_interface_submit_snapshot(Ref<RefCounted> p_opti
         Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
-        ret["snapshot_id"] = static_cast<int>(data->SnapshotId);
+        ret["snapshot_id"] = data->SnapshotId;
         IEOS::get_singleton()->emit_signal_deferred("progression_snapshot_interface_submit_snapshot_callback", ret);
     });
 }

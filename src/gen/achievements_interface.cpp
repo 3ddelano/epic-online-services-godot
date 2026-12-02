@@ -168,7 +168,7 @@ void IEOS::achievements_interface_unlock_achievements(Ref<RefCounted> p_options)
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
-        ret["achievements_count"] = static_cast<int>(data->AchievementsCount);
+        ret["achievements_count"] = data->AchievementsCount;
         IEOS::get_singleton()->emit_signal_deferred("achievements_interface_unlock_achievements_callback", ret);
     });
 }
