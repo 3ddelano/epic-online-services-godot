@@ -453,7 +453,7 @@ void EOSGMultiplayerPeer::deny_all_connection_requests() {
         return;
 
     List<EOS_ProductUserId> requests(pending_connection_requests);
-    
+
     for (const EOS_ProductUserId &remote_user_id : requests) {
         String remote_user_id_str = eosg_product_user_id_to_string(remote_user_id);
         deny_connection_request(remote_user_id_str);
@@ -770,11 +770,11 @@ int EOSGMultiplayerPeer::get_available_packet_count() const {
     return socket.get_packet_count();
 }
 
-int EOSGMultiplayerPeer::_get_max_packet_size() const {
+int EOSGMultiplayerPeer::get_max_packet_size() const {
     return EOS_P2P_MAX_PACKET_SIZE - PACKET_HEADER_SIZE;
 }
 
-int EOSGMultiplayerPeer::_get_packet_channel() const {
+int EOSGMultiplayerPeer::get_packet_channel() const {
     int32_t channel = socket.get_packet_channel();
     if (channel >= CH_MAX) {
         return channel - CH_MAX + 1;

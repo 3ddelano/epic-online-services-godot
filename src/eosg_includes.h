@@ -2,6 +2,7 @@
 
 #include <string>
 #include <cstring>
+#include <cstdint>
 #include <climits>
 #include <memory>
 
