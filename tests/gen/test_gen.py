@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "gen"))
 import model
 import naming
 import render_cpp
+import render_cs
 import render_gd
 import render_tests
 import sdk as eos_sdk
@@ -26,6 +27,7 @@ def _outputs(sdk, spec=SPEC):
     files["eos_region.gd"] = render_gd.render(iface)
     files["handles.h"] = render_cpp.render_handles([iface], pathlib.Path("gen"))[pathlib.Path("gen") / "handles.h"]
     files["cases.json"] = render_tests.render([iface])
+    files["Widgets.g.cs"] = render_cs.render(sdk, iface, {})
     files.update({path.name: text for path, text in render_cpp.render_wiring([iface], pathlib.Path("gen")).items()})
     return files
 
