@@ -193,3 +193,14 @@ def splice(text, iface, section):
     if not ends:
         raise SpliceError(f"no {END!r} after {start_line.strip()!r}")
     return "".join(lines[:start]) + section + "".join(lines[ends[0] + 1:])
+
+
+def emit(sdk, ifaces, repo):
+    path = repo / "sample" / "addons" / "epic-online-services-godot" / "eos.gd"
+    text = path.read_text(encoding="utf-8")
+    for iface in ifaces:
+        text = splice(text, iface, render(iface))
+    stale = stale_regions(text, ifaces)
+    if stale:
+        raise SpliceError(f"eos.gd has generated regions {stale} that no spec produces, delete them")
+    return {path: text}

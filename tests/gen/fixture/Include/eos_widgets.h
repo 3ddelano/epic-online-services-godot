@@ -1,4 +1,5 @@
 #pragma once
+#include "eos_base.h"
 
 #define EOS_WIDGETS_GETWIDGETCOUNT_API_LATEST 1
 #define EOS_WIDGETS_COPYWIDGETBYINDEX_API_LATEST 2
@@ -19,13 +20,14 @@ typedef struct EOS_PlatformHandle *EOS_HPlatform;
 typedef struct EOS_WidgetsHandle *EOS_HWidgets;
 typedef struct EOS_WidgetDetailsHandle *EOS_HWidgetDetails;
 typedef const char *EOS_WidgetId;
-typedef EOS_EAttributeType EOS_EWidgetAttributeType;
 
 EOS_ENUM(EOS_EAttributeType,
         EOS_AT_BOOLEAN = 0,
         EOS_AT_INT64 = 1,
         EOS_AT_DOUBLE = 2,
         EOS_AT_STRING = 3);
+
+typedef EOS_EAttributeType EOS_EWidgetAttributeType;
 
 /** The shape of a widget. */
 EOS_ENUM(EOS_EWidgetShape,

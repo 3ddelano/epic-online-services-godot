@@ -331,6 +331,10 @@ def wrapper_class(sdk, c_type):
     return "EOSG" + c_type.split("_H", 1)[1] if c_type.startswith("EOS_H") else "EOSG" + c_type.rsplit("_H", 1)[1]
 
 
+def _unmapped_enum(sdk, c_type):
+    return c_type in sdk.enums and c_type not in SCALARS
+
+
 def _take(table, where, required=(), optional=()):
     if not isinstance(table, dict):
         raise SpecError(f"{where}: expected a table")
@@ -441,7 +445,7 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
         if field.type in enums:
             fields.append(ElementField(field.name, "enum", snake(field.name), enums[field.type]))
             continue
-        if field.type in sdk.enums:
+        if _unmapped_enum(sdk, field.type):
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
         kind = _kind(sdk, field.type, ELEMENT_KINDS)
         if kind is None:
@@ -551,7 +555,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         enum = enums.get(field.type)
         if enum:
             kind = "enum"
-        elif field.type in sdk.enums:
+        elif _unmapped_enum(sdk, field.type):
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
@@ -629,7 +633,7 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None, skip=(
         if field.type in enums:
             result.append(CallbackField(field.name, "enum", snake(field.name)))
             continue
-        if field.type in sdk.enums:
+        if _unmapped_enum(sdk, field.type):
             raise SpecError(f"{info_name}.{field.name}: add {field.type} to the enums table of the spec")
         if field.type in CALLBACK_HANDLE_TYPES:
             result.append(CallbackField(field.name, "handle", snake(field.name), handle=_handle_output(sdk, snake_name, field.type, field.name)))
@@ -678,7 +682,7 @@ def _scalar_struct_field(sdk, field, enums, where):
         return StructField(field.name, "enum", snake(field.name))
     if kind := _kind(sdk, field.type, OUTPUT_KINDS):
         return StructField(field.name, kind, snake(field.name))
-    if field_type in sdk.enums:
+    if _unmapped_enum(sdk, field_type):
         raise SpecError(f"{where}.{field.name}: add {field_type} to the enums table of the spec")
     return None
 
@@ -867,7 +871,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         for param in params[2:]:
             c_type = param.type[:-1]
             enum = enums.get(c_type)
-            if enum is None and c_type in sdk.enums:
+            if enum is None and _unmapped_enum(sdk, c_type):
                 raise SpecError(f"{eos_name}.{param.name}: add {c_type} to the enums table of the spec")
             outs.append(Output(None, lower_first(param.name), key or snake(param.name.removeprefix("Out")), enum, c_type))
         out = outs[0]

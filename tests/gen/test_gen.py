@@ -96,7 +96,7 @@ class SdkParserTest(unittest.TestCase):
 
     def test_enum_values_follow_c_rules(self):
         values = [(m.name, m.value) for m in self.sdk.enum("EOS_EWidgetShape")]
-        self.assertEqual(values, [("EOS_WS_Square", "0"), ("EOS_WS_Round", None), ("EOS_WS_Star", "(1 << 4)")])
+        self.assertEqual(values, [("EOS_WS_Square", "0"), ("EOS_WS_Round", "1"), ("EOS_WS_Star", "16")])
 
     def test_typedefs_resolve(self):
         self.assertEqual(self.sdk.resolve("EOS_WidgetId"), "const char*")

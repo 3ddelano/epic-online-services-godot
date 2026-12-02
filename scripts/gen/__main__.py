@@ -1,20 +1,23 @@
 import argparse
 import difflib
+import importlib.util
 import sys
 from pathlib import Path
+
+if importlib.util.find_spec("clang") is None:
+    sys.exit("error: the generator needs libclang, run: python3 -m pip install -r scripts/gen/requirements.txt")
 
 import model
 import sdk as eos_sdk
 import render_cpp
 import render_gd
+import render_sdk
 import render_tests
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 SPECS = HERE / "specs"
 GEN_DIR = REPO / "src" / "gen"
-EOS_GD = REPO / "sample" / "addons" / "epic-online-services-godot" / "eos.gd"
-CONFORMANCE_CASES = REPO / "tests" / "conformance" / "cases.json"
 SDK_INCLUDE = REPO / "thirdparty" / "eos-sdk" / "SDK" / "Include"
 
 
@@ -33,28 +36,20 @@ def _hand_written():
     return "\n".join(_read(p) for p in sources)
 
 
+EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit)
+
+
 def outputs(sdk_include):
     sdk = eos_sdk.load(sdk_include)
-    files = {}
-    eos_gd = _read(EOS_GD)
     hand_written = _hand_written()
     specs = sorted(SPECS.glob("*.toml"))
     wired = [model.spec_name(spec) for spec in specs]
-    ifaces = []
-    for spec in specs:
-        iface = model.load(spec, sdk, hand_written, wired)
-        ifaces.append(iface)
-        files.update(render_cpp.render(iface, GEN_DIR))
-        eos_gd = render_gd.splice(eos_gd, iface, render_gd.render(iface))
+    ifaces = [model.load(spec, sdk, hand_written, wired) for spec in specs]
     model.check_handles(sdk, ifaces)
     model.check_bindings(ifaces, hand_written)
-    stale = render_gd.stale_regions(eos_gd, ifaces)
-    if stale:
-        raise render_gd.SpliceError(f"eos.gd has generated regions {stale} that no spec produces, delete them")
-    files.update(render_cpp.render_handles(ifaces, GEN_DIR))
-    files.update(render_cpp.render_wiring(ifaces, GEN_DIR))
-    files[CONFORMANCE_CASES] = render_tests.render(ifaces)
-    files[EOS_GD] = eos_gd
+    files = {}
+    for emit in EMITTERS:
+        files.update(emit(sdk, ifaces, REPO))
     return files
 
 
