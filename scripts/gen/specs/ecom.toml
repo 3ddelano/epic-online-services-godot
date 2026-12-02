@@ -15,8 +15,8 @@ CopyEntitlementByNameAndIndex = {}
 CopyItemById = { key = "item" }
 CopyItemImageInfoByIndex = { key = "image_info" }
 CopyItemReleaseByIndex = { key = "release" }
-CopyLastRedeemEntitlementsResultByIndex = { buffer_length = "EOS_ECOM_ENTITLEMENTID_MAX_LENGTH", key = "entitlement_id" }
-CopyLastRedeemedEntitlementByIndex = { buffer_length = "EOS_ECOM_ENTITLEMENTID_MAX_LENGTH", key = "entitlement_id" }
+CopyLastRedeemEntitlementsResultByIndex = { key = "entitlement_id" }
+CopyLastRedeemedEntitlementByIndex = { key = "entitlement_id" }
 CopyOfferById = { key = "offer" }
 CopyOfferByIndex = { key = "offer" }
 CopyOfferImageInfoByIndex = { key = "image_info" }

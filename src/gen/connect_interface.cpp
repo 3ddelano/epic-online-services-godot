@@ -161,7 +161,7 @@ String IEOS::connect_interface_get_external_account_mapping(Ref<RefCounted> p_op
 
     EOS_Connect_GetExternalAccountMappingsOptions options;
     memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_CONNECT_GETEXTERNALACCOUNTMAPPINGS_API_LATEST;
+    options.ApiVersion = EOS_CONNECT_GETEXTERNALACCOUNTMAPPING_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.AccountIdType = static_cast<EOS_EExternalAccountType>(static_cast<int>(p_options->get("account_id_type")));
     options.TargetExternalUserId = target_external_user_id.get_data();

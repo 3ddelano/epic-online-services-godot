@@ -33,6 +33,7 @@ class Function:
 class Struct:
     name: str
     fields: tuple
+    api_version: str | None = None
 
     def field(self, name):
         return next((f for f in self.fields if f.name == name), None)
@@ -111,6 +112,7 @@ FAKE_HEADERS = {
         ("int32_t", "int"), ("uint32_t", "unsigned int"), ("int64_t", "long long"), ("uint64_t", "unsigned long long"),
         ("intptr_t", "long"), ("uintptr_t", "unsigned long"))),
 }
+API_LATEST = re.compile(r"\bEOS_\w+_API_LATEST\b")
 PADDING = re.compile(r"^__\w+_PAD_INT32__$")
 CALLBACK_INFO = re.compile(r"^const (\w+) \*$")
 
@@ -173,7 +175,9 @@ def load(include_dir):
             underlying = cursor.underlying_typedef_type
             declaration = underlying.get_declaration()
             if declaration.kind == cindex.CursorKind.STRUCT_DECL and declaration.is_definition():
-                structs[name] = Struct(name, tuple(_field(f) for f in declaration.get_children() if f.kind == cindex.CursorKind.FIELD_DECL))
+                fields = [f for f in declaration.get_children() if f.kind == cindex.CursorKind.FIELD_DECL]
+                versions = {v for f in fields if f.spelling == "ApiVersion" for v in API_LATEST.findall(f.raw_comment or "")}
+                structs[name] = Struct(name, tuple(_field(f) for f in fields), versions.pop() if len(versions) == 1 else None)
             elif declaration.kind == cindex.CursorKind.ENUM_DECL:
                 enums[name] = tuple(EnumMember(m.spelling, str(m.enum_value)) for m in declaration.get_children()
                                     if m.kind == cindex.CursorKind.ENUM_CONSTANT_DECL and not PADDING.match(m.spelling))

@@ -119,13 +119,29 @@ void IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options) {
     });
 }
 
+Dictionary IEOS::widgets_interface_get_secret(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    EOS_Widgets_GetSecretOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_GETSECRET_API_LATEST;
+
+    char outBuffer[EOS_WIDGETS_SECRET_BYTES + 1] = {};
+    int32_t outBufferLength = sizeof(outBuffer);
+    EOS_EResult res = EOS_Widgets_GetSecret(s_widgetsInterface, &options, outBuffer, &outBufferLength);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["secret"] = EOSG_GET_STRING(outBuffer);
+    return ret;
+}
+
 int IEOS::widgets_interface_get_widget_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Widgets_GetWidgetCountOptions options;
     memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_WIDGETS_GETWIDGETCOUNT_API_LATEST;
+    options.ApiVersion = EOS_WIDGETS_COUNTWIDGETS_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
     return static_cast<int>(EOS_Widgets_GetWidgetCount(s_widgetsInterface, &options));

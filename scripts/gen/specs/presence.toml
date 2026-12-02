@@ -6,7 +6,7 @@ AddNotifyOnPresenceChanged = { platform = true, signal = "presence_interface_pre
 AddNotifyJoinGameAccepted = { platform = true, signal = "presence_interface_join_game_accepted_callback" }
 CopyPresence = { local_user_defaults = ["TargetUserId"], key = "presence_info" }
 CreatePresenceModification = {}
-GetJoinInfo = { local_user_defaults = ["TargetUserId"], buffer_length = "EOS_PRESENCEMODIFICATION_JOININFO_MAX_LENGTH", key = "join_info" }
+GetJoinInfo = { local_user_defaults = ["TargetUserId"] }
 HasPresence = { local_user_defaults = ["TargetUserId"] }
 QueryPresence = { local_user_defaults = ["TargetUserId"] }
 SetPresence = {}

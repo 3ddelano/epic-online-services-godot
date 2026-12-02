@@ -26,7 +26,7 @@ DestroySession = {}
 DumpSessionState = {}
 EndSession = {}
 GetInviteCount = {}
-GetInviteIdByIndex = { buffer_length = "EOS_SESSIONS_INVITEID_MAX_LENGTH", key = "invite_id" }
+GetInviteIdByIndex = {}
 IsUserInSession = { local_user_defaults = ["TargetUserId"] }
 JoinSession = {}
 QueryInvites = {}
@@ -65,7 +65,7 @@ CopySearchResultByIndex = {}
 Find = {}
 GetSearchResultCount = {}
 RemoveParameter = {}
-SetMaxResults = { api_version = "EOS_SESSIONSEARCH_SETMAXSEARCHRESULTS_API_LATEST" }
+SetMaxResults = {}
 SetParameter = {}
 SetSessionId = {}
 SetTargetUserId = {}

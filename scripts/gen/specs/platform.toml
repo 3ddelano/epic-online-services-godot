@@ -10,12 +10,12 @@ NetworkStatus = "EOS_ENetworkStatus"
 
 [functions]
 CheckForLauncherAndRestart = {}
-GetActiveCountryCode = { buffer_length = "EOS_COUNTRYCODE_MAX_LENGTH", key = "country_code" }
-GetActiveLocaleCode = { buffer_length = "EOS_LOCALECODE_MAX_LENGTH", key = "locale_code" }
+GetActiveCountryCode = { key = "country_code" }
+GetActiveLocaleCode = { key = "locale_code" }
 GetApplicationStatus = { null_result = "EOS_AS_Foreground" }
 GetNetworkStatus = { null_result = "EOS_NS_Online" }
-GetOverrideCountryCode = { buffer_length = "EOS_COUNTRYCODE_MAX_LENGTH", key = "country_code" }
-GetOverrideLocaleCode = { buffer_length = "EOS_LOCALECODE_MAX_LENGTH", key = "locale_code" }
+GetOverrideCountryCode = { key = "country_code" }
+GetOverrideLocaleCode = { key = "locale_code" }
 SetApplicationStatus = {}
 SetNetworkStatus = {}
 SetOverrideCountryCode = {}

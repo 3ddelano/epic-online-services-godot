@@ -48,7 +48,7 @@ int IEOS::stats_interface_get_stats_count(Ref<RefCounted> p_options) {
 
     EOS_Stats_GetStatCountOptions options;
     memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_STATS_GETSTATCOUNT_API_LATEST;
+    options.ApiVersion = EOS_STATS_GETSTATSCOUNT_API_LATEST;
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
 
     return static_cast<int>(EOS_Stats_GetStatsCount(s_statsInterface, &options));
