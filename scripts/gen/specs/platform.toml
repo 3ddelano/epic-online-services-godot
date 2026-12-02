@@ -19,6 +19,7 @@ manual = [
   "GetPlayerDataStorageInterface",
   "GetPresenceInterface",
   "GetProgressionSnapshotInterface",
+  "GetRTCAdminInterface",
   "GetRTCInterface",
   "GetReportsInterface",
   "GetSanctionsInterface",
@@ -30,7 +31,7 @@ manual = [
   "Release",
   "Tick",
 ]
-skip = { GetIntegratedPlatformInterface = "the Integrated Platform interface is not wrapped", GetRTCAdminInterface = "the RTC Admin interface is not wrapped" }
+skip = { GetIntegratedPlatformInterface = "the Integrated Platform interface is not wrapped" }
 
 [enums]
 ApplicationStatus = "EOS_EApplicationStatus"

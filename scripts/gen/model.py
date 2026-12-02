@@ -56,7 +56,6 @@ HANDLE_TYPE = re.compile(r"EOS_(\w+_)?H[A-Z]\w*")
 UNBOUND_HANDLES = {"EOS_HIntegratedPlatform": "the Integrated Platform interface is not wrapped",
                    "EOS_HIntegratedPlatformOptionsContainer": "the Integrated Platform interface is not wrapped",
                    "EOS_HPlayerDataStorageFileTransferRequest": "wrapped by the hand-written EOSGPlayerDataStorageFileTransferRequest",
-                   "EOS_HRTCAdmin": "the RTC Admin interface is not wrapped",
                    "EOS_HTitleStorageFileTransferRequest": "wrapped by the hand-written EOSGTitleStorageFileTransferRequest"}
 DEPRECATED = re.compile(r"^DEPRECATED!|\bThis API is deprecated\b")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
@@ -108,6 +107,7 @@ class OptionField:
     variant: VariantUnion | None = None
     shape: str | None = None
     path: bool = False
+    parallel: str | None = None
 
 
 @dataclass(frozen=True)
@@ -345,11 +345,21 @@ def _count_partner(fields, index, where):
     return candidates[0]
 
 
-def _pair_arrays(fields, is_array, where):
+def _pair_arrays(fields, is_array, where, parallel=None):
     counts = {}
     for i, field in enumerate(fields):
         if is_array(field):
             counts[field.name] = _count_partner(fields, i, where)
+    sharing = {}
+    for name, count in counts.items():
+        sharing.setdefault(count.name, []).append(name)
+    for count, names in sharing.items():
+        if len(names) == 1:
+            continue
+        owners = [n for n in names if count in (f"{n}Count", f"{singular(n)}Count")]
+        if len(owners) != 1 or parallel is None:
+            raise SpecError(f"{where}: {names} share {count}, which only arrays of Options can do, and only when it is named after one of them")
+        parallel.update({n: owners[0] for n in names if n != owners[0]})
     used = {c.name for c in counts.values()}
     return [f for f in fields if f.name not in used], counts
 
@@ -468,7 +478,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     fields, lengths = _pair_bytes(fields, struct_name)
     struct_arrays = _counted_structs(sdk, fields)
     is_array = lambda f: sdk.resolve(f.type) in OPTION_ARRAY_TYPES or f.name in struct_arrays
-    fields, counts = _pair_arrays(fields, is_array, struct_name)
+    parallel = {}
+    fields, counts = _pair_arrays(fields, is_array, struct_name, parallel)
     counts.update(lengths)
     by_name = {f.name: f for f in fields}
     for name in local_user_defaults:
@@ -543,7 +554,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         options.append(OptionField(field.name, kind, name, default, count, item, enum,
                                    default_constant, element, field.name in optional, docs.get(field.name),
                                    wrapper=HANDLE_TYPES.get(field.type), struct_class=classes.get(field.name),
-                                   nullable=field.name in nullable))
+                                   nullable=field.name in nullable, parallel=snake(parallel[field.name]) if field.name in parallel else None))
     return tuple(options)
 
 

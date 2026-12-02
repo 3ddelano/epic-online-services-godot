@@ -112,6 +112,8 @@ static EOS_ProductUserId eosg_string_to_product_user_id(const char *p_account_id
 
 #include "gen/rtc_interface_utils.h"
 
+#include "gen/rtc_admin_interface_utils.h"
+
 #include "gen/rtc_data_interface_utils.h"
 
 #include "gen/p2p_interface_utils.h"

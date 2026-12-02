@@ -497,6 +497,8 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
 
     s_rtcDataInterface = EOS_RTC_GetDataInterface(s_rtcInterface);
 
+    s_rtcAdminInterface = EOS_Platform_GetRTCAdminInterface(s_platformInterface);
+
     s_titleStorageInterface = EOS_Platform_GetTitleStorageInterface(s_platformInterface);
 
     s_uiInterface = EOS_Platform_GetUIInterface(s_platformInterface);
@@ -716,6 +718,7 @@ void IEOS::platform_interface_release() {
     s_presenceInterface = nullptr;
     s_progressionSnapshotInterface = nullptr;
     s_reportsInterface = nullptr;
+    s_rtcAdminInterface = nullptr;
     s_rtcAudioInterface = nullptr;
     s_rtcDataInterface = nullptr;
     s_rtcInterface = nullptr;
