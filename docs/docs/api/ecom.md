@@ -1,0 +1,774 @@
+---
+title: Ecom
+---
+
+# Ecom
+
+GDScript: `EOS.Ecom`. C#: `EOSG.Ecom`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### CheckoutOrientation
+
+SDK: [EOS_ECheckoutOrientation](https://dev.epicgames.com/docs/api-ref/enums/eos-e-checkout-orientation)
+
+| Name | Value |
+| --- | --- |
+| `Default` | 0 |
+| `Portrait` | 1 |
+| `Landscape` | 2 |
+
+### ItemType
+
+SDK: [EOS_EEcomItemType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-ecom-item-type)
+
+| Name | Value |
+| --- | --- |
+| `Durable` | 0 |
+| `Consumable` | 1 |
+| `Other` | 2 |
+
+### OwnershipStatus
+
+SDK: [EOS_EOwnershipStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-e-ownership-status)
+
+| Name | Value |
+| --- | --- |
+| `NotOwned` | 0 |
+| `Owned` | 1 |
+
+### RedeemEntitlementsResultListType
+
+SDK: [EOS_ERedeemEntitlementsResultListType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-redeem-entitlements-result-list-type)
+
+| Name | Value |
+| --- | --- |
+| `Redeemed` | 0 |
+| `PreviouslyRedeemed` | 1 |
+| `Invalid` | 2 |
+
+## Functions
+
+### checkout
+
+```gdscript
+EOS.Ecom.EcomInterface.checkout(options: CheckoutOptions) -> EOSGRequest
+```
+
+C#: `Ecom.EcomInterface.Checkout` returns `Request<CheckoutResult>`.
+
+SDK: [EOS_Ecom_Checkout](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-checkout)
+
+Options: `CheckoutOptions` ([EOS_Ecom_CheckoutOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-checkout-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `override_catalog_namespace` | String | optional |
+| `preferred_orientation` | CheckoutOrientation |  |
+| `entries` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `transaction_id` | String |
+
+### copy_entitlement_by_id
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_entitlement_by_id(options: CopyEntitlementByIdOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyEntitlementById` returns `CopyEntitlementByIdResult`.
+
+SDK: [EOS_Ecom_CopyEntitlementById](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-id)
+
+Options: `CopyEntitlementByIdOptions` ([EOS_Ecom_CopyEntitlementByIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `entitlement_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `entitlement` | Dictionary (EOS_Ecom_Entitlement) |
+
+### copy_entitlement_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_entitlement_by_index(options: CopyEntitlementByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyEntitlementByIndex` returns `CopyEntitlementByIndexResult`.
+
+SDK: [EOS_Ecom_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index)
+
+Options: `CopyEntitlementByIndexOptions` ([EOS_Ecom_CopyEntitlementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `entitlement_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `entitlement` | Dictionary (EOS_Ecom_Entitlement) |
+
+### copy_entitlement_by_name_and_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_entitlement_by_name_and_index(options: CopyEntitlementByNameAndIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyEntitlementByNameAndIndex` returns `CopyEntitlementByNameAndIndexResult`.
+
+SDK: [EOS_Ecom_CopyEntitlementByNameAndIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-name-and-index)
+
+Options: `CopyEntitlementByNameAndIndexOptions` ([EOS_Ecom_CopyEntitlementByNameAndIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-name-and-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `entitlement_name` | String |  |
+| `index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `entitlement` | Dictionary (EOS_Ecom_Entitlement) |
+
+### copy_item_by_id
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_item_by_id(options: CopyItemByIdOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyItemById` returns `CopyItemByIdResult`.
+
+SDK: [EOS_Ecom_CopyItemById](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-by-id)
+
+Options: `CopyItemByIdOptions` ([EOS_Ecom_CopyItemByIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-by-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `item_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `item` | Dictionary (EOS_Ecom_CatalogItem) |
+
+### copy_item_image_info_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_item_image_info_by_index(options: CopyItemImageInfoByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyItemImageInfoByIndex` returns `CopyItemImageInfoByIndexResult`.
+
+SDK: [EOS_Ecom_CopyItemImageInfoByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index)
+
+Options: `CopyItemImageInfoByIndexOptions` ([EOS_Ecom_CopyItemImageInfoByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `item_id` | String |  |
+| `image_info_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `image_info` | Dictionary (EOS_Ecom_KeyImageInfo) |
+
+### copy_item_release_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_item_release_by_index(options: CopyItemReleaseByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyItemReleaseByIndex` returns `CopyItemReleaseByIndexResult`.
+
+SDK: [EOS_Ecom_CopyItemReleaseByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index)
+
+Options: `CopyItemReleaseByIndexOptions` ([EOS_Ecom_CopyItemReleaseByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `item_id` | String |  |
+| `release_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `release` | Dictionary (EOS_Ecom_CatalogRelease) |
+
+### copy_last_redeem_entitlements_result_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_last_redeem_entitlements_result_by_index(options: CopyLastRedeemEntitlementsResultByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyLastRedeemEntitlementsResultByIndex` returns `CopyLastRedeemEntitlementsResultByIndexResult`.
+
+SDK: [EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index)
+
+Options: `CopyLastRedeemEntitlementsResultByIndexOptions` ([EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `entitlement_index` | int |  |
+| `result_type` | RedeemEntitlementsResultListType |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `entitlement_id` | String |
+
+### copy_last_redeemed_entitlement_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_last_redeemed_entitlement_by_index(options: CopyLastRedeemedEntitlementByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyLastRedeemedEntitlementByIndex` returns `CopyLastRedeemedEntitlementByIndexResult`.
+
+SDK: [EOS_Ecom_CopyLastRedeemedEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeemed-entitlement-by-index)
+
+Options: `CopyLastRedeemedEntitlementByIndexOptions` ([EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `redeemed_entitlement_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `entitlement_id` | String |
+
+### copy_offer_by_id
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_offer_by_id(options: CopyOfferByIdOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyOfferById` returns `CopyOfferByIdResult`.
+
+SDK: [EOS_Ecom_CopyOfferById](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-id)
+
+Options: `CopyOfferByIdOptions` ([EOS_Ecom_CopyOfferByIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `offer_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `offer` | Dictionary (EOS_Ecom_CatalogOffer) |
+
+### copy_offer_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_offer_by_index(options: CopyOfferByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyOfferByIndex` returns `CopyOfferByIndexResult`.
+
+SDK: [EOS_Ecom_CopyOfferByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index)
+
+Options: `CopyOfferByIndexOptions` ([EOS_Ecom_CopyOfferByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `offer_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `offer` | Dictionary (EOS_Ecom_CatalogOffer) |
+
+### copy_offer_image_info_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_offer_image_info_by_index(options: CopyOfferImageInfoByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyOfferImageInfoByIndex` returns `CopyOfferImageInfoByIndexResult`.
+
+SDK: [EOS_Ecom_CopyOfferImageInfoByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index)
+
+Options: `CopyOfferImageInfoByIndexOptions` ([EOS_Ecom_CopyOfferImageInfoByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `offer_id` | String |  |
+| `image_info_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `image_info` | Dictionary (EOS_Ecom_KeyImageInfo) |
+
+### copy_offer_item_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_offer_item_by_index(options: CopyOfferItemByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyOfferItemByIndex` returns `CopyOfferItemByIndexResult`.
+
+SDK: [EOS_Ecom_CopyOfferItemByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index)
+
+Options: `CopyOfferItemByIndexOptions` ([EOS_Ecom_CopyOfferItemByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `offer_id` | String |  |
+| `item_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `item` | Dictionary (EOS_Ecom_CatalogItem) |
+
+### copy_transaction_by_id
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_transaction_by_id(options: CopyTransactionByIdOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyTransactionById` returns `CopyTransactionByIdResult`.
+
+SDK: [EOS_Ecom_CopyTransactionById](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-id)
+
+Options: `CopyTransactionByIdOptions` ([EOS_Ecom_CopyTransactionByIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `transaction_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `transaction` | EOSGTransaction |
+
+### copy_transaction_by_index
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_transaction_by_index(options: CopyTransactionByIndexOptions) -> Dictionary
+```
+
+C#: `Ecom.EcomInterface.CopyTransactionByIndex` returns `CopyTransactionByIndexResult`.
+
+SDK: [EOS_Ecom_CopyTransactionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index)
+
+Options: `CopyTransactionByIndexOptions` ([EOS_Ecom_CopyTransactionByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `transaction_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `transaction` | EOSGTransaction |
+
+### get_entitlements_by_name_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_entitlements_by_name_count(options: GetEntitlementsByNameCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetEntitlementsByNameCount` returns `long`.
+
+SDK: [EOS_Ecom_GetEntitlementsByNameCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-entitlements-by-name-count)
+
+Options: `GetEntitlementsByNameCountOptions` ([EOS_Ecom_GetEntitlementsByNameCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-entitlements-by-name-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `entitlement_name` | String |  |
+
+### get_entitlements_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_entitlements_count(options: GetEntitlementsCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetEntitlementsCount` returns `long`.
+
+SDK: [EOS_Ecom_GetEntitlementsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-entitlements-count)
+
+Options: `GetEntitlementsCountOptions` ([EOS_Ecom_GetEntitlementsCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-entitlements-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_item_image_info_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_item_image_info_count(options: GetItemImageInfoCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetItemImageInfoCount` returns `long`.
+
+SDK: [EOS_Ecom_GetItemImageInfoCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-item-image-info-count)
+
+Options: `GetItemImageInfoCountOptions` ([EOS_Ecom_GetItemImageInfoCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-item-image-info-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `item_id` | String |  |
+
+### get_item_release_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_item_release_count(options: GetItemReleaseCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetItemReleaseCount` returns `long`.
+
+SDK: [EOS_Ecom_GetItemReleaseCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-item-release-count)
+
+Options: `GetItemReleaseCountOptions` ([EOS_Ecom_GetItemReleaseCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-item-release-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `item_id` | String |  |
+
+### get_last_redeem_entitlements_result_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_last_redeem_entitlements_result_count(options: GetLastRedeemEntitlementsResultCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetLastRedeemEntitlementsResultCount` returns `long`.
+
+SDK: [EOS_Ecom_GetLastRedeemEntitlementsResultCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-last-redeem-entitlements-result-count)
+
+Options: `GetLastRedeemEntitlementsResultCountOptions` ([EOS_Ecom_GetLastRedeemEntitlementsResultCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-last-redeem-entitlements-result-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `result_type` | RedeemEntitlementsResultListType |  |
+
+### get_last_redeemed_entitlements_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_last_redeemed_entitlements_count(options: GetLastRedeemedEntitlementsCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetLastRedeemedEntitlementsCount` returns `long`.
+
+SDK: [EOS_Ecom_GetLastRedeemedEntitlementsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-last-redeemed-entitlements-count)
+
+Options: `GetLastRedeemedEntitlementsCountOptions` ([EOS_Ecom_GetLastRedeemedEntitlementsCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-last-redeemed-entitlements-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_offer_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_offer_count(options: GetOfferCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetOfferCount` returns `long`.
+
+SDK: [EOS_Ecom_GetOfferCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-offer-count)
+
+Options: `GetOfferCountOptions` ([EOS_Ecom_GetOfferCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_offer_image_info_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_offer_image_info_count(options: GetOfferImageInfoCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetOfferImageInfoCount` returns `long`.
+
+SDK: [EOS_Ecom_GetOfferImageInfoCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-offer-image-info-count)
+
+Options: `GetOfferImageInfoCountOptions` ([EOS_Ecom_GetOfferImageInfoCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-image-info-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `offer_id` | String |  |
+
+### get_offer_item_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_offer_item_count(options: GetOfferItemCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetOfferItemCount` returns `long`.
+
+SDK: [EOS_Ecom_GetOfferItemCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-offer-item-count)
+
+Options: `GetOfferItemCountOptions` ([EOS_Ecom_GetOfferItemCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-item-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `offer_id` | String |  |
+
+### get_transaction_count
+
+```gdscript
+EOS.Ecom.EcomInterface.get_transaction_count(options: GetTransactionCountOptions) -> int
+```
+
+C#: `Ecom.EcomInterface.GetTransactionCount` returns `long`.
+
+SDK: [EOS_Ecom_GetTransactionCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-transaction-count)
+
+Options: `GetTransactionCountOptions` ([EOS_Ecom_GetTransactionCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-transaction-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### query_entitlement_token
+
+```gdscript
+EOS.Ecom.EcomInterface.query_entitlement_token(options: QueryEntitlementTokenOptions) -> EOSGRequest
+```
+
+C#: `Ecom.EcomInterface.QueryEntitlementToken` returns `Request<QueryEntitlementTokenResult>`.
+
+SDK: [EOS_Ecom_QueryEntitlementToken](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-entitlement-token)
+
+Options: `QueryEntitlementTokenOptions` ([EOS_Ecom_QueryEntitlementTokenOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlement-token-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `entitlement_names` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `entitlement_token` | String |
+
+### query_entitlements
+
+```gdscript
+EOS.Ecom.EcomInterface.query_entitlements(options: QueryEntitlementsOptions) -> EOSGRequest
+```
+
+C#: `Ecom.EcomInterface.QueryEntitlements` returns `Request<QueryEntitlementsResult>`.
+
+SDK: [EOS_Ecom_QueryEntitlements](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-entitlements)
+
+Options: `QueryEntitlementsOptions` ([EOS_Ecom_QueryEntitlementsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlements-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `include_redeemed` | bool |  |
+| `override_catalog_namespace` | String | optional |
+| `entitlement_names` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### query_offers
+
+```gdscript
+EOS.Ecom.EcomInterface.query_offers(options: QueryOffersOptions) -> EOSGRequest
+```
+
+C#: `Ecom.EcomInterface.QueryOffers` returns `Request<QueryOffersResult>`.
+
+SDK: [EOS_Ecom_QueryOffers](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-offers)
+
+Options: `QueryOffersOptions` ([EOS_Ecom_QueryOffersOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-offers-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `override_catalog_namespace` | String | optional |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### query_ownership
+
+```gdscript
+EOS.Ecom.EcomInterface.query_ownership(options: QueryOwnershipOptions) -> EOSGRequest
+```
+
+C#: `Ecom.EcomInterface.QueryOwnership` returns `Request<QueryOwnershipResult>`.
+
+SDK: [EOS_Ecom_QueryOwnership](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership)
+
+Options: `QueryOwnershipOptions` ([EOS_Ecom_QueryOwnershipOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `catalog_namespace` | String | optional |
+| `catalog_item_ids` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `item_ownership` | Array |
+
+### query_ownership_by_sandbox_ids
+
+```gdscript
+EOS.Ecom.EcomInterface.query_ownership_by_sandbox_ids(options: QueryOwnershipBySandboxIdsOptions) -> EOSGRequest
+```
+
+C#: `Ecom.EcomInterface.QueryOwnershipBySandboxIds` returns `Request<QueryOwnershipBySandboxIdsResult>`.
+
+SDK: [EOS_Ecom_QueryOwnershipBySandboxIds](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-by-sandbox-ids)
+
+Options: `QueryOwnershipBySandboxIdsOptions` ([EOS_Ecom_QueryOwnershipBySandboxIdsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-by-sandbox-ids-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `sandbox_ids` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `sandbox_id_item_ownerships` | Array |
+
+### query_ownership_token
+
+```gdscript
+EOS.Ecom.EcomInterface.query_ownership_token(options: QueryOwnershipTokenOptions) -> EOSGRequest
+```
+
+C#: `Ecom.EcomInterface.QueryOwnershipToken` returns `Request<QueryOwnershipTokenResult>`.
+
+SDK: [EOS_Ecom_QueryOwnershipToken](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-token)
+
+Options: `QueryOwnershipTokenOptions` ([EOS_Ecom_QueryOwnershipTokenOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-token-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `catalog_namespace` | String | optional |
+| `catalog_item_ids` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `ownership_token` | String |
+
+### redeem_entitlements
+
+```gdscript
+EOS.Ecom.EcomInterface.redeem_entitlements(options: RedeemEntitlementsOptions) -> EOSGRequest
+```
+
+C#: `Ecom.EcomInterface.RedeemEntitlements` returns `Request<RedeemEntitlementsResult>`.
+
+SDK: [EOS_Ecom_RedeemEntitlements](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-redeem-entitlements)
+
+Options: `RedeemEntitlementsOptions` ([EOS_Ecom_RedeemEntitlementsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-redeem-entitlements-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `entitlement_ids` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `redeemed_entitlement_ids_count` | int |
+| `previously_redeemed_entitlement_ids_count` | int |
+| `invalid_entitlement_ids_count` | int |
+
+## EOSGTransaction
+
+C#: `Transaction`. Released with [EOS_Ecom_Transaction_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-release).
+
+| Method | SDK |
+| --- | --- |
+| `copy_entitlement_by_index(entitlement_index: int) -> Dictionary` | [EOS_Ecom_Transaction_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-copy-entitlement-by-index) |
+| `get_entitlement_count() -> int` | [EOS_Ecom_Transaction_GetEntitlementsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-entitlements-count) |
+| `get_id() -> String` | [EOS_Ecom_Transaction_GetTransactionId](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-transaction-id) |

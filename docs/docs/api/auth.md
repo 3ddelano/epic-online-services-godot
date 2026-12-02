@@ -1,0 +1,339 @@
+---
+title: Auth
+---
+
+# Auth
+
+GDScript: `EOS.Auth`. C#: `EOSG.Auth`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### AuthTokenType
+
+SDK: [EOS_EAuthTokenType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-auth-token-type)
+
+| Name | Value |
+| --- | --- |
+| `Client` | 0 |
+| `User` | 1 |
+
+### LinkAccountFlags
+
+SDK: [EOS_ELinkAccountFlags](https://dev.epicgames.com/docs/api-ref/enums/eos-e-link-account-flags)
+
+| Name | Value |
+| --- | --- |
+| `NoFlags` | 0 |
+| `NintendoNsaId` | 1 |
+
+### ScopeFlags
+
+SDK: [EOS_EAuthScopeFlags](https://dev.epicgames.com/docs/api-ref/enums/eos-e-auth-scope-flags)
+
+| Name | Value |
+| --- | --- |
+| `NoFlags` | 0 |
+| `BasicProfile` | 1 |
+| `FriendsList` | 2 |
+| `Presence` | 4 |
+| `FriendsManagement` | 8 |
+| `Email` | 16 |
+| `Country` | 32 |
+
+## Functions
+
+### copy_id_token
+
+```gdscript
+EOS.Auth.AuthInterface.copy_id_token(options: CopyIdTokenOptions) -> Dictionary
+```
+
+C#: `Auth.AuthInterface.CopyIdToken` returns `CopyIdTokenResult`.
+
+SDK: [EOS_Auth_CopyIdToken](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-id-token)
+
+Options: `CopyIdTokenOptions` ([EOS_Auth_CopyIdTokenOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-copy-id-token-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `account_id` | String | defaults to the local user |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `id_token` | Dictionary (EOS_Auth_IdToken) |
+
+### copy_user_auth_token
+
+```gdscript
+EOS.Auth.AuthInterface.copy_user_auth_token(options: CopyUserAuthTokenOptions = new(), local_user_id: String) -> Dictionary
+```
+
+C#: `Auth.AuthInterface.CopyUserAuthToken` returns `CopyUserAuthTokenResult`.
+
+SDK: [EOS_Auth_CopyUserAuthToken](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-user-auth-token)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `token` | Token |
+
+### delete_persistent_auth
+
+```gdscript
+EOS.Auth.AuthInterface.delete_persistent_auth(options: DeletePersistentAuthOptions) -> EOSGRequest
+```
+
+C#: `Auth.AuthInterface.DeletePersistentAuth` returns `Request<DeletePersistentAuthResult>`.
+
+SDK: [EOS_Auth_DeletePersistentAuth](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-delete-persistent-auth)
+
+Options: `DeletePersistentAuthOptions` ([EOS_Auth_DeletePersistentAuthOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-delete-persistent-auth-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `refresh_token` | String | optional |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+
+### get_logged_in_account_by_index
+
+```gdscript
+EOS.Auth.AuthInterface.get_logged_in_account_by_index(index: int) -> String
+```
+
+C#: `Auth.AuthInterface.GetLoggedInAccountByIndex` returns `string`.
+
+SDK: [EOS_Auth_GetLoggedInAccountByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-logged-in-account-by-index)
+
+### get_logged_in_accounts_count
+
+```gdscript
+EOS.Auth.AuthInterface.get_logged_in_accounts_count() -> int
+```
+
+C#: `Auth.AuthInterface.GetLoggedInAccountsCount` returns `long`.
+
+SDK: [EOS_Auth_GetLoggedInAccountsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-logged-in-accounts-count)
+
+### get_login_status
+
+```gdscript
+EOS.Auth.AuthInterface.get_login_status(local_user_id: String = EOSGRuntime.local_epic_account_id) -> LoginStatus
+```
+
+C#: `Auth.AuthInterface.GetLoginStatus` returns `long`.
+
+SDK: [EOS_Auth_GetLoginStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-login-status)
+
+### get_merged_account_by_index
+
+```gdscript
+EOS.Auth.AuthInterface.get_merged_account_by_index(local_user_id: String, index: int) -> String
+```
+
+C#: `Auth.AuthInterface.GetMergedAccountByIndex` returns `string`.
+
+SDK: [EOS_Auth_GetMergedAccountByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-merged-account-by-index)
+
+### get_merged_accounts_count
+
+```gdscript
+EOS.Auth.AuthInterface.get_merged_accounts_count(local_user_id: String = EOSGRuntime.local_epic_account_id) -> int
+```
+
+C#: `Auth.AuthInterface.GetMergedAccountsCount` returns `long`.
+
+SDK: [EOS_Auth_GetMergedAccountsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-merged-accounts-count)
+
+### get_selected_account_id
+
+```gdscript
+EOS.Auth.AuthInterface.get_selected_account_id(local_user_id: String = EOSGRuntime.local_epic_account_id) -> Dictionary
+```
+
+C#: `Auth.AuthInterface.GetSelectedAccountId` returns `GetSelectedAccountIdResult`.
+
+SDK: [EOS_Auth_GetSelectedAccountId](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-selected-account-id)
+
+### link_account
+
+```gdscript
+EOS.Auth.AuthInterface.link_account(options: LinkAccountOptions) -> EOSGRequest
+```
+
+C#: `Auth.AuthInterface.LinkAccount` returns `Request<LinkAccountResult>`.
+
+SDK: [EOS_Auth_LinkAccount](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-link-account)
+
+Options: `LinkAccountOptions` ([EOS_Auth_LinkAccountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-link-account-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `link_account_flags` | LinkAccountFlags |  |
+| `continuance_token` | EOSGContinuanceToken |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `pin_grant_info` | Dictionary |
+| `selected_account_id` | String |
+
+### login
+
+```gdscript
+EOS.Auth.AuthInterface.login(options: LoginOptions) -> EOSGRequest
+```
+
+C#: `Auth.AuthInterface.Login` returns `Request<LoginResult>`.
+
+SDK: [EOS_Auth_Login](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-login)
+
+Options: `LoginOptions` ([EOS_Auth_LoginOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-login-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `credentials` | Credentials |  |
+| `scope_flags` | ScopeFlags |  |
+| `login_flags` | int |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `pin_grant_info` | Dictionary |
+| `continuance_token` | EOSGContinuanceToken |
+| `selected_account_id` | String |
+
+### logout
+
+```gdscript
+EOS.Auth.AuthInterface.logout(options: LogoutOptions) -> EOSGRequest
+```
+
+C#: `Auth.AuthInterface.Logout` returns `Request<LogoutResult>`.
+
+SDK: [EOS_Auth_Logout](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-logout)
+
+Options: `LogoutOptions` ([EOS_Auth_LogoutOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-logout-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+
+### query_id_token
+
+```gdscript
+EOS.Auth.AuthInterface.query_id_token(options: QueryIdTokenOptions) -> EOSGRequest
+```
+
+C#: `Auth.AuthInterface.QueryIdToken` returns `Request<QueryIdTokenResult>`.
+
+SDK: [EOS_Auth_QueryIdToken](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-query-id-token)
+
+Options: `QueryIdTokenOptions` ([EOS_Auth_QueryIdTokenOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-query-id-token-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_account_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_account_id` | String |
+
+### verify_id_token
+
+```gdscript
+EOS.Auth.AuthInterface.verify_id_token(options: VerifyIdTokenOptions) -> EOSGRequest
+```
+
+C#: `Auth.AuthInterface.VerifyIdToken` returns `Request<VerifyIdTokenResult>`.
+
+SDK: [EOS_Auth_VerifyIdToken](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-id-token)
+
+Options: `VerifyIdTokenOptions` ([EOS_Auth_VerifyIdTokenOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-id-token-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id_token` | IdToken |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `application_id` | String |
+| `client_id` | String |
+| `product_id` | String |
+| `sandbox_id` | String |
+| `deployment_id` | String |
+| `display_name` | String |
+| `is_external_account_info_present` | bool |
+| `external_account_id_type` | int |
+| `external_account_id` | String |
+| `external_account_display_name` | String |
+| `platform` | String |
+
+### verify_user_auth
+
+```gdscript
+EOS.Auth.AuthInterface.verify_user_auth(options: VerifyUserAuthOptions) -> EOSGRequest
+```
+
+C#: `Auth.AuthInterface.VerifyUserAuth` returns `Request<VerifyUserAuthResult>`.
+
+SDK: [EOS_Auth_VerifyUserAuth](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-user-auth)
+
+Options: `VerifyUserAuthOptions` ([EOS_Auth_VerifyUserAuthOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-user-auth-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `auth_token` | Token |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+
+## Notifications
+
+### auth_interface_login_status_changed
+
+Signal on `IEOS`. C#: event `Auth.AuthInterface.LoginStatusChanged`.
+
+SDK: [EOS_Auth_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `prev_status` | int |
+| `current_status` | int |

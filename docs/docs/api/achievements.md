@@ -1,0 +1,219 @@
+---
+title: Achievements
+---
+
+# Achievements
+
+GDScript: `EOS.Achievements`. C#: `EOSG.Achievements`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Functions
+
+### copy_achievement_definition_v2_by_achievement_id
+
+```gdscript
+EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id(options: CopyAchievementDefinitionV2ByAchievementIdOptions) -> Dictionary
+```
+
+C#: `Achievements.AchievementsInterface.CopyAchievementDefinitionV2ByAchievementId` returns `CopyAchievementDefinitionV2ByAchievementIdResult`.
+
+SDK: [EOS_Achievements_CopyAchievementDefinitionV2ByAchievementId](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-achievement-id)
+
+Options: `CopyAchievementDefinitionV2ByAchievementIdOptions` ([EOS_Achievements_CopyAchievementDefinitionV2ByAchievementIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-achievement-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `achievement_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `definition_v2` | Dictionary (EOS_Achievements_DefinitionV2) |
+
+### copy_achievement_definition_v2_by_index
+
+```gdscript
+EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(options: CopyAchievementDefinitionV2ByIndexOptions) -> Dictionary
+```
+
+C#: `Achievements.AchievementsInterface.CopyAchievementDefinitionV2ByIndex` returns `CopyAchievementDefinitionV2ByIndexResult`.
+
+SDK: [EOS_Achievements_CopyAchievementDefinitionV2ByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index)
+
+Options: `CopyAchievementDefinitionV2ByIndexOptions` ([EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `achievement_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `definition_v2` | Dictionary (EOS_Achievements_DefinitionV2) |
+
+### copy_player_achievement_by_achievement_id
+
+```gdscript
+EOS.Achievements.AchievementsInterface.copy_player_achievement_by_achievement_id(options: CopyPlayerAchievementByAchievementIdOptions) -> Dictionary
+```
+
+C#: `Achievements.AchievementsInterface.CopyPlayerAchievementByAchievementId` returns `CopyPlayerAchievementByAchievementIdResult`.
+
+SDK: [EOS_Achievements_CopyPlayerAchievementByAchievementId](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-achievement-id)
+
+Options: `CopyPlayerAchievementByAchievementIdOptions` ([EOS_Achievements_CopyPlayerAchievementByAchievementIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-achievement-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+| `achievement_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `player_achievement` | Dictionary (EOS_Achievements_PlayerAchievement) |
+
+### copy_player_achievement_by_index
+
+```gdscript
+EOS.Achievements.AchievementsInterface.copy_player_achievement_by_index(options: CopyPlayerAchievementByIndexOptions) -> Dictionary
+```
+
+C#: `Achievements.AchievementsInterface.CopyPlayerAchievementByIndex` returns `CopyPlayerAchievementByIndexResult`.
+
+SDK: [EOS_Achievements_CopyPlayerAchievementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index)
+
+Options: `CopyPlayerAchievementByIndexOptions` ([EOS_Achievements_CopyPlayerAchievementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
+| `achievement_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `player_achievement` | Dictionary (EOS_Achievements_PlayerAchievement) |
+
+### get_achievement_definition_count
+
+```gdscript
+EOS.Achievements.AchievementsInterface.get_achievement_definition_count(options: GetAchievementDefinitionCountOptions = new()) -> int
+```
+
+C#: `Achievements.AchievementsInterface.GetAchievementDefinitionCount` returns `long`.
+
+SDK: [EOS_Achievements_GetAchievementDefinitionCount](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-get-achievement-definition-count)
+
+### get_player_achievement_count
+
+```gdscript
+EOS.Achievements.AchievementsInterface.get_player_achievement_count(options: GetPlayerAchievementCountOptions) -> int
+```
+
+C#: `Achievements.AchievementsInterface.GetPlayerAchievementCount` returns `long`.
+
+SDK: [EOS_Achievements_GetPlayerAchievementCount](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-get-player-achievement-count)
+
+Options: `GetPlayerAchievementCountOptions` ([EOS_Achievements_GetPlayerAchievementCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-get-player-achievement-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `user_id` | String |  |
+
+### query_definitions
+
+```gdscript
+EOS.Achievements.AchievementsInterface.query_definitions(options: QueryDefinitionsOptions) -> EOSGRequest
+```
+
+C#: `Achievements.AchievementsInterface.QueryDefinitions` returns `Request<QueryDefinitionsResult>`.
+
+SDK: [EOS_Achievements_QueryDefinitions](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-definitions)
+
+Options: `QueryDefinitionsOptions` ([EOS_Achievements_QueryDefinitionsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-definitions-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+
+### query_player_achievements
+
+```gdscript
+EOS.Achievements.AchievementsInterface.query_player_achievements(options: QueryPlayerAchievementsOptions) -> EOSGRequest
+```
+
+C#: `Achievements.AchievementsInterface.QueryPlayerAchievements` returns `Request<QueryPlayerAchievementsResult>`.
+
+SDK: [EOS_Achievements_QueryPlayerAchievements](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-player-achievements)
+
+Options: `QueryPlayerAchievementsOptions` ([EOS_Achievements_QueryPlayerAchievementsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-player-achievements-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `target_user_id` | String |
+
+### unlock_achievements
+
+```gdscript
+EOS.Achievements.AchievementsInterface.unlock_achievements(options: UnlockAchievementsOptions) -> EOSGRequest
+```
+
+C#: `Achievements.AchievementsInterface.UnlockAchievements` returns `Request<UnlockAchievementsResult>`.
+
+SDK: [EOS_Achievements_UnlockAchievements](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-unlock-achievements)
+
+Options: `UnlockAchievementsOptions` ([EOS_Achievements_UnlockAchievementsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-unlock-achievements-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `user_id` | String |  |
+| `achievement_ids` | Array |  |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `user_id` | String |
+| `achievements_count` | int |
+
+## Notifications
+
+### achievements_interface_achievements_unlocked_v2_callback
+
+Signal on `IEOS`. C#: event `Achievements.AchievementsInterface.AchievementsUnlockedV2`.
+
+SDK: [EOS_Achievements_AddNotifyAchievementsUnlockedV2](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `user_id` | String |
+| `achievement_id` | String |
+| `unlock_time` | int |

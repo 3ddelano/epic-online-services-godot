@@ -1,0 +1,185 @@
+from naming import epic_slug
+from render_cs import _notify_name, _result_name, pascal, wrapper_name
+from render_gd import GD_DEFAULTS, GD_TYPES, RETURN_TYPES
+
+DOCS_DIR = ("docs", "docs", "api")
+EPIC = "https://dev.epicgames.com/docs/api-ref"
+RESULT_KINDS = ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out")
+
+
+def _epic(c_name, kind):
+    return f"[{c_name}]({EPIC}/{kind}/{epic_slug(c_name)})"
+
+
+def _code(text):
+    return f"`{text}`"
+
+
+def _option_type(option):
+    if option.struct_class:
+        return option.struct_class
+    if option.type == "handle":
+        return option.wrapper
+    if option.enum:
+        return option.enum.name
+    return GD_TYPES.get(option.type, "Variant")
+
+
+def _option_note(option):
+    notes = []
+    if option.default in ("local_user",):
+        notes.append("defaults to the local user")
+    if option.default_constant is not None and option.default != "local_user":
+        notes.append(f"defaults to {option.default_constant}")
+    if option.optional:
+        notes.append("optional")
+    return ", ".join(notes)
+
+
+def _callback_type(field):
+    if field.type == "handle":
+        return field.handle.wrapper
+    if field.type == "anticheat_handle":
+        return "String"
+    if field.type == "echo":
+        return "Dictionary"
+    if field.type == "enum":
+        return "int"
+    return GD_TYPES.get(field.type, "Variant")
+
+
+def _table(headers, rows):
+    if not rows:
+        return []
+    lines = [f"| {' | '.join(headers)} |", f"| {' | '.join('---' for _ in headers)} |"]
+    lines += [f"| {' | '.join(str(c) for c in row)} |" for row in rows]
+    return [*lines, ""]
+
+
+def _result_rows(function):
+    if function.kind in ("async", "notify"):
+        rows = [[_code("result_code"), "Result"]] if function.callback_result else []
+        return rows + [[_code(f.name), _callback_type(f)] for f in function.callback]
+    outs = function.outs or ((function.out,) if function.out else ())
+    rows = [[_code("result_code"), "Result"]]
+    for out in outs:
+        if function.result_class:
+            rows.append([_code(out.key), function.result_class])
+        elif out.wrapper:
+            rows.append([_code(out.key), out.wrapper])
+        elif out.struct:
+            rows.append([_code(out.key), f"Dictionary ({out.struct})"])
+        elif out.enum:
+            rows.append([_code(out.key), out.enum.name])
+        elif out.c_type == "EOS_Bool":
+            rows.append([_code(out.key), "bool"])
+        elif function.kind in ("buffer", "id_result") or out.c_type in ("EOS_ProductUserId", "EOS_EpicAccountId"):
+            rows.append([_code(out.key), "String"])
+        elif function.kind == "bytes_out":
+            rows.append([_code(out.key), "PackedByteArray" if out is outs[0] else "int"])
+        else:
+            rows.append([_code(out.key), "int"])
+    return rows
+
+
+def _gd_signature(iface, function):
+    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
+    if function.kind == "remove_notify":
+        return f"{function.short_name}(notification_id: int) -> void"
+    if function.args is not None:
+        params = [f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.args]
+    else:
+        default = (function.default_options or not function.options) and all(a.default for a in function.extra_args)
+        params = [f"options: {function.options_class}" + (" = new()" if default else "")]
+        params += [f"{a.name}: {GD_TYPES[a.type]}" for a in function.extra_args]
+    return f"{function.short_name}({', '.join(params)}) -> {result}"
+
+
+def _cs_return(function, result_cls):
+    kind = function.return_kind
+    if kind == "async":
+        return f"Request<{result_cls}>"
+    if kind in RESULT_KINDS:
+        return result_cls
+    return {"result": "Result", "count": "long", "notify": "long", "id": "string", "bool": "bool"}.get(kind, "void")
+
+
+def _function(iface, function):
+    lines = [f"### {function.short_name}", "", f"```gdscript\nEOS.{iface.name}.{iface.gd_interface_class}.{_gd_signature(iface, function)}\n```", ""]
+    result_cls = _notify_name(function) if function.kind == "notify" else _result_name(function)
+    lines += [f"C#: {_code(f'{iface.name}.{iface.gd_interface_class}.{pascal(function.short_name)}')} returns {_code(_cs_return(function, result_cls))}.", ""]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", ""]
+    if function.kind == "remove_notify" or function.args is not None:
+        return lines
+    rows = [[_code(o.name), _option_type(o), _option_note(o)] for o in function.options]
+    if rows:
+        lines += [f"Options: {_code(function.options_class)} ({_epic(function.options_struct, 'structs')})", ""]
+        lines += _table(["Field", "Type", "Notes"], rows)
+    if function.kind == "async":
+        lines += ["Completes with:", ""] + _table(["Key", "Type"], _result_rows(function))
+    elif function.return_kind in RESULT_KINDS:
+        lines += ["Returns:", ""] + _table(["Key", "Type"], _result_rows(function))
+    return lines
+
+
+def _notification(iface, function):
+    event = pascal(function.name.removeprefix("AddNotify"))
+    lines = [f"### {function.signal}", "", f"Signal on `IEOS`. C#: event {_code(f'{iface.name}.{iface.gd_interface_class}.{event}')}.", ""]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", ""]
+    if function.platform:
+        lines += ["Registered for the lifetime of the platform.", ""]
+    return lines + _table(["Key", "Type"], _result_rows(function))
+
+
+def _handle(handle):
+    lines = [f"## {handle.wrapper}", "", f"C#: {_code(wrapper_name(handle.wrapper))}. Released with {_epic(handle.release, 'functions')}.", ""]
+    rows = []
+    for function in handle.functions:
+        if function.args is not None:
+            params = ", ".join(f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" for a in function.args)
+        else:
+            params = ", ".join(f"{p.name}: {p.enum.name if getattr(p, 'enum', None) else GD_TYPES.get(p.type, 'Variant')}" for p in function.params)
+        result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
+        rows.append([_code(f"{function.godot_name}({params}) -> {result}"), _epic(function.eos_function, "functions")])
+    return lines + _table(["Method", "SDK"], rows)
+
+
+def render(iface):
+    lines = ["---", f"title: {iface.name}", "---", "", f"# {iface.name}", ""]
+    lines += [f"GDScript: `EOS.{iface.name}`. C#: `EOSG.{iface.name}`. Generated from `scripts/gen/specs`. "
+              "Each entry links to Epic's API reference for what the call does.", ""]
+    enums = [e for e in iface.enums if not e.shared]
+    if enums:
+        lines += ["## Enums", ""]
+        for enum in enums:
+            lines += [f"### {enum.name}", "", f"SDK: {_epic(enum.c_type, 'enums')}", ""]
+            lines += _table(["Name", "Value"], [[_code(n), v] for n, v in enum.members])
+    functions = sorted((f for f in iface.functions if not f.platform), key=lambda f: f.short_name)
+    if functions:
+        lines += ["## Functions", ""]
+        for function in functions:
+            lines += _function(iface, function)
+    notifications = sorted((f for f in iface.functions if f.kind == "notify"), key=lambda f: f.signal)
+    if notifications:
+        lines += ["## Notifications", ""]
+        for function in notifications:
+            lines += _notification(iface, function)
+    for handle in iface.handles:
+        lines += _handle(handle)
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
+def render_index(ifaces):
+    lines = ["---", "title: API reference", "---", "", "# API reference", "",
+             "Every generated binding, by interface. Hand-written calls (platform creation, logging, file transfers and a few others) are "
+             "documented in the topics and in `eos.gd`. For what each call does in the SDK, follow the links to Epic's API reference.", ""]
+    lines += [f"- [{i.name}](./api/{i.name.lower()}.md)" for i in sorted(ifaces, key=lambda i: i.name)]
+    return "\n".join(lines) + "\n"
+
+
+def emit(sdk, ifaces, repo):
+    out_dir = repo.joinpath(*DOCS_DIR)
+    files = {out_dir.parent / "api-reference.md": render_index(ifaces)}
+    for iface in ifaces:
+        files[out_dir / f"{iface.name.lower()}.md"] = render(iface)
+    return files

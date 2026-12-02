@@ -1,0 +1,323 @@
+---
+title: AntiCheatClient
+---
+
+# AntiCheatClient
+
+GDScript: `EOS.AntiCheatClient`. C#: `EOSG.AntiCheatClient`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+
+## Enums
+
+### ViolationType
+
+SDK: [EOS_EAntiCheatClientViolationType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-client-violation-type)
+
+| Name | Value |
+| --- | --- |
+| `Invalid` | 0 |
+| `IntegrityCatalogNotFound` | 1 |
+| `IntegrityCatalogError` | 2 |
+| `IntegrityCatalogCertificateRevoked` | 3 |
+| `IntegrityCatalogMissingMainExecutable` | 4 |
+| `GameFileMismatch` | 5 |
+| `RequiredGameFileNotFound` | 6 |
+| `UnknownGameFileForbidden` | 7 |
+| `SystemFileUntrusted` | 8 |
+| `ForbiddenModuleLoaded` | 9 |
+| `CorruptedMemory` | 10 |
+| `ForbiddenToolDetected` | 11 |
+| `InternalAntiCheatViolation` | 12 |
+| `CorruptedNetworkMessageFlow` | 13 |
+| `VirtualMachineNotAllowed` | 14 |
+| `ForbiddenSystemConfiguration` | 15 |
+
+## Functions
+
+### add_external_integrity_catalog
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.add_external_integrity_catalog(options: AddExternalIntegrityCatalogOptions) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.AddExternalIntegrityCatalog` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_AddExternalIntegrityCatalog](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-external-integrity-catalog)
+
+Options: `AddExternalIntegrityCatalogOptions` ([EOS_AntiCheatClient_AddExternalIntegrityCatalogOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-external-integrity-catalog-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `path_to_bin_file` | String |  |
+
+### begin_session
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.begin_session(options: BeginSessionOptions) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.BeginSession` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_BeginSession](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-begin-session)
+
+Options: `BeginSessionOptions` ([EOS_AntiCheatClient_BeginSessionOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-begin-session-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `mode` | AntiCheatClientMode |  |
+
+### end_session
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.end_session(options: EndSessionOptions = new()) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.EndSession` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_EndSession](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-end-session)
+
+### get_module_build_id
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.get_module_build_id(options: GetModuleBuildIdOptions = new()) -> Dictionary
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.GetModuleBuildId` returns `GetModuleBuildIdResult`.
+
+SDK: [EOS_AntiCheatClient_GetModuleBuildId](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-module-build-id)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `module_build_id` | int |
+
+### get_protect_message_output_length
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.get_protect_message_output_length(options: GetProtectMessageOutputLengthOptions) -> Dictionary
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.GetProtectMessageOutputLength` returns `GetProtectMessageOutputLengthResult`.
+
+SDK: [EOS_AntiCheatClient_GetProtectMessageOutputLength](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-protect-message-output-length)
+
+Options: `GetProtectMessageOutputLengthOptions` ([EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-protect-message-output-length-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `data_length_bytes` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `buffer_size_bytes` | int |
+
+### protect_message
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.protect_message(options: ProtectMessageOptions) -> Dictionary
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.ProtectMessage` returns `ProtectMessageResult`.
+
+SDK: [EOS_AntiCheatClient_ProtectMessage](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-protect-message)
+
+Options: `ProtectMessageOptions` ([EOS_AntiCheatClient_ProtectMessageOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-protect-message-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `data` | PackedByteArray |  |
+| `out_buffer_size_bytes` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `out_buffer` | PackedByteArray |
+| `out_bytes_written` | int |
+
+### receive_message_from_peer
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.receive_message_from_peer(options: ReceiveMessageFromPeerOptions) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.ReceiveMessageFromPeer` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_ReceiveMessageFromPeer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-receive-message-from-peer)
+
+Options: `ReceiveMessageFromPeerOptions` ([EOS_AntiCheatClient_ReceiveMessageFromPeerOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-receive-message-from-peer-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `peer_handle` | String |  |
+| `data` | PackedByteArray |  |
+
+### receive_message_from_server
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.receive_message_from_server(options: ReceiveMessageFromServerOptions) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.ReceiveMessageFromServer` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_ReceiveMessageFromServer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-receive-message-from-server)
+
+Options: `ReceiveMessageFromServerOptions` ([EOS_AntiCheatClient_ReceiveMessageFromServerOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-receive-message-from-server-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `data` | PackedByteArray |  |
+
+### register_peer
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.register_peer(options: RegisterPeerOptions) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.RegisterPeer` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_RegisterPeer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-register-peer)
+
+Options: `RegisterPeerOptions` ([EOS_AntiCheatClient_RegisterPeerOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-register-peer-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `peer_handle` | String |  |
+| `client_type` | AntiCheatCommonClientType |  |
+| `client_platform` | AntiCheatCommonClientPlatform |  |
+| `authentication_timeout` | int | defaults to 60 |
+| `ip_address` | String | optional |
+| `peer_product_user_id` | String |  |
+
+### reserved02
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.reserved02(options: Reserved02Options) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.Reserved02` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_Reserved02](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-reserved-02)
+
+Options: `Reserved02Options` ([EOS_AntiCheatClient_Reserved02Options](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-reserved-02-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `reserved1` | int |  |
+| `reserved2` | int |  |
+| `reserved3` | int |  |
+
+### unprotect_message
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.unprotect_message(options: UnprotectMessageOptions) -> Dictionary
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.UnprotectMessage` returns `UnprotectMessageResult`.
+
+SDK: [EOS_AntiCheatClient_UnprotectMessage](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-unprotect-message)
+
+Options: `UnprotectMessageOptions` ([EOS_AntiCheatClient_UnprotectMessageOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unprotect-message-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `data` | PackedByteArray |  |
+| `out_buffer_size_bytes` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `out_buffer` | PackedByteArray |
+| `out_bytes_written` | int |
+
+### unregister_peer
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.unregister_peer(options: UnregisterPeerOptions) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.UnregisterPeer` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_UnregisterPeer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-unregister-peer)
+
+Options: `UnregisterPeerOptions` ([EOS_AntiCheatClient_UnregisterPeerOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unregister-peer-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `peer_handle` | String |  |
+
+## Notifications
+
+### anticheat_client_interface_client_integrity_violated_callback
+
+Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.ClientIntegrityViolated`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyClientIntegrityViolated](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `violation_type` | int |
+| `violation_message` | String |
+
+### anticheat_client_interface_message_to_peer_callback
+
+Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToPeer`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyMessageToPeer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `client_handle` | String |
+| `message_data` | PackedByteArray |
+
+### anticheat_client_interface_message_to_server_callback
+
+Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToServer`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyMessageToServer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `message_data` | PackedByteArray |
+
+### anticheat_client_interface_peer_action_required_callback
+
+Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.PeerActionRequired`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyPeerActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `client_handle` | String |
+| `client_action` | int |
+| `action_reason_code` | int |
+| `action_reason_details_string` | String |
+
+### anticheat_client_interface_peer_auth_status_changed_callback
+
+Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.PeerAuthStatusChanged`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed)
+
+Registered for the lifetime of the platform.
+
+| Key | Type |
+| --- | --- |
+| `client_handle` | String |
+| `client_auth_status` | int |
