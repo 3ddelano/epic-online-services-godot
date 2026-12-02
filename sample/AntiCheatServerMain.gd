@@ -89,8 +89,7 @@ func _verify_id_token(_peer_id: int, product_user_id: String, connect_id_jwt: St
 	var verify_token_opts = EOS.Connect.VerifyIdTokenOptions.new()
 	verify_token_opts.id_token = id_token
 
-	EOS.Connect.ConnectInterface.verify_id_token(verify_token_opts)
-	print("--- AntiCheatServer: verify_id_token: ", await IEOS.connect_interface_verify_id_token_callback)
+	print("--- AntiCheatServer: verify_id_token: ", await EOS.Connect.ConnectInterface.verify_id_token(verify_token_opts).completed)
 
 func _start_server():
 	multiplayer.peer_connected.connect(func(id: int):

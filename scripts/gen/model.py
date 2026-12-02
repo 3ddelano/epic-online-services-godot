@@ -222,10 +222,8 @@ class Function:
     null_result: str | None = None
     off_thread: bool = False
     release_handle: str | None = None
-    pending: bool = False
     outs: tuple = ()
     eos_function: str = ""
-    self_key: str | None = None
     unwrap: bool = False
     extra_args: tuple = ()
     result_class: str | None = None
@@ -235,7 +233,7 @@ class Function:
     def return_kind(self):
         if self.unwrap:
             return "id"
-        return "result" if self.async_result else self.kind
+        return self.kind
 
     @property
     def params(self):
@@ -304,7 +302,7 @@ class Interface:
 
     @property
     def signal_names(self):
-        names = [f.signal for f in self.all_functions if f.kind in ("async", "notify")]
+        names = [f.signal for f in self.all_functions if f.kind == "notify"]
         return tuple(sorted(names))
 
     @property
@@ -815,7 +813,7 @@ class _Structs:
 
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "signal", "buffer_length",
-                 "skip", "null_result", "rename", "release_handle", "classes", "nullable", "pending", "paths",
+                 "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
                  "result_class", "platform", "callback_skip")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
 OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "default_options", "classes")
@@ -847,7 +845,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     if len(params) < 2 or params[0].type != handle_type or not OPTIONS_PARAM.fullmatch(params[1].type):
         raise SpecError(f"{eos_name}: expected ({handle_type} Handle, const EOS_*Options* Options, ...)")
     spec = _spec(table, where, FUNCTION_KEYS)
-    key, buffer_length, signal, pending = spec["key"], spec["buffer_length"], spec["signal"], spec["pending"]
+    key, buffer_length, signal = spec["key"], spec["buffer_length"], spec["signal"]
     if spec["null_result"] is not None:
         raise SpecError(f"{where}: null_result only applies to functions without an Options struct")
     if owner.is_handle:
@@ -929,8 +927,6 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{where}: platform must be true or false, and only applies to AddNotify functions of an interface")
     if spec["callback_skip"] is not None and kind not in ("async", "notify"):
         raise SpecError(f"{where}: callback_skip only applies to functions with a callback")
-    if pending is not None and (kind != "async" or not isinstance(pending, bool)):
-        raise SpecError(f"{where}: pending must be true or false, and only applies to async functions")
     if kind == "notify" and (owner.is_handle or not name.startswith("AddNotify")):
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify* and to belong to an interface")
     options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
@@ -956,10 +952,6 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     godot_name = owner.godot_name(short_name)
     if kind == "notify":
         signal = signal or f"{owner.godot_prefix}_{snake(name.removeprefix('AddNotify'))}"
-    elif kind == "async" and owner.is_handle:
-        signal = f"{snake(owner.wrapper.removeprefix('EOSG'))}_{short_name}_callback"
-    elif kind == "async":
-        signal = f"{godot_name}_callback"
     function = Function(
         name=name,
         kind=kind,
@@ -979,10 +971,8 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         callback_result=kind == "async" or "ResultCode" in callback_fields,
         off_thread=kind == "notify" and OFF_THREAD_NOTE in " ".join(declaration.doc),
         release_handle=released.name if released else None,
-        pending=bool(pending),
         outs=tuple(outs),
         eos_function=eos_name,
-        self_key=snake(owner.wrapper.removeprefix("EOSG")) if owner.is_handle and kind == "async" else None,
         extra_args=tuple(extra_args),
         result_class=spec["result_class"],
         platform=bool(spec["platform"]),

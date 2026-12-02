@@ -38,8 +38,7 @@ func _on_age_gate_btn_pressed():
 	age_gate_btn.disabled = true
 	age_gate_label.text = "Querying age gate..."
 
-	EOS.KWS.KWSInterface.query_age_gate(EOS.KWS.QueryAgeGateOptions.new())
-	var ret: Dictionary = await IEOS.kws_interface_query_age_gate_callback
+	var ret: Dictionary = await EOS.KWS.KWSInterface.query_age_gate(EOS.KWS.QueryAgeGateOptions.new()).completed
 	age_gate_btn.disabled = false
 	if not EOS.is_success(ret):
 		age_gate_label.text = "Query Failed: " + EOS.result_str(ret)
@@ -53,8 +52,7 @@ func _on_query_permissions():
 	refresh_btn.disabled = true
 	status_label.text = "Querying permissions..."
 
-	EOS.KWS.KWSInterface.query_permissions(EOS.KWS.QueryPermissionsOptions.new())
-	var ret: Dictionary = await IEOS.kws_interface_query_permissions_callback
+	var ret: Dictionary = await EOS.KWS.KWSInterface.query_permissions(EOS.KWS.QueryPermissionsOptions.new()).completed
 	refresh_btn.disabled = false
 	permissions = []
 	if not EOS.is_success(ret):
@@ -116,8 +114,7 @@ func _on_request_btn_pressed():
 
 	var opts = EOS.KWS.RequestPermissionsOptions.new()
 	opts.permission_keys = _request_keys()
-	EOS.KWS.KWSInterface.request_permissions(opts)
-	var ret: Dictionary = await IEOS.kws_interface_request_permissions_callback
+	var ret: Dictionary = await EOS.KWS.KWSInterface.request_permissions(opts).completed
 	request_btn.disabled = false
 	request_status_label.text = "Request permissions: " + EOS.result_str(ret)
 	if EOS.is_success(ret):
@@ -134,8 +131,7 @@ func _on_parent_email_btn_pressed():
 
 	var opts = EOS.KWS.UpdateParentEmailOptions.new()
 	opts.parent_email = parent_email_line_edit.text.strip_edges()
-	EOS.KWS.KWSInterface.update_parent_email(opts)
-	var ret: Dictionary = await IEOS.kws_interface_update_parent_email_callback
+	var ret: Dictionary = await EOS.KWS.KWSInterface.update_parent_email(opts).completed
 	parent_email_btn.disabled = false
 	parent_email_status_label.text = "Update parent email: " + EOS.result_str(ret)
 

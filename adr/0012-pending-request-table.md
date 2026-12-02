@@ -1,6 +1,6 @@
 # 12. IEOS owns the options of pending requests
 
-Status: Accepted
+Status: Accepted, amended by `adr/0018-async-calls-return-requests.md`: each entry also holds the `EOSGRequest` the call returned
 
 ## Context
 

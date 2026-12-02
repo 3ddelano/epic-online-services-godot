@@ -3,8 +3,8 @@
 
 using namespace godot;
 
-void IEOS::reports_interface_send_player_behavior_report(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_reportsInterface);
+Ref<EOSGRequest> IEOS::reports_interface_send_player_behavior_report(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_reportsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString reporter_user_id = VARIANT_TO_CHARSTRING(p_options->get("reporter_user_id"));
     CharString reported_user_id = VARIANT_TO_CHARSTRING(p_options->get("reported_user_id"));
     CharString message = VARIANT_TO_CHARSTRING(p_options->get("message"));
@@ -23,12 +23,15 @@ void IEOS::reports_interface_send_player_behavior_report(Ref<RefCounted> p_optio
         options.Context = context.get_data();
     }
 
-    EOS_Reports_SendPlayerBehaviorReport(s_reportsInterface, &options, begin_request(p_options), [](const EOS_Reports_SendPlayerBehaviorReportCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Reports_SendPlayerBehaviorReport(s_reportsInterface, &options, begin_request(p_options, request), [](const EOS_Reports_SendPlayerBehaviorReportCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("reports_interface_send_player_behavior_report_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

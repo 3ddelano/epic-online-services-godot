@@ -47,15 +47,13 @@ func _on_show_block_player_btn_pressed():
 	var opts = EOS.UI.ShowBlockPlayerOptions.new()
 	opts.local_user_id = HAuth.epic_account_id
 	opts.target_user_id = HAuth.epic_account_id
-	EOS.UI.UIInterface.show_block_player(opts)
-	print("--- UI: show_block_player_callback: ", EOS.result_str(await IEOS.ui_interface_show_block_player_callback))
+	print("--- UI: show_block_player: ", EOS.result_str(await EOS.UI.UIInterface.show_block_player(opts).completed))
 
 func _on_show_report_player_btn_pressed():
 	var opts = EOS.UI.ShowReportPlayerOptions.new()
 	opts.local_user_id = HAuth.epic_account_id
 	opts.target_user_id = HAuth.epic_account_id
-	EOS.UI.UIInterface.show_report_player(opts)
-	print("--- UI: show_report_player_callback: ", EOS.result_str(await IEOS.ui_interface_show_report_player_callback))
+	print("--- UI: show_report_player: ", EOS.result_str(await EOS.UI.UIInterface.show_report_player(opts).completed))
 
 func _on_display_settings_updated_callback(data: Dictionary):
 

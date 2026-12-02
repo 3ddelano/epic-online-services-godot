@@ -54,8 +54,8 @@ Dictionary IEOS::widgets_interface_copy_widget_details_handle(Ref<RefCounted> p_
     return ret;
 }
 
-void IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_widgetsInterface);
+Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString name = VARIANT_TO_CHARSTRING(p_options->get("name"));
     Dictionary p_attribute = p_options->get("attribute");
@@ -83,7 +83,7 @@ void IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options) {
         attribute_value_string = VARIANT_TO_CHARSTRING(p_attribute.get("value", Variant()));
         attribute.Value.AsUtf8 = attribute_value_string.get_data();
     } else {
-        ERR_FAIL_MSG("value must be int, float, bool or String.");
+        ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "value must be int, float, bool or String.");
     }
 
     LocalVector<EOS_ProductUserId> shared_with;
@@ -106,17 +106,20 @@ void IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options) {
     options.SharedWith = shared_with.ptr();
     options.SharedWithCount = shared_with_count;
 
-    EOS_Widgets_CreateWidget(s_widgetsInterface, &options, begin_request(p_options), [](const EOS_Widgets_CreateWidgetCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Widgets_CreateWidget(s_widgetsInterface, &options, begin_request(p_options, request), [](const EOS_Widgets_CreateWidgetCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
         ret["revision_count"] = data->RevisionCount;
-        IEOS::get_singleton()->emit_signal_deferred("widgets_interface_create_widget_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 Dictionary IEOS::widgets_interface_get_secret(Ref<RefCounted> p_options) {

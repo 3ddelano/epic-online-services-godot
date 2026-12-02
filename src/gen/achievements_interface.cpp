@@ -101,8 +101,8 @@ int IEOS::achievements_interface_get_player_achievement_count(Ref<RefCounted> p_
     return static_cast<int>(EOS_Achievements_GetPlayerAchievementCount(s_achievementsInterface, &options));
 }
 
-void IEOS::achievements_interface_query_definitions(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_achievementsInterface);
+Ref<EOSGRequest> IEOS::achievements_interface_query_definitions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Achievements_QueryDefinitionsOptions options;
@@ -110,18 +110,21 @@ void IEOS::achievements_interface_query_definitions(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_ACHIEVEMENTS_QUERYDEFINITIONS_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    EOS_Achievements_QueryDefinitions(s_achievementsInterface, &options, begin_request(p_options), [](const EOS_Achievements_OnQueryDefinitionsCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Achievements_QueryDefinitions(s_achievementsInterface, &options, begin_request(p_options, request), [](const EOS_Achievements_OnQueryDefinitionsCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("achievements_interface_query_definitions_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::achievements_interface_query_player_achievements(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_achievementsInterface);
+Ref<EOSGRequest> IEOS::achievements_interface_query_player_achievements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -131,20 +134,23 @@ void IEOS::achievements_interface_query_player_achievements(Ref<RefCounted> p_op
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
 
-    EOS_Achievements_QueryPlayerAchievements(s_achievementsInterface, &options, begin_request(p_options), [](const EOS_Achievements_OnQueryPlayerAchievementsCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Achievements_QueryPlayerAchievements(s_achievementsInterface, &options, begin_request(p_options, request), [](const EOS_Achievements_OnQueryPlayerAchievementsCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("achievements_interface_query_player_achievements_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::achievements_interface_unlock_achievements(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_achievementsInterface);
+Ref<EOSGRequest> IEOS::achievements_interface_unlock_achievements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
     Array p_achievement_ids = p_options->get("achievement_ids");
     int achievement_ids_count = p_achievement_ids.size();
@@ -161,16 +167,19 @@ void IEOS::achievements_interface_unlock_achievements(Ref<RefCounted> p_options)
     options.AchievementIds = achievement_ids;
     options.AchievementsCount = achievement_ids_count;
 
-    EOS_Achievements_UnlockAchievements(s_achievementsInterface, &options, begin_request(p_options), [](const EOS_Achievements_OnUnlockAchievementsCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Achievements_UnlockAchievements(s_achievementsInterface, &options, begin_request(p_options, request), [](const EOS_Achievements_OnUnlockAchievementsCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
         ret["achievements_count"] = data->AchievementsCount;
-        IEOS::get_singleton()->emit_signal_deferred("achievements_interface_unlock_achievements_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 void IEOS::achievements_interface_register_notifications() {

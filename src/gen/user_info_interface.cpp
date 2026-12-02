@@ -151,8 +151,8 @@ int IEOS::user_info_interface_get_local_platform_type(Ref<RefCounted> p_options)
     return static_cast<int>(EOS_UserInfo_GetLocalPlatformType(s_userInfoInterface, &options));
 }
 
-void IEOS::user_info_interface_query_user_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_userInfoInterface);
+Ref<EOSGRequest> IEOS::user_info_interface_query_user_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -162,20 +162,23 @@ void IEOS::user_info_interface_query_user_info(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
 
-    EOS_UserInfo_QueryUserInfo(s_userInfoInterface, &options, begin_request(p_options), [](const EOS_UserInfo_QueryUserInfoCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_UserInfo_QueryUserInfo(s_userInfoInterface, &options, begin_request(p_options, request), [](const EOS_UserInfo_QueryUserInfoCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("user_info_interface_query_user_info_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::user_info_interface_query_user_info_by_display_name(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_userInfoInterface);
+Ref<EOSGRequest> IEOS::user_info_interface_query_user_info_by_display_name(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString display_name = VARIANT_TO_CHARSTRING(p_options->get("display_name"));
 
@@ -185,21 +188,24 @@ void IEOS::user_info_interface_query_user_info_by_display_name(Ref<RefCounted> p
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.DisplayName = display_name.get_data();
 
-    EOS_UserInfo_QueryUserInfoByDisplayName(s_userInfoInterface, &options, begin_request(p_options), [](const EOS_UserInfo_QueryUserInfoByDisplayNameCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_UserInfo_QueryUserInfoByDisplayName(s_userInfoInterface, &options, begin_request(p_options, request), [](const EOS_UserInfo_QueryUserInfoByDisplayNameCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
         ret["display_name"] = EOSG_GET_STRING(data->DisplayName);
-        IEOS::get_singleton()->emit_signal_deferred("user_info_interface_query_user_info_by_display_name_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::user_info_interface_query_user_info_by_external_account(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_userInfoInterface);
+Ref<EOSGRequest> IEOS::user_info_interface_query_user_info_by_external_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString external_account_id = VARIANT_TO_CHARSTRING(p_options->get("external_account_id"));
 
@@ -210,16 +216,19 @@ void IEOS::user_info_interface_query_user_info_by_external_account(Ref<RefCounte
     options.ExternalAccountId = external_account_id.get_data();
     options.AccountType = static_cast<EOS_EExternalAccountType>(static_cast<int>(p_options->get("account_type")));
 
-    EOS_UserInfo_QueryUserInfoByExternalAccount(s_userInfoInterface, &options, begin_request(p_options), [](const EOS_UserInfo_QueryUserInfoByExternalAccountCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_UserInfo_QueryUserInfoByExternalAccount(s_userInfoInterface, &options, begin_request(p_options, request), [](const EOS_UserInfo_QueryUserInfoByExternalAccountCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["external_account_id"] = EOSG_GET_STRING(data->ExternalAccountId);
         ret["account_type"] = static_cast<int>(data->AccountType);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("user_info_interface_query_user_info_by_external_account_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

@@ -107,8 +107,7 @@ func toggle_mute_member_async() -> bool:
 		opts.room_name = lobby.rtc_room_name
 		opts.audio_status = EOS.RTCAudio.AudioStatus.Enabled if _is_muted else EOS.RTCAudio.AudioStatus.Disabled
 		
-		EOS.RTCAudio.RTCAudioInterface.update_sending(HRequest.tag(opts))
-		var ret = await HRequest.wait_async(IEOS.rtc_audio_interface_update_sending_callback, opts)
+		var ret = await EOS.RTCAudio.RTCAudioInterface.update_sending(opts).completed
 		if not EOS.is_success(ret):
 			_log.error("Failed to update audio sending: result_code=%s" % EOS.result_str(ret))
 			return false
@@ -126,8 +125,7 @@ func toggle_mute_member_async() -> bool:
 		opts.participant_id = product_user_id
 		opts.audio_enabled = _is_muted
 
-		EOS.RTCAudio.RTCAudioInterface.update_receiving(HRequest.tag(opts))
-		var ret = await HRequest.wait_async(IEOS.rtc_audio_interface_update_receiving_callback, opts)
+		var ret = await EOS.RTCAudio.RTCAudioInterface.update_receiving(opts).completed
 		if not EOS.is_success(ret):
 			_log.error("Failed to update audio receiving: result_code=%s" % EOS.result_str(ret))
 			return false
@@ -153,9 +151,7 @@ func toggle_hard_mute_member_async() -> bool:
 	opts.lobby_id = lobby.lobby_id
 	opts.target_user_id = product_user_id
 	opts.hard_mute = not _is_hard_muted
-	EOS.Lobby.LobbyInterface.hard_mute_member(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.lobby_interface_hard_mute_member_callback, opts)
+	var ret = await EOS.Lobby.LobbyInterface.hard_mute_member(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to %s member: result_code=%s" % [action, EOS.result_str(ret)])
 		return false
@@ -179,8 +175,7 @@ func kick_member_async() -> bool:
 	opts.lobby_id = lobby.lobby_id
 	opts.target_user_id = product_user_id
 
-	EOS.Lobby.LobbyInterface.kick_member(HRequest.tag(opts))
-	var ret = await HRequest.wait_async(IEOS.lobby_interface_kick_member_callback, opts)
+	var ret = await EOS.Lobby.LobbyInterface.kick_member(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to kick member: result_code=%s" % EOS.result_str(ret))
 		return false
@@ -201,9 +196,7 @@ func promote_member_async() -> bool:
 	var opts = EOS.Lobby.PromoteMemberOptions.new()
 	opts.lobby_id = lobby.lobby_id
 	opts.target_user_id = product_user_id
-	EOS.Lobby.LobbyInterface.promote_member(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.lobby_interface_promote_member_callback, opts)
+	var ret = await EOS.Lobby.LobbyInterface.promote_member(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to promote member: result_code=%s" % EOS.result_str(ret))
 		return false

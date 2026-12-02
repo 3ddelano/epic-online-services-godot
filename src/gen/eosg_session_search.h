@@ -17,7 +17,7 @@ protected:
 
 public:
     Dictionary copy_search_result_by_index(int p_session_index);
-    void find(const String &p_local_user_id);
+    Ref<EOSGRequest> find(const String &p_local_user_id);
     int get_search_result_count();
     int remove_parameter(const String &p_key, int p_comparison_op);
     int set_max_results(int p_max_search_results);

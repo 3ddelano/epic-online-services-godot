@@ -8,6 +8,6 @@ Dictionary leaderboards_interface_copy_leaderboard_user_score_by_user_id(Ref<Ref
 int leaderboards_interface_get_leaderboard_definition_count(Ref<RefCounted> options);
 int leaderboards_interface_get_leaderboard_record_count(Ref<RefCounted> options);
 int leaderboards_interface_get_leaderboard_user_score_count(Ref<RefCounted> options);
-void leaderboards_interface_query_leaderboard_definitions(Ref<RefCounted> options);
-void leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> options);
-void leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> options);
+Ref<EOSGRequest> leaderboards_interface_query_leaderboard_definitions(Ref<RefCounted> options);
+Ref<EOSGRequest> leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> options);
+Ref<EOSGRequest> leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> options);

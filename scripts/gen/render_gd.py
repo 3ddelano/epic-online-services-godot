@@ -10,7 +10,7 @@ GD_TYPES = GODOT_TYPES
 GD_DEFAULTS = {"product_user_id": "EOSGRuntime.local_product_user_id", "epic_account_id": "EOSGRuntime.local_epic_account_id"}
 NULLABLE_TYPES = ("vec3f", "quat")
 ARRAY_ELEMENTS = {"string_array": "String", "product_user_id_array": "String", "uint32_array": "int"}
-RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "void",
+RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "EOSGRequest",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
                 "bytes_out": "Dictionary"}
 
@@ -71,8 +71,6 @@ def _options_class(function):
             if option.optional and option.type in NULLABLE_TYPES:
                 lines.append(f"\t\t## {GD_TYPES[option.type]}, or null when not available")
             lines.append(f"\t\t{_var(option)}")
-    if function.kind == "async":
-        lines += ["", "\t\tvar client_data = null"]
     return lines
 
 
@@ -122,7 +120,7 @@ def _function_body(function):
             f"\t\t\treturn IEOS.{function.godot_name}({', '.join(a.name for a in function.args)})",
         ]
     call = f"IEOS.{function.godot_name}({', '.join(['options', *(a.name for a in function.extra_args)])})"
-    body = [call if function.return_kind == "async" else f"return {call}"]
+    body = [f"return {call}"]
     if function.result_class:
         key = function.out.key
         body = [f"var ret: Dictionary = {call}",

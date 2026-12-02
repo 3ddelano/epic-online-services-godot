@@ -257,9 +257,7 @@ func update_async() -> bool:
 
 	var update_opts = EOS.Lobby.UpdateLobbyOptions.new()
 	update_opts.lobby_modification = lobby_mod
-	EOS.Lobby.LobbyInterface.update_lobby(HRequest.tag(update_opts))
-	
-	var update_ret = await HRequest.wait_async(IEOS.lobby_interface_update_lobby_callback, update_opts)
+	var update_ret = await EOS.Lobby.LobbyInterface.update_lobby(update_opts).completed
 	if not EOS.is_success(update_ret):
 		_log.error("Failed to update lobby: result_code=%s. lobby_id=%s" % [EOS.result_str(update_ret), lobby_id])
 		return false
@@ -285,9 +283,7 @@ func leave_async() -> bool:
 	_log.debug("Leaving lobby: lobby_id=%s" % lobby_id)
 	var opts = EOS.Lobby.LeaveLobbyOptions.new()
 	opts.lobby_id = lobby_id
-	EOS.Lobby.LobbyInterface.leave_lobby(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.lobby_interface_leave_lobby_callback, opts)
+	var ret = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
 		return false
@@ -310,9 +306,7 @@ func destroy_async() -> bool:
 	_log.debug("Destroying lobby: lobby_id=%s" % lobby_id)
 	var opts = EOS.Lobby.DestroyLobbyOptions.new()
 	opts.lobby_id = lobby_id
-	EOS.Lobby.LobbyInterface.destroy_lobby(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.lobby_interface_destroy_lobby_callback, opts)
+	var ret = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
 		return false

@@ -76,8 +76,8 @@ bool IEOS::presence_interface_has_presence(Ref<RefCounted> p_options) {
     return EOSG_GET_BOOL(EOS_Presence_HasPresence(s_presenceInterface, &options));
 }
 
-void IEOS::presence_interface_query_presence(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_presenceInterface);
+Ref<EOSGRequest> IEOS::presence_interface_query_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_presenceInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -87,24 +87,27 @@ void IEOS::presence_interface_query_presence(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
 
-    EOS_Presence_QueryPresence(s_presenceInterface, &options, begin_request(p_options), [](const EOS_Presence_QueryPresenceCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Presence_QueryPresence(s_presenceInterface, &options, begin_request(p_options, request), [](const EOS_Presence_QueryPresenceCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("presence_interface_query_presence_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::presence_interface_set_presence(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_presenceInterface);
+Ref<EOSGRequest> IEOS::presence_interface_set_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_presenceInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGPresenceModification> presence_modification = Object::cast_to<EOSGPresenceModification>(p_options->get("presence_modification"));
-    ERR_FAIL_NULL_MSG(presence_modification, "SetPresenceOptions.presence_modification is null.");
-    ERR_FAIL_NULL_MSG(presence_modification->get_internal(), "SetPresenceOptions.presence_modification has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(presence_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "SetPresenceOptions.presence_modification is null.");
+    ERR_FAIL_NULL_V_MSG(presence_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "SetPresenceOptions.presence_modification has no EOS handle.");
 
     EOS_Presence_SetPresenceOptions options;
     memset(&options, 0, sizeof(options));
@@ -112,16 +115,19 @@ void IEOS::presence_interface_set_presence(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.PresenceModificationHandle = presence_modification->get_internal();
 
-    EOS_Presence_SetPresence(s_presenceInterface, &options, begin_request(p_options), [](const EOS_Presence_SetPresenceCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Presence_SetPresence(s_presenceInterface, &options, begin_request(p_options, request), [](const EOS_Presence_SetPresenceCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["rich_presence_result_code"] = static_cast<int>(data->RichPresenceResultCode);
-        IEOS::get_singleton()->emit_signal_deferred("presence_interface_set_presence_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 void IEOS::presence_interface_register_notifications() {

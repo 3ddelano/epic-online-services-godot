@@ -4,5 +4,5 @@ int rtc_data_interface_add_notify_participant_updated(Ref<RefCounted> options);
 void rtc_data_interface_remove_notify_data_received(int notification_id);
 void rtc_data_interface_remove_notify_participant_updated(int notification_id);
 int rtc_data_interface_send_data(Ref<RefCounted> options);
-void rtc_data_interface_update_receiving(Ref<RefCounted> options);
-void rtc_data_interface_update_sending(Ref<RefCounted> options);
+Ref<EOSGRequest> rtc_data_interface_update_receiving(Ref<RefCounted> options);
+Ref<EOSGRequest> rtc_data_interface_update_sending(Ref<RefCounted> options);

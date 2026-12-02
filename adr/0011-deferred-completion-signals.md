@@ -1,6 +1,6 @@
 # 11. Completion signals are emitted deferred
 
-Status: Accepted
+Status: Accepted, amended by `adr/0018-async-calls-return-requests.md`: completions are now the `completed` and `progressed` signals of the returned `EOSGRequest`, still emitted deferred
 
 ## Context
 

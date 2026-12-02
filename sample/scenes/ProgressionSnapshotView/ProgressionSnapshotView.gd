@@ -71,8 +71,7 @@ func _on_submit_btn_pressed():
 
 	var opts := EOS.ProgressionSnapshot.SubmitSnapshotOptions.new()
 	opts.snapshot_id = snapshot_id
-	EOS.ProgressionSnapshot.ProgressionSnapshotInterface.submit_snapshot(opts)
-	var ret: Dictionary = await IEOS.progression_snapshot_interface_submit_snapshot_callback
+	var ret: Dictionary = await EOS.ProgressionSnapshot.ProgressionSnapshotInterface.submit_snapshot(opts).completed
 	_rebuild_ui()
 	if not EOS.is_success(ret):
 		status_label.text = "Submit Failed: " + EOS.result_str(ret)
@@ -95,8 +94,7 @@ func _on_delete_btn_pressed():
 	delete_btn.disabled = true
 	status_label.text = "Deleting snapshots..."
 
-	EOS.ProgressionSnapshot.ProgressionSnapshotInterface.delete_snapshot(EOS.ProgressionSnapshot.DeleteSnapshotOptions.new())
-	var ret: Dictionary = await IEOS.progression_snapshot_interface_delete_snapshot_callback
+	var ret: Dictionary = await EOS.ProgressionSnapshot.ProgressionSnapshotInterface.delete_snapshot(EOS.ProgressionSnapshot.DeleteSnapshotOptions.new()).completed
 	delete_btn.disabled = false
 	if not EOS.is_success(ret):
 		status_label.text = "Delete Failed: " + EOS.result_str(ret)

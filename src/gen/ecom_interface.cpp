@@ -3,8 +3,8 @@
 
 using namespace godot;
 
-void IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_ecomInterface);
+Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
     Array p_entries = p_options->get("entries");
@@ -31,16 +31,19 @@ void IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
     options.Entries = entries.ptr();
     options.EntryCount = entries_count;
 
-    EOS_Ecom_Checkout(s_ecomInterface, &options, begin_request(p_options), [](const EOS_Ecom_CheckoutCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Ecom_Checkout(s_ecomInterface, &options, begin_request(p_options, request), [](const EOS_Ecom_CheckoutCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["transaction_id"] = EOSG_GET_STRING(data->TransactionId);
-        IEOS::get_singleton()->emit_signal_deferred("ecom_interface_checkout_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_id(Ref<RefCounted> p_options) {
@@ -457,8 +460,8 @@ int IEOS::ecom_interface_get_transaction_count(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_Ecom_GetTransactionCount(s_ecomInterface, &options));
 }
 
-void IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_ecomInterface);
+Ref<EOSGRequest> IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_entitlement_names = p_options->get("entitlement_names");
     int entitlement_names_count = p_entitlement_names.size();
@@ -475,20 +478,23 @@ void IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_options) {
     options.EntitlementNames = entitlement_names;
     options.EntitlementNameCount = entitlement_names_count;
 
-    EOS_Ecom_QueryEntitlementToken(s_ecomInterface, &options, begin_request(p_options), [](const EOS_Ecom_QueryEntitlementTokenCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Ecom_QueryEntitlementToken(s_ecomInterface, &options, begin_request(p_options, request), [](const EOS_Ecom_QueryEntitlementTokenCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["entitlement_token"] = EOSG_GET_STRING(data->EntitlementToken);
-        IEOS::get_singleton()->emit_signal_deferred("ecom_interface_query_entitlement_token_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::ecom_interface_query_entitlements(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_ecomInterface);
+Ref<EOSGRequest> IEOS::ecom_interface_query_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
     Array p_entitlement_names = p_options->get("entitlement_names");
@@ -510,19 +516,22 @@ void IEOS::ecom_interface_query_entitlements(Ref<RefCounted> p_options) {
     options.EntitlementNames = entitlement_names;
     options.EntitlementNameCount = entitlement_names_count;
 
-    EOS_Ecom_QueryEntitlements(s_ecomInterface, &options, begin_request(p_options), [](const EOS_Ecom_QueryEntitlementsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Ecom_QueryEntitlements(s_ecomInterface, &options, begin_request(p_options, request), [](const EOS_Ecom_QueryEntitlementsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("ecom_interface_query_entitlements_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::ecom_interface_query_offers(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_ecomInterface);
+Ref<EOSGRequest> IEOS::ecom_interface_query_offers(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
 
@@ -534,19 +543,22 @@ void IEOS::ecom_interface_query_offers(Ref<RefCounted> p_options) {
         options.OverrideCatalogNamespace = override_catalog_namespace.get_data();
     }
 
-    EOS_Ecom_QueryOffers(s_ecomInterface, &options, begin_request(p_options), [](const EOS_Ecom_QueryOffersCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Ecom_QueryOffers(s_ecomInterface, &options, begin_request(p_options, request), [](const EOS_Ecom_QueryOffersCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("ecom_interface_query_offers_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_ecomInterface);
+Ref<EOSGRequest> IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("catalog_namespace"));
     Array p_catalog_item_ids = p_options->get("catalog_item_ids");
@@ -567,12 +579,13 @@ void IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options) {
     options.CatalogItemIds = catalog_item_ids;
     options.CatalogItemIdCount = catalog_item_ids_count;
 
-    EOS_Ecom_QueryOwnership(s_ecomInterface, &options, begin_request(p_options), [](const EOS_Ecom_QueryOwnershipCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Ecom_QueryOwnership(s_ecomInterface, &options, begin_request(p_options, request), [](const EOS_Ecom_QueryOwnershipCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
 
         Array item_ownership = Array();
@@ -583,12 +596,14 @@ void IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options) {
             item_ownership.append(item_ownership_dict);
         }
         ret["item_ownership"] = item_ownership;
-        IEOS::get_singleton()->emit_signal_deferred("ecom_interface_query_ownership_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_ecomInterface);
+Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_sandbox_ids = p_options->get("sandbox_ids");
     int sandbox_ids_count = p_sandbox_ids.size();
@@ -605,12 +620,13 @@ void IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCounted> p_optio
     options.SandboxIds = sandbox_ids;
     options.SandboxIdsCount = sandbox_ids_count;
 
-    EOS_Ecom_QueryOwnershipBySandboxIds(s_ecomInterface, &options, begin_request(p_options), [](const EOS_Ecom_QueryOwnershipBySandboxIdsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Ecom_QueryOwnershipBySandboxIds(s_ecomInterface, &options, begin_request(p_options, request), [](const EOS_Ecom_QueryOwnershipBySandboxIdsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
 
         Array sandbox_id_item_ownerships = Array();
@@ -626,12 +642,14 @@ void IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCounted> p_optio
             sandbox_id_item_ownerships.append(sandbox_id_item_ownership_dict);
         }
         ret["sandbox_id_item_ownerships"] = sandbox_id_item_ownerships;
-        IEOS::get_singleton()->emit_signal_deferred("ecom_interface_query_ownership_by_sandbox_ids_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_ecomInterface);
+Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("catalog_namespace"));
     Array p_catalog_item_ids = p_options->get("catalog_item_ids");
@@ -652,20 +670,23 @@ void IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_options) {
     options.CatalogItemIds = catalog_item_ids;
     options.CatalogItemIdCount = catalog_item_ids_count;
 
-    EOS_Ecom_QueryOwnershipToken(s_ecomInterface, &options, begin_request(p_options), [](const EOS_Ecom_QueryOwnershipTokenCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Ecom_QueryOwnershipToken(s_ecomInterface, &options, begin_request(p_options, request), [](const EOS_Ecom_QueryOwnershipTokenCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["ownership_token"] = EOSG_GET_STRING(data->OwnershipToken);
-        IEOS::get_singleton()->emit_signal_deferred("ecom_interface_query_ownership_token_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::ecom_interface_redeem_entitlements(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_ecomInterface);
+Ref<EOSGRequest> IEOS::ecom_interface_redeem_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_entitlement_ids = p_options->get("entitlement_ids");
     int entitlement_ids_count = p_entitlement_ids.size();
@@ -682,16 +703,19 @@ void IEOS::ecom_interface_redeem_entitlements(Ref<RefCounted> p_options) {
     options.EntitlementIds = entitlement_ids;
     options.EntitlementIdCount = entitlement_ids_count;
 
-    EOS_Ecom_RedeemEntitlements(s_ecomInterface, &options, begin_request(p_options), [](const EOS_Ecom_RedeemEntitlementsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Ecom_RedeemEntitlements(s_ecomInterface, &options, begin_request(p_options, request), [](const EOS_Ecom_RedeemEntitlementsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["redeemed_entitlement_ids_count"] = data->RedeemedEntitlementIdsCount;
         ret["previously_redeemed_entitlement_ids_count"] = data->PreviouslyRedeemedEntitlementIdsCount;
         ret["invalid_entitlement_ids_count"] = data->InvalidEntitlementIdsCount;
-        IEOS::get_singleton()->emit_signal_deferred("ecom_interface_redeem_entitlements_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

@@ -41,8 +41,6 @@ class Widgets:
 		## Array of String
 		var shared_with: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-secret-options]EOS_Widgets_GetSecretOptions[/url].
 	class GetSecretOptions extends BaseClass:
 		func _init():
@@ -76,8 +74,8 @@ class Widgets:
 			return IEOS.widgets_interface_copy_widget_details_handle(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-create-widget]EOS_Widgets_CreateWidget[/url].
-		static func create_widget(options: CreateWidgetOptions) -> void:
-			IEOS.widgets_interface_create_widget(options)
+		static func create_widget(options: CreateWidgetOptions) -> EOSGRequest:
+			return IEOS.widgets_interface_create_widget(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-secret]EOS_Widgets_GetSecret[/url].
 		static func get_secret(options: GetSecretOptions = GetSecretOptions.new()) -> Dictionary:

@@ -140,8 +140,8 @@ int IEOS::leaderboards_interface_get_leaderboard_user_score_count(Ref<RefCounted
     return static_cast<int>(EOS_Leaderboards_GetLeaderboardUserScoreCount(s_leaderboardsInterface, &options));
 }
 
-void IEOS::leaderboards_interface_query_leaderboard_definitions(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_leaderboardsInterface);
+Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_definitions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Leaderboards_QueryLeaderboardDefinitionsOptions options;
@@ -151,18 +151,21 @@ void IEOS::leaderboards_interface_query_leaderboard_definitions(Ref<RefCounted> 
     options.StartTime = static_cast<int64_t>(p_options->get("start_time"));
     options.EndTime = static_cast<int64_t>(p_options->get("end_time"));
 
-    EOS_Leaderboards_QueryLeaderboardDefinitions(s_leaderboardsInterface, &options, begin_request(p_options), [](const EOS_Leaderboards_OnQueryLeaderboardDefinitionsCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Leaderboards_QueryLeaderboardDefinitions(s_leaderboardsInterface, &options, begin_request(p_options, request), [](const EOS_Leaderboards_OnQueryLeaderboardDefinitionsCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("leaderboards_interface_query_leaderboard_definitions_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_leaderboardsInterface);
+Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString leaderboard_id = VARIANT_TO_CHARSTRING(p_options->get("leaderboard_id"));
 
@@ -172,19 +175,22 @@ void IEOS::leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> p_opti
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.LeaderboardId = leaderboard_id.get_data();
 
-    EOS_Leaderboards_QueryLeaderboardRanks(s_leaderboardsInterface, &options, begin_request(p_options), [](const EOS_Leaderboards_OnQueryLeaderboardRanksCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Leaderboards_QueryLeaderboardRanks(s_leaderboardsInterface, &options, begin_request(p_options, request), [](const EOS_Leaderboards_OnQueryLeaderboardRanksCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["leaderboard_id"] = EOSG_GET_STRING(data->LeaderboardId);
-        IEOS::get_singleton()->emit_signal_deferred("leaderboards_interface_query_leaderboard_ranks_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_leaderboardsInterface);
+Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_user_ids = p_options->get("user_ids");
     int user_ids_count = p_user_ids.size();
@@ -219,12 +225,15 @@ void IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> 
     options.StatInfo = stat_info.ptr();
     options.StatInfoCount = stat_info_count;
 
-    EOS_Leaderboards_QueryLeaderboardUserScores(s_leaderboardsInterface, &options, begin_request(p_options), [](const EOS_Leaderboards_OnQueryLeaderboardUserScoresCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Leaderboards_QueryLeaderboardUserScores(s_leaderboardsInterface, &options, begin_request(p_options, request), [](const EOS_Leaderboards_OnQueryLeaderboardUserScoresCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("leaderboards_interface_query_leaderboard_user_scores_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

@@ -55,9 +55,6 @@ func _ready() -> void:
 	for line_edit in [pds_filename_line_edit, pds_destination_line_edit, ts_tags_line_edit, ts_filename_line_edit]:
 		line_edit.text_changed.connect(_on_input_text_changed)
 
-	IEOS.playerdatastorage_interface_read_file_data_callback.connect(_on_read_file_data)
-	IEOS.titlestorage_interface_read_file_data_callback.connect(_on_read_file_data)
-
 	_show_files(pds_files_label, [])
 	_show_files(ts_files_label, [])
 	_update_buttons()
@@ -123,8 +120,7 @@ func _on_pds_refresh_btn_pressed():
 	_set_busy(true)
 	pds_files_status_label.text = "Querying files..."
 
-	EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(EOS.PlayerDataStorage.QueryFileListOptions.new())
-	var ret: Dictionary = await IEOS.playerdatastorage_interface_query_file_list_callback
+	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(EOS.PlayerDataStorage.QueryFileListOptions.new()).completed
 	_set_busy(false)
 	if not EOS.is_success(ret):
 		pds_files_status_label.text = "Query file list: " + EOS.result_str(ret)
@@ -154,7 +150,7 @@ func _on_pds_write_btn_pressed():
 	opts.filename = filename
 	opts.data = pds_contents_line_edit.text.to_utf8_buffer()
 	_transfer_request = EOS.PlayerDataStorage.PlayerDataStorageInterface.write_file(opts)
-	var ret: Dictionary = await IEOS.playerdatastorage_interface_write_file_callback
+	var ret: Dictionary = await _transfer_request.completed
 	_transfer_request = null
 	_set_busy(false)
 	pds_result_label.text = "Write %s: %s (%d bytes)" % [filename, EOS.result_str(ret), opts.data.size()]
@@ -169,8 +165,7 @@ func _on_pds_query_btn_pressed():
 
 	var opts = EOS.PlayerDataStorage.QueryFileOptions.new()
 	opts.filename = filename
-	EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file(opts)
-	var ret: Dictionary = await IEOS.playerdatastorage_interface_query_file_callback
+	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file(opts).completed
 	_set_busy(false)
 	if not EOS.is_success(ret):
 		pds_result_label.text = "Query %s: %s" % [filename, EOS.result_str(ret)]
@@ -194,7 +189,8 @@ func _on_pds_read_btn_pressed():
 	var opts = EOS.PlayerDataStorage.ReadFileOptions.new()
 	opts.filename = filename
 	_transfer_request = EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file(opts)
-	var ret: Dictionary = await IEOS.playerdatastorage_interface_read_file_callback
+	_transfer_request.read_file_data.connect(_on_read_file_data)
+	var ret: Dictionary = await _transfer_request.completed
 	_transfer_request = null
 	_set_busy(false)
 	pds_result_label.text = _describe_read(filename, ret)
@@ -207,8 +203,7 @@ func _on_pds_delete_btn_pressed():
 
 	var opts = EOS.PlayerDataStorage.DeleteFileOptions.new()
 	opts.filename = filename
-	EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_file(opts)
-	var ret: Dictionary = await IEOS.playerdatastorage_interface_delete_file_callback
+	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_file(opts).completed
 	_set_busy(false)
 	pds_result_label.text = "Delete %s: %s" % [filename, EOS.result_str(ret)]
 	if EOS.is_success(ret):
@@ -224,8 +219,7 @@ func _on_pds_duplicate_btn_pressed():
 	var opts = EOS.PlayerDataStorage.DuplicateFileOptions.new()
 	opts.source_filename = source
 	opts.destination_filename = destination
-	EOS.PlayerDataStorage.PlayerDataStorageInterface.duplicate_file(opts)
-	var ret: Dictionary = await IEOS.playerdatastorage_interface_duplicate_file_callback
+	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.duplicate_file(opts).completed
 	_set_busy(false)
 	pds_result_label.text = "Duplicate %s to %s: %s" % [source, destination, EOS.result_str(ret)]
 	if EOS.is_success(ret):
@@ -236,9 +230,7 @@ func _on_pds_delete_cache_btn_pressed():
 	_set_busy(true)
 	pds_result_label.text = "Deleting cache..."
 
-	var res = EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_cache(EOS.PlayerDataStorage.DeleteCacheOptions.new())
-	if EOS.is_success(res):
-		res = await IEOS.playerdatastorage_interface_delete_cache_callback
+	var res: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_cache(EOS.PlayerDataStorage.DeleteCacheOptions.new()).completed
 	_set_busy(false)
 	pds_result_label.text = "Delete cache: " + EOS.result_str(res)
 
@@ -250,8 +242,7 @@ func _on_ts_list_btn_pressed():
 
 	var opts = EOS.TitleStorage.QueryFileListOptions.new()
 	opts.list_of_tags = tags
-	EOS.TitleStorage.TitleStorageInterface.query_file_list(opts)
-	var ret: Dictionary = await IEOS.titlestorage_interface_query_file_list_callback
+	var ret: Dictionary = await EOS.TitleStorage.TitleStorageInterface.query_file_list(opts).completed
 	_set_busy(false)
 	if not EOS.is_success(ret):
 		ts_files_status_label.text = "Query file list: " + EOS.result_str(ret)
@@ -278,8 +269,7 @@ func _on_ts_query_btn_pressed():
 
 	var opts = EOS.TitleStorage.QueryFileOptions.new()
 	opts.filename = filename
-	EOS.TitleStorage.TitleStorageInterface.query_file(opts)
-	var ret: Dictionary = await IEOS.titlestorage_interface_query_file_callback
+	var ret: Dictionary = await EOS.TitleStorage.TitleStorageInterface.query_file(opts).completed
 	_set_busy(false)
 	if not EOS.is_success(ret):
 		ts_result_label.text = "Query %s: %s" % [filename, EOS.result_str(ret)]
@@ -303,7 +293,8 @@ func _on_ts_read_btn_pressed():
 	var opts = EOS.TitleStorage.ReadFileOptions.new()
 	opts.filename = filename
 	_transfer_request = EOS.TitleStorage.TitleStorageInterface.read_file(opts)
-	var ret: Dictionary = await IEOS.titlestorage_interface_read_file_callback
+	_transfer_request.read_file_data.connect(_on_read_file_data)
+	var ret: Dictionary = await _transfer_request.completed
 	_transfer_request = null
 	_set_busy(false)
 	ts_result_label.text = _describe_read(filename, ret)
@@ -313,9 +304,7 @@ func _on_ts_delete_cache_btn_pressed():
 	_set_busy(true)
 	ts_result_label.text = "Deleting cache..."
 
-	var res = EOS.TitleStorage.TitleStorageInterface.delete_cache(EOS.TitleStorage.DeleteCacheOptions.new())
-	if EOS.is_success(res):
-		res = await IEOS.titlestorage_interface_delete_cache_callback
+	var res: Dictionary = await EOS.TitleStorage.TitleStorageInterface.delete_cache(EOS.TitleStorage.DeleteCacheOptions.new()).completed
 	_set_busy(false)
 	ts_result_label.text = "Delete cache: " + EOS.result_str(res)
 

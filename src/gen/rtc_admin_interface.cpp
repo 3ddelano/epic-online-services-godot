@@ -39,8 +39,8 @@ Dictionary IEOS::rtc_admin_interface_copy_user_token_by_user_id(Ref<RefCounted> 
     return ret;
 }
 
-void IEOS::rtc_admin_interface_kick(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAdminInterface);
+Ref<EOSGRequest> IEOS::rtc_admin_interface_kick(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -50,18 +50,21 @@ void IEOS::rtc_admin_interface_kick(Ref<RefCounted> p_options) {
     options.RoomName = room_name.get_data();
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
 
-    EOS_RTCAdmin_Kick(s_rtcAdminInterface, &options, begin_request(p_options), [](const EOS_RTCAdmin_KickCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAdmin_Kick(s_rtcAdminInterface, &options, begin_request(p_options, request), [](const EOS_RTCAdmin_KickCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("rtc_admin_interface_kick_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAdminInterface);
+Ref<EOSGRequest> IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     Array p_target_user_ids = p_options->get("target_user_ids");
@@ -89,27 +92,30 @@ void IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted> p_options) 
     options.TargetUserIdsCount = target_user_ids_count;
     if (target_user_ip_addresses_count != 0) {
         if (target_user_ip_addresses_count != target_user_ids_count) {
-            ERR_FAIL_MSG("target_user_ip_addresses must be empty or have one entry per target_user_ids.");
+            ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "target_user_ip_addresses must be empty or have one entry per target_user_ids.");
         }
         options.TargetUserIpAddresses = target_user_ip_addresses;
     }
 
-    EOS_RTCAdmin_QueryJoinRoomToken(s_rtcAdminInterface, &options, begin_request(p_options), [](const EOS_RTCAdmin_QueryJoinRoomTokenCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAdmin_QueryJoinRoomToken(s_rtcAdminInterface, &options, begin_request(p_options, request), [](const EOS_RTCAdmin_QueryJoinRoomTokenCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["client_base_url"] = EOSG_GET_STRING(data->ClientBaseUrl);
         ret["query_id"] = data->QueryId;
         ret["token_count"] = data->TokenCount;
-        IEOS::get_singleton()->emit_signal_deferred("rtc_admin_interface_query_join_room_token_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_admin_interface_set_participant_hard_mute(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAdminInterface);
+Ref<EOSGRequest> IEOS::rtc_admin_interface_set_participant_hard_mute(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -120,12 +126,15 @@ void IEOS::rtc_admin_interface_set_participant_hard_mute(Ref<RefCounted> p_optio
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
     options.bMute = static_cast<bool>(p_options->get("mute")) ? EOS_TRUE : EOS_FALSE;
 
-    EOS_RTCAdmin_SetParticipantHardMute(s_rtcAdminInterface, &options, begin_request(p_options), [](const EOS_RTCAdmin_SetParticipantHardMuteCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAdmin_SetParticipantHardMute(s_rtcAdminInterface, &options, begin_request(p_options, request), [](const EOS_RTCAdmin_SetParticipantHardMuteCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("rtc_admin_interface_set_participant_hard_mute_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

@@ -70,18 +70,28 @@ def _failure(function):
         return "false"
     if function.kind == "notify":
         return "static_cast<int>(EOS_INVALID_NOTIFICATIONID)"
+    if function.kind == "async":
+        return "EOSGRequest::failed(EOS_EResult::EOS_InvalidState)"
     return None
 
 
+def _invalid_parameters(function):
+    if function.kind == "async":
+        return "EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters)"
+    if function.return_kind == "result":
+        return "static_cast<int>(EOS_EResult::EOS_InvalidParameters)"
+    return _failure(function)
+
+
 def _fail_null(function, value, message=None):
-    failure = _failure(function)
+    failure = _failure(function) if message is None else _invalid_parameters(function)
     if message is None:
         return f"ERR_FAIL_NULL({value});" if failure is None else f"ERR_FAIL_NULL_V({value}, {failure});"
     return f'ERR_FAIL_NULL_MSG({value}, "{message}");' if failure is None else f'ERR_FAIL_NULL_V_MSG({value}, {failure}, "{message}");'
 
 
 def _fail_msg(function, message):
-    failure = "static_cast<int>(EOS_EResult::EOS_InvalidParameters)" if function.return_kind == "result" else _failure(function)
+    failure = _invalid_parameters(function)
     return f'ERR_FAIL_MSG("{message}");' if failure is None else f'ERR_FAIL_V_MSG({failure}, "{message}");'
 
 

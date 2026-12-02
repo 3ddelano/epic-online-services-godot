@@ -18,6 +18,8 @@ def expected(function):
         return {"string": ""}
     if function.kind == "bool":
         return {"bool": False}
+    if function.kind == "async":
+        return {"request": "InvalidState"}
     return {"void": None}
 
 

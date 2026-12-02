@@ -30,8 +30,8 @@ Dictionary EOSGSessionSearch::copy_search_result_by_index(int p_session_index) {
     return ret;
 }
 
-void EOSGSessionSearch::find(const String &p_local_user_id) {
-    ERR_FAIL_NULL(m_internal);
+Ref<EOSGRequest> EOSGSessionSearch::find(const String &p_local_user_id) {
+    ERR_FAIL_NULL_V(m_internal, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_local_user_id);
 
     EOS_SessionSearch_FindOptions options;
@@ -39,15 +39,17 @@ void EOSGSessionSearch::find(const String &p_local_user_id) {
     options.ApiVersion = EOS_SESSIONSEARCH_FIND_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    EOS_SessionSearch_Find(m_internal, &options, IEOS::get_singleton()->begin_request(Ref<RefCounted>(this)), [](const EOS_SessionSearch_FindCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_SessionSearch_Find(m_internal, &options, IEOS::get_singleton()->begin_request(Ref<RefCounted>(this), request), [](const EOS_SessionSearch_FindCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = Variant();
-        ret["session_search"] = client_data;
-        IEOS::get_singleton()->emit_signal_deferred("session_search_find_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 int EOSGSessionSearch::get_search_result_count() {

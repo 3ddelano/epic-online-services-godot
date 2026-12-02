@@ -42,8 +42,8 @@ Dictionary IEOS::titlestorage_interface_copy_file_metadata_by_filename(Ref<RefCo
     return ret;
 }
 
-int IEOS::titlestorage_interface_delete_cache(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_titleStorageInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+Ref<EOSGRequest> IEOS::titlestorage_interface_delete_cache(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_TitleStorage_DeleteCacheOptions options;
@@ -51,21 +51,25 @@ int IEOS::titlestorage_interface_delete_cache(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_TITLESTORAGE_DELETECACHE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    void *request = begin_request(p_options);
-    EOS_EResult res = EOS_TitleStorage_DeleteCache(s_titleStorageInterface, &options, request, [](const EOS_TitleStorage_DeleteCacheCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    void *request_id = begin_request(p_options, request);
+    EOS_EResult res = EOS_TitleStorage_DeleteCache(s_titleStorageInterface, &options, request_id, [](const EOS_TitleStorage_DeleteCacheCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_delete_cache_callback", ret);
+        pending.request->complete(ret);
     });
     if (res != EOS_EResult::EOS_Success) {
-        finish_request(request, res);
+        finish_request(request_id, res);
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(res);
+        request->complete(ret);
     }
 
-    return static_cast<int>(res);
+    return request;
 }
 
 int IEOS::titlestorage_interface_get_file_metadata_count(Ref<RefCounted> p_options) {
@@ -80,8 +84,8 @@ int IEOS::titlestorage_interface_get_file_metadata_count(Ref<RefCounted> p_optio
     return static_cast<int>(EOS_TitleStorage_GetFileMetadataCount(s_titleStorageInterface, &options));
 }
 
-void IEOS::titlestorage_interface_query_file(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_titleStorageInterface);
+Ref<EOSGRequest> IEOS::titlestorage_interface_query_file(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -91,19 +95,22 @@ void IEOS::titlestorage_interface_query_file(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
 
-    EOS_TitleStorage_QueryFile(s_titleStorageInterface, &options, begin_request(p_options), [](const EOS_TitleStorage_QueryFileCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_TitleStorage_QueryFile(s_titleStorageInterface, &options, begin_request(p_options, request), [](const EOS_TitleStorage_QueryFileCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_query_file_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_titleStorageInterface);
+Ref<EOSGRequest> IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_list_of_tags = p_options->get("list_of_tags");
     int list_of_tags_count = p_list_of_tags.size();
@@ -120,14 +127,17 @@ void IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_options) {
     options.ListOfTags = list_of_tags;
     options.ListOfTagsCount = list_of_tags_count;
 
-    EOS_TitleStorage_QueryFileList(s_titleStorageInterface, &options, begin_request(p_options), [](const EOS_TitleStorage_QueryFileListCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_TitleStorage_QueryFileList(s_titleStorageInterface, &options, begin_request(p_options, request), [](const EOS_TitleStorage_QueryFileListCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["file_count"] = data->FileCount;
-        IEOS::get_singleton()->emit_signal_deferred("titlestorage_interface_query_file_list_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

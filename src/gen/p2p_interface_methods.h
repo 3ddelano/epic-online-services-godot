@@ -3,7 +3,7 @@ Dictionary p2p_interface_get_nat_type(Ref<RefCounted> options);
 Dictionary p2p_interface_get_packet_queue_info(Ref<RefCounted> options);
 Dictionary p2p_interface_get_port_range(Ref<RefCounted> options);
 Dictionary p2p_interface_get_relay_control(Ref<RefCounted> options);
-void p2p_interface_query_nat_type(Ref<RefCounted> options);
+Ref<EOSGRequest> p2p_interface_query_nat_type(Ref<RefCounted> options);
 int p2p_interface_set_packet_queue_size(Ref<RefCounted> options);
 int p2p_interface_set_port_range(Ref<RefCounted> options);
 int p2p_interface_set_relay_control(Ref<RefCounted> options);

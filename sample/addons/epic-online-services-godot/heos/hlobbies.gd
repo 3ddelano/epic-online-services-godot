@@ -52,9 +52,7 @@ func _ready() -> void:
 ## Create a new lobby. Returns [HLobby] or [null]
 func create_lobby_async(opts: EOS.Lobby.CreateLobbyOptions) -> HLobby:
 	_log.debug("Creating lobby...")
-	EOS.Lobby.LobbyInterface.create_lobby(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.lobby_interface_create_lobby_callback, opts)
+	var ret = await EOS.Lobby.LobbyInterface.create_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to create lobby: %s" % EOS.result_str(ret))
 		return null
@@ -76,9 +74,7 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 	opts.lobby_id = lobby_id
 	opts.presence_enabled = presence_enabled
 	opts.local_rtc_options = local_rtc_options
-	EOS.Lobby.LobbyInterface.join_lobby_by_id(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.lobby_interface_join_lobby_by_id_callback, opts)
+	var ret = await EOS.Lobby.LobbyInterface.join_lobby_by_id(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		return null
@@ -101,9 +97,7 @@ func join_async(lobby: HLobby):
 	opts.lobby_details = lobby._lobby_details
 	opts.presence_enabled = presence_enabled
 	opts.local_rtc_options = local_rtc_options
-	EOS.Lobby.LobbyInterface.join_lobby(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.lobby_interface_join_lobby_callback, opts)
+	var ret = await EOS.Lobby.LobbyInterface.join_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		return null
@@ -203,11 +197,7 @@ func create_search(opts: EOS.Lobby.CreateLobbySearchOptions):
 func search_async(lobby_search: EOSGLobbySearch):
 	_log.debug("Searching for lobbies...")
 
-	lobby_search.find(HAuth.product_user_id)
-
-	var search_ret: Dictionary = await IEOS.lobby_search_find_callback
-	while not (is_same(search_ret.lobby_search, lobby_search) and EOS.is_operation_complete(search_ret)):
-		search_ret = await IEOS.lobby_search_find_callback
+	var search_ret: Dictionary = await lobby_search.find(HAuth.product_user_id).completed
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for lobbies: result_code=%s" % EOS.result_str(search_ret))
 		return null
@@ -275,8 +265,7 @@ func _query_member_info_async(product_user_ids: Array) -> void:
 	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
 	opts.local_user_id = HAuth.product_user_id
 	opts.product_user_ids = product_user_ids
-	EOS.Connect.ConnectInterface.query_product_user_id_mappings(HRequest.tag(opts))
-	var ret = await HRequest.wait_async(IEOS.connect_interface_query_product_user_id_mappings_callback, opts)
+	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 
 	for puid in product_user_ids:
 		_member_info_in_flight.erase(puid)

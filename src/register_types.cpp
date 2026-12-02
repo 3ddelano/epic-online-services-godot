@@ -44,6 +44,7 @@ void initialize_eosg_module(ModuleInitializationLevel p_level) {
     _mediator = memnew(EOSGPacketPeerMediator);
     Engine::get_singleton()->register_singleton("EOSGPacketPeerMediator", EOSGPacketPeerMediator::get_singleton());
 
+    ClassDB::register_class<godot::EOSGRequest>();
     ClassDB::register_abstract_class<godot::EOSGFileTransferRequest>();
     ClassDB::register_class<godot::EOSGPlayerDataStorageFileTransferRequest>();
     ClassDB::register_class<godot::EOSGTitleStorageFileTransferRequest>();

@@ -2,6 +2,9 @@
 #include "eos_logging.h"
 #include "eos_version.h"
 #include "eosg_file_transfer_request.h"
+#include "eosg_playerdatastorage_file_transfer_request.h"
+#include "eosg_request.h"
+#include "eosg_titlestorage_file_transfer_request.h"
 #include "gen/interface_sdk_includes.h"
 #include "godot_cpp/classes/engine.hpp"
 #include "godot_cpp/classes/object.hpp"
@@ -28,6 +31,12 @@ class IEOS : public Object {
 
     static IEOS *singleton;
 
+public:
+    struct PendingRequest {
+        Ref<RefCounted> options;
+        Ref<EOSGRequest> request;
+    };
+
 protected:
     static void _bind_methods();
 
@@ -42,10 +51,6 @@ protected:
     AntiCheatHandles anticheat_client_handles;
     uintptr_t anticheat_last_handle = 0;
 
-    struct PendingRequest {
-        Ref<RefCounted> options;
-        Ref<EOSGFileTransferRequest> transfer_request;
-    };
     HashMap<uint64_t, PendingRequest> pending_requests;
     uint64_t last_request_id = 0;
 
@@ -68,11 +73,10 @@ public:
         call_deferred("emit_signal", p_signal, p_args...);
     }
 
-    void *begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGFileTransferRequest> &p_transfer_request = Ref<EOSGFileTransferRequest>());
-    Ref<RefCounted> get_request(void *p_client_data) const;
-    Ref<EOSGFileTransferRequest> get_transfer_request(void *p_client_data) const;
-    void emit_transfer_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const;
-    Ref<RefCounted> finish_request(void *p_client_data, EOS_EResult p_result_code);
+    void *begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGRequest> &p_request);
+    PendingRequest get_request(void *p_client_data) const;
+    void emit_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const;
+    PendingRequest finish_request(void *p_client_data, EOS_EResult p_result_code);
     void drop_requests();
     void detach_requests();
     void detach_requests_on_tree_exit();
@@ -107,15 +111,15 @@ public:
     void _p2p_remove_notify_peer_connection_request(EOS_NotificationId callback_id);
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
 
-    Variant playerdatastorage_interface_read_file(Ref<RefCounted> options);
-    Variant playerdatastorage_interface_write_file(Ref<RefCounted> options);
+    Ref<EOSGPlayerDataStorageFileTransferRequest> playerdatastorage_interface_read_file(Ref<RefCounted> options);
+    Ref<EOSGPlayerDataStorageFileTransferRequest> playerdatastorage_interface_write_file(Ref<RefCounted> options);
 
-    Variant titlestorage_interface_read_file(Ref<RefCounted> options);
+    Ref<EOSGTitleStorageFileTransferRequest> titlestorage_interface_read_file(Ref<RefCounted> options);
 
     int rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> options);
     int rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> options);
-    void rtc_audio_interface_query_input_devices_information(Ref<RefCounted> options);
-    void rtc_audio_interface_query_output_devices_information(Ref<RefCounted> options);
+    Ref<EOSGRequest> rtc_audio_interface_query_input_devices_information(Ref<RefCounted> options);
+    Ref<EOSGRequest> rtc_audio_interface_query_output_devices_information(Ref<RefCounted> options);
     int rtc_audio_interface_send_audio(const Ref<RefCounted> &options);
 
     bool anticheat_client_interface_is_available();

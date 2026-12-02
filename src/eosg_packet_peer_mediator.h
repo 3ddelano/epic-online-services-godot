@@ -55,9 +55,7 @@ class EOSGPacketPeerMediator : public Object {
 private:
     static EOSGPacketPeerMediator *singleton;
     Callable process_frame_callback;
-    Callable connect_interface_login_callback;
-    Callable connect_interface_create_user_callback;
-    Callable connect_interface_logout_callback;
+    Callable connect_login_status_changed_callback;
     static void _bind_methods();
 
     HashMap<String, EOSGMultiplayerPeer *> active_peers;
@@ -74,9 +72,7 @@ private:
     static void EOS_CALL _on_peer_connection_interrupted(const EOS_P2P_OnPeerConnectionInterruptedInfo *data);
     static void EOS_CALL _on_remote_connection_closed(const EOS_P2P_OnRemoteConnectionClosedInfo *data);
     static void EOS_CALL _on_incoming_connection_request(const EOS_P2P_OnIncomingConnectionRequestInfo *data);
-    void _on_connect_interface_login(Dictionary data);
-    void _on_connect_interface_create_user(Dictionary data);
-    void _on_connect_interface_logout(Dictionary data);
+    void _on_connect_login_status_changed(Dictionary data);
     bool _add_connection_established_callback();
     bool _add_connection_closed_callback();
     bool _add_connection_interrupted_callback();

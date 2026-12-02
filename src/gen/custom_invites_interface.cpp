@@ -3,8 +3,8 @@
 
 using namespace godot;
 
-void IEOS::custom_invites_interface_accept_request_to_join(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+Ref<EOSGRequest> IEOS::custom_invites_interface_accept_request_to_join(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -14,16 +14,19 @@ void IEOS::custom_invites_interface_accept_request_to_join(Ref<RefCounted> p_opt
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
 
-    EOS_CustomInvites_AcceptRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options), [](const EOS_CustomInvites_AcceptRequestToJoinCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_CustomInvites_AcceptRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options, request), [](const EOS_CustomInvites_AcceptRequestToJoinCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("custom_invites_interface_accept_request_to_join_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 int IEOS::custom_invites_interface_disable_request_to_join(Ref<RefCounted> p_options) {
@@ -52,8 +55,8 @@ int IEOS::custom_invites_interface_finalize_invite(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_CustomInvites_FinalizeInvite(s_customInvitesInterface, &options));
 }
 
-void IEOS::custom_invites_interface_reject_request_to_join(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+Ref<EOSGRequest> IEOS::custom_invites_interface_reject_request_to_join(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -63,20 +66,23 @@ void IEOS::custom_invites_interface_reject_request_to_join(Ref<RefCounted> p_opt
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
 
-    EOS_CustomInvites_RejectRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options), [](const EOS_CustomInvites_RejectRequestToJoinCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_CustomInvites_RejectRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options, request), [](const EOS_CustomInvites_RejectRequestToJoinCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("custom_invites_interface_reject_request_to_join_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+Ref<EOSGRequest> IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_target_user_ids = p_options->get("target_user_ids");
     int target_user_ids_count = p_target_user_ids.size();
@@ -94,12 +100,13 @@ void IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounted> p_options
     options.TargetUserIds = target_user_ids.ptr();
     options.TargetUserIdsCount = target_user_ids_count;
 
-    EOS_CustomInvites_SendCustomInvite(s_customInvitesInterface, &options, begin_request(p_options), [](const EOS_CustomInvites_SendCustomInviteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_CustomInvites_SendCustomInvite(s_customInvitesInterface, &options, begin_request(p_options, request), [](const EOS_CustomInvites_SendCustomInviteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
 
         Array target_user_ids = Array();
@@ -107,12 +114,14 @@ void IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounted> p_options
             target_user_ids.append(eosg_product_user_id_to_string(data->TargetUserIds[i]));
         }
         ret["target_user_ids"] = target_user_ids;
-        IEOS::get_singleton()->emit_signal_deferred("custom_invites_interface_send_custom_invite_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::custom_invites_interface_send_request_to_join(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+Ref<EOSGRequest> IEOS::custom_invites_interface_send_request_to_join(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -122,16 +131,19 @@ void IEOS::custom_invites_interface_send_request_to_join(Ref<RefCounted> p_optio
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
 
-    EOS_CustomInvites_SendRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options), [](const EOS_CustomInvites_SendRequestToJoinCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_CustomInvites_SendRequestToJoin(s_customInvitesInterface, &options, begin_request(p_options, request), [](const EOS_CustomInvites_SendRequestToJoinCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("custom_invites_interface_send_request_to_join_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 int IEOS::custom_invites_interface_set_custom_invite(Ref<RefCounted> p_options) {

@@ -91,8 +91,8 @@ int IEOS::rtc_interface_add_notify_room_statistics_updated(Ref<RefCounted> p_opt
     }));
 }
 
-void IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcInterface);
+Ref<EOSGRequest> IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString participant_id = VARIANT_TO_CHARSTRING(p_options->get("participant_id"));
@@ -105,22 +105,25 @@ void IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options) {
     options.ParticipantId = eosg_string_to_product_user_id(participant_id.get_data());
     options.bBlocked = static_cast<bool>(p_options->get("blocked")) ? EOS_TRUE : EOS_FALSE;
 
-    EOS_RTC_BlockParticipant(s_rtcInterface, &options, begin_request(p_options), [](const EOS_RTC_BlockParticipantCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTC_BlockParticipant(s_rtcInterface, &options, begin_request(p_options, request), [](const EOS_RTC_BlockParticipantCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_interface_block_participant_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcInterface);
+Ref<EOSGRequest> IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString client_base_url = VARIANT_TO_CHARSTRING(p_options->get("client_base_url"));
@@ -139,12 +142,13 @@ void IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
     options.bManualAudioInputEnabled = static_cast<bool>(p_options->get("manual_audio_input_enabled")) ? EOS_TRUE : EOS_FALSE;
     options.bManualAudioOutputEnabled = static_cast<bool>(p_options->get("manual_audio_output_enabled")) ? EOS_TRUE : EOS_FALSE;
 
-    EOS_RTC_JoinRoom(s_rtcInterface, &options, begin_request(p_options), [](const EOS_RTC_JoinRoomCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTC_JoinRoom(s_rtcInterface, &options, begin_request(p_options, request), [](const EOS_RTC_JoinRoomCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
 
@@ -156,12 +160,14 @@ void IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
             room_options.append(room_option_dict);
         }
         ret["room_options"] = room_options;
-        IEOS::get_singleton()->emit_signal_deferred("rtc_interface_join_room_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_interface_leave_room(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcInterface);
+Ref<EOSGRequest> IEOS::rtc_interface_leave_room(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -171,16 +177,19 @@ void IEOS::rtc_interface_leave_room(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    EOS_RTC_LeaveRoom(s_rtcInterface, &options, begin_request(p_options), [](const EOS_RTC_LeaveRoomCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTC_LeaveRoom(s_rtcInterface, &options, begin_request(p_options, request), [](const EOS_RTC_LeaveRoomCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_interface_leave_room_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 void IEOS::rtc_interface_remove_notify_disconnected(int p_notification_id) {

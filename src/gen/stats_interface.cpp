@@ -54,8 +54,8 @@ int IEOS::stats_interface_get_stats_count(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_Stats_GetStatsCount(s_statsInterface, &options));
 }
 
-void IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_statsInterface);
+Ref<EOSGRequest> IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     Array p_stats = p_options->get("stats");
@@ -80,20 +80,23 @@ void IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
     options.Stats = stats.ptr();
     options.StatsCount = stats_count;
 
-    EOS_Stats_IngestStat(s_statsInterface, &options, begin_request(p_options), [](const EOS_Stats_IngestStatCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Stats_IngestStat(s_statsInterface, &options, begin_request(p_options, request), [](const EOS_Stats_IngestStatCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("stats_interface_ingest_stat_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::stats_interface_query_stats(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_statsInterface);
+Ref<EOSGRequest> IEOS::stats_interface_query_stats(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     Array p_stat_names = p_options->get("stat_names");
@@ -114,14 +117,17 @@ void IEOS::stats_interface_query_stats(Ref<RefCounted> p_options) {
     options.StatNames = stat_names;
     options.StatNamesCount = stat_names_count;
 
-    EOS_Stats_QueryStats(s_statsInterface, &options, begin_request(p_options), [](const EOS_Stats_OnQueryStatsCompleteCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Stats_QueryStats(s_statsInterface, &options, begin_request(p_options, request), [](const EOS_Stats_OnQueryStatsCompleteCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("stats_interface_query_stats_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

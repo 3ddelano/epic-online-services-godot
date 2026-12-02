@@ -34,8 +34,7 @@ func _on_query_sanctions():
 	status_label.text = "Querying sanctions..."
 
 	var query_opts = EOS.Sanctions.QueryActivePlayerSanctionsOptions.new()
-	EOS.Sanctions.SanctionsInterface.query_active_player_sanctions(query_opts)
-	var ret: Dictionary = await IEOS.sanctions_interface_query_active_player_sanctions_callback
+	var ret: Dictionary = await EOS.Sanctions.SanctionsInterface.query_active_player_sanctions(query_opts).completed
 	refresh_btn.disabled = false
 	if not EOS.is_success(ret):
 		status_label.text = "Query Failed: " + EOS.result_str(ret)
@@ -72,8 +71,7 @@ func _on_appeal_btn_pressed():
 	var opts = EOS.Sanctions.CreatePlayerSanctionAppealOptions.new()
 	opts.reference_id = reference_id_line_edit.text.strip_edges()
 	opts.reason = reason_btn.get_selected_id()
-	EOS.Sanctions.SanctionsInterface.create_player_sanction_appeal(opts)
-	var ret: Dictionary = await IEOS.sanctions_interface_create_player_sanction_appeal_callback
+	var ret: Dictionary = await EOS.Sanctions.SanctionsInterface.create_player_sanction_appeal(opts).completed
 	_on_reference_id_text_changed(reference_id_line_edit.text)
 	if not EOS.is_success(ret):
 		appeal_status_label.text = "Appeal Failed: " + EOS.result_str(ret)

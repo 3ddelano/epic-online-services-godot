@@ -1,11 +1,10 @@
 #pragma once
-#include "godot_cpp/classes/ref_counted.hpp"
-#include "godot_cpp/variant/callable_method_pointer.hpp"
+#include "eosg_request.h"
 
 namespace godot {
 
-class EOSGFileTransferRequest : public RefCounted {
-    GDCLASS(EOSGFileTransferRequest, RefCounted)
+class EOSGFileTransferRequest : public EOSGRequest {
+    GDCLASS(EOSGFileTransferRequest, EOSGRequest)
 
 private:
     static void _bind_methods() {
@@ -23,12 +22,7 @@ private:
         ADD_SIGNAL(MethodInfo("read_file_data", PropertyInfo(Variant::DICTIONARY, "data")));
         ADD_SIGNAL(MethodInfo("write_file_data", PropertyInfo(Variant::DICTIONARY, "data")));
         ADD_SIGNAL(MethodInfo("file_transfer_progress", PropertyInfo(Variant::DICTIONARY, "data")));
-        ADD_SIGNAL(MethodInfo("completed", PropertyInfo(Variant::DICTIONARY, "data")));
     };
-
-    void _emit_kept_alive(const Variant &p_self, const StringName &p_signal, const Dictionary &p_data) {
-        emit_signal(p_signal, p_data);
-    }
 
 public:
     virtual int get_file_request_state() {
@@ -39,10 +33,6 @@ public:
     }
     virtual int cancel_request() {
         return -1;
-    }
-
-    void emit_signal_deferred(const StringName &p_signal, const Dictionary &p_data) {
-        callable_mp(this, &EOSGFileTransferRequest::_emit_kept_alive).call_deferred(Ref<EOSGFileTransferRequest>(this), p_signal, p_data);
     }
 
     EOSGFileTransferRequest(){};

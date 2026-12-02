@@ -7,7 +7,7 @@ def snake_var(wrapper):
     return snake(wrapper.removeprefix("EOSG"))
 
 
-RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "int", "id": "String", "async": "void",
+RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "int", "id": "String", "async": "Ref<EOSGRequest>",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
                 "bytes_out": "Dictionary"}
 
@@ -32,7 +32,7 @@ def _callback_lines(field):
     if field.type == "handle":
         return [f'ret["{field.name}"] = {field.handle.converter}(data->{field.field});']
     if field.type == "echo":
-        return [f'ret["{field.name}"] = client_data->get("{field.name}");']
+        return [f'ret["{field.name}"] = pending.options->get("{field.name}");']
     if field.type == "anticheat_handle":
         return [f'ret["{field.name}"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->{field.handle_map}, data->{field.field});']
     if field.type == "struct":
@@ -188,31 +188,31 @@ def _call_and_return(ctx, function):
     body = [
         "Dictionary ret;",
         'ret["result_code"] = static_cast<int>(data->ResultCode);',
-        "Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);",
-        "ERR_FAIL_NULL(client_data);",
-        *(['ret["client_data"] = Variant();', f'ret["{function.self_key}"] = client_data;'] if function.self_key
-          else ['ret["client_data"] = client_data->get("client_data");']),
+        "IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);",
+        "ERR_FAIL_NULL(pending.request);",
         *fields,
-        *(['ret["success"] = data->ResultCode == EOS_EResult::EOS_Success;',
-           'ret["pending"] = EOS_EResult_IsOperationComplete(data->ResultCode) == EOS_FALSE;'] if function.pending else []),
-        f'IEOS::get_singleton()->emit_signal_deferred("{function.signal}", ret);',
+        "pending.request->complete(ret);",
     ]
-    request_object = "Ref<RefCounted>(this)" if function.self_key else "p_options"
+    request_object = "Ref<RefCounted>(this)" if ctx.ieos else "p_options"
+    start = ["", "Ref<EOSGRequest> request;", "request.instantiate();"]
     if not function.async_result:
-        call = f"{eos_function}({ctx.handle}, &options, {ctx.ieos}begin_request({request_object}), [](const {callback_info} *data) {{"
-        return ["", call, *_indent(body), "});"]
-    call = f"EOS_EResult res = {eos_function}({ctx.handle}, &options, request, [](const {callback_info} *data) {{"
+        call = f"{eos_function}({ctx.handle}, &options, {ctx.ieos}begin_request({request_object}, request), [](const {callback_info} *data) {{"
+        return [*start, call, *_indent(body), "});", "", "return request;"]
+    call = f"EOS_EResult res = {eos_function}({ctx.handle}, &options, request_id, [](const {callback_info} *data) {{"
     return [
-        "",
-        f"void *request = {ctx.ieos}begin_request({request_object});",
+        *start,
+        f"void *request_id = {ctx.ieos}begin_request({request_object}, request);",
         call,
         *_indent(body),
         "});",
         "if (res != EOS_EResult::EOS_Success) {",
-        f"{INDENT}{ctx.ieos}finish_request(request, res);",
+        f"{INDENT}{ctx.ieos}finish_request(request_id, res);",
+        f"{INDENT}Dictionary ret;",
+        f'{INDENT}ret["result_code"] = static_cast<int>(res);',
+        f"{INDENT}request->complete(ret);",
         "}",
         "",
-        "return static_cast<int>(res);",
+        "return request;",
     ]
 
 
