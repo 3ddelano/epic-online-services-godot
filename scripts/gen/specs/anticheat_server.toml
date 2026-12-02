@@ -1,6 +1,6 @@
 name = "AntiCheatServer"
 prefix = "anticheat_server"
-manual = ["AddNotifyClientActionRequired", "AddNotifyClientAuthStatusChanged", "AddNotifyMessageToClient", "LogEvent", "ProtectMessage", "UnprotectMessage"]
+manual = ["AddNotifyClientActionRequired", "AddNotifyClientAuthStatusChanged", "AddNotifyMessageToClient"]
 
 [shared_enums]
 AntiCheatCommonClientFlags = "EOS_EAntiCheatCommonClientFlags"
@@ -16,6 +16,9 @@ AntiCheatCommonPlayerTakeDamageSource = "EOS_EAntiCheatCommonPlayerTakeDamageSou
 AntiCheatCommonPlayerTakeDamageType = "EOS_EAntiCheatCommonPlayerTakeDamageType"
 
 [functions]
+LogEvent = {}
+ProtectMessage = {}
+UnprotectMessage = {}
 BeginSession = { defaults = { RegisterTimeoutSeconds = 60 }, optional = ["LocalUserId", "ServerName"] }
 EndSession = {}
 GetProtectMessageOutputLength = {}

@@ -10,7 +10,7 @@ OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "ep
 ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "EOS_Bool": "bool", "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle",
                  "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat", "EOS_ProductUserId": "product_user_id",
                  "EOS_EpicAccountId": "epic_account_id"}
-ARRAY_ELEMENT_TYPES = ("string", "int32", "uint32", "bool", "enum")
+ARRAY_ELEMENT_TYPES = ("string", "int32", "uint32", "bool", "enum", "variant")
 OPTIONAL_ELEMENT_TYPES = ("string", "product_user_id", "epic_account_id")
 INTEGER_ELEMENT_TYPES = ("int32", "uint32", "enum")
 OPTIONAL_C_TYPES = ("const char*", "EOS_ProductUserId", "EOS_EpicAccountId", "EOS_AntiCheatCommon_Vec3f*", "EOS_AntiCheatCommon_Quat*")
@@ -25,9 +25,13 @@ STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "ep
                 "uint8_t": "value", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "uint64_t": "value", "double": "value"}
 STRUCT_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const uint32_t*": "uint32_array"}
 VARIANT_UNIONS = {"EOS_EAttributeType": {"AsBool": "EOS_AT_BOOLEAN", "AsInt64": "EOS_AT_INT64", "AsDouble": "EOS_AT_DOUBLE", "AsUtf8": "EOS_AT_STRING"},
-                  "EOS_EPresenceModificationTemplateType": {"AsInt32": "EOS_PMT_INT", "AsStringId": "EOS_PMT_STRING"}}
-VARIANT_MEMBER_TYPES = {"int64_t": "int64", "int32_t": "int32", "double": "double", "EOS_Bool": "bool", "const char*": "string"}
-VARIANT_GODOT_TYPES = {"int64": "int", "int32": "int", "double": "float", "bool": "bool", "string": "String"}
+                  "EOS_EPresenceModificationTemplateType": {"AsInt32": "EOS_PMT_INT", "AsStringId": "EOS_PMT_STRING"},
+                  "EOS_EAntiCheatCommonEventParamType": {"Int64": "EOS_ACCEPT_Int64", "Float": "EOS_ACCEPT_Float", "String": "EOS_ACCEPT_String",
+                                                         "Vec3f": "EOS_ACCEPT_Vector3f", "Quat": "EOS_ACCEPT_Quat"}}
+VARIANT_MEMBER_TYPES = {"int64_t": "int64", "int32_t": "int32", "double": "double", "float": "float32", "EOS_Bool": "bool", "const char*": "string",
+                        "EOS_AntiCheatCommon_Vec3f": "vec3f", "EOS_AntiCheatCommon_Quat": "quat"}
+VARIANT_GODOT_TYPES = {"int64": "int", "int32": "int", "double": "float", "float32": "float", "bool": "bool", "string": "String",
+                       "vec3f": "Vector3", "quat": "Quaternion"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 BYTES_TYPE = "const void*"
 BYTES_LENGTH_SUFFIXES = ("LengthBytes", "SizeBytes")
@@ -103,6 +107,7 @@ class OptionField:
     nullable: bool = False
     variant: VariantUnion | None = None
     shape: str | None = None
+    path: bool = False
 
 
 @dataclass(frozen=True)
@@ -608,11 +613,11 @@ def _variant_unions(sdk, fields, where):
         if mapping is None:
             continue
         names = {m.name for m in field.members}
-        if names != set(mapping):
-            raise SpecError(f"{where}.{field.name}: union members {sorted(names)} do not match {sorted(mapping)}")
+        if not set(mapping) <= names:
+            raise SpecError(f"{where}.{field.name}: VARIANT_UNIONS maps {sorted(set(mapping) - names)}, which are not members of the union")
         enum_members = {m.name for m in sdk.enum(sdk.resolve(tag.type))}
         members = []
-        for member in field.members:
+        for member in (m for m in field.members if m.name in mapping):
             if member.type not in VARIANT_MEMBER_TYPES:
                 raise SpecError(f"{where}.{field.name}.{member.name}: unsupported union member type {member.type!r}")
             if mapping[member.name] not in enum_members:
@@ -737,7 +742,7 @@ class _Structs:
 
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "signal", "buffer_length",
-                 "skip", "null_result", "rename", "release_handle", "classes", "nullable", "pending", "api_version")
+                 "skip", "null_result", "rename", "release_handle", "classes", "nullable", "pending", "api_version", "paths")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
 OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "default_options", "classes")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
@@ -825,6 +830,11 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
                 raise SpecError(f"{eos_name}.{param.name}: add {c_type} to the enums table of the spec")
             outs.append(Output(None, lower_first(param.name), key or snake(param.name.removeprefix("Out")), enum, c_type))
         out = outs[0]
+    elif (declaration.result == "EOS_EResult" and len(params) == 4 and params[2].type == "void*" and params[3].type == "uint32_t*"
+          and sdk.struct(options_struct).field(f"{params[2].name}SizeBytes")):
+        kind = "bytes_out"
+        out = Output(None, lower_first(params[2].name), snake(params[2].name), c_type=f"{params[2].name}SizeBytes")
+        outs = [out, Output(None, lower_first(params[3].name), snake(params[3].name))]
     elif (declaration.result in ("void", "EOS_EResult", NOTIFICATION_ID) and len(params) == 4 and params[2].type == "void*"
           and params[3].type.removeprefix("const ") in sdk.callbacks):
         kind = "notify" if declaration.result == NOTIFICATION_ID else "async"
@@ -846,8 +856,14 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
                        tuple(spec["optional"] or ()), spec["docs"] or {}, constants, enums, where, tuple(spec["skip"] or ()),
                        spec["classes"], tuple(spec["nullable"] or ()))
+    options = _shaped(options, owner.is_handle)
     if owner.is_handle:
         options = _param_options(options, where)
+    paths = set(spec["paths"] or ())
+    unknown = sorted(paths - {o.field for o in options if o.type == "string"})
+    if unknown:
+        raise SpecError(f"{where}: paths {unknown} are not string options of {options_struct}")
+    options = tuple(replace(o, path=o.field in paths) for o in options)
     released = None
     if spec["release_handle"] is not None:
         released = next((o for o in options if o.field == spec["release_handle"] and o.type == "anticheat_handle"), None)
@@ -907,11 +923,18 @@ def _param_options(options, where):
             unsupported = [f.field for f in option.element.fields if f.type not in PARAM_KINDS]
             if unsupported:
                 raise SpecError(f"{where}.{option.field}: fields {unsupported} are not supported as handle method parameters")
+        result.append(option)
+    return tuple(result)
+
+
+def _shaped(options, plain):
+    result = []
+    for option in options:
         if option.type == "struct_array":
-            names = sorted(f.field for f in option.element.fields)
-            if names == ["Key", "Value"] and all(f.type == "string" for f in option.element.fields):
+            fields = option.element.fields
+            if plain and sorted(f.field for f in fields) == ["Key", "Value"] and all(f.type == "string" for f in fields):
                 option = replace(option, shape="map")
-            elif len(names) == 1:
+            elif len(fields) == 1 and (plain or fields[0].type == "variant"):
                 option = replace(option, shape="list")
         result.append(option)
     return tuple(result)

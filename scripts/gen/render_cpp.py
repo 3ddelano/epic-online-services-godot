@@ -13,7 +13,8 @@ SCALAR_KINDS = ("int32", "uint32", "uint16", "int64", "uint64", "float", "bool",
 VECTOR_TYPES = {"vec3f": ("EOS_AntiCheatCommon_Vec3f", "eosg_variant_to_anticheat_vec3f"), "quat": ("EOS_AntiCheatCommon_Quat", "eosg_variant_to_anticheat_quat")}
 
 RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "int", "id": "String", "async": "void",
-                "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary"}
+                "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
+                "bytes_out": "Dictionary"}
 
 
 @dataclass(frozen=True)
@@ -40,7 +41,7 @@ def _file(lines):
 
 
 def _failure(function):
-    if function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result"):
+    if function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
         return "{}"
     if function.kind == "count" and function.null_result:
         return f"static_cast<int>({function.return_enum.c_type}::{function.null_result})"
@@ -82,6 +83,8 @@ def _option_locals(ctx, option, function):
             _fail_null(function, n, f"{where} is null."),
             _fail_null(function, f"{n}->get_internal()", f"{where} has no EOS handle."),
         ]
+    if option.type == "string" and option.path:
+        return [f"CharString {n} = ProjectSettings::get_singleton()->globalize_path(String::utf8(VARIANT_TO_CHARSTRING({ctx.get(n)}).get_data())).utf8();"]
     if option.type in ("string", "product_user_id", "epic_account_id", "union", "anticheat_handle"):
         return [f"CharString {n} = VARIANT_TO_CHARSTRING({ctx.get(n)});"]
     if option.type in ("string_array", "struct_array", "product_user_id_array", "uint32_array"):
@@ -140,13 +143,15 @@ def _element_value(field, source):
 
 
 VARIANT_TYPES = {"bool": ("Variant::BOOL", "bool"), "int64": ("Variant::INT", "int"), "int32": ("Variant::INT", "int"),
-                 "double": ("Variant::FLOAT", "float"), "string": ("Variant::STRING", "String")}
+                 "double": ("Variant::FLOAT", "float"), "float32": ("Variant::FLOAT", "float"), "string": ("Variant::STRING", "String"),
+                 "vec3f": ("Variant::VECTOR3", "Vector3"), "quat": ("Variant::QUATERNION", "Quaternion")}
 VARIANT_ASSIGN = {"bool": "static_cast<bool>({}) ? EOS_TRUE : EOS_FALSE", "int64": "static_cast<int64_t>({})",
-                  "int32": "static_cast<int32_t>(static_cast<int64_t>({}))", "double": "static_cast<double>({})"}
+                  "int32": "static_cast<int32_t>(static_cast<int64_t>({}))", "double": "static_cast<double>({})",
+                  "float32": "static_cast<float>({})", "vec3f": "eosg_variant_to_anticheat_vec3f({})", "quat": "eosg_variant_to_anticheat_quat({})"}
 
 
-def _variant_assignments(function, target, field_name, union, source, holder):
-    lines = [f"CharString {holder};"]
+def _variant_assignments(function, target, field_name, union, source, holder, declare=True):
+    lines = [f"CharString {holder};"] if declare and any(kind == "string" for _, kind, _ in union.members) else []
     for i, (member, kind, tag) in enumerate(union.members):
         check = f"{source}.get_type() == {VARIANT_TYPES[kind][0]}"
         if kind == "string":
@@ -157,13 +162,15 @@ def _variant_assignments(function, target, field_name, union, source, holder):
         lines += [f"{'} else ' if i else ''}if ({check}) {{", f"{INDENT}{target}.{union.tag} = {union.tag_type}::{tag};", *_indent(value)]
     names = [VARIANT_TYPES[kind][1] for _, kind, _ in union.members]
     expected = " or ".join([", ".join(dict.fromkeys(names[:-1])), names[-1]] if len(names) > 1 else names)
-    return [*lines, "} else {", f"{INDENT}{_fail_msg(function, f'{field_name.lower()} must be {expected}.')}", "}"]
+    return [*lines, "} else {", f"{INDENT}{_fail_msg(function, f'{snake(field_name)} must be {expected}.')}", "}"]
 
 
-def _struct_array_setup(option):
+def _struct_array_setup(option, function):
     n, item, element = option.name, f"p_{option.item}", option.element
     strings = [f for f in element.fields if f.type == "string"]
-    prelude, loop = [], []
+    variants = [f for f in element.fields if f.type == "variant" and any(kind == "string" for _, kind, _ in f.variant.members)]
+    prelude, loop = [f"Vector<CharString> {n}_{f.name}_strings;" for f in variants], []
+    prelude += [f"{n}_{f.name}_strings.resize({n}_count);" for f in variants]
     if option.shape == "map":
         prelude = [f"Array {n}_keys = p_{n}.keys();"]
         sources = {"key": f"{n}_keys[i]", "value": f"p_{n}[{n}_keys[i]]"}
@@ -176,6 +183,10 @@ def _struct_array_setup(option):
     if element.api_version:
         loop.append(f"{n}[i].ApiVersion = {element.api_version};")
     for field in element.fields:
+        if field.type == "variant":
+            holder = f"{n}_{field.name}_strings.write[i]"
+            loop += _variant_assignments(function, f"{n}[i]", field.field, field.variant, sources[field.name], holder, declare=False)
+            continue
         value = f"{plural(field.name)}[i]" if field.type == "string" else _element_value(field, sources[field.name])
         loop.append(f"{n}[i].{field.field} = {value};")
     return [
@@ -191,7 +202,7 @@ def _struct_array_setup(option):
 
 def _option_setup(ctx, option, function):
     if option.type == "struct_array":
-        return _struct_array_setup(option)
+        return _struct_array_setup(option, function)
     if option.type == "struct":
         n, element = option.name, option.element
         lines = [f"{element.c_type} {n};", f"memset(&{n}, 0, sizeof({n}));"]
@@ -435,6 +446,26 @@ def _call_and_return(ctx, function):
             f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? {out.converter}(&{out.var}) : Variant();',
             "return ret;",
         ]
+    if function.kind == "bytes_out":
+        buffer, written = function.outs
+        return [
+            "",
+            f"PackedByteArray {buffer.var};",
+            f"{buffer.var}.resize(options.{buffer.c_type});",
+            f"uint32_t {written.var} = 0;",
+            f"EOS_EResult res = {eos_function}({ctx.handle}, &options, {buffer.var}.ptrw(), &{written.var});",
+            "",
+            "Dictionary ret;",
+            'ret["result_code"] = static_cast<int>(res);',
+            f'ret["{buffer.key}"] = Variant();',
+            f'ret["{written.key}"] = 0;',
+            "if (res == EOS_EResult::EOS_Success) {",
+            f"{INDENT}{buffer.var}.resize(MIN({written.var}, options.{buffer.c_type}));",
+            f'{INDENT}ret["{buffer.key}"] = {buffer.var};',
+            f'{INDENT}ret["{written.key}"] = {written.var};',
+            "}",
+            "return ret;",
+        ]
     if function.kind == "get":
         lines = [""] + [f"{out.c_type} {out.var} = {{}};" for out in function.outs]
         lines += [
@@ -640,7 +671,8 @@ def _struct_value(field, source):
 
 
 ARRAY_ITEMS = {"string_array": "EOSG_GET_STRING({})", "uint32_array": "static_cast<int64_t>({})"}
-VARIANT_VALUES = {"bool": "EOSG_GET_BOOL({})", "string": "EOSG_GET_STRING({})", "int64": "{}", "int32": "{}", "double": "{}"}
+VARIANT_VALUES = {"bool": "EOSG_GET_BOOL({})", "string": "EOSG_GET_STRING({})", "int64": "{}", "int32": "{}", "double": "{}", "float32": "{}",
+                  "vec3f": "Vector3({0}.x, {0}.y, {0}.z)", "quat": "Quaternion({0}.x, {0}.y, {0}.z, {0}.w)"}
 
 
 def _array_lines(target, key, count, source, index, item):
