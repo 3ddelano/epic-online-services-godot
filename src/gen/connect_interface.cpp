@@ -97,8 +97,8 @@ Dictionary IEOS::connect_interface_copy_product_user_info(Ref<RefCounted> p_opti
     return ret;
 }
 
-void IEOS::connect_interface_create_device_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_create_device_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString device_model = VARIANT_TO_CHARSTRING(p_options->get("device_model"));
 
     EOS_Connect_CreateDeviceIdOptions options;
@@ -106,52 +106,61 @@ void IEOS::connect_interface_create_device_id(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_CONNECT_CREATEDEVICEID_API_LATEST;
     options.DeviceModel = device_model.get_data();
 
-    EOS_Connect_CreateDeviceId(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_CreateDeviceIdCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_CreateDeviceId(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_CreateDeviceIdCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_create_device_id_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_create_user(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_create_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
-    ERR_FAIL_NULL_MSG(continuance_token, "CreateUserOptions.continuance_token is null.");
-    ERR_FAIL_NULL_MSG(continuance_token->get_internal(), "CreateUserOptions.continuance_token has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(continuance_token, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "CreateUserOptions.continuance_token is null.");
+    ERR_FAIL_NULL_V_MSG(continuance_token->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "CreateUserOptions.continuance_token has no EOS handle.");
 
     EOS_Connect_CreateUserOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CONNECT_CREATEUSER_API_LATEST;
     options.ContinuanceToken = continuance_token->get_internal();
 
-    EOS_Connect_CreateUser(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_CreateUserCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_CreateUser(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_CreateUserCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_create_user_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_delete_device_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_delete_device_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     EOS_Connect_DeleteDeviceIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CONNECT_DELETEDEVICEID_API_LATEST;
 
-    EOS_Connect_DeleteDeviceId(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_DeleteDeviceIdCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_DeleteDeviceId(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_DeleteDeviceIdCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_delete_device_id_callback", ret);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 String IEOS::connect_interface_get_external_account_mapping(Ref<RefCounted> p_options) {
@@ -220,12 +229,12 @@ Dictionary IEOS::connect_interface_get_product_user_id_mapping(Ref<RefCounted> p
     return ret;
 }
 
-void IEOS::connect_interface_link_account(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_link_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
-    ERR_FAIL_NULL_MSG(continuance_token, "LinkAccountOptions.continuance_token is null.");
-    ERR_FAIL_NULL_MSG(continuance_token->get_internal(), "LinkAccountOptions.continuance_token has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(continuance_token, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "LinkAccountOptions.continuance_token is null.");
+    ERR_FAIL_NULL_V_MSG(continuance_token->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "LinkAccountOptions.continuance_token has no EOS handle.");
 
     EOS_Connect_LinkAccountOptions options;
     memset(&options, 0, sizeof(options));
@@ -233,19 +242,22 @@ void IEOS::connect_interface_link_account(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.ContinuanceToken = continuance_token->get_internal();
 
-    EOS_Connect_LinkAccount(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_LinkAccountCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_LinkAccount(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_LinkAccountCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_link_account_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_login(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_login(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Variant p_credentials = p_options->get("credentials");
     CharString credentials_token = VARIANT_TO_CHARSTRING(p_credentials.get("token"));
     Variant p_user_login_info = p_options->get("user_login_info");
@@ -279,22 +291,23 @@ void IEOS::connect_interface_login(Ref<RefCounted> p_options) {
         options.UserLoginInfo = &user_login_info;
     }
 
-    EOS_Connect_Login(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_LoginCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_Login(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_LoginCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["continuance_token"] = eosg_connect_continuance_token_to_wrapper(data->ContinuanceToken);
-        ret["success"] = data->ResultCode == EOS_EResult::EOS_Success;
-        ret["pending"] = EOS_EResult_IsOperationComplete(data->ResultCode) == EOS_FALSE;
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_login_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Connect_LogoutOptions options;
@@ -302,19 +315,22 @@ void IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_CONNECT_LOGOUT_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    EOS_Connect_Logout(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_LogoutCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_Logout(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_LogoutCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_logout_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_query_external_account_mappings(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_query_external_account_mappings(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_external_account_ids = p_options->get("external_account_ids");
     int external_account_ids_count = p_external_account_ids.size();
@@ -332,19 +348,22 @@ void IEOS::connect_interface_query_external_account_mappings(Ref<RefCounted> p_o
     options.ExternalAccountIds = external_account_ids;
     options.ExternalAccountIdCount = external_account_ids_count;
 
-    EOS_Connect_QueryExternalAccountMappings(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_QueryExternalAccountMappingsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_QueryExternalAccountMappings(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_QueryExternalAccountMappingsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_query_external_account_mappings_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_query_product_user_id_mappings(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_query_product_user_id_mappings(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_product_user_ids = p_options->get("product_user_ids");
     int product_user_ids_count = p_product_user_ids.size();
@@ -362,19 +381,22 @@ void IEOS::connect_interface_query_product_user_id_mappings(Ref<RefCounted> p_op
     options.ProductUserIds = product_user_ids.ptr();
     options.ProductUserIdCount = product_user_ids_count;
 
-    EOS_Connect_QueryProductUserIdMappings(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_QueryProductUserIdMappingsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_QueryProductUserIdMappings(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_QueryProductUserIdMappingsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_query_product_user_id_mappings_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_transfer_device_id_account(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_transfer_device_id_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString primary_local_user_id = VARIANT_TO_CHARSTRING(p_options->get("primary_local_user_id"));
     CharString local_device_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_device_user_id"));
     CharString product_user_id_to_preserve = VARIANT_TO_CHARSTRING(p_options->get("product_user_id_to_preserve"));
@@ -386,19 +408,22 @@ void IEOS::connect_interface_transfer_device_id_account(Ref<RefCounted> p_option
     options.LocalDeviceUserId = eosg_string_to_product_user_id(local_device_user_id.get_data());
     options.ProductUserIdToPreserve = eosg_string_to_product_user_id(product_user_id_to_preserve.get_data());
 
-    EOS_Connect_TransferDeviceIdAccount(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_TransferDeviceIdAccountCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_TransferDeviceIdAccount(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_TransferDeviceIdAccountCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_transfer_device_id_account_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_unlink_account(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_unlink_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Connect_UnlinkAccountOptions options;
@@ -406,19 +431,22 @@ void IEOS::connect_interface_unlink_account(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_CONNECT_UNLINKACCOUNT_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    EOS_Connect_UnlinkAccount(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_UnlinkAccountCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_UnlinkAccount(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_UnlinkAccountCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_unlink_account_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_connectInterface);
+Ref<EOSGRequest> IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Variant p_id_token = p_options->get("id_token");
     CharString id_token_product_user_id = VARIANT_TO_CHARSTRING(p_id_token.get("product_user_id"));
     CharString id_token_json_web_token = VARIANT_TO_CHARSTRING(p_id_token.get("json_web_token"));
@@ -434,12 +462,13 @@ void IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_CONNECT_VERIFYIDTOKEN_API_LATEST;
     options.IdToken = &id_token;
 
-    EOS_Connect_VerifyIdToken(s_connectInterface, &options, begin_request(p_options), [](const EOS_Connect_VerifyIdTokenCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Connect_VerifyIdToken(s_connectInterface, &options, begin_request(p_options, request), [](const EOS_Connect_VerifyIdTokenCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["product_user_id"] = eosg_product_user_id_to_string(data->ProductUserId);
         ret["is_account_info_present"] = EOSG_GET_BOOL(data->bIsAccountInfoPresent);
         ret["account_id_type"] = static_cast<int>(data->AccountIdType);
@@ -450,8 +479,10 @@ void IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_options) {
         ret["product_id"] = EOSG_GET_STRING(data->ProductId);
         ret["sandbox_id"] = EOSG_GET_STRING(data->SandboxId);
         ret["deployment_id"] = EOSG_GET_STRING(data->DeploymentId);
-        IEOS::get_singleton()->emit_signal_deferred("connect_interface_verify_id_token_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 void IEOS::connect_interface_register_notifications() {

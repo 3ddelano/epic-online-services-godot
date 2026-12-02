@@ -36,8 +36,8 @@ Dictionary IEOS::progression_snapshot_interface_begin_snapshot(Ref<RefCounted> p
     return ret;
 }
 
-void IEOS::progression_snapshot_interface_delete_snapshot(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_progressionSnapshotInterface);
+Ref<EOSGRequest> IEOS::progression_snapshot_interface_delete_snapshot(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_ProgressionSnapshot_DeleteSnapshotOptions options;
@@ -45,15 +45,18 @@ void IEOS::progression_snapshot_interface_delete_snapshot(Ref<RefCounted> p_opti
     options.ApiVersion = EOS_PROGRESSIONSNAPSHOT_DELETESNAPSHOT_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    EOS_ProgressionSnapshot_DeleteSnapshot(s_progressionSnapshotInterface, &options, begin_request(p_options), [](const EOS_ProgressionSnapshot_DeleteSnapshotCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_ProgressionSnapshot_DeleteSnapshot(s_progressionSnapshotInterface, &options, begin_request(p_options, request), [](const EOS_ProgressionSnapshot_DeleteSnapshotCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("progression_snapshot_interface_delete_snapshot_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 int IEOS::progression_snapshot_interface_end_snapshot(Ref<RefCounted> p_options) {
@@ -66,20 +69,23 @@ int IEOS::progression_snapshot_interface_end_snapshot(Ref<RefCounted> p_options)
     return static_cast<int>(EOS_ProgressionSnapshot_EndSnapshot(s_progressionSnapshotInterface, &options));
 }
 
-void IEOS::progression_snapshot_interface_submit_snapshot(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_progressionSnapshotInterface);
+Ref<EOSGRequest> IEOS::progression_snapshot_interface_submit_snapshot(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     EOS_ProgressionSnapshot_SubmitSnapshotOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PROGRESSIONSNAPSHOT_SUBMITSNAPSHOT_API_LATEST;
     options.SnapshotId = static_cast<uint32_t>(static_cast<int>(p_options->get("snapshot_id")));
 
-    EOS_ProgressionSnapshot_SubmitSnapshot(s_progressionSnapshotInterface, &options, begin_request(p_options), [](const EOS_ProgressionSnapshot_SubmitSnapshotCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_ProgressionSnapshot_SubmitSnapshot(s_progressionSnapshotInterface, &options, begin_request(p_options, request), [](const EOS_ProgressionSnapshot_SubmitSnapshotCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["snapshot_id"] = data->SnapshotId;
-        IEOS::get_singleton()->emit_signal_deferred("progression_snapshot_interface_submit_snapshot_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

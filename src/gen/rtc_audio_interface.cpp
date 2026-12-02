@@ -115,8 +115,8 @@ int IEOS::rtc_audio_interface_get_output_devices_count(Ref<RefCounted> p_options
     return static_cast<int>(EOS_RTCAudio_GetOutputDevicesCount(s_rtcAudioInterface, &options));
 }
 
-void IEOS::rtc_audio_interface_register_platform_user(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_register_platform_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString platform_user_id = VARIANT_TO_CHARSTRING(p_options->get("platform_user_id"));
 
     EOS_RTCAudio_RegisterPlatformUserOptions options;
@@ -124,15 +124,18 @@ void IEOS::rtc_audio_interface_register_platform_user(Ref<RefCounted> p_options)
     options.ApiVersion = EOS_RTCAUDIO_REGISTERPLATFORMUSER_API_LATEST;
     options.PlatformUserId = platform_user_id.get_data();
 
-    EOS_RTCAudio_RegisterPlatformUser(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_OnRegisterPlatformUserCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_RegisterPlatformUser(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_OnRegisterPlatformUserCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["platform_user_id"] = EOSG_GET_STRING(data->PlatformUserId);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_register_platform_user_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 void IEOS::rtc_audio_interface_remove_notify_audio_before_render(int p_notification_id) {
@@ -160,8 +163,8 @@ void IEOS::rtc_audio_interface_remove_notify_participant_updated(int p_notificat
     EOS_RTCAudio_RemoveNotifyParticipantUpdated(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString real_device_id = VARIANT_TO_CHARSTRING(p_options->get("real_device_id"));
 
@@ -172,19 +175,22 @@ void IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCounted> p_optio
     options.RealDeviceId = real_device_id.get_data();
     options.bPlatformAEC = static_cast<bool>(p_options->get("platform_aec")) ? EOS_TRUE : EOS_FALSE;
 
-    EOS_RTCAudio_SetInputDeviceSettings(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_OnSetInputDeviceSettingsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_SetInputDeviceSettings(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_OnSetInputDeviceSettingsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["real_device_id"] = EOSG_GET_STRING(data->RealDeviceId);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_set_input_device_settings_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString real_device_id = VARIANT_TO_CHARSTRING(p_options->get("real_device_id"));
 
@@ -194,19 +200,22 @@ void IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCounted> p_opti
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RealDeviceId = real_device_id.get_data();
 
-    EOS_RTCAudio_SetOutputDeviceSettings(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_OnSetOutputDeviceSettingsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_SetOutputDeviceSettings(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_OnSetOutputDeviceSettingsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["real_device_id"] = EOSG_GET_STRING(data->RealDeviceId);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_set_output_device_settings_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString platform_user_id = VARIANT_TO_CHARSTRING(p_options->get("platform_user_id"));
 
     EOS_RTCAudio_UnregisterPlatformUserOptions options;
@@ -214,19 +223,22 @@ void IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCounted> p_option
     options.ApiVersion = EOS_RTCAUDIO_UNREGISTERPLATFORMUSER_API_LATEST;
     options.PlatformUserId = platform_user_id.get_data();
 
-    EOS_RTCAudio_UnregisterPlatformUser(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_OnUnregisterPlatformUserCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_UnregisterPlatformUser(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_OnUnregisterPlatformUserCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["platform_user_id"] = EOSG_GET_STRING(data->PlatformUserId);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_unregister_platform_user_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString participant_id = VARIANT_TO_CHARSTRING(p_options->get("participant_id"));
@@ -239,22 +251,25 @@ void IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCounted> p_optio
     options.ParticipantId = eosg_string_to_product_user_id(participant_id.get_data());
     options.Volume = static_cast<float>(p_options->get("volume"));
 
-    EOS_RTCAudio_UpdateParticipantVolume(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_UpdateParticipantVolumeCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_UpdateParticipantVolume(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_UpdateParticipantVolumeCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["volume"] = data->Volume;
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_participant_volume_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString participant_id = VARIANT_TO_CHARSTRING(p_options->get("participant_id"));
@@ -267,22 +282,25 @@ void IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_options) {
     options.ParticipantId = eosg_string_to_product_user_id(participant_id.get_data());
     options.bAudioEnabled = static_cast<bool>(p_options->get("audio_enabled")) ? EOS_TRUE : EOS_FALSE;
 
-    EOS_RTCAudio_UpdateReceiving(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_UpdateReceivingCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_UpdateReceiving(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_UpdateReceivingCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["audio_enabled"] = EOSG_GET_BOOL(data->bAudioEnabled);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_receiving_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -293,21 +311,24 @@ void IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounted> p_options
     options.RoomName = room_name.get_data();
     options.Volume = static_cast<float>(p_options->get("volume"));
 
-    EOS_RTCAudio_UpdateReceivingVolume(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_UpdateReceivingVolumeCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_UpdateReceivingVolume(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_UpdateReceivingVolumeCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["volume"] = data->Volume;
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_receiving_volume_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -318,21 +339,24 @@ void IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_options) {
     options.RoomName = room_name.get_data();
     options.AudioStatus = static_cast<EOS_ERTCAudioStatus>(static_cast<int>(p_options->get("audio_status")));
 
-    EOS_RTCAudio_UpdateSending(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_UpdateSendingCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_UpdateSending(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_UpdateSendingCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["audio_status"] = static_cast<int>(data->AudioStatus);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_sending_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_audio_interface_update_sending_volume(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending_volume(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -343,17 +367,20 @@ void IEOS::rtc_audio_interface_update_sending_volume(Ref<RefCounted> p_options) 
     options.RoomName = room_name.get_data();
     options.Volume = static_cast<float>(p_options->get("volume"));
 
-    EOS_RTCAudio_UpdateSendingVolume(s_rtcAudioInterface, &options, begin_request(p_options), [](const EOS_RTCAudio_UpdateSendingVolumeCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_UpdateSendingVolume(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_UpdateSendingVolumeCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["volume"] = data->Volume;
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_sending_volume_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 void IEOS::rtc_audio_interface_register_notifications() {

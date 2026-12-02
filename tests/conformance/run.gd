@@ -89,6 +89,10 @@ func _problem(expected: Dictionary, result, eos: GDScript) -> String:
 		"type":
 			if type_string(typeof(result)) != want:
 				return "expected a %s, got %s" % [want, type_string(typeof(result))]
+		"request":
+			var code = eos.Result[want]
+			if not result is EOSGRequest or not result.is_done() or result.get_result().get("result_code") != code:
+				return "expected an EOSGRequest completed with %s, got %s" % [want, var_to_str(result)]
 		"void":
 			if result != null:
 				return "expected null, got %s" % var_to_str(result)

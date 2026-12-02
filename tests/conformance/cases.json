@@ -266,7 +266,7 @@
     "String"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    }
   },
   {
@@ -574,7 +574,7 @@
     "String"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    }
   },
   {
@@ -777,7 +777,7 @@
     "query_definitions"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Achievements",
@@ -793,7 +793,7 @@
     "query_player_achievements"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Achievements",
@@ -809,7 +809,7 @@
     "unlock_achievements"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Achievements",
@@ -1403,7 +1403,7 @@
     "delete_persistent_auth"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Auth",
@@ -1502,7 +1502,7 @@
     "link_account"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Auth",
@@ -1518,7 +1518,7 @@
     "login"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Auth",
@@ -1534,7 +1534,7 @@
     "logout"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Auth",
@@ -1550,7 +1550,7 @@
     "query_id_token"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Auth",
@@ -1566,7 +1566,7 @@
     "verify_id_token"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Auth",
@@ -1582,7 +1582,7 @@
     "verify_user_auth"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Auth",
@@ -1678,7 +1678,7 @@
     "create_device_id"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1694,7 +1694,7 @@
     "create_user"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1710,7 +1710,7 @@
     "delete_device_id"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1814,7 +1814,7 @@
     "link_account"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1830,7 +1830,7 @@
     "login"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1846,7 +1846,7 @@
     "logout"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1862,7 +1862,7 @@
     "query_external_account_mappings"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1878,7 +1878,7 @@
     "query_product_user_id_mappings"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1894,7 +1894,7 @@
     "transfer_device_id_account"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1910,7 +1910,7 @@
     "unlink_account"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1926,7 +1926,7 @@
     "verify_id_token"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Connect",
@@ -1942,7 +1942,7 @@
     "accept_request_to_join"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "CustomInvites",
@@ -1990,7 +1990,7 @@
     "reject_request_to_join"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "CustomInvites",
@@ -2006,7 +2006,7 @@
     "send_custom_invite"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "CustomInvites",
@@ -2022,7 +2022,7 @@
     "send_request_to_join"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "CustomInvites",
@@ -2054,7 +2054,7 @@
     "checkout"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Ecom",
@@ -2454,7 +2454,7 @@
     "query_entitlement_token"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Ecom",
@@ -2470,7 +2470,7 @@
     "query_entitlements"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Ecom",
@@ -2486,7 +2486,7 @@
     "query_offers"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Ecom",
@@ -2502,7 +2502,7 @@
     "query_ownership"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Ecom",
@@ -2518,7 +2518,7 @@
     "query_ownership_by_sandbox_ids"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Ecom",
@@ -2534,7 +2534,7 @@
     "query_ownership_token"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Ecom",
@@ -2550,7 +2550,7 @@
     "redeem_entitlements"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Ecom",
@@ -2566,7 +2566,7 @@
     "accept_invite"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Friends",
@@ -2662,7 +2662,7 @@
     "query_friends"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Friends",
@@ -2678,7 +2678,7 @@
     "reject_invite"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Friends",
@@ -2694,7 +2694,7 @@
     "send_invite"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Friends",
@@ -2726,7 +2726,7 @@
     "create_user"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "KWS",
@@ -2774,7 +2774,7 @@
     "query_age_gate"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "KWS",
@@ -2790,7 +2790,7 @@
     "query_permissions"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "KWS",
@@ -2806,7 +2806,7 @@
     "request_permissions"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "KWS",
@@ -2822,7 +2822,7 @@
     "update_parent_email"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "KWS",
@@ -2982,7 +2982,7 @@
     "query_leaderboard_definitions"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Leaderboards",
@@ -2998,7 +2998,7 @@
     "query_leaderboard_ranks"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Leaderboards",
@@ -3014,7 +3014,7 @@
     "query_leaderboard_user_scores"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Leaderboards",
@@ -3078,7 +3078,7 @@
     "create_lobby"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3110,7 +3110,7 @@
     "destroy_lobby"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3174,7 +3174,7 @@
     "hard_mute_member"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3206,7 +3206,7 @@
     "join_lobby"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3222,7 +3222,7 @@
     "join_lobby_by_id"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3238,7 +3238,7 @@
     "join_rtc_room"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3254,7 +3254,7 @@
     "kick_member"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3270,7 +3270,7 @@
     "leave_lobby"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3286,7 +3286,7 @@
     "leave_rtc_room"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3318,7 +3318,7 @@
     "promote_member"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3334,7 +3334,7 @@
     "query_invites"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3350,7 +3350,7 @@
     "reject_invite"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3366,7 +3366,7 @@
     "send_invite"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3382,7 +3382,7 @@
     "update_lobby"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Lobby",
@@ -3462,7 +3462,7 @@
     "enumerate_mods"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Mods",
@@ -3478,7 +3478,7 @@
     "install_mod"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Mods",
@@ -3494,7 +3494,7 @@
     "uninstall_mod"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Mods",
@@ -3510,7 +3510,7 @@
     "update_mod"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Mods",
@@ -3590,7 +3590,7 @@
     "query_nat_type"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "P2P",
@@ -3830,7 +3830,7 @@
     "delete_cache"
    ],
    "expected": {
-    "result": "InvalidState"
+    "request": "InvalidState"
    },
    "options": [
     "PlayerDataStorage",
@@ -3846,7 +3846,7 @@
     "delete_file"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "PlayerDataStorage",
@@ -3862,7 +3862,7 @@
     "duplicate_file"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "PlayerDataStorage",
@@ -3894,7 +3894,7 @@
     "query_file"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "PlayerDataStorage",
@@ -3910,7 +3910,7 @@
     "query_file_list"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "PlayerDataStorage",
@@ -3990,7 +3990,7 @@
     "query_presence"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Presence",
@@ -4006,7 +4006,7 @@
     "set_presence"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Presence",
@@ -4054,7 +4054,7 @@
     "delete_snapshot"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "ProgressionSnapshot",
@@ -4086,7 +4086,7 @@
     "submit_snapshot"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "ProgressionSnapshot",
@@ -4102,7 +4102,7 @@
     "send_player_behavior_report"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Reports",
@@ -4150,7 +4150,7 @@
     "kick"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAdmin",
@@ -4166,7 +4166,7 @@
     "query_join_room_token"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAdmin",
@@ -4182,7 +4182,7 @@
     "set_participant_hard_mute"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAdmin",
@@ -4310,7 +4310,7 @@
     "register_platform_user"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4396,7 +4396,7 @@
     "set_input_device_settings"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4412,7 +4412,7 @@
     "set_output_device_settings"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4428,7 +4428,7 @@
     "unregister_platform_user"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4444,7 +4444,7 @@
     "update_participant_volume"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4460,7 +4460,7 @@
     "update_receiving"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4476,7 +4476,7 @@
     "update_receiving_volume"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4492,7 +4492,7 @@
     "update_sending"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4508,7 +4508,7 @@
     "update_sending_volume"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCAudio",
@@ -4600,7 +4600,7 @@
     "update_receiving"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCData",
@@ -4616,7 +4616,7 @@
     "update_sending"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTCData",
@@ -4696,7 +4696,7 @@
     "block_participant"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTC",
@@ -4712,7 +4712,7 @@
     "join_room"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTC",
@@ -4728,7 +4728,7 @@
     "leave_room"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "RTC",
@@ -4848,7 +4848,7 @@
     "create_player_sanction_appeal"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sanctions",
@@ -4880,7 +4880,7 @@
     "query_active_player_sanctions"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sanctions",
@@ -4992,7 +4992,7 @@
     "destroy_session"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5024,7 +5024,7 @@
     "end_session"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5088,7 +5088,7 @@
     "join_session"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5104,7 +5104,7 @@
     "query_invites"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5120,7 +5120,7 @@
     "register_players"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5136,7 +5136,7 @@
     "reject_invite"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5152,7 +5152,7 @@
     "send_invite"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5168,7 +5168,7 @@
     "start_session"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5184,7 +5184,7 @@
     "unregister_players"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5200,7 +5200,7 @@
     "update_session"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Sessions",
@@ -5280,7 +5280,7 @@
     "ingest_stat"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Stats",
@@ -5296,7 +5296,7 @@
     "query_stats"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "Stats",
@@ -5344,7 +5344,7 @@
     "delete_cache"
    ],
    "expected": {
-    "result": "InvalidState"
+    "request": "InvalidState"
    },
    "options": [
     "TitleStorage",
@@ -5376,7 +5376,7 @@
     "query_file"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "TitleStorage",
@@ -5392,7 +5392,7 @@
     "query_file_list"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "TitleStorage",
@@ -5532,7 +5532,7 @@
     "hide_friends"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "UI",
@@ -5702,7 +5702,7 @@
     "show_block_player"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "UI",
@@ -5718,7 +5718,7 @@
     "show_friends"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "UI",
@@ -5734,7 +5734,7 @@
     "show_native_profile"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "UI",
@@ -5750,7 +5750,7 @@
     "show_report_player"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "UI",
@@ -5894,7 +5894,7 @@
     "query_user_info"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "UserInfo",
@@ -5910,7 +5910,7 @@
     "query_user_info_by_display_name"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "UserInfo",
@@ -5926,7 +5926,7 @@
     "query_user_info_by_external_account"
    ],
    "expected": {
-    "void": null
+    "request": "InvalidState"
    },
    "options": [
     "UserInfo",

@@ -22,8 +22,8 @@ Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_option
     return ret;
 }
 
-void IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_kwsInterface);
+Ref<EOSGRequest> IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString date_of_birth = VARIANT_TO_CHARSTRING(p_options->get("date_of_birth"));
     CharString parent_email = VARIANT_TO_CHARSTRING(p_options->get("parent_email"));
@@ -35,17 +35,20 @@ void IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
     options.DateOfBirth = date_of_birth.get_data();
     options.ParentEmail = parent_email.get_data();
 
-    EOS_KWS_CreateUser(s_kwsInterface, &options, begin_request(p_options), [](const EOS_KWS_CreateUserCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_KWS_CreateUser(s_kwsInterface, &options, begin_request(p_options, request), [](const EOS_KWS_CreateUserCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["kws_user_id"] = EOSG_GET_STRING(data->KWSUserId);
         ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
-        IEOS::get_singleton()->emit_signal_deferred("kws_interface_create_user_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 Dictionary IEOS::kws_interface_get_permission_by_key(Ref<RefCounted> p_options) {
@@ -80,26 +83,29 @@ int IEOS::kws_interface_get_permissions_count(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_KWS_GetPermissionsCount(s_kwsInterface, &options));
 }
 
-void IEOS::kws_interface_query_age_gate(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_kwsInterface);
+Ref<EOSGRequest> IEOS::kws_interface_query_age_gate(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     EOS_KWS_QueryAgeGateOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_KWS_QUERYAGEGATE_API_LATEST;
 
-    EOS_KWS_QueryAgeGate(s_kwsInterface, &options, begin_request(p_options), [](const EOS_KWS_QueryAgeGateCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_KWS_QueryAgeGate(s_kwsInterface, &options, begin_request(p_options, request), [](const EOS_KWS_QueryAgeGateCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["country_code"] = EOSG_GET_STRING(data->CountryCode);
         ret["age_of_consent"] = data->AgeOfConsent;
-        IEOS::get_singleton()->emit_signal_deferred("kws_interface_query_age_gate_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::kws_interface_query_permissions(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_kwsInterface);
+Ref<EOSGRequest> IEOS::kws_interface_query_permissions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_KWS_QueryPermissionsOptions options;
@@ -107,23 +113,26 @@ void IEOS::kws_interface_query_permissions(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_KWS_QUERYPERMISSIONS_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    EOS_KWS_QueryPermissions(s_kwsInterface, &options, begin_request(p_options), [](const EOS_KWS_QueryPermissionsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_KWS_QueryPermissions(s_kwsInterface, &options, begin_request(p_options, request), [](const EOS_KWS_QueryPermissionsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["kws_user_id"] = EOSG_GET_STRING(data->KWSUserId);
         ret["date_of_birth"] = EOSG_GET_STRING(data->DateOfBirth);
         ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
         ret["parent_email"] = EOSG_GET_STRING(data->ParentEmail);
-        IEOS::get_singleton()->emit_signal_deferred("kws_interface_query_permissions_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::kws_interface_request_permissions(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_kwsInterface);
+Ref<EOSGRequest> IEOS::kws_interface_request_permissions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_permission_keys = p_options->get("permission_keys");
     int permission_keys_count = p_permission_keys.size();
@@ -140,19 +149,22 @@ void IEOS::kws_interface_request_permissions(Ref<RefCounted> p_options) {
     options.PermissionKeys = permission_keys;
     options.PermissionKeyCount = permission_keys_count;
 
-    EOS_KWS_RequestPermissions(s_kwsInterface, &options, begin_request(p_options), [](const EOS_KWS_RequestPermissionsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_KWS_RequestPermissions(s_kwsInterface, &options, begin_request(p_options, request), [](const EOS_KWS_RequestPermissionsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("kws_interface_request_permissions_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::kws_interface_update_parent_email(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_kwsInterface);
+Ref<EOSGRequest> IEOS::kws_interface_update_parent_email(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString parent_email = VARIANT_TO_CHARSTRING(p_options->get("parent_email"));
 
@@ -162,15 +174,18 @@ void IEOS::kws_interface_update_parent_email(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.ParentEmail = parent_email.get_data();
 
-    EOS_KWS_UpdateParentEmail(s_kwsInterface, &options, begin_request(p_options), [](const EOS_KWS_UpdateParentEmailCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_KWS_UpdateParentEmail(s_kwsInterface, &options, begin_request(p_options, request), [](const EOS_KWS_UpdateParentEmailCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal_deferred("kws_interface_update_parent_email_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 void IEOS::kws_interface_register_notifications() {

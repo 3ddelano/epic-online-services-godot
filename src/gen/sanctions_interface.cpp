@@ -22,8 +22,8 @@ Dictionary IEOS::sanctions_interface_copy_player_sanction_by_index(Ref<RefCounte
     return ret;
 }
 
-void IEOS::sanctions_interface_create_player_sanction_appeal(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_sanctionsInterface);
+Ref<EOSGRequest> IEOS::sanctions_interface_create_player_sanction_appeal(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_sanctionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString reference_id = VARIANT_TO_CHARSTRING(p_options->get("reference_id"));
 
@@ -34,15 +34,18 @@ void IEOS::sanctions_interface_create_player_sanction_appeal(Ref<RefCounted> p_o
     options.Reason = static_cast<EOS_ESanctionAppealReason>(static_cast<int>(p_options->get("reason")));
     options.ReferenceId = reference_id.get_data();
 
-    EOS_Sanctions_CreatePlayerSanctionAppeal(s_sanctionsInterface, &options, begin_request(p_options), [](const EOS_Sanctions_CreatePlayerSanctionAppealCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Sanctions_CreatePlayerSanctionAppeal(s_sanctionsInterface, &options, begin_request(p_options, request), [](const EOS_Sanctions_CreatePlayerSanctionAppealCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["reference_id"] = EOSG_GET_STRING(data->ReferenceId);
-        IEOS::get_singleton()->emit_signal_deferred("sanctions_interface_create_player_sanction_appeal_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 int IEOS::sanctions_interface_get_player_sanction_count(Ref<RefCounted> p_options) {
@@ -57,8 +60,8 @@ int IEOS::sanctions_interface_get_player_sanction_count(Ref<RefCounted> p_option
     return static_cast<int>(EOS_Sanctions_GetPlayerSanctionCount(s_sanctionsInterface, &options));
 }
 
-void IEOS::sanctions_interface_query_active_player_sanctions(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_sanctionsInterface);
+Ref<EOSGRequest> IEOS::sanctions_interface_query_active_player_sanctions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_sanctionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -68,14 +71,17 @@ void IEOS::sanctions_interface_query_active_player_sanctions(Ref<RefCounted> p_o
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
 
-    EOS_Sanctions_QueryActivePlayerSanctions(s_sanctionsInterface, &options, begin_request(p_options), [](const EOS_Sanctions_QueryActivePlayerSanctionsCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Sanctions_QueryActivePlayerSanctions(s_sanctionsInterface, &options, begin_request(p_options, request), [](const EOS_Sanctions_QueryActivePlayerSanctionsCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal_deferred("sanctions_interface_query_active_player_sanctions_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

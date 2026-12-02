@@ -83,9 +83,7 @@ func c_s_register_player(product_user_id: String, json_web_token: String):
 	id_token.json_web_token = json_web_token
 	var verify_opts = EOS.Connect.VerifyIdTokenOptions.new()
 	verify_opts.id_token = id_token
-	EOS.Connect.ConnectInterface.verify_id_token(verify_opts)
-
-	var verify_ret: Dictionary = await IEOS.connect_interface_verify_id_token_callback
+	var verify_ret: Dictionary = await EOS.Connect.ConnectInterface.verify_id_token(verify_opts).completed
 	if not EOS.is_success(verify_ret):
 		_log("Failed to verify id token: peer=%s, result_code=%s" % [peerid, EOS.result_str(verify_ret)])
 		s_c_register_player_completed.rpc_id(peerid, false)
@@ -95,9 +93,7 @@ func c_s_register_player(product_user_id: String, json_web_token: String):
 	var opts = EOS.Sessions.RegisterPlayersOptions.new()
 	opts.session_name = "Party"
 	opts.players_to_register = [puid]
-	EOS.Sessions.SessionsInterface.register_players(opts)
-	
-	var ret: Dictionary = await IEOS.sessions_interface_register_players_callback
+	var ret: Dictionary = await EOS.Sessions.SessionsInterface.register_players(opts).completed
 	if not EOS.is_success(ret):
 		_log("Failed to register player: puid=%s, result_code=%s" % [puid, EOS.result_str(ret)])
 		s_c_register_player_completed.rpc_id(peerid, false)

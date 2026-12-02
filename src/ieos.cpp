@@ -32,49 +32,34 @@ void IEOS::_bind_methods() {
 
     ADD_SIGNAL(MethodInfo("logging_interface_callback", PropertyInfo(Variant::DICTIONARY, "log_message")));
 #include "gen/interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_file_transfer_progress_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_data_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_write_file_callback);
-    IEOS_BIND_SIGNAL(playerdatastorage_interface_write_file_data_callback);
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_render);
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_send);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_query_input_devices_information_callback);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_query_output_devices_information_callback);
-    IEOS_BIND_SIGNAL(titlestorage_interface_file_transfer_progress_callback);
-    IEOS_BIND_SIGNAL(titlestorage_interface_read_file_callback);
-    IEOS_BIND_SIGNAL(titlestorage_interface_read_file_data_callback);
 }
 
-void *IEOS::begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGFileTransferRequest> &p_transfer_request) {
+void *IEOS::begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGRequest> &p_request) {
     last_request_id++;
-    pending_requests.insert(last_request_id, { p_options, p_transfer_request });
+    pending_requests.insert(last_request_id, { p_options, p_request });
     return reinterpret_cast<void *>(static_cast<uintptr_t>(last_request_id));
 }
 
-Ref<RefCounted> IEOS::get_request(void *p_client_data) const {
+IEOS::PendingRequest IEOS::get_request(void *p_client_data) const {
     const PendingRequest *request = pending_requests.getptr(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
-    return request == nullptr ? Ref<RefCounted>() : request->options;
+    return request == nullptr ? PendingRequest() : *request;
 }
 
-Ref<EOSGFileTransferRequest> IEOS::get_transfer_request(void *p_client_data) const {
-    const PendingRequest *request = pending_requests.getptr(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
-    return request == nullptr ? Ref<EOSGFileTransferRequest>() : request->transfer_request;
-}
-
-void IEOS::emit_transfer_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const {
-    Ref<EOSGFileTransferRequest> transfer_request = get_transfer_request(p_client_data);
-    if (transfer_request.is_valid()) {
-        transfer_request->emit_signal_deferred(p_signal, p_data);
+void IEOS::emit_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const {
+    Ref<EOSGRequest> request = get_request(p_client_data).request;
+    if (request.is_valid()) {
+        request->emit_signal_deferred(p_signal, p_data);
     }
 }
 
-Ref<RefCounted> IEOS::finish_request(void *p_client_data, EOS_EResult p_result_code) {
-    Ref<RefCounted> options = get_request(p_client_data);
+IEOS::PendingRequest IEOS::finish_request(void *p_client_data, EOS_EResult p_result_code) {
+    PendingRequest request = get_request(p_client_data);
     if (EOS_EResult_IsOperationComplete(p_result_code)) {
         pending_requests.erase(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
     }
-    return options;
+    return request;
 }
 
 void IEOS::drop_requests() {
@@ -85,10 +70,12 @@ void IEOS::detach_requests() {
     if (pending_requests.is_empty()) {
         return;
     }
-    Ref<RefCounted> detached;
-    detached.instantiate();
+    Ref<RefCounted> detached_options;
+    detached_options.instantiate();
+    Ref<EOSGRequest> detached_request;
+    detached_request.instantiate();
     for (KeyValue<uint64_t, PendingRequest> &request : pending_requests) {
-        request.value = { detached, Ref<EOSGFileTransferRequest>() };
+        request.value = { detached_options, detached_request };
     }
 }
 

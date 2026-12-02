@@ -78,8 +78,8 @@ int IEOS::rtc_data_interface_send_data(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_RTCData_SendData(s_rtcDataInterface, &options));
 }
 
-void IEOS::rtc_data_interface_update_receiving(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcDataInterface);
+Ref<EOSGRequest> IEOS::rtc_data_interface_update_receiving(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcDataInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString participant_id = VARIANT_TO_CHARSTRING(p_options->get("participant_id"));
@@ -92,22 +92,25 @@ void IEOS::rtc_data_interface_update_receiving(Ref<RefCounted> p_options) {
     options.ParticipantId = eosg_string_to_product_user_id(participant_id.get_data());
     options.bDataEnabled = static_cast<bool>(p_options->get("data_enabled")) ? EOS_TRUE : EOS_FALSE;
 
-    EOS_RTCData_UpdateReceiving(s_rtcDataInterface, &options, begin_request(p_options), [](const EOS_RTCData_UpdateReceivingCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCData_UpdateReceiving(s_rtcDataInterface, &options, begin_request(p_options, request), [](const EOS_RTCData_UpdateReceivingCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["data_enabled"] = EOSG_GET_BOOL(data->bDataEnabled);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_data_interface_update_receiving_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
-void IEOS::rtc_data_interface_update_sending(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_rtcDataInterface);
+Ref<EOSGRequest> IEOS::rtc_data_interface_update_sending(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcDataInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -118,15 +121,18 @@ void IEOS::rtc_data_interface_update_sending(Ref<RefCounted> p_options) {
     options.RoomName = room_name.get_data();
     options.bDataEnabled = static_cast<bool>(p_options->get("data_enabled")) ? EOS_TRUE : EOS_FALSE;
 
-    EOS_RTCData_UpdateSending(s_rtcDataInterface, &options, begin_request(p_options), [](const EOS_RTCData_UpdateSendingCallbackInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCData_UpdateSending(s_rtcDataInterface, &options, begin_request(p_options, request), [](const EOS_RTCData_UpdateSendingCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["data_enabled"] = EOSG_GET_BOOL(data->bDataEnabled);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_data_interface_update_sending_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }

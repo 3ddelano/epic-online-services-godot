@@ -8,6 +8,35 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Async calls return requests
+
+Every async `EOS.*` call now returns an `EOSGRequest` instead of reporting its result through an `IEOS` signal. Await the request's `completed` signal for that call's result:
+
+```gdscript
+# Before
+var opts = EOS.Friends.QueryFriendsOptions.new()
+EOS.Friends.FriendsInterface.query_friends(opts)
+var ret: Dictionary = await IEOS.friends_interface_query_friends_callback
+
+# After
+var opts = EOS.Friends.QueryFriendsOptions.new()
+var ret: Dictionary = await EOS.Friends.FriendsInterface.query_friends(opts).completed
+```
+
+The result Dictionary is the same, except for the removed keys below. Other changes:
+
+| Before | After |
+| --- | --- |
+| `IEOS.<interface>_interface_<call>_callback` signals | Removed. Use `completed` on the returned request. Notification signals (`IEOS.lobby_interface_lobby_update_received_callback`, ...) are unchanged |
+| Results that are not final (`EOS.Result.OperationWillRetry`) arrived through the same signal | They arrive as the request's `progressed` signal. `completed` is emitted once, with the final result |
+| `client_data` on Options and in results | Removed. Each request only reports its own result, so there is nothing to match |
+| `HRequest.tag()` and `HRequest.wait_async()` | Removed with `HRequest`. Use `await call(opts).completed` |
+| `success` and `pending` keys in the Auth and Connect login results | Removed. Connect to `progressed` to see a pending login, such as a PIN grant |
+| `lobby_search.find()` and `session_search.find()` emitted `IEOS.lobby_search_find_callback` and `IEOS.session_search_find_callback` with the search under `lobby_search`/`session_search` | They return a request: `await lobby_search.find(user_id).completed` |
+| `delete_cache()` returned a `Result` and then emitted a signal | Returns a request, completed with the error right away when the SDK rejects the call |
+| `read_file()` and `write_file()` returned `EOSGFileTransferRequest` and also emitted `IEOS.*_read_file_data_callback`, `*_file_transfer_progress_callback` and `*_read_file_callback` | Only the request's `read_file_data`, `write_file_data`, `file_transfer_progress` and `completed` signals remain |
+| A call made while the platform or interface was missing logged an error and never reported a result | The request completes with `EOS.Result.InvalidState` |
+
 ### Lobby native invite requests
 
 The `lobby_interface_send_lobby_native_invite_requested_callback` Dictionary now names the native account id `target_user_native_account_id`, like the matching Sessions and Custom Invites signals and the SDK field `TargetUserNativeAccountId`. It used to be `target_native_account_id`.
@@ -19,7 +48,7 @@ The `EOS.P2P.P2PInterface` functions are now generated from the EOS SDK headers,
 | Before | After |
 | --- | --- |
 | `set_relay_control(relay_control)` | `set_relay_control(options)`, with an `EOS.P2P.SetRelayControlOptions` whose `relay_control` is set |
-| `query_nat_type()` | Unchanged call. It now takes an optional `EOS.P2P.QueryNATTypeOptions`, and `p2p_interface_query_nat_type_callback` is emitted deferred with `client_data` |
+| `query_nat_type()` | Unchanged call. It now takes an optional `EOS.P2P.QueryNATTypeOptions` and returns a request |
 | `get_relay_control()` returned `relay_control` as `NoRelays` on failure | `relay_control` is `null` when `result_code` is not `Success` |
 | `get_nat_type()` returned `nat_type` as `Unknown` on failure | `nat_type` is `null` when `result_code` is not `Success` |
 | `get_port_range()` returned `port` and `max_additional_ports_to_try`, `0` on failure | Returns `port` and `num_additional_ports_to_try`, `null` when `result_code` is not `Success` |

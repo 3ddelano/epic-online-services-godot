@@ -2,5 +2,5 @@
 Dictionary stats_interface_copy_stat_by_index(Ref<RefCounted> options);
 Dictionary stats_interface_copy_stat_by_name(Ref<RefCounted> options);
 int stats_interface_get_stats_count(Ref<RefCounted> options);
-void stats_interface_ingest_stat(Ref<RefCounted> options);
-void stats_interface_query_stats(Ref<RefCounted> options);
+Ref<EOSGRequest> stats_interface_ingest_stat(Ref<RefCounted> options);
+Ref<EOSGRequest> stats_interface_query_stats(Ref<RefCounted> options);

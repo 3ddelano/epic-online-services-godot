@@ -165,9 +165,9 @@ func login_launcher_async() -> bool:
 ## This is the recommended way of logging in as you get many additional features compared to [login_game_services_async]
 func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	_log.debug("Logging into Epic Account Services (AuthInterface)...")
-	EOS.Auth.AuthInterface.login(HRequest.tag(opts))
-
-	var auth_login_ret: Dictionary = await HRequest.wait_async(IEOS.auth_interface_login_callback, opts, _on_auth_login_pending)
+	var auth_login_request := EOS.Auth.AuthInterface.login(opts)
+	auth_login_request.progressed.connect(_on_auth_login_pending)
+	var auth_login_ret: Dictionary = await auth_login_request.completed
 	var auth_res: EOS.Result = auth_login_ret.result_code
 	
 	if auth_res == EOS.Result.AuthMFARequired:
@@ -220,8 +220,7 @@ func logout_async() -> EOS.Result:
 	if product_user_id:
 		_log.debug("Logging out from EOS Connect")
 		var logout_connect_opts = EOS.Connect.LogoutOptions.new()
-		EOS.Connect.ConnectInterface.logout(HRequest.tag(logout_connect_opts))
-		var logout_connect_ret = await HRequest.wait_async(IEOS.connect_interface_logout_callback, logout_connect_opts)
+		var logout_connect_ret = await EOS.Connect.ConnectInterface.logout(logout_connect_opts).completed
 		ret = logout_connect_ret.result_code
 
 		if not EOS.is_success(ret):
@@ -238,8 +237,7 @@ func logout_async() -> EOS.Result:
 	if epic_account_id:
 		_log.debug("Logging out from EOS Auth")
 		var logout_auth_opts = EOS.Auth.LogoutOptions.new()
-		EOS.Auth.AuthInterface.logout(HRequest.tag(logout_auth_opts))
-		var logout_auth_ret = await HRequest.wait_async(IEOS.auth_interface_logout_callback, logout_auth_opts)
+		var logout_auth_ret = await EOS.Auth.AuthInterface.logout(logout_auth_opts).completed
 		ret = logout_auth_ret.result_code
 	
 		if not EOS.is_success(ret):
@@ -265,9 +263,7 @@ func logout_async() -> EOS.Result:
 func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool:
 	_log.debug("Logging into Epic Game Services (ConnectInterface)...")
 	_last_connect_login_opts = opts
-	EOS.Connect.ConnectInterface.login(HRequest.tag(opts))
-
-	var login_ret: Dictionary = await HRequest.wait_async(IEOS.connect_interface_login_callback, opts)
+	var login_ret: Dictionary = await EOS.Connect.ConnectInterface.login(opts).completed
 	var login_res: EOS.Result = login_ret.result_code
 	
 	if login_res == EOS.Result.InvalidUser:
@@ -311,9 +307,7 @@ func delete_persistent_auth_async(refresh_token: String = "") -> bool:
 	_log.debug("Deleting persistent auth...")
 	var opts = EOS.Auth.DeletePersistentAuthOptions.new()
 	opts.refresh_token = refresh_token
-	EOS.Auth.AuthInterface.delete_persistent_auth(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.auth_interface_delete_persistent_auth_callback, opts)
+	var ret = await EOS.Auth.AuthInterface.delete_persistent_auth(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to delete persistent auth: result_code=%s" % EOS.result_str(ret))
 		return false
@@ -333,9 +327,7 @@ func login_anonymous_async(p_user_display_name: String) -> bool:
 
 	var opts = EOS.Connect.CreateDeviceIdOptions.new()
 	opts.device_model = " ".join(PackedStringArray([OS.get_name(), OS.get_model_name()]))
-	EOS.Connect.ConnectInterface.create_device_id(HRequest.tag(opts))
-
-	var create_ret: Dictionary = await HRequest.wait_async(IEOS.connect_interface_create_device_id_callback, opts)
+	var create_ret: Dictionary = await EOS.Connect.ConnectInterface.create_device_id(opts).completed
 	if create_ret.result_code == EOS.Result.DuplicateNotAllowed:
 		_log.debug("Device id already exists. Using existing device id")
 	elif not EOS.is_success(create_ret):
@@ -359,9 +351,7 @@ func login_anonymous_async(p_user_display_name: String) -> bool:
 func delete_device_id_async() -> bool:
 	_log.debug("Deleting device id...")
 	var opts = EOS.Connect.DeleteDeviceIdOptions.new()
-	EOS.Connect.ConnectInterface.delete_device_id(HRequest.tag(opts))
-
-	var ret: Dictionary = await HRequest.wait_async(IEOS.connect_interface_delete_device_id_callback, opts)
+	var ret: Dictionary = await EOS.Connect.ConnectInterface.delete_device_id(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to delete device id: result_code=%s" % EOS.result_str(ret))
 		return false
@@ -383,9 +373,7 @@ func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Diction
 	var query_opts = EOS.UserInfo.QueryUserInfoOptions.new()
 	query_opts.local_user_id = epic_account_id
 	query_opts.target_user_id = p_epic_account_id
-	EOS.UserInfo.UserInfoInterface.query_user_info(HRequest.tag(query_opts))
-
-	var ret: Dictionary = await HRequest.wait_async(IEOS.user_info_interface_query_user_info_callback, query_opts)
+	var ret: Dictionary = await EOS.UserInfo.UserInfoInterface.query_user_info(query_opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query user info: result_code=%s" % EOS.result_str(ret))
 		return {}
@@ -415,8 +403,7 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 
 	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
 	opts.product_user_ids = [p_product_user_id]
-	EOS.Connect.ConnectInterface.query_product_user_id_mappings(HRequest.tag(opts))
-	var ret = await HRequest.wait_async(IEOS.connect_interface_query_product_user_id_mappings_callback, opts)
+	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		return {}
@@ -446,8 +433,7 @@ func get_external_accounts_async(p_product_user_id: String = product_user_id) ->
 
 	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
 	opts.product_user_ids = [p_product_user_id]
-	EOS.Connect.ConnectInterface.query_product_user_id_mappings(HRequest.tag(opts))
-	var ret = await HRequest.wait_async(IEOS.connect_interface_query_product_user_id_mappings_callback, opts)
+	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		return []
@@ -480,8 +466,7 @@ func get_product_user_info_async(p_product_user_id: String = product_user_id):
 
 	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
 	opts.product_user_ids = [p_product_user_id]
-	EOS.Connect.ConnectInterface.query_product_user_id_mappings(HRequest.tag(opts))
-	var ret = await HRequest.wait_async(IEOS.connect_interface_query_product_user_id_mappings_callback, opts)
+	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		return {}
@@ -556,9 +541,9 @@ func _continue_login_async(continuance_token: EOSGContinuanceToken) -> bool:
 	_log.debug("Continuing login...")
 	var link_opts = EOS.Auth.LinkAccountOptions.new()
 	link_opts.continuance_token = continuance_token
-	EOS.Auth.AuthInterface.link_account(HRequest.tag(link_opts))
-
-	var link_ret: Dictionary = await HRequest.wait_async(IEOS.auth_interface_link_account_callback, link_opts, _on_auth_login_pending)
+	var link_request := EOS.Auth.AuthInterface.link_account(link_opts)
+	link_request.progressed.connect(_on_auth_login_pending)
+	var link_ret: Dictionary = await link_request.completed
 	if not EOS.is_success(link_ret):
 		_log.error("Failed to link account: result_code=%s" % EOS.result_str(link_ret))
 		_emit_login_auth_error(link_ret.result_code)
@@ -574,9 +559,7 @@ func _create_user_async(continuance_token: EOSGContinuanceToken) -> bool:
 	_log.debug("Creating user...")
 	var create_opts = EOS.Connect.CreateUserOptions.new()
 	create_opts.continuance_token = continuance_token
-	EOS.Connect.ConnectInterface.create_user(HRequest.tag(create_opts))
-
-	var create_ret: Dictionary = await HRequest.wait_async(IEOS.connect_interface_create_user_callback, create_opts)
+	var create_ret: Dictionary = await EOS.Connect.ConnectInterface.create_user(create_opts).completed
 
 	if not EOS.is_success(create_ret):
 		_log.error("Failed to create user: result_code=%s" % EOS.result_str(create_ret))

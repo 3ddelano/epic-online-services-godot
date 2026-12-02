@@ -33,9 +33,7 @@ func get_friends_async() -> Array:
 	_log.debug("Getting friends...")
 
 	var query_opts = EOS.Friends.QueryFriendsOptions.new()
-	EOS.Friends.FriendsInterface.query_friends(HRequest.tag(query_opts))
-
-	var ret = await HRequest.wait_async(IEOS.friends_interface_query_friends_callback, query_opts)
+	var ret = await EOS.Friends.FriendsInterface.query_friends(query_opts).completed
 
 	if not EOS.is_success(ret):
 		_log.error("Failed to query friends: result_code=%s" % EOS.result_str(ret))

@@ -10,9 +10,7 @@
 EOSGPacketPeerMediator *EOSGPacketPeerMediator::singleton = nullptr;
 
 void EOSGPacketPeerMediator::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("_on_connect_interface_login"), &EOSGPacketPeerMediator::_on_connect_interface_login);
-    ClassDB::bind_method(D_METHOD("_on_connect_interface_create_user"), &EOSGPacketPeerMediator::_on_connect_interface_create_user);
-    ClassDB::bind_method(D_METHOD("_on_connect_interface_logout"), &EOSGPacketPeerMediator::_on_connect_interface_logout);
+    ClassDB::bind_method(D_METHOD("_on_connect_login_status_changed"), &EOSGPacketPeerMediator::_on_connect_login_status_changed);
     ClassDB::bind_method(D_METHOD("_on_process_frame"), &EOSGPacketPeerMediator::_on_process_frame);
     ClassDB::bind_method(D_METHOD("get_connection_request_count"), &EOSGPacketPeerMediator::get_connection_request_count);
     ClassDB::bind_method(D_METHOD("get_packet_count_for_socket", "socket_id"), &EOSGPacketPeerMediator::get_packet_count_for_socket);
@@ -298,12 +296,14 @@ void EOS_CALL EOSGPacketPeerMediator::_on_incoming_connection_request(const EOS_
     singleton->active_peers[request_data.socket_name]->connection_request_callback(request_data);
 }
 
-void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
-    int result_code = data["result_code"];
-    if (static_cast<EOS_EResult>(result_code) != EOS_EResult::EOS_Success) {
+void EOSGPacketPeerMediator::_on_connect_login_status_changed(Dictionary data) {
+    String local_user_id = data["local_user_id"];
+    if (static_cast<EOS_ELoginStatus>(static_cast<int>(data["current_status"])) != EOS_ELoginStatus::EOS_LS_LoggedIn) {
+        if (local_user_id == EOSGMultiplayerPeer::get_local_user_id()) {
+            terminate();
+        }
         return;
     }
-    String local_user_id = data["local_user_id"];
     ERR_FAIL_COND_MSG(local_user_id.is_empty(), "Local user id was not set on connect interface login.");
 
     if (initialized && local_user_id == EOSGMultiplayerPeer::get_local_user_id()) {
@@ -314,22 +314,6 @@ void EOSGPacketPeerMediator::_on_connect_interface_login(Dictionary data) {
 
     EOSGMultiplayerPeer::set_local_user_id(local_user_id);
     _init();
-}
-
-void EOSGPacketPeerMediator::_on_connect_interface_create_user(Dictionary data) {
-    _on_connect_interface_login(data);
-}
-
-void EOSGPacketPeerMediator::_on_connect_interface_logout(Dictionary data) {
-    int result_code = data["result_code"];
-    if (static_cast<EOS_EResult>(result_code) != EOS_EResult::EOS_Success) {
-        return;
-    }
-    String local_user_id = data["local_user_id"];
-    if (local_user_id != EOSGMultiplayerPeer::get_local_user_id()) {
-        return;
-    }
-    terminate();
 }
 
 bool EOSGPacketPeerMediator::_add_connection_established_callback() {
@@ -409,14 +393,8 @@ EOSGPacketPeerMediator::EOSGPacketPeerMediator() {
 
     process_frame_callback = Callable(this, "_on_process_frame");
 
-    connect_interface_login_callback = Callable(this, "_on_connect_interface_login");
-    IEOS::get_singleton()->connect("connect_interface_login_callback", connect_interface_login_callback);
-
-    connect_interface_create_user_callback = Callable(this, "_on_connect_interface_create_user");
-    IEOS::get_singleton()->connect("connect_interface_create_user_callback", connect_interface_create_user_callback);
-
-    connect_interface_logout_callback = Callable(this, "_on_connect_interface_logout");
-    IEOS::get_singleton()->connect("connect_interface_logout_callback", connect_interface_logout_callback);
+    connect_login_status_changed_callback = Callable(this, "_on_connect_login_status_changed");
+    IEOS::get_singleton()->connect("connect_interface_login_status_changed", connect_login_status_changed_callback);
 }
 
 EOSGPacketPeerMediator::~EOSGPacketPeerMediator() {

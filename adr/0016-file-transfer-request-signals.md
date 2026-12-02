@@ -1,6 +1,6 @@
 # 16. File transfer requests emit their own signals
 
-Status: Accepted
+Status: Accepted, amended by `adr/0018-async-calls-return-requests.md`: the `IEOS` transfer signals are gone, and `EOSGFileTransferRequest` extends `EOSGRequest`
 
 ## Context
 

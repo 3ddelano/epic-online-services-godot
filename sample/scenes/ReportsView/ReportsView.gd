@@ -39,8 +39,7 @@ func _on_send_btn_pressed():
 	opts.category = category_btn.get_selected_id()
 	opts.message = message_line_edit.text.strip_edges()
 	opts.context = context_line_edit.text.strip_edges()
-	EOS.Reports.ReportsInterface.send_player_behavior_report(opts)
-	var ret: Dictionary = await IEOS.reports_interface_send_player_behavior_report_callback
+	var ret: Dictionary = await EOS.Reports.ReportsInterface.send_player_behavior_report(opts).completed
 	if not EOS.is_success(ret):
 		_on_reported_user_id_text_changed(reported_user_id_line_edit.text)
 		status_label.text = "Report Failed: " + EOS.result_str(ret)

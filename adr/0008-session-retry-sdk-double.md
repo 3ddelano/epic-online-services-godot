@@ -19,5 +19,5 @@ See `tests/session_retry/README.md` for how to run it.
 
 ## Consequences
 
-- The test covers the native callback, Godot reference counting and the emitted signal. It does not cover real backend behavior.
-- macOS only, because the runner uses `install_name_tool` and `codesign`.
+- The test covers the native callback, Godot reference counting and the signals of the returned request. It does not cover real backend behavior.
+- It runs on macOS and Linux x86_64. On macOS the double re-exports the real SDK (`install_name_tool`, `codesign`). On Linux it replaces `libEOSSDK-Linux-Shipping.so` and links a copy of the real SDK whose soname the runner renames.

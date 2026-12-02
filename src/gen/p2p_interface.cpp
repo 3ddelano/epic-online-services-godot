@@ -66,21 +66,24 @@ Dictionary IEOS::p2p_interface_get_relay_control(Ref<RefCounted> p_options) {
     return ret;
 }
 
-void IEOS::p2p_interface_query_nat_type(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL(s_p2pInterface);
+Ref<EOSGRequest> IEOS::p2p_interface_query_nat_type(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_p2pInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     EOS_P2P_QueryNATTypeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_QUERYNATTYPE_API_LATEST;
 
-    EOS_P2P_QueryNATType(s_p2pInterface, &options, begin_request(p_options), [](const EOS_P2P_OnQueryNATTypeCompleteInfo *data) {
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_P2P_QueryNATType(s_p2pInterface, &options, begin_request(p_options, request), [](const EOS_P2P_OnQueryNATTypeCompleteInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
-        Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
-        ERR_FAIL_NULL(client_data);
-        ret["client_data"] = client_data->get("client_data");
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
         ret["nat_type"] = static_cast<int>(data->NATType);
-        IEOS::get_singleton()->emit_signal_deferred("p2p_interface_query_nat_type_callback", ret);
+        pending.request->complete(ret);
     });
+
+    return request;
 }
 
 int IEOS::p2p_interface_set_packet_queue_size(Ref<RefCounted> p_options) {

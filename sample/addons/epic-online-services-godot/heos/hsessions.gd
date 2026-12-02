@@ -36,8 +36,7 @@ func update_session_async(p_session: EOSGSessionModification) -> bool:
 	
 	var opts: EOS.Sessions.UpdateSessionOptions = EOS.Sessions.UpdateSessionOptions.new()
 	opts.session_modification = p_session
-	EOS.Sessions.SessionsInterface.update_session(HRequest.tag(opts))
-	var ret = await HRequest.wait_async(IEOS.sessions_interface_update_session_callback, opts)
+	var ret = await EOS.Sessions.SessionsInterface.update_session(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to update session: %s" % EOS.result_str(ret))
 		return false
@@ -74,9 +73,7 @@ func join_async(session: EOSGSessionDetails, session_name: String, presence_enab
 	opts.session_details = session
 	opts.presence_enabled = presence_enabled
 	opts.session_name = session_name
-	EOS.Sessions.SessionsInterface.join_session(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.sessions_interface_join_session_callback, opts)
+	var ret = await EOS.Sessions.SessionsInterface.join_session(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to join session session_id=%s: result_code=%s" % [session_id, EOS.result_str(ret)])
 		return false
@@ -122,11 +119,7 @@ func create_search(opts: EOS.Sessions.CreateSessionSearchOptions) -> EOSGSession
 func search_async(session_search: EOSGSessionSearch):
 	_log.debug("Searching for sessions...")
 
-	session_search.find(HAuth.product_user_id)
-
-	var search_ret: Dictionary = await IEOS.session_search_find_callback
-	while not (is_same(search_ret.session_search, session_search) and EOS.is_operation_complete(search_ret)):
-		search_ret = await IEOS.session_search_find_callback
+	var search_ret: Dictionary = await session_search.find(HAuth.product_user_id).completed
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for sessions: result_code=%s" % EOS.result_str(search_ret))
 		return null

@@ -101,8 +101,7 @@ func _on_create_btn_pressed():
 
 	var update_opts = EOS.Sessions.UpdateSessionOptions.new()
 	update_opts.session_modification = session_mod
-	EOS.Sessions.SessionsInterface.update_session(update_opts)
-	var ret: Dictionary = await IEOS.sessions_interface_update_session_callback
+	var ret: Dictionary = await EOS.Sessions.SessionsInterface.update_session(update_opts).completed
 	if EOS.is_success(ret):
 		_active_session_name = session_name
 	_set_busy(false)
@@ -117,8 +116,7 @@ func _on_destroy_btn_pressed():
 
 	var opts = EOS.Sessions.DestroySessionOptions.new()
 	opts.session_name = session_name
-	EOS.Sessions.SessionsInterface.destroy_session(opts)
-	var ret: Dictionary = await IEOS.sessions_interface_destroy_session_callback
+	var ret: Dictionary = await EOS.Sessions.SessionsInterface.destroy_session(opts).completed
 	if EOS.is_success(ret):
 		_active_session_name = ""
 	_set_busy(false)
@@ -141,10 +139,7 @@ func _on_search_btn_pressed():
 
 	_search = create_ret.session_search
 	_search.set_parameter(EOS.Sessions.SEARCH_BUCKET_ID, BUCKET_ID, EOS.ComparisonOp.Equal)
-	_search.find(HAuth.product_user_id)
-	var ret: Dictionary = await IEOS.session_search_find_callback
-	while not (is_same(ret.session_search, _search) and EOS.is_operation_complete(ret)):
-		ret = await IEOS.session_search_find_callback
+	var ret: Dictionary = await _search.find(HAuth.product_user_id).completed
 	_set_busy(false)
 	if not EOS.is_success(ret):
 		search_status_label.text = "Search: " + EOS.result_str(ret)
@@ -166,8 +161,7 @@ func _on_join_btn_pressed(session_details: EOSGSessionDetails):
 	var opts = EOS.Sessions.JoinSessionOptions.new()
 	opts.session_name = session_name
 	opts.session_details = session_details
-	EOS.Sessions.SessionsInterface.join_session(opts)
-	var ret: Dictionary = await IEOS.sessions_interface_join_session_callback
+	var ret: Dictionary = await EOS.Sessions.SessionsInterface.join_session(opts).completed
 	if EOS.is_success(ret):
 		_active_session_name = session_name
 	_set_busy(false)

@@ -21,9 +21,7 @@ var _log = HLog.logger("HP2P")
 func get_nat_type_async() -> EOS.P2P.NATType:
 	_log.debug("Getting nat type...")
 	var opts = EOS.P2P.QueryNATTypeOptions.new()
-	EOS.P2P.P2PInterface.query_nat_type(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.p2p_interface_query_nat_type_callback, opts)
+	var ret = await EOS.P2P.P2PInterface.query_nat_type(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to get nat type: %s" % EOS.result_str(ret))
 	else:

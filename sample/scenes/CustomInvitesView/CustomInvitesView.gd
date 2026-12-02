@@ -5,7 +5,6 @@ extends VBoxContainer
 @onready var send_invite_btn = %SendInviteBtn
 
 func _ready() -> void:
-	IEOS.custom_invites_interface_send_custom_invite_callback.connect(_on_send_custom_invite_callback)
 	IEOS.custom_invites_interface_custom_invite_accepted_callback.connect(_on_custom_invite_accepted_callback)
 	IEOS.custom_invites_interface_custom_invite_received_callback.connect(_on_custom_invite_received_callback)
 	IEOS.custom_invites_interface_custom_invite_rejected_callback.connect(_on_custom_invite_rejected_callback)
@@ -17,9 +16,6 @@ func _ready() -> void:
 	send_invite_btn.pressed.connect(_on_send_invite_btn_pressed)
 	payload_textedit.text_changed.connect(_on_payload_textedit_text_changed)
 	send_invite_btn.disabled = true
-
-func _on_send_custom_invite_callback(data: Dictionary):
-	print("--- Custom Invites: send_custom_invite_callback: ", EOS.result_str(data))
 
 func _on_custom_invite_accepted_callback(data: Dictionary):
 	print("--- Custom Invites: custom_invite_accepted_callback: ", data)
@@ -62,8 +58,9 @@ func _on_send_invite_btn_pressed():
 
 	var send_invite_opts = EOS.CustomInvites.SendCustomInviteOptions.new()
 	send_invite_opts.target_user_ids = [Store.second_product_user_id]
-	EOS.CustomInvites.CustomInvitesInterface.send_custom_invite(send_invite_opts)
 	payload_textedit.text = ""
+	var ret: Dictionary = await EOS.CustomInvites.CustomInvitesInterface.send_custom_invite(send_invite_opts).completed
+	print("--- Custom Invites: send_custom_invite: ", EOS.result_str(ret))
 
 func _on_payload_textedit_text_changed():
 	if payload_textedit.text.strip_edges() == "":

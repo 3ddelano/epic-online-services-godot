@@ -10,7 +10,7 @@ The SDK copies what it needs during the call: keeping the struct alive until the
 
 ## Decision
 
-A callback field that echoes an input struct is filled from the pending request (`adr/0012-pending-request-table.md`): `client_data->get("mod")` returns the Dictionary the caller passed. The binding never dereferences the echoed pointer.
+A callback field that echoes an input struct is filled from the pending request (`adr/0012-pending-request-table.md`): `pending.options->get("mod")` returns the Dictionary the caller passed. The binding never dereferences the echoed pointer.
 
 ## Consequences
 

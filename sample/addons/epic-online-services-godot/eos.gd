@@ -35,6 +35,14 @@ static func is_operation_complete(p_result) -> bool:
 	return IEOS.is_operation_complete(p_result)
 
 
+## Waits for [param request] and returns its final result, also when it already completed.[br]
+## Use it instead of [code]await request.completed[/code] when the request may have completed before you await it, such as when you start several requests and then await them one by one.
+static func wait(request: EOSGRequest) -> Dictionary:
+	if not request.is_done():
+		await request.completed
+	return request.get_result()
+
+
 ## Returns whether the operation was successful.[br]
 ## [code]p_result[/code] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
 static func is_success(p_result) -> bool:
@@ -100,8 +108,6 @@ class Achievements:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-player-achievements-options]EOS_Achievements_QueryPlayerAchievementsOptions[/url].
 	class QueryPlayerAchievementsOptions extends BaseClass:
 		func _init():
@@ -109,8 +115,6 @@ class Achievements:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id = EOSGRuntime.local_product_user_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-unlock-achievements-options]EOS_Achievements_UnlockAchievementsOptions[/url].
 	class UnlockAchievementsOptions extends BaseClass:
@@ -120,8 +124,6 @@ class Achievements:
 		var user_id: String
 		## Array of String
 		var achievement_ids: Array
-
-		var client_data = null
 
 	class AchievementsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-achievement-id]EOS_Achievements_CopyAchievementDefinitionV2ByAchievementId[/url].
@@ -149,16 +151,16 @@ class Achievements:
 			return IEOS.achievements_interface_get_player_achievement_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-definitions]EOS_Achievements_QueryDefinitions[/url].
-		static func query_definitions(options: QueryDefinitionsOptions) -> void:
-			IEOS.achievements_interface_query_definitions(options)
+		static func query_definitions(options: QueryDefinitionsOptions) -> EOSGRequest:
+			return IEOS.achievements_interface_query_definitions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-player-achievements]EOS_Achievements_QueryPlayerAchievements[/url].
-		static func query_player_achievements(options: QueryPlayerAchievementsOptions) -> void:
-			IEOS.achievements_interface_query_player_achievements(options)
+		static func query_player_achievements(options: QueryPlayerAchievementsOptions) -> EOSGRequest:
+			return IEOS.achievements_interface_query_player_achievements(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-unlock-achievements]EOS_Achievements_UnlockAchievements[/url].
-		static func unlock_achievements(options: UnlockAchievementsOptions) -> void:
-			IEOS.achievements_interface_unlock_achievements(options)
+		static func unlock_achievements(options: UnlockAchievementsOptions) -> EOSGRequest:
+			return IEOS.achievements_interface_unlock_achievements(options)
 #endregion
 
 
@@ -236,8 +238,6 @@ class Connect:
 
 		var device_model: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-user-options]EOS_Connect_CreateUserOptions[/url].
 	class CreateUserOptions extends BaseClass:
 		func _init():
@@ -245,14 +245,10 @@ class Connect:
 
 		var continuance_token: EOSGContinuanceToken
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-delete-device-id-options]EOS_Connect_DeleteDeviceIdOptions[/url].
 	class DeleteDeviceIdOptions extends BaseClass:
 		func _init():
 			super._init("DeleteDeviceIdOptions")
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-external-account-mappings-options]EOS_Connect_GetExternalAccountMappingsOptions[/url].
 	class GetExternalAccountMappingsOptions extends BaseClass:
@@ -287,8 +283,6 @@ class Connect:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var continuance_token: EOSGContinuanceToken
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-login-options]EOS_Connect_LoginOptions[/url].
 	class LoginOptions extends BaseClass:
 		func _init():
@@ -297,16 +291,12 @@ class Connect:
 		var credentials: Credentials
 		var user_login_info: UserLoginInfo
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-logout-options]EOS_Connect_LogoutOptions[/url].
 	class LogoutOptions extends BaseClass:
 		func _init():
 			super._init("LogoutOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-external-account-mappings-options]EOS_Connect_QueryExternalAccountMappingsOptions[/url].
 	class QueryExternalAccountMappingsOptions extends BaseClass:
@@ -318,8 +308,6 @@ class Connect:
 		## Array of String
 		var external_account_ids: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-product-user-id-mappings-options]EOS_Connect_QueryProductUserIdMappingsOptions[/url].
 	class QueryProductUserIdMappingsOptions extends BaseClass:
 		func _init():
@@ -328,8 +316,6 @@ class Connect:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		## Array of String
 		var product_user_ids: Array
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-transfer-device-id-account-options]EOS_Connect_TransferDeviceIdAccountOptions[/url].
 	class TransferDeviceIdAccountOptions extends BaseClass:
@@ -340,8 +326,6 @@ class Connect:
 		var local_device_user_id = EOSGRuntime.local_product_user_id
 		var product_user_id_to_preserve: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-unlink-account-options]EOS_Connect_UnlinkAccountOptions[/url].
 	class UnlinkAccountOptions extends BaseClass:
 		func _init():
@@ -349,16 +333,12 @@ class Connect:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-verify-id-token-options]EOS_Connect_VerifyIdTokenOptions[/url].
 	class VerifyIdTokenOptions extends BaseClass:
 		func _init():
 			super._init("VerifyIdTokenOptions")
 
 		var id_token: IdToken
-
-		var client_data = null
 
 	class ConnectInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-id-token]EOS_Connect_CopyIdToken[/url].
@@ -382,16 +362,16 @@ class Connect:
 			return IEOS.connect_interface_copy_product_user_info(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-device-id]EOS_Connect_CreateDeviceId[/url].
-		static func create_device_id(options: CreateDeviceIdOptions) -> void:
-			IEOS.connect_interface_create_device_id(options)
+		static func create_device_id(options: CreateDeviceIdOptions) -> EOSGRequest:
+			return IEOS.connect_interface_create_device_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-user]EOS_Connect_CreateUser[/url].
-		static func create_user(options: CreateUserOptions) -> void:
-			IEOS.connect_interface_create_user(options)
+		static func create_user(options: CreateUserOptions) -> EOSGRequest:
+			return IEOS.connect_interface_create_user(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-delete-device-id]EOS_Connect_DeleteDeviceId[/url].
-		static func delete_device_id(options: DeleteDeviceIdOptions = DeleteDeviceIdOptions.new()) -> void:
-			IEOS.connect_interface_delete_device_id(options)
+		static func delete_device_id(options: DeleteDeviceIdOptions = DeleteDeviceIdOptions.new()) -> EOSGRequest:
+			return IEOS.connect_interface_delete_device_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-external-account-mapping]EOS_Connect_GetExternalAccountMapping[/url].
 		static func get_external_account_mapping(options: GetExternalAccountMappingsOptions) -> String:
@@ -418,36 +398,36 @@ class Connect:
 			return IEOS.connect_interface_get_product_user_id_mapping(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-link-account]EOS_Connect_LinkAccount[/url].
-		static func link_account(options: LinkAccountOptions) -> void:
-			IEOS.connect_interface_link_account(options)
+		static func link_account(options: LinkAccountOptions) -> EOSGRequest:
+			return IEOS.connect_interface_link_account(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-login]EOS_Connect_Login[/url].
-		static func login(options: LoginOptions) -> void:
-			IEOS.connect_interface_login(options)
+		static func login(options: LoginOptions) -> EOSGRequest:
+			return IEOS.connect_interface_login(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-logout]EOS_Connect_Logout[/url].
-		static func logout(options: LogoutOptions) -> void:
-			IEOS.connect_interface_logout(options)
+		static func logout(options: LogoutOptions) -> EOSGRequest:
+			return IEOS.connect_interface_logout(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-external-account-mappings]EOS_Connect_QueryExternalAccountMappings[/url].
-		static func query_external_account_mappings(options: QueryExternalAccountMappingsOptions) -> void:
-			IEOS.connect_interface_query_external_account_mappings(options)
+		static func query_external_account_mappings(options: QueryExternalAccountMappingsOptions) -> EOSGRequest:
+			return IEOS.connect_interface_query_external_account_mappings(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-product-user-id-mappings]EOS_Connect_QueryProductUserIdMappings[/url].
-		static func query_product_user_id_mappings(options: QueryProductUserIdMappingsOptions) -> void:
-			IEOS.connect_interface_query_product_user_id_mappings(options)
+		static func query_product_user_id_mappings(options: QueryProductUserIdMappingsOptions) -> EOSGRequest:
+			return IEOS.connect_interface_query_product_user_id_mappings(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-transfer-device-id-account]EOS_Connect_TransferDeviceIdAccount[/url].
-		static func transfer_device_id_account(options: TransferDeviceIdAccountOptions) -> void:
-			IEOS.connect_interface_transfer_device_id_account(options)
+		static func transfer_device_id_account(options: TransferDeviceIdAccountOptions) -> EOSGRequest:
+			return IEOS.connect_interface_transfer_device_id_account(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-unlink-account]EOS_Connect_UnlinkAccount[/url].
-		static func unlink_account(options: UnlinkAccountOptions) -> void:
-			IEOS.connect_interface_unlink_account(options)
+		static func unlink_account(options: UnlinkAccountOptions) -> EOSGRequest:
+			return IEOS.connect_interface_unlink_account(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-verify-id-token]EOS_Connect_VerifyIdToken[/url].
-		static func verify_id_token(options: VerifyIdTokenOptions) -> void:
-			IEOS.connect_interface_verify_id_token(options)
+		static func verify_id_token(options: VerifyIdTokenOptions) -> EOSGRequest:
+			return IEOS.connect_interface_verify_id_token(options)
 #endregion
 
 
@@ -547,8 +527,6 @@ class Auth:
 
 		var refresh_token: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-link-account-options]EOS_Auth_LinkAccountOptions[/url].
 	class LinkAccountOptions extends BaseClass:
 		func _init():
@@ -557,8 +535,6 @@ class Auth:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var link_account_flags: LinkAccountFlags
 		var continuance_token: EOSGContinuanceToken
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-login-options]EOS_Auth_LoginOptions[/url].
 	class LoginOptions extends BaseClass:
@@ -569,16 +545,12 @@ class Auth:
 		var scope_flags: ScopeFlags
 		var login_flags: int
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-logout-options]EOS_Auth_LogoutOptions[/url].
 	class LogoutOptions extends BaseClass:
 		func _init():
 			super._init("LogoutOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-query-id-token-options]EOS_Auth_QueryIdTokenOptions[/url].
 	class QueryIdTokenOptions extends BaseClass:
@@ -588,8 +560,6 @@ class Auth:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_account_id = EOSGRuntime.local_epic_account_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-id-token-options]EOS_Auth_VerifyIdTokenOptions[/url].
 	class VerifyIdTokenOptions extends BaseClass:
 		func _init():
@@ -597,16 +567,12 @@ class Auth:
 
 		var id_token: IdToken
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-user-auth-options]EOS_Auth_VerifyUserAuthOptions[/url].
 	class VerifyUserAuthOptions extends BaseClass:
 		func _init():
 			super._init("VerifyUserAuthOptions")
 
 		var auth_token: Token
-
-		var client_data = null
 
 	class AuthInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-id-token]EOS_Auth_CopyIdToken[/url].
@@ -621,8 +587,8 @@ class Auth:
 			return ret
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-delete-persistent-auth]EOS_Auth_DeletePersistentAuth[/url].
-		static func delete_persistent_auth(options: DeletePersistentAuthOptions) -> void:
-			IEOS.auth_interface_delete_persistent_auth(options)
+		static func delete_persistent_auth(options: DeletePersistentAuthOptions) -> EOSGRequest:
+			return IEOS.auth_interface_delete_persistent_auth(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-logged-in-account-by-index]EOS_Auth_GetLoggedInAccountByIndex[/url].
 		static func get_logged_in_account_by_index(index: int) -> String:
@@ -649,28 +615,28 @@ class Auth:
 			return IEOS.auth_interface_get_selected_account_id(local_user_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-link-account]EOS_Auth_LinkAccount[/url].
-		static func link_account(options: LinkAccountOptions) -> void:
-			IEOS.auth_interface_link_account(options)
+		static func link_account(options: LinkAccountOptions) -> EOSGRequest:
+			return IEOS.auth_interface_link_account(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-login]EOS_Auth_Login[/url].
-		static func login(options: LoginOptions) -> void:
-			IEOS.auth_interface_login(options)
+		static func login(options: LoginOptions) -> EOSGRequest:
+			return IEOS.auth_interface_login(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-logout]EOS_Auth_Logout[/url].
-		static func logout(options: LogoutOptions) -> void:
-			IEOS.auth_interface_logout(options)
+		static func logout(options: LogoutOptions) -> EOSGRequest:
+			return IEOS.auth_interface_logout(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-query-id-token]EOS_Auth_QueryIdToken[/url].
-		static func query_id_token(options: QueryIdTokenOptions) -> void:
-			IEOS.auth_interface_query_id_token(options)
+		static func query_id_token(options: QueryIdTokenOptions) -> EOSGRequest:
+			return IEOS.auth_interface_query_id_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-id-token]EOS_Auth_VerifyIdToken[/url].
-		static func verify_id_token(options: VerifyIdTokenOptions) -> void:
-			IEOS.auth_interface_verify_id_token(options)
+		static func verify_id_token(options: VerifyIdTokenOptions) -> EOSGRequest:
+			return IEOS.auth_interface_verify_id_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-user-auth]EOS_Auth_VerifyUserAuth[/url].
-		static func verify_user_auth(options: VerifyUserAuthOptions) -> void:
-			IEOS.auth_interface_verify_user_auth(options)
+		static func verify_user_auth(options: VerifyUserAuthOptions) -> EOSGRequest:
+			return IEOS.auth_interface_verify_user_auth(options)
 #endregion
 
 
@@ -690,8 +656,6 @@ class CustomInvites:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-disable-request-to-join-options]EOS_CustomInvites_DisableRequestToJoinOptions[/url].
 	class DisableRequestToJoinOptions extends BaseClass:
@@ -716,8 +680,6 @@ class CustomInvites:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-custom-invite-options]EOS_CustomInvites_SendCustomInviteOptions[/url].
 	class SendCustomInviteOptions extends BaseClass:
 		func _init():
@@ -727,8 +689,6 @@ class CustomInvites:
 		## Array of String
 		var target_user_ids: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-request-to-join-options]EOS_CustomInvites_SendRequestToJoinOptions[/url].
 	class SendRequestToJoinOptions extends BaseClass:
 		func _init():
@@ -736,8 +696,6 @@ class CustomInvites:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-set-custom-invite-options]EOS_CustomInvites_SetCustomInviteOptions[/url].
 	class SetCustomInviteOptions extends BaseClass:
@@ -749,8 +707,8 @@ class CustomInvites:
 
 	class CustomInvitesInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-accept-request-to-join]EOS_CustomInvites_AcceptRequestToJoin[/url].
-		static func accept_request_to_join(options: AcceptRequestToJoinOptions) -> void:
-			IEOS.custom_invites_interface_accept_request_to_join(options)
+		static func accept_request_to_join(options: AcceptRequestToJoinOptions) -> EOSGRequest:
+			return IEOS.custom_invites_interface_accept_request_to_join(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-disable-request-to-join]EOS_CustomInvites_DisableRequestToJoin[/url].
 		static func disable_request_to_join(options: DisableRequestToJoinOptions = DisableRequestToJoinOptions.new()) -> Result:
@@ -761,16 +719,16 @@ class CustomInvites:
 			return IEOS.custom_invites_interface_finalize_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-reject-request-to-join]EOS_CustomInvites_RejectRequestToJoin[/url].
-		static func reject_request_to_join(options: RejectRequestToJoinOptions) -> void:
-			IEOS.custom_invites_interface_reject_request_to_join(options)
+		static func reject_request_to_join(options: RejectRequestToJoinOptions) -> EOSGRequest:
+			return IEOS.custom_invites_interface_reject_request_to_join(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-send-custom-invite]EOS_CustomInvites_SendCustomInvite[/url].
-		static func send_custom_invite(options: SendCustomInviteOptions) -> void:
-			IEOS.custom_invites_interface_send_custom_invite(options)
+		static func send_custom_invite(options: SendCustomInviteOptions) -> EOSGRequest:
+			return IEOS.custom_invites_interface_send_custom_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-send-request-to-join]EOS_CustomInvites_SendRequestToJoin[/url].
-		static func send_request_to_join(options: SendRequestToJoinOptions) -> void:
-			IEOS.custom_invites_interface_send_request_to_join(options)
+		static func send_request_to_join(options: SendRequestToJoinOptions) -> EOSGRequest:
+			return IEOS.custom_invites_interface_send_request_to_join(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-set-custom-invite]EOS_CustomInvites_SetCustomInvite[/url].
 		static func set_custom_invite(options: SetCustomInviteOptions) -> Result:
@@ -816,8 +774,6 @@ class Stats:
 		## Array[Dictionary] {stat_name: String, ingest_amount: int}
 		var stats: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-query-stats-options]EOS_Stats_QueryStatsOptions[/url].
 	class QueryStatsOptions extends BaseClass:
 		func _init():
@@ -829,8 +785,6 @@ class Stats:
 		var target_user_id = EOSGRuntime.local_product_user_id
 		## Array of String
 		var stat_names: Array
-
-		var client_data = null
 
 	class StatsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index]EOS_Stats_CopyStatByIndex[/url].
@@ -846,12 +800,12 @@ class Stats:
 			return IEOS.stats_interface_get_stats_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-ingest-stat]EOS_Stats_IngestStat[/url].
-		static func ingest_stat(options: IngestStatOptions) -> void:
-			IEOS.stats_interface_ingest_stat(options)
+		static func ingest_stat(options: IngestStatOptions) -> EOSGRequest:
+			return IEOS.stats_interface_ingest_stat(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-query-stats]EOS_Stats_QueryStats[/url].
-		static func query_stats(options: QueryStatsOptions) -> void:
-			IEOS.stats_interface_query_stats(options)
+		static func query_stats(options: QueryStatsOptions) -> EOSGRequest:
+			return IEOS.stats_interface_query_stats(options)
 #endregion
 
 
@@ -1045,8 +999,6 @@ class Ecom:
 		var preferred_orientation: CheckoutOrientation
 		## Array[Dictionary] {offer_id: String}
 		var entries: Array
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-id-options]EOS_Ecom_CopyEntitlementByIdOptions[/url].
 	class CopyEntitlementByIdOptions extends BaseClass:
@@ -1251,8 +1203,6 @@ class Ecom:
 		## Array of String
 		var entitlement_names: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlements-options]EOS_Ecom_QueryEntitlementsOptions[/url].
 	class QueryEntitlementsOptions extends BaseClass:
 		func _init():
@@ -1264,8 +1214,6 @@ class Ecom:
 		## Array of String
 		var entitlement_names: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-offers-options]EOS_Ecom_QueryOffersOptions[/url].
 	class QueryOffersOptions extends BaseClass:
 		func _init():
@@ -1273,8 +1221,6 @@ class Ecom:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var override_catalog_namespace: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-options]EOS_Ecom_QueryOwnershipOptions[/url].
 	class QueryOwnershipOptions extends BaseClass:
@@ -1286,8 +1232,6 @@ class Ecom:
 		## Array of String
 		var catalog_item_ids: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-by-sandbox-ids-options]EOS_Ecom_QueryOwnershipBySandboxIdsOptions[/url].
 	class QueryOwnershipBySandboxIdsOptions extends BaseClass:
 		func _init():
@@ -1296,8 +1240,6 @@ class Ecom:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		## Array of String
 		var sandbox_ids: Array
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-token-options]EOS_Ecom_QueryOwnershipTokenOptions[/url].
 	class QueryOwnershipTokenOptions extends BaseClass:
@@ -1309,8 +1251,6 @@ class Ecom:
 		## Array of String
 		var catalog_item_ids: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-redeem-entitlements-options]EOS_Ecom_RedeemEntitlementsOptions[/url].
 	class RedeemEntitlementsOptions extends BaseClass:
 		func _init():
@@ -1320,12 +1260,10 @@ class Ecom:
 		## Array of String
 		var entitlement_ids: Array
 
-		var client_data = null
-
 	class EcomInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-checkout]EOS_Ecom_Checkout[/url].
-		static func checkout(options: CheckoutOptions) -> void:
-			IEOS.ecom_interface_checkout(options)
+		static func checkout(options: CheckoutOptions) -> EOSGRequest:
+			return IEOS.ecom_interface_checkout(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-id]EOS_Ecom_CopyEntitlementById[/url].
 		static func copy_entitlement_by_id(options: CopyEntitlementByIdOptions) -> Dictionary:
@@ -1424,32 +1362,32 @@ class Ecom:
 			return IEOS.ecom_interface_get_transaction_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-entitlement-token]EOS_Ecom_QueryEntitlementToken[/url].
-		static func query_entitlement_token(options: QueryEntitlementTokenOptions) -> void:
-			IEOS.ecom_interface_query_entitlement_token(options)
+		static func query_entitlement_token(options: QueryEntitlementTokenOptions) -> EOSGRequest:
+			return IEOS.ecom_interface_query_entitlement_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-entitlements]EOS_Ecom_QueryEntitlements[/url].
-		static func query_entitlements(options: QueryEntitlementsOptions) -> void:
-			IEOS.ecom_interface_query_entitlements(options)
+		static func query_entitlements(options: QueryEntitlementsOptions) -> EOSGRequest:
+			return IEOS.ecom_interface_query_entitlements(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-offers]EOS_Ecom_QueryOffers[/url].
-		static func query_offers(options: QueryOffersOptions) -> void:
-			IEOS.ecom_interface_query_offers(options)
+		static func query_offers(options: QueryOffersOptions) -> EOSGRequest:
+			return IEOS.ecom_interface_query_offers(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership]EOS_Ecom_QueryOwnership[/url].
-		static func query_ownership(options: QueryOwnershipOptions) -> void:
-			IEOS.ecom_interface_query_ownership(options)
+		static func query_ownership(options: QueryOwnershipOptions) -> EOSGRequest:
+			return IEOS.ecom_interface_query_ownership(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-by-sandbox-ids]EOS_Ecom_QueryOwnershipBySandboxIds[/url].
-		static func query_ownership_by_sandbox_ids(options: QueryOwnershipBySandboxIdsOptions) -> void:
-			IEOS.ecom_interface_query_ownership_by_sandbox_ids(options)
+		static func query_ownership_by_sandbox_ids(options: QueryOwnershipBySandboxIdsOptions) -> EOSGRequest:
+			return IEOS.ecom_interface_query_ownership_by_sandbox_ids(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-token]EOS_Ecom_QueryOwnershipToken[/url].
-		static func query_ownership_token(options: QueryOwnershipTokenOptions) -> void:
-			IEOS.ecom_interface_query_ownership_token(options)
+		static func query_ownership_token(options: QueryOwnershipTokenOptions) -> EOSGRequest:
+			return IEOS.ecom_interface_query_ownership_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-redeem-entitlements]EOS_Ecom_RedeemEntitlements[/url].
-		static func redeem_entitlements(options: RedeemEntitlementsOptions) -> void:
-			IEOS.ecom_interface_redeem_entitlements(options)
+		static func redeem_entitlements(options: RedeemEntitlementsOptions) -> EOSGRequest:
+			return IEOS.ecom_interface_redeem_entitlements(options)
 #endregion
 
 
@@ -1471,8 +1409,6 @@ class Friends:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options]EOS_Friends_GetBlockedUserAtIndexOptions[/url].
 	class GetBlockedUserAtIndexOptions extends BaseClass:
@@ -1519,8 +1455,6 @@ class Friends:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-reject-invite-options]EOS_Friends_RejectInviteOptions[/url].
 	class RejectInviteOptions extends BaseClass:
 		func _init():
@@ -1528,8 +1462,6 @@ class Friends:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-send-invite-options]EOS_Friends_SendInviteOptions[/url].
 	class SendInviteOptions extends BaseClass:
@@ -1539,12 +1471,10 @@ class Friends:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 
-		var client_data = null
-
 	class FriendsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-accept-invite]EOS_Friends_AcceptInvite[/url].
-		static func accept_invite(options: AcceptInviteOptions) -> void:
-			IEOS.friends_interface_accept_invite(options)
+		static func accept_invite(options: AcceptInviteOptions) -> EOSGRequest:
+			return IEOS.friends_interface_accept_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index]EOS_Friends_GetBlockedUserAtIndex[/url].
 		static func get_blocked_user_at_index(options: GetBlockedUserAtIndexOptions) -> String:
@@ -1567,16 +1497,16 @@ class Friends:
 			return IEOS.friends_interface_get_status(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-query-friends]EOS_Friends_QueryFriends[/url].
-		static func query_friends(options: QueryFriendsOptions) -> void:
-			IEOS.friends_interface_query_friends(options)
+		static func query_friends(options: QueryFriendsOptions) -> EOSGRequest:
+			return IEOS.friends_interface_query_friends(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-reject-invite]EOS_Friends_RejectInvite[/url].
-		static func reject_invite(options: RejectInviteOptions) -> void:
-			IEOS.friends_interface_reject_invite(options)
+		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
+			return IEOS.friends_interface_reject_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-send-invite]EOS_Friends_SendInvite[/url].
-		static func send_invite(options: SendInviteOptions) -> void:
-			IEOS.friends_interface_send_invite(options)
+		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
+			return IEOS.friends_interface_send_invite(options)
 #endregion
 
 
@@ -1608,8 +1538,6 @@ class KWS:
 		var date_of_birth: String
 		var parent_email: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permission-by-key-options]EOS_KWS_GetPermissionByKeyOptions[/url].
 	class GetPermissionByKeyOptions extends BaseClass:
 		func _init():
@@ -1630,16 +1558,12 @@ class KWS:
 		func _init():
 			super._init("QueryAgeGateOptions")
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-query-permissions-options]EOS_KWS_QueryPermissionsOptions[/url].
 	class QueryPermissionsOptions extends BaseClass:
 		func _init():
 			super._init("QueryPermissionsOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-request-permissions-options]EOS_KWS_RequestPermissionsOptions[/url].
 	class RequestPermissionsOptions extends BaseClass:
@@ -1650,8 +1574,6 @@ class KWS:
 		## Array of String
 		var permission_keys: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-update-parent-email-options]EOS_KWS_UpdateParentEmailOptions[/url].
 	class UpdateParentEmailOptions extends BaseClass:
 		func _init():
@@ -1660,16 +1582,14 @@ class KWS:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var parent_email: String
 
-		var client_data = null
-
 	class KWSInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index]EOS_KWS_CopyPermissionByIndex[/url].
 		static func copy_permission_by_index(options: CopyPermissionByIndexOptions) -> Dictionary:
 			return IEOS.kws_interface_copy_permission_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-create-user]EOS_KWS_CreateUser[/url].
-		static func create_user(options: CreateUserOptions) -> void:
-			IEOS.kws_interface_create_user(options)
+		static func create_user(options: CreateUserOptions) -> EOSGRequest:
+			return IEOS.kws_interface_create_user(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-get-permission-by-key]EOS_KWS_GetPermissionByKey[/url].
 		static func get_permission_by_key(options: GetPermissionByKeyOptions) -> Dictionary:
@@ -1680,20 +1600,20 @@ class KWS:
 			return IEOS.kws_interface_get_permissions_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-age-gate]EOS_KWS_QueryAgeGate[/url].
-		static func query_age_gate(options: QueryAgeGateOptions = QueryAgeGateOptions.new()) -> void:
-			IEOS.kws_interface_query_age_gate(options)
+		static func query_age_gate(options: QueryAgeGateOptions = QueryAgeGateOptions.new()) -> EOSGRequest:
+			return IEOS.kws_interface_query_age_gate(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-permissions]EOS_KWS_QueryPermissions[/url].
-		static func query_permissions(options: QueryPermissionsOptions) -> void:
-			IEOS.kws_interface_query_permissions(options)
+		static func query_permissions(options: QueryPermissionsOptions) -> EOSGRequest:
+			return IEOS.kws_interface_query_permissions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-request-permissions]EOS_KWS_RequestPermissions[/url].
-		static func request_permissions(options: RequestPermissionsOptions) -> void:
-			IEOS.kws_interface_request_permissions(options)
+		static func request_permissions(options: RequestPermissionsOptions) -> EOSGRequest:
+			return IEOS.kws_interface_request_permissions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-update-parent-email]EOS_KWS_UpdateParentEmail[/url].
-		static func update_parent_email(options: UpdateParentEmailOptions) -> void:
-			IEOS.kws_interface_update_parent_email(options)
+		static func update_parent_email(options: UpdateParentEmailOptions) -> EOSGRequest:
+			return IEOS.kws_interface_update_parent_email(options)
 #endregion
 
 
@@ -1780,8 +1700,6 @@ class Leaderboards:
 		var start_time = LEADERBOARD_TIME_UNDEFINED
 		var end_time = LEADERBOARD_TIME_UNDEFINED
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-ranks-options]EOS_Leaderboards_QueryLeaderboardRanksOptions[/url].
 	class QueryLeaderboardRanksOptions extends BaseClass:
 		func _init():
@@ -1789,8 +1707,6 @@ class Leaderboards:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var leaderboard_id: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-user-scores-options]EOS_Leaderboards_QueryLeaderboardUserScoresOptions[/url].
 	class QueryLeaderboardUserScoresOptions extends BaseClass:
@@ -1804,8 +1720,6 @@ class Leaderboards:
 		var user_ids: Array
 		## Array[Dictionary] {stat_name: String, aggregation: LeaderboardAggregation}
 		var stat_info: Array
-
-		var client_data = null
 
 	class LeaderboardsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].
@@ -1845,16 +1759,16 @@ class Leaderboards:
 			return IEOS.leaderboards_interface_get_leaderboard_user_score_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-definitions]EOS_Leaderboards_QueryLeaderboardDefinitions[/url].
-		static func query_leaderboard_definitions(options: QueryLeaderboardDefinitionsOptions) -> void:
-			IEOS.leaderboards_interface_query_leaderboard_definitions(options)
+		static func query_leaderboard_definitions(options: QueryLeaderboardDefinitionsOptions) -> EOSGRequest:
+			return IEOS.leaderboards_interface_query_leaderboard_definitions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-ranks]EOS_Leaderboards_QueryLeaderboardRanks[/url].
-		static func query_leaderboard_ranks(options: QueryLeaderboardRanksOptions) -> void:
-			IEOS.leaderboards_interface_query_leaderboard_ranks(options)
+		static func query_leaderboard_ranks(options: QueryLeaderboardRanksOptions) -> EOSGRequest:
+			return IEOS.leaderboards_interface_query_leaderboard_ranks(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-user-scores]EOS_Leaderboards_QueryLeaderboardUserScores[/url].
-		static func query_leaderboard_user_scores(options: QueryLeaderboardUserScoresOptions) -> void:
-			IEOS.leaderboards_interface_query_leaderboard_user_scores(options)
+		static func query_leaderboard_user_scores(options: QueryLeaderboardUserScoresOptions) -> EOSGRequest:
+			return IEOS.leaderboards_interface_query_leaderboard_user_scores(options)
 #endregion
 
 
@@ -1941,8 +1855,6 @@ class Lobby:
 		## Array of int
 		var allowed_platform_ids: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-search-options]EOS_Lobby_CreateLobbySearchOptions[/url].
 	class CreateLobbySearchOptions extends BaseClass:
 		func _init():
@@ -1957,8 +1869,6 @@ class Lobby:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-connect-string-options]EOS_Lobby_GetConnectStringOptions[/url].
 	class GetConnectStringOptions extends BaseClass:
@@ -1993,8 +1903,6 @@ class Lobby:
 		var target_user_id: String
 		var hard_mute: bool
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options]EOS_Lobby_IsRTCRoomConnectedOptions[/url].
 	class IsRtcRoomConnectedOptions extends BaseClass:
 		func _init():
@@ -2016,8 +1924,6 @@ class Lobby:
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-by-id-options]EOS_Lobby_JoinLobbyByIdOptions[/url].
 	class JoinLobbyByIdOptions extends BaseClass:
 		func _init():
@@ -2031,8 +1937,6 @@ class Lobby:
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-rtc-room-options]EOS_Lobby_JoinRTCRoomOptions[/url].
 	class JoinRTCRoomOptions extends BaseClass:
 		func _init():
@@ -2043,8 +1947,6 @@ class Lobby:
 		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or empty when not available
 		var local_rtc_options: Dictionary
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-kick-member-options]EOS_Lobby_KickMemberOptions[/url].
 	class KickMemberOptions extends BaseClass:
 		func _init():
@@ -2054,8 +1956,6 @@ class Lobby:
 		var lobby_id: String
 		var target_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-lobby-options]EOS_Lobby_LeaveLobbyOptions[/url].
 	class LeaveLobbyOptions extends BaseClass:
 		func _init():
@@ -2064,8 +1964,6 @@ class Lobby:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-rtc-room-options]EOS_Lobby_LeaveRTCRoomOptions[/url].
 	class LeaveRTCRoomOptions extends BaseClass:
 		func _init():
@@ -2073,8 +1971,6 @@ class Lobby:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-parse-connect-string-options]EOS_Lobby_ParseConnectStringOptions[/url].
 	class ParseConnectStringOptions extends BaseClass:
@@ -2092,16 +1988,12 @@ class Lobby:
 		var lobby_id: String
 		var target_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-query-invites-options]EOS_Lobby_QueryInvitesOptions[/url].
 	class QueryInvitesOptions extends BaseClass:
 		func _init():
 			super._init("QueryInvitesOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-reject-invite-options]EOS_Lobby_RejectInviteOptions[/url].
 	class RejectInviteOptions extends BaseClass:
@@ -2110,8 +2002,6 @@ class Lobby:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var invite_id: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-send-invite-options]EOS_Lobby_SendInviteOptions[/url].
 	class SendInviteOptions extends BaseClass:
@@ -2122,16 +2012,12 @@ class Lobby:
 		var lobby_id: String
 		var target_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-options]EOS_Lobby_UpdateLobbyOptions[/url].
 	class UpdateLobbyOptions extends BaseClass:
 		func _init():
 			super._init("UpdateLobbyOptions")
 
 		var lobby_modification: EOSGLobbyModification
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-modification-options]EOS_Lobby_UpdateLobbyModificationOptions[/url].
 	class UpdateLobbyModificationOptions extends BaseClass:
@@ -2155,16 +2041,16 @@ class Lobby:
 			return IEOS.lobby_interface_copy_lobby_details_by_ui_event_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby]EOS_Lobby_CreateLobby[/url].
-		static func create_lobby(options: CreateLobbyOptions) -> void:
-			IEOS.lobby_interface_create_lobby(options)
+		static func create_lobby(options: CreateLobbyOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_create_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby-search]EOS_Lobby_CreateLobbySearch[/url].
 		static func create_lobby_search(options: CreateLobbySearchOptions) -> Dictionary:
 			return IEOS.lobby_interface_create_lobby_search(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-destroy-lobby]EOS_Lobby_DestroyLobby[/url].
-		static func destroy_lobby(options: DestroyLobbyOptions) -> void:
-			IEOS.lobby_interface_destroy_lobby(options)
+		static func destroy_lobby(options: DestroyLobbyOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_destroy_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-connect-string]EOS_Lobby_GetConnectString[/url].
 		static func get_connect_string(options: GetConnectStringOptions) -> Dictionary:
@@ -2182,60 +2068,60 @@ class Lobby:
 			return IEOS.lobby_interface_get_rtc_room_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-hard-mute-member]EOS_Lobby_HardMuteMember[/url].
-		static func hard_mute_member(options: HardMuteMemberOptions) -> void:
-			IEOS.lobby_interface_hard_mute_member(options)
+		static func hard_mute_member(options: HardMuteMemberOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_hard_mute_member(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-is-rtc-room-connected]EOS_Lobby_IsRTCRoomConnected[/url].
 		static func is_rtc_room_connected(options: IsRtcRoomConnectedOptions) -> Dictionary:
 			return IEOS.lobby_interface_is_rtc_room_connected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby]EOS_Lobby_JoinLobby[/url].
-		static func join_lobby(options: JoinLobbyOptions) -> void:
-			IEOS.lobby_interface_join_lobby(options)
+		static func join_lobby(options: JoinLobbyOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_join_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby-by-id]EOS_Lobby_JoinLobbyById[/url].
-		static func join_lobby_by_id(options: JoinLobbyByIdOptions) -> void:
-			IEOS.lobby_interface_join_lobby_by_id(options)
+		static func join_lobby_by_id(options: JoinLobbyByIdOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_join_lobby_by_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-rtc-room]EOS_Lobby_JoinRTCRoom[/url].
-		static func join_rtc_room(options: JoinRTCRoomOptions) -> void:
-			IEOS.lobby_interface_join_rtc_room(options)
+		static func join_rtc_room(options: JoinRTCRoomOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_join_rtc_room(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-kick-member]EOS_Lobby_KickMember[/url].
-		static func kick_member(options: KickMemberOptions) -> void:
-			IEOS.lobby_interface_kick_member(options)
+		static func kick_member(options: KickMemberOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_kick_member(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-lobby]EOS_Lobby_LeaveLobby[/url].
-		static func leave_lobby(options: LeaveLobbyOptions) -> void:
-			IEOS.lobby_interface_leave_lobby(options)
+		static func leave_lobby(options: LeaveLobbyOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_leave_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-rtc-room]EOS_Lobby_LeaveRTCRoom[/url].
-		static func leave_rtc_room(options: LeaveRTCRoomOptions) -> void:
-			IEOS.lobby_interface_leave_rtc_room(options)
+		static func leave_rtc_room(options: LeaveRTCRoomOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_leave_rtc_room(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-parse-connect-string]EOS_Lobby_ParseConnectString[/url].
 		static func parse_connect_string(options: ParseConnectStringOptions) -> Dictionary:
 			return IEOS.lobby_interface_parse_connect_string(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-promote-member]EOS_Lobby_PromoteMember[/url].
-		static func promote_member(options: PromoteMemberOptions) -> void:
-			IEOS.lobby_interface_promote_member(options)
+		static func promote_member(options: PromoteMemberOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_promote_member(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-query-invites]EOS_Lobby_QueryInvites[/url].
-		static func query_invites(options: QueryInvitesOptions) -> void:
-			IEOS.lobby_interface_query_invites(options)
+		static func query_invites(options: QueryInvitesOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_query_invites(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-reject-invite]EOS_Lobby_RejectInvite[/url].
-		static func reject_invite(options: RejectInviteOptions) -> void:
-			IEOS.lobby_interface_reject_invite(options)
+		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_reject_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-send-invite]EOS_Lobby_SendInvite[/url].
-		static func send_invite(options: SendInviteOptions) -> void:
-			IEOS.lobby_interface_send_invite(options)
+		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_send_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby]EOS_Lobby_UpdateLobby[/url].
-		static func update_lobby(options: UpdateLobbyOptions) -> void:
-			IEOS.lobby_interface_update_lobby(options)
+		static func update_lobby(options: UpdateLobbyOptions) -> EOSGRequest:
+			return IEOS.lobby_interface_update_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby-modification]EOS_Lobby_UpdateLobbyModification[/url].
 		static func update_lobby_modification(options: UpdateLobbyModificationOptions) -> Dictionary:
@@ -2316,8 +2202,6 @@ class Mods:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var type: ModEnumerationType
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-install-mod-options]EOS_Mods_InstallModOptions[/url].
 	class InstallModOptions extends BaseClass:
 		func _init():
@@ -2328,8 +2212,6 @@ class Mods:
 		var mod: Dictionary
 		var remove_after_exit: bool
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-uninstall-mod-options]EOS_Mods_UninstallModOptions[/url].
 	class UninstallModOptions extends BaseClass:
 		func _init():
@@ -2338,8 +2220,6 @@ class Mods:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		## Dictionary {namespace_id: String, item_id: String, artifact_id: String, title: String, version: String}
 		var mod: Dictionary
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-update-mod-options]EOS_Mods_UpdateModOptions[/url].
 	class UpdateModOptions extends BaseClass:
@@ -2350,28 +2230,26 @@ class Mods:
 		## Dictionary {namespace_id: String, item_id: String, artifact_id: String, title: String, version: String}
 		var mod: Dictionary
 
-		var client_data = null
-
 	class ModsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-copy-mod-info]EOS_Mods_CopyModInfo[/url].
 		static func copy_mod_info(options: CopyModInfoOptions) -> Dictionary:
 			return IEOS.mods_interface_copy_mod_info(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-enumerate-mods]EOS_Mods_EnumerateMods[/url].
-		static func enumerate_mods(options: EnumerateModsOptions) -> void:
-			IEOS.mods_interface_enumerate_mods(options)
+		static func enumerate_mods(options: EnumerateModsOptions) -> EOSGRequest:
+			return IEOS.mods_interface_enumerate_mods(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-install-mod]EOS_Mods_InstallMod[/url].
-		static func install_mod(options: InstallModOptions) -> void:
-			IEOS.mods_interface_install_mod(options)
+		static func install_mod(options: InstallModOptions) -> EOSGRequest:
+			return IEOS.mods_interface_install_mod(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-uninstall-mod]EOS_Mods_UninstallMod[/url].
-		static func uninstall_mod(options: UninstallModOptions) -> void:
-			IEOS.mods_interface_uninstall_mod(options)
+		static func uninstall_mod(options: UninstallModOptions) -> EOSGRequest:
+			return IEOS.mods_interface_uninstall_mod(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-update-mod]EOS_Mods_UpdateMod[/url].
-		static func update_mod(options: UpdateModOptions) -> void:
-			IEOS.mods_interface_update_mod(options)
+		static func update_mod(options: UpdateModOptions) -> EOSGRequest:
+			return IEOS.mods_interface_update_mod(options)
 #endregion
 
 
@@ -2458,8 +2336,6 @@ class P2P:
 		func _init():
 			super._init("QueryNATTypeOptions")
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-packet-queue-size-options]EOS_P2P_SetPacketQueueSizeOptions[/url].
 	class SetPacketQueueSizeOptions extends BaseClass:
 		func _init():
@@ -2501,8 +2377,8 @@ class P2P:
 			return IEOS.p2p_interface_get_relay_control(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-query-nat-type]EOS_P2P_QueryNATType[/url].
-		static func query_nat_type(options: QueryNATTypeOptions = QueryNATTypeOptions.new()) -> void:
-			IEOS.p2p_interface_query_nat_type(options)
+		static func query_nat_type(options: QueryNATTypeOptions = QueryNATTypeOptions.new()) -> EOSGRequest:
+			return IEOS.p2p_interface_query_nat_type(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-set-packet-queue-size]EOS_P2P_SetPacketQueueSize[/url].
 		static func set_packet_queue_size(options: SetPacketQueueSizeOptions) -> Result:
@@ -2569,8 +2445,6 @@ class Presence:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-set-presence-options]EOS_Presence_SetPresenceOptions[/url].
 	class SetPresenceOptions extends BaseClass:
 		func _init():
@@ -2578,8 +2452,6 @@ class Presence:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var presence_modification: EOSGPresenceModification
-
-		var client_data = null
 
 	class PresenceInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-copy-presence]EOS_Presence_CopyPresence[/url].
@@ -2599,12 +2471,12 @@ class Presence:
 			return IEOS.presence_interface_has_presence(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-query-presence]EOS_Presence_QueryPresence[/url].
-		static func query_presence(options: QueryPresenceOptions) -> void:
-			IEOS.presence_interface_query_presence(options)
+		static func query_presence(options: QueryPresenceOptions) -> EOSGRequest:
+			return IEOS.presence_interface_query_presence(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-set-presence]EOS_Presence_SetPresence[/url].
-		static func set_presence(options: SetPresenceOptions) -> void:
-			IEOS.presence_interface_set_presence(options)
+		static func set_presence(options: SetPresenceOptions) -> EOSGRequest:
+			return IEOS.presence_interface_set_presence(options)
 #endregion
 
 
@@ -2634,12 +2506,10 @@ class Reports:
 		var message: String
 		var context: String
 
-		var client_data = null
-
 	class ReportsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-reports-send-player-behavior-report]EOS_Reports_SendPlayerBehaviorReport[/url].
-		static func send_player_behavior_report(options: SendPlayerBehaviorReportOptions) -> void:
-			IEOS.reports_interface_send_player_behavior_report(options)
+		static func send_player_behavior_report(options: SendPlayerBehaviorReportOptions) -> EOSGRequest:
+			return IEOS.reports_interface_send_player_behavior_report(options)
 #endregion
 
 
@@ -2669,8 +2539,6 @@ class ProgressionSnapshot:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-end-snapshot-options]EOS_ProgressionSnapshot_EndSnapshotOptions[/url].
 	class EndSnapshotOptions extends BaseClass:
 		func _init():
@@ -2685,8 +2553,6 @@ class ProgressionSnapshot:
 
 		var snapshot_id: int
 
-		var client_data = null
-
 	class ProgressionSnapshotInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-add-progression]EOS_ProgressionSnapshot_AddProgression[/url].
 		static func add_progression(options: AddProgressionOptions) -> Result:
@@ -2697,16 +2563,16 @@ class ProgressionSnapshot:
 			return IEOS.progression_snapshot_interface_begin_snapshot(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-delete-snapshot]EOS_ProgressionSnapshot_DeleteSnapshot[/url].
-		static func delete_snapshot(options: DeleteSnapshotOptions) -> void:
-			IEOS.progression_snapshot_interface_delete_snapshot(options)
+		static func delete_snapshot(options: DeleteSnapshotOptions) -> EOSGRequest:
+			return IEOS.progression_snapshot_interface_delete_snapshot(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-end-snapshot]EOS_ProgressionSnapshot_EndSnapshot[/url].
 		static func end_snapshot(options: EndSnapshotOptions) -> Result:
 			return IEOS.progression_snapshot_interface_end_snapshot(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-submit-snapshot]EOS_ProgressionSnapshot_SubmitSnapshot[/url].
-		static func submit_snapshot(options: SubmitSnapshotOptions) -> void:
-			IEOS.progression_snapshot_interface_submit_snapshot(options)
+		static func submit_snapshot(options: SubmitSnapshotOptions) -> EOSGRequest:
+			return IEOS.progression_snapshot_interface_submit_snapshot(options)
 #endregion
 
 
@@ -2936,8 +2802,6 @@ class UI:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-is-social-overlay-paused-options]EOS_UI_IsSocialOverlayPausedOptions[/url].
 	class IsSocialOverlayPausedOptions extends BaseClass:
 		func _init():
@@ -3002,16 +2866,12 @@ class UI:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-friends-options]EOS_UI_ShowFriendsOptions[/url].
 	class ShowFriendsOptions extends BaseClass:
 		func _init():
 			super._init("ShowFriendsOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-native-profile-options]EOS_UI_ShowNativeProfileOptions[/url].
 	class ShowNativeProfileOptions extends BaseClass:
@@ -3021,8 +2881,6 @@ class UI:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-report-player-options]EOS_UI_ShowReportPlayerOptions[/url].
 	class ShowReportPlayerOptions extends BaseClass:
 		func _init():
@@ -3030,8 +2888,6 @@ class UI:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
-
-		var client_data = null
 
 	class UIInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-acknowledge-event-id]EOS_UI_AcknowledgeEventId[/url].
@@ -3067,8 +2923,8 @@ class UI:
 			return IEOS.ui_interface_get_toggle_friends_key(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-hide-friends]EOS_UI_HideFriends[/url].
-		static func hide_friends(options: HideFriendsOptions) -> void:
-			IEOS.ui_interface_hide_friends(options)
+		static func hide_friends(options: HideFriendsOptions) -> EOSGRequest:
+			return IEOS.ui_interface_hide_friends(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-is-social-overlay-paused]EOS_UI_IsSocialOverlayPaused[/url].
 		static func is_social_overlay_paused(options: IsSocialOverlayPausedOptions = IsSocialOverlayPausedOptions.new()) -> bool:
@@ -3111,20 +2967,20 @@ class UI:
 			return IEOS.ui_interface_set_toggle_friends_key(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-block-player]EOS_UI_ShowBlockPlayer[/url].
-		static func show_block_player(options: ShowBlockPlayerOptions) -> void:
-			IEOS.ui_interface_show_block_player(options)
+		static func show_block_player(options: ShowBlockPlayerOptions) -> EOSGRequest:
+			return IEOS.ui_interface_show_block_player(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-friends]EOS_UI_ShowFriends[/url].
-		static func show_friends(options: ShowFriendsOptions) -> void:
-			IEOS.ui_interface_show_friends(options)
+		static func show_friends(options: ShowFriendsOptions) -> EOSGRequest:
+			return IEOS.ui_interface_show_friends(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-native-profile]EOS_UI_ShowNativeProfile[/url].
-		static func show_native_profile(options: ShowNativeProfileOptions) -> void:
-			IEOS.ui_interface_show_native_profile(options)
+		static func show_native_profile(options: ShowNativeProfileOptions) -> EOSGRequest:
+			return IEOS.ui_interface_show_native_profile(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-report-player]EOS_UI_ShowReportPlayer[/url].
-		static func show_report_player(options: ShowReportPlayerOptions) -> void:
-			IEOS.ui_interface_show_report_player(options)
+		static func show_report_player(options: ShowReportPlayerOptions) -> EOSGRequest:
+			return IEOS.ui_interface_show_report_player(options)
 #endregion
 
 
@@ -3203,8 +3059,6 @@ class UserInfo:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-by-display-name-options]EOS_UserInfo_QueryUserInfoByDisplayNameOptions[/url].
 	class QueryUserInfoByDisplayNameOptions extends BaseClass:
 		func _init():
@@ -3212,8 +3066,6 @@ class UserInfo:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var display_name: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-by-external-account-options]EOS_UserInfo_QueryUserInfoByExternalAccountOptions[/url].
 	class QueryUserInfoByExternalAccountOptions extends BaseClass:
@@ -3223,8 +3075,6 @@ class UserInfo:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var external_account_id: String
 		var account_type: ExternalAccountType
-
-		var client_data = null
 
 	class UserInfoInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-best-display-name]EOS_UserInfo_CopyBestDisplayName[/url].
@@ -3260,16 +3110,16 @@ class UserInfo:
 			return IEOS.user_info_interface_get_local_platform_type(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info]EOS_UserInfo_QueryUserInfo[/url].
-		static func query_user_info(options: QueryUserInfoOptions) -> void:
-			IEOS.user_info_interface_query_user_info(options)
+		static func query_user_info(options: QueryUserInfoOptions) -> EOSGRequest:
+			return IEOS.user_info_interface_query_user_info(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info-by-display-name]EOS_UserInfo_QueryUserInfoByDisplayName[/url].
-		static func query_user_info_by_display_name(options: QueryUserInfoByDisplayNameOptions) -> void:
-			IEOS.user_info_interface_query_user_info_by_display_name(options)
+		static func query_user_info_by_display_name(options: QueryUserInfoByDisplayNameOptions) -> EOSGRequest:
+			return IEOS.user_info_interface_query_user_info_by_display_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info-by-external-account]EOS_UserInfo_QueryUserInfoByExternalAccount[/url].
-		static func query_user_info_by_external_account(options: QueryUserInfoByExternalAccountOptions) -> void:
-			IEOS.user_info_interface_query_user_info_by_external_account(options)
+		static func query_user_info_by_external_account(options: QueryUserInfoByExternalAccountOptions) -> EOSGRequest:
+			return IEOS.user_info_interface_query_user_info_by_external_account(options)
 #endregion
 
 
@@ -3355,8 +3205,6 @@ class TitleStorage:
 		var filename: String
 		var read_chunk_length_bytes = 4096
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options]EOS_TitleStorage_CopyFileMetadataAtIndexOptions[/url].
 	class CopyFileMetadataAtIndexOptions extends BaseClass:
 		func _init():
@@ -3380,8 +3228,6 @@ class TitleStorage:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-get-file-metadata-count-options]EOS_TitleStorage_GetFileMetadataCountOptions[/url].
 	class GetFileMetadataCountOptions extends BaseClass:
 		func _init():
@@ -3397,8 +3243,6 @@ class TitleStorage:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-query-file-list-options]EOS_TitleStorage_QueryFileListOptions[/url].
 	class QueryFileListOptions extends BaseClass:
 		func _init():
@@ -3407,8 +3251,6 @@ class TitleStorage:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		## Array of String
 		var list_of_tags: Array
-
-		var client_data = null
 
 	class TitleStorageInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].
@@ -3420,7 +3262,7 @@ class TitleStorage:
 			return IEOS.titlestorage_interface_copy_file_metadata_by_filename(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-delete-cache]EOS_TitleStorage_DeleteCache[/url].
-		static func delete_cache(options: DeleteCacheOptions) -> Result:
+		static func delete_cache(options: DeleteCacheOptions) -> EOSGRequest:
 			return IEOS.titlestorage_interface_delete_cache(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-get-file-metadata-count]EOS_TitleStorage_GetFileMetadataCount[/url].
@@ -3428,16 +3270,16 @@ class TitleStorage:
 			return IEOS.titlestorage_interface_get_file_metadata_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-query-file]EOS_TitleStorage_QueryFile[/url].
-		static func query_file(options: QueryFileOptions) -> void:
-			IEOS.titlestorage_interface_query_file(options)
+		static func query_file(options: QueryFileOptions) -> EOSGRequest:
+			return IEOS.titlestorage_interface_query_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-query-file-list]EOS_TitleStorage_QueryFileList[/url].
-		static func query_file_list(options: QueryFileListOptions) -> void:
-			IEOS.titlestorage_interface_query_file_list(options)
+		static func query_file_list(options: QueryFileListOptions) -> EOSGRequest:
+			return IEOS.titlestorage_interface_query_file_list(options)
 
-		## Starts reading the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.read_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## Starts reading the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.read_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result.
 		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
-		static func read_file(options: ReadFileOptions) -> Variant:
+		static func read_file(options: ReadFileOptions) -> EOSGTitleStorageFileTransferRequest:
 			return IEOS.titlestorage_interface_read_file(options)
 #endregion
 
@@ -3453,7 +3295,6 @@ class PlayerDataStorage:
 		var filename: String
 		var read_chunk_length_bytes = 4096
 
-		var client_data = null
 
 	class WriteFileOptions extends BaseClass:
 		func _init():
@@ -3465,7 +3306,6 @@ class PlayerDataStorage:
 		var data: PackedByteArray
 		var chunk_length_bytes = 4096
 
-		var client_data = null
 		var written_buffer_length_bytes = 0
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options]EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions[/url].
@@ -3491,8 +3331,6 @@ class PlayerDataStorage:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-delete-file-options]EOS_PlayerDataStorage_DeleteFileOptions[/url].
 	class DeleteFileOptions extends BaseClass:
 		func _init():
@@ -3500,8 +3338,6 @@ class PlayerDataStorage:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-duplicate-file-options]EOS_PlayerDataStorage_DuplicateFileOptions[/url].
 	class DuplicateFileOptions extends BaseClass:
@@ -3511,8 +3347,6 @@ class PlayerDataStorage:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var source_filename: String
 		var destination_filename: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-get-file-metadata-count-options]EOS_PlayerDataStorage_GetFileMetadataCountOptions[/url].
 	class GetFileMetadataCountOptions extends BaseClass:
@@ -3529,16 +3363,12 @@ class PlayerDataStorage:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-query-file-list-options]EOS_PlayerDataStorage_QueryFileListOptions[/url].
 	class QueryFileListOptions extends BaseClass:
 		func _init():
 			super._init("QueryFileListOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-
-		var client_data = null
 
 	class PlayerDataStorageInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index]EOS_PlayerDataStorage_CopyFileMetadataAtIndex[/url].
@@ -3550,37 +3380,37 @@ class PlayerDataStorage:
 			return IEOS.playerdatastorage_interface_copy_file_metadata_by_filename(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-delete-cache]EOS_PlayerDataStorage_DeleteCache[/url].
-		static func delete_cache(options: DeleteCacheOptions) -> Result:
+		static func delete_cache(options: DeleteCacheOptions) -> EOSGRequest:
 			return IEOS.playerdatastorage_interface_delete_cache(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-delete-file]EOS_PlayerDataStorage_DeleteFile[/url].
-		static func delete_file(options: DeleteFileOptions) -> void:
-			IEOS.playerdatastorage_interface_delete_file(options)
+		static func delete_file(options: DeleteFileOptions) -> EOSGRequest:
+			return IEOS.playerdatastorage_interface_delete_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-duplicate-file]EOS_PlayerDataStorage_DuplicateFile[/url].
-		static func duplicate_file(options: DuplicateFileOptions) -> void:
-			IEOS.playerdatastorage_interface_duplicate_file(options)
+		static func duplicate_file(options: DuplicateFileOptions) -> EOSGRequest:
+			return IEOS.playerdatastorage_interface_duplicate_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-get-file-metadata-count]EOS_PlayerDataStorage_GetFileMetadataCount[/url].
 		static func get_file_metadata_count(options: GetFileMetadataCountOptions) -> Dictionary:
 			return IEOS.playerdatastorage_interface_get_file_metadata_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-query-file]EOS_PlayerDataStorage_QueryFile[/url].
-		static func query_file(options: QueryFileOptions) -> void:
-			IEOS.playerdatastorage_interface_query_file(options)
+		static func query_file(options: QueryFileOptions) -> EOSGRequest:
+			return IEOS.playerdatastorage_interface_query_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-query-file-list]EOS_PlayerDataStorage_QueryFileList[/url].
-		static func query_file_list(options: QueryFileListOptions) -> void:
-			IEOS.playerdatastorage_interface_query_file_list(options)
+		static func query_file_list(options: QueryFileListOptions) -> EOSGRequest:
+			return IEOS.playerdatastorage_interface_query_file_list(options)
 
-		## Starts reading the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.read_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## Starts reading the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.read_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result.
 		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
-		static func read_file(options: ReadFileOptions) -> Variant:
+		static func read_file(options: ReadFileOptions) -> EOSGPlayerDataStorageFileTransferRequest:
 			return IEOS.playerdatastorage_interface_read_file(options)
 
-		## Starts writing the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.write_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result, each with the same Dictionary as the matching [IEOS] signal.
+		## Starts writing the file and returns its [EOSGFileTransferRequest]. The request emits [signal EOSGFileTransferRequest.write_file_data] for each chunk, [signal EOSGFileTransferRequest.file_transfer_progress], and [signal EOSGFileTransferRequest.completed] once with the result.
 		## They are emitted after this call returns, so signals connected to the returned request see the whole transfer. A request the SDK rejects up front, such as one with an invalid filename, still emits [signal EOSGFileTransferRequest.completed] with the error.
-		static func write_file(options: WriteFileOptions) -> Variant:
+		static func write_file(options: WriteFileOptions) -> EOSGPlayerDataStorageFileTransferRequest:
 			return IEOS.playerdatastorage_interface_write_file(options)
 #endregion
 
@@ -3614,8 +3444,6 @@ class Sanctions:
 		var reason: AppealReason
 		var reference_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-get-player-sanction-count-options]EOS_Sanctions_GetPlayerSanctionCountOptions[/url].
 	class GetPlayerSanctionCountOptions extends BaseClass:
 		func _init():
@@ -3631,24 +3459,22 @@ class Sanctions:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-		var client_data = null
-
 	class SanctionsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index]EOS_Sanctions_CopyPlayerSanctionByIndex[/url].
 		static func copy_player_sanction_by_index(options: CopyPlayerSanctionByIndexOptions) -> Dictionary:
 			return IEOS.sanctions_interface_copy_player_sanction_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-create-player-sanction-appeal]EOS_Sanctions_CreatePlayerSanctionAppeal[/url].
-		static func create_player_sanction_appeal(options: CreatePlayerSanctionAppealOptions) -> void:
-			IEOS.sanctions_interface_create_player_sanction_appeal(options)
+		static func create_player_sanction_appeal(options: CreatePlayerSanctionAppealOptions) -> EOSGRequest:
+			return IEOS.sanctions_interface_create_player_sanction_appeal(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-get-player-sanction-count]EOS_Sanctions_GetPlayerSanctionCount[/url].
 		static func get_player_sanction_count(options: GetPlayerSanctionCountOptions) -> int:
 			return IEOS.sanctions_interface_get_player_sanction_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-query-active-player-sanctions]EOS_Sanctions_QueryActivePlayerSanctions[/url].
-		static func query_active_player_sanctions(options: QueryActivePlayerSanctionsOptions) -> void:
-			IEOS.sanctions_interface_query_active_player_sanctions(options)
+		static func query_active_player_sanctions(options: QueryActivePlayerSanctionsOptions) -> EOSGRequest:
+			return IEOS.sanctions_interface_query_active_player_sanctions(options)
 #endregion
 
 
@@ -3742,8 +3568,6 @@ class Sessions:
 
 		var session_name: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-dump-session-state-options]EOS_Sessions_DumpSessionStateOptions[/url].
 	class DumpSessionStateOptions extends BaseClass:
 		func _init():
@@ -3757,8 +3581,6 @@ class Sessions:
 			super._init("EndSessionOptions")
 
 		var session_name: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-count-options]EOS_Sessions_GetInviteCountOptions[/url].
 	class GetInviteCountOptions extends BaseClass:
@@ -3793,16 +3615,12 @@ class Sessions:
 		var session_details: EOSGSessionDetails
 		var presence_enabled: bool
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-query-invites-options]EOS_Sessions_QueryInvitesOptions[/url].
 	class QueryInvitesOptions extends BaseClass:
 		func _init():
 			super._init("QueryInvitesOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-register-players-options]EOS_Sessions_RegisterPlayersOptions[/url].
 	class RegisterPlayersOptions extends BaseClass:
@@ -3813,8 +3631,6 @@ class Sessions:
 		## Array of String
 		var players_to_register: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-reject-invite-options]EOS_Sessions_RejectInviteOptions[/url].
 	class RejectInviteOptions extends BaseClass:
 		func _init():
@@ -3822,8 +3638,6 @@ class Sessions:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var invite_id: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-send-invite-options]EOS_Sessions_SendInviteOptions[/url].
 	class SendInviteOptions extends BaseClass:
@@ -3834,16 +3648,12 @@ class Sessions:
 		var session_name: String
 		var target_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-start-session-options]EOS_Sessions_StartSessionOptions[/url].
 	class StartSessionOptions extends BaseClass:
 		func _init():
 			super._init("StartSessionOptions")
 
 		var session_name: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-unregister-players-options]EOS_Sessions_UnregisterPlayersOptions[/url].
 	class UnregisterPlayersOptions extends BaseClass:
@@ -3854,16 +3664,12 @@ class Sessions:
 		## Array of String
 		var players_to_unregister: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-update-session-options]EOS_Sessions_UpdateSessionOptions[/url].
 	class UpdateSessionOptions extends BaseClass:
 		func _init():
 			super._init("UpdateSessionOptions")
 
 		var session_modification: EOSGSessionModification
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-update-session-modification-options]EOS_Sessions_UpdateSessionModificationOptions[/url].
 	class UpdateSessionModificationOptions extends BaseClass:
@@ -3898,16 +3704,16 @@ class Sessions:
 			return IEOS.sessions_interface_create_session_search(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-destroy-session]EOS_Sessions_DestroySession[/url].
-		static func destroy_session(options: DestroySessionOptions) -> void:
-			IEOS.sessions_interface_destroy_session(options)
+		static func destroy_session(options: DestroySessionOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_destroy_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-dump-session-state]EOS_Sessions_DumpSessionState[/url].
 		static func dump_session_state(options: DumpSessionStateOptions) -> Result:
 			return IEOS.sessions_interface_dump_session_state(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-end-session]EOS_Sessions_EndSession[/url].
-		static func end_session(options: EndSessionOptions) -> void:
-			IEOS.sessions_interface_end_session(options)
+		static func end_session(options: EndSessionOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_end_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-count]EOS_Sessions_GetInviteCount[/url].
 		static func get_invite_count(options: GetInviteCountOptions) -> int:
@@ -3922,36 +3728,36 @@ class Sessions:
 			return IEOS.sessions_interface_is_user_in_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-join-session]EOS_Sessions_JoinSession[/url].
-		static func join_session(options: JoinSessionOptions) -> void:
-			IEOS.sessions_interface_join_session(options)
+		static func join_session(options: JoinSessionOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_join_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-query-invites]EOS_Sessions_QueryInvites[/url].
-		static func query_invites(options: QueryInvitesOptions) -> void:
-			IEOS.sessions_interface_query_invites(options)
+		static func query_invites(options: QueryInvitesOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_query_invites(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-register-players]EOS_Sessions_RegisterPlayers[/url].
-		static func register_players(options: RegisterPlayersOptions) -> void:
-			IEOS.sessions_interface_register_players(options)
+		static func register_players(options: RegisterPlayersOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_register_players(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-reject-invite]EOS_Sessions_RejectInvite[/url].
-		static func reject_invite(options: RejectInviteOptions) -> void:
-			IEOS.sessions_interface_reject_invite(options)
+		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_reject_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-send-invite]EOS_Sessions_SendInvite[/url].
-		static func send_invite(options: SendInviteOptions) -> void:
-			IEOS.sessions_interface_send_invite(options)
+		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_send_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-start-session]EOS_Sessions_StartSession[/url].
-		static func start_session(options: StartSessionOptions) -> void:
-			IEOS.sessions_interface_start_session(options)
+		static func start_session(options: StartSessionOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_start_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-unregister-players]EOS_Sessions_UnregisterPlayers[/url].
-		static func unregister_players(options: UnregisterPlayersOptions) -> void:
-			IEOS.sessions_interface_unregister_players(options)
+		static func unregister_players(options: UnregisterPlayersOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_unregister_players(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-update-session]EOS_Sessions_UpdateSession[/url].
-		static func update_session(options: UpdateSessionOptions) -> void:
-			IEOS.sessions_interface_update_session(options)
+		static func update_session(options: UpdateSessionOptions) -> EOSGRequest:
+			return IEOS.sessions_interface_update_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-update-session-modification]EOS_Sessions_UpdateSessionModification[/url].
 		static func update_session_modification(options: UpdateSessionModificationOptions) -> Dictionary:
@@ -4014,8 +3820,6 @@ class RTC:
 		var participant_id: String
 		var blocked: bool
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-join-room-options]EOS_RTC_JoinRoomOptions[/url].
 	class JoinRoomOptions extends BaseClass:
 		func _init():
@@ -4031,8 +3835,6 @@ class RTC:
 		var manual_audio_input_enabled: bool
 		var manual_audio_output_enabled: bool
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-leave-room-options]EOS_RTC_LeaveRoomOptions[/url].
 	class LeaveRoomOptions extends BaseClass:
 		func _init():
@@ -4040,8 +3842,6 @@ class RTC:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-set-room-setting-options]EOS_RTC_SetRoomSettingOptions[/url].
 	class SetRoomSettingOptions extends BaseClass:
@@ -4079,16 +3879,16 @@ class RTC:
 			return IEOS.rtc_interface_add_notify_room_statistics_updated(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-block-participant]EOS_RTC_BlockParticipant[/url].
-		static func block_participant(options: BlockParticipantOptions) -> void:
-			IEOS.rtc_interface_block_participant(options)
+		static func block_participant(options: BlockParticipantOptions) -> EOSGRequest:
+			return IEOS.rtc_interface_block_participant(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-join-room]EOS_RTC_JoinRoom[/url].
-		static func join_room(options: JoinRoomOptions) -> void:
-			IEOS.rtc_interface_join_room(options)
+		static func join_room(options: JoinRoomOptions) -> EOSGRequest:
+			return IEOS.rtc_interface_join_room(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-leave-room]EOS_RTC_LeaveRoom[/url].
-		static func leave_room(options: LeaveRoomOptions) -> void:
-			IEOS.rtc_interface_leave_room(options)
+		static func leave_room(options: LeaveRoomOptions) -> EOSGRequest:
+			return IEOS.rtc_interface_leave_room(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-disconnected]EOS_RTC_RemoveNotifyDisconnected[/url].
 		static func remove_notify_disconnected(notification_id: int) -> void:
@@ -4173,13 +3973,10 @@ class RTCAudio:
 		func _init():
 			super._init("QueryInputDevicesInformationOptions")
 
-		var client_data = null
 
 	class QueryOutputDevicesInformationOptions extends BaseClass:
 		func _init():
 			super._init("QueryOutputDevicesInformationOptions")
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-input-state-options]EOS_RTCAudio_AddNotifyAudioInputStateOptions[/url].
 	class AddNotifyAudioInputStateOptions extends BaseClass:
@@ -4236,8 +4033,6 @@ class RTCAudio:
 
 		var platform_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-input-device-settings-options]EOS_RTCAudio_SetInputDeviceSettingsOptions[/url].
 	class SetInputDeviceSettingsOptions extends BaseClass:
 		func _init():
@@ -4247,8 +4042,6 @@ class RTCAudio:
 		var real_device_id: String
 		var platform_aec: bool
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-output-device-settings-options]EOS_RTCAudio_SetOutputDeviceSettingsOptions[/url].
 	class SetOutputDeviceSettingsOptions extends BaseClass:
 		func _init():
@@ -4257,16 +4050,12 @@ class RTCAudio:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var real_device_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-unregister-platform-user-options]EOS_RTCAudio_UnregisterPlatformUserOptions[/url].
 	class UnregisterPlatformUserOptions extends BaseClass:
 		func _init():
 			super._init("UnregisterPlatformUserOptions")
 
 		var platform_user_id: String
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-participant-volume-options]EOS_RTCAudio_UpdateParticipantVolumeOptions[/url].
 	class UpdateParticipantVolumeOptions extends BaseClass:
@@ -4278,8 +4067,6 @@ class RTCAudio:
 		var participant_id: String
 		var volume: float
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-receiving-options]EOS_RTCAudio_UpdateReceivingOptions[/url].
 	class UpdateReceivingOptions extends BaseClass:
 		func _init():
@@ -4290,8 +4077,6 @@ class RTCAudio:
 		var participant_id: String
 		var audio_enabled: bool
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-receiving-volume-options]EOS_RTCAudio_UpdateReceivingVolumeOptions[/url].
 	class UpdateReceivingVolumeOptions extends BaseClass:
 		func _init():
@@ -4300,8 +4085,6 @@ class RTCAudio:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var volume: float
-
-		var client_data = null
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-sending-options]EOS_RTCAudio_UpdateSendingOptions[/url].
 	class UpdateSendingOptions extends BaseClass:
@@ -4312,8 +4095,6 @@ class RTCAudio:
 		var room_name: String
 		var audio_status: AudioStatus
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-sending-volume-options]EOS_RTCAudio_UpdateSendingVolumeOptions[/url].
 	class UpdateSendingVolumeOptions extends BaseClass:
 		func _init():
@@ -4322,8 +4103,6 @@ class RTCAudio:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var volume: float
-
-		var client_data = null
 
 	class RTCAudioInterface:
 		static func add_notify_audio_before_render(options: AddNotifyAudioBeforeRenderOptions) -> int:
@@ -4360,19 +4139,19 @@ class RTCAudio:
 		static func get_output_devices_count(options: GetOutputDevicesCountOptions = GetOutputDevicesCountOptions.new()) -> int:
 			return IEOS.rtc_audio_interface_get_output_devices_count(options)
 
-		## The [signal IEOS.rtc_audio_interface_query_input_devices_information_callback] Dictionary lists the devices in [code]input_devices[/code], an Array of Dictionaries with [code]default_device[/code], [code]device_id[/code] and [code]device_name[/code].
-		## The SDK keeps the list only while its callback runs, so [method get_input_devices_count] and [method copy_input_device_information_by_index] return nothing once the signal arrives.
-		static func query_input_devices_information(options: QueryInputDevicesInformationOptions = QueryInputDevicesInformationOptions.new()) -> void:
-			IEOS.rtc_audio_interface_query_input_devices_information(options)
+		## Returns an [EOSGRequest] whose result lists the devices in [code]input_devices[/code], an Array of Dictionaries with [code]default_device[/code], [code]device_id[/code] and [code]device_name[/code].
+		## The SDK keeps the list only while its callback runs, so [method get_input_devices_count] and [method copy_input_device_information_by_index] return nothing once the request completes.
+		static func query_input_devices_information(options: QueryInputDevicesInformationOptions = QueryInputDevicesInformationOptions.new()) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_query_input_devices_information(options)
 
-		## The [signal IEOS.rtc_audio_interface_query_output_devices_information_callback] Dictionary lists the devices in [code]output_devices[/code], an Array of Dictionaries with [code]default_device[/code], [code]device_id[/code] and [code]device_name[/code].
-		## The SDK keeps the list only while its callback runs, so [method get_output_devices_count] and [method copy_output_device_information_by_index] return nothing once the signal arrives.
-		static func query_output_devices_information(options: QueryOutputDevicesInformationOptions = QueryOutputDevicesInformationOptions.new()) -> void:
-			IEOS.rtc_audio_interface_query_output_devices_information(options)
+		## Returns an [EOSGRequest] whose result lists the devices in [code]output_devices[/code], an Array of Dictionaries with [code]default_device[/code], [code]device_id[/code] and [code]device_name[/code].
+		## The SDK keeps the list only while its callback runs, so [method get_output_devices_count] and [method copy_output_device_information_by_index] return nothing once the request completes.
+		static func query_output_devices_information(options: QueryOutputDevicesInformationOptions = QueryOutputDevicesInformationOptions.new()) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_query_output_devices_information(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-register-platform-user]EOS_RTCAudio_RegisterPlatformUser[/url].
-		static func register_platform_user(options: RegisterPlatformUserOptions) -> void:
-			IEOS.rtc_audio_interface_register_platform_user(options)
+		static func register_platform_user(options: RegisterPlatformUserOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_register_platform_user(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-before-render]EOS_RTCAudio_RemoveNotifyAudioBeforeRender[/url].
 		static func remove_notify_audio_before_render(notification_id: int) -> void:
@@ -4398,36 +4177,36 @@ class RTCAudio:
 			return IEOS.rtc_audio_interface_send_audio(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-input-device-settings]EOS_RTCAudio_SetInputDeviceSettings[/url].
-		static func set_input_device_settings(options: SetInputDeviceSettingsOptions) -> void:
-			IEOS.rtc_audio_interface_set_input_device_settings(options)
+		static func set_input_device_settings(options: SetInputDeviceSettingsOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_set_input_device_settings(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-output-device-settings]EOS_RTCAudio_SetOutputDeviceSettings[/url].
-		static func set_output_device_settings(options: SetOutputDeviceSettingsOptions) -> void:
-			IEOS.rtc_audio_interface_set_output_device_settings(options)
+		static func set_output_device_settings(options: SetOutputDeviceSettingsOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_set_output_device_settings(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-unregister-platform-user]EOS_RTCAudio_UnregisterPlatformUser[/url].
-		static func unregister_platform_user(options: UnregisterPlatformUserOptions) -> void:
-			IEOS.rtc_audio_interface_unregister_platform_user(options)
+		static func unregister_platform_user(options: UnregisterPlatformUserOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_unregister_platform_user(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-participant-volume]EOS_RTCAudio_UpdateParticipantVolume[/url].
-		static func update_participant_volume(options: UpdateParticipantVolumeOptions) -> void:
-			IEOS.rtc_audio_interface_update_participant_volume(options)
+		static func update_participant_volume(options: UpdateParticipantVolumeOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_update_participant_volume(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-receiving]EOS_RTCAudio_UpdateReceiving[/url].
-		static func update_receiving(options: UpdateReceivingOptions) -> void:
-			IEOS.rtc_audio_interface_update_receiving(options)
+		static func update_receiving(options: UpdateReceivingOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_update_receiving(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-receiving-volume]EOS_RTCAudio_UpdateReceivingVolume[/url].
-		static func update_receiving_volume(options: UpdateReceivingVolumeOptions) -> void:
-			IEOS.rtc_audio_interface_update_receiving_volume(options)
+		static func update_receiving_volume(options: UpdateReceivingVolumeOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_update_receiving_volume(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-sending]EOS_RTCAudio_UpdateSending[/url].
-		static func update_sending(options: UpdateSendingOptions) -> void:
-			IEOS.rtc_audio_interface_update_sending(options)
+		static func update_sending(options: UpdateSendingOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_update_sending(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-sending-volume]EOS_RTCAudio_UpdateSendingVolume[/url].
-		static func update_sending_volume(options: UpdateSendingVolumeOptions) -> void:
-			IEOS.rtc_audio_interface_update_sending_volume(options)
+		static func update_sending_volume(options: UpdateSendingVolumeOptions) -> EOSGRequest:
+			return IEOS.rtc_audio_interface_update_sending_volume(options)
 #endregion
 
 
@@ -4457,8 +4236,6 @@ class RTCAdmin:
 		var room_name: String
 		var target_user_id: String
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-query-join-room-token-options]EOS_RTCAdmin_QueryJoinRoomTokenOptions[/url].
 	class QueryJoinRoomTokenOptions extends BaseClass:
 		func _init():
@@ -4472,8 +4249,6 @@ class RTCAdmin:
 		## Array of String
 		var target_user_ip_addresses: Array
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-set-participant-hard-mute-options]EOS_RTCAdmin_SetParticipantHardMuteOptions[/url].
 	class SetParticipantHardMuteOptions extends BaseClass:
 		func _init():
@@ -4482,8 +4257,6 @@ class RTCAdmin:
 		var room_name: String
 		var target_user_id: String
 		var mute: bool
-
-		var client_data = null
 
 	class RTCAdminInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-index]EOS_RTCAdmin_CopyUserTokenByIndex[/url].
@@ -4495,16 +4268,16 @@ class RTCAdmin:
 			return IEOS.rtc_admin_interface_copy_user_token_by_user_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-kick]EOS_RTCAdmin_Kick[/url].
-		static func kick(options: KickOptions) -> void:
-			IEOS.rtc_admin_interface_kick(options)
+		static func kick(options: KickOptions) -> EOSGRequest:
+			return IEOS.rtc_admin_interface_kick(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-query-join-room-token]EOS_RTCAdmin_QueryJoinRoomToken[/url].
-		static func query_join_room_token(options: QueryJoinRoomTokenOptions) -> void:
-			IEOS.rtc_admin_interface_query_join_room_token(options)
+		static func query_join_room_token(options: QueryJoinRoomTokenOptions) -> EOSGRequest:
+			return IEOS.rtc_admin_interface_query_join_room_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-set-participant-hard-mute]EOS_RTCAdmin_SetParticipantHardMute[/url].
-		static func set_participant_hard_mute(options: SetParticipantHardMuteOptions) -> void:
-			IEOS.rtc_admin_interface_set_participant_hard_mute(options)
+		static func set_participant_hard_mute(options: SetParticipantHardMuteOptions) -> EOSGRequest:
+			return IEOS.rtc_admin_interface_set_participant_hard_mute(options)
 #endregion
 
 
@@ -4554,8 +4327,6 @@ class RTCData:
 		var participant_id: String
 		var data_enabled: bool
 
-		var client_data = null
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-sending-options]EOS_RTCData_UpdateSendingOptions[/url].
 	class UpdateSendingOptions extends BaseClass:
 		func _init():
@@ -4564,8 +4335,6 @@ class RTCData:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var data_enabled: bool
-
-		var client_data = null
 
 	class RTCDataInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received]EOS_RTCData_AddNotifyDataReceived[/url].
@@ -4589,12 +4358,12 @@ class RTCData:
 			return IEOS.rtc_data_interface_send_data(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-receiving]EOS_RTCData_UpdateReceiving[/url].
-		static func update_receiving(options: UpdateReceivingOptions) -> void:
-			IEOS.rtc_data_interface_update_receiving(options)
+		static func update_receiving(options: UpdateReceivingOptions) -> EOSGRequest:
+			return IEOS.rtc_data_interface_update_receiving(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-sending]EOS_RTCData_UpdateSending[/url].
-		static func update_sending(options: UpdateSendingOptions) -> void:
-			IEOS.rtc_data_interface_update_sending(options)
+		static func update_sending(options: UpdateSendingOptions) -> EOSGRequest:
+			return IEOS.rtc_data_interface_update_sending(options)
 #endregion
 
 

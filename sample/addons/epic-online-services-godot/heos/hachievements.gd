@@ -37,9 +37,7 @@ func get_all_achievements_async() -> Array[HAchievementData]:
 	_log.debug("Getting all achievements...")
 
 	var opts = EOS.Achievements.QueryDefinitionsOptions.new()
-	EOS.Achievements.AchievementsInterface.query_definitions(HRequest.tag(opts))
-
-	var ret = await HRequest.wait_async(IEOS.achievements_interface_query_definitions_callback, opts)
+	var ret = await EOS.Achievements.AchievementsInterface.query_definitions(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query achievements: result_code=%s" % EOS.result_str(ret))
 		return []
@@ -78,8 +76,7 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 	_log.debug("Getting player achievements...")
 	var opts = EOS.Achievements.QueryPlayerAchievementsOptions.new()
 
-	EOS.Achievements.AchievementsInterface.query_player_achievements(HRequest.tag(opts))
-	var ret = await HRequest.wait_async(IEOS.achievements_interface_query_player_achievements_callback, opts)
+	var ret = await EOS.Achievements.AchievementsInterface.query_player_achievements(opts).completed
 
 	if not EOS.is_success(ret):
 		_log.error("Failed to query player achievements: result_code=%s" % EOS.result_str(ret))
@@ -143,9 +140,7 @@ func unlock_achievements_async(achievement_ids: Array) -> bool:
 	opts.user_id = HAuth.product_user_id
 	opts.achievement_ids = achievement_ids
 
-	EOS.Achievements.AchievementsInterface.unlock_achievements(HRequest.tag(opts))
-
-	var res: Dictionary = await HRequest.wait_async(IEOS.achievements_interface_unlock_achievements_callback, opts)
+	var res: Dictionary = await EOS.Achievements.AchievementsInterface.unlock_achievements(opts).completed
 
 	if not EOS.is_success(res):
 		_log.error("Failed to unlock achievement(s): result_code=%s" % EOS.result_str(res))
