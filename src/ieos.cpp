@@ -69,8 +69,8 @@ void IEOS::_bind_methods() {
 #include "gen/friends_interface_bind_signals.h"
 #include "gen/kws_interface_bind_signals.h"
 #include "gen/leaderboards_interface_bind_signals.h"
-#include "gen/metrics_interface_bind_signals.h"
 #include "gen/lobby_interface_bind_signals.h"
+#include "gen/metrics_interface_bind_signals.h"
 #include "gen/mods_interface_bind_signals.h"
 #include "gen/p2p_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(playerdatastorage_interface_file_transfer_progress_callback);
