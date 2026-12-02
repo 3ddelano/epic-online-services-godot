@@ -116,7 +116,6 @@ class OptionField:
     shape: str | None = None
     path: bool = False
     parallel: str | None = None
-    sdk_doc: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -129,7 +128,6 @@ class ElementField:
     default_constant: int | None = None
     nullable: bool = False
     variant: VariantUnion | None = None
-    doc: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -190,7 +188,6 @@ class Enum:
     members: tuple
     c_names: tuple = ()
     shared: bool = False
-    docs: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -235,7 +232,6 @@ class Function:
     unwrap: bool = False
     extra_args: tuple = ()
     result_class: str | None = None
-    doc: tuple = ()
 
     @property
     def return_kind(self):
@@ -325,17 +321,6 @@ class Interface:
         outs = [f.out for f in self.all_functions if f.kind == "handle"]
         outs += [c.handle for f in self.all_functions for c in f.callback if c.handle]
         return tuple(sorted({o.converter: o for o in outs}.values(), key=lambda o: o.converter))
-
-
-def _summary(lines):
-    summary = []
-    for line in lines:
-        if line.startswith("@"):
-            break
-        summary.append(line)
-    while summary and not summary[-1]:
-        summary.pop()
-    return tuple(summary)
 
 
 def _take(table, where, required=(), optional=()):
@@ -466,9 +451,7 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
     for name in nullable:
         if name not in optional or by_name[name].type != "string":
             raise SpecError(f"{where}: nullable {name!r} is not an optional string field of {struct_name}")
-    docs = {f.name: _summary(f.doc) for f in struct.fields}
-    fields = [ElementField(f.field, f.type, f.name, f.enum, f.field in optional, defaults.get(f.field), f.field in nullable, f.variant, docs[f.field])
-              for f in fields]
+    fields = [ElementField(f.field, f.type, f.name, f.enum, f.field in optional, defaults.get(f.field), f.field in nullable, f.variant) for f in fields]
     versioned = any(f.name == "ApiVersion" for f in struct.fields)
     return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields))
 
@@ -540,8 +523,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     options = []
     for field in _ordered(fields, is_array):
         if field.name in unions:
-            options.append(OptionField(field.name, "variant", snake(field.name), None, None, None, variant=unions[field.name],
-                                       sdk_doc=_summary(field.doc)))
+            options.append(OptionField(field.name, "variant", snake(field.name), None, None, None, variant=unions[field.name]))
             continue
         if field.type == "union":
             options.append(_union_option(field, by_name, enums, struct_name))
@@ -578,8 +560,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         options.append(OptionField(field.name, kind, name, default, count, item, enum,
                                    default_constant, element, field.name in optional, docs.get(field.name),
                                    wrapper=HANDLE_TYPES.get(field.type), struct_class=classes.get(field.name),
-                                   nullable=field.name in nullable, parallel=snake(parallel[field.name]) if field.name in parallel else None,
-                                   sdk_doc=_summary(field.doc)))
+                                   nullable=field.name in nullable, parallel=snake(parallel[field.name]) if field.name in parallel else None))
     return tuple(options)
 
 
@@ -598,7 +579,7 @@ def _union_option(field, by_name, enums, struct_name):
         if member.name not in names:
             raise SpecError(f"{where}.{member.name}: no {enum.c_type} member named {member.name}")
         members.append((f"{enum.c_type}::{names[member.name]}", member.name, kind))
-    return OptionField(field.name, "union", snake(field.name), None, None, None, tag=tag.name, union=tuple(members), sdk_doc=_summary(field.doc))
+    return OptionField(field.name, "union", snake(field.name), None, None, None, tag=tag.name, union=tuple(members))
 
 
 def _handle_output(snake_name, c_type, var, key=None):
@@ -812,7 +793,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         short_name = snake(name)
         return Function(name=name, kind="remove_notify", options_struct="", api_version="", short_name=short_name,
                         godot_name=owner.godot_name(short_name), options=(), callback=(), callback_info=None, out=None,
-                        eos_function=eos_name, doc=_summary(declaration.doc))
+                        eos_function=eos_name)
     if params and params[0].type == handle_type and not any(OPTIONS_PARAM.fullmatch(p.type) for p in params[1:]):
         return _args_function(sdk, owner, declaration, name, table, where, enums)
     if len(params) < 2 or params[0].type != handle_type or not OPTIONS_PARAM.fullmatch(params[1].type):
@@ -957,7 +938,6 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         self_key=snake(owner.wrapper.removeprefix("EOSG")) if owner.is_handle and kind == "async" else None,
         extra_args=tuple(extra_args),
         result_class=spec["result_class"],
-        doc=_summary(declaration.doc),
     )
     if owner.is_handle:
         names = [p.name for p in function.params]
@@ -1056,7 +1036,7 @@ def _args_function(sdk, owner, declaration, name, table, where, enums):
     return Function(name=name, kind=kind, options_struct="", api_version="", short_name=short_name,
                     godot_name=owner.godot_name(short_name), options=(), callback=(), callback_info=None, out=out,
                     return_enum=return_enum, args=tuple(args), null_result=null_result, eos_function=declaration.name,
-                    unwrap=bool(unwrap), doc=_summary(declaration.doc))
+                    unwrap=bool(unwrap))
 
 
 def _release(sdk, c_type, where):
@@ -1133,7 +1113,7 @@ def _enum(sdk, name, c_type, where):
     for member, member_name in zip(members, names):
         value = _enum_value(member.value, value, f"{where}.{name}.{member.name}")
         result.append((member_name, value))
-    return Enum(name, c_type, tuple(result), tuple(m.name for m in members), docs=tuple(m.doc for m in members))
+    return Enum(name, c_type, tuple(result), tuple(m.name for m in members))
 
 
 def _shared_enum(sdk, name, c_type, where):

@@ -27,7 +27,6 @@ class Variable:
     type: str
     name: str
     members: tuple = ()
-    doc: tuple = field(default=(), compare=False)
 
 
 @dataclass(frozen=True)
@@ -53,7 +52,6 @@ class Struct:
 class EnumMember:
     name: str
     value: str | None
-    doc: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -130,20 +128,6 @@ def _function_doc(raw, start, end):
     return _doc(comments[-1].group(0))
 
 
-def _field_docs(raw, stripped):
-    docs, start, depth = {}, 0, 0
-    for i, char in enumerate(stripped):
-        depth += {"{": 1, "}": -1}.get(char, 0)
-        if char != ";" or depth:
-            continue
-        names = re.findall(r"(\w+)\s*(?:\[[^\]]*\])?\s*$", stripped[start:i])
-        if names:
-            brace = stripped.find("{", start, i)
-            docs[names[0]] = _doc(raw[start:brace if brace != -1 else i])
-        start = i + 1
-    return docs
-
-
 def _declaration(text, where):
     text = " ".join(text.split())
     match = DECLARATION.fullmatch(text)
@@ -166,17 +150,15 @@ def _union(match, unions, where):
     return f"union {name}"
 
 
-def _enum_members(body, raw, where):
-    members, start = [], 0
+def _enum_members(body, where):
+    members = []
     for part in body.split(","):
-        end = start + len(part)
         text = " ".join(part.split())
         if text:
             match = ENUM_MEMBER.fullmatch(text)
             if not match:
                 raise SdkError(f"{where}: cannot parse enum member {text!r}")
-            members.append(EnumMember(match.group(1), match.group(2), _doc(raw[start:end])))
-        start = end + 1
+            members.append(EnumMember(match.group(1), match.group(2)))
     return tuple(members)
 
 
@@ -215,8 +197,6 @@ def load(include_dir):
             body = UNION.sub(lambda m: _union(m, unions, f"{where}:{name}"), body)
             fields = tuple(_declaration(f, f"{where}:{name}") for f in body.split(";") if f.strip())
             fields = tuple(replace(f, members=unions[f.name]) if f.type == "union" else f for f in fields)
-            docs = _field_docs(raw[match.start(2):match.end(2)], stripped[match.start(2):match.end(2)])
-            fields = tuple(replace(f, doc=docs.get(f.name, ())) for f in fields)
             _add(structs, name, Struct(name, fields), where)
         found = CALLBACK.findall(source)
         if len(found) != source.count("EOS_DECLARE_CALLBACK("):
@@ -228,7 +208,7 @@ def load(include_dir):
             raise SdkError(f"{where}: some EOS_ENUM declarations did not parse")
         for match in found:
             name, body = match.groups()
-            members = _enum_members(body, raw[match.start(2):match.end(2)], f"{where}:{name}")
+            members = _enum_members(body, f"{where}:{name}")
             _add(enums, name, members, where)
         macro_enums.update(MACRO_ENUM.findall(source))
         for base, name in TYPEDEF.findall(source):

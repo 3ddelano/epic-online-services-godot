@@ -25,5 +25,15 @@ def plural(name):
     return name if name.endswith("s") else name + "s"
 
 
+def epic_slug(name):
+    words = []
+    for part in name.split("_"):
+        part = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1-\2", part)
+        part = re.sub(r"([a-z])([A-Z])", r"\1-\2", part)
+        part = re.sub(r"(?<=[A-Za-z])(?=\d)|(?<=\d)(?=[A-Za-z])", "-", part)
+        words.append(part.lower())
+    return "-".join(w for w in words if w)
+
+
 def lower_first(name):
     return name[:1].lower() + name[1:]
