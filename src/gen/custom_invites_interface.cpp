@@ -147,3 +147,115 @@ int IEOS::custom_invites_interface_set_custom_invite(Ref<RefCounted> p_options) 
 
     return static_cast<int>(EOS_CustomInvites_SetCustomInvite(s_customInvitesInterface, &options));
 }
+
+void IEOS::custom_invites_interface_register_notifications() {
+    if (s_customInvitesInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_CustomInvites_AddNotifyCustomInviteAcceptedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITEACCEPTED_API_LATEST;
+        EOS_CustomInvites_AddNotifyCustomInviteAccepted(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnCustomInviteAcceptedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+            ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
+            ret["payload"] = EOSG_GET_STRING(data->Payload);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_accepted_callback", ret);
+        });
+    }
+
+    {
+        EOS_CustomInvites_AddNotifyCustomInviteReceivedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITERECEIVED_API_LATEST;
+        EOS_CustomInvites_AddNotifyCustomInviteReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnCustomInviteReceivedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+            ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
+            ret["payload"] = EOSG_GET_STRING(data->Payload);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_received_callback", ret);
+        });
+    }
+
+    {
+        EOS_CustomInvites_AddNotifyCustomInviteRejectedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITEREJECTED_API_LATEST;
+        EOS_CustomInvites_AddNotifyCustomInviteRejected(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_CustomInviteRejectedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+            ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
+            ret["payload"] = EOSG_GET_STRING(data->Payload);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_rejected_callback", ret);
+        });
+    }
+
+    {
+        EOS_CustomInvites_AddNotifyRequestToJoinAcceptedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINACCEPTED_API_LATEST;
+        EOS_CustomInvites_AddNotifyRequestToJoinAccepted(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnRequestToJoinAcceptedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_accepted_callback", ret);
+        });
+    }
+
+    {
+        EOS_CustomInvites_AddNotifyRequestToJoinReceivedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINRECEIVED_API_LATEST;
+        EOS_CustomInvites_AddNotifyRequestToJoinReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_RequestToJoinReceivedCallbackInfo *data) {
+            Dictionary ret;
+            ret["from_user_id"] = eosg_product_user_id_to_string(data->FromUserId);
+            ret["to_user_id"] = eosg_product_user_id_to_string(data->ToUserId);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_received_callback", ret);
+        });
+    }
+
+    {
+        EOS_CustomInvites_AddNotifyRequestToJoinRejectedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINREJECTED_API_LATEST;
+        EOS_CustomInvites_AddNotifyRequestToJoinRejected(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnRequestToJoinRejectedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_rejected_callback", ret);
+        });
+    }
+
+    {
+        EOS_CustomInvites_AddNotifyRequestToJoinResponseReceivedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINRESPONSERECEIVED_API_LATEST;
+        EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_RequestToJoinResponseReceivedCallbackInfo *data) {
+            Dictionary ret;
+            ret["from_user_id"] = eosg_product_user_id_to_string(data->FromUserId);
+            ret["to_user_id"] = eosg_product_user_id_to_string(data->ToUserId);
+            ret["response"] = static_cast<int>(data->Response);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_response_received_callback", ret);
+        });
+    }
+
+    {
+        EOS_CustomInvites_AddNotifySendCustomNativeInviteRequestedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYSENDCUSTOMNATIVEINVITEREQUESTED_API_LATEST;
+        EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_SendCustomNativeInviteRequestedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["ui_event_id"] = data->UiEventId;
+            ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
+            ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
+            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_send_custom_native_invite_requested_callback", ret);
+        });
+    }
+}

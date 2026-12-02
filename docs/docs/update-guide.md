@@ -8,6 +8,10 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Lobby native invite requests
+
+The `lobby_interface_send_lobby_native_invite_requested_callback` Dictionary now names the native account id `target_user_native_account_id`, like the matching Sessions and Custom Invites signals and the SDK field `TargetUserNativeAccountId`. It used to be `target_native_account_id`.
+
 ### Low-level `EOS.P2P` API
 
 The `EOS.P2P.P2PInterface` functions are now generated from the EOS SDK headers, like the other interfaces. The high-level `HP2P` API is unchanged. If you call `EOS.P2P` directly, update these calls:

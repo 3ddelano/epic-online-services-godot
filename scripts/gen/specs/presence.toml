@@ -1,8 +1,9 @@
 name = "Presence"
-signals = ["JoinGameAccepted", "OnPresenceChanged"]
 enums = { Status = "EOS_Presence_EStatus" }
 
 [functions]
+AddNotifyOnPresenceChanged = { platform = true, signal = "presence_interface_presence_changed_callback" }
+AddNotifyJoinGameAccepted = { platform = true, signal = "presence_interface_join_game_accepted_callback" }
 CopyPresence = { local_user_defaults = ["TargetUserId"], key = "presence_info" }
 CreatePresenceModification = {}
 GetJoinInfo = { local_user_defaults = ["TargetUserId"], buffer_length = "EOS_PRESENCEMODIFICATION_JOININFO_MAX_LENGTH", key = "join_info" }

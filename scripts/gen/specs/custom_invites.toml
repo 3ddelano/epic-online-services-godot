@@ -1,8 +1,15 @@
 name = "CustomInvites"
-signals = ["CustomInviteAccepted", "CustomInviteReceived", "CustomInviteRejected", "RequestToJoinAccepted", "RequestToJoinReceived", "RequestToJoinRejected", "RequestToJoinResponseReceived", "SendCustomNativeInviteRequested"]
 enums = { RequestToJoinResponse = "EOS_ERequestToJoinResponse" }
 
 [functions]
+AddNotifyCustomInviteReceived = { platform = true, signal = "custom_invites_interface_custom_invite_received_callback" }
+AddNotifyCustomInviteAccepted = { platform = true, signal = "custom_invites_interface_custom_invite_accepted_callback" }
+AddNotifyCustomInviteRejected = { platform = true, signal = "custom_invites_interface_custom_invite_rejected_callback" }
+AddNotifyRequestToJoinResponseReceived = { platform = true, signal = "custom_invites_interface_request_to_join_response_received_callback" }
+AddNotifyRequestToJoinReceived = { platform = true, signal = "custom_invites_interface_request_to_join_received_callback" }
+AddNotifyRequestToJoinAccepted = { platform = true, signal = "custom_invites_interface_request_to_join_accepted_callback" }
+AddNotifyRequestToJoinRejected = { platform = true, signal = "custom_invites_interface_request_to_join_rejected_callback" }
+AddNotifySendCustomNativeInviteRequested = { platform = true, signal = "custom_invites_interface_send_custom_native_invite_requested_callback" }
 AcceptRequestToJoin = {}
 DisableRequestToJoin = {}
 FinalizeInvite = {}

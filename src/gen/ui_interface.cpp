@@ -287,3 +287,31 @@ void IEOS::ui_interface_show_report_player(Ref<RefCounted> p_options) {
         IEOS::get_singleton()->emit_signal_deferred("ui_interface_show_report_player_callback", ret);
     });
 }
+
+void IEOS::ui_interface_register_notifications() {
+    if (s_uiInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_UI_AddNotifyDisplaySettingsUpdatedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_UI_ADDNOTIFYDISPLAYSETTINGSUPDATED_API_LATEST;
+        EOS_UI_AddNotifyDisplaySettingsUpdated(s_uiInterface, &options, nullptr, [](const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data) {
+            Dictionary ret;
+            ret["is_visible"] = EOSG_GET_BOOL(data->bIsVisible);
+            ret["is_exclusive_input"] = EOSG_GET_BOOL(data->bIsExclusiveInput);
+            IEOS::get_singleton()->emit_signal("ui_interface_display_settings_updated_callback", ret);
+        });
+    }
+
+    {
+        EOS_UI_AddNotifyMemoryMonitorOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_UI_ADDNOTIFYMEMORYMONITOR_API_LATEST;
+        EOS_UI_AddNotifyMemoryMonitor(s_uiInterface, &options, nullptr, [](const EOS_UI_MemoryMonitorCallbackInfo *data) {
+            Dictionary ret;
+            IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor_callback", ret);
+        });
+    }
+}

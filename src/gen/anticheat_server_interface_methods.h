@@ -21,3 +21,4 @@ int anticheat_server_interface_set_client_network_state(Ref<RefCounted> options)
 int anticheat_server_interface_set_game_session_id(Ref<RefCounted> options);
 Dictionary anticheat_server_interface_unprotect_message(Ref<RefCounted> options);
 int anticheat_server_interface_unregister_client(Ref<RefCounted> options);
+void anticheat_server_interface_register_notifications();

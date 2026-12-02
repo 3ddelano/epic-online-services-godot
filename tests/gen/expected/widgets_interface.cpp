@@ -154,3 +154,20 @@ void IEOS::widgets_interface_remove_notify_widget_changed(int p_notification_id)
     ERR_FAIL_NULL(s_widgetsInterface);
     EOS_Widgets_RemoveNotifyWidgetChanged(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
+
+void IEOS::widgets_interface_register_notifications() {
+    if (s_widgetsInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_Widgets_AddNotifyWidgetDeletedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_WIDGETS_ADDNOTIFYWIDGETDELETED_API_LATEST;
+        EOS_Widgets_AddNotifyWidgetDeleted(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetDeletedCallbackInfo *data) {
+            Dictionary ret;
+            ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
+            IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted_callback", ret);
+        });
+    }
+}

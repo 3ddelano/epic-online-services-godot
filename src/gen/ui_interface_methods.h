@@ -22,3 +22,4 @@ void ui_interface_show_block_player(Ref<RefCounted> options);
 void ui_interface_show_friends(Ref<RefCounted> options);
 void ui_interface_show_native_profile(Ref<RefCounted> options);
 void ui_interface_show_report_player(Ref<RefCounted> options);
+void ui_interface_register_notifications();

@@ -1,18 +1,6 @@
 name = "Lobby"
 prefix = "lobby"
-manual = [
-  "AddNotifyJoinLobbyAccepted",
-  "AddNotifyLeaveLobbyRequested",
-  "AddNotifyLobbyInviteAccepted",
-  "AddNotifyLobbyInviteReceived",
-  "AddNotifyLobbyInviteRejected",
-  "AddNotifyLobbyMemberStatusReceived",
-  "AddNotifyLobbyMemberUpdateReceived",
-  "AddNotifyLobbyUpdateReceived",
-  "AddNotifyRTCRoomConnectionChanged",
-  "AddNotifySendLobbyNativeInviteRequested",
-  "GetRTCRoomName",
-]
+manual = ["GetRTCRoomName"]
 
 [enums]
 LobbyAttributeVisibility = "EOS_ELobbyAttributeVisibility"
@@ -24,6 +12,16 @@ ComparisonOp = "EOS_EComparisonOp"
 LobbyPermissionLevel = "EOS_ELobbyPermissionLevel"
 
 [functions]
+AddNotifyLobbyUpdateReceived = { platform = true, signal = "lobby_interface_lobby_update_received_callback" }
+AddNotifyLobbyMemberUpdateReceived = { platform = true, signal = "lobby_interface_lobby_member_update_received_callback" }
+AddNotifyLobbyMemberStatusReceived = { platform = true, signal = "lobby_interface_lobby_member_status_received_callback" }
+AddNotifyLobbyInviteReceived = { platform = true, signal = "lobby_interface_lobby_invite_received_callback" }
+AddNotifyLobbyInviteAccepted = { platform = true, signal = "lobby_interface_lobby_invite_accepted_callback" }
+AddNotifyLobbyInviteRejected = { platform = true, signal = "lobby_interface_lobby_invite_rejected_callback" }
+AddNotifyJoinLobbyAccepted = { platform = true, signal = "lobby_interface_join_lobby_accepted_callback" }
+AddNotifySendLobbyNativeInviteRequested = { platform = true, signal = "lobby_interface_send_lobby_native_invite_requested_callback" }
+AddNotifyRTCRoomConnectionChanged = { platform = true, signal = "lobby_interface_rtc_room_connection_changed_callback" }
+AddNotifyLeaveLobbyRequested = { platform = true, signal = "lobby_interface_leave_lobby_requested_callback" }
 CopyLobbyDetailsHandle = { rename = "copy_lobby_details", options_class = "CopyLobbyDetailsOptions" }
 CopyLobbyDetailsHandleByInviteId = { rename = "copy_lobby_details_by_invite_id", options_class = "CopyLobbyDetailsByInviteIdOptions" }
 CopyLobbyDetailsHandleByUiEventId = { rename = "copy_lobby_details_by_ui_event_id", options_class = "CopyLobbyDetailsByUiEventIdOptions" }

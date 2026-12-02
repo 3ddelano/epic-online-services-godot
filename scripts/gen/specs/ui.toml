@@ -1,11 +1,12 @@
 name = "UI"
 prefix = "ui"
 handle = "s_uiInterface"
-signals = ["DisplaySettingsUpdated", "MemoryMonitor"]
 enums = { NotificationLocation = "EOS_UI_ENotificationLocation", OnScreenKeyboardBehavior = "EOS_UI_EOnScreenKeyboardBehavior", OnScreenKeyboardType = "EOS_UI_EOnScreenKeyboardType" }
 shared_enums = { InputStateButtonFlags = "EOS_UI_EInputStateButtonFlags", KeyCombination = "EOS_UI_EKeyCombination" }
 
 [functions]
+AddNotifyDisplaySettingsUpdated = { platform = true, signal = "ui_interface_display_settings_updated_callback" }
+AddNotifyMemoryMonitor = { platform = true, signal = "ui_interface_memory_monitor_callback", callback_skip = ["SystemMemoryMonitorReport"] }
 AcknowledgeEventId = {}
 AddNotifyOnScreenKeyboardRequested = { signal = "ui_interface_on_screen_keyboard_requested" }
 ConfigureOnScreenKeyboard = {}

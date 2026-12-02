@@ -20,3 +20,4 @@ void sessions_interface_start_session(Ref<RefCounted> options);
 void sessions_interface_unregister_players(Ref<RefCounted> options);
 void sessions_interface_update_session(Ref<RefCounted> options);
 Dictionary sessions_interface_update_session_modification(Ref<RefCounted> options);
+void sessions_interface_register_notifications();

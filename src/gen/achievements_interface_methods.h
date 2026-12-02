@@ -8,3 +8,4 @@ int achievements_interface_get_player_achievement_count(Ref<RefCounted> options)
 void achievements_interface_query_definitions(Ref<RefCounted> options);
 void achievements_interface_query_player_achievements(Ref<RefCounted> options);
 void achievements_interface_unlock_achievements(Ref<RefCounted> options);
+void achievements_interface_register_notifications();

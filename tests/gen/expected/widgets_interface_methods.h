@@ -6,3 +6,4 @@ void widgets_interface_create_widget(Ref<RefCounted> options);
 int widgets_interface_get_widget_count(Ref<RefCounted> options);
 Dictionary widgets_interface_get_widget_name(Ref<RefCounted> options);
 void widgets_interface_remove_notify_widget_changed(int notification_id);
+void widgets_interface_register_notifications();

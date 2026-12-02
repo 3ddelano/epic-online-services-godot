@@ -6,3 +6,4 @@ void custom_invites_interface_reject_request_to_join(Ref<RefCounted> options);
 void custom_invites_interface_send_custom_invite(Ref<RefCounted> options);
 void custom_invites_interface_send_request_to_join(Ref<RefCounted> options);
 int custom_invites_interface_set_custom_invite(Ref<RefCounted> options);
+void custom_invites_interface_register_notifications();

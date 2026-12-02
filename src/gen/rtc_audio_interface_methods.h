@@ -20,3 +20,4 @@ void rtc_audio_interface_update_receiving(Ref<RefCounted> options);
 void rtc_audio_interface_update_receiving_volume(Ref<RefCounted> options);
 void rtc_audio_interface_update_sending(Ref<RefCounted> options);
 void rtc_audio_interface_update_sending_volume(Ref<RefCounted> options);
+void rtc_audio_interface_register_notifications();

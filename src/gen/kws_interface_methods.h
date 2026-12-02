@@ -7,3 +7,4 @@ void kws_interface_query_age_gate(Ref<RefCounted> options);
 void kws_interface_query_permissions(Ref<RefCounted> options);
 void kws_interface_request_permissions(Ref<RefCounted> options);
 void kws_interface_update_parent_email(Ref<RefCounted> options);
+void kws_interface_register_notifications();

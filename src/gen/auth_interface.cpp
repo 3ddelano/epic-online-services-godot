@@ -311,3 +311,22 @@ void IEOS::auth_interface_verify_user_auth(Ref<RefCounted> p_options) {
         IEOS::get_singleton()->emit_signal_deferred("auth_interface_verify_user_auth_callback", ret);
     });
 }
+
+void IEOS::auth_interface_register_notifications() {
+    if (s_authInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_Auth_AddNotifyLoginStatusChangedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_AUTH_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
+        EOS_Auth_AddNotifyLoginStatusChanged(s_authInterface, &options, nullptr, [](const EOS_Auth_LoginStatusChangedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+            ret["prev_status"] = static_cast<int>(data->PrevStatus);
+            ret["current_status"] = static_cast<int>(data->CurrentStatus);
+            IEOS::get_singleton()->emit_signal("auth_interface_login_status_changed", ret);
+        });
+    }
+}

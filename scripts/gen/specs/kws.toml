@@ -1,9 +1,9 @@
 name = "KWS"
 handle = "s_kwsInterface"
-signals = ["PermissionsUpdateReceived"]
 enums = { KWSPermissionStatus = "EOS_EKWSPermissionStatus" }
 
 [functions]
+AddNotifyPermissionsUpdateReceived = { platform = true, signal = "kws_interface_permissions_update_received_callback" }
 CopyPermissionByIndex = { key = "permission" }
 CreateUser = { docs = { DateOfBirth = "Date of birth in ISO8601 form (YYYY-MM-DD)" } }
 GetPermissionByKey = {}

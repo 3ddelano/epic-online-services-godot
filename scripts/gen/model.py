@@ -55,7 +55,6 @@ LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {c: k for c, k in SCALARS.items() if k in ("product_user_id", "epic_account_id")}
 CALLBACK_HANDLE_TYPES = ("EOS_ContinuanceToken",)
 BUFFER_LENGTH_TYPES = ("int32_t*", "uint32_t*")
-SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
 HANDLE_TYPE = re.compile(r"EOS_(\w+_)?H[A-Z]\w*")
 UNBOUND_HANDLES = {"EOS_HIntegratedPlatform": "the Integrated Platform interface is not wrapped",
                    "EOS_HIntegratedPlatformOptionsContainer": "the Integrated Platform interface is not wrapped",
@@ -141,6 +140,7 @@ class CallbackField:
     count: str | None = None
     fields: tuple = ()
     handle: "Output | None" = None
+    handle_map: str | None = None
 
 
 @dataclass(frozen=True)
@@ -228,6 +228,7 @@ class Function:
     unwrap: bool = False
     extra_args: tuple = ()
     result_class: str | None = None
+    platform: bool = False
 
     @property
     def return_kind(self):
@@ -279,7 +280,6 @@ class Interface:
     godot_prefix: str
     gd_constants: tuple
     enums: tuple
-    signals: tuple
     structs: tuple
     functions: tuple
     manual_members: tuple = ()
@@ -300,8 +300,7 @@ class Interface:
 
     @property
     def signal_names(self):
-        names = [f"{self.godot_prefix}_{s}_callback" for s in self.signals]
-        names += [f.signal for f in self.all_functions if f.kind in ("async", "notify")]
+        names = [f.signal for f in self.all_functions if f.kind in ("async", "notify")]
         return tuple(sorted(names))
 
     @property
@@ -594,9 +593,12 @@ def _handle_output(sdk, snake_name, c_type, var, key=None):
     return Output(None, var, key or short, c_type=c_type, wrapper=wrapper, converter=f"eosg_{snake_name}_{short}_to_wrapper")
 
 
-def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None):
+def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None, skip=(), where=""):
     struct = sdk.struct(info_name)
-    fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS and not f.name.endswith("_DEPRECATED")]
+    unknown = sorted(set(skip) - {f.name for f in struct.fields})
+    if unknown:
+        raise SpecError(f"{where}: callback_skip {unknown} are not fields of {info_name}")
+    fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS and not f.name.endswith("_DEPRECATED") and f.name not in skip]
     fields, lengths = _pair_bytes(fields, info_name)
     element = lambda f: _struct_pointer(sdk, f.type)
     struct_arrays = _counted_structs(sdk, fields)
@@ -629,10 +631,10 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None):
         if field.type in CALLBACK_HANDLE_TYPES:
             result.append(CallbackField(field.name, "handle", snake(field.name), handle=_handle_output(sdk, snake_name, field.type, field.name)))
             continue
-        kind = _kind(sdk, field.type, OUTPUT_KINDS)
+        kind = _kind(sdk, field.type, (*OUTPUT_KINDS, "anticheat_handle"))
         if kind is None:
             raise SpecError(f"{info_name}.{field.name}: unsupported callback type {field.type!r}")
-        result.append(CallbackField(field.name, kind, snake(field.name)))
+        result.append(CallbackField(field.name, kind, snake(field.name), handle_map=f"{snake_name}_handles" if kind == "anticheat_handle" else None))
     return tuple(result)
 
 
@@ -775,7 +777,7 @@ class _Structs:
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "signal", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "pending", "api_version", "paths",
-                 "result_class")
+                 "result_class", "platform", "callback_skip")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
 OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "default_options", "classes")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
@@ -876,7 +878,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         kind = "notify" if declaration.result == NOTIFICATION_ID else "async"
         callback_info = sdk.callbacks[params[3].type.removeprefix("const ")]
         inputs = {(f.name, f.type) for f in sdk.struct(options_struct).fields} if kind == "async" and not owner.is_handle else set()
-        callback = _callback(sdk, iface_name, snake_name, callback_info, enums, inputs)
+        callback = _callback(sdk, iface_name, snake_name, callback_info, enums, inputs, tuple(spec["callback_skip"] or ()), where)
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
     if buffer_length and kind != "buffer":
@@ -889,6 +891,10 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{where}: result_class only applies to copy functions of an interface")
     if extra_args and owner.is_handle:
         raise SpecError(f"{where}: parameters after the Options struct are not supported in handle methods")
+    if spec["platform"] is not None and (kind != "notify" or owner.is_handle or not isinstance(spec["platform"], bool)):
+        raise SpecError(f"{where}: platform must be true or false, and only applies to AddNotify functions of an interface")
+    if spec["callback_skip"] is not None and kind not in ("async", "notify"):
+        raise SpecError(f"{where}: callback_skip only applies to functions with a callback")
     if pending is not None and (kind != "async" or not isinstance(pending, bool)):
         raise SpecError(f"{where}: pending must be true or false, and only applies to async functions")
     if kind == "notify" and (owner.is_handle or not name.startswith("AddNotify")):
@@ -945,6 +951,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         self_key=snake(owner.wrapper.removeprefix("EOSG")) if owner.is_handle and kind == "async" else None,
         extra_args=tuple(extra_args),
         result_class=spec["result_class"],
+        platform=bool(spec["platform"]),
     )
     if owner.is_handle:
         names = [p.name for p in function.params]
@@ -1058,11 +1065,11 @@ def _members(sdk, prefix, c_type, exclude=()):
             if n.startswith(f"{prefix}_") and f.params and f.params[0].type == c_type and n not in exclude}
 
 
-def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual=(), signals=(), hand_written=""):
+def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual=(), hand_written=""):
     if not isinstance(skip, dict) or not all(isinstance(v, str) and v for v in skip.values()):
         raise SpecError(f"{where}: skip must map each function name to the reason it is not bound")
     listed, skipped, manual = set(functions), set(skip), set(manual)
-    added = {f"AddNotify{s}" for s in signals}
+    lifetime = {n for n, t in functions.items() if isinstance(t, dict) and t.get("platform")}
     deprecated = {m for m in members if DEPRECATED.search(" ".join(sdk.function(f"{prefix}_{m}").doc))}
     for problem, names in (("not functions of", (listed | skipped | manual) - members),
                            ("listed more than once across functions, manual and skip in", (listed & skipped) | (listed & manual) | (skipped & manual)),
@@ -1072,8 +1079,8 @@ def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual
     unused = sorted(m for m in manual if not re.search(rf"\b{prefix}_{m}\(", hand_written))
     if unused:
         raise SpecError(f"{where}: manual {unused} are not called from the hand-written code in src/")
-    covered = listed | skipped | manual | added | deprecated
-    covered |= {f"RemoveNotify{n.removeprefix('AddNotify')}" for n in covered - listed if n.startswith("AddNotify")}
+    covered = listed | skipped | manual | deprecated
+    covered |= {f"RemoveNotify{n.removeprefix('AddNotify')}" for n in (covered - listed) | lifetime if n.startswith("AddNotify")}
     missing = sorted(members - covered)
     if missing:
         raise SpecError(f"{where}: {missing} of {c_type} are neither generated, nor in manual, nor in skip with a reason")
@@ -1133,15 +1140,13 @@ def load(path, sdk, hand_written=""):
     with open(path, "rb") as f:
         table = tomllib.load(f)
     where = path.name
-    name, functions, handle, prefix, signals, constants, enums, shared_enums, handles, manual, skip = _take(
-        table, where, ("name", "functions"), ("handle", "prefix", "signals", "constants", "enums", "shared_enums", "handles", "manual", "skip"))
+    name, functions, handle, prefix, constants, enums, shared_enums, handles, manual, skip = _take(
+        table, where, ("name", "functions"), ("handle", "prefix", "constants", "enums", "shared_enums", "handles", "manual", "skip"))
     handles = handles or {}
     _check_coverage(sdk, f"EOS_{name}", f"EOS_H{name}", _members(sdk, f"EOS_{name}", f"EOS_H{name}"), functions, skip or {}, where,
-                    manual or (), signals or (), hand_written)
+                    manual or (), hand_written)
     snake_name = prefix or snake(name)
     godot_prefix = f"{snake_name}_interface"
-    for signal in signals or ():
-        sdk.function(f"EOS_{name}_AddNotify{signal}")
     parsed_enums = tuple(_enum(sdk, n, c, f"{where}.enums") for n, c in (enums or {}).items())
     shared = tuple(_shared_enum(sdk, n, c, f"{where}.shared_enums") for n, c in (shared_enums or {}).items())
     by_type = {e.c_type: e for e in (*parsed_enums, *shared)}
@@ -1159,7 +1164,6 @@ def load(path, sdk, hand_written=""):
         godot_prefix=godot_prefix,
         gd_constants=tuple(_constant(sdk, n, d, f"{where}.constants") for n, d in (constants or {}).items()),
         enums=parsed_enums,
-        signals=tuple(snake(SIGNAL_VERB.sub("", s)) for s in signals or ()),
         structs=structs.done(),
         functions=tuple(sorted(parsed, key=lambda f: f.godot_name)),
         manual_members=manual_members,

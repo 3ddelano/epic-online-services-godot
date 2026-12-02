@@ -155,3 +155,36 @@ void IEOS::friends_interface_send_invite(Ref<RefCounted> p_options) {
         IEOS::get_singleton()->emit_signal_deferred("friends_interface_send_invite_callback", ret);
     });
 }
+
+void IEOS::friends_interface_register_notifications() {
+    if (s_friendsInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_Friends_AddNotifyBlockedUsersUpdateOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_FRIENDS_ADDNOTIFYBLOCKEDUSERSUPDATE_API_LATEST;
+        EOS_Friends_AddNotifyBlockedUsersUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnBlockedUsersUpdateInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+            ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
+            ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
+            IEOS::get_singleton()->emit_signal("friends_interface_blocked_users_update_callback", ret);
+        });
+    }
+
+    {
+        EOS_Friends_AddNotifyFriendsUpdateOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_FRIENDS_ADDNOTIFYFRIENDSUPDATE_API_LATEST;
+        EOS_Friends_AddNotifyFriendsUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnFriendsUpdateInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+            ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
+            ret["previous_status"] = static_cast<int>(data->PreviousStatus);
+            ret["current_status"] = static_cast<int>(data->CurrentStatus);
+            IEOS::get_singleton()->emit_signal("friends_interface_friends_update_callback", ret);
+        });
+    }
+}

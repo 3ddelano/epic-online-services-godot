@@ -1,9 +1,10 @@
 name = "Connect"
 constants = { CONNECT_TIME_UNDEFINED = "EOS_CONNECT_TIME_UNDEFINED" }
 shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", ExternalCredentialType = "EOS_EExternalCredentialType", LoginStatus = "EOS_ELoginStatus" }
-manual = ["AddNotifyAuthExpiration", "AddNotifyLoginStatusChanged"]
 
 [functions]
+AddNotifyAuthExpiration = { platform = true }
+AddNotifyLoginStatusChanged = { platform = true }
 CopyIdToken = {}
 CopyProductUserExternalAccountByAccountId = { local_user_defaults = ["TargetUserId"] }
 CopyProductUserExternalAccountByAccountType = { local_user_defaults = ["TargetUserId"] }
