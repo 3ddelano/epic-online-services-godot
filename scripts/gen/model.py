@@ -285,6 +285,9 @@ class Interface:
     manual_members: tuple = ()
     manual_functions: tuple = ()
     handles: tuple = ()
+    getter: str | None = None
+    parent: str | None = None
+    header: str = ""
 
     @property
     def eos_prefix(self):
@@ -1065,10 +1068,21 @@ def _members(sdk, prefix, c_type, exclude=()):
             if n.startswith(f"{prefix}_") and f.params and f.params[0].type == c_type and n not in exclude}
 
 
-def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual=(), hand_written=""):
+def _getter(sdk, name):
+    found = [f for f in sdk.functions.values() if f.result == f"EOS_H{name}" and len(f.params) == 1 and HANDLE_TYPE.fullmatch(f.params[0].type)]
+    if len(found) > 1:
+        raise SpecError(f"{name}: several functions return EOS_H{name}: {sorted(f.name for f in found)}")
+    return found[0] if found else None
+
+
+def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual=(), hand_written="", wired=()):
     if not isinstance(skip, dict) or not all(isinstance(v, str) and v for v in skip.values()):
         raise SpecError(f"{where}: skip must map each function name to the reason it is not bound")
     listed, skipped, manual = set(functions), set(skip), set(manual)
+    getter_results = {f"EOS_H{n}" for n in wired}
+    misplaced = sorted(m for m in manual | listed if sdk.function(f"{prefix}_{m}").result in getter_results)
+    if misplaced:
+        raise SpecError(f"{where}: {misplaced} get the handle of a wrapped interface, which the generated wiring does, so the spec must not list them")
     lifetime = {n for n, t in functions.items() if isinstance(t, dict) and t.get("platform")}
     deprecated = {m for m in members if DEPRECATED.search(" ".join(sdk.function(f"{prefix}_{m}").doc))}
     for problem, names in (("not functions of", (listed | skipped | manual) - members),
@@ -1079,7 +1093,8 @@ def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual
     unused = sorted(m for m in manual if not re.search(rf"\b{prefix}_{m}\(", hand_written))
     if unused:
         raise SpecError(f"{where}: manual {unused} are not called from the hand-written code in src/")
-    covered = listed | skipped | manual | deprecated
+    getters = {m for m in members if sdk.function(f"{prefix}_{m}").result in {f"EOS_H{n}" for n in wired}}
+    covered = listed | skipped | manual | deprecated | getters
     covered |= {f"RemoveNotify{n.removeprefix('AddNotify')}" for n in (covered - listed) | lifetime if n.startswith("AddNotify")}
     missing = sorted(members - covered)
     if missing:
@@ -1136,7 +1151,12 @@ def _shared_enum(sdk, name, c_type, where):
     return Enum(name, c_type, (), (), shared=True)
 
 
-def load(path, sdk, hand_written=""):
+def spec_name(path):
+    with open(path, "rb") as f:
+        return tomllib.load(f).get("name")
+
+
+def load(path, sdk, hand_written="", wired=()):
     with open(path, "rb") as f:
         table = tomllib.load(f)
     where = path.name
@@ -1144,7 +1164,7 @@ def load(path, sdk, hand_written=""):
         table, where, ("name", "functions"), ("handle", "prefix", "constants", "enums", "shared_enums", "handles", "manual", "skip"))
     handles = handles or {}
     _check_coverage(sdk, f"EOS_{name}", f"EOS_H{name}", _members(sdk, f"EOS_{name}", f"EOS_H{name}"), functions, skip or {}, where,
-                    manual or (), hand_written)
+                    manual or (), hand_written, wired)
     snake_name = prefix or snake(name)
     godot_prefix = f"{snake_name}_interface"
     parsed_enums = tuple(_enum(sdk, n, c, f"{where}.enums") for n, c in (enums or {}).items())
@@ -1158,6 +1178,7 @@ def load(path, sdk, hand_written=""):
                            for c, t in sorted(handles.items()))
     _check_classes(parsed, where, structs)
     manual_members, manual_functions = _manual(path.with_suffix(".gd"), name, parsed)
+    getter = _getter(sdk, name)
     return Interface(
         name=name,
         handle=handle or f"s_{lower_first(name)}Interface",
@@ -1169,6 +1190,9 @@ def load(path, sdk, hand_written=""):
         manual_members=manual_members,
         manual_functions=manual_functions,
         handles=parsed_handles,
+        getter=getter.name if getter else None,
+        parent=getter.params[0].type if getter else None,
+        header=_header(sdk, name, functions),
     )
 
 
@@ -1186,6 +1210,13 @@ def check_bindings(ifaces, hand_written):
     twice = sorted(set(re.findall(r"IEOS_BIND_(?:METHOD|SIGNAL)\((\w+)\)", hand_written)) & generated)
     if twice:
         raise SpecError(f"{twice} are bound by hand-written code in src/ and by the generated code, delete the hand-written bindings")
+
+
+def _header(sdk, name, functions):
+    headers = {sdk.function(f"EOS_{name}_{f}").header for f in functions}
+    if len(headers) != 1:
+        raise SpecError(f"{name}: its functions come from several SDK headers {sorted(headers)}, expected one")
+    return headers.pop()
 
 
 def _check_classes(functions, where, outputs):

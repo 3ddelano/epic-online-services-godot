@@ -1,35 +1,8 @@
 #pragma once
-#include "eos_achievements.h"
-#include "eos_anticheatclient.h"
-#include "eos_anticheatserver.h"
-#include "eos_auth.h"
-#include "eos_custominvites.h"
-#include "eos_ecom.h"
-#include "eos_friends.h"
-#include "eos_kws.h"
-#include "eos_leaderboards.h"
-#include "eos_lobby.h"
 #include "eos_logging.h"
-#include "eos_metrics.h"
-#include "eos_mods.h"
-#include "eos_p2p.h"
-#include "eos_playerdatastorage.h"
-#include "eos_presence.h"
-#include "eos_progressionsnapshot.h"
-#include "eos_reports.h"
-#include "eos_rtc.h"
-#include "eos_rtc_admin.h"
-#include "eos_rtc_audio.h"
-#include "eos_rtc_data.h"
-#include "eos_sanctions.h"
-#include "eos_sdk.h"
-#include "eos_sessions.h"
-#include "eos_stats.h"
-#include "eos_titlestorage.h"
-#include "eos_ui.h"
-#include "eos_userinfo.h"
 #include "eos_version.h"
 #include "eosg_file_transfer_request.h"
+#include "gen/interface_sdk_includes.h"
 #include "godot_cpp/classes/engine.hpp"
 #include "godot_cpp/classes/object.hpp"
 #include "godot_cpp/classes/os.hpp"
@@ -58,35 +31,8 @@ class IEOS : public Object {
 protected:
     static void _bind_methods();
 
-    EOS_HAchievements s_achievementsInterface = nullptr;
-    EOS_HAuth s_authInterface = nullptr;
-    EOS_HConnect s_connectInterface = nullptr;
-    EOS_HCustomInvites s_customInvitesInterface = nullptr;
-    EOS_HEcom s_ecomInterface = nullptr;
-    EOS_HFriends s_friendsInterface = nullptr;
-    EOS_HKWS s_kwsInterface = nullptr;
-    EOS_HLeaderboards s_leaderboardsInterface = nullptr;
-    EOS_HLobby s_lobbyInterface = nullptr;
-    EOS_HMetrics s_metricsInterface = nullptr;
-    EOS_HMods s_modsInterface = nullptr;
-    EOS_HP2P s_p2pInterface = nullptr;
+#include "gen/interface_members.h"
     EOS_HPlatform s_platformInterface = nullptr;
-    EOS_HPlayerDataStorage s_playerDataStorageInterface = nullptr;
-    EOS_HPresence s_presenceInterface = nullptr;
-    EOS_HProgressionSnapshot s_progressionSnapshotInterface = nullptr;
-    EOS_HReports s_reportsInterface = nullptr;
-    EOS_HRTC s_rtcInterface = nullptr;
-    EOS_HRTCAudio s_rtcAudioInterface = nullptr;
-    EOS_HRTCAdmin s_rtcAdminInterface = nullptr;
-    EOS_HRTCData s_rtcDataInterface = nullptr;
-    EOS_HSanctions s_sanctionsInterface = nullptr;
-    EOS_HSessions s_sessionsInterface = nullptr;
-    EOS_HStats s_statsInterface = nullptr;
-    EOS_HTitleStorage s_titleStorageInterface = nullptr;
-    EOS_HUI s_uiInterface = nullptr;
-    EOS_HUserInfo s_userInfoInterface = nullptr;
-    EOS_HAntiCheatServer s_antiCheatServerInterface = nullptr;
-    EOS_HAntiCheatClient s_antiCheatClientInterface = nullptr;
 
     struct AntiCheatHandles {
         std::unordered_map<std::string, void *> by_id;
@@ -113,6 +59,8 @@ public:
     IEOS();
     ~IEOS();
 
+#include "gen/interface_methods.h"
+
     bool is_operation_complete(int result_code);
 
     template <typename... Args>
@@ -135,49 +83,13 @@ public:
     int platform_interface_initialize(Ref<RefCounted> options);
     void platform_interface_release();
     int platform_interface_shutdown();
-#include "gen/platform_interface_methods.h"
 
     int logging_interface_set_log_level(int category, int level);
 
     Dictionary version_interface_get_constants();
     String version_interface_get_version();
 
-#include "gen/auth_interface_methods.h"
-
-#include "gen/connect_interface_methods.h"
-
-#include "gen/achievements_interface_methods.h"
-
-#include "gen/custom_invites_interface_methods.h"
-
-#include "gen/stats_interface_methods.h"
-
-#include "gen/leaderboards_interface_methods.h"
-
-#include "gen/friends_interface_methods.h"
-
-#include "gen/user_info_interface_methods.h"
-
-#include "gen/ecom_interface_methods.h"
-
-#include "gen/ui_interface_methods.h"
-
-#include "gen/kws_interface_methods.h"
-
-#include "gen/metrics_interface_methods.h"
-
-#include "gen/mods_interface_methods.h"
-
-#include "gen/reports_interface_methods.h"
-
-#include "gen/progression_snapshot_interface_methods.h"
-
-#include "gen/presence_interface_methods.h"
-
     Dictionary lobby_interface_get_rtc_room_name(Ref<RefCounted> options);
-#include "gen/lobby_interface_methods.h"
-
-#include "gen/p2p_interface_methods.h"
 
     EOS_EResult _p2p_accept_connection(const EOS_P2P_AcceptConnectionOptions *options);
     EOS_NotificationId _p2p_add_notify_peer_connection_closed(const EOS_P2P_AddNotifyPeerConnectionClosedOptions *options, EOS_P2P_OnRemoteConnectionClosedCallback callback);
@@ -196,33 +108,17 @@ public:
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
 
     Variant playerdatastorage_interface_read_file(Ref<RefCounted> options);
-#include "gen/playerdatastorage_interface_methods.h"
     Variant playerdatastorage_interface_write_file(Ref<RefCounted> options);
 
     Variant titlestorage_interface_read_file(Ref<RefCounted> options);
-#include "gen/titlestorage_interface_methods.h"
-
-#include "gen/sanctions_interface_methods.h"
-
-#include "gen/sessions_interface_methods.h"
 
     int rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> options);
     int rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> options);
     void rtc_audio_interface_query_input_devices_information(Ref<RefCounted> options);
     void rtc_audio_interface_query_output_devices_information(Ref<RefCounted> options);
     int rtc_audio_interface_send_audio(const Ref<RefCounted> &options);
-#include "gen/rtc_audio_interface_methods.h"
-
-#include "gen/rtc_admin_interface_methods.h"
-
-#include "gen/rtc_data_interface_methods.h"
-
-#include "gen/rtc_interface_methods.h"
-
-#include "gen/anticheat_server_interface_methods.h"
 
     bool anticheat_client_interface_is_available();
-#include "gen/anticheat_client_interface_methods.h"
 
     void *_anticheat_id_to_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
         std::string id = p_id.get_data();

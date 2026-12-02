@@ -38,9 +38,11 @@ def outputs(sdk_include):
     files = {}
     eos_gd = _read(EOS_GD)
     hand_written = _hand_written()
+    specs = sorted(SPECS.glob("*.toml"))
+    wired = [model.spec_name(spec) for spec in specs]
     ifaces = []
-    for spec in sorted(SPECS.glob("*.toml")):
-        iface = model.load(spec, sdk, hand_written)
+    for spec in specs:
+        iface = model.load(spec, sdk, hand_written, wired)
         ifaces.append(iface)
         files.update(render_cpp.render(iface, GEN_DIR))
         eos_gd = render_gd.splice(eos_gd, iface, render_gd.render(iface))
@@ -50,6 +52,7 @@ def outputs(sdk_include):
     if stale:
         raise render_gd.SpliceError(f"eos.gd has generated regions {stale} that no spec produces, delete them")
     files.update(render_cpp.render_handles(ifaces, GEN_DIR))
+    files.update(render_cpp.render_wiring(ifaces, GEN_DIR))
     files[CONFORMANCE_CASES] = render_tests.render(ifaces)
     files[EOS_GD] = eos_gd
     return files

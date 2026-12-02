@@ -1,36 +1,6 @@
 name = "Platform"
 prefix = "platform"
-manual = [
-  "GetAchievementsInterface",
-  "GetAntiCheatClientInterface",
-  "GetAntiCheatServerInterface",
-  "GetAuthInterface",
-  "GetConnectInterface",
-  "GetCustomInvitesInterface",
-  "GetDesktopCrossplayStatus",
-  "GetEcomInterface",
-  "GetFriendsInterface",
-  "GetKWSInterface",
-  "GetLeaderboardsInterface",
-  "GetLobbyInterface",
-  "GetMetricsInterface",
-  "GetModsInterface",
-  "GetP2PInterface",
-  "GetPlayerDataStorageInterface",
-  "GetPresenceInterface",
-  "GetProgressionSnapshotInterface",
-  "GetRTCAdminInterface",
-  "GetRTCInterface",
-  "GetReportsInterface",
-  "GetSanctionsInterface",
-  "GetSessionsInterface",
-  "GetStatsInterface",
-  "GetTitleStorageInterface",
-  "GetUIInterface",
-  "GetUserInfoInterface",
-  "Release",
-  "Tick",
-]
+manual = ["GetDesktopCrossplayStatus", "Release", "Tick"]
 skip = { GetIntegratedPlatformInterface = "the Integrated Platform interface is not wrapped" }
 
 [enums]
