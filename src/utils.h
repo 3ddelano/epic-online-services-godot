@@ -1,16 +1,8 @@
 #pragma once
-#include "eosg_active_session.h"
 #include "eosg_continuance_token.h"
-#include "eosg_lobby_details.h"
-#include "eosg_lobby_modification.h"
-#include "eosg_lobby_search.h"
 #include "eosg_playerdatastorage_file_transfer_request.h"
-#include "eosg_presence_modification.h"
-#include "eosg_session_details.h"
-#include "eosg_session_modification.h"
-#include "eosg_session_search.h"
 #include "eosg_titlestorage_file_transfer_request.h"
-#include "eosg_transaction.h"
+#include "gen/handles.h"
 #include "godot_cpp/core/memory.hpp"
 #include "godot_cpp/templates/local_vector.hpp"
 #include "godot_cpp/templates/vector.hpp"
@@ -160,84 +152,6 @@ static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
 
 #include "gen/p2p_interface_utils.h"
 
-static Variant eosg_lobby_details_info_to_dict_and_release(EOS_LobbyDetails_Info *info) {
-    if (info == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["lobby_id"] = EOSG_GET_STRING(info->LobbyId);
-    ret["lobby_owner_user_id"] = eosg_product_user_id_to_string(info->LobbyOwnerUserId);
-    ret["permission_level"] = static_cast<int>(info->PermissionLevel);
-    ret["available_slots"] = info->AvailableSlots;
-    ret["max_members"] = info->MaxMembers;
-    ret["allow_invites"] = EOSG_GET_BOOL(info->bAllowInvites);
-    ret["bucket_id"] = EOSG_GET_STRING(info->BucketId);
-    ret["allow_host_migration"] = EOSG_GET_BOOL(info->bAllowHostMigration);
-    ret["rtc_room_enabled"] = EOSG_GET_BOOL(info->bRTCRoomEnabled);
-    ret["allow_join_by_id"] = EOSG_GET_BOOL(info->bAllowJoinById);
-    ret["rejoin_after_kick_requires_invite"] = EOSG_GET_BOOL(info->bRejoinAfterKickRequiresInvite);
-    ret["presence_enabled"] = EOSG_GET_BOOL(info->bPresenceEnabled);
-    Array allowed_platform_ids = Array();
-    for (int i = 0; i < info->AllowedPlatformIdsCount; i++) {
-        allowed_platform_ids.append(static_cast<int>(info->AllowedPlatformIds[i]));
-    }
-    ret["allowed_platform_ids"] = allowed_platform_ids;
-    EOS_LobbyDetails_Info_Release(info);
-    return ret;
-}
-
-static Variant eosg_lobby_details_member_info_to_dict_and_release(EOS_LobbyDetails_MemberInfo *memberInfo) {
-    if (memberInfo == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["user_id"] = eosg_product_user_id_to_string(memberInfo->UserId);
-    ret["platform"] = static_cast<int>(memberInfo->Platform);
-    ret["allows_crossplay"] = EOSG_GET_BOOL(memberInfo->bAllowsCrossplay);
-    EOS_LobbyDetails_MemberInfo_Release(memberInfo);
-    return ret;
-}
-
-static Variant eosg_lobby_attribute_data_to_dict(EOS_Lobby_AttributeData *attributeData) {
-    if (attributeData == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["key"] = EOSG_GET_STRING(attributeData->Key);
-    ret["value_type"] = static_cast<int>(attributeData->ValueType);
-
-    switch (attributeData->ValueType) {
-        case EOS_EAttributeType::EOS_AT_BOOLEAN:
-            ret["value"] = EOSG_GET_BOOL(attributeData->Value.AsBool);
-            break;
-        case EOS_EAttributeType::EOS_AT_INT64:
-            ret["value"] = attributeData->Value.AsInt64;
-            break;
-        case EOS_EAttributeType::EOS_AT_DOUBLE:
-            ret["value"] = attributeData->Value.AsDouble;
-            break;
-        case EOS_EAttributeType::EOS_AT_STRING:
-            ret["value"] = EOSG_GET_STRING(attributeData->Value.AsUtf8);
-            break;
-        default:
-            UtilityFunctions::printerr("\nError: EOSG Utils: eosg_lobby_attribute_data_to_dict: Unknown value type: ", static_cast<int>(attributeData->ValueType), "\n\tat: ", __func__, " (", __FILE__, ":", __LINE__, ") ", "\n");
-            break;
-    }
-
-    return ret;
-}
-
-static Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *attribute) {
-    if (attribute == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["visibility"] = static_cast<int>(attribute->Visibility);
-    ret["data"] = eosg_lobby_attribute_data_to_dict(attribute->Data);
-    EOS_Lobby_Attribute_Release(attribute);
-    return ret;
-}
-
 #include "gen/lobby_interface_utils.h"
 
 #include "gen/playerdatastorage_interface_utils.h"
@@ -245,103 +159,6 @@ static Variant eosg_lobby_attribute_to_dict_and_release(EOS_Lobby_Attribute *att
 #include "gen/titlestorage_interface_utils.h"
 
 #include "gen/sanctions_interface_utils.h"
-
-static Variant eosg_sessions_session_details_settings_to_dict(const EOS_SessionDetails_Settings *settings) {
-    if (settings == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["bucket_id"] = EOSG_GET_STRING(settings->BucketId);
-    ret["num_public_connections"] = static_cast<int>(settings->NumPublicConnections);
-    ret["allow_join_in_progress"] = EOSG_GET_BOOL(settings->bAllowJoinInProgress);
-    ret["permission_level"] = static_cast<int>(settings->PermissionLevel);
-    ret["invites_allowed"] = EOSG_GET_BOOL(settings->bInvitesAllowed);
-    ret["sanctions_enabled"] = EOSG_GET_BOOL(settings->bSanctionsEnabled);
-
-    Array allowed_platform_ids_array = Array();
-    for (int i = 0; i < settings->AllowedPlatformIdsCount; i++) {
-        allowed_platform_ids_array.append(static_cast<int>(settings->AllowedPlatformIds[i]));
-    }
-    ret["allowed_platform_ids"] = allowed_platform_ids_array;
-    return ret;
-}
-
-static Variant eosg_sessions_session_details_info_to_dict(const EOS_SessionDetails_Info *sessionDetails) {
-    if (sessionDetails == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["session_id"] = EOSG_GET_STRING(sessionDetails->SessionId);
-    ret["host_address"] = EOSG_GET_STRING(sessionDetails->HostAddress);
-    ret["num_open_public_connections"] = static_cast<int>(sessionDetails->NumOpenPublicConnections);
-    ret["owner_user_id"] = eosg_product_user_id_to_string(sessionDetails->OwnerUserId);
-    ret["owner_server_client_id"] = EOSG_GET_STRING(sessionDetails->OwnerServerClientId);
-    ret["settings"] = eosg_sessions_session_details_settings_to_dict(sessionDetails->Settings);
-    return ret;
-}
-
-static Variant eosg_sessions_session_details_info_to_dict_and_release(EOS_SessionDetails_Info *sessionDetails) {
-    Variant ret = eosg_sessions_session_details_info_to_dict(sessionDetails);
-    EOS_SessionDetails_Info_Release(sessionDetails);
-    return ret;
-}
-
-static Variant eosg_sessions_active_session_info_to_dict_and_release(EOS_ActiveSession_Info *info) {
-    if (info == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["session_name"] = EOSG_GET_STRING(info->SessionName);
-    ret["local_user_id"] = eosg_product_user_id_to_string(info->LocalUserId);
-    ret["state"] = static_cast<int>(info->State);
-    ret["session_details"] = eosg_sessions_session_details_info_to_dict(info->SessionDetails);
-    EOS_ActiveSession_Info_Release(info);
-    return ret;
-}
-
-static Variant eosg_sessions_attribute_data_to_dict(EOS_Sessions_AttributeData *attributeData) {
-    if (attributeData == nullptr) {
-        return Variant();
-    }
-    Dictionary ret;
-    ret["key"] = EOSG_GET_STRING(attributeData->Key);
-    ret["value_type"] = static_cast<int>(attributeData->ValueType);
-
-    switch (attributeData->ValueType) {
-        case EOS_EAttributeType::EOS_AT_BOOLEAN:
-            ret["value"] = EOSG_GET_BOOL(attributeData->Value.AsBool);
-            break;
-        case EOS_EAttributeType::EOS_AT_INT64:
-            ret["value"] = attributeData->Value.AsInt64;
-            break;
-        case EOS_EAttributeType::EOS_AT_DOUBLE:
-            ret["value"] = attributeData->Value.AsDouble;
-            break;
-        case EOS_EAttributeType::EOS_AT_STRING:
-            ret["value"] = EOSG_GET_STRING(attributeData->Value.AsUtf8);
-            break;
-        default:
-            UtilityFunctions::printerr("\nError: EOSG Utils: eosg_sessions_attribute_data_to_dict: Unknown value type: ", static_cast<int>(attributeData->ValueType), "\n\tat: ", __func__, " (", __FILE__, ":", __LINE__, ") ", "\n");
-            break;
-    }
-
-    return ret;
-}
-
-static Variant eosg_sessions_session_details_attribute_to_dict_and_release(EOS_SessionDetails_Attribute *attribute) {
-    if (attribute == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["data"] = eosg_sessions_attribute_data_to_dict(attribute->Data);
-    ret["advertisement_type"] = static_cast<int>(attribute->AdvertisementType);
-    EOS_SessionDetails_Attribute_Release(attribute);
-    return ret;
-}
 
 #include "gen/sessions_interface_utils.h"
 

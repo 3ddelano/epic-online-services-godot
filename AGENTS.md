@@ -24,7 +24,7 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
 ## Layout
 
 - `src/`: one `*_interface.cpp` per EOS interface, the `IEOS` singleton (`ieos.*`, registered in `register_types.cpp`), and P2P (`EOSGMultiplayerPeer`, `EOSGPacketPeerMediator`).
-- `src/gen/`: interfaces generated from the SDK headers (`adr/0009-generated-bindings.md`). Never edit by hand: change `scripts/gen/specs/<interface>.toml` or the generator, then run `python3 scripts/gen` (needs the extracted SDK). This also rewrites the interface's `#region ... (GENERATED ...)` block in `eos.gd`.
+- `src/gen/`: interfaces and their `EOSG*` handle classes (`EOSGLobbyDetails`, ...) generated from the SDK headers (`adr/0009-generated-bindings.md`). Never edit by hand: change `scripts/gen/specs/<interface>.toml` or the generator, then run `python3 scripts/gen` (needs the extracted SDK). This also rewrites the interface's `#region ... (GENERATED ...)` block in `eos.gd`.
 - `sample/addons/epic-online-services-godot/`: the shipped plugin.
   - `eos.gd`: low-level `EOS.*` API, close to 1:1 with the C SDK. Typed Options classes (Dataclass pattern in `dataclass.gd`/`base_class.gd`); results are Dictionaries with a `result_code`.
   - `heos/`: high-level `H*` autoloads (`HAuth`, `HLobbies`, ...) with async methods and signals.

@@ -1,6 +1,9 @@
 name = "Sessions"
 prefix = "sessions"
 
+[shared_enums]
+ComparisonOp = "EOS_EOnlineComparisonOp"
+
 [enums]
 OnlineSessionPermissionLevel = "EOS_EOnlineSessionPermissionLevel"
 OnlineSessionState = "EOS_EOnlineSessionState"
@@ -28,3 +31,35 @@ StartSession = {}
 UnregisterPlayers = {}
 UpdateSession = {}
 UpdateSessionModification = {}
+
+[handles.EOS_HActiveSession.functions]
+CopyInfo = { key = "info" }
+GetRegisteredPlayerByIndex = {}
+GetRegisteredPlayerCount = {}
+
+[handles.EOS_HSessionDetails.functions]
+CopyInfo = { key = "info" }
+CopySessionAttributeByIndex = { key = "attribute" }
+CopySessionAttributeByKey = { key = "attribute" }
+GetSessionAttributeCount = {}
+
+[handles.EOS_HSessionModification.functions]
+AddAttribute = {}
+RemoveAttribute = {}
+SetAllowedPlatformIds = {}
+SetBucketId = {}
+SetHostAddress = {}
+SetInvitesAllowed = {}
+SetJoinInProgressAllowed = {}
+SetMaxPlayers = {}
+SetPermissionLevel = {}
+
+[handles.EOS_HSessionSearch.functions]
+CopySearchResultByIndex = {}
+Find = {}
+GetSearchResultCount = {}
+RemoveParameter = {}
+SetMaxResults = { api_version = "EOS_SESSIONSEARCH_SETMAXSEARCHRESULTS_API_LATEST" }
+SetParameter = {}
+SetSessionId = {}
+SetTargetUserId = {}

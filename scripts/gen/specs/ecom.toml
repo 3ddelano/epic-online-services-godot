@@ -40,3 +40,8 @@ QueryOwnership = { optional = ["CatalogNamespace"] }
 QueryOwnershipBySandboxIds = {}
 QueryOwnershipToken = { optional = ["CatalogNamespace"] }
 RedeemEntitlements = {}
+
+[handles.EOS_Ecom_HTransaction.functions]
+CopyEntitlementByIndex = {}
+GetEntitlementsCount = { rename = "get_entitlement_count" }
+GetTransactionId = { rename = "get_id", buffer_length = "EOS_ECOM_TRANSACTIONID_MAX_LENGTH", unwrap = true }

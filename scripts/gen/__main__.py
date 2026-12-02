@@ -30,10 +30,13 @@ def outputs(sdk_include):
     sdk = eos_sdk.load(sdk_include)
     files = {}
     eos_gd = _read(EOS_GD)
+    ifaces = []
     for spec in sorted(SPECS.glob("*.toml")):
         iface = model.load(spec, sdk)
+        ifaces.append(iface)
         files.update(render_cpp.render(iface, GEN_DIR))
         eos_gd = render_gd.splice(eos_gd, iface, render_gd.render(iface))
+    files.update(render_cpp.render_handles(ifaces, GEN_DIR))
     files[EOS_GD] = eos_gd
     return files
 

@@ -1,18 +1,10 @@
 #include "register_types.h"
 
-#include "eosg_active_session.h"
 #include "eosg_continuance_token.h"
 #include "eosg_file_transfer_request.h"
-#include "eosg_lobby_details.h"
-#include "eosg_lobby_modification.h"
-#include "eosg_lobby_search.h"
 #include "eosg_multiplayer_peer.h"
 #include "eosg_packet_peer_mediator.h"
-#include "eosg_presence_modification.h"
-#include "eosg_session_details.h"
-#include "eosg_session_modification.h"
-#include "eosg_session_search.h"
-#include "eosg_transaction.h"
+#include "gen/handles.h"
 #include "godot_cpp/classes/engine.hpp"
 #include "godot_cpp/godot.hpp"
 #include "ieos.h"
@@ -56,17 +48,9 @@ void initialize_eosg_module(ModuleInitializationLevel p_level) {
     ClassDB::register_class<godot::EOSGPlayerDataStorageFileTransferRequest>();
     ClassDB::register_class<godot::EOSGTitleStorageFileTransferRequest>();
 
-    ClassDB::register_class<godot::EOSGActiveSession>();
+#include "gen/register_handles.h"
     ClassDB::register_class<godot::EOSGContinuanceToken>();
-    ClassDB::register_class<godot::EOSGLobbyDetails>();
-    ClassDB::register_class<godot::EOSGLobbyModification>();
-    ClassDB::register_class<godot::EOSGLobbySearch>();
     ClassDB::register_class<godot::EOSGMultiplayerPeer>();
-    ClassDB::register_class<godot::EOSGPresenceModification>();
-    ClassDB::register_class<godot::EOSGSessionDetails>();
-    ClassDB::register_class<godot::EOSGSessionModification>();
-    ClassDB::register_class<godot::EOSGSessionSearch>();
-    ClassDB::register_class<godot::EOSGTransaction>();
 }
 
 void uninitialize_eosg_module(ModuleInitializationLevel p_level) {

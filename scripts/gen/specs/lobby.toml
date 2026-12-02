@@ -7,6 +7,7 @@ LobbyMemberStatus = "EOS_ELobbyMemberStatus"
 LobbyRTCRoomJoinActionType = "EOS_ELobbyRTCRoomJoinActionType"
 
 [shared_enums]
+ComparisonOp = "EOS_EComparisonOp"
 LobbyPermissionLevel = "EOS_ELobbyPermissionLevel"
 
 [functions]
@@ -34,3 +35,37 @@ RejectInvite = {}
 SendInvite = {}
 UpdateLobby = {}
 UpdateLobbyModification = {}
+
+[handles.EOS_HLobbyDetails.functions]
+CopyAttributeByIndex = {}
+CopyAttributeByKey = {}
+CopyInfo = { key = "lobby_details" }
+CopyMemberAttributeByIndex = {}
+CopyMemberAttributeByKey = {}
+CopyMemberInfo = { key = "member_info" }
+GetAttributeCount = {}
+GetLobbyOwner = {}
+GetMemberAttributeCount = {}
+GetMemberByIndex = {}
+GetMemberCount = {}
+
+[handles.EOS_HLobbyModification.functions]
+AddAttribute = {}
+AddMemberAttribute = {}
+RemoveAttribute = {}
+RemoveMemberAttribute = {}
+SetAllowedPlatformIds = {}
+SetBucketId = {}
+SetInvitesAllowed = {}
+SetMaxMembers = {}
+SetPermissionLevel = {}
+
+[handles.EOS_HLobbySearch.functions]
+CopySearchResultByIndex = {}
+Find = {}
+GetSearchResultCount = {}
+RemoveParameter = {}
+SetLobbyId = {}
+SetMaxResults = {}
+SetParameter = {}
+SetTargetUserId = {}

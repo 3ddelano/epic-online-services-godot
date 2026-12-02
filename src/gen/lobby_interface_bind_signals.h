@@ -13,3 +13,4 @@ IEOS_BIND_SIGNAL(lobby_interface_query_invites_callback);
 IEOS_BIND_SIGNAL(lobby_interface_reject_invite_callback);
 IEOS_BIND_SIGNAL(lobby_interface_send_invite_callback);
 IEOS_BIND_SIGNAL(lobby_interface_update_lobby_callback);
+IEOS_BIND_SIGNAL(lobby_search_find_callback);

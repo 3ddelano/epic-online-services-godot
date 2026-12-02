@@ -1,5 +1,5 @@
 import re
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 COMMENT_OR_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)
@@ -36,6 +36,7 @@ class Function:
     params_text: str
     params: tuple
     doc: tuple = ()
+    header: str = field(default="", compare=False)
 
 
 @dataclass(frozen=True)
@@ -189,7 +190,7 @@ def load(include_dir):
             result, name, params = match.groups()
             doc = _function_doc(raw, previous, match.start())
             previous = match.end()
-            _add(functions, name, Function(name, normalize_type(result), " ".join(params.split()), _params(params, f"{where}:{name}"), doc), where)
+            _add(functions, name, Function(name, normalize_type(result), " ".join(params.split()), _params(params, f"{where}:{name}"), doc, where), where)
         found = STRUCT.findall(source)
         if len(found) != source.count("EOS_STRUCT("):
             raise SdkError(f"{where}: some EOS_STRUCT declarations did not parse")
