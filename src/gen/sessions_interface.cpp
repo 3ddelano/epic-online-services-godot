@@ -451,3 +451,89 @@ Dictionary IEOS::sessions_interface_update_session_modification(Ref<RefCounted> 
     ret["session_modification"] = eosg_sessions_session_modification_to_wrapper(outSessionModificationHandle);
     return ret;
 }
+
+void IEOS::sessions_interface_register_notifications() {
+    if (s_sessionsInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_Sessions_AddNotifyJoinSessionAcceptedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_SESSIONS_ADDNOTIFYJOINSESSIONACCEPTED_API_LATEST;
+        EOS_Sessions_AddNotifyJoinSessionAccepted(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_JoinSessionAcceptedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["ui_event_id"] = data->UiEventId;
+            IEOS::get_singleton()->emit_signal("sessions_interface_join_session_accepted_callback", ret);
+        });
+    }
+
+    {
+        EOS_Sessions_AddNotifyLeaveSessionRequestedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_SESSIONS_ADDNOTIFYLEAVESESSIONREQUESTED_API_LATEST;
+        EOS_Sessions_AddNotifyLeaveSessionRequested(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_LeaveSessionRequestedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["session_name"] = EOSG_GET_STRING(data->SessionName);
+            IEOS::get_singleton()->emit_signal("sessions_interface_leave_session_requested_callback", ret);
+        });
+    }
+
+    {
+        EOS_Sessions_AddNotifySendSessionNativeInviteRequestedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_SESSIONS_ADDNOTIFYSENDSESSIONNATIVEINVITEREQUESTED_API_LATEST;
+        EOS_Sessions_AddNotifySendSessionNativeInviteRequested(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SendSessionNativeInviteRequestedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["ui_event_id"] = data->UiEventId;
+            ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
+            ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
+            ret["session_id"] = EOSG_GET_STRING(data->SessionId);
+            IEOS::get_singleton()->emit_signal("sessions_interface_send_session_native_invite_requested_callback", ret);
+        });
+    }
+
+    {
+        EOS_Sessions_AddNotifySessionInviteAcceptedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITEACCEPTED_API_LATEST;
+        EOS_Sessions_AddNotifySessionInviteAccepted(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteAcceptedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["session_id"] = EOSG_GET_STRING(data->SessionId);
+            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+            IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_accepted_callback", ret);
+        });
+    }
+
+    {
+        EOS_Sessions_AddNotifySessionInviteReceivedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITERECEIVED_API_LATEST;
+        EOS_Sessions_AddNotifySessionInviteReceived(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteReceivedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+            IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_received_callback", ret);
+        });
+    }
+
+    {
+        EOS_Sessions_AddNotifySessionInviteRejectedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITEREJECTED_API_LATEST;
+        EOS_Sessions_AddNotifySessionInviteRejected(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteRejectedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+            ret["session_id"] = EOSG_GET_STRING(data->SessionId);
+            IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_rejected_callback", ret);
+        });
+    }
+}

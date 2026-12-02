@@ -1,13 +1,5 @@
 name = "Sessions"
 prefix = "sessions"
-manual = [
-  "AddNotifyJoinSessionAccepted",
-  "AddNotifyLeaveSessionRequested",
-  "AddNotifySendSessionNativeInviteRequested",
-  "AddNotifySessionInviteAccepted",
-  "AddNotifySessionInviteReceived",
-  "AddNotifySessionInviteRejected",
-]
 
 [shared_enums]
 ComparisonOp = "EOS_EOnlineComparisonOp"
@@ -18,6 +10,12 @@ OnlineSessionState = "EOS_EOnlineSessionState"
 SessionAttributeAdvertisementType = "EOS_ESessionAttributeAdvertisementType"
 
 [functions]
+AddNotifySessionInviteReceived = { platform = true, signal = "sessions_interface_session_invite_received_callback" }
+AddNotifySessionInviteAccepted = { platform = true, signal = "sessions_interface_session_invite_accepted_callback" }
+AddNotifySessionInviteRejected = { platform = true, signal = "sessions_interface_session_invite_rejected_callback" }
+AddNotifyJoinSessionAccepted = { platform = true, signal = "sessions_interface_join_session_accepted_callback" }
+AddNotifyLeaveSessionRequested = { platform = true, signal = "sessions_interface_leave_session_requested_callback" }
+AddNotifySendSessionNativeInviteRequested = { platform = true, signal = "sessions_interface_send_session_native_invite_requested_callback" }
 CopyActiveSessionHandle = { rename = "copy_active_session_details", options_class = "CopyActiveSessionDetailsOptions" }
 CopySessionHandleByInviteId = { rename = "copy_session_details_by_invite_id", options_class = "CopySessionDetailsByInviteIdOptions" }
 CopySessionHandleByUiEventId = { rename = "copy_session_details_by_ui_event_id", options_class = "CopySessionDetailsByUiEventIdOptions" }

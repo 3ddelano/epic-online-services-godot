@@ -8,3 +8,4 @@ int friends_interface_get_status(Ref<RefCounted> options);
 void friends_interface_query_friends(Ref<RefCounted> options);
 void friends_interface_reject_invite(Ref<RefCounted> options);
 void friends_interface_send_invite(Ref<RefCounted> options);
+void friends_interface_register_notifications();

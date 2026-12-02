@@ -23,3 +23,4 @@ void lobby_interface_reject_invite(Ref<RefCounted> options);
 void lobby_interface_send_invite(Ref<RefCounted> options);
 void lobby_interface_update_lobby(Ref<RefCounted> options);
 Dictionary lobby_interface_update_lobby_modification(Ref<RefCounted> options);
+void lobby_interface_register_notifications();

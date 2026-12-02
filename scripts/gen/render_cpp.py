@@ -331,6 +331,8 @@ def _callback_lines(field):
         return [f'ret["{field.name}"] = {field.handle.converter}(data->{field.field});']
     if field.type == "echo":
         return [f'ret["{field.name}"] = client_data->get("{field.name}");']
+    if field.type == "anticheat_handle":
+        return [f'ret["{field.name}"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->{field.handle_map}, data->{field.field});']
     if field.type == "struct":
         n, item = field.name, f"{field.name}_dict"
         item_lines = _item_lines(item, field.fields, f"data->{field.field}->", "i")
@@ -358,6 +360,33 @@ def _callback_lines(field):
     if field.type in ARRAY_ITEMS:
         return _array_lines("ret", field.name, f"data->{field.count}", f"data->{field.field}", "i", ARRAY_ITEMS[field.type])
     return [f'ret["{field.name}"] = {_to_variant(field.type, f"data->{field.field}")};']
+
+
+def _notify_body(function):
+    return [
+        "Dictionary ret;",
+        *(['ret["result_code"] = static_cast<int>(data->ResultCode);'] if function.callback_result else []),
+        *(line for f in function.callback for line in _callback_lines(f)),
+        f'IEOS::get_singleton()->{"emit_signal_deferred" if function.off_thread else "emit_signal"}("{function.signal}", ret);',
+    ]
+
+
+def _register_notifications(iface, functions):
+    lines = [f"void IEOS::{iface.godot_prefix}_register_notifications() {{", f"{INDENT}if ({iface.handle} == nullptr) {{",
+             f"{INDENT * 2}return;", f"{INDENT}}}"]
+    for function in functions:
+        lines += _indent([
+            "",
+            "{",
+            f"{INDENT}{function.options_struct} options;",
+            f"{INDENT}memset(&options, 0, sizeof(options));",
+            f"{INDENT}options.ApiVersion = {function.api_version};",
+            f"{INDENT}{function.eos_function}({iface.handle}, &options, nullptr, [](const {function.callback_info} *data) {{",
+            *_indent(_notify_body(function), 2),
+            f"{INDENT}}});",
+            "}",
+        ])
+    return [*lines, "}"]
 
 
 def _call_and_return(ctx, function):
@@ -452,14 +481,8 @@ def _call_and_return(ctx, function):
     callback_info = function.callback_info
     fields = [line for f in function.callback for line in _callback_lines(f)]
     if function.kind == "notify":
-        body = [
-            "Dictionary ret;",
-            *(['ret["result_code"] = static_cast<int>(data->ResultCode);'] if function.callback_result else []),
-            *fields,
-            f'IEOS::get_singleton()->{"emit_signal_deferred" if function.off_thread else "emit_signal"}("{function.signal}", ret);',
-        ]
         call = f"return static_cast<int>({eos_function}({ctx.handle}, &options, nullptr, [](const {callback_info} *data) {{"
-        return ["", call, *_indent(body), "}));"]
+        return ["", call, *_indent(_notify_body(function)), "}));"]
     body = [
         "Dictionary ret;",
         'ret["result_code"] = static_cast<int>(data->ResultCode);',
@@ -784,12 +807,15 @@ def _handle_source(iface, handle):
 def render(iface, out_dir):
     prefix = iface.godot_prefix
     ctx = Ctx(iface.handle, anticheat_handles=iface.anticheat_handles)
-    source = ['#include "ieos.h"', "", "using namespace godot;", "", *_blocks(_function(ctx, f) for f in iface.functions)]
+    bound = [f for f in iface.functions if not f.platform]
+    lifetime = [f for f in iface.functions if f.platform]
+    blocks = [_function(ctx, f) for f in bound] + ([_register_notifications(iface, lifetime)] if lifetime else [])
+    source = ['#include "ieos.h"', "", "using namespace godot;", "", *_blocks(blocks)]
+    declarations = [_declaration(f) for f in bound] + ([f"void {prefix}_register_notifications();"] if lifetime else [])
     files = {
         out_dir / f"{prefix}.cpp": _file(source),
-        out_dir / f"{prefix}_methods.h": _file(
-            [_declaration(f) for f in iface.functions]),
-        out_dir / f"{prefix}_bind_methods.h": _file([f"IEOS_BIND_METHOD({f.godot_name});" for f in iface.functions]),
+        out_dir / f"{prefix}_methods.h": _file(declarations),
+        out_dir / f"{prefix}_bind_methods.h": _file([f"IEOS_BIND_METHOD({f.godot_name});" for f in bound]),
         out_dir / f"{prefix}_bind_signals.h": _file([f"IEOS_BIND_SIGNAL({s});" for s in iface.signal_names]),
         out_dir / f"{prefix}_utils.h": _file(_blocks([*(_converter(iface, s) for s in iface.structs), *(_wrapper_converter(o) for o in iface.wrappers)])),
     }

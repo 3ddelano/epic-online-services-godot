@@ -61,33 +61,17 @@ void IEOS::_bind_methods() {
     ADD_SIGNAL(MethodInfo("logging_interface_callback", PropertyInfo(Variant::DICTIONARY, "log_message")));
 #include "gen/achievements_interface_bind_signals.h"
 #include "gen/anticheat_client_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(anticheatserver_interface_client_action_required_callback);
-    IEOS_BIND_SIGNAL(anticheatserver_interface_client_auth_status_changed_callback);
-    IEOS_BIND_SIGNAL(anticheatserver_interface_message_to_client_callback);
-    IEOS_BIND_SIGNAL(auth_interface_login_status_changed);
+#include "gen/anticheat_server_interface_bind_signals.h"
 #include "gen/auth_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(connect_interface_auth_expiration);
-    IEOS_BIND_SIGNAL(connect_interface_login_status_changed);
 #include "gen/connect_interface_bind_signals.h"
 #include "gen/custom_invites_interface_bind_signals.h"
 #include "gen/ecom_interface_bind_signals.h"
 #include "gen/friends_interface_bind_signals.h"
 #include "gen/kws_interface_bind_signals.h"
 #include "gen/leaderboards_interface_bind_signals.h"
-#include "gen/metrics_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(lobby_interface_join_lobby_accepted_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_leave_lobby_requested_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_lobby_invite_accepted_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_lobby_invite_received_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_lobby_invite_rejected_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_lobby_member_status_received_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_lobby_member_update_received_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_lobby_update_received_callback);
-    IEOS_BIND_SIGNAL(lobby_interface_rtc_room_connection_changed_callback);
 #include "gen/lobby_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(lobby_interface_send_lobby_native_invite_requested_callback);
+#include "gen/metrics_interface_bind_signals.h"
 #include "gen/mods_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(p2p_interface_incoming_packet_queue_full);
 #include "gen/p2p_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(playerdatastorage_interface_file_transfer_progress_callback);
     IEOS_BIND_SIGNAL(playerdatastorage_interface_read_file_callback);
@@ -100,7 +84,6 @@ void IEOS::_bind_methods() {
 #include "gen/reports_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_render);
     IEOS_BIND_SIGNAL(rtc_audio_audio_before_send);
-    IEOS_BIND_SIGNAL(rtc_audio_audio_devices_changed);
     IEOS_BIND_SIGNAL(rtc_audio_interface_query_input_devices_information_callback);
     IEOS_BIND_SIGNAL(rtc_audio_interface_query_output_devices_information_callback);
 #include "gen/rtc_admin_interface_bind_signals.h"
@@ -108,13 +91,7 @@ void IEOS::_bind_methods() {
 #include "gen/rtc_data_interface_bind_signals.h"
 #include "gen/rtc_interface_bind_signals.h"
 #include "gen/sanctions_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(sessions_interface_join_session_accepted_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_leave_session_requested_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_send_session_native_invite_requested_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_session_invite_accepted_callback);
-    IEOS_BIND_SIGNAL(sessions_interface_session_invite_received_callback);
 #include "gen/sessions_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(sessions_interface_session_invite_rejected_callback);
 #include "gen/stats_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(titlestorage_interface_file_transfer_progress_callback);
     IEOS_BIND_SIGNAL(titlestorage_interface_read_file_callback);

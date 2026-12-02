@@ -2,6 +2,7 @@
 IEOS_BIND_SIGNAL(auth_interface_delete_persistent_auth_callback);
 IEOS_BIND_SIGNAL(auth_interface_link_account_callback);
 IEOS_BIND_SIGNAL(auth_interface_login_callback);
+IEOS_BIND_SIGNAL(auth_interface_login_status_changed);
 IEOS_BIND_SIGNAL(auth_interface_logout_callback);
 IEOS_BIND_SIGNAL(auth_interface_query_id_token_callback);
 IEOS_BIND_SIGNAL(auth_interface_verify_id_token_callback);

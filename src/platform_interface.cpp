@@ -107,312 +107,41 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     detach_requests_on_tree_exit();
 
     s_achievementsInterface = EOS_Platform_GetAchievementsInterface(s_platformInterface);
-    if (s_achievementsInterface != nullptr) {
-        EOS_Achievements_AddNotifyAchievementsUnlockedV2Options notifyAchievementsUnlockedV2Options;
-        memset(&notifyAchievementsUnlockedV2Options, 0, sizeof(notifyAchievementsUnlockedV2Options));
-        notifyAchievementsUnlockedV2Options.ApiVersion = EOS_ACHIEVEMENTS_ADDNOTIFYACHIEVEMENTSUNLOCKEDV2_API_LATEST;
-        EOS_Achievements_AddNotifyAchievementsUnlockedV2(s_achievementsInterface, &notifyAchievementsUnlockedV2Options, nullptr, [](const EOS_Achievements_OnAchievementsUnlockedCallbackV2Info *data) {
-            Dictionary ret;
-            ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
-            ret["achievement_id"] = EOSG_GET_STRING(data->AchievementId);
-            ret["unlock_time"] = data->UnlockTime;
-            IEOS::get_singleton()->emit_signal("achievements_interface_achievements_unlocked_v2_callback", ret);
-        });
-    }
+    achievements_interface_register_notifications();
 
     s_authInterface = EOS_Platform_GetAuthInterface(s_platformInterface);
-    if (s_authInterface != nullptr) {
-        EOS_Auth_AddNotifyLoginStatusChangedOptions notifyAuthLoginStatusChangedOptions;
-        memset(&notifyAuthLoginStatusChangedOptions, 0, sizeof(notifyAuthLoginStatusChangedOptions));
-        notifyAuthLoginStatusChangedOptions.ApiVersion = EOS_AUTH_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
-        EOS_Auth_AddNotifyLoginStatusChanged(s_authInterface, &notifyAuthLoginStatusChangedOptions, nullptr, [](const EOS_Auth_LoginStatusChangedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-            ret["prev_status"] = static_cast<int>(data->PrevStatus);
-            ret["current_status"] = static_cast<int>(data->CurrentStatus);
-            IEOS::get_singleton()->emit_signal("auth_interface_login_status_changed", ret);
-        });
-    }
+    auth_interface_register_notifications();
 
     s_connectInterface = EOS_Platform_GetConnectInterface(s_platformInterface);
-    if (s_connectInterface != nullptr) {
-        EOS_Connect_AddNotifyAuthExpirationOptions notifyAuthExpirationOptions;
-        memset(&notifyAuthExpirationOptions, 0, sizeof(notifyAuthExpirationOptions));
-        notifyAuthExpirationOptions.ApiVersion = EOS_CONNECT_ADDNOTIFYAUTHEXPIRATION_API_LATEST;
-        EOS_Connect_AddNotifyAuthExpiration(s_connectInterface, &notifyAuthExpirationOptions, nullptr, [](const EOS_Connect_AuthExpirationCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            IEOS::get_singleton()->emit_signal("connect_interface_auth_expiration", ret);
-        });
-        EOS_Connect_AddNotifyLoginStatusChangedOptions notifyConnectLoginStatusChangedOptions;
-        memset(&notifyConnectLoginStatusChangedOptions, 0, sizeof(notifyConnectLoginStatusChangedOptions));
-        notifyConnectLoginStatusChangedOptions.ApiVersion = EOS_CONNECT_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
-        EOS_Connect_AddNotifyLoginStatusChanged(s_connectInterface, &notifyConnectLoginStatusChangedOptions, nullptr, [](const EOS_Connect_LoginStatusChangedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["previous_status"] = static_cast<int>(data->PreviousStatus);
-            ret["current_status"] = static_cast<int>(data->CurrentStatus);
-            IEOS::get_singleton()->emit_signal("connect_interface_login_status_changed", ret);
-        });
-    }
+    connect_interface_register_notifications();
 
     s_customInvitesInterface = EOS_Platform_GetCustomInvitesInterface(s_platformInterface);
-    if (s_customInvitesInterface != nullptr) {
-        EOS_CustomInvites_AddNotifyCustomInviteReceivedOptions notifyCustomInviteReceivedOptions;
-        notifyCustomInviteReceivedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITERECEIVED_API_LATEST;
-        EOS_CustomInvites_AddNotifyCustomInviteReceived(s_customInvitesInterface, &notifyCustomInviteReceivedOptions, nullptr, [](const EOS_CustomInvites_OnCustomInviteReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
-            ret["payload"] = EOSG_GET_STRING(data->Payload);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_received_callback", ret);
-        });
-        EOS_CustomInvites_AddNotifyCustomInviteAcceptedOptions notifyCustomInviteAcceptedOptions;
-        notifyCustomInviteAcceptedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITEACCEPTED_API_LATEST;
-        EOS_CustomInvites_AddNotifyCustomInviteAccepted(s_customInvitesInterface, &notifyCustomInviteAcceptedOptions, nullptr, [](const EOS_CustomInvites_OnCustomInviteAcceptedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
-            ret["payload"] = EOSG_GET_STRING(data->Payload);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_accepted_callback", ret);
-        });
-        EOS_CustomInvites_AddNotifyCustomInviteRejectedOptions notifyCustomInviteRejectedOptions;
-        notifyCustomInviteRejectedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITEREJECTED_API_LATEST;
-        EOS_CustomInvites_AddNotifyCustomInviteRejected(s_customInvitesInterface, &notifyCustomInviteRejectedOptions, nullptr, [](const EOS_CustomInvites_CustomInviteRejectedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
-            ret["payload"] = EOSG_GET_STRING(data->Payload);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_rejected_callback", ret);
-        });
-        EOS_CustomInvites_AddNotifyRequestToJoinResponseReceivedOptions notifyCustomRequestToJoinResponseReceivedOptions;
-        notifyCustomRequestToJoinResponseReceivedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINRESPONSERECEIVED_API_LATEST;
-        EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived(s_customInvitesInterface, &notifyCustomRequestToJoinResponseReceivedOptions, nullptr, [](const EOS_CustomInvites_RequestToJoinResponseReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["from_user_id"] = eosg_product_user_id_to_string(data->FromUserId);
-            ret["to_user_id"] = eosg_product_user_id_to_string(data->ToUserId);
-            ret["response"] = static_cast<int>(data->Response);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_response_received_callback", ret);
-        });
-        EOS_CustomInvites_AddNotifyRequestToJoinReceivedOptions notifyCustomRequestToJoinReceivedOptions;
-        notifyCustomRequestToJoinReceivedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINRECEIVED_API_LATEST;
-        EOS_CustomInvites_AddNotifyRequestToJoinReceived(s_customInvitesInterface, &notifyCustomRequestToJoinReceivedOptions, nullptr, [](const EOS_CustomInvites_RequestToJoinReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["from_user_id"] = eosg_product_user_id_to_string(data->FromUserId);
-            ret["to_user_id"] = eosg_product_user_id_to_string(data->ToUserId);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_received_callback", ret);
-        });
-        EOS_CustomInvites_AddNotifyRequestToJoinAcceptedOptions notifyCustomRequestToJoinAcceptedOptions;
-        notifyCustomRequestToJoinAcceptedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINACCEPTED_API_LATEST;
-        EOS_CustomInvites_AddNotifyRequestToJoinAccepted(s_customInvitesInterface, &notifyCustomRequestToJoinAcceptedOptions, nullptr, [](const EOS_CustomInvites_OnRequestToJoinAcceptedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_accepted_callback", ret);
-        });
-        EOS_CustomInvites_AddNotifyRequestToJoinRejectedOptions notifyCustomRequestToJoinRejectedOptions;
-        notifyCustomRequestToJoinRejectedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINREJECTED_API_LATEST;
-        EOS_CustomInvites_AddNotifyRequestToJoinRejected(s_customInvitesInterface, &notifyCustomRequestToJoinRejectedOptions, nullptr, [](const EOS_CustomInvites_OnRequestToJoinRejectedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_rejected_callback", ret);
-        });
-        EOS_CustomInvites_AddNotifySendCustomNativeInviteRequestedOptions notifySendCustomNativeInviteRequestedOptions;
-        notifySendCustomNativeInviteRequestedOptions.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYSENDCUSTOMNATIVEINVITEREQUESTED_API_LATEST;
-        EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested(s_customInvitesInterface, &notifySendCustomNativeInviteRequestedOptions, nullptr, [](const EOS_CustomInvites_SendCustomNativeInviteRequestedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["ui_event_id"] = data->UiEventId;
-            ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
-            ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
-            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_send_custom_native_invite_requested_callback", ret);
-        });
-    }
+    custom_invites_interface_register_notifications();
 
     s_ecomInterface = EOS_Platform_GetEcomInterface(s_platformInterface);
 
     s_friendsInterface = EOS_Platform_GetFriendsInterface(s_platformInterface);
-    if (s_friendsInterface != nullptr) {
-        EOS_Friends_AddNotifyFriendsUpdateOptions notifyFriendsUpdateOptions;
-        notifyFriendsUpdateOptions.ApiVersion = EOS_FRIENDS_ADDNOTIFYFRIENDSUPDATE_API_LATEST;
-        EOS_Friends_AddNotifyFriendsUpdate(s_friendsInterface, &notifyFriendsUpdateOptions, nullptr, [](const EOS_Friends_OnFriendsUpdateInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-            ret["previous_status"] = static_cast<int>(data->PreviousStatus);
-            ret["current_status"] = static_cast<int>(data->CurrentStatus);
-            IEOS::get_singleton()->emit_signal("friends_interface_friends_update_callback", ret);
-        });
-        EOS_Friends_AddNotifyBlockedUsersUpdateOptions notifyBlockedUsersUpdateOptions;
-        notifyBlockedUsersUpdateOptions.ApiVersion = EOS_FRIENDS_ADDNOTIFYBLOCKEDUSERSUPDATE_API_LATEST;
-        EOS_Friends_AddNotifyBlockedUsersUpdate(s_friendsInterface, &notifyBlockedUsersUpdateOptions, nullptr, [](const EOS_Friends_OnBlockedUsersUpdateInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-            ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
-            IEOS::get_singleton()->emit_signal("friends_interface_blocked_users_update_callback", ret);
-        });
-    }
+    friends_interface_register_notifications();
 
     s_kwsInterface = EOS_Platform_GetKWSInterface(s_platformInterface);
-    if (s_kwsInterface != nullptr) {
-        EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions notifyPermissionsUpdateReceivedOptions;
-        notifyPermissionsUpdateReceivedOptions.ApiVersion = EOS_KWS_ADDNOTIFYPERMISSIONSUPDATERECEIVED_API_LATEST;
-        EOS_KWS_AddNotifyPermissionsUpdateReceived(s_kwsInterface, &notifyPermissionsUpdateReceivedOptions, nullptr, [](const EOS_KWS_PermissionsUpdateReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["kws_user_id"] = EOSG_GET_STRING(data->KWSUserId);
-            ret["date_of_birth"] = EOSG_GET_STRING(data->DateOfBirth);
-            ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
-            ret["parent_email"] = EOSG_GET_STRING(data->ParentEmail);
-            IEOS::get_singleton()->emit_signal("kws_interface_permissions_update_received_callback", ret);
-        });
-    }
+    kws_interface_register_notifications();
 
     s_leaderboardsInterface = EOS_Platform_GetLeaderboardsInterface(s_platformInterface);
 
     s_lobbyInterface = EOS_Platform_GetLobbyInterface(s_platformInterface);
-    if (s_lobbyInterface != nullptr) {
-        EOS_Lobby_AddNotifyLobbyUpdateReceivedOptions notifyLobbyUpdateReceivedOptions;
-        notifyLobbyUpdateReceivedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYUPDATERECEIVED_API_LATEST;
-        EOS_Lobby_AddNotifyLobbyUpdateReceived(s_lobbyInterface, &notifyLobbyUpdateReceivedOptions, nullptr, [](const EOS_Lobby_LobbyUpdateReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_update_received_callback", ret);
-        });
-        EOS_Lobby_AddNotifyLobbyMemberUpdateReceivedOptions notifyLobbyMemberUpdateReceivedOptions;
-        notifyLobbyMemberUpdateReceivedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYMEMBERUPDATERECEIVED_API_LATEST;
-        EOS_Lobby_AddNotifyLobbyMemberUpdateReceived(s_lobbyInterface, &notifyLobbyMemberUpdateReceivedOptions, nullptr, [](const EOS_Lobby_LobbyMemberUpdateReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_update_received_callback", ret);
-        });
-        EOS_Lobby_AddNotifyLobbyMemberStatusReceivedOptions notifyLobbyMemberStatusReceivedOptions;
-        notifyLobbyMemberStatusReceivedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYMEMBERSTATUSRECEIVED_API_LATEST;
-        EOS_Lobby_AddNotifyLobbyMemberStatusReceived(s_lobbyInterface, &notifyLobbyMemberStatusReceivedOptions, nullptr, [](const EOS_Lobby_LobbyMemberStatusReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            ret["current_status"] = static_cast<int>(data->CurrentStatus);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_status_received_callback", ret);
-        });
-        EOS_Lobby_AddNotifyLobbyInviteReceivedOptions notifyLobbyInviteReceivedOptions;
-        notifyLobbyInviteReceivedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITERECEIVED_API_LATEST;
-        EOS_Lobby_AddNotifyLobbyInviteReceived(s_lobbyInterface, &notifyLobbyInviteReceivedOptions, nullptr, [](const EOS_Lobby_LobbyInviteReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_received_callback", ret);
-        });
-        EOS_Lobby_AddNotifyLobbyInviteAcceptedOptions notifyLobbyInviteAcceptedOptions;
-        notifyLobbyInviteAcceptedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITEACCEPTED_API_LATEST;
-        EOS_Lobby_AddNotifyLobbyInviteAccepted(s_lobbyInterface, &notifyLobbyInviteAcceptedOptions, nullptr, [](const EOS_Lobby_LobbyInviteAcceptedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
-            ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_accepted_callback", ret);
-        });
-        EOS_Lobby_AddNotifyLobbyInviteRejectedOptions notifyLobbyInviteRejectedOptions;
-        notifyLobbyInviteRejectedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITEREJECTED_API_LATEST;
-        EOS_Lobby_AddNotifyLobbyInviteRejected(s_lobbyInterface, &notifyLobbyInviteRejectedOptions, nullptr, [](const EOS_Lobby_LobbyInviteRejectedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
-            ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_rejected_callback", ret);
-        });
-        EOS_Lobby_AddNotifyJoinLobbyAcceptedOptions notifyJoinLobbyAcceptedOptions;
-        notifyJoinLobbyAcceptedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYJOINLOBBYACCEPTED_API_LATEST;
-        EOS_Lobby_AddNotifyJoinLobbyAccepted(s_lobbyInterface, &notifyJoinLobbyAcceptedOptions, nullptr, [](const EOS_Lobby_JoinLobbyAcceptedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["ui_event_id"] = data->UiEventId;
-            IEOS::get_singleton()->emit_signal("lobby_interface_join_lobby_accepted_callback", ret);
-        });
-        EOS_Lobby_AddNotifySendLobbyNativeInviteRequestedOptions notifySendLobbyNativeInviteRequestedOptions;
-        notifySendLobbyNativeInviteRequestedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYSENDLOBBYNATIVEINVITEREQUESTED_API_LATEST;
-        EOS_Lobby_AddNotifySendLobbyNativeInviteRequested(s_lobbyInterface, &notifySendLobbyNativeInviteRequestedOptions, nullptr, [](const EOS_Lobby_SendLobbyNativeInviteRequestedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["ui_event_id"] = data->UiEventId;
-            ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
-            ret["target_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
-            ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_send_lobby_native_invite_requested_callback", ret);
-        });
-        EOS_Lobby_AddNotifyRTCRoomConnectionChangedOptions notifyRTCRoomConnectionChangedOptions;
-        memset(&notifyRTCRoomConnectionChangedOptions, 0, sizeof(notifyRTCRoomConnectionChangedOptions));
-        notifyRTCRoomConnectionChangedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYRTCROOMCONNECTIONCHANGED_API_LATEST;
-        EOS_Lobby_AddNotifyRTCRoomConnectionChanged(s_lobbyInterface, &notifyRTCRoomConnectionChangedOptions, nullptr, [](const EOS_Lobby_RTCRoomConnectionChangedCallbackInfo *data) {
-            Dictionary ret;
-            ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["is_connected"] = EOSG_GET_BOOL(data->bIsConnected);
-            ret["disconnect_reason"] = static_cast<int>(data->DisconnectReason);
-            IEOS::get_singleton()->emit_signal("lobby_interface_rtc_room_connection_changed_callback", ret);
-        });
-        EOS_Lobby_AddNotifyLeaveLobbyRequestedOptions notifyLeaveLobbyRequestedOptions;
-        notifyLeaveLobbyRequestedOptions.ApiVersion = EOS_LOBBY_ADDNOTIFYLEAVELOBBYREQUESTED_API_LATEST;
-        EOS_Lobby_AddNotifyLeaveLobbyRequested(s_lobbyInterface, &notifyLeaveLobbyRequestedOptions, nullptr, [](const EOS_Lobby_LeaveLobbyRequestedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_leave_lobby_requested_callback", ret);
-        });
-    }
+    lobby_interface_register_notifications();
 
     s_metricsInterface = EOS_Platform_GetMetricsInterface(s_platformInterface);
 
     s_modsInterface = EOS_Platform_GetModsInterface(s_platformInterface);
 
     s_p2pInterface = EOS_Platform_GetP2PInterface(s_platformInterface);
-    if (s_p2pInterface != nullptr) {
-        EOS_P2P_AddNotifyIncomingPacketQueueFullOptions notifyIncomingPacketQueueFullOptions;
-        notifyIncomingPacketQueueFullOptions.ApiVersion = EOS_P2P_ADDNOTIFYINCOMINGPACKETQUEUEFULL_API_LATEST;
-        EOS_P2P_AddNotifyIncomingPacketQueueFull(s_p2pInterface, &notifyIncomingPacketQueueFullOptions, nullptr, [](const EOS_P2P_OnIncomingPacketQueueFullInfo *data) {
-            Dictionary ret;
-            ret["overflow_packet_channel"] = data->OverflowPacketChannel;
-            ret["overflow_packet_local_user_id"] = eosg_product_user_id_to_string(data->OverflowPacketLocalUserId);
-            ret["overflow_packet_size_bytes"] = data->OverflowPacketSizeBytes;
-            ret["packet_queue_current_size_bytes"] = data->PacketQueueCurrentSizeBytes;
-            ret["packet_queue_max_size_bytes"] = data->PacketQueueMaxSizeBytes;
-            IEOS::get_singleton()->emit_signal("p2p_interface_incoming_packet_queue_full", ret);
-        });
-    }
+    p2p_interface_register_notifications();
 
     s_playerDataStorageInterface = EOS_Platform_GetPlayerDataStorageInterface(s_platformInterface);
 
     s_presenceInterface = EOS_Platform_GetPresenceInterface(s_platformInterface);
-    if (s_presenceInterface != nullptr) {
-        EOS_Presence_AddNotifyOnPresenceChangedOptions notifyOnPresenceChangedOptions;
-        notifyOnPresenceChangedOptions.ApiVersion = EOS_PRESENCE_ADDNOTIFYONPRESENCECHANGED_API_LATEST;
-        EOS_Presence_AddNotifyOnPresenceChanged(s_presenceInterface, &notifyOnPresenceChangedOptions, nullptr, [](const EOS_Presence_PresenceChangedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-            ret["presence_user_id"] = eosg_epic_account_id_to_string(data->PresenceUserId);
-            IEOS::get_singleton()->emit_signal("presence_interface_presence_changed_callback", ret);
-        });
-        EOS_Presence_AddNotifyJoinGameAcceptedOptions notifyJoinGameAcceptedOptions;
-        notifyJoinGameAcceptedOptions.ApiVersion = EOS_PRESENCE_ADDNOTIFYJOINGAMEACCEPTED_API_LATEST;
-        EOS_Presence_AddNotifyJoinGameAccepted(s_presenceInterface, &notifyJoinGameAcceptedOptions, nullptr, [](const EOS_Presence_JoinGameAcceptedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-            ret["ui_event_id"] = data->UiEventId;
-            ret["join_info"] = EOSG_GET_STRING(data->JoinInfo);
-            IEOS::get_singleton()->emit_signal("presence_interface_join_game_accepted_callback", ret);
-        });
-    }
+    presence_interface_register_notifications();
 
     s_progressionSnapshotInterface = EOS_Platform_GetProgressionSnapshotInterface(s_platformInterface);
 
@@ -421,79 +150,14 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     s_sanctionsInterface = EOS_Platform_GetSanctionsInterface(s_platformInterface);
 
     s_sessionsInterface = EOS_Platform_GetSessionsInterface(s_platformInterface);
-    if (s_sessionsInterface != nullptr) {
-        EOS_Sessions_AddNotifySessionInviteReceivedOptions notifySessionInviteReceivedOptions;
-        notifySessionInviteReceivedOptions.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITERECEIVED_API_LATEST;
-        EOS_Sessions_AddNotifySessionInviteReceived(s_sessionsInterface, &notifySessionInviteReceivedOptions, nullptr, [](const EOS_Sessions_SessionInviteReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_received_callback", ret);
-        });
-        EOS_Sessions_AddNotifySessionInviteAcceptedOptions notifySessionInviteAcceptedOptions;
-        notifySessionInviteAcceptedOptions.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITEACCEPTED_API_LATEST;
-        EOS_Sessions_AddNotifySessionInviteAccepted(s_sessionsInterface, &notifySessionInviteAcceptedOptions, nullptr, [](const EOS_Sessions_SessionInviteAcceptedCallbackInfo *data) {
-            Dictionary ret;
-            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["session_id"] = EOSG_GET_STRING(data->SessionId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_accepted_callback", ret);
-        });
-        EOS_Sessions_AddNotifySessionInviteRejectedOptions notifySessionInviteRejectedOptions;
-        notifySessionInviteRejectedOptions.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITEREJECTED_API_LATEST;
-        EOS_Sessions_AddNotifySessionInviteRejected(s_sessionsInterface, &notifySessionInviteRejectedOptions, nullptr, [](const EOS_Sessions_SessionInviteRejectedCallbackInfo *data) {
-            Dictionary ret;
-            ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["session_id"] = EOSG_GET_STRING(data->SessionId);
-            ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_rejected_callback", ret);
-        });
-        EOS_Sessions_AddNotifyJoinSessionAcceptedOptions notifyJoinSessionAcceptedOptions;
-        notifyJoinSessionAcceptedOptions.ApiVersion = EOS_SESSIONS_ADDNOTIFYJOINSESSIONACCEPTED_API_LATEST;
-        EOS_Sessions_AddNotifyJoinSessionAccepted(s_sessionsInterface, &notifyJoinSessionAcceptedOptions, nullptr, [](const EOS_Sessions_JoinSessionAcceptedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["ui_event_id"] = data->UiEventId;
-            IEOS::get_singleton()->emit_signal("sessions_interface_join_session_accepted_callback", ret);
-        });
-        EOS_Sessions_AddNotifyLeaveSessionRequestedOptions notifyLeaveSessionRequestedOptions;
-        notifyLeaveSessionRequestedOptions.ApiVersion = EOS_SESSIONS_ADDNOTIFYLEAVESESSIONREQUESTED_API_LATEST;
-        EOS_Sessions_AddNotifyLeaveSessionRequested(s_sessionsInterface, &notifyLeaveSessionRequestedOptions, nullptr, [](const EOS_Sessions_LeaveSessionRequestedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["session_name"] = EOSG_GET_STRING(data->SessionName);
-            IEOS::get_singleton()->emit_signal("sessions_interface_leave_session_requested_callback", ret);
-        });
-        EOS_Sessions_AddNotifySendSessionNativeInviteRequestedOptions notifySendSessionNativeInviteRequestedOptions;
-        notifySendSessionNativeInviteRequestedOptions.ApiVersion = EOS_SESSIONS_ADDNOTIFYSENDSESSIONNATIVEINVITEREQUESTED_API_LATEST;
-        EOS_Sessions_AddNotifySendSessionNativeInviteRequested(s_sessionsInterface, &notifySendSessionNativeInviteRequestedOptions, nullptr, [](const EOS_Sessions_SendSessionNativeInviteRequestedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["session_id"] = EOSG_GET_STRING(data->SessionId);
-            ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
-            ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
-            ret["ui_event_id"] = data->UiEventId;
-            IEOS::get_singleton()->emit_signal("sessions_interface_send_session_native_invite_requested_callback", ret);
-        });
-    }
+    sessions_interface_register_notifications();
 
     s_statsInterface = EOS_Platform_GetStatsInterface(s_platformInterface);
 
     s_rtcInterface = EOS_Platform_GetRTCInterface(s_platformInterface);
 
     s_rtcAudioInterface = EOS_RTC_GetAudioInterface(s_rtcInterface);
-    if (s_rtcAudioInterface != nullptr) {
-        EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions notifyAudioDevicesChangedOptions;
-        memset(&notifyAudioDevicesChangedOptions, 0, sizeof(notifyAudioDevicesChangedOptions));
-        notifyAudioDevicesChangedOptions.ApiVersion = EOS_RTCAUDIO_ADDNOTIFYAUDIODEVICESCHANGED_API_LATEST;
-        EOS_RTCAudio_AddNotifyAudioDevicesChanged(s_rtcAudioInterface, &notifyAudioDevicesChangedOptions, nullptr, [](const EOS_RTCAudio_AudioDevicesChangedCallbackInfo *data) {
-            Dictionary ret;
-            IEOS::get_singleton()->emit_signal("rtc_audio_audio_devices_changed", ret);
-        });
-    }
+    rtc_audio_interface_register_notifications();
 
     s_rtcDataInterface = EOS_RTC_GetDataInterface(s_rtcInterface);
 
@@ -502,125 +166,15 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     s_titleStorageInterface = EOS_Platform_GetTitleStorageInterface(s_platformInterface);
 
     s_uiInterface = EOS_Platform_GetUIInterface(s_platformInterface);
-    if (s_uiInterface != nullptr) {
-        EOS_UI_AddNotifyDisplaySettingsUpdatedOptions notifyDisplaySettingsUpdatedOptions;
-        notifyDisplaySettingsUpdatedOptions.ApiVersion = EOS_UI_ADDNOTIFYDISPLAYSETTINGSUPDATED_API_LATEST;
-        EOS_UI_AddNotifyDisplaySettingsUpdated(s_uiInterface, &notifyDisplaySettingsUpdatedOptions, nullptr, [](const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data) {
-            Dictionary ret;
-            ret["is_visible"] = EOSG_GET_BOOL(data->bIsVisible);
-            ret["is_exclusive_input"] = EOSG_GET_BOOL(data->bIsExclusiveInput);
-            IEOS::get_singleton()->emit_signal("ui_interface_display_settings_updated_callback", ret);
-        });
-        EOS_UI_AddNotifyMemoryMonitorOptions notifyMemoryMonitorOptions;
-        notifyMemoryMonitorOptions.ApiVersion = EOS_UI_ADDNOTIFYMEMORYMONITOR_API_LATEST;
-        EOS_UI_AddNotifyMemoryMonitor(s_uiInterface, &notifyMemoryMonitorOptions, nullptr, [](const EOS_UI_MemoryMonitorCallbackInfo *data) {
-            Dictionary ret;
-            IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor_callback", ret);
-        });
-    }
+    ui_interface_register_notifications();
 
     s_userInfoInterface = EOS_Platform_GetUserInfoInterface(s_platformInterface);
 
     s_antiCheatServerInterface = EOS_Platform_GetAntiCheatServerInterface(s_platformInterface);
-    if (s_antiCheatServerInterface != nullptr) {
-        EOS_AntiCheatServer_AddNotifyMessageToClientOptions notifyMessageToClientOptions;
-        notifyMessageToClientOptions.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYMESSAGETOCLIENT_API_LATEST;
-        EOS_AntiCheatServer_AddNotifyMessageToClient(s_antiCheatServerInterface, &notifyMessageToClientOptions, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
-            PackedByteArray buffer;
-            buffer.resize(data->MessageDataSizeBytes);
-            std::memcpy(buffer.ptrw(), data->MessageData, data->MessageDataSizeBytes);
-
-            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-
-            Dictionary ret;
-            ret["client_handle"] = client_handle;
-            ret["message_data"] = buffer;
-            IEOS::get_singleton()->emit_signal("anticheatserver_interface_message_to_client_callback", ret);
-        });
-
-        EOS_AntiCheatServer_AddNotifyClientActionRequiredOptions notifyClientActionRequiredOptions;
-        notifyClientActionRequiredOptions.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTACTIONREQUIRED_API_LATEST;
-        EOS_AntiCheatServer_AddNotifyClientActionRequired(s_antiCheatServerInterface, &notifyClientActionRequiredOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
-            Dictionary ret;
-            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-            ret["client_handle"] = client_handle;
-            ret["client_action"] = static_cast<int>(data->ClientAction);
-            ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
-            ret["action_reason_details_string"] = EOSG_GET_STRING(data->ActionReasonDetailsString);
-            IEOS::get_singleton()->emit_signal("anticheatserver_interface_client_action_required_callback", ret);
-        });
-
-        EOS_AntiCheatServer_AddNotifyClientAuthStatusChangedOptions notifyClientAuthStatusChangedOptions;
-        notifyClientAuthStatusChangedOptions.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTAUTHSTATUSCHANGED_API_LATEST;
-        EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged(s_antiCheatServerInterface, &notifyClientAuthStatusChangedOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
-            Dictionary ret;
-            String client_handle = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-            ret["client_handle"] = client_handle;
-            ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
-            IEOS::get_singleton()->emit_signal("anticheatserver_interface_client_auth_status_changed_callback", ret);
-        });
-    }
+    anticheat_server_interface_register_notifications();
 
     s_antiCheatClientInterface = EOS_Platform_GetAntiCheatClientInterface(s_platformInterface);
-    if (s_antiCheatClientInterface != nullptr) {
-        EOS_AntiCheatClient_AddNotifyMessageToServerOptions notifyMessageToServerOptions;
-        notifyMessageToServerOptions.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYMESSAGETOSERVER_API_LATEST;
-        EOS_AntiCheatClient_AddNotifyMessageToServer(s_antiCheatClientInterface, &notifyMessageToServerOptions, nullptr, [](const EOS_AntiCheatClient_OnMessageToServerCallbackInfo *data) {
-            PackedByteArray buffer;
-            buffer.resize(data->MessageDataSizeBytes);
-            std::memcpy(buffer.ptrw(), data->MessageData, data->MessageDataSizeBytes);
-
-            Dictionary ret;
-            ret["message_data"] = buffer;
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_server_callback", ret);
-        });
-
-        EOS_AntiCheatClient_AddNotifyMessageToPeerOptions notifyMessageToPeerOptions;
-        notifyMessageToPeerOptions.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYMESSAGETOPEER_API_LATEST;
-        EOS_AntiCheatClient_AddNotifyMessageToPeer(s_antiCheatClientInterface, &notifyMessageToPeerOptions, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
-            PackedByteArray buffer;
-            buffer.resize(data->MessageDataSizeBytes);
-            std::memcpy(buffer.ptrw(), data->MessageData, data->MessageDataSizeBytes);
-
-            String client_handle = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
-
-            Dictionary ret;
-            ret["client_handle"] = client_handle;
-            ret["message_data"] = buffer;
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_peer_callback", ret);
-        });
-
-        EOS_AntiCheatClient_AddNotifyPeerActionRequiredOptions notifyPeerActionRequiredOptions;
-        notifyPeerActionRequiredOptions.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYPEERACTIONREQUIRED_API_LATEST;
-        EOS_AntiCheatClient_AddNotifyPeerActionRequired(s_antiCheatClientInterface, &notifyPeerActionRequiredOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
-            String client_handle = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
-            Dictionary ret;
-            ret["client_handle"] = client_handle;
-            ret["client_action"] = static_cast<int>(data->ClientAction);
-            ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
-            ret["action_reason_details_string"] = EOSG_GET_STRING(data->ActionReasonDetailsString);
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_action_required_callback", ret);
-        });
-
-        EOS_AntiCheatClient_AddNotifyPeerAuthStatusChangedOptions notifyPeerAuthStatusChangedOptions;
-        notifyPeerAuthStatusChangedOptions.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYPEERAUTHSTATUSCHANGED_API_LATEST;
-        EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged(s_antiCheatClientInterface, &notifyPeerAuthStatusChangedOptions, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
-            String client_handle = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
-            Dictionary ret;
-            ret["client_handle"] = client_handle;
-            ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_auth_status_changed_callback", ret);
-        });
-
-        EOS_AntiCheatClient_AddNotifyClientIntegrityViolatedOptions notifyClientIntegrityViolatedOptions;
-        notifyClientIntegrityViolatedOptions.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYCLIENTINTEGRITYVIOLATED_API_LATEST;
-        EOS_AntiCheatClient_AddNotifyClientIntegrityViolated(s_antiCheatClientInterface, &notifyClientIntegrityViolatedOptions, nullptr, [](const EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo *data) {
-            Dictionary ret;
-            ret["violation_type"] = static_cast<int>(data->ViolationType);
-            ret["violation_message"] = EOSG_GET_STRING(data->ViolationMessage);
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_client_integrity_violated_callback", ret);
-        });
-    }
+    anticheat_client_interface_register_notifications();
 
     return true;
 }

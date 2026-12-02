@@ -453,3 +453,33 @@ void IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_options) {
         IEOS::get_singleton()->emit_signal_deferred("connect_interface_verify_id_token_callback", ret);
     });
 }
+
+void IEOS::connect_interface_register_notifications() {
+    if (s_connectInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_Connect_AddNotifyAuthExpirationOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CONNECT_ADDNOTIFYAUTHEXPIRATION_API_LATEST;
+        EOS_Connect_AddNotifyAuthExpiration(s_connectInterface, &options, nullptr, [](const EOS_Connect_AuthExpirationCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            IEOS::get_singleton()->emit_signal("connect_interface_auth_expiration", ret);
+        });
+    }
+
+    {
+        EOS_Connect_AddNotifyLoginStatusChangedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_CONNECT_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
+        EOS_Connect_AddNotifyLoginStatusChanged(s_connectInterface, &options, nullptr, [](const EOS_Connect_LoginStatusChangedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+            ret["previous_status"] = static_cast<int>(data->PreviousStatus);
+            ret["current_status"] = static_cast<int>(data->CurrentStatus);
+            IEOS::get_singleton()->emit_signal("connect_interface_login_status_changed", ret);
+        });
+    }
+}

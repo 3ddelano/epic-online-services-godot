@@ -123,3 +123,35 @@ void IEOS::presence_interface_set_presence(Ref<RefCounted> p_options) {
         IEOS::get_singleton()->emit_signal_deferred("presence_interface_set_presence_callback", ret);
     });
 }
+
+void IEOS::presence_interface_register_notifications() {
+    if (s_presenceInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_Presence_AddNotifyJoinGameAcceptedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_PRESENCE_ADDNOTIFYJOINGAMEACCEPTED_API_LATEST;
+        EOS_Presence_AddNotifyJoinGameAccepted(s_presenceInterface, &options, nullptr, [](const EOS_Presence_JoinGameAcceptedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+            ret["join_info"] = EOSG_GET_STRING(data->JoinInfo);
+            ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
+            ret["ui_event_id"] = data->UiEventId;
+            IEOS::get_singleton()->emit_signal("presence_interface_join_game_accepted_callback", ret);
+        });
+    }
+
+    {
+        EOS_Presence_AddNotifyOnPresenceChangedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_PRESENCE_ADDNOTIFYONPRESENCECHANGED_API_LATEST;
+        EOS_Presence_AddNotifyOnPresenceChanged(s_presenceInterface, &options, nullptr, [](const EOS_Presence_PresenceChangedCallbackInfo *data) {
+            Dictionary ret;
+            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+            ret["presence_user_id"] = eosg_epic_account_id_to_string(data->PresenceUserId);
+            IEOS::get_singleton()->emit_signal("presence_interface_presence_changed_callback", ret);
+        });
+    }
+}

@@ -355,3 +355,19 @@ void IEOS::rtc_audio_interface_update_sending_volume(Ref<RefCounted> p_options) 
         IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_update_sending_volume_callback", ret);
     });
 }
+
+void IEOS::rtc_audio_interface_register_notifications() {
+    if (s_rtcAudioInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_RTCAUDIO_ADDNOTIFYAUDIODEVICESCHANGED_API_LATEST;
+        EOS_RTCAudio_AddNotifyAudioDevicesChanged(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioDevicesChangedCallbackInfo *data) {
+            Dictionary ret;
+            IEOS::get_singleton()->emit_signal("rtc_audio_audio_devices_changed", ret);
+        });
+    }
+}

@@ -14,3 +14,4 @@ void auth_interface_logout(Ref<RefCounted> options);
 void auth_interface_query_id_token(Ref<RefCounted> options);
 void auth_interface_verify_id_token(Ref<RefCounted> options);
 void auth_interface_verify_user_auth(Ref<RefCounted> options);
+void auth_interface_register_notifications();

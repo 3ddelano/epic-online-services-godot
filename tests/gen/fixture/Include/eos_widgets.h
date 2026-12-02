@@ -8,6 +8,7 @@
 #define EOS_WIDGETS_GETWIDGETNAME_API_LATEST 1
 #define EOS_WIDGETS_COPYWIDGETDETAILSHANDLE_API_LATEST 1
 #define EOS_WIDGETS_OLDTHING_API_LATEST 1
+#define EOS_WIDGETS_ADDNOTIFYWIDGETDELETED_API_LATEST 1
 #define EOS_WIDGETS_WIDGETNAME_MAX_LENGTH 32
 #define EOS_WIDGETDETAILS_GETPARTCOUNT_API_LATEST 1
 #define EOS_WIDGETDETAILS_SETLABEL_API_LATEST 1
@@ -64,6 +65,12 @@ EOS_STRUCT(EOS_Widgets_AddNotifyWidgetChangedOptions, (int32_t ApiVersion;));
 
 EOS_STRUCT(EOS_Widgets_WidgetChangedCallbackInfo, (void *ClientData; EOS_WidgetId WidgetId; EOS_EWidgetShape Shape;));
 
+EOS_STRUCT(EOS_Widgets_AddNotifyWidgetDeletedOptions, (int32_t ApiVersion;));
+
+EOS_STRUCT(EOS_Widgets_WidgetDeletedCallbackInfo, (void *ClientData; EOS_WidgetId WidgetId; const void *Report;));
+
+EOS_DECLARE_CALLBACK(EOS_Widgets_OnWidgetDeletedCallback, const EOS_Widgets_WidgetDeletedCallbackInfo *Data);
+
 EOS_DECLARE_CALLBACK(EOS_Widgets_OnWidgetChangedCallback, const EOS_Widgets_WidgetChangedCallbackInfo *Data);
 
 EOS_STRUCT(EOS_Widgets_GetWidgetNameOptions, (int32_t ApiVersion; EOS_WidgetId WidgetId;));
@@ -96,6 +103,10 @@ EOS_DECLARE_FUNC(EOS_NotificationId)
 EOS_Widgets_AddNotifyWidgetChanged(EOS_HWidgets Handle, const EOS_Widgets_AddNotifyWidgetChangedOptions *Options, void *ClientData, const EOS_Widgets_OnWidgetChangedCallback NotificationFn);
 EOS_DECLARE_FUNC(void)
 EOS_Widgets_RemoveNotifyWidgetChanged(EOS_HWidgets Handle, EOS_NotificationId InId);
+EOS_DECLARE_FUNC(EOS_NotificationId)
+EOS_Widgets_AddNotifyWidgetDeleted(EOS_HWidgets Handle, const EOS_Widgets_AddNotifyWidgetDeletedOptions *Options, void *ClientData, const EOS_Widgets_OnWidgetDeletedCallback NotificationFn);
+EOS_DECLARE_FUNC(void)
+EOS_Widgets_RemoveNotifyWidgetDeleted(EOS_HWidgets Handle, EOS_NotificationId InId);
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_GetWidgetName(EOS_HWidgets Handle, const EOS_Widgets_GetWidgetNameOptions *Options, char *OutBuffer, int32_t *InOutBufferLength);
 EOS_DECLARE_FUNC(EOS_EResult)

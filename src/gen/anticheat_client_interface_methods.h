@@ -11,3 +11,4 @@ int anticheat_client_interface_register_peer(Ref<RefCounted> options);
 int anticheat_client_interface_reserved02(Ref<RefCounted> options);
 Dictionary anticheat_client_interface_unprotect_message(Ref<RefCounted> options);
 int anticheat_client_interface_unregister_peer(Ref<RefCounted> options);
+void anticheat_client_interface_register_notifications();

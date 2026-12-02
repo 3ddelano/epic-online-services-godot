@@ -4,7 +4,6 @@ prefix = "p2p"
 enums = { ConnectionClosedReason = "EOS_EConnectionClosedReason", ConnectionEstablishedType = "EOS_EConnectionEstablishedType", NATType = "EOS_ENATType", NetworkType = "EOS_ENetworkConnectionType", PacketReliability = "EOS_EPacketReliability", RelayControl = "EOS_ERelayControl" }
 manual = [
   "AcceptConnection",
-  "AddNotifyIncomingPacketQueueFull",
   "AddNotifyPeerConnectionClosed",
   "AddNotifyPeerConnectionEstablished",
   "AddNotifyPeerConnectionInterrupted",
@@ -22,6 +21,7 @@ manual = [
 ]
 
 [functions]
+AddNotifyIncomingPacketQueueFull = { platform = true }
 GetNATType = {}
 GetPacketQueueInfo = {}
 GetPortRange = {}

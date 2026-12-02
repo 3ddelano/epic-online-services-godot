@@ -36,6 +36,8 @@ def render(ifaces):
     cases = []
     for iface in ifaces:
         for function in iface.functions:
+            if function.platform:
+                continue
             case = {"binding": function.godot_name, "path": [iface.name, iface.gd_interface_class, function.short_name],
                     "expected": expected(function)}
             if function.kind == "remove_notify":

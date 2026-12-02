@@ -114,3 +114,24 @@ int IEOS::p2p_interface_set_relay_control(Ref<RefCounted> p_options) {
 
     return static_cast<int>(EOS_P2P_SetRelayControl(s_p2pInterface, &options));
 }
+
+void IEOS::p2p_interface_register_notifications() {
+    if (s_p2pInterface == nullptr) {
+        return;
+    }
+
+    {
+        EOS_P2P_AddNotifyIncomingPacketQueueFullOptions options;
+        memset(&options, 0, sizeof(options));
+        options.ApiVersion = EOS_P2P_ADDNOTIFYINCOMINGPACKETQUEUEFULL_API_LATEST;
+        EOS_P2P_AddNotifyIncomingPacketQueueFull(s_p2pInterface, &options, nullptr, [](const EOS_P2P_OnIncomingPacketQueueFullInfo *data) {
+            Dictionary ret;
+            ret["packet_queue_max_size_bytes"] = data->PacketQueueMaxSizeBytes;
+            ret["packet_queue_current_size_bytes"] = data->PacketQueueCurrentSizeBytes;
+            ret["overflow_packet_local_user_id"] = eosg_product_user_id_to_string(data->OverflowPacketLocalUserId);
+            ret["overflow_packet_channel"] = data->OverflowPacketChannel;
+            ret["overflow_packet_size_bytes"] = data->OverflowPacketSizeBytes;
+            IEOS::get_singleton()->emit_signal("p2p_interface_incoming_packet_queue_full", ret);
+        });
+    }
+}
