@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::rtc_admin_interface_copy_user_token_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAdminInterface, {});
+    ERR_FAIL_NULL_V(s_rtcAdminInterface, eosg_invalid_state_result());
     EOS_RTCAdmin_CopyUserTokenByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCADMIN_COPYUSERTOKENBYINDEX_API_LATEST;
@@ -21,7 +21,7 @@ Dictionary IEOS::rtc_admin_interface_copy_user_token_by_index(Ref<RefCounted> p_
 }
 
 Dictionary IEOS::rtc_admin_interface_copy_user_token_by_user_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAdminInterface, {});
+    ERR_FAIL_NULL_V(s_rtcAdminInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_RTCAdmin_CopyUserTokenByUserIdOptions options;

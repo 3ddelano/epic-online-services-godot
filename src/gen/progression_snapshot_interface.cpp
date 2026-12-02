@@ -19,7 +19,7 @@ int IEOS::progression_snapshot_interface_add_progression(Ref<RefCounted> p_optio
 }
 
 Dictionary IEOS::progression_snapshot_interface_begin_snapshot(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, {});
+    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_ProgressionSnapshot_BeginSnapshotOptions options;

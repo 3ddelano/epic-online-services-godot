@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, {});
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDDEFINITIONBYINDEX_API_LATEST;
@@ -20,7 +20,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_index(Ref
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, {});
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     CharString leaderboard_id = VARIANT_TO_CHARSTRING(p_options->get("leaderboard_id"));
 
     EOS_Leaderboards_CopyLeaderboardDefinitionByLeaderboardIdOptions options;
@@ -38,7 +38,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_leaderboa
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, {});
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDRECORDBYINDEX_API_LATEST;
@@ -54,7 +54,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_index(Ref<Ref
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_user_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, {});
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
 
     EOS_Leaderboards_CopyLeaderboardRecordByUserIdOptions options;
@@ -72,7 +72,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_user_id(Ref<R
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, {});
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 
     EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions options;
@@ -91,7 +91,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_index(Ref
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_user_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, {});
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 

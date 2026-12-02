@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::sanctions_interface_copy_player_sanction_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sanctionsInterface, {});
+    ERR_FAIL_NULL_V(s_sanctionsInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Sanctions_CopyPlayerSanctionByIndexOptions options;

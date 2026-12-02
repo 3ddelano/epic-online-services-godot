@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::playerdatastorage_interface_copy_file_metadata_at_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, {});
+    ERR_FAIL_NULL_V(s_playerDataStorageInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions options;
@@ -23,7 +23,7 @@ Dictionary IEOS::playerdatastorage_interface_copy_file_metadata_at_index(Ref<Ref
 }
 
 Dictionary IEOS::playerdatastorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, {});
+    ERR_FAIL_NULL_V(s_playerDataStorageInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -115,7 +115,7 @@ void IEOS::playerdatastorage_interface_duplicate_file(Ref<RefCounted> p_options)
 }
 
 Dictionary IEOS::playerdatastorage_interface_get_file_metadata_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, {});
+    ERR_FAIL_NULL_V(s_playerDataStorageInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_PlayerDataStorage_GetFileMetadataCountOptions options;

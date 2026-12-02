@@ -66,7 +66,7 @@ int IEOS::rtc_audio_interface_add_notify_participant_updated(Ref<RefCounted> p_o
 }
 
 Dictionary IEOS::rtc_audio_interface_copy_input_device_information_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, {});
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, eosg_invalid_state_result());
     EOS_RTCAudio_CopyInputDeviceInformationByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_COPYINPUTDEVICEINFORMATIONBYINDEX_API_LATEST;
@@ -82,7 +82,7 @@ Dictionary IEOS::rtc_audio_interface_copy_input_device_information_by_index(Ref<
 }
 
 Dictionary IEOS::rtc_audio_interface_copy_output_device_information_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, {});
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, eosg_invalid_state_result());
     EOS_RTCAudio_CopyOutputDeviceInformationByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_COPYOUTPUTDEVICEINFORMATIONBYINDEX_API_LATEST;

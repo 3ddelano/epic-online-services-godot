@@ -9,7 +9,7 @@ int IEOS::platform_interface_check_for_launcher_and_restart() {
 }
 
 Dictionary IEOS::platform_interface_get_active_country_code(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
+    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
     CharString local_user_id = p_local_user_id.utf8();
 
     char outBuffer[EOS_COUNTRYCODE_MAX_LENGTH + 1] = {};
@@ -23,7 +23,7 @@ Dictionary IEOS::platform_interface_get_active_country_code(const String &p_loca
 }
 
 Dictionary IEOS::platform_interface_get_active_locale_code(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
+    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
     CharString local_user_id = p_local_user_id.utf8();
 
     char outBuffer[EOS_LOCALECODE_MAX_LENGTH + 1] = {};
@@ -47,7 +47,7 @@ int IEOS::platform_interface_get_network_status() {
 }
 
 Dictionary IEOS::platform_interface_get_override_country_code() {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
+    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
     char outBuffer[EOS_COUNTRYCODE_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);
     EOS_EResult res = EOS_Platform_GetOverrideCountryCode(s_platformInterface, outBuffer, &outBufferLength);
@@ -59,7 +59,7 @@ Dictionary IEOS::platform_interface_get_override_country_code() {
 }
 
 Dictionary IEOS::platform_interface_get_override_locale_code() {
-    ERR_FAIL_NULL_V(s_platformInterface, {});
+    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
     char outBuffer[EOS_LOCALECODE_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);
     EOS_EResult res = EOS_Platform_GetOverrideLocaleCode(s_platformInterface, outBuffer, &outBufferLength);

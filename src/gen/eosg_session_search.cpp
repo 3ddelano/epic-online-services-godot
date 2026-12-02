@@ -15,7 +15,7 @@ void EOSGSessionSearch::_bind_methods() {
 }
 
 Dictionary EOSGSessionSearch::copy_search_result_by_index(int p_session_index) {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     EOS_SessionSearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;

@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::auth_interface_copy_id_token(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_authInterface, {});
+    ERR_FAIL_NULL_V(s_authInterface, eosg_invalid_state_result());
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
 
     EOS_Auth_CopyIdTokenOptions options;
@@ -22,7 +22,7 @@ Dictionary IEOS::auth_interface_copy_id_token(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::auth_interface_copy_user_auth_token(Ref<RefCounted> p_options, const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_authInterface, {});
+    ERR_FAIL_NULL_V(s_authInterface, eosg_invalid_state_result());
     CharString local_user_id = p_local_user_id.utf8();
 
     EOS_Auth_CopyUserAuthTokenOptions options;
@@ -91,7 +91,7 @@ int IEOS::auth_interface_get_merged_accounts_count(const String &p_local_user_id
 }
 
 Dictionary IEOS::auth_interface_get_selected_account_id(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_authInterface, {});
+    ERR_FAIL_NULL_V(s_authInterface, eosg_invalid_state_result());
     CharString local_user_id = p_local_user_id.utf8();
 
     EOS_EpicAccountId outSelectedAccountId = nullptr;

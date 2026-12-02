@@ -15,7 +15,7 @@ void EOSGLobbySearch::_bind_methods() {
 }
 
 Dictionary EOSGLobbySearch::copy_search_result_by_index(int p_lobby_index) {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     EOS_LobbySearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;

@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::lobby_interface_copy_lobby_details(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -24,7 +24,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_copy_lobby_details_by_invite_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
     EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions options;
@@ -42,7 +42,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details_by_invite_id(Ref<RefCounted>
 }
 
 Dictionary IEOS::lobby_interface_copy_lobby_details_by_ui_event_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_COPYLOBBYDETAILSHANDLEBYUIEVENTID_API_LATEST;
@@ -117,7 +117,7 @@ void IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_create_lobby_search(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     EOS_Lobby_CreateLobbySearchOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_CREATELOBBYSEARCH_API_LATEST;
@@ -155,7 +155,7 @@ void IEOS::lobby_interface_destroy_lobby(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_get_connect_string(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -188,7 +188,7 @@ int IEOS::lobby_interface_get_invite_count(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_get_invite_id_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Lobby_GetInviteIdByIndexOptions options;
@@ -234,7 +234,7 @@ void IEOS::lobby_interface_hard_mute_member(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_is_rtc_room_connected(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -435,7 +435,7 @@ void IEOS::lobby_interface_leave_rtc_room(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_parse_connect_string(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString connect_string = VARIANT_TO_CHARSTRING(p_options->get("connect_string"));
 
     EOS_Lobby_ParseConnectStringOptions options;
@@ -566,7 +566,7 @@ void IEOS::lobby_interface_update_lobby(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_update_lobby_modification(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, {});
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 

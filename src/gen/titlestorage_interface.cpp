@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::titlestorage_interface_copy_file_metadata_at_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_titleStorageInterface, {});
+    ERR_FAIL_NULL_V(s_titleStorageInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_TitleStorage_CopyFileMetadataAtIndexOptions options;
@@ -23,7 +23,7 @@ Dictionary IEOS::titlestorage_interface_copy_file_metadata_at_index(Ref<RefCount
 }
 
 Dictionary IEOS::titlestorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_titleStorageInterface, {});
+    ERR_FAIL_NULL_V(s_titleStorageInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 

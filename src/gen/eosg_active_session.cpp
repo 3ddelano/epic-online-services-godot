@@ -10,7 +10,7 @@ void EOSGActiveSession::_bind_methods() {
 }
 
 Dictionary EOSGActiveSession::copy_info() {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     EOS_ActiveSession_CopyInfoOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACTIVESESSION_COPYINFO_API_LATEST;

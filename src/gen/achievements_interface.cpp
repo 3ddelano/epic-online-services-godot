@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_achievement_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_achievementsInterface, {});
+    ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     CharString achievement_id = VARIANT_TO_CHARSTRING(p_options->get("achievement_id"));
 
     EOS_Achievements_CopyAchievementDefinitionV2ByAchievementIdOptions options;
@@ -22,7 +22,7 @@ Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_achiev
 }
 
 Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_achievementsInterface, {});
+    ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACHIEVEMENTS_COPYACHIEVEMENTDEFINITIONV2BYINDEX_API_LATEST;
@@ -38,7 +38,7 @@ Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_index(
 }
 
 Dictionary IEOS::achievements_interface_copy_player_achievement_by_achievement_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_achievementsInterface, {});
+    ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString achievement_id = VARIANT_TO_CHARSTRING(p_options->get("achievement_id"));
@@ -60,7 +60,7 @@ Dictionary IEOS::achievements_interface_copy_player_achievement_by_achievement_i
 }
 
 Dictionary IEOS::achievements_interface_copy_player_achievement_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_achievementsInterface, {});
+    ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 

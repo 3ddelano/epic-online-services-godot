@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Connect_CopyIdTokenOptions options;
@@ -22,7 +22,7 @@ Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
 
@@ -42,7 +42,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account_type(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserExternalAccountByAccountTypeOptions options;
@@ -61,7 +61,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserExternalAccountByIndexOptions options;
@@ -80,7 +80,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_index(R
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserInfoOptions options;
@@ -199,7 +199,7 @@ int IEOS::connect_interface_get_product_user_external_account_count(Ref<RefCount
 }
 
 Dictionary IEOS::connect_interface_get_product_user_id_mapping(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, {});
+    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_product_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_product_user_id"));
 

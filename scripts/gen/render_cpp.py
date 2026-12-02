@@ -69,7 +69,7 @@ def _file(lines):
 
 def _failure(function):
     if function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
-        return "{}"
+        return "eosg_invalid_state_result()"
     if function.kind == "count" and function.null_result:
         return f"static_cast<int>({function.return_enum.c_type}::{function.null_result})"
     if function.kind == "count":

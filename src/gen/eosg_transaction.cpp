@@ -10,7 +10,7 @@ void EOSGTransaction::_bind_methods() {
 }
 
 Dictionary EOSGTransaction::copy_entitlement_by_index(int p_entitlement_index) {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     EOS_Ecom_Transaction_CopyEntitlementByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_TRANSACTION_COPYENTITLEMENTBYINDEX_API_LATEST;

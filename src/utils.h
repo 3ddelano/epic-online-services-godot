@@ -12,6 +12,12 @@
 
 using namespace godot;
 
+static inline Dictionary eosg_invalid_state_result() {
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(EOS_EResult::EOS_InvalidState);
+    return ret;
+}
+
 static inline CharString eosg_variant_to_charstring(const Variant &p_value) {
     return p_value.get_type() == Variant::NIL ? CharString() : String(p_value).utf8();
 }

@@ -38,7 +38,7 @@ int IEOS::anticheat_client_interface_end_session(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     EOS_AntiCheatClient_GetModuleBuildIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_GETMODULEBUILDID_API_LATEST;
@@ -53,7 +53,7 @@ Dictionary IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> 
 }
 
 Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_GETPROTECTMESSAGEOUTPUTLENGTH_API_LATEST;
@@ -69,7 +69,7 @@ Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Re
 }
 
 Dictionary IEOS::anticheat_client_interface_protect_message(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     PackedByteArray data = p_options->get("data");
 
     EOS_AntiCheatClient_ProtectMessageOptions options;
@@ -158,7 +158,7 @@ int IEOS::anticheat_client_interface_reserved02(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, {});
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     PackedByteArray data = p_options->get("data");
 
     EOS_AntiCheatClient_UnprotectMessageOptions options;

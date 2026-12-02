@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::sessions_interface_copy_active_session_details(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
     EOS_Sessions_CopyActiveSessionHandleOptions options;
@@ -22,7 +22,7 @@ Dictionary IEOS::sessions_interface_copy_active_session_details(Ref<RefCounted> 
 }
 
 Dictionary IEOS::sessions_interface_copy_session_details_by_invite_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
     EOS_Sessions_CopySessionHandleByInviteIdOptions options;
@@ -40,7 +40,7 @@ Dictionary IEOS::sessions_interface_copy_session_details_by_invite_id(Ref<RefCou
 }
 
 Dictionary IEOS::sessions_interface_copy_session_details_by_ui_event_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     EOS_Sessions_CopySessionHandleByUiEventIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_COPYSESSIONHANDLEBYUIEVENTID_API_LATEST;
@@ -56,7 +56,7 @@ Dictionary IEOS::sessions_interface_copy_session_details_by_ui_event_id(Ref<RefC
 }
 
 Dictionary IEOS::sessions_interface_copy_session_details_for_presence(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Sessions_CopySessionHandleForPresenceOptions options;
@@ -74,7 +74,7 @@ Dictionary IEOS::sessions_interface_copy_session_details_for_presence(Ref<RefCou
 }
 
 Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
@@ -115,7 +115,7 @@ Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> 
 }
 
 Dictionary IEOS::sessions_interface_create_session_search(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     EOS_Sessions_CreateSessionSearchOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_CREATESESSIONSEARCH_API_LATEST;
@@ -193,7 +193,7 @@ int IEOS::sessions_interface_get_invite_count(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::sessions_interface_get_invite_id_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Sessions_GetInviteIdByIndexOptions options;
@@ -435,7 +435,7 @@ void IEOS::sessions_interface_update_session(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::sessions_interface_update_session_modification(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, {});
+    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
     EOS_Sessions_UpdateSessionModificationOptions options;

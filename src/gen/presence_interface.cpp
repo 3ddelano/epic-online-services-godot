@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::presence_interface_copy_presence(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_presenceInterface, {});
+    ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -24,7 +24,7 @@ Dictionary IEOS::presence_interface_copy_presence(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::presence_interface_create_presence_modification(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_presenceInterface, {});
+    ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Presence_CreatePresenceModificationOptions options;
@@ -42,7 +42,7 @@ Dictionary IEOS::presence_interface_create_presence_modification(Ref<RefCounted>
 }
 
 Dictionary IEOS::presence_interface_get_join_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_presenceInterface, {});
+    ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 

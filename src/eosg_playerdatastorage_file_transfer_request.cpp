@@ -18,13 +18,8 @@ int EOSGPlayerDataStorageFileTransferRequest::get_file_request_state() {
 }
 
 Dictionary EOSGPlayerDataStorageFileTransferRequest::get_filename() {
-    ERR_FAIL_NULL_V(m_internal, {});
+    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     Dictionary ret;
-    if (m_internal == nullptr) {
-        ret["result_code"] = static_cast<int>(EOS_EResult::EOS_InvalidState);
-        ret["filename"] = "";
-        return ret;
-    }
     char outBuffer[EOS_PLAYERDATASTORAGE_FILENAME_MAX_LENGTH_BYTES + 1] = {};
     int32_t outBufferLength = 0;
     EOS_EResult result = EOS_PlayerDataStorageFileTransferRequest_GetFilename(m_internal, sizeof(outBuffer), outBuffer, &outBufferLength);

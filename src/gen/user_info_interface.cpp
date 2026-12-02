@@ -4,7 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::user_info_interface_copy_best_display_name(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_userInfoInterface, {});
+    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -24,7 +24,7 @@ Dictionary IEOS::user_info_interface_copy_best_display_name(Ref<RefCounted> p_op
 }
 
 Dictionary IEOS::user_info_interface_copy_best_display_name_with_platform(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_userInfoInterface, {});
+    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -45,7 +45,7 @@ Dictionary IEOS::user_info_interface_copy_best_display_name_with_platform(Ref<Re
 }
 
 Dictionary IEOS::user_info_interface_copy_external_user_info_by_account_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_userInfoInterface, {});
+    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
@@ -67,7 +67,7 @@ Dictionary IEOS::user_info_interface_copy_external_user_info_by_account_id(Ref<R
 }
 
 Dictionary IEOS::user_info_interface_copy_external_user_info_by_account_type(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_userInfoInterface, {});
+    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -88,7 +88,7 @@ Dictionary IEOS::user_info_interface_copy_external_user_info_by_account_type(Ref
 }
 
 Dictionary IEOS::user_info_interface_copy_external_user_info_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_userInfoInterface, {});
+    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -109,7 +109,7 @@ Dictionary IEOS::user_info_interface_copy_external_user_info_by_index(Ref<RefCou
 }
 
 Dictionary IEOS::user_info_interface_copy_user_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_userInfoInterface, {});
+    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
