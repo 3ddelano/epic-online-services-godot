@@ -321,7 +321,9 @@ jobs:
         run: python scripts/api_check.py --godot ./godot --base-ref origin/${{ github.base_ref || 'main' }}
 
       - name: Check binding conformance
-        run: python scripts/conformance.py --godot ./godot
+        run: |
+          cp sample/.env.example sample/.env
+          python scripts/conformance.py --godot ./godot
 
   merge-platforms:
     if: ${{ !cancelled() && !failure() }}
