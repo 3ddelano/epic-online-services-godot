@@ -689,9 +689,9 @@ void IEOS::ecom_interface_redeem_entitlements(Ref<RefCounted> p_options) {
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["redeemed_entitlement_ids_count"] = static_cast<int>(data->RedeemedEntitlementIdsCount);
-        ret["previously_redeemed_entitlement_ids_count"] = static_cast<int>(data->PreviouslyRedeemedEntitlementIdsCount);
-        ret["invalid_entitlement_ids_count"] = static_cast<int>(data->InvalidEntitlementIdsCount);
+        ret["redeemed_entitlement_ids_count"] = data->RedeemedEntitlementIdsCount;
+        ret["previously_redeemed_entitlement_ids_count"] = data->PreviouslyRedeemedEntitlementIdsCount;
+        ret["invalid_entitlement_ids_count"] = data->InvalidEntitlementIdsCount;
         IEOS::get_singleton()->emit_signal_deferred("ecom_interface_redeem_entitlements_callback", ret);
     });
 }

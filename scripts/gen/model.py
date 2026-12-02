@@ -5,33 +5,42 @@ from dataclasses import dataclass, replace
 
 from naming import lower_first, plural, singular, snake
 
-OPTION_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_EResult": "result", "const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "uint16_t": "uint16", "int64_t": "int64", "uint64_t": "uint64", "EOS_Bool": "bool", "float": "float", "double": "double",
-                "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle", "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat"}
-ELEMENT_TYPES = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "EOS_Bool": "bool", "double": "double", "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle",
-                 "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat", "EOS_ProductUserId": "product_user_id",
-                 "EOS_EpicAccountId": "epic_account_id"}
+SCALARS = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "uint16_t": "uint16", "uint8_t": "uint8", "int64_t": "int64",
+           "uint64_t": "uint64", "float": "float", "double": "double", "EOS_Bool": "bool", "EOS_EResult": "result",
+           "EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "EOS_AntiCheatCommon_ClientHandle": "anticheat_handle",
+           "EOS_AntiCheatCommon_Vec3f*": "vec3f", "EOS_AntiCheatCommon_Quat*": "quat"}
+ARRAYS = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
+          "EOS_ProductUserId*": "product_user_id_array", "const uint32_t*": "uint32_array"}
+NUMBERS = ("uint8", "uint16", "int32", "uint32", "int64", "uint64", "float", "double")
+OPTION_KINDS = ("string", "bool", "result", "product_user_id", "epic_account_id", "anticheat_handle", "vec3f", "quat", *NUMBERS)
+ELEMENT_KINDS = ("string", "bool", "product_user_id", "epic_account_id", "anticheat_handle", "vec3f", "quat", "int32", "uint32", "double")
+OUTPUT_KINDS = ("string", "bool", "result", "product_user_id", "epic_account_id", *NUMBERS)
+OUTPUT_ARRAY_KINDS = ("string_array", "uint32_array", "product_user_id_array")
+ARG_KINDS = ("int32", "uint32", "product_user_id", "epic_account_id")
+VARIANT_KINDS = {"EOS_AntiCheatCommon_Vec3f": "vec3f", "EOS_AntiCheatCommon_Quat": "quat"}
+GODOT_TYPES = {"string": "String", "bool": "bool", "result": "Result", "product_user_id": "String", "epic_account_id": "String",
+               "anticheat_handle": "String", "union": "String", "vec3f": "Vector3", "quat": "Quaternion", "float": "float", "double": "float",
+               **{k: "int" for k in NUMBERS if k not in ("float", "double")}, "bytes": "PackedByteArray", "struct": "Dictionary",
+               "variant": "Variant", **{k: "Array" for k in ("string_array", "struct_array", "product_user_id_array", "uint32_array")}}
+
+
+def _kind(sdk, c_type, allowed, table=SCALARS):
+    kind = table.get(c_type) or table.get(sdk.resolve(c_type))
+    return kind if kind in allowed else None
+
+
 ARRAY_ELEMENT_TYPES = ("string", "int32", "uint32", "bool", "enum", "variant")
 OPTIONAL_ELEMENT_TYPES = ("string", "product_user_id", "epic_account_id")
 INTEGER_ELEMENT_TYPES = ("int32", "uint32", "enum")
-OPTIONAL_C_TYPES = ("const char*", "EOS_ProductUserId", "EOS_EpicAccountId", "EOS_AntiCheatCommon_Vec3f*", "EOS_AntiCheatCommon_Quat*")
+VARIANT_MEMBER_KINDS = ("int64", "int32", "double", "float", "bool", "string", "vec3f", "quat")
+OPTIONAL_KINDS = ("string", "product_user_id", "epic_account_id", "vec3f", "quat")
 OPTIONS_PARAM = re.compile(r"const EOS_[A-Za-z0-9]+_\w*Options\*")
 STRUCT_NAME = re.compile(r"EOS_([A-Za-z0-9]+)_(\w+)")
 CONSTANT_DEFAULT_TYPES = ("uint32", "int64")
-OPTION_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const EOS_ProductUserId*": "product_user_id_array",
-                      "EOS_ProductUserId*": "product_user_id_array", "const uint32_t*": "uint32_array"}
-CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
-CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool", "float": "float", "EOS_EResult": "result"}
-STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "EOS_EResult": "enum",
-                "uint8_t": "value", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "uint64_t": "value", "double": "value"}
-STRUCT_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const uint32_t*": "uint32_array"}
 VARIANT_UNIONS = {"EOS_EAttributeType": {"AsBool": "EOS_AT_BOOLEAN", "AsInt64": "EOS_AT_INT64", "AsDouble": "EOS_AT_DOUBLE", "AsUtf8": "EOS_AT_STRING"},
                   "EOS_EPresenceModificationTemplateType": {"AsInt32": "EOS_PMT_INT", "AsStringId": "EOS_PMT_STRING"},
                   "EOS_EAntiCheatCommonEventParamType": {"Int64": "EOS_ACCEPT_Int64", "Float": "EOS_ACCEPT_Float", "String": "EOS_ACCEPT_String",
                                                          "Vec3f": "EOS_ACCEPT_Vector3f", "Quat": "EOS_ACCEPT_Quat"}}
-VARIANT_MEMBER_TYPES = {"int64_t": "int64", "int32_t": "int32", "double": "double", "float": "float32", "EOS_Bool": "bool", "const char*": "string",
-                        "EOS_AntiCheatCommon_Vec3f": "vec3f", "EOS_AntiCheatCommon_Quat": "quat"}
-VARIANT_GODOT_TYPES = {"int64": "int", "int32": "int", "double": "float", "float32": "float", "bool": "bool", "string": "String",
-                       "vec3f": "Vector3", "quat": "Quaternion"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 BYTES_TYPE = "const void*"
 BYTES_LENGTH_SUFFIXES = ("LengthBytes", "SizeBytes")
@@ -43,13 +52,12 @@ SKIPPED_CALLBACK_FIELDS = ("ResultCode", "ClientData")
 NOTIFICATION_ID = "EOS_NotificationId"
 OFF_THREAD_NOTE = "may be called from a thread other than the one from which the SDK is ticking"
 LOCAL_USER = "LocalUserId"
-USER_ID_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
+USER_ID_TYPES = {c: k for c, k in SCALARS.items() if k in ("product_user_id", "epic_account_id")}
 CALLBACK_HANDLE_TYPES = ("EOS_ContinuanceToken",)
 HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken", "EOS_Ecom_HTransaction": "EOSGTransaction",
                 "EOS_HLobbyDetails": "EOSGLobbyDetails", "EOS_HLobbyModification": "EOSGLobbyModification", "EOS_HLobbySearch": "EOSGLobbySearch",
                 "EOS_HActiveSession": "EOSGActiveSession", "EOS_HSessionDetails": "EOSGSessionDetails",
                 "EOS_HSessionModification": "EOSGSessionModification", "EOS_HSessionSearch": "EOSGSessionSearch"}
-ARG_TYPES = {"int32_t": "int", "uint32_t": "int", "EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 BUFFER_LENGTH_TYPES = ("int32_t*", "uint32_t*")
 SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
 HANDLE_TYPE = re.compile(r"EOS_(\w+_)?H[A-Z]\w*")
@@ -428,10 +436,10 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
             continue
         if field.type in sdk.enums:
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
-        element_type = field.type if field.type in ELEMENT_TYPES else sdk.resolve(field.type)
-        if element_type not in ELEMENT_TYPES:
+        kind = _kind(sdk, field.type, ELEMENT_KINDS)
+        if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option element type {field.type!r}")
-        fields.append(ElementField(field.name, ELEMENT_TYPES[element_type], snake(field.name)))
+        fields.append(ElementField(field.name, kind, snake(field.name)))
     by_name = {f.field: f for f in fields}
     for name in optional:
         if name not in by_name or by_name[name].type not in OPTIONAL_ELEMENT_TYPES:
@@ -477,7 +485,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
               if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED") and f.name not in skip]
     fields, lengths = _pair_bytes(fields, struct_name)
     struct_arrays = _counted_structs(sdk, fields)
-    is_array = lambda f: sdk.resolve(f.type) in OPTION_ARRAY_TYPES or f.name in struct_arrays
+    is_array = lambda f: _kind(sdk, f.type, ARRAYS.values(), ARRAYS) or f.name in struct_arrays
     parallel = {}
     fields, counts = _pair_arrays(fields, is_array, struct_name, parallel)
     counts.update(lengths)
@@ -494,7 +502,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             raise SpecError(f"{where}: defaults {name!r} uses {constant!r}, which is neither an integer nor in the constants table")
     for name in optional:
         field_type = sdk.resolve(by_name[name].type) if name in by_name else None
-        if name not in by_name or field_type not in OPTIONAL_C_TYPES and not _struct_pointer(sdk, field_type, const=False):
+        if name not in by_name or _kind(sdk, field_type, OPTIONAL_KINDS) is None and not _struct_pointer(sdk, field_type, const=False):
             raise SpecError(f"{where}: optional {name!r} is not a string, user id, vector, quaternion or struct field of {struct_name}")
     for name in docs:
         if name not in by_name:
@@ -521,8 +529,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if field.type == "union":
             options.append(_union_option(field, by_name, enums, struct_name))
             continue
-        kind = (OPTION_TYPES.get(field.type) or OPTION_ARRAY_TYPES.get(field.type) or ("bytes" if field.name in lengths else None)
-                or OPTION_TYPES.get(sdk.resolve(field.type)) or OPTION_ARRAY_TYPES.get(sdk.resolve(field.type))
+        kind = (_kind(sdk, field.type, OPTION_KINDS) or _kind(sdk, field.type, ARRAYS.values(), ARRAYS) or ("bytes" if field.name in lengths else None)
                 or ("handle" if field.type in HANDLE_TYPES else None))
         element_name = None if kind else _struct_pointer(sdk, field.type, const=field.name in struct_arrays)
         nested = (nested_optional.get(field.name, ()), nested_defaults.get(field.name, {}), nested_nullable.get(field.name, ()),
@@ -567,7 +574,7 @@ def _union_option(field, by_name, enums, struct_name):
     names = dict(zip((name for name, _ in enum.members), enum.c_names))
     members = []
     for member in field.members:
-        kind = OPTION_TYPES.get(member.type)
+        kind = SCALARS.get(member.type)
         if kind not in UNION_MEMBER_TYPES:
             raise SpecError(f"{where}.{member.name}: unsupported union member type {member.type!r}")
         if member.name not in names:
@@ -587,7 +594,7 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None):
     fields, lengths = _pair_bytes(fields, info_name)
     element = lambda f: _struct_pointer(sdk, f.type)
     struct_arrays = _counted_structs(sdk, fields)
-    is_array = lambda f: f.type in CALLBACK_ARRAY_TYPES or f.name in struct_arrays
+    is_array = lambda f: _kind(sdk, f.type, OUTPUT_ARRAY_KINDS, ARRAYS) or f.name in struct_arrays
     fields, counts = _pair_arrays(fields, is_array, info_name)
     result = []
     for field in _ordered(fields, is_array):
@@ -605,7 +612,7 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None):
                                         _element_fields(sdk, element(field), enums)))
             continue
         if is_array(field):
-            result.append(CallbackField(field.name, CALLBACK_ARRAY_TYPES[field.type], plural(snake(field.name)),
+            result.append(CallbackField(field.name, _kind(sdk, field.type, OUTPUT_ARRAY_KINDS, ARRAYS), plural(snake(field.name)),
                                         counts[field.name].name))
             continue
         if field.type in enums:
@@ -616,10 +623,10 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None):
         if field.type in CALLBACK_HANDLE_TYPES:
             result.append(CallbackField(field.name, "handle", snake(field.name), handle=_handle_output(snake_name, field.type, field.name)))
             continue
-        field_type = field.type if field.type in CALLBACK_TYPES else sdk.resolve(field.type)
-        if field_type not in CALLBACK_TYPES:
+        kind = _kind(sdk, field.type, OUTPUT_KINDS)
+        if kind is None:
             raise SpecError(f"{info_name}.{field.name}: unsupported callback type {field.type!r}")
-        result.append(CallbackField(field.name, CALLBACK_TYPES[field_type], snake(field.name)))
+        result.append(CallbackField(field.name, kind, snake(field.name)))
     return tuple(result)
 
 
@@ -636,12 +643,13 @@ def _variant_unions(sdk, fields, where):
         enum_members = {m.name for m in sdk.enum(sdk.resolve(tag.type))}
         members = []
         for member in (m for m in field.members if m.name in mapping):
-            if member.type not in VARIANT_MEMBER_TYPES:
+            kind = VARIANT_KINDS.get(member.type) or _kind(sdk, member.type, VARIANT_MEMBER_KINDS)
+            if kind is None:
                 raise SpecError(f"{where}.{field.name}.{member.name}: unsupported union member type {member.type!r}")
             if mapping[member.name] not in enum_members:
                 raise SpecError(f"{where}.{field.name}: {tag.type} has no member {mapping[member.name]}")
-            members.append((member.name, VARIANT_MEMBER_TYPES[member.type], mapping[member.name]))
-        variant_types = [VARIANT_GODOT_TYPES[kind] for _, kind, _ in members]
+            members.append((member.name, kind, mapping[member.name]))
+        variant_types = [GODOT_TYPES[kind] for _, kind, _ in members]
         if len(set(variant_types)) != len(variant_types):
             raise SpecError(f"{where}.{field.name}: two union members take the same Godot type, so a Variant cannot pick between them")
         unions[field.name] = VariantUnion(tag.name, tag.type, tuple(members))
@@ -654,11 +662,11 @@ def _without_tags(fields, unions):
 
 
 def _scalar_struct_field(sdk, field, enums, where):
-    field_type = field.type if field.type in STRUCT_TYPES or field.type in enums else sdk.resolve(field.type)
-    if field_type in STRUCT_TYPES:
-        return StructField(field.name, STRUCT_TYPES[field_type], snake(field.name))
+    field_type = field.type if field.type in enums else sdk.resolve(field.type)
     if field_type in enums:
         return StructField(field.name, "enum", snake(field.name))
+    if kind := _kind(sdk, field.type, OUTPUT_KINDS):
+        return StructField(field.name, kind, snake(field.name))
     if field_type in sdk.enums:
         raise SpecError(f"{where}.{field.name}: add {field_type} to the enums table of the spec")
     return None
@@ -672,12 +680,12 @@ def _element_fields(sdk, struct_name, enums):
     struct = sdk.struct(struct_name)
     unions = _variant_unions(sdk, struct.fields, struct_name)
     fields = [f for f in _without_tags(struct.fields, unions) if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
-    is_array = lambda f: sdk.resolve(f.type) in STRUCT_ARRAY_TYPES
+    is_array = lambda f: _kind(sdk, f.type, OUTPUT_ARRAY_KINDS, ARRAYS) is not None
     fields, counts = _pair_arrays(fields, is_array, struct_name)
     result = []
     for field in _ordered(fields, is_array):
         if is_array(field):
-            result.append(StructField(field.name, STRUCT_ARRAY_TYPES[sdk.resolve(field.type)], snake(field.name), counts[field.name].name))
+            result.append(StructField(field.name, _kind(sdk, field.type, OUTPUT_ARRAY_KINDS, ARRAYS), snake(field.name), counts[field.name].name))
             continue
         scalar = _variant_field(field, unions) or _scalar_struct_field(sdk, field, enums, struct_name)
         if scalar is None:
@@ -725,7 +733,7 @@ class _Structs:
         struct_arrays = {f.name for i, f in enumerate(fields) if pointer(f) and any(
             0 <= j < len(fields) and fields[j].name in counts_of(f) and fields[j].type in COUNT_TYPES for j in (i - 1, i + 1))}
         is_struct_array = lambda f: f.name in struct_arrays
-        is_string_array = lambda f: sdk.resolve(f.type) in STRUCT_ARRAY_TYPES
+        is_string_array = lambda f: _kind(sdk, f.type, OUTPUT_ARRAY_KINDS, ARRAYS) is not None
         is_array = lambda f: is_struct_array(f) or is_string_array(f)
         fields, counts = _pair_arrays(fields, is_array, full_name)
         result, level = [], 0
@@ -735,7 +743,7 @@ class _Structs:
                 element = pointer(field)
                 result.append(StructField(field.name, "array", key, counts[field.name].name, singular(key), _element_fields(sdk, element, self.enums)))
             elif is_string_array(field):
-                result.append(StructField(field.name, STRUCT_ARRAY_TYPES[sdk.resolve(field.type)], snake(field.name), counts[field.name].name))
+                result.append(StructField(field.name, _kind(sdk, field.type, OUTPUT_ARRAY_KINDS, ARRAYS), snake(field.name), counts[field.name].name))
             elif pointer(field):
                 converter = self.use(pointer(field), release=False)
                 level = max(level, self.models[pointer(field)].level + 1)
@@ -826,12 +834,12 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         kind = "id"
         out = Output(None, "", "", None, USER_ID_TYPES[declaration.result])
     elif (declaration.result == "EOS_EResult" and len(params) >= 3 and params[-1].type.endswith("**")
-          and params[-1].type[:-2] in sdk.structs and all(p.type in ARG_TYPES for p in params[2:-1])):
+          and params[-1].type[:-2] in sdk.structs and all(SCALARS.get(p.type) in ARG_KINDS for p in params[2:-1])):
         kind = "copy"
         struct_name = params[-1].type[:-2]
         converter = structs.use(struct_name, release=True)
         out = Output(struct_name, lower_first(params[-1].name), key or snake(structs.name(struct_name)), converter=converter)
-        extra_args = [Arg(snake(p.name), ARG_TYPES[p.type], "local_user" if p.name == LOCAL_USER else None) for p in params[2:-1]]
+        extra_args = [Arg(snake(p.name), SCALARS[p.type], "local_user" if p.name == LOCAL_USER else None) for p in params[2:-1]]
         extra_args = [a if all(b.default for b in extra_args[i:]) else replace(a, default=None) for i, a in enumerate(extra_args)]
     elif (declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("*")
           and params[2].type[:-1] in sdk.structs):
@@ -988,9 +996,9 @@ def _args_function(sdk, owner, declaration, name, table, where, enums):
         if type_ in enums:
             args.append(Arg(snake(param.name), "enum", enum=enums[type_]))
             continue
-        if type_ not in ARG_TYPES:
+        if SCALARS.get(type_) not in ARG_KINDS:
             raise SpecError(f"{where}.{param.name}: unsupported parameter type {param.type!r}")
-        args.append(Arg(snake(param.name), ARG_TYPES[type_], "local_user" if param.name == LOCAL_USER else None))
+        args.append(Arg(snake(param.name), SCALARS[type_], "local_user" if param.name == LOCAL_USER else None))
     args = [a if all(b.default for b in args[i:]) else Arg(a.name, a.type, enum=a.enum) for i, a in enumerate(args)]
     return_enum = enums.get(declaration.result)
     if (key or buffer_length or unwrap) and not buffer:

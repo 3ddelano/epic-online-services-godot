@@ -106,7 +106,7 @@ int EOSGPresenceModification::set_template_data(const String &p_key, const Varia
     CharString value_string;
     if (p_value.get_type() == Variant::INT) {
         options.ValueType = EOS_EPresenceModificationTemplateType::EOS_PMT_INT;
-        options.Value.AsInt32 = static_cast<int32_t>(static_cast<int64_t>(p_value));
+        options.Value.AsInt32 = static_cast<int32_t>(static_cast<int>(p_value));
     } else if (p_value.get_type() == Variant::STRING || p_value.get_type() == Variant::STRING_NAME) {
         options.ValueType = EOS_EPresenceModificationTemplateType::EOS_PMT_STRING;
         value_string = VARIANT_TO_CHARSTRING(p_value);

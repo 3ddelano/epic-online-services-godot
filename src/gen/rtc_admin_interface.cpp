@@ -75,9 +75,9 @@ void IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted> p_options) 
         target_user_ids[i] = eosg_string_to_product_user_id(VARIANT_TO_CHARSTRING(p_target_user_ids[i]).get_data());
     }
 
-    PERSISTENT_CHAR_ARRAY_CREATE(target_user_ip_addresses, target_user_ip_addresse_charstrings, target_user_ip_addresses_count)
+    PERSISTENT_CHAR_ARRAY_CREATE(target_user_ip_addresses, target_user_ip_address_charstrings, target_user_ip_addresses_count)
     for (int i = 0; i < target_user_ip_addresses_count; i++) {
-        PERSISTENT_CHAR_ARRAY_SET(target_user_ip_addresses, target_user_ip_addresse_charstrings, i, p_target_user_ip_addresses[i]);
+        PERSISTENT_CHAR_ARRAY_SET(target_user_ip_addresses, target_user_ip_address_charstrings, i, p_target_user_ip_addresses[i]);
     }
 
     EOS_RTCAdmin_QueryJoinRoomTokenOptions options;
@@ -102,8 +102,8 @@ void IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted> p_options) 
         ret["client_data"] = client_data->get("client_data");
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["client_base_url"] = EOSG_GET_STRING(data->ClientBaseUrl);
-        ret["query_id"] = static_cast<int>(data->QueryId);
-        ret["token_count"] = static_cast<int>(data->TokenCount);
+        ret["query_id"] = data->QueryId;
+        ret["token_count"] = data->TokenCount;
         IEOS::get_singleton()->emit_signal_deferred("rtc_admin_interface_query_join_room_token_callback", ret);
     });
 }

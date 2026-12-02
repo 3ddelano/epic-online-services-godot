@@ -170,7 +170,7 @@ void IEOS::playerdatastorage_interface_query_file_list(Ref<RefCounted> p_options
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["file_count"] = static_cast<int>(data->FileCount);
+        ret["file_count"] = data->FileCount;
         IEOS::get_singleton()->emit_signal_deferred("playerdatastorage_interface_query_file_list_callback", ret);
     });
 }

@@ -93,7 +93,7 @@ void IEOS::kws_interface_query_age_gate(Ref<RefCounted> p_options) {
         ERR_FAIL_NULL(client_data);
         ret["client_data"] = client_data->get("client_data");
         ret["country_code"] = EOSG_GET_STRING(data->CountryCode);
-        ret["age_of_consent"] = static_cast<int>(data->AgeOfConsent);
+        ret["age_of_consent"] = data->AgeOfConsent;
         IEOS::get_singleton()->emit_signal_deferred("kws_interface_query_age_gate_callback", ret);
     });
 }
