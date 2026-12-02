@@ -140,11 +140,7 @@ public:
     Dictionary version_interface_get_constants();
     String version_interface_get_version();
 
-    Dictionary auth_interface_copy_user_auth_token(Ref<RefCounted> options, const String &local_user_id);
-    void auth_interface_login(Ref<RefCounted> options);
-    void auth_interface_verify_id_token(Ref<RefCounted> options);
 #include "gen/auth_interface_methods.h"
-    void auth_interface_verify_user_auth(Ref<RefCounted> _options);
 
 #include "gen/connect_interface_methods.h"
 

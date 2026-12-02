@@ -14,11 +14,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(anticheat_client_interface_is_available);
 #include "gen/anticheat_client_interface_bind_methods.h"
 #include "gen/anticheat_server_interface_bind_methods.h"
-    IEOS_BIND_METHOD(auth_interface_copy_user_auth_token);
-    IEOS_BIND_METHOD(auth_interface_login);
-    IEOS_BIND_METHOD(auth_interface_verify_id_token);
 #include "gen/auth_interface_bind_methods.h"
-    IEOS_BIND_METHOD(auth_interface_verify_user_auth);
 #include "gen/connect_interface_bind_methods.h"
 #include "gen/custom_invites_interface_bind_methods.h"
 #include "gen/ecom_interface_bind_methods.h"
@@ -67,11 +63,8 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(anticheatserver_interface_client_action_required_callback);
     IEOS_BIND_SIGNAL(anticheatserver_interface_client_auth_status_changed_callback);
     IEOS_BIND_SIGNAL(anticheatserver_interface_message_to_client_callback);
-    IEOS_BIND_SIGNAL(auth_interface_login_callback);
     IEOS_BIND_SIGNAL(auth_interface_login_status_changed);
-    IEOS_BIND_SIGNAL(auth_interface_verify_id_token_callback);
 #include "gen/auth_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(auth_interface_verify_user_auth_callback);
     IEOS_BIND_SIGNAL(connect_interface_auth_expiration);
     IEOS_BIND_SIGNAL(connect_interface_login_status_changed);
 #include "gen/connect_interface_bind_signals.h"
