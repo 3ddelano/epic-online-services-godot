@@ -14,11 +14,11 @@
 #include "eosg_titlestorage_file_transfer_request.h"
 #include "eosg_transaction.h"
 
-static inline CharString eosg_variant_to_charstring(const Variant &p_value) {
+inline CharString eosg_variant_to_charstring(const Variant &p_value) {
     return p_value.get_type() == Variant::NIL ? CharString() : String(p_value).utf8();
 }
 
-static inline EOS_AntiCheatCommon_Vec3f eosg_variant_to_anticheat_vec3f(const Variant &p_value) {
+inline EOS_AntiCheatCommon_Vec3f eosg_variant_to_anticheat_vec3f(const Variant &p_value) {
     Vector3 value = p_value.get_type() == Variant::VECTOR3 ? Vector3(p_value) : Vector3();
     EOS_AntiCheatCommon_Vec3f ret;
     ret.x = value.x;
@@ -27,7 +27,7 @@ static inline EOS_AntiCheatCommon_Vec3f eosg_variant_to_anticheat_vec3f(const Va
     return ret;
 }
 
-static inline EOS_AntiCheatCommon_Quat eosg_variant_to_anticheat_quat(const Variant &p_value) {
+inline EOS_AntiCheatCommon_Quat eosg_variant_to_anticheat_quat(const Variant &p_value) {
     Quaternion value = p_value.get_type() == Variant::QUATERNION ? Quaternion(p_value) : Quaternion();
     EOS_AntiCheatCommon_Quat ret;
     ret.w = value.w;
@@ -103,7 +103,7 @@ inline Variant eosg_continuance_token_to_wrapper(EOS_ContinuanceToken p_continua
 
 #include "gen/connect_interface_utils.h"
 
-static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
+inline Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *authToken) {
     if (authToken == nullptr) {
         return Variant();
     }

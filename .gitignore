@@ -29,3 +29,5 @@ epic-online-services-godot-addon.zip
 .verification/
 
 __pycache__/
+
+thirdparty/eos-sdk/*

@@ -44,10 +44,12 @@ using namespace godot;
 #include "core/templates/hash_map.h"
 #include "core/templates/local_vector.h"
 #include "core/templates/vector.h"
+#include "core/object/callable_mp.h"
 #include "core/variant/dictionary.h"
 #include "core/variant/variant.h"
 #include "modules/register_module_types.h"
 #include "scene/main/multiplayer_peer.h"
+#include "scene/main/window.h"
 #include "scene/main/scene_tree.h"
 #include "servers/rendering/rendering_server.h"
 #endif

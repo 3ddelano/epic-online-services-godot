@@ -177,7 +177,7 @@ else:
 
 
 eosg_env = env.Clone()
-
+eosg_env.disable_warnings()
 eosg_env.add_source_files(env.modules_sources, "*.cpp")
 eosg_env.add_source_files(env.modules_sources, "src/*.cpp")
 eosg_env.add_source_files(env.modules_sources, "src/gen/*.cpp")

@@ -180,7 +180,11 @@ void IEOS::detach_requests() {
 }
 
 void IEOS::detach_requests_on_tree_exit() {
+    #ifdef GDEXTENSION
     SceneTree *tree = Object::cast_to<SceneTree>(Engine::get_singleton()->get_main_loop());
+    #else
+    SceneTree *tree = Object::cast_to<SceneTree>(OS::get_singleton()->get_main_loop());
+    #endif
     if (tree == nullptr || tree->get_root() == nullptr) {
         return;
     }

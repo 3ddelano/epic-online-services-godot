@@ -551,7 +551,15 @@ def _blocks(blocks):
 
 def render(iface, out_dir):
     prefix = iface.godot_prefix
-    source = ['#include "ieos.h"', "", "using namespace godot;", "", *_blocks(_function(iface, f) for f in iface.functions)]
+    source = [
+        '#include "ieos.h"',
+        "",
+        "#ifdef GDEXTENSION",
+        "using namespace godot;",
+        "#endif",
+        "",
+        *_blocks(_function(iface, f) for f in iface.functions),
+    ]
     return {
         out_dir / f"{prefix}.cpp": _file(source),
         out_dir / f"{prefix}_methods.h": _file(

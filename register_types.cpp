@@ -19,6 +19,7 @@
 static IEOS *_ieos;
 static EOSGPacketPeerMediator *_mediator;
 
+#ifdef GDEXTENSION
 static void _drop_signal_connections(Object *p_object) {
     Array targets;
     {
@@ -35,6 +36,27 @@ static void _drop_signal_connections(Object *p_object) {
     }
     targets.clear();
 }
+#else
+static void _drop_signal_connections(Object *p_object) {
+    if (!p_object) {
+        return;
+    }
+    
+    List<MethodInfo> signals;
+    p_object->get_signal_list(&signals);
+    
+    for (const MethodInfo &E : signals) {
+        StringName signal_name = E.name;
+        List<Object::Connection> connections;
+        p_object->get_signal_connection_list(signal_name, &connections);
+        
+        for (const Object::Connection &c : connections) {
+            Callable callable = c.callable;
+            p_object->disconnect(signal_name, callable);
+        }
+    }
+}
+#endif
 
 void initialize_eosg_module(ModuleInitializationLevel p_level) {
     if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {

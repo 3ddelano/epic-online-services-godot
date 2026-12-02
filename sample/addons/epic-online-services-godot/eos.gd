@@ -4214,6 +4214,7 @@ class AntiCheatServer:
 		var client_platform: AntiCheatCommonClientPlatform
 		var ip_address: String
 		var user_id: String
+		var reserved02: int
 
 	class RegisterEventOptions extends BaseClass:
 		func _init():
