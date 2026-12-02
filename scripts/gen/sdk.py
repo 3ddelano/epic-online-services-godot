@@ -1,20 +1,10 @@
 import re
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 
-COMMENT_OR_STRING = re.compile(r'"(?:\\.|[^"\\\n])*"|/\*.*?\*/|//[^\n]*', re.S)
-FUNCTION = re.compile(r"EOS_DECLARE_FUNC\(([^)]+)\)\s+(\w+)\s*\(([^;]*?)\)\s*;")
-STRUCT = re.compile(r"EOS_STRUCT\(\s*(\w+)\s*,\s*\((.*?)\)\s*\)\s*;", re.S)
-ENUM = re.compile(r"EOS_ENUM\(\s*(\w+)\s*,(.*?)\)\s*;", re.S)
-MACRO_ENUM = re.compile(r"EOS_ENUM_START\(\s*(\w+)\s*\)")
-ENUM_MEMBER = re.compile(r"(\w+)(?:\s*=\s*(.+?))?")
-CALLBACK = re.compile(r"EOS_DECLARE_CALLBACK\(\s*(\w+)\s*,\s*const\s+(\w+)\s*\*\s*\w+\s*\)\s*;")
-DEFINE = re.compile(r"^[ \t]*#define[ \t]+(\w+)[ \t]+(.+?)[ \t]*$", re.M)
-UNION = re.compile(r"union\s*\{([^{}]*)\}\s*(\w+)")
-DECLARATION = re.compile(r"(.*?)\s*\b(\w+)\s*(\[[^\]]+\])?")
-TYPEDEF = re.compile(r"\btypedef\s+(const\s+char\s*\*|\w+)\s*\b(\w+)\s*;")
+import clang.cindex as cindex
+
 TYPEDEF_USE = re.compile(r"(const )?(\w+)(\*)?")
-DIRECTIVE = re.compile(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", re.M)
 DOC_COMMENT = re.compile(r"/\*\*(.*?)\*/", re.S)
 
 
@@ -101,14 +91,6 @@ def normalize_type(text):
     return re.sub(r"\*(?=\w)", "* ", text)
 
 
-def _blank(text):
-    return re.sub(r"[^\n]", " ", text)
-
-
-def strip_comments(source):
-    return COMMENT_OR_STRING.sub(lambda m: m.group(0) if m.group(0).startswith('"') else _blank(m.group(0)), source)
-
-
 def _doc(text):
     comments = DOC_COMMENT.findall(text)
     if not comments:
@@ -121,98 +103,90 @@ def _doc(text):
     return tuple(line.strip() for line in lines)
 
 
-def _function_doc(raw, start, end):
-    comments = list(DOC_COMMENT.finditer(raw, start, end))
-    if not comments or raw[comments[-1].end():end].strip():
-        return ()
-    return _doc(comments[-1].group(0))
+FAKE_DIR = "/eosg-gen-system"
+FAKE_HEADERS = {
+    "stddef.h": "typedef unsigned long size_t;\n#define NULL ((void*)0)\n",
+    "stdint.h": "".join(f"typedef {c} {n};\n" for n, c in (
+        ("int8_t", "signed char"), ("uint8_t", "unsigned char"), ("int16_t", "short"), ("uint16_t", "unsigned short"),
+        ("int32_t", "int"), ("uint32_t", "unsigned int"), ("int64_t", "long long"), ("uint64_t", "unsigned long long"),
+        ("intptr_t", "long"), ("uintptr_t", "unsigned long"))),
+}
+PADDING = re.compile(r"^__\w+_PAD_INT32__$")
+CALLBACK_INFO = re.compile(r"^const (\w+) \*$")
 
 
-def _declaration(text, where):
-    text = " ".join(text.split())
-    match = DECLARATION.fullmatch(text)
-    if not match or not match.group(1):
-        raise SdkError(f"{where}: cannot parse declaration {text!r}")
-    type_ = normalize_type(match.group(1)) + (match.group(3) or "")
-    return Variable(type_, match.group(2))
+def _type(t):
+    return normalize_type(t.spelling)
 
 
-def _params(text, where):
-    stripped = " ".join(text.split())
-    if stripped in ("", "void"):
-        return ()
-    return tuple(_declaration(p, where) for p in stripped.split(","))
+def _field(cursor):
+    declaration = cursor.type.get_declaration()
+    if declaration.kind == cindex.CursorKind.UNION_DECL and declaration.is_anonymous():
+        return Variable("union", cursor.spelling, tuple(Variable(_type(m.type), m.spelling) for m in cursor.type.get_fields()))
+    return Variable(_type(cursor.type), cursor.spelling)
 
 
-def _union(match, unions, where):
-    body, name = match.groups()
-    unions[name] = tuple(_declaration(f, f"{where}.{name}") for f in body.split(";") if f.strip())
-    return f"union {name}"
-
-
-def _enum_members(body, where):
-    members = []
-    for part in body.split(","):
-        text = " ".join(part.split())
-        if text:
-            match = ENUM_MEMBER.fullmatch(text)
-            if not match:
-                raise SdkError(f"{where}: cannot parse enum member {text!r}")
-            members.append(EnumMember(match.group(1), match.group(2)))
-    return tuple(members)
-
-
-def _add(table, name, value, where):
-    if name in table and table[name] != value:
-        raise SdkError(f"{where}: {name} is declared twice with different contents")
-    table[name] = value
+def _macro_value(cursor):
+    tokens = list(cursor.get_tokens())
+    if len(tokens) < 2:
+        return None
+    name, first = tokens[0].extent.end, tokens[1].extent.start
+    if tokens[1].spelling == "(" and (name.line, name.column) == (first.line, first.column):
+        return None
+    text = tokens[1].spelling
+    for previous, token in zip(tokens[1:], tokens[2:]):
+        end, start = previous.extent.end, token.extent.start
+        text += ("" if (end.line, end.column) == (start.line, start.column) else " ") + token.spelling
+    return text
 
 
 def load(include_dir):
-    include_dir = Path(include_dir)
-    headers = sorted([*include_dir.glob("*.h"), *include_dir.glob("*.inl")])
+    include_dir = Path(include_dir).resolve()
+    headers = sorted(include_dir.glob("*.h"))
     if not headers:
         raise SdkError(f"no EOS SDK headers in {include_dir}, extract the SDK as described in AGENTS.md")
-    functions, structs, callbacks, defines, enums, typedefs, macro_enums = {}, {}, {}, {}, {}, {}, set()
-    for header in headers:
-        raw = header.read_text(encoding="utf-8")
-        stripped = strip_comments(raw)
-        source = DIRECTIVE.sub(lambda m: _blank(m.group(0)), stripped)
-        where = header.name
-        found = list(FUNCTION.finditer(source))
-        if len(found) != source.count("EOS_DECLARE_FUNC("):
-            raise SdkError(f"{where}: some EOS_DECLARE_FUNC declarations did not parse")
-        previous = 0
-        for match in found:
-            result, name, params = match.groups()
-            doc = _function_doc(raw, previous, match.start())
-            previous = match.end()
-            _add(functions, name, Function(name, normalize_type(result), " ".join(params.split()), _params(params, f"{where}:{name}"), doc, where), where)
-        found = list(STRUCT.finditer(source))
-        if len(found) != source.count("EOS_STRUCT("):
-            raise SdkError(f"{where}: some EOS_STRUCT declarations did not parse")
-        for match in found:
-            name, body = match.groups()
-            unions = {}
-            body = UNION.sub(lambda m: _union(m, unions, f"{where}:{name}"), body)
-            fields = tuple(_declaration(f, f"{where}:{name}") for f in body.split(";") if f.strip())
-            fields = tuple(replace(f, members=unions[f.name]) if f.type == "union" else f for f in fields)
-            _add(structs, name, Struct(name, fields), where)
-        found = CALLBACK.findall(source)
-        if len(found) != source.count("EOS_DECLARE_CALLBACK("):
-            raise SdkError(f"{where}: some EOS_DECLARE_CALLBACK declarations did not parse")
-        for name, info in found:
-            _add(callbacks, name, info, where)
-        found = list(ENUM.finditer(source))
-        if len(found) != source.count("EOS_ENUM("):
-            raise SdkError(f"{where}: some EOS_ENUM declarations did not parse")
-        for match in found:
-            name, body = match.groups()
-            members = _enum_members(body, f"{where}:{name}")
-            _add(enums, name, members, where)
-        macro_enums.update(MACRO_ENUM.findall(source))
-        for base, name in TYPEDEF.findall(source):
-            _add(typedefs, name, normalize_type(base), where)
-        for name, value in DEFINE.findall(stripped):
-            defines.setdefault(name, value)
-    return Sdk(functions, structs, callbacks, defines, enums, typedefs, frozenset(macro_enums))
+    source = "".join(f'#include "{h.name}"\n' for h in headers if "#pragma once" in h.read_text(encoding="utf-8"))
+    unsaved = [("eosg_all.c", source), *((f"{FAKE_DIR}/{name}", text) for name, text in FAKE_HEADERS.items())]
+    tu = cindex.Index.create().parse("eosg_all.c", args=["-x", "c", "-std=c11", "-target", "x86_64-unknown-linux-gnu", "-nostdinc", f"-I{FAKE_DIR}", f"-I{include_dir}", "-fparse-all-comments"],
+                                     unsaved_files=unsaved, options=cindex.TranslationUnit.PARSE_DETAILED_PROCESSING_RECORD)
+    errors = [str(d) for d in tu.diagnostics if d.severity >= cindex.Diagnostic.Error]
+    if errors:
+        raise SdkError("the EOS SDK headers did not parse: " + "; ".join(errors[:5]))
+    functions, structs, callbacks, defines, enums, typedefs = {}, {}, {}, {}, {}, {}
+    for cursor in tu.cursor.get_children():
+        location = cursor.location.file
+        if location is None or Path(location.name).resolve().parent != include_dir:
+            continue
+        header = Path(location.name).name
+        kind = cursor.kind
+        if kind == cindex.CursorKind.FUNCTION_DECL and cursor.spelling.startswith("EOS_"):
+            params = tuple(Variable(_type(a.type), a.spelling) for a in cursor.get_arguments())
+            text = ", ".join(f"{p.type} {p.name}" for p in params)
+            functions[cursor.spelling] = Function(cursor.spelling, _type(cursor.result_type), text, params,
+                                                  _doc(cursor.raw_comment or ""), header)
+        elif kind == cindex.CursorKind.MACRO_DEFINITION:
+            value = _macro_value(cursor)
+            if value is not None:
+                defines.setdefault(cursor.spelling, value)
+        elif kind == cindex.CursorKind.TYPEDEF_DECL:
+            name = cursor.spelling
+            underlying = cursor.underlying_typedef_type
+            declaration = underlying.get_declaration()
+            if declaration.kind == cindex.CursorKind.STRUCT_DECL and declaration.is_definition():
+                structs[name] = Struct(name, tuple(_field(f) for f in declaration.get_children() if f.kind == cindex.CursorKind.FIELD_DECL))
+            elif declaration.kind == cindex.CursorKind.ENUM_DECL:
+                enums[name] = tuple(EnumMember(m.spelling, str(m.enum_value)) for m in declaration.get_children()
+                                    if m.kind == cindex.CursorKind.ENUM_CONSTANT_DECL and not PADDING.match(m.spelling))
+            elif underlying.get_canonical().kind == cindex.TypeKind.POINTER and underlying.get_canonical().get_pointee().kind == cindex.TypeKind.FUNCTIONPROTO:
+                proto = underlying.get_canonical().get_pointee()
+                args = [a.spelling for a in proto.argument_types()]
+                if proto.get_result().kind == cindex.TypeKind.VOID and len(args) == 1:
+                    info = next(iter(c.type.spelling for c in cursor.get_children() if c.kind == cindex.CursorKind.PARM_DECL), None)
+                    match = CALLBACK_INFO.match(info or "")
+                    if match:
+                        callbacks[name] = match.group(1)
+            else:
+                spelling = normalize_type(underlying.spelling)
+                if (re.fullmatch(r"\w+", spelling) or spelling == "const char*") and spelling != name and not spelling.startswith("struct"):
+                    typedefs[name] = spelling
+    return Sdk(functions, structs, callbacks, defines, enums, typedefs, frozenset())

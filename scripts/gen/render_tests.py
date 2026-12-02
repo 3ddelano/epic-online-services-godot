@@ -1,6 +1,6 @@
 import json
 
-from render_cpp import PARAM_DECLARATIONS
+from kinds import kind
 
 
 def expected(function):
@@ -22,9 +22,7 @@ def expected(function):
 
 
 def _param_kind(param):
-    if param.type == "struct_array" and param.shape == "map":
-        return "Dictionary"
-    declaration = PARAM_DECLARATIONS[param.type]
+    declaration = kind(param.type).declaration(param)
     return declaration.removeprefix("const ").removesuffix(" &").strip()
 
 
@@ -54,3 +52,7 @@ def render(ifaces):
                 cases.append({"binding": f"{handle.wrapper}.{function.godot_name}", "handle": handle.wrapper, "method": function.godot_name,
                               "args": args, "expected": expected(function)})
     return json.dumps({"cases": sorted(cases, key=lambda c: c["binding"])}, indent=1) + "\n"
+
+
+def emit(sdk, ifaces, repo):
+    return {repo / "tests" / "conformance" / "cases.json": render(ifaces)}

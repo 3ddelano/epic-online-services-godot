@@ -272,6 +272,9 @@ jobs:
           ref: "819cd0ffb3be1b28576bb9f23c502bec6c182d6b"
           persist-credentials: false
 
+      - name: Install generator dependencies
+        run: python -m pip install -r scripts/gen/requirements.txt
+
       - name: Check generated bindings
         run: python scripts/gen --check
 

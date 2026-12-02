@@ -13,7 +13,8 @@ repos:
         always_run: true
     -   id: generated-bindings
         name: generated bindings up to date
-        entry: python3 scripts/gen --check
-        language: system
+        entry: python scripts/gen --check
+        language: python
+        additional_dependencies: [libclang==18.1.1]
         pass_filenames: false
         files: ^(scripts/gen/|src/|sample/addons/epic-online-services-godot/eos\.gd$)
