@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import filecmp
 import json
 import os
 import shutil
@@ -31,7 +32,12 @@ build_target = env["target"]
 def copy_file(from_path, to_path):
 	if not os.path.exists(os.path.dirname(to_path)):
 		os.makedirs(os.path.dirname(to_path))
-	shutil.copyfile(from_path, to_path)
+	if os.path.exists(to_path) and filecmp.cmp(from_path, to_path, shallow=False):
+		return
+	temp_path = to_path + ".tmp"
+	shutil.copyfile(from_path, temp_path)
+	shutil.copymode(from_path, temp_path)
+	os.replace(temp_path, to_path)
 
 def copy_folder(from_path, to_path):
 	if not os.path.exists(to_path):
