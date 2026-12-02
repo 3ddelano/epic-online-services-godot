@@ -9,6 +9,7 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
 - CI builds macOS and iOS only for release tags and manual runs of the Builds workflow, since GitHub's hosted macOS runners are often unavailable. For Apple-specific C++ changes, start a manual run before merging.
 - `python3 scripts/check_comments.py` passes.
 - `python3 scripts/gen --check` passes.
+- `python3 scripts/api_check.py` passes after `scons dev_build=yes`. It compares the public API of the built plugin (`IEOS`, `EOSG*` classes, `eos.gd` and `heos/`) with `tests/api/eosg_api.txt`. When the API changes on purpose, run it with `--update` and commit the manifest. CI fails a breaking change (removed or retyped member, new required argument) unless the PR title marks it with `!` (`feat!: ...`).
 
 ## Godot versions
 
