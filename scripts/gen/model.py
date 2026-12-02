@@ -54,10 +54,6 @@ OFF_THREAD_NOTE = "may be called from a thread other than the one from which the
 LOCAL_USER = "LocalUserId"
 USER_ID_TYPES = {c: k for c, k in SCALARS.items() if k in ("product_user_id", "epic_account_id")}
 CALLBACK_HANDLE_TYPES = ("EOS_ContinuanceToken",)
-HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_ContinuanceToken": "EOSGContinuanceToken", "EOS_Ecom_HTransaction": "EOSGTransaction",
-                "EOS_HLobbyDetails": "EOSGLobbyDetails", "EOS_HLobbyModification": "EOSGLobbyModification", "EOS_HLobbySearch": "EOSGLobbySearch",
-                "EOS_HActiveSession": "EOSGActiveSession", "EOS_HSessionDetails": "EOSGSessionDetails",
-                "EOS_HSessionModification": "EOSGSessionModification", "EOS_HSessionSearch": "EOSGSessionSearch"}
 BUFFER_LENGTH_TYPES = ("int32_t*", "uint32_t*")
 SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
 HANDLE_TYPE = re.compile(r"EOS_(\w+_)?H[A-Z]\w*")
@@ -323,6 +319,16 @@ class Interface:
         return tuple(sorted({o.converter: o for o in outs}.values(), key=lambda o: o.converter))
 
 
+def wrapper_class(sdk, c_type):
+    if c_type in CALLBACK_HANDLE_TYPES:
+        return "EOSG" + c_type.removeprefix("EOS_")
+    match = HANDLE_TYPE.fullmatch(c_type)
+    if not match or c_type == "EOS_HPlatform" or not any(f.name.endswith("_Release") and [p.type for p in f.params] == [c_type]
+                                                         for f in sdk.functions.values()):
+        return None
+    return "EOSG" + c_type.split("_H", 1)[1] if c_type.startswith("EOS_H") else "EOSG" + c_type.rsplit("_H", 1)[1]
+
+
 def _take(table, where, required=(), optional=()):
     if not isinstance(table, dict):
         raise SpecError(f"{where}: expected a table")
@@ -529,7 +535,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             options.append(_union_option(field, by_name, enums, struct_name))
             continue
         kind = (_kind(sdk, field.type, OPTION_KINDS) or _kind(sdk, field.type, ARRAYS.values(), ARRAYS) or ("bytes" if field.name in lengths else None)
-                or ("handle" if field.type in HANDLE_TYPES else None))
+                or ("handle" if wrapper_class(sdk, field.type) else None))
         element_name = None if kind else _struct_pointer(sdk, field.type, const=field.name in struct_arrays)
         nested = (nested_optional.get(field.name, ()), nested_defaults.get(field.name, {}), nested_nullable.get(field.name, ()),
                   nested_skip.get(field.name, ()))
@@ -547,7 +553,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
-        name = snake(HANDLE_TYPES[field.type].removeprefix("EOSG") if kind == "handle" else field.name)
+        name = snake(wrapper_class(sdk, field.type).removeprefix("EOSG") if kind == "handle" else field.name)
         default = "local_user" if field.name == LOCAL_USER or field.name in local_user_defaults else None
         if default and kind not in USER_ID_TYPES.values():
             raise SpecError(f"{struct_name}.{field.name}: only user id fields can default to the local user")
@@ -559,7 +565,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         item = (singular(name) if singular(name) != name else f"{name}_item") if count and kind != "bytes" else None
         options.append(OptionField(field.name, kind, name, default, count, item, enum,
                                    default_constant, element, field.name in optional, docs.get(field.name),
-                                   wrapper=HANDLE_TYPES.get(field.type), struct_class=classes.get(field.name),
+                                   wrapper=wrapper_class(sdk, field.type), struct_class=classes.get(field.name),
                                    nullable=field.name in nullable, parallel=snake(parallel[field.name]) if field.name in parallel else None))
     return tuple(options)
 
@@ -582,9 +588,10 @@ def _union_option(field, by_name, enums, struct_name):
     return OptionField(field.name, "union", snake(field.name), None, None, None, tag=tag.name, union=tuple(members))
 
 
-def _handle_output(snake_name, c_type, var, key=None):
-    short = snake(HANDLE_TYPES[c_type].removeprefix("EOSG"))
-    return Output(None, var, key or short, c_type=c_type, wrapper=HANDLE_TYPES[c_type], converter=f"eosg_{snake_name}_{short}_to_wrapper")
+def _handle_output(sdk, snake_name, c_type, var, key=None):
+    wrapper = wrapper_class(sdk, c_type)
+    short = snake(wrapper.removeprefix("EOSG"))
+    return Output(None, var, key or short, c_type=c_type, wrapper=wrapper, converter=f"eosg_{snake_name}_{short}_to_wrapper")
 
 
 def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None):
@@ -620,7 +627,7 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None):
         if field.type in sdk.enums:
             raise SpecError(f"{info_name}.{field.name}: add {field.type} to the enums table of the spec")
         if field.type in CALLBACK_HANDLE_TYPES:
-            result.append(CallbackField(field.name, "handle", snake(field.name), handle=_handle_output(snake_name, field.type, field.name)))
+            result.append(CallbackField(field.name, "handle", snake(field.name), handle=_handle_output(sdk, snake_name, field.type, field.name)))
             continue
         kind = _kind(sdk, field.type, OUTPUT_KINDS)
         if kind is None:
@@ -826,9 +833,9 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
             raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length and key")
         sdk.define(buffer_length)
         out = Output(None, lower_first(params[2].name), key, c_type=buffer_length, length_type=params[3].type[:-1])
-    elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type[:-1] in HANDLE_TYPES:
+    elif declaration.result == "EOS_EResult" and len(params) == 3 and wrapper_class(sdk, params[2].type[:-1]):
         kind = "handle"
-        out = _handle_output(snake_name, params[2].type[:-1], lower_first(params[2].name), key)
+        out = _handle_output(sdk, snake_name, params[2].type[:-1], lower_first(params[2].name), key)
     elif declaration.result in USER_ID_TYPES and len(params) == 2:
         kind = "id"
         out = Output(None, "", "", None, USER_ID_TYPES[declaration.result])
@@ -1074,12 +1081,12 @@ def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual
 
 def _handle(sdk, iface_name, snake_name, c_type, table, where, structs, enums, constants):
     functions, skip = _take(table, where, ("functions",), ("skip",))
-    if c_type not in HANDLE_TYPES:
-        raise SpecError(f"{where}: {c_type} has no wrapper class, add it to HANDLE_TYPES")
+    if not wrapper_class(sdk, c_type):
+        raise SpecError(f"{where}: {c_type} is not a handle type with its own _Release function")
     release = _release(sdk, c_type, where)
     prefix = release.name.removesuffix("_Release")
     _check_coverage(sdk, prefix, c_type, _members(sdk, prefix, c_type, (release.name,)), functions, skip or {}, where)
-    owner = Owner(prefix, c_type, wrapper=HANDLE_TYPES[c_type])
+    owner = Owner(prefix, c_type, wrapper=wrapper_class(sdk, c_type))
     parsed = [_function(sdk, owner, iface_name, snake_name, f, t, f"{where}.functions.{f}", structs, enums, constants) for f, t in functions.items()]
     return Handle(c_type, prefix, owner.wrapper, release.header, release.name, tuple(sorted(parsed, key=lambda f: f.short_name)))
 

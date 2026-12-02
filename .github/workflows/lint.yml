@@ -33,3 +33,18 @@ jobs:
           persist-credentials: false
       - name: Check C++ formatting
         run: pipx run pre-commit run clang-format --all-files --show-diff-on-failure
+
+  unit-tests:
+    runs-on: ubuntu-24.04
+    name: 🧪 Generator unit tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -t . -v
