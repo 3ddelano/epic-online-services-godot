@@ -27,6 +27,7 @@ class Variable:
     type: str
     name: str
     members: tuple = ()
+    doc: tuple = field(default=(), compare=False)
 
 
 @dataclass(frozen=True)
@@ -129,6 +130,20 @@ def _function_doc(raw, start, end):
     return _doc(comments[-1].group(0))
 
 
+def _field_docs(raw, stripped):
+    docs, start, depth = {}, 0, 0
+    for i, char in enumerate(stripped):
+        depth += {"{": 1, "}": -1}.get(char, 0)
+        if char != ";" or depth:
+            continue
+        names = re.findall(r"(\w+)\s*(?:\[[^\]]*\])?\s*$", stripped[start:i])
+        if names:
+            brace = stripped.find("{", start, i)
+            docs[names[0]] = _doc(raw[start:brace if brace != -1 else i])
+        start = i + 1
+    return docs
+
+
 def _declaration(text, where):
     text = " ".join(text.split())
     match = DECLARATION.fullmatch(text)
@@ -191,14 +206,17 @@ def load(include_dir):
             doc = _function_doc(raw, previous, match.start())
             previous = match.end()
             _add(functions, name, Function(name, normalize_type(result), " ".join(params.split()), _params(params, f"{where}:{name}"), doc, where), where)
-        found = STRUCT.findall(source)
+        found = list(STRUCT.finditer(source))
         if len(found) != source.count("EOS_STRUCT("):
             raise SdkError(f"{where}: some EOS_STRUCT declarations did not parse")
-        for name, body in found:
+        for match in found:
+            name, body = match.groups()
             unions = {}
             body = UNION.sub(lambda m: _union(m, unions, f"{where}:{name}"), body)
             fields = tuple(_declaration(f, f"{where}:{name}") for f in body.split(";") if f.strip())
             fields = tuple(replace(f, members=unions[f.name]) if f.type == "union" else f for f in fields)
+            docs = _field_docs(raw[match.start(2):match.end(2)], stripped[match.start(2):match.end(2)])
+            fields = tuple(replace(f, doc=docs.get(f.name, ())) for f in fields)
             _add(structs, name, Struct(name, fields), where)
         found = CALLBACK.findall(source)
         if len(found) != source.count("EOS_DECLARE_CALLBACK("):

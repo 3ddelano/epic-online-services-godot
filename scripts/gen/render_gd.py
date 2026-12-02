@@ -57,6 +57,7 @@ def _options_class(function):
     if function.options:
         lines.append("")
         for option in function.options:
+            lines += _doc_lines((option.doc,) if option.doc else option.sdk_doc, "\t\t")
             if option.shape == "list":
                 lines.append(f"\t\t## Array of {_value_types(option.element.fields[0])}")
             elif option.element and not option.struct_class:
@@ -68,8 +69,6 @@ def _options_class(function):
                 lines.append(f"\t\t## Array of {ARRAY_ELEMENTS[option.type]}")
             if option.optional and option.type in NULLABLE_TYPES:
                 lines.append(f"\t\t## {GD_TYPES[option.type]}, or null when not available")
-            if option.doc:
-                lines.append(f"\t\t## {option.doc}")
             lines.append(f"\t\t{_var(option)}")
     if function.kind == "async":
         lines += ["", "\t\tvar client_data = null"]
@@ -92,11 +91,19 @@ def _struct_class(name, element):
     if element.fields:
         lines.append("")
     for field in element.fields:
-        lines.append(f"\t\t{_element_var(field)}")
+        lines += [*_doc_lines(field.doc, "\t\t"), f"\t\t{_element_var(field)}"]
     return lines
 
 
+def _doc_lines(lines, indent):
+    return [f"{indent}## {line or '[br]'}" for line in lines]
+
+
 def _interface_function(function):
+    return [*_doc_lines(function.doc, "\t\t"), *_function_body(function)]
+
+
+def _function_body(function):
     if function.kind == "remove_notify":
         return [
             f"\t\tstatic func {function.short_name}(notification_id: int) -> void:",
