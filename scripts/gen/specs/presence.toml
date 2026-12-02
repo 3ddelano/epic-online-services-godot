@@ -9,3 +9,12 @@ GetJoinInfo = { local_user_defaults = ["TargetUserId"], buffer_length = "EOS_PRE
 HasPresence = { local_user_defaults = ["TargetUserId"] }
 QueryPresence = { local_user_defaults = ["TargetUserId"] }
 SetPresence = {}
+
+[handles.EOS_HPresenceModification.functions]
+DeleteData = {}
+SetData = {}
+SetJoinInfo = {}
+SetRawRichText = {}
+SetStatus = {}
+SetTemplateData = {}
+SetTemplateId = {}

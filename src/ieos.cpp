@@ -98,7 +98,6 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(lobby_interface_rtc_room_connection_changed_callback);
 #include "gen/lobby_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(lobby_interface_send_lobby_native_invite_requested_callback);
-    IEOS_BIND_SIGNAL(lobby_search_find_callback);
 #include "gen/mods_interface_bind_signals.h"
     IEOS_BIND_SIGNAL(p2p_interface_incoming_packet_queue_full);
 #include "gen/p2p_interface_bind_signals.h"
@@ -120,7 +119,6 @@ void IEOS::_bind_methods() {
 #include "gen/rtc_data_interface_bind_signals.h"
 #include "gen/rtc_interface_bind_signals.h"
 #include "gen/sanctions_interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(session_search_find_callback);
     IEOS_BIND_SIGNAL(sessions_interface_join_session_accepted_callback);
     IEOS_BIND_SIGNAL(sessions_interface_leave_session_requested_callback);
     IEOS_BIND_SIGNAL(sessions_interface_send_session_native_invite_requested_callback);

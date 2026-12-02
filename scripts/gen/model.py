@@ -1,7 +1,7 @@
 import os
 import re
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from naming import lower_first, plural, singular, snake
 
@@ -23,7 +23,11 @@ CALLBACK_ARRAY_TYPES = {"EOS_ProductUserId*": "product_user_id_array"}
 CALLBACK_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "uint32_t": "int", "EOS_Bool": "bool", "float": "float", "EOS_EResult": "result"}
 STRUCT_TYPES = {"EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id", "const char*": "string", "EOS_Bool": "bool", "EOS_EResult": "enum",
                 "uint8_t": "value", "int32_t": "value", "uint32_t": "value", "int64_t": "value", "uint64_t": "value", "double": "value"}
-STRUCT_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array"}
+STRUCT_ARRAY_TYPES = {"const char**": "string_array", "const char* const*": "string_array", "const uint32_t*": "uint32_array"}
+VARIANT_UNIONS = {"EOS_EAttributeType": {"AsBool": "EOS_AT_BOOLEAN", "AsInt64": "EOS_AT_INT64", "AsDouble": "EOS_AT_DOUBLE", "AsUtf8": "EOS_AT_STRING"},
+                  "EOS_EPresenceModificationTemplateType": {"AsInt32": "EOS_PMT_INT", "AsStringId": "EOS_PMT_STRING"}}
+VARIANT_MEMBER_TYPES = {"int64_t": "int64", "int32_t": "int32", "double": "double", "EOS_Bool": "bool", "const char*": "string"}
+VARIANT_GODOT_TYPES = {"int64": "int", "int32": "int", "double": "float", "bool": "bool", "string": "String"}
 COUNT_TYPES = ("int32_t", "uint32_t")
 BYTES_TYPE = "const void*"
 BYTES_LENGTH_SUFFIXES = ("LengthBytes", "SizeBytes")
@@ -66,6 +70,13 @@ class SpecError(Exception):
 
 
 @dataclass(frozen=True)
+class VariantUnion:
+    tag: str
+    tag_type: str
+    members: tuple
+
+
+@dataclass(frozen=True)
 class OptionField:
     field: str
     type: str
@@ -83,6 +94,8 @@ class OptionField:
     wrapper: str | None = None
     struct_class: str | None = None
     nullable: bool = False
+    variant: VariantUnion | None = None
+    shape: str | None = None
 
 
 @dataclass(frozen=True)
@@ -94,6 +107,7 @@ class ElementField:
     optional: bool = False
     default_constant: int | None = None
     nullable: bool = False
+    variant: VariantUnion | None = None
 
 
 @dataclass(frozen=True)
@@ -121,6 +135,8 @@ class StructField:
     count: str | None = None
     item: str | None = None
     fields: tuple = ()
+    variant: VariantUnion | None = None
+    converter: str | None = None
 
 
 @dataclass(frozen=True)
@@ -140,6 +156,9 @@ class Struct:
     fields: tuple
     release: bool = True
     api_version: str | None = None
+    plain: bool = False
+    release_converter: str | None = None
+    level: int = 0
 
 
 @dataclass(frozen=True)
@@ -154,7 +173,7 @@ class Enum:
 
 @dataclass(frozen=True)
 class Output:
-    struct: Struct | None
+    struct: str | None
     var: str
     key: str
     enum: Enum | None = None
@@ -162,6 +181,7 @@ class Output:
     wrapper: str | None = None
     converter: str | None = None
     length_type: str = "int32_t"
+    api_version: str | None = None
 
 
 @dataclass(frozen=True)
@@ -188,10 +208,51 @@ class Function:
     release_handle: str | None = None
     pending: bool = False
     outs: tuple = ()
+    eos_function: str = ""
+    self_key: str | None = None
+    unwrap: bool = False
 
     @property
     def return_kind(self):
+        if self.unwrap:
+            return "id"
         return "result" if self.async_result else self.kind
+
+    @property
+    def params(self):
+        params = []
+        for option in self.options:
+            params += option.element.fields if option.type == "struct" else [option]
+        return tuple(params)
+
+
+@dataclass(frozen=True)
+class Owner:
+    eos_prefix: str
+    handle_type: str
+    godot_prefix: str | None = None
+    wrapper: str | None = None
+
+    @property
+    def is_handle(self):
+        return self.wrapper is not None
+
+    def godot_name(self, short_name):
+        return short_name if self.is_handle else f"{self.godot_prefix}_{short_name}"
+
+
+@dataclass(frozen=True)
+class Handle:
+    c_type: str
+    eos_prefix: str
+    wrapper: str
+    header: str
+    release: str
+    functions: tuple
+
+    @property
+    def snake_name(self):
+        return snake(self.wrapper.removeprefix("EOSG"))
 
 
 @dataclass(frozen=True)
@@ -206,6 +267,7 @@ class Interface:
     functions: tuple
     manual_members: tuple = ()
     manual_functions: tuple = ()
+    handles: tuple = ()
 
     @property
     def eos_prefix(self):
@@ -222,9 +284,12 @@ class Interface:
     @property
     def signal_names(self):
         names = [f"{self.godot_prefix}_{s}_callback" for s in self.signals]
-        names += [f"{f.godot_name}_callback" for f in self.functions if f.kind == "async"]
-        names += [f.signal for f in self.functions if f.kind == "notify"]
+        names += [f.signal for f in self.all_functions if f.kind in ("async", "notify")]
         return tuple(sorted(names))
+
+    @property
+    def all_functions(self):
+        return (*self.functions, *(f for h in self.handles for f in h.functions))
 
     @property
     def struct_classes(self):
@@ -232,8 +297,8 @@ class Interface:
 
     @property
     def wrappers(self):
-        outs = [f.out for f in self.functions if f.kind == "handle"]
-        outs += [c.handle for f in self.functions for c in f.callback if c.handle]
+        outs = [f.out for f in self.all_functions if f.kind == "handle"]
+        outs += [c.handle for f in self.all_functions for c in f.callback if c.handle]
         return tuple(sorted({o.converter: o for o in outs}.values(), key=lambda o: o.converter))
 
 
@@ -324,8 +389,12 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
     optional, defaults, nullable = nested or ((), {}, ())
     fields = []
     struct = sdk.struct(struct_name)
-    for field in struct.fields:
+    unions = _variant_unions(sdk, struct.fields, struct_name)
+    for field in _without_tags(struct.fields, unions):
         if field.name in SKIPPED_OPTION_FIELDS or (field.name.startswith("Reserved") and field.type == "void*"):
+            continue
+        if field.name in unions:
+            fields.append(ElementField(field.name, "variant", snake(field.name), variant=unions[field.name]))
             continue
         if field.type in enums:
             fields.append(ElementField(field.name, "enum", snake(field.name), enums[field.type]))
@@ -348,7 +417,7 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
     for name in nullable:
         if name not in optional or by_name[name].type != "string":
             raise SpecError(f"{where}: nullable {name!r} is not an optional string field of {struct_name}")
-    fields = [ElementField(f.field, f.type, f.name, f.enum, f.field in optional, defaults.get(f.field), f.field in nullable) for f in fields]
+    fields = [ElementField(f.field, f.type, f.name, f.enum, f.field in optional, defaults.get(f.field), f.field in nullable, f.variant) for f in fields]
     versioned = any(f.name == "ApiVersion" for f in struct.fields)
     return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields))
 
@@ -375,7 +444,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     for name in skip:
         if name not in {f.name for f in struct.fields}:
             raise SpecError(f"{where}: skip {name!r} is not a field of {struct_name}")
-    fields = [f for f in struct.fields
+    unions = _variant_unions(sdk, struct.fields, struct_name)
+    fields = [f for f in _without_tags(struct.fields, unions)
               if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED") and f.name not in skip]
     fields, lengths = _pair_bytes(fields, struct_name)
     struct_arrays = _counted_structs(sdk, fields)
@@ -416,6 +486,9 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             raise SpecError(f"{where}: nested defaults and nullable only apply to struct fields with a classes entry, not {name!r}")
     options = []
     for field in _ordered(fields, is_array):
+        if field.name in unions:
+            options.append(OptionField(field.name, "variant", snake(field.name), None, None, None, variant=unions[field.name]))
+            continue
         if field.type == "union":
             options.append(_union_option(field, by_name, enums, struct_name))
             continue
@@ -427,6 +500,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         element = _option_struct(sdk, iface_name, element_name, enums, nested, where) if element_name else None
         if element:
             kind = "struct_array" if field.name in struct_arrays else "struct"
+        if kind == "struct" and field.name in optional and any(f.type == "variant" for f in element.fields):
+            raise SpecError(f"{struct_name}.{field.name}: an optional struct cannot hold a value union, whose type check would fail while it is unset")
         if kind == "struct_array" and any(f.type not in ARRAY_ELEMENT_TYPES for f in element.fields):
             raise SpecError(f"{struct_name}.{field.name}: unsupported field type in an array of {element_name}")
         enum = enums.get(field.type)
@@ -518,6 +593,36 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None):
     return tuple(result)
 
 
+def _variant_unions(sdk, fields, where):
+    unions = {}
+    for field in fields:
+        tag = next((f for f in fields if f.name == f"{field.name}Type"), None) if field.type == "union" else None
+        mapping = VARIANT_UNIONS.get(sdk.resolve(tag.type)) if tag else None
+        if mapping is None:
+            continue
+        names = {m.name for m in field.members}
+        if names != set(mapping):
+            raise SpecError(f"{where}.{field.name}: union members {sorted(names)} do not match {sorted(mapping)}")
+        enum_members = {m.name for m in sdk.enum(sdk.resolve(tag.type))}
+        members = []
+        for member in field.members:
+            if member.type not in VARIANT_MEMBER_TYPES:
+                raise SpecError(f"{where}.{field.name}.{member.name}: unsupported union member type {member.type!r}")
+            if mapping[member.name] not in enum_members:
+                raise SpecError(f"{where}.{field.name}: {tag.type} has no member {mapping[member.name]}")
+            members.append((member.name, VARIANT_MEMBER_TYPES[member.type], mapping[member.name]))
+        variant_types = [VARIANT_GODOT_TYPES[kind] for _, kind, _ in members]
+        if len(set(variant_types)) != len(variant_types):
+            raise SpecError(f"{where}.{field.name}: two union members take the same Godot type, so a Variant cannot pick between them")
+        unions[field.name] = VariantUnion(tag.name, tag.type, tuple(members))
+    return unions
+
+
+def _without_tags(fields, unions):
+    tags = {u.tag for u in unions.values()}
+    return [f for f in fields if f.name not in tags]
+
+
 def _scalar_struct_field(sdk, field, enums, where):
     field_type = field.type if field.type in STRUCT_TYPES or field.type in enums else sdk.resolve(field.type)
     if field_type in STRUCT_TYPES:
@@ -529,80 +634,146 @@ def _scalar_struct_field(sdk, field, enums, where):
     return None
 
 
+def _variant_field(field, unions):
+    return StructField(field.name, "variant", snake(field.name), variant=unions[field.name]) if field.name in unions else None
+
+
 def _element_fields(sdk, struct_name, enums):
-    fields = [f for f in sdk.struct(struct_name).fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
+    struct = sdk.struct(struct_name)
+    unions = _variant_unions(sdk, struct.fields, struct_name)
+    fields = [f for f in _without_tags(struct.fields, unions) if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
     is_array = lambda f: sdk.resolve(f.type) in STRUCT_ARRAY_TYPES
     fields, counts = _pair_arrays(fields, is_array, struct_name)
     result = []
     for field in _ordered(fields, is_array):
         if is_array(field):
-            result.append(StructField(field.name, "string_array", snake(field.name), counts[field.name].name))
+            result.append(StructField(field.name, STRUCT_ARRAY_TYPES[sdk.resolve(field.type)], snake(field.name), counts[field.name].name))
             continue
-        scalar = _scalar_struct_field(sdk, field, enums, struct_name)
+        scalar = _variant_field(field, unions) or _scalar_struct_field(sdk, field, enums, struct_name)
         if scalar is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported array element type {field.type!r}")
         result.append(scalar)
     return tuple(result)
 
 
-def _struct(sdk, iface_name, snake_name, full_name, enums, release=True):
-    prefix = f"EOS_{iface_name}_"
-    if full_name != f"EOS_{iface_name}" and not full_name.startswith(prefix):
-        raise SpecError(f"{full_name}: output structs must belong to the {iface_name} interface")
-    if release:
-        sdk.function(f"{full_name}_Release")
-    short = iface_name if full_name == f"EOS_{iface_name}" else full_name[len(prefix):]
-    struct = sdk.struct(full_name)
-    fields = [f for f in struct.fields if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
-    is_struct_array = lambda f: _struct_pointer(sdk, f.type, const=False) is not None
-    is_string_array = lambda f: sdk.resolve(f.type) in STRUCT_ARRAY_TYPES
-    is_array = lambda f: is_struct_array(f) or is_string_array(f)
-    fields, counts = _pair_arrays(fields, is_array, full_name)
-    result = []
-    for field in _ordered(fields, is_array):
-        if is_struct_array(field):
-            key = plural(snake(field.name))
-            element = _struct_pointer(sdk, field.type, const=False)
-            result.append(StructField(field.name, "array", key, counts[field.name].name, singular(key), _element_fields(sdk, element, enums)))
-        elif is_string_array(field):
-            result.append(StructField(field.name, "string_array", snake(field.name), counts[field.name].name))
-        elif scalar := _scalar_struct_field(sdk, field, enums, full_name):
-            result.append(scalar)
+class _Structs:
+    def __init__(self, sdk, iface_name, snake_name, enums, handle_prefixes=()):
+        self.sdk, self.iface_name, self.snake_name, self.enums = sdk, iface_name, snake_name, enums
+        self.handle_prefixes = tuple(f"{p}_" for p in handle_prefixes)
+        self.models, self.uses, self.filled = {}, {}, set()
+
+    def use(self, full_name, release, fill=False):
+        if full_name not in self.models:
+            self.models[full_name] = self._model(full_name)
+        if release:
+            self.sdk.function(f"{full_name}_Release")
+        if fill:
+            self.filled.add(full_name)
+        self.uses.setdefault(full_name, set()).add(release)
+        model = self.models[full_name]
+        return model.release_converter if release else model.converter
+
+    def name(self, full_name):
+        return self.models[full_name].name
+
+    def _model(self, full_name):
+        sdk, iface_name = self.sdk, self.iface_name
+        prefix = f"EOS_{iface_name}_"
+        if full_name == f"EOS_{iface_name}":
+            short = iface_name
+        elif full_name.startswith(prefix):
+            short = full_name[len(prefix):]
+        elif full_name.startswith(self.handle_prefixes):
+            short = full_name[len("EOS_"):]
         else:
-            raise SpecError(f"{full_name}.{field.name}: unsupported output field type {field.type!r}")
-    var = snake(short)
-    if not release:
-        versioned = any(f.name == "ApiVersion" for f in struct.fields)
-        return Struct(short, full_name, var, f"eosg_{snake_name}_{var}_to_dict", tuple(result), False,
-                      _api_version(sdk, iface_name, full_name) if versioned else None)
-    return Struct(short, full_name, var, f"eosg_{snake_name}_{var}_to_dict_and_release", tuple(result))
+            raise SpecError(f"{full_name}: output structs must belong to the {iface_name} interface or one of its handles")
+        struct = sdk.struct(full_name)
+        unions = _variant_unions(sdk, struct.fields, full_name)
+        fields = [f for f in _without_tags(struct.fields, unions) if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
+        pointer = lambda f: _struct_pointer(sdk, f.type, const=False)
+        counts_of = lambda f: (f"{f.name}Count", f"{singular(f.name)}Count")
+        struct_arrays = {f.name for i, f in enumerate(fields) if pointer(f) and any(
+            0 <= j < len(fields) and fields[j].name in counts_of(f) and fields[j].type in COUNT_TYPES for j in (i - 1, i + 1))}
+        is_struct_array = lambda f: f.name in struct_arrays
+        is_string_array = lambda f: sdk.resolve(f.type) in STRUCT_ARRAY_TYPES
+        is_array = lambda f: is_struct_array(f) or is_string_array(f)
+        fields, counts = _pair_arrays(fields, is_array, full_name)
+        result, level = [], 0
+        for field in _ordered(fields, is_array):
+            if is_struct_array(field):
+                key = plural(snake(field.name))
+                element = pointer(field)
+                result.append(StructField(field.name, "array", key, counts[field.name].name, singular(key), _element_fields(sdk, element, self.enums)))
+            elif is_string_array(field):
+                result.append(StructField(field.name, STRUCT_ARRAY_TYPES[sdk.resolve(field.type)], snake(field.name), counts[field.name].name))
+            elif pointer(field):
+                converter = self.use(pointer(field), release=False)
+                level = max(level, self.models[pointer(field)].level + 1)
+                result.append(StructField(field.name, "struct", snake(field.name), converter=converter))
+            elif scalar := _variant_field(field, unions) or _scalar_struct_field(sdk, field, self.enums, full_name):
+                result.append(scalar)
+            else:
+                raise SpecError(f"{full_name}.{field.name}: unsupported output field type {field.type!r}")
+        var = snake(short)
+        return Struct(short, full_name, var, f"eosg_{self.snake_name}_{var}_to_dict", tuple(result), False,
+                      release_converter=f"eosg_{self.snake_name}_{var}_to_dict_and_release", level=level)
+
+    def api_version(self, full_name):
+        if not any(f.name == "ApiVersion" for f in self.sdk.struct(full_name).fields):
+            return None
+        return _api_version(self.sdk, self.iface_name, full_name)
+
+    def done(self):
+        structs = [replace(m, release=True in self.uses[n], plain=False in self.uses[n], api_version=self.api_version(n) if n in self.filled else None)
+                   for n, m in self.models.items()]
+        return tuple(sorted(structs, key=lambda s: (s.level, s.release_converter if s.release else s.converter)))
 
 
-def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, constants):
-    godot_prefix = f"{snake_name}_interface"
-    (local_user_defaults, defaults, optional, docs, key, options_class, default_options, signal, buffer_length, skip, null_result, rename,
-     release_handle, classes, nullable, pending) = _take(
-        table, where, optional=("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options",
-                                "signal", "buffer_length", "skip", "null_result", "rename", "release_handle", "classes", "nullable",
-                                "pending"))
-    eos_name = f"EOS_{iface_name}_{name}"
+FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "signal", "buffer_length",
+                 "skip", "null_result", "rename", "release_handle", "classes", "nullable", "pending", "api_version")
+ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
+OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "default_options", "classes")
+PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
+               "enum", "result", "bool", "float", "variant", "vec3f", "quat", "string_array", "product_user_id_array", "uint32_array",
+               "struct_array", "bytes", "struct")
+
+
+def _spec(table, where, keys):
+    _take(table, where, optional=keys)
+    return {k: table.get(k) for k in keys}
+
+
+def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, enums, constants):
+    eos_name = f"{owner.eos_prefix}_{name}"
     declaration = sdk.function(eos_name)
     params = declaration.params
-    if (declaration.result == "void" and len(params) == 2 and params[0].type == f"EOS_H{iface_name}"
+    handle_type = owner.handle_type
+    if (not owner.is_handle and declaration.result == "void" and len(params) == 2 and params[0].type == handle_type
             and params[1].type == NOTIFICATION_ID):
         if table:
             raise SpecError(f"{where}: a function that takes only a notification id has no keys")
         short_name = snake(name)
         return Function(name=name, kind="remove_notify", options_struct="", api_version="", short_name=short_name,
-                        godot_name=f"{godot_prefix}_{short_name}", options=(), callback=(), callback_info=None, out=None)
-    if params and params[0].type == f"EOS_H{iface_name}" and not any(OPTIONS_PARAM.fullmatch(p.type) for p in params[1:]):
-        return _args_function(sdk, declaration, name, godot_prefix, table, where, enums)
-    if len(params) < 2 or params[0].type != f"EOS_H{iface_name}" or not OPTIONS_PARAM.fullmatch(params[1].type):
-        raise SpecError(f"{eos_name}: expected (EOS_H{iface_name} Handle, const EOS_*Options* Options, ...)")
-    if null_result is not None:
+                        godot_name=owner.godot_name(short_name), options=(), callback=(), callback_info=None, out=None,
+                        eos_function=eos_name)
+    if params and params[0].type == handle_type and not any(OPTIONS_PARAM.fullmatch(p.type) for p in params[1:]):
+        return _args_function(sdk, owner, declaration, name, table, where, enums)
+    if len(params) < 2 or params[0].type != handle_type or not OPTIONS_PARAM.fullmatch(params[1].type):
+        raise SpecError(f"{eos_name}: expected ({handle_type} Handle, const EOS_*Options* Options, ...)")
+    spec = _spec(table, where, FUNCTION_KEYS)
+    key, buffer_length, signal, pending = spec["key"], spec["buffer_length"], spec["signal"], spec["pending"]
+    if spec["null_result"] is not None:
         raise SpecError(f"{where}: null_result only applies to functions without an Options struct")
+    if owner.is_handle:
+        used = [k for k in OPTIONS_ONLY_KEYS if spec[k] is not None]
+        if used:
+            raise SpecError(f"{where}: {used} only apply to functions that take an Options object, not to handle methods")
     options_struct = params[1].type[len("const "):-1]
-    api_version = _api_version(sdk, iface_name, options_struct, "Options")
+    if spec["api_version"] is not None:
+        sdk.define(spec["api_version"])
+        api_version = spec["api_version"]
+    else:
+        api_version = _api_version(sdk, owner.eos_prefix.removeprefix("EOS_"), options_struct, "Options")
     out, callback, callback_info, return_enum, outs = None, (), None, None, []
     if (declaration.result in COUNT_RESULTS or declaration.result in enums) and len(params) == 2:
         kind = "count"
@@ -626,22 +797,15 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
     elif declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("**"):
         kind = "copy"
         struct_name = params[2].type[:-2]
-        if struct_name not in structs:
-            structs[struct_name] = _struct(sdk, iface_name, snake_name, struct_name, enums)
-        struct = structs[struct_name]
-        if not struct.release:
-            raise SpecError(f"{eos_name}: {struct_name} is both copied and filled by value")
-        out = Output(struct, lower_first(params[2].name), key or snake(struct.name))
+        converter = structs.use(struct_name, release=True)
+        out = Output(struct_name, lower_first(params[2].name), key or snake(structs.name(struct_name)), converter=converter)
     elif (declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("*")
           and params[2].type[:-1] in sdk.structs):
         kind = "fill"
         struct_name = params[2].type[:-1]
-        if struct_name not in structs:
-            structs[struct_name] = _struct(sdk, iface_name, snake_name, struct_name, enums, release=False)
-        struct = structs[struct_name]
-        if struct.release:
-            raise SpecError(f"{eos_name}: {struct_name} is both copied and filled by value")
-        out = Output(struct, lower_first(params[2].name), key or snake(struct.name))
+        converter = structs.use(struct_name, release=False, fill=True)
+        out = Output(struct_name, lower_first(params[2].name), key or snake(structs.name(struct_name)), converter=converter,
+                     api_version=structs.api_version(struct_name))
     elif declaration.result == "EOS_EResult" and len(params) >= 3 and all(_is_get_param(sdk, p) for p in params[2:]):
         kind = "get"
         if key and len(params) > 3:
@@ -658,7 +822,7 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
           and params[3].type.removeprefix("const ") in sdk.callbacks):
         kind = "notify" if declaration.result == NOTIFICATION_ID else "async"
         callback_info = sdk.callbacks[params[3].type.removeprefix("const ")]
-        inputs = {(f.name, f.type) for f in sdk.struct(options_struct).fields} if kind == "async" else set()
+        inputs = {(f.name, f.type) for f in sdk.struct(options_struct).fields} if kind == "async" and not owner.is_handle else set()
         callback = _callback(sdk, iface_name, snake_name, callback_info, enums, inputs)
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
@@ -670,45 +834,85 @@ def _function(sdk, iface_name, snake_name, name, table, where, structs, enums, c
         raise SpecError(f"{where}: signal only applies to AddNotify functions")
     if pending is not None and (kind != "async" or not isinstance(pending, bool)):
         raise SpecError(f"{where}: pending must be true or false, and only applies to async functions")
-    if kind == "notify" and not name.startswith("AddNotify"):
-        raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify*")
-    options = _options(sdk, iface_name, options_struct, tuple(local_user_defaults or ()), defaults or {},
-                       tuple(optional or ()), docs or {}, constants, enums, where, tuple(skip or ()), classes, tuple(nullable or ()))
+    if kind == "notify" and (owner.is_handle or not name.startswith("AddNotify")):
+        raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify* and to belong to an interface")
+    options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
+                       tuple(spec["optional"] or ()), spec["docs"] or {}, constants, enums, where, tuple(spec["skip"] or ()),
+                       spec["classes"], tuple(spec["nullable"] or ()))
+    if owner.is_handle:
+        options = _param_options(options, where)
     released = None
-    if release_handle is not None:
-        released = next((o for o in options if o.field == release_handle and o.type == "anticheat_handle"), None)
+    if spec["release_handle"] is not None:
+        released = next((o for o in options if o.field == spec["release_handle"] and o.type == "anticheat_handle"), None)
         if released is None:
-            raise SpecError(f"{where}: release_handle {release_handle!r} is not an anti-cheat handle field of {options_struct}")
+            raise SpecError(f"{where}: release_handle {spec['release_handle']!r} is not an anti-cheat handle field of {options_struct}")
         if kind != "result":
             raise SpecError(f"{where}: release_handle only applies to functions that return an EOS_EResult")
     callback_fields = {f.name for f in sdk.struct(callback_info).fields} if callback_info else set()
-    short_name = rename or snake(name)
-    return Function(
+    short_name = spec["rename"] or snake(name)
+    godot_name = owner.godot_name(short_name)
+    if kind == "notify":
+        signal = signal or f"{owner.godot_prefix}_{snake(name.removeprefix('AddNotify'))}"
+    elif kind == "async" and owner.is_handle:
+        signal = f"{snake(owner.wrapper.removeprefix('EOSG'))}_{short_name}_callback"
+    elif kind == "async":
+        signal = f"{godot_name}_callback"
+    function = Function(
         name=name,
         kind=kind,
         options_struct=options_struct,
         api_version=api_version,
         short_name=short_name,
-        godot_name=f"{godot_prefix}_{short_name}",
+        godot_name=godot_name,
         options=options,
         callback=callback,
         callback_info=callback_info,
         out=out,
         return_enum=return_enum,
-        options_class=options_class or f"{name}Options",
-        default_options=bool(default_options),
+        options_class=spec["options_class"] or f"{name}Options",
+        default_options=bool(spec["default_options"]),
         async_result=kind == "async" and declaration.result == "EOS_EResult",
-        signal=(signal or f"{godot_prefix}_{snake(name.removeprefix('AddNotify'))}") if kind == "notify" else None,
+        signal=signal,
         callback_result=kind == "async" or "ResultCode" in callback_fields,
         off_thread=kind == "notify" and OFF_THREAD_NOTE in " ".join(declaration.doc),
         release_handle=released.name if released else None,
         pending=bool(pending),
         outs=tuple(outs),
+        eos_function=eos_name,
+        self_key=snake(owner.wrapper.removeprefix("EOSG")) if owner.is_handle and kind == "async" else None,
     )
+    if owner.is_handle:
+        names = [p.name for p in function.params]
+        duplicates = sorted({n for n in names if names.count(n) > 1})
+        if duplicates:
+            raise SpecError(f"{where}: parameters {duplicates} appear more than once once nested structs are flattened")
+    return function
 
 
-def _args_function(sdk, declaration, name, godot_prefix, table, where, enums):
-    key, buffer_length, null_result = _take(table, where, optional=("key", "buffer_length", "null_result"))
+def _param_options(options, where):
+    result = []
+    for option in options:
+        if option.type not in PARAM_KINDS:
+            raise SpecError(f"{where}.{option.field}: {option.type} fields are not supported as handle method parameters")
+        if option.type == "struct" and option.optional:
+            raise SpecError(f"{where}.{option.field}: an optional struct cannot be flattened into handle method parameters")
+        if option.type == "struct":
+            unsupported = [f.field for f in option.element.fields if f.type not in PARAM_KINDS]
+            if unsupported:
+                raise SpecError(f"{where}.{option.field}: fields {unsupported} are not supported as handle method parameters")
+        if option.type == "struct_array":
+            names = sorted(f.field for f in option.element.fields)
+            if names == ["Key", "Value"] and all(f.type == "string" for f in option.element.fields):
+                option = replace(option, shape="map")
+            elif len(names) == 1:
+                option = replace(option, shape="list")
+        result.append(option)
+    return tuple(result)
+
+
+def _args_function(sdk, owner, declaration, name, table, where, enums):
+    spec = _spec(table, where, ARGS_FUNCTION_KEYS)
+    key, buffer_length, null_result, unwrap = spec["key"], spec["buffer_length"], spec["null_result"], spec["unwrap"]
     params = list(declaration.params[1:])
     out_id = params[-1] if params and params[-1].type[:-1] in USER_ID_TYPES and params[-1].type.endswith("*") else None
     if out_id:
@@ -731,15 +935,19 @@ def _args_function(sdk, declaration, name, godot_prefix, table, where, enums):
         args.append(Arg(snake(param.name), ARG_TYPES[type_], "local_user" if param.name == LOCAL_USER else None))
     args = [a if all(b.default for b in args[i:]) else Arg(a.name, a.type, enum=a.enum) for i, a in enumerate(args)]
     return_enum = enums.get(declaration.result)
-    if (key or buffer_length) and not buffer:
-        raise SpecError(f"{where}: key and buffer_length only apply to functions that fill a string buffer")
+    if (key or buffer_length or unwrap) and not buffer:
+        raise SpecError(f"{where}: key, buffer_length and unwrap only apply to functions that fill a string buffer")
+    if unwrap is not None and not isinstance(unwrap, bool):
+        raise SpecError(f"{where}: unwrap must be true or false")
+    if unwrap and key:
+        raise SpecError(f"{where}: an unwrapped string buffer returns the string itself and takes no key")
     if null_result is not None and (return_enum is None or null_result not in return_enum.c_names):
         raise SpecError(f"{where}: null_result must name a member of the enum the function returns")
     if buffer and declaration.result == "EOS_EResult":
-        if not buffer_length or not key:
-            raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length and key")
+        if not buffer_length or not (key or unwrap):
+            raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length, and key unless it is unwrapped")
         sdk.define(buffer_length)
-        kind, out = "buffer", Output(None, lower_first(buffer.name), key, c_type=buffer_length, length_type=length_type)
+        kind, out = "buffer", Output(None, lower_first(buffer.name), key or "", c_type=buffer_length, length_type=length_type)
     elif buffer:
         raise SpecError(f"{where}: a string buffer needs an EOS_EResult return")
     elif out_id and declaration.result == "EOS_EResult":
@@ -757,10 +965,39 @@ def _args_function(sdk, declaration, name, godot_prefix, table, where, enums):
         kind, out = "result", None
     else:
         raise SpecError(f"{where}: unsupported return type {declaration.result} for a function without an Options struct")
-    short_name = snake(name)
+    if owner.is_handle:
+        args = [Arg(a.name, a.type, enum=a.enum) for a in args]
+    short_name = spec["rename"] or snake(name)
     return Function(name=name, kind=kind, options_struct="", api_version="", short_name=short_name,
-                    godot_name=f"{godot_prefix}_{short_name}", options=(), callback=(), callback_info=None, out=out,
-                    return_enum=return_enum, args=tuple(args), null_result=null_result)
+                    godot_name=owner.godot_name(short_name), options=(), callback=(), callback_info=None, out=out,
+                    return_enum=return_enum, args=tuple(args), null_result=null_result, eos_function=declaration.name,
+                    unwrap=bool(unwrap))
+
+
+def _release(sdk, c_type, where):
+    releases = [f for n, f in sdk.functions.items() if n.endswith("_Release") and len(f.params) == 1 and f.params[0].type == c_type]
+    if len(releases) != 1:
+        raise SpecError(f"{where}: expected exactly one *_Release function that takes {c_type}, found {len(releases)}")
+    return releases[0]
+
+
+def _handle(sdk, iface_name, snake_name, c_type, table, where, structs, enums, constants):
+    functions, skip = _take(table, where, ("functions",), ("skip",))
+    if c_type not in HANDLE_TYPES:
+        raise SpecError(f"{where}: {c_type} has no wrapper class, add it to HANDLE_TYPES")
+    release = _release(sdk, c_type, where)
+    prefix = release.name.removesuffix("_Release")
+    members = {n[len(prefix) + 1:] for n, f in sdk.functions.items()
+               if n.startswith(f"{prefix}_") and f.params and f.params[0].type == c_type and n != release.name}
+    skip = set(skip or ())
+    listed = set(functions)
+    for problem, names in (("not functions of", (listed | skip) - members), ("both listed and skipped in", listed & skip),
+                           ("neither listed nor skipped in", members - listed - skip)):
+        if names:
+            raise SpecError(f"{where}: {sorted(names)} are {problem} {c_type}")
+    owner = Owner(prefix, c_type, wrapper=HANDLE_TYPES[c_type])
+    parsed = [_function(sdk, owner, iface_name, snake_name, f, t, f"{where}.functions.{f}", structs, enums, constants) for f, t in functions.items()]
+    return Handle(c_type, prefix, owner.wrapper, release.header, release.name, tuple(sorted(parsed, key=lambda f: f.short_name)))
 
 
 def _constant(sdk, name, define, where):
@@ -796,7 +1033,7 @@ def _enum(sdk, name, c_type, where):
 
 
 def _shared_enum(sdk, name, c_type, where):
-    if c_type not in sdk.enums and c_type not in sdk.macro_enums and sdk.typedefs.get(c_type) not in SHARED_ENUM_BASES:
+    if sdk.resolve(c_type) not in sdk.enums and c_type not in sdk.macro_enums and sdk.typedefs.get(c_type) not in SHARED_ENUM_BASES:
         raise SpecError(f"{where}.{name}: {c_type} is neither an SDK enum nor an integer typedef")
     return Enum(name, c_type, (), (), shared=True)
 
@@ -805,8 +1042,9 @@ def load(path, sdk):
     with open(path, "rb") as f:
         table = tomllib.load(f)
     where = path.name
-    name, functions, handle, prefix, signals, constants, enums, shared_enums = _take(
-        table, where, ("name", "functions"), ("handle", "prefix", "signals", "constants", "enums", "shared_enums"))
+    name, functions, handle, prefix, signals, constants, enums, shared_enums, handles = _take(
+        table, where, ("name", "functions"), ("handle", "prefix", "signals", "constants", "enums", "shared_enums", "handles"))
+    handles = handles or {}
     snake_name = prefix or snake(name)
     godot_prefix = f"{snake_name}_interface"
     for signal in signals or ():
@@ -814,9 +1052,12 @@ def load(path, sdk):
     parsed_enums = tuple(_enum(sdk, n, c, f"{where}.enums") for n, c in (enums or {}).items())
     shared = tuple(_shared_enum(sdk, n, c, f"{where}.shared_enums") for n, c in (shared_enums or {}).items())
     by_type = {e.c_type: e for e in (*parsed_enums, *shared)}
-    structs = {}
-    parsed = [_function(sdk, name, snake_name, f, t, f"{where}.functions.{f}", structs, by_type, set(constants or {}))
+    structs = _Structs(sdk, name, snake_name, by_type, [_release(sdk, c, f"{where}.handles.{c}").name.removesuffix("_Release") for c in handles])
+    owner = Owner(f"EOS_{name}", f"EOS_H{name}", godot_prefix)
+    parsed = [_function(sdk, owner, name, snake_name, f, t, f"{where}.functions.{f}", structs, by_type, set(constants or {}))
               for f, t in functions.items()]
+    parsed_handles = tuple(_handle(sdk, name, snake_name, c, t, f"{where}.handles.{c}", structs, by_type, set(constants or {}))
+                           for c, t in sorted(handles.items()))
     _check_classes(parsed, where)
     manual_members, manual_functions = _manual(path.with_suffix(".gd"), name, parsed)
     return Interface(
@@ -826,10 +1067,11 @@ def load(path, sdk):
         gd_constants=tuple(_constant(sdk, n, d, f"{where}.constants") for n, d in (constants or {}).items()),
         enums=parsed_enums,
         signals=tuple(snake(SIGNAL_VERB.sub("", s)) for s in signals or ()),
-        structs=tuple(sorted(structs.values(), key=lambda s: s.converter)),
+        structs=structs.done(),
         functions=tuple(sorted(parsed, key=lambda f: f.godot_name)),
         manual_members=manual_members,
         manual_functions=manual_functions,
+        handles=parsed_handles,
     )
 
 

@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 from naming import plural, singular, snake
 
 
@@ -13,6 +15,21 @@ RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary"}
 
 
+@dataclass(frozen=True)
+class Ctx:
+    handle: str
+    cls: str = "IEOS"
+    anticheat_handles: str | None = None
+    params: bool = False
+
+    def get(self, name):
+        return f"p_{name}" if self.params else f'p_options->get("{name}")'
+
+    @property
+    def ieos(self):
+        return "" if self.cls == "IEOS" else "IEOS::get_singleton()->"
+
+
 def _indent(lines, depth=1):
     return [INDENT * depth + line if line else line for line in lines]
 
@@ -22,7 +39,7 @@ def _file(lines):
 
 
 def _failure(function):
-    if function.kind in ("copy", "fill", "get", "buffer", "handle", "id_result"):
+    if function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result"):
         return "{}"
     if function.kind == "count" and function.null_result:
         return f"static_cast<int>({function.return_enum.c_type}::{function.null_result})"
@@ -30,7 +47,7 @@ def _failure(function):
         return "0"
     if function.return_kind == "result":
         return "static_cast<int>(EOS_EResult::EOS_InvalidState)"
-    if function.kind == "id":
+    if function.return_kind == "id":
         return '""'
     if function.kind == "bool":
         return "false"
@@ -46,39 +63,46 @@ def _fail_null(function, value, message=None):
     return f'ERR_FAIL_NULL_MSG({value}, "{message}");' if failure is None else f'ERR_FAIL_NULL_V_MSG({value}, {failure}, "{message}");'
 
 
-def _guard(iface, function):
-    return _fail_null(function, iface.handle)
+def _fail_msg(function, message):
+    failure = "static_cast<int>(EOS_EResult::EOS_InvalidParameters)" if function.return_kind == "result" else _failure(function)
+    return f'ERR_FAIL_MSG("{message}");' if failure is None else f'ERR_FAIL_V_MSG({failure}, "{message}");'
 
 
-def _option_locals(option, function):
+def _guard(ctx, function):
+    return _fail_null(function, ctx.handle)
+
+
+def _option_locals(ctx, option, function):
     n = option.name
     if option.type == "handle":
         where = f"{function.options_class}.{n}"
         return [
-            f'Ref<{option.wrapper}> {n} = Object::cast_to<{option.wrapper}>(p_options->get("{n}"));',
+            f"Ref<{option.wrapper}> {n} = Object::cast_to<{option.wrapper}>({ctx.get(n)});",
             _fail_null(function, n, f"{where} is null."),
             _fail_null(function, f"{n}->get_internal()", f"{where} has no EOS handle."),
         ]
     if option.type in ("string", "product_user_id", "epic_account_id", "union", "anticheat_handle"):
-        return [f'CharString {n} = VARIANT_TO_CHARSTRING(p_options->get("{n}"));']
+        return [f"CharString {n} = VARIANT_TO_CHARSTRING({ctx.get(n)});"]
     if option.type in ("string_array", "struct_array", "product_user_id_array", "uint32_array"):
-        return [f'Array p_{n} = p_options->get("{n}");', f"int {n}_count = p_{n}.size();"]
+        declare = [] if ctx.params else [f"Array p_{n} = {ctx.get(n)};"]
+        return [*declare, f"int {n}_count = p_{n}.size();"]
     if option.type == "bytes":
-        return [f'PackedByteArray {n} = p_options->get("{n}");']
+        return [f"PackedByteArray {n} = {ctx.get(n)};"]
     if option.type in VECTOR_TYPES:
         c_type, helper = VECTOR_TYPES[option.type]
         if option.optional:
-            return [f'Variant p_{n} = p_options->get("{n}");', f"{c_type} {n} = {helper}(p_{n});"]
-        return [f'{c_type} {n} = {helper}(p_options->get("{n}"));']
+            declare = [] if ctx.params else [f"Variant p_{n} = {ctx.get(n)};"]
+            return [*declare, f"{c_type} {n} = {helper}(p_{n});"]
+        return [f"{c_type} {n} = {helper}({ctx.get(n)});"]
     if option.type == "struct":
-        lines = [f'{"Variant" if option.struct_class else "Dictionary"} p_{n} = p_options->get("{n}");']
+        lines = [] if ctx.params else [f'{"Variant" if option.struct_class else "Dictionary"} p_{n} = {ctx.get(n)};']
         if option.optional and option.struct_class:
-            filled = " || ".join(f"{_struct_get(option, f.name)}.booleanize()" for f in option.element.fields)
+            filled = " || ".join(f"{_struct_get(ctx, option, f.name)}.booleanize()" for f in option.element.fields)
             lines.append(f"bool has_{n} = {filled};")
         elif option.optional:
             lines.append(f"bool has_{n} = !p_{n}.is_empty();")
         for f in option.element.fields:
-            source = _struct_get(option, f.name)
+            source = _struct_get(ctx, option, f.name)
             if f.type in ("string", "anticheat_handle", *USER_ID_C_TYPES):
                 lines.append(f"CharString {n}_{f.name} = VARIANT_TO_CHARSTRING({source});")
             elif f.type in VECTOR_TYPES:
@@ -92,7 +116,9 @@ def _dict_get(dictionary, key):
     return f'{dictionary}.get("{key}", Variant())'
 
 
-def _struct_get(option, key):
+def _struct_get(ctx, option, key):
+    if ctx.params:
+        return f"p_{key}"
     if option.struct_class:
         return f'p_{option.name}.get("{key}")'
     return _dict_get(f"p_{option.name}", key)
@@ -105,21 +131,52 @@ def _element_value(field, source):
         return f"static_cast<{field.enum.c_type}>(static_cast<int>({source}))"
     if field.type == "int32":
         return f"static_cast<int32_t>(static_cast<int>({source}))"
-    return f"static_cast<uint32_t>(static_cast<int>({source}))"
+    if field.type == "uint32":
+        return f"static_cast<uint32_t>(static_cast<int>({source}))"
+    raise ValueError(f"no element conversion for {field.type!r}")
+
+
+VARIANT_TYPES = {"bool": ("Variant::BOOL", "bool"), "int64": ("Variant::INT", "int"), "int32": ("Variant::INT", "int"),
+                 "double": ("Variant::FLOAT", "float"), "string": ("Variant::STRING", "String")}
+VARIANT_ASSIGN = {"bool": "static_cast<bool>({}) ? EOS_TRUE : EOS_FALSE", "int64": "static_cast<int64_t>({})",
+                  "int32": "static_cast<int32_t>(static_cast<int64_t>({}))", "double": "static_cast<double>({})"}
+
+
+def _variant_assignments(function, target, field_name, union, source, holder):
+    lines = [f"CharString {holder};"]
+    for i, (member, kind, tag) in enumerate(union.members):
+        check = f"{source}.get_type() == {VARIANT_TYPES[kind][0]}"
+        if kind == "string":
+            check += f" || {source}.get_type() == Variant::STRING_NAME"
+            value = [f"{holder} = VARIANT_TO_CHARSTRING({source});", f"{target}.{field_name}.{member} = {holder}.get_data();"]
+        else:
+            value = [f"{target}.{field_name}.{member} = {VARIANT_ASSIGN[kind].format(source)};"]
+        lines += [f"{'} else ' if i else ''}if ({check}) {{", f"{INDENT}{target}.{union.tag} = {union.tag_type}::{tag};", *_indent(value)]
+    names = [VARIANT_TYPES[kind][1] for _, kind, _ in union.members]
+    expected = " or ".join([", ".join(dict.fromkeys(names[:-1])), names[-1]] if len(names) > 1 else names)
+    return [*lines, "} else {", f"{INDENT}{_fail_msg(function, f'{field_name.lower()} must be {expected}.')}", "}"]
 
 
 def _struct_array_setup(option):
     n, item, element = option.name, f"p_{option.item}", option.element
     strings = [f for f in element.fields if f.type == "string"]
-    loop = [f"Dictionary {item} = p_{n}[i];"]
-    loop += [f'PERSISTENT_CHAR_ARRAY_SET({plural(f.name)}, {f.name}_charstrings, i, {_dict_get(item, f.name)});' for f in strings]
+    prelude, loop = [], []
+    if option.shape == "map":
+        prelude = [f"Array {n}_keys = p_{n}.keys();"]
+        sources = {"key": f"{n}_keys[i]", "value": f"p_{n}[{n}_keys[i]]"}
+    elif option.shape == "list":
+        sources = {element.fields[0].name: f"p_{n}[i]"}
+    else:
+        loop = [f"Dictionary {item} = p_{n}[i];"]
+        sources = {f.name: _dict_get(item, f.name) for f in element.fields}
+    loop += [f'PERSISTENT_CHAR_ARRAY_SET({plural(f.name)}, {f.name}_charstrings, i, {sources[f.name]});' for f in strings]
     if element.api_version:
         loop.append(f"{n}[i].ApiVersion = {element.api_version};")
     for field in element.fields:
-        source = _dict_get(item, field.name)
-        value = f"{plural(field.name)}[i]" if field.type == "string" else _element_value(field, source)
+        value = f"{plural(field.name)}[i]" if field.type == "string" else _element_value(field, sources[field.name])
         loop.append(f"{n}[i].{field.field} = {value};")
     return [
+        *prelude,
         f"LocalVector<{element.c_type}> {n};",
         f"{n}.resize({n}_count);",
         *[f"PERSISTENT_CHAR_ARRAY_CREATE({plural(f.name)}, {f.name}_charstrings, {n}_count)" for f in strings],
@@ -129,7 +186,7 @@ def _struct_array_setup(option):
     ]
 
 
-def _option_setup(iface, option):
+def _option_setup(ctx, option, function):
     if option.type == "struct_array":
         return _struct_array_setup(option)
     if option.type == "struct":
@@ -145,13 +202,16 @@ def _option_setup(iface, option):
             if field.type == "string":
                 value = f"{local}.get_data()"
             elif field.type == "anticheat_handle":
-                value = f"_anticheat_id_to_handle({iface.anticheat_handles}, {local})"
+                value = f"_anticheat_id_to_handle({ctx.anticheat_handles}, {local})"
             elif field.type in USER_ID_C_TYPES:
                 value = _id_value(field.type, local)
             elif field.type in VECTOR_TYPES:
                 value = f"&{local}"
+            elif field.type == "variant":
+                lines += _variant_assignments(function, n, field.field, field.variant, _struct_get(ctx, option, field.name), f"{local}_string")
+                continue
             else:
-                value = _element_value(field, _struct_get(option, field.name))
+                value = _element_value(field, _struct_get(ctx, option, field.name))
             lines.append(f"{n}.{field.field} = {value};")
         return lines
     if option.type == "uint32_array":
@@ -183,7 +243,7 @@ def _option_setup(iface, option):
     ]
 
 
-def _option_assignments(iface, option):
+def _option_assignments(ctx, option, function):
     n, target = option.name, f"options.{option.field}"
     if option.type == "string" and option.optional:
         return [f"if ({n}.length() != 0) {{", f"{INDENT}{target} = {n}.get_data();", "}"]
@@ -196,19 +256,19 @@ def _option_assignments(iface, option):
     if option.type == "union":
         return []
     if option.type == "uint32":
-        return [f'{target} = static_cast<uint32_t>(static_cast<int>(p_options->get("{n}")));']
+        return [f'{target} = static_cast<uint32_t>(static_cast<int>({ctx.get(n)}));']
     if option.type == "uint16":
-        return [f'{target} = static_cast<uint16_t>(static_cast<int>(p_options->get("{n}")));']
+        return [f'{target} = static_cast<uint16_t>(static_cast<int>({ctx.get(n)}));']
     if option.type == "int32":
-        return [f'{target} = static_cast<int32_t>(static_cast<int>(p_options->get("{n}")));']
+        return [f'{target} = static_cast<int32_t>(static_cast<int>({ctx.get(n)}));']
     if option.type == "int64":
-        return [f'{target} = static_cast<int64_t>(p_options->get("{n}"));']
+        return [f'{target} = static_cast<int64_t>({ctx.get(n)});']
     if option.type == "uint64":
-        return [f'{target} = static_cast<uint64_t>(p_options->get("{n}"));']
+        return [f'{target} = static_cast<uint64_t>({ctx.get(n)});']
     if option.type == "float":
-        return [f'{target} = static_cast<float>(p_options->get("{n}"));']
+        return [f'{target} = static_cast<float>({ctx.get(n)});']
     if option.type == "bool":
-        return [f'{target} = static_cast<bool>(p_options->get("{n}")) ? EOS_TRUE : EOS_FALSE;']
+        return [f'{target} = static_cast<bool>({ctx.get(n)}) ? EOS_TRUE : EOS_FALSE;']
     if option.type in ("struct_array", "product_user_id_array", "uint32_array"):
         return [f"{target} = {n}.ptr();", f"options.{option.count} = {n}_count;"]
     if option.type == "bytes":
@@ -222,12 +282,16 @@ def _option_assignments(iface, option):
     if option.type == "handle":
         return [f"{target} = {n}->get_internal();"]
     if option.type == "anticheat_handle":
-        return [f"{target} = _anticheat_id_to_handle({iface.anticheat_handles}, {n});"]
+        return [f"{target} = _anticheat_id_to_handle({ctx.anticheat_handles}, {n});"]
+    if option.type == "variant":
+        return _variant_assignments(function, "options", option.field, option.variant, ctx.get(n), f"{n}_string")
     if option.type == "enum":
-        return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>(p_options->get("{n}")));']
+        return [f'{target} = static_cast<{option.enum.c_type}>(static_cast<int>({ctx.get(n)}));']
     if option.type == "result":
-        return [f'{target} = static_cast<EOS_EResult>(static_cast<int>(p_options->get("{n}")));']
-    return [f"{target} = {n};", f"options.{option.count} = {n}_count;"]
+        return [f'{target} = static_cast<EOS_EResult>(static_cast<int>({ctx.get(n)}));']
+    if option.type == "string_array":
+        return [f"{target} = {n};", f"options.{option.count} = {n}_count;"]
+    raise ValueError(f"no option assignment for {option.type!r}")
 
 
 def _id_value(kind, name):
@@ -304,44 +368,36 @@ def _callback_value(field):
         return f"EOSG_GET_BOOL(data->{field.field})"
     if field.type == "float":
         return f"data->{field.field}"
-    return f"static_cast<int>(data->{field.field})"
+    if field.type in ("int", "result", "enum"):
+        return f"static_cast<int>(data->{field.field})"
+    raise ValueError(f"no callback conversion for {field.type!r}")
 
 
-def _call_and_return(iface, function, eos_function):
+def _call_and_return(ctx, function):
+    eos_function = function.eos_function
     if function.release_handle:
         return [
             "",
-            f"EOS_EResult res = {eos_function}({iface.handle}, &options);",
+            f"EOS_EResult res = {eos_function}({ctx.handle}, &options);",
             "if (res == EOS_EResult::EOS_Success) {",
-            f"{INDENT}_anticheat_release_handle({iface.anticheat_handles}, {function.release_handle});",
+            f"{INDENT}_anticheat_release_handle({ctx.anticheat_handles}, {function.release_handle});",
             "}",
             "return static_cast<int>(res);",
         ]
     if function.kind in ("count", "result"):
-        return ["", f"return static_cast<int>({eos_function}({iface.handle}, &options));"]
+        return ["", f"return static_cast<int>({eos_function}({ctx.handle}, &options));"]
     if function.kind == "id":
-        return ["", f"return eosg_{function.out.c_type}_to_string({eos_function}({iface.handle}, &options));"]
+        return ["", f"return eosg_{function.out.c_type}_to_string({eos_function}({ctx.handle}, &options));"]
     if function.kind == "bool":
-        return ["", f"return EOSG_GET_BOOL({eos_function}({iface.handle}, &options));"]
+        return ["", f"return EOSG_GET_BOOL({eos_function}({ctx.handle}, &options));"]
     if function.kind == "buffer":
-        out = function.out
-        return [
-            "",
-            f"char {out.var}[{out.c_type} + 1] = {{}};",
-            f"{out.length_type} {out.var}Length = sizeof({out.var});",
-            f"EOS_EResult res = {eos_function}({iface.handle}, &options, {out.var}, &{out.var}Length);",
-            "",
-            "Dictionary ret;",
-            'ret["result_code"] = static_cast<int>(res);',
-            f'ret["{out.key}"] = EOSG_GET_STRING({out.var});',
-            "return ret;",
-        ]
+        return ["", *_buffer_returns(function, [ctx.handle, "&options"])]
     if function.kind == "handle":
         out = function.out
         return [
             "",
             f"{out.c_type} {out.var} = nullptr;",
-            f"EOS_EResult res = {eos_function}({iface.handle}, &options, &{out.var});",
+            f"EOS_EResult res = {eos_function}({ctx.handle}, &options, &{out.var});",
             "",
             "Dictionary ret;",
             'ret["result_code"] = static_cast<int>(res);',
@@ -352,32 +408,32 @@ def _call_and_return(iface, function, eos_function):
         out = function.out
         return [
             "",
-            f"{out.struct.c_type} *{out.var} = nullptr;",
-            f"EOS_EResult res = {eos_function}({iface.handle}, &options, &{out.var});",
+            f"{out.struct} *{out.var} = nullptr;",
+            f"EOS_EResult res = {eos_function}({ctx.handle}, &options, &{out.var});",
             "",
             "Dictionary ret;",
             'ret["result_code"] = static_cast<int>(res);',
-            f'ret["{out.key}"] = {out.struct.converter}({out.var});',
+            f'ret["{out.key}"] = {out.converter}({out.var});',
             "return ret;",
         ]
     if function.kind == "fill":
         out = function.out
         return [
             "",
-            f"{out.struct.c_type} {out.var};",
+            f"{out.struct} {out.var};",
             f"memset(&{out.var}, 0, sizeof({out.var}));",
-            *([f"{out.var}.ApiVersion = {out.struct.api_version};"] if out.struct.api_version else []),
-            f"EOS_EResult res = {eos_function}({iface.handle}, &options, &{out.var});",
+            *([f"{out.var}.ApiVersion = {out.api_version};"] if out.api_version else []),
+            f"EOS_EResult res = {eos_function}({ctx.handle}, &options, &{out.var});",
             "",
             "Dictionary ret;",
             'ret["result_code"] = static_cast<int>(res);',
-            f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? {out.struct.converter}(&{out.var}) : Variant();',
+            f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? {out.converter}(&{out.var}) : Variant();',
             "return ret;",
         ]
     if function.kind == "get":
         lines = [""] + [f"{out.c_type} {out.var} = {{}};" for out in function.outs]
         lines += [
-            f"EOS_EResult res = {eos_function}({', '.join([iface.handle, '&options', *('&' + out.var for out in function.outs)])});",
+            f"EOS_EResult res = {eos_function}({', '.join([ctx.handle, '&options', *('&' + out.var for out in function.outs)])});",
             "",
             "Dictionary ret;",
             'ret["result_code"] = static_cast<int>(res);',
@@ -395,42 +451,44 @@ def _call_and_return(iface, function, eos_function):
             *fields,
             f'IEOS::get_singleton()->{"emit_signal_deferred" if function.off_thread else "emit_signal"}("{function.signal}", ret);',
         ]
-        call = f"return static_cast<int>({eos_function}({iface.handle}, &options, nullptr, [](const {callback_info} *data) {{"
+        call = f"return static_cast<int>({eos_function}({ctx.handle}, &options, nullptr, [](const {callback_info} *data) {{"
         return ["", call, *_indent(body), "}));"]
     body = [
         "Dictionary ret;",
         'ret["result_code"] = static_cast<int>(data->ResultCode);',
         "Ref<RefCounted> client_data = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);",
         "ERR_FAIL_NULL(client_data);",
-        'ret["client_data"] = client_data->get("client_data");',
+        *(['ret["client_data"] = Variant();', f'ret["{function.self_key}"] = client_data;'] if function.self_key
+          else ['ret["client_data"] = client_data->get("client_data");']),
         *fields,
         *(['ret["success"] = data->ResultCode == EOS_EResult::EOS_Success;',
            'ret["pending"] = EOS_EResult_IsOperationComplete(data->ResultCode) == EOS_FALSE;'] if function.pending else []),
-        f'IEOS::get_singleton()->emit_signal_deferred("{function.godot_name}_callback", ret);',
+        f'IEOS::get_singleton()->emit_signal_deferred("{function.signal}", ret);',
     ]
+    request_object = "Ref<RefCounted>(this)" if function.self_key else "p_options"
     if not function.async_result:
-        call = f"{eos_function}({iface.handle}, &options, begin_request(p_options), [](const {callback_info} *data) {{"
+        call = f"{eos_function}({ctx.handle}, &options, {ctx.ieos}begin_request({request_object}), [](const {callback_info} *data) {{"
         return ["", call, *_indent(body), "});"]
-    call = f"EOS_EResult res = {eos_function}({iface.handle}, &options, request, [](const {callback_info} *data) {{"
+    call = f"EOS_EResult res = {eos_function}({ctx.handle}, &options, request, [](const {callback_info} *data) {{"
     return [
         "",
-        "void *request = begin_request(p_options);",
+        f"void *request = {ctx.ieos}begin_request({request_object});",
         call,
         *_indent(body),
         "});",
         "if (res != EOS_EResult::EOS_Success) {",
-        f"{INDENT}finish_request(request, res);",
+        f"{INDENT}{ctx.ieos}finish_request(request, res);",
         "}",
         "",
         "return static_cast<int>(res);",
     ]
 
 
-def _remove_notify(iface, function):
+def _remove_notify(ctx, function):
     return [
         f"void IEOS::{function.godot_name}(int p_notification_id) {{",
-        f"{INDENT}ERR_FAIL_NULL({iface.handle});",
-        f"{INDENT}{iface.eos_prefix}_{function.name}({iface.handle}, static_cast<EOS_NotificationId>(p_notification_id));",
+        f"{INDENT}ERR_FAIL_NULL({ctx.handle});",
+        f"{INDENT}{function.eos_function}({ctx.handle}, static_cast<EOS_NotificationId>(p_notification_id));",
         "}",
     ]
 
@@ -438,16 +496,59 @@ def _remove_notify(iface, function):
 ARG_DECLARATIONS = {"int": "int {}", "enum": "int {}", "string": "const String &{}", "product_user_id": "const String &{}", "epic_account_id": "const String &{}"}
 
 
-def _params(function, prefix=""):
+PARAM_DECLARATIONS = {"string": "const String &", "product_user_id": "const String &", "epic_account_id": "const String &",
+                      "anticheat_handle": "const String &", "union": "const String &", "int32": "int", "uint32": "int", "uint16": "int",
+                      "enum": "int", "result": "int", "int64": "int64_t", "uint64": "int64_t", "bool": "bool", "float": "double",
+                      "variant": "const Variant &", "vec3f": "const Variant &", "quat": "const Variant &", "string_array": "const Array &",
+                      "product_user_id_array": "const Array &", "uint32_array": "const Array &", "struct_array": "const Array &",
+                      "bytes": "const PackedByteArray &"}
+
+
+def _param_declaration(param, prefix):
+    declaration = "const Dictionary &" if param.type == "struct_array" and param.shape == "map" else PARAM_DECLARATIONS[param.type]
+    return f"{declaration}{'' if declaration.endswith('&') else ' '}{prefix}{param.name}"
+
+
+def _param_names(function):
+    if function.kind == "remove_notify":
+        return ["notification_id"]
+    if function.args is not None:
+        return [a.name for a in function.args]
+    return [p.name for p in function.params]
+
+
+def _params(function, prefix="", plain=False):
     if function.kind == "remove_notify":
         return f"int {prefix}notification_id"
     if function.args is not None:
         return ", ".join(ARG_DECLARATIONS[a.type].format(prefix + a.name) for a in function.args)
+    if plain:
+        return ", ".join(_param_declaration(p, prefix) for p in function.params)
     return f"Ref<RefCounted> {prefix}options"
 
 
-def _declaration(function):
-    return f"{RETURN_TYPES[function.return_kind]} {function.godot_name}({_params(function)});"
+def _declaration(function, plain=False):
+    return f"{RETURN_TYPES[function.return_kind]} {function.godot_name}({_params(function, 'p_' if plain else '', plain)});"
+
+
+def _buffer_returns(function, leading):
+    out = function.out
+    call = f"{function.eos_function}({', '.join([*leading, out.var, '&' + out.var + 'Length'])})"
+    lines = [
+        f"char {out.var}[{out.c_type} + 1] = {{}};",
+        f"{out.length_type} {out.var}Length = sizeof({out.var});",
+        f"EOS_EResult res = {call};",
+    ]
+    if function.unwrap:
+        return [*lines, "", f"return res == EOS_EResult::EOS_Success ? EOSG_GET_STRING({out.var}) : String();"]
+    return [
+        *lines,
+        "",
+        "Dictionary ret;",
+        'ret["result_code"] = static_cast<int>(res);',
+        f'ret["{out.key}"] = EOSG_GET_STRING({out.var});',
+        "return ret;",
+    ]
 
 
 def _arg_value(arg):
@@ -460,25 +561,14 @@ def _arg_value(arg):
     return f"eosg_string_to_{arg.type}({arg.name}.get_data())"
 
 
-def _args_function(iface, function):
+def _args_function(ctx, function):
     locals_ = [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.args if a.type in (*USER_ID_C_TYPES, "string")]
     values = [_arg_value(a) for a in function.args]
     if function.kind == "buffer":
-        out = function.out
-        call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values, out.var, '&' + out.var + 'Length'])})"
-        returns = [
-            f"char {out.var}[{out.c_type} + 1] = {{}};",
-            f"{out.length_type} {out.var}Length = sizeof({out.var});",
-            f"EOS_EResult res = {call};",
-            "",
-            "Dictionary ret;",
-            'ret["result_code"] = static_cast<int>(res);',
-            f'ret["{out.key}"] = EOSG_GET_STRING({out.var});',
-            "return ret;",
-        ]
+        returns = _buffer_returns(function, [ctx.handle, *values])
     elif function.kind == "id_result":
         out = function.out
-        call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values, '&' + out.var])})"
+        call = f"{function.eos_function}({', '.join([ctx.handle, *values, '&' + out.var])})"
         returns = [
             f"{USER_ID_C_TYPES[out.c_type]} {out.var} = nullptr;",
             f"EOS_EResult res = {call};",
@@ -489,7 +579,7 @@ def _args_function(iface, function):
             "return ret;",
         ]
     else:
-        call = f"{iface.eos_prefix}_{function.name}({', '.join([iface.handle, *values])})"
+        call = f"{function.eos_function}({', '.join([ctx.handle, *values])})"
         if function.kind == "id":
             result = f"eosg_{function.out.c_type}_to_string({call})"
         elif function.kind == "bool":
@@ -497,19 +587,19 @@ def _args_function(iface, function):
         else:
             result = f"static_cast<int>({call})"
         returns = [f"return {result};"]
-    body = [_guard(iface, function), *locals_, *([""] if locals_ else []), *returns]
-    signature = f"{RETURN_TYPES[function.return_kind]} IEOS::{function.godot_name}({_params(function, 'p_')}) {{"
+    body = [_guard(ctx, function), *locals_, *([""] if locals_ else []), *returns]
+    signature = f"{RETURN_TYPES[function.return_kind]} {ctx.cls}::{function.godot_name}({_params(function, 'p_')}) {{"
     return [signature, *_indent(body), "}"]
 
 
-def _function(iface, function):
+def _function(ctx, function):
     if function.kind == "remove_notify":
-        return _remove_notify(iface, function)
+        return _remove_notify(ctx, function)
     if function.args is not None:
-        return _args_function(iface, function)
-    locals_ = [line for option in function.options for line in _option_locals(option, function)]
-    setups = [setup for option in function.options if (setup := _option_setup(iface, option))]
-    body = [_guard(iface, function), *locals_]
+        return _args_function(ctx, function)
+    locals_ = [line for option in function.options for line in _option_locals(ctx, option, function)]
+    setups = [setup for option in function.options if (setup := _option_setup(ctx, option, function))]
+    body = [_guard(ctx, function), *locals_]
     for setup in setups:
         body += ["", *setup]
     if locals_ or setups:
@@ -518,11 +608,11 @@ def _function(iface, function):
         f"{function.options_struct} options;",
         "memset(&options, 0, sizeof(options));",
         f"options.ApiVersion = {function.api_version};",
-        *[line for option in function.options for line in _option_assignments(iface, option)],
+        *[line for option in function.options for line in _option_assignments(ctx, option, function)],
         *[line for option in function.options if option.type == "union" for line in _union_assignments(option)],
-        *_call_and_return(iface, function, f"{iface.eos_prefix}_{function.name}"),
+        *_call_and_return(ctx, function),
     ]
-    signature = f"{RETURN_TYPES[function.return_kind]} IEOS::{function.godot_name}(Ref<RefCounted> p_options) {{"
+    signature = f"{RETURN_TYPES[function.return_kind]} {ctx.cls}::{function.godot_name}({_params(function, 'p_', ctx.params)}) {{"
     return [signature, *_indent(body), "}"]
 
 
@@ -535,31 +625,52 @@ def _struct_value(field, source):
         return f"EOSG_GET_BOOL({source})"
     if field.type == "enum":
         return f"static_cast<int>({source})"
-    return source
+    if field.type == "struct":
+        return f"{field.converter}({source})"
+    if field.type == "value":
+        return source
+    raise ValueError(f"no output conversion for {field.type!r}")
 
 
-def _string_array_lines(target, key, count, source, index):
+ARRAY_ITEMS = {"string_array": "EOSG_GET_STRING({})", "uint32_array": "static_cast<int64_t>({})"}
+VARIANT_VALUES = {"bool": "EOSG_GET_BOOL({})", "string": "EOSG_GET_STRING({})", "int64": "{}", "int32": "{}", "double": "{}"}
+
+
+def _array_lines(target, key, count, source, index, item):
     return [
         "",
         f"Array {key} = Array();",
         f"for (int {index} = 0; {index} < {count}; {index}++) {{",
-        f"{INDENT}{key}.append(EOSG_GET_STRING({source}[{index}]));",
+        f"{INDENT}{key}.append({item.format(f'{source}[{index}]')});",
         "}",
         f'{target}["{key}"] = {key};',
     ]
 
 
+def _variant_lines(target, field, base):
+    union = field.variant
+    lines = [f'{target}["{snake(union.tag)}"] = static_cast<int>({base}{union.tag});', f"switch ({base}{union.tag}) {{"]
+    for member, kind, tag in union.members:
+        lines += [f"{INDENT}case {union.tag_type}::{tag}:",
+                  f'{INDENT * 2}{target}["{field.key}"] = {VARIANT_VALUES[kind].format(f"{base}{field.field}.{member}")};',
+                  f"{INDENT * 2}break;"]
+    lines += [f"{INDENT}default:", f'{INDENT * 2}{target}["{field.key}"] = Variant();', f"{INDENT * 2}break;", "}"]
+    return lines
+
+
 def _item_lines(target, fields, base, index):
     lines = []
     for f in fields:
-        if f.type == "string_array":
-            lines += _string_array_lines(target, f.key, f"{base}{f.count}", f"{base}{f.field}", index)
+        if f.type in ARRAY_ITEMS:
+            lines += _array_lines(target, f.key, f"{base}{f.count}", f"{base}{f.field}", index, ARRAY_ITEMS[f.type])
+        elif f.type == "variant":
+            lines += _variant_lines(target, f, base)
         else:
             lines.append(f'{target}["{f.key}"] = {_struct_value(f, f"{base}{f.field}")};')
     return lines
 
 
-def _converter(iface, struct):
+def _converter_body(struct):
     v = struct.var
     body = [f"if ({v} == nullptr) {{", f"{INDENT}return Variant();", "}", "Dictionary ret;"]
     for field in struct.fields:
@@ -576,10 +687,21 @@ def _converter(iface, struct):
             "}",
             f'ret["{field.key}"] = {field.key};',
         ]
-    if struct.release:
+    return body
+
+
+def _converter(iface, struct):
+    v, body = struct.var, _converter_body(struct)
+    blocks = []
+    if struct.plain:
+        blocks.append([f"static Variant {struct.converter}(const {struct.c_type} *{v}) {{", *_indent([*body, "return ret;"]), "}"])
+    if struct.release and struct.plain:
+        release = [f"Variant ret = {struct.converter}({v});", f"if ({v} != nullptr) {{", f"{INDENT}{struct.c_type}_Release({v});", "}", "return ret;"]
+        blocks.append([f"static Variant {struct.release_converter}({struct.c_type} *{v}) {{", *_indent(release), "}"])
+    elif struct.release:
         body += [f"{struct.c_type}_Release({v});", "return ret;"]
-        return [f"static Variant {struct.converter}({struct.c_type} *{v}) {{", *_indent(body), "}"]
-    return [f"static Variant {struct.converter}(const {struct.c_type} *{v}) {{", *_indent([*body, "return ret;"]), "}"]
+        blocks.append([f"static Variant {struct.release_converter}({struct.c_type} *{v}) {{", *_indent(body), "}"])
+    return _blocks(blocks)
 
 
 def _wrapper_converter(out):
@@ -596,14 +718,92 @@ def _blocks(blocks):
     return lines
 
 
+def _handle_header(handle):
+    cls = handle.wrapper
+    lifetime = [
+        f"~{cls}() {{",
+        f"{INDENT}if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {{",
+        f"{INDENT * 2}{handle.release}(m_internal);",
+        f"{INDENT}}}",
+        "}",
+        "",
+        f"void set_internal({handle.c_type} p_internal) {{",
+        f"{INDENT}m_internal = p_internal;",
+        f"{INDENT}m_platform_generation = eosg_current_platform_generation();",
+        "}",
+        "",
+        f"{handle.c_type} get_internal() {{",
+        f"{INDENT}return m_internal;",
+        "}",
+    ]
+    return _file([
+        "#pragma once",
+        f'#include "{handle.header}"',
+        '#include "eosg_platform_generation.h"',
+        '#include "godot_cpp/classes/ref_counted.hpp"',
+        "",
+        "namespace godot {",
+        "",
+        f"class {cls} : public RefCounted {{",
+        f"{INDENT}GDCLASS({cls}, RefCounted)",
+        "",
+        f"{INDENT}{handle.c_type} m_internal = nullptr;",
+        f"{INDENT}uint64_t m_platform_generation = 0;",
+        "",
+        "protected:",
+        f"{INDENT}static void _bind_methods();",
+        "",
+        "public:",
+        *_indent([_declaration(f, plain=True) for f in handle.functions]),
+        "",
+        *_indent(lifetime),
+        "};",
+        "",
+        "}",
+    ])
+
+
+def _handle_source(iface, handle):
+    cls = handle.wrapper
+    ctx = Ctx("m_internal", cls, iface.anticheat_handles, params=True)
+    binds = []
+    for f in handle.functions:
+        names = ", ".join(f'"{n}"' for n in [f.godot_name, *_param_names(f)])
+        binds.append(f"ClassDB::bind_method(D_METHOD({names}), &{cls}::{f.godot_name});")
+    return _file([
+        '#include "utils.h"',
+        "",
+        "using namespace godot;",
+        "",
+        f"void {cls}::_bind_methods() {{",
+        *_indent(binds),
+        "}",
+        "",
+        *_blocks(_function(ctx, f) for f in handle.functions),
+    ])
+
+
 def render(iface, out_dir):
     prefix = iface.godot_prefix
-    source = ['#include "ieos.h"', "", "using namespace godot;", "", *_blocks(_function(iface, f) for f in iface.functions)]
-    return {
+    ctx = Ctx(iface.handle, anticheat_handles=iface.anticheat_handles)
+    source = ['#include "ieos.h"', "", "using namespace godot;", "", *_blocks(_function(ctx, f) for f in iface.functions)]
+    files = {
         out_dir / f"{prefix}.cpp": _file(source),
         out_dir / f"{prefix}_methods.h": _file(
             [_declaration(f) for f in iface.functions]),
         out_dir / f"{prefix}_bind_methods.h": _file([f"IEOS_BIND_METHOD({f.godot_name});" for f in iface.functions]),
         out_dir / f"{prefix}_bind_signals.h": _file([f"IEOS_BIND_SIGNAL({s});" for s in iface.signal_names]),
         out_dir / f"{prefix}_utils.h": _file(_blocks([*(_converter(iface, s) for s in iface.structs), *(_wrapper_converter(o) for o in iface.wrappers)])),
+    }
+    for handle in iface.handles:
+        files[out_dir / f"eosg_{handle.snake_name}.h"] = _handle_header(handle)
+        files[out_dir / f"eosg_{handle.snake_name}.cpp"] = _handle_source(iface, handle)
+    return files
+
+
+def render_handles(ifaces, out_dir):
+    handles = sorted((h for iface in ifaces for h in iface.handles), key=lambda h: h.wrapper)
+    return {
+        out_dir / "handles.h": _file(["#pragma once", *[f'#include "gen/eosg_{h.snake_name}.h"' for h in handles]]),
+        out_dir / "register_handles.h": _file([f"ClassDB::register_class<godot::{h.wrapper}>();" for h in handles]),
     }
