@@ -16,4 +16,4 @@ repos:
         entry: python3 scripts/gen --check
         language: system
         pass_filenames: false
-        files: ^(scripts/gen/|src/gen/|src/ieos\.(h|cpp)$|src/utils\.h$|sample/addons/epic-online-services-godot/eos\.gd$)
+        files: ^(scripts/gen/|src/|sample/addons/epic-online-services-godot/eos\.gd$)

@@ -1,5 +1,13 @@
 name = "Sessions"
 prefix = "sessions"
+manual = [
+  "AddNotifyJoinSessionAccepted",
+  "AddNotifyLeaveSessionRequested",
+  "AddNotifySendSessionNativeInviteRequested",
+  "AddNotifySessionInviteAccepted",
+  "AddNotifySessionInviteReceived",
+  "AddNotifySessionInviteRejected",
+]
 
 [shared_enums]
 ComparisonOp = "EOS_EOnlineComparisonOp"

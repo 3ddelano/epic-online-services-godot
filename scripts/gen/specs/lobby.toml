@@ -1,5 +1,18 @@
 name = "Lobby"
 prefix = "lobby"
+manual = [
+  "AddNotifyJoinLobbyAccepted",
+  "AddNotifyLeaveLobbyRequested",
+  "AddNotifyLobbyInviteAccepted",
+  "AddNotifyLobbyInviteReceived",
+  "AddNotifyLobbyInviteRejected",
+  "AddNotifyLobbyMemberStatusReceived",
+  "AddNotifyLobbyMemberUpdateReceived",
+  "AddNotifyLobbyUpdateReceived",
+  "AddNotifyRTCRoomConnectionChanged",
+  "AddNotifySendLobbyNativeInviteRequested",
+  "GetRTCRoomName",
+]
 
 [enums]
 LobbyAttributeVisibility = "EOS_ELobbyAttributeVisibility"

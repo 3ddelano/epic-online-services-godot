@@ -1,6 +1,14 @@
 name = "RTCAudio"
 handle = "s_rtcAudioInterface"
 enums = { AudioStatus = "EOS_ERTCAudioStatus", AudioInputStatus = "EOS_ERTCAudioInputStatus", AudioOutputStatus = "EOS_ERTCAudioOutputStatus" }
+manual = [
+  "AddNotifyAudioBeforeRender",
+  "AddNotifyAudioBeforeSend",
+  "AddNotifyAudioDevicesChanged",
+  "QueryInputDevicesInformation",
+  "QueryOutputDevicesInformation",
+  "SendAudio",
+]
 
 [functions]
 AddNotifyAudioInputState = { signal = "rtc_audio_audio_input_state" }

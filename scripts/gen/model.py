@@ -48,6 +48,13 @@ HANDLE_TYPES = {"EOS_HPresenceModification": "EOSGPresenceModification", "EOS_Co
 ARG_TYPES = {"int32_t": "int", "uint32_t": "int", "EOS_ProductUserId": "product_user_id", "EOS_EpicAccountId": "epic_account_id"}
 BUFFER_LENGTH_TYPES = ("int32_t*", "uint32_t*")
 SIGNAL_VERB = re.compile(r"^On(?=[A-Z])")
+HANDLE_TYPE = re.compile(r"EOS_(\w+_)?H[A-Z]\w*")
+UNBOUND_HANDLES = {"EOS_HIntegratedPlatform": "the Integrated Platform interface is not wrapped",
+                   "EOS_HIntegratedPlatformOptionsContainer": "the Integrated Platform interface is not wrapped",
+                   "EOS_HPlayerDataStorageFileTransferRequest": "wrapped by the hand-written EOSGPlayerDataStorageFileTransferRequest",
+                   "EOS_HRTCAdmin": "the RTC Admin interface is not wrapped",
+                   "EOS_HTitleStorageFileTransferRequest": "wrapped by the hand-written EOSGTitleStorageFileTransferRequest"}
+DEPRECATED = re.compile(r"^DEPRECATED!|\bThis API is deprecated\b")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
 MANUAL_CLASS = re.compile(r"class (\w+)\b")
@@ -981,20 +988,39 @@ def _release(sdk, c_type, where):
     return releases[0]
 
 
+def _members(sdk, prefix, c_type, exclude=()):
+    return {n[len(prefix) + 1:] for n, f in sdk.functions.items()
+            if n.startswith(f"{prefix}_") and f.params and f.params[0].type == c_type and n not in exclude}
+
+
+def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual=(), signals=(), hand_written=""):
+    if not isinstance(skip, dict) or not all(isinstance(v, str) and v for v in skip.values()):
+        raise SpecError(f"{where}: skip must map each function name to the reason it is not bound")
+    listed, skipped, manual = set(functions), set(skip), set(manual)
+    added = {f"AddNotify{s}" for s in signals}
+    deprecated = {m for m in members if DEPRECATED.search(" ".join(sdk.function(f"{prefix}_{m}").doc))}
+    for problem, names in (("not functions of", (listed | skipped | manual) - members),
+                           ("listed more than once across functions, manual and skip in", (listed & skipped) | (listed & manual) | (skipped & manual)),
+                           ("deprecated by the SDK, so skip needs no entry for them, in", skipped & deprecated)):
+        if names:
+            raise SpecError(f"{where}: {sorted(names)} are {problem} {c_type}")
+    unused = sorted(m for m in manual if not re.search(rf"\b{prefix}_{m}\(", hand_written))
+    if unused:
+        raise SpecError(f"{where}: manual {unused} are not called from the hand-written code in src/")
+    covered = listed | skipped | manual | added | deprecated
+    covered |= {f"RemoveNotify{n.removeprefix('AddNotify')}" for n in covered - listed if n.startswith("AddNotify")}
+    missing = sorted(members - covered)
+    if missing:
+        raise SpecError(f"{where}: {missing} of {c_type} are neither generated, nor in manual, nor in skip with a reason")
+
+
 def _handle(sdk, iface_name, snake_name, c_type, table, where, structs, enums, constants):
     functions, skip = _take(table, where, ("functions",), ("skip",))
     if c_type not in HANDLE_TYPES:
         raise SpecError(f"{where}: {c_type} has no wrapper class, add it to HANDLE_TYPES")
     release = _release(sdk, c_type, where)
     prefix = release.name.removesuffix("_Release")
-    members = {n[len(prefix) + 1:] for n, f in sdk.functions.items()
-               if n.startswith(f"{prefix}_") and f.params and f.params[0].type == c_type and n != release.name}
-    skip = set(skip or ())
-    listed = set(functions)
-    for problem, names in (("not functions of", (listed | skip) - members), ("both listed and skipped in", listed & skip),
-                           ("neither listed nor skipped in", members - listed - skip)):
-        if names:
-            raise SpecError(f"{where}: {sorted(names)} are {problem} {c_type}")
+    _check_coverage(sdk, prefix, c_type, _members(sdk, prefix, c_type, (release.name,)), functions, skip or {}, where)
     owner = Owner(prefix, c_type, wrapper=HANDLE_TYPES[c_type])
     parsed = [_function(sdk, owner, iface_name, snake_name, f, t, f"{where}.functions.{f}", structs, enums, constants) for f, t in functions.items()]
     return Handle(c_type, prefix, owner.wrapper, release.header, release.name, tuple(sorted(parsed, key=lambda f: f.short_name)))
@@ -1038,13 +1064,15 @@ def _shared_enum(sdk, name, c_type, where):
     return Enum(name, c_type, (), (), shared=True)
 
 
-def load(path, sdk):
+def load(path, sdk, hand_written=""):
     with open(path, "rb") as f:
         table = tomllib.load(f)
     where = path.name
-    name, functions, handle, prefix, signals, constants, enums, shared_enums, handles = _take(
-        table, where, ("name", "functions"), ("handle", "prefix", "signals", "constants", "enums", "shared_enums", "handles"))
+    name, functions, handle, prefix, signals, constants, enums, shared_enums, handles, manual, skip = _take(
+        table, where, ("name", "functions"), ("handle", "prefix", "signals", "constants", "enums", "shared_enums", "handles", "manual", "skip"))
     handles = handles or {}
+    _check_coverage(sdk, f"EOS_{name}", f"EOS_H{name}", _members(sdk, f"EOS_{name}", f"EOS_H{name}"), functions, skip or {}, where,
+                    manual or (), signals or (), hand_written)
     snake_name = prefix or snake(name)
     godot_prefix = f"{snake_name}_interface"
     for signal in signals or ():
@@ -1073,6 +1101,15 @@ def load(path, sdk):
         manual_functions=manual_functions,
         handles=parsed_handles,
     )
+
+
+def check_handles(sdk, ifaces):
+    used = {f.params[0].type for f in sdk.functions.values() if f.params and HANDLE_TYPE.fullmatch(f.params[0].type)}
+    bound = {f"EOS_H{i.name}" for i in ifaces} | {h.c_type for i in ifaces for h in i.handles}
+    for problem, names in (("neither bound by a spec nor listed in UNBOUND_HANDLES", used - bound - set(UNBOUND_HANDLES)),
+                           ("listed in UNBOUND_HANDLES but bound by a spec or unused by the SDK", set(UNBOUND_HANDLES) - (used - bound))):
+        if names:
+            raise SpecError(f"SDK handle types {sorted(names)} are {problem}")
 
 
 def _check_classes(functions, where):
