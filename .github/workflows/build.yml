@@ -275,6 +275,51 @@ jobs:
       - name: Check generated bindings
         run: python scripts/gen --check
 
+  api:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+    needs: build
+    runs-on: ubuntu-24.04
+    name: 🔎 Public API manifest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download Linux debug build
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ github.event.repository.name }}-linux-x86-64-debug-${{ github.sha }}
+          path: build
+
+      - name: Install Linux debug build
+        shell: sh
+        run: |
+          cp -r build/${{ github.event.repository.name }}/addons/epic-online-services-godot/bin sample/addons/epic-online-services-godot/
+
+      - name: Download Godot
+        shell: sh
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.7.2-stable_linux.x86_64 godot
+
+      - name: Import sample project
+        shell: sh
+        run: ./godot --headless --path sample --import > /dev/null 2>&1 || true
+
+      - name: Check public API
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python scripts/api_check.py --godot ./godot --base-ref origin/${{ github.base_ref || 'main' }}
+
   merge-platforms:
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
