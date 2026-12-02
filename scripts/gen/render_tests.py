@@ -1,0 +1,54 @@
+import json
+
+from render_cpp import PARAM_DECLARATIONS
+
+
+def expected(function):
+    kind = function.return_kind
+    if kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
+        return {"dict": "InvalidState"}
+    if function.kind == "count" and function.null_result:
+        names = dict(zip(function.return_enum.c_names, (value for _, value in function.return_enum.members)))
+        return {"int": names[function.null_result]}
+    if function.kind in ("count", "notify"):
+        return {"int": 0}
+    if kind == "result":
+        return {"result": "InvalidState"}
+    if kind == "id":
+        return {"string": ""}
+    if function.kind == "bool":
+        return {"bool": False}
+    return {"void": None}
+
+
+def _param_kind(param):
+    if param.type == "struct_array" and param.shape == "map":
+        return "Dictionary"
+    declaration = PARAM_DECLARATIONS[param.type]
+    return declaration.removeprefix("const ").removesuffix(" &").strip()
+
+
+def _arg_kind(arg):
+    return "int" if arg.type in ("int32", "uint32", "enum") else "String"
+
+
+def render(ifaces):
+    cases = []
+    for iface in ifaces:
+        for function in iface.functions:
+            case = {"binding": function.godot_name, "path": [iface.name, iface.gd_interface_class, function.short_name],
+                    "expected": expected(function)}
+            if function.kind == "remove_notify":
+                case["args"] = ["int"]
+            elif function.args is not None:
+                case["args"] = [_arg_kind(a) for a in function.args]
+            else:
+                case["options"] = [iface.name, function.options_class]
+                case["args"] = [_arg_kind(a) for a in function.extra_args]
+            cases.append(case)
+        for handle in iface.handles:
+            for function in handle.functions:
+                args = [_arg_kind(a) for a in function.args] if function.args is not None else [_param_kind(p) for p in function.params]
+                cases.append({"binding": f"{handle.wrapper}.{function.godot_name}", "handle": handle.wrapper, "method": function.godot_name,
+                              "args": args, "expected": expected(function)})
+    return json.dumps({"cases": sorted(cases, key=lambda c: c["binding"])}, indent=1) + "\n"

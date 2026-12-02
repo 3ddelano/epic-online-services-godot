@@ -40,6 +40,8 @@ Adding an EOS interface touches: the interface file in `src/`, `register_types.c
 
 No unit tests. The sample project is the integration test: use the `verify-eosg` skill (`.agents/skills/verify-eosg/`) to launch it, drive the UI, and capture evidence.
 
+`python3 scripts/conformance.py` (after `scons dev_build=yes`) runs headless without a platform or login: it calls every binding through `eos.gd` and every `EOSG*` handle method, checks each returns its documented failure value, and fails on any engine error other than the expected null-handle ones. Generated bindings' cases come from `scripts/gen` (`tests/conformance/cases.json`); hand-written ones are listed in `tests/conformance/manual_cases.json`, and a binding with no case fails the run. CI runs it with `scripts/api_check.py`.
+
 ## Pull requests
 
 - Title: conventional commit style, optional scope (`fix(p2p): validate packet length before parsing`).

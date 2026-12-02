@@ -7,12 +7,14 @@ import model
 import sdk as eos_sdk
 import render_cpp
 import render_gd
+import render_tests
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 SPECS = HERE / "specs"
 GEN_DIR = REPO / "src" / "gen"
 EOS_GD = REPO / "sample" / "addons" / "epic-online-services-godot" / "eos.gd"
+CONFORMANCE_CASES = REPO / "tests" / "conformance" / "cases.json"
 SDK_INCLUDE = REPO / "thirdparty" / "eos-sdk" / "SDK" / "Include"
 
 
@@ -48,6 +50,7 @@ def outputs(sdk_include):
     if stale:
         raise render_gd.SpliceError(f"eos.gd has generated regions {stale} that no spec produces, delete them")
     files.update(render_cpp.render_handles(ifaces, GEN_DIR))
+    files[CONFORMANCE_CASES] = render_tests.render(ifaces)
     files[EOS_GD] = eos_gd
     return files
 
