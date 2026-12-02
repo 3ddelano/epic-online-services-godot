@@ -6,6 +6,7 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
 
 - `scons dev_build=yes` passes (run from repo root). Output goes to `sample/addons/epic-online-services-godot/bin/<platform>/`.
 - iOS builds use `./build-ios.sh` instead.
+- CI builds macOS and iOS only for release tags and manual runs of the Builds workflow, since GitHub's hosted macOS runners are often unavailable. For Apple-specific C++ changes, start a manual run before merging.
 - `python3 scripts/check_comments.py` passes.
 - `python3 scripts/gen --check` passes.
 
