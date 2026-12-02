@@ -1,7 +1,9 @@
 #pragma once
 #include "eos_base.h"
 
-#define EOS_WIDGETS_GETWIDGETCOUNT_API_LATEST 1
+#define EOS_WIDGETS_COUNTWIDGETS_API_LATEST 1
+#define EOS_WIDGETS_GETSECRET_API_LATEST 1
+#define EOS_WIDGETS_SECRET_BYTES 16
 #define EOS_WIDGETS_COPYWIDGETBYINDEX_API_LATEST 2
 #define EOS_WIDGETS_CREATEWIDGET_API_LATEST 1
 #define EOS_WIDGETS_ATTRIBUTEDATA_API_LATEST 1
@@ -36,7 +38,11 @@ EOS_ENUM(EOS_EWidgetShape,
         EOS_WS_Round,
         EOS_WS_Star = (1 << 4));
 
-EOS_STRUCT(EOS_Widgets_GetWidgetCountOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId;));
+EOS_STRUCT(EOS_Widgets_GetWidgetCountOptions, (
+                                                      /** API Version: Set this to EOS_WIDGETS_COUNTWIDGETS_API_LATEST. */
+                                                      int32_t ApiVersion; EOS_ProductUserId LocalUserId;));
+
+EOS_STRUCT(EOS_Widgets_GetSecretOptions, (int32_t ApiVersion;));
 
 EOS_STRUCT(EOS_Widgets_Settings, (int32_t ApiVersion; EOS_EWidgetShape Shape; EOS_Bool bVisible; const uint32_t *AllowedPlatformIds; uint32_t AllowedPlatformIdsCount;));
 
@@ -110,6 +116,8 @@ EOS_DECLARE_FUNC(EOS_NotificationId)
 EOS_Widgets_AddNotifyWidgetDeleted(EOS_HWidgets Handle, const EOS_Widgets_AddNotifyWidgetDeletedOptions *Options, void *ClientData, const EOS_Widgets_OnWidgetDeletedCallback NotificationFn);
 EOS_DECLARE_FUNC(void)
 EOS_Widgets_RemoveNotifyWidgetDeleted(EOS_HWidgets Handle, EOS_NotificationId InId);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_Widgets_GetSecret(EOS_HWidgets Handle, const EOS_Widgets_GetSecretOptions *Options, char *OutBuffer, int32_t *InOutBufferLength);
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_GetWidgetName(EOS_HWidgets Handle, const EOS_Widgets_GetWidgetNameOptions *Options, char *OutBuffer, int32_t *InOutBufferLength);
 EOS_DECLARE_FUNC(EOS_EResult)

@@ -10,7 +10,8 @@ CopyWidgetByIndex = {}
 CopyWidgetDetailsHandle = {}
 CreateWidget = { optional = ["Name"] }
 GetWidgetCount = {}
-GetWidgetName = { buffer_length = "EOS_WIDGETS_WIDGETNAME_MAX_LENGTH", key = "widget_name" }
+GetSecret = { buffer_length = "EOS_WIDGETS_SECRET_BYTES" }
+GetWidgetName = {}
 RemoveNotifyWidgetChanged = {}
 
 [handles.EOS_HWidgetDetails.functions]

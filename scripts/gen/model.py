@@ -60,6 +60,7 @@ UNBOUND_HANDLES = {"EOS_HIntegratedPlatform": "the Integrated Platform interface
                    "EOS_HIntegratedPlatformOptionsContainer": "the Integrated Platform interface is not wrapped",
                    "EOS_HPlayerDataStorageFileTransferRequest": "wrapped by the hand-written EOSGPlayerDataStorageFileTransferRequest",
                    "EOS_HTitleStorageFileTransferRequest": "wrapped by the hand-written EOSGTitleStorageFileTransferRequest"}
+BUFFER_SIZE = re.compile(r"\bEOS_\w+_(?:MAX_LENGTH|MAX_LENGTH_BYTES|BUFFER_SIZE|SIZE|LENGTH)\b")
 DEPRECATED = re.compile(r"^DEPRECATED!|\bThis API is deprecated\b")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
@@ -335,6 +336,20 @@ def _unmapped_enum(sdk, c_type):
     return c_type in sdk.enums and c_type not in SCALARS
 
 
+def _buffer_length(sdk, prefix, declaration, name, given, where):
+    if given:
+        sdk.define(given)
+        return given
+    named = sorted({d for d in BUFFER_SIZE.findall(" ".join(declaration.doc)) if d in sdk.defines})
+    if len(named) == 1:
+        return named[0]
+    noun = re.sub(r"By\w+$", "", name.removeprefix("Get"))
+    fallback = f"{prefix.upper()}_{noun.upper()}_MAX_LENGTH"
+    if fallback in sdk.defines:
+        return fallback
+    raise SpecError(f"{where}: the SDK names no buffer size define for {declaration.name}, add buffer_length")
+
+
 def _take(table, where, required=(), optional=()):
     if not isinstance(table, dict):
         raise SpecError(f"{where}: expected a table")
@@ -398,17 +413,34 @@ def _pair_bytes(fields, where):
     return [f for f in fields if f.name not in used], lengths
 
 
-def _api_version(sdk, iface_name, struct_name, suffix=""):
+def _named_api_version(sdk, iface_name, struct_name, suffix):
     if struct_name.startswith(f"EOS_{iface_name}_"):
         short = struct_name[len(f"EOS_{iface_name}_"):]
         short = short[:-len(suffix)] if suffix and short.endswith(suffix) else short
-        define = f"EOS_{iface_name.upper()}_{short.upper()}_API_LATEST"
-        full = f"EOS_{iface_name.upper()}_{struct_name[len(f'EOS_{iface_name}_'):].upper()}_API_LATEST"
-        define = full if define not in sdk.defines and full in sdk.defines else define
+        names = [f"EOS_{iface_name.upper()}_{short.upper()}_API_LATEST", f"EOS_{iface_name.upper()}_{struct_name[len(f'EOS_{iface_name}_'):].upper()}_API_LATEST"]
     elif (match := STRUCT_NAME.fullmatch(struct_name)) and suffix and match.group(2).endswith(suffix):
-        define = f"EOS_{match.group(1).upper()}_{match.group(2)[:-len(suffix)].upper()}_API_LATEST"
+        names = [f"EOS_{match.group(1).upper()}_{match.group(2)[:-len(suffix)].upper()}_API_LATEST"]
     else:
-        define = f"{struct_name.upper()}_API_LATEST"
+        names = [f"{struct_name.upper()}_API_LATEST"]
+    return next((n for n in names if n in sdk.defines), None)
+
+
+def _canonical_define(sdk, name):
+    seen = set()
+    while name in sdk.defines and re.fullmatch(r"EOS_\w+", sdk.defines[name]) and name not in seen:
+        seen.add(name)
+        name = sdk.defines[name]
+    return name
+
+
+def _api_version(sdk, iface_name, struct_name, suffix=""):
+    commented = sdk.struct(struct_name).api_version
+    named = _named_api_version(sdk, iface_name, struct_name, suffix)
+    if commented and named and _canonical_define(sdk, commented) != _canonical_define(sdk, named):
+        return named
+    define = _canonical_define(sdk, commented or named) if commented or named else None
+    if define is None:
+        raise SpecError(f"{struct_name}: no EOS_*_API_LATEST define is named in its ApiVersion comment or after the struct")
     sdk.define(define)
     return define
 
@@ -783,7 +815,7 @@ class _Structs:
 
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "signal", "buffer_length",
-                 "skip", "null_result", "rename", "release_handle", "classes", "nullable", "pending", "api_version", "paths",
+                 "skip", "null_result", "rename", "release_handle", "classes", "nullable", "pending", "paths",
                  "result_class", "platform", "callback_skip")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
 OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "default_options", "classes")
@@ -823,11 +855,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         if used:
             raise SpecError(f"{where}: {used} only apply to functions that take an Options object, not to handle methods")
     options_struct = params[1].type[len("const "):-1]
-    if spec["api_version"] is not None:
-        sdk.define(spec["api_version"])
-        api_version = spec["api_version"]
-    else:
-        api_version = _api_version(sdk, owner.eos_prefix.removeprefix("EOS_"), options_struct, "Options")
+    api_version = _api_version(sdk, owner.eos_prefix.removeprefix("EOS_"), options_struct, "Options")
     out, callback, callback_info, return_enum, outs, extra_args = None, (), None, None, [], []
     if (declaration.result in COUNT_RESULTS or declaration.result in enums) and len(params) == 2:
         kind = "count"
@@ -838,9 +866,8 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         kind = "bool"
     elif declaration.result == "EOS_EResult" and _is_buffer(params[2:]):
         kind = "buffer"
-        if not buffer_length or not key:
-            raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length and key")
-        sdk.define(buffer_length)
+        key = key or snake(re.sub(r"By\w+$", "", name.removeprefix("Get")))
+        buffer_length = _buffer_length(sdk, owner.eos_prefix, declaration, name, buffer_length, where)
         out = Output(None, lower_first(params[2].name), key, c_type=buffer_length, length_type=params[3].type[:-1])
     elif declaration.result == "EOS_EResult" and len(params) == 3 and wrapper_class(sdk, params[2].type[:-1]):
         kind = "handle"
@@ -888,7 +915,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         callback = _callback(sdk, iface_name, snake_name, callback_info, enums, inputs, tuple(spec["callback_skip"] or ()), where)
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
-    if buffer_length and kind != "buffer":
+    if spec["buffer_length"] and kind != "buffer":
         raise SpecError(f"{where}: buffer_length only applies to functions that fill a string buffer")
     if key and kind not in ("copy", "fill", "get", "buffer", "handle"):
         raise SpecError(f"{where}: key only applies to functions with an out parameter")
@@ -1030,9 +1057,8 @@ def _args_function(sdk, owner, declaration, name, table, where, enums):
     if null_result is not None and (return_enum is None or null_result not in return_enum.c_names):
         raise SpecError(f"{where}: null_result must name a member of the enum the function returns")
     if buffer and declaration.result == "EOS_EResult":
-        if not buffer_length or not (key or unwrap):
-            raise SpecError(f"{where}: a function that fills a string buffer needs buffer_length, and key unless it is unwrapped")
-        sdk.define(buffer_length)
+        key = key or (None if unwrap else snake(re.sub(r"By\w+$", "", name.removeprefix("Get"))))
+        buffer_length = _buffer_length(sdk, owner.eos_prefix, declaration, name, buffer_length, where)
         kind, out = "buffer", Output(None, lower_first(buffer.name), key or "", c_type=buffer_length, length_type=length_type)
     elif buffer:
         raise SpecError(f"{where}: a string buffer needs an EOS_EResult return")

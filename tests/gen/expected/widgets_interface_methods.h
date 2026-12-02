@@ -3,6 +3,7 @@ int widgets_interface_add_notify_widget_changed(Ref<RefCounted> options);
 Dictionary widgets_interface_copy_widget_by_index(Ref<RefCounted> options);
 Dictionary widgets_interface_copy_widget_details_handle(Ref<RefCounted> options);
 void widgets_interface_create_widget(Ref<RefCounted> options);
+Dictionary widgets_interface_get_secret(Ref<RefCounted> options);
 int widgets_interface_get_widget_count(Ref<RefCounted> options);
 Dictionary widgets_interface_get_widget_name(Ref<RefCounted> options);
 void widgets_interface_remove_notify_widget_changed(int notification_id);

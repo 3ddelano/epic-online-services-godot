@@ -43,6 +43,11 @@ class Widgets:
 
 		var client_data = null
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-secret-options]EOS_Widgets_GetSecretOptions[/url].
+	class GetSecretOptions extends BaseClass:
+		func _init():
+			super._init("GetSecretOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-count-options]EOS_Widgets_GetWidgetCountOptions[/url].
 	class GetWidgetCountOptions extends BaseClass:
 		func _init():
@@ -73,6 +78,10 @@ class Widgets:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-create-widget]EOS_Widgets_CreateWidget[/url].
 		static func create_widget(options: CreateWidgetOptions) -> void:
 			IEOS.widgets_interface_create_widget(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-secret]EOS_Widgets_GetSecret[/url].
+		static func get_secret(options: GetSecretOptions = GetSecretOptions.new()) -> Dictionary:
+			return IEOS.widgets_interface_get_secret(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-count]EOS_Widgets_GetWidgetCount[/url].
 		static func get_widget_count(options: GetWidgetCountOptions) -> int:

@@ -97,6 +97,22 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_secret",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_secret"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "GetSecretOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_get_widget_count",
    "path": [
     "Widgets",

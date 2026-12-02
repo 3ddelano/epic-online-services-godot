@@ -18,7 +18,7 @@ GetLoggedInUserByIndex = {}
 GetLoggedInUsersCount = {}
 GetLoginStatus = {}
 GetProductUserExternalAccountCount = { local_user_defaults = ["TargetUserId"], default_options = true }
-GetProductUserIdMapping = { local_user_defaults = ["TargetProductUserId"], buffer_length = "EOS_CONNECT_EXTERNAL_ACCOUNT_ID_MAX_LENGTH", key = "account_id" }
+GetProductUserIdMapping = { local_user_defaults = ["TargetProductUserId"], key = "account_id" }
 LinkAccount = {}
 Login = { classes = { Credentials = "Credentials", UserLoginInfo = "UserLoginInfo" }, defaults = { "Credentials.Type" = -1 }, nullable = ["Credentials.Token"], optional = ["Credentials.Token", "UserLoginInfo", "UserLoginInfo.DisplayName", "UserLoginInfo.NsaIdToken"], pending = true }
 Logout = {}

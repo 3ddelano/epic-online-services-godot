@@ -28,9 +28,9 @@ CopyLobbyDetailsHandleByUiEventId = { rename = "copy_lobby_details_by_ui_event_i
 CreateLobby = { defaults = { bAllowInvites = true, bEnableJoinById = true, bPresenceEnabled = true }, optional = ["LobbyId", "LocalRTCOptions"] }
 CreateLobbySearch = { defaults = { MaxResults = 10 } }
 DestroyLobby = {}
-GetConnectString = { buffer_length = "EOS_LOBBY_GETCONNECTSTRING_BUFFER_SIZE", key = "connect_string" }
+GetConnectString = {}
 GetInviteCount = {}
-GetInviteIdByIndex = { buffer_length = "EOS_LOBBY_INVITEID_MAX_LENGTH", key = "invite_id" }
+GetInviteIdByIndex = {}
 HardMuteMember = {}
 IsRTCRoomConnected = { options_class = "IsRtcRoomConnectedOptions", key = "is_connected" }
 JoinLobby = { optional = ["LocalRTCOptions"] }
@@ -39,7 +39,7 @@ JoinRTCRoom = { optional = ["LocalRTCOptions"] }
 KickMember = {}
 LeaveLobby = {}
 LeaveRTCRoom = {}
-ParseConnectString = { buffer_length = "EOS_LOBBY_PARSECONNECTSTRING_BUFFER_SIZE", key = "lobby_id" }
+ParseConnectString = { key = "lobby_id" }
 PromoteMember = {}
 QueryInvites = {}
 RejectInvite = {}

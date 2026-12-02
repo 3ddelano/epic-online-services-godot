@@ -79,8 +79,16 @@ class SpecErrorTest(unittest.TestCase):
     def test_optional_must_be_a_string_or_id(self):
         self.assertSpecError('CreateWidget = { optional = ["Name"] }', 'CreateWidget = { optional = ["Shape"] }', "optional 'Shape' is not")
 
-    def test_string_buffer_needs_its_length(self):
-        self.assertSpecError('buffer_length = "EOS_WIDGETS_WIDGETNAME_MAX_LENGTH", ', "", "needs buffer_length")
+    def test_string_buffer_without_a_derivable_length_needs_one(self):
+        self.assertSpecError('GetSecret = { buffer_length = "EOS_WIDGETS_SECRET_BYTES" }', "GetSecret = {}", "add buffer_length")
+
+    def test_buffer_length_and_key_are_derived(self):
+        function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "GetWidgetName")
+        self.assertEqual((function.out.c_type, function.out.key), ("EOS_WIDGETS_WIDGETNAME_MAX_LENGTH", "widget_name"))
+
+    def test_api_version_comes_from_the_apiversion_comment(self):
+        function = next(f for f in self._load("GetWidgetCount = {}", "GetWidgetCount = {}").functions if f.name == "GetWidgetCount")
+        self.assertEqual(function.api_version, "EOS_WIDGETS_COUNTWIDGETS_API_LATEST")
 
     def test_handle_methods_reject_options_only_keys(self):
         self.assertSpecError("SetLabel = {}", 'SetLabel = { options_class = "X" }', "only apply to functions that take an Options object")
