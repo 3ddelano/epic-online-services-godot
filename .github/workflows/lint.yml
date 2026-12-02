@@ -50,3 +50,18 @@ jobs:
         run: python -m pip install -r scripts/gen/requirements.txt
       - name: Run unit tests
         run: python -m unittest discover -s tests -t . -v
+
+  csharp:
+    runs-on: ubuntu-24.04
+    name: 🟪 C# wrappers compile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build the C# wrappers
+        run: dotnet build tests/csharp -nologo

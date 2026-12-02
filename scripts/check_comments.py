@@ -18,7 +18,7 @@ EXCLUDED_PREFIXES = ("thirdparty/", "godot-cpp/", "tests/gen/fixture/", "tests/g
 EXCLUDED_NAMES = {"package-lock.json"}
 
 KINDS_BY_SUFFIX = {
-    **dict.fromkeys((".c", ".cc", ".cpp", ".h", ".hpp", ".m", ".mm", ".rc"), "c"),
+    **dict.fromkeys((".c", ".cc", ".cpp", ".h", ".hpp", ".m", ".mm", ".rc", ".cs"), "c"),
     **dict.fromkeys((".ts", ".js", ".mjs", ".cjs", ".json", ".gdshader", ".gdshaderinc"), "c"),
     **dict.fromkeys((".tsx", ".jsx"), "jsx"),
     ".css": "css",
@@ -291,7 +291,7 @@ EXTRACTORS = {
 
 def is_allowed(path, comment, kind):
     text = comment.text.strip()
-    if kind == "c" and comment.line == 1 and text == GENERATED_MARKER and path.startswith(GENERATED_DIR):
+    if kind == "c" and comment.line == 1 and text == GENERATED_MARKER and (path.startswith(GENERATED_DIR) or path.endswith(".g.cs")):
         return True
     if kind in ("c", "jsx", "css"):
         return C_DIRECTIVE.fullmatch(text) is not None

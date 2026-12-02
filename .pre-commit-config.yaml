@@ -3,6 +3,7 @@ repos:
     rev: v16.0.2
     hooks:
     -   id: clang-format
+        exclude: \.cs$
 -   repo: local
     hooks:
     -   id: no-comments
@@ -17,4 +18,4 @@ repos:
         language: python
         additional_dependencies: [libclang==18.1.1]
         pass_filenames: false
-        files: ^(scripts/gen/|src/|sample/addons/epic-online-services-godot/eos\.gd$)
+        files: ^(scripts/gen/|src/|sample/addons/epic-online-services-godot/(eos\.gd|csharp/))
