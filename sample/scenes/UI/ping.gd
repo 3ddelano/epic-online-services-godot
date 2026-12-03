@@ -44,7 +44,9 @@ func _pong(sent_at_msec: int) -> void:
 	if not multiplayer.is_server() and peer_id != 1:
 		return
 
-	var peer_samples: Array = _samples.get_or_add(peer_id, [])
+	if not _samples.has(peer_id):
+		_samples[peer_id] = []
+	var peer_samples: Array = _samples[peer_id]
 	peer_samples.append(Time.get_ticks_msec() - sent_at_msec)
 	if peer_samples.size() > SAMPLE_COUNT:
 		peer_samples.pop_front()
