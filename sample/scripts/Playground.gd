@@ -2,18 +2,36 @@ extends Node
 
 signal mission_opened(mission_id: String)
 signal progress_changed
+signal sign_in_changed
 
 const PROGRESS_PATH := "user://playground/progress.cfg"
+const SETTINGS_PATH := "user://playground/settings.cfg"
 
 var current_mission := ""
 var platform_ready := false
 var shutting_down := false
+var signing_in := ""
+var sign_in_error := ""
 var sdk_version := ""
 var live_progress := {}
 var _done := {}
 
 
+func begin_sign_in(how: String) -> void:
+	signing_in = how
+	sign_in_error = ""
+	sign_in_changed.emit()
+
+
+func _end_sign_in(error := "") -> void:
+	signing_in = ""
+	sign_in_error = error
+	sign_in_changed.emit()
+
+
 func _ready() -> void:
+	HAuth.logged_in.connect(func(): _end_sign_in())
+	HAuth.login_error.connect(func(code): _end_sign_in(EOS.result_str(code)))
 	var cfg := ConfigFile.new()
 	if cfg.load(PROGRESS_PATH) == OK:
 		for id in cfg.get_value("progress", "done", []):
@@ -25,7 +43,28 @@ func open(mission_id: String) -> void:
 		return
 	current_mission = mission_id
 	PlayerLink.set_mission(mission_id)
+	if PlayerLink.is_host() and not PlayerLink.has_flag("--no-link"):
+		set_setting("navigation", "last_mission", mission_id)
+	get_window().title = "%s · EOS Playground · %s" % [MissionCatalog.mission(mission_id).title, PlayerLink.player_title()]
 	mission_opened.emit(mission_id)
+
+
+func setting(section: String, key: String, default: Variant = null) -> Variant:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	return cfg.get_value(section, key, default)
+
+
+func set_setting(section: String, key: String, value: Variant) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value(section, key, value)
+	cfg.save(SETTINGS_PATH)
+
+
+func last_mission() -> String:
+	var id: String = setting("navigation", "last_mission", "")
+	return id if not MissionCatalog.mission(id).is_empty() else ""
 
 
 func is_done(mission_id: String) -> bool:

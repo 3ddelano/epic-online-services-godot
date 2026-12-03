@@ -45,6 +45,21 @@ func setup(p_chapter: Dictionary) -> void:
 	refresh()
 
 
+func filter(query: String) -> Array:
+	var matches: Array = []
+	for stop: TransitStop in _stops.get_children():
+		var m := MissionCatalog.mission(stop.mission_id)
+		var hay := ("%s %s %s" % [m.title, " ".join(m.interfaces), chapter.title]).to_lower()
+		var hit := query == "" or query.to_lower() in hay
+		stop.visible = hit
+		if hit and query != "":
+			matches.append(stop.mission_id)
+	visible = query == "" or matches.size() > 0
+	if query != "":
+		expanded = matches.size() > 0
+	return matches
+
+
 func refresh() -> void:
 	var done := Playground.chapter_done_count(chapter)
 	var total: int = chapter.missions.size()

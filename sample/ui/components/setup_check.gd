@@ -4,10 +4,28 @@ extends PopupPanel
 const ROW := preload("res://ui/components/CheckRow.tscn")
 
 @onready var _rows: VBoxContainer = %Rows
+@onready var _reset: Button = %Reset
+@onready var _footer_text: Label = %FooterText
+
+
+func _ready() -> void:
+	_reset.pressed.connect(_on_reset)
+
+
+func _on_reset() -> void:
+	if _reset.text != "Confirm reset":
+		_reset.text = "Confirm reset"
+		_footer_text.text = "This clears %d finished missions." % Playground.done_count()
+		return
+	Playground.reset_progress()
+	_reset.text = "Reset progress"
+	_footer_text.text = "Progress cleared."
 
 
 func open_below(anchor: Control) -> void:
 	_refresh()
+	_reset.text = "Reset progress"
+	_footer_text.text = "%d of %d missions done, saved on this device." % [Playground.done_count(), Playground.total_count()]
 	PopoverPlacement.place(self, anchor)
 	await get_tree().process_frame
 	reset_size()

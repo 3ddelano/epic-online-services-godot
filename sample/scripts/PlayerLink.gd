@@ -114,6 +114,10 @@ func is_partner_online() -> bool:
 	return partner_slot() != 0
 
 
+func is_partner_signing_in() -> bool:
+	return str(partner().get("signing_in", "")) != ""
+
+
 func is_partner_signed_in() -> bool:
 	return partner().get("product_user_id", "") != ""
 
@@ -167,6 +171,7 @@ func launch_player(credential: String) -> int:
 	args.append("--player-slot=%d" % target)
 	if credential.strip_edges() != "":
 		args.append("--devuser=%s" % credential.strip_edges())
+		args.append("--devauth-host=%s" % Playground.setting("sign_in", "server", "localhost:4545"))
 	else:
 		args.append("--deviceid=%s" % player_title(target))
 	if anonymize:
@@ -242,9 +247,15 @@ func _publish() -> void:
 		product_user_id = HAuth.product_user_id,
 		epic_account_id = HAuth.epic_account_id,
 		mission = mission_id,
+		signing_in = _signing_in(),
 	}))
 	f.close()
 	DirAccess.rename_absolute(tmp, _file_path(slot))
+
+
+func _signing_in() -> String:
+	var playground := get_node_or_null("/root/Playground")
+	return playground.signing_in if playground else ""
 
 
 func _scan() -> void:

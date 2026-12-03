@@ -52,7 +52,10 @@ func _refresh_content() -> void:
 		_avatar.letter = PlayerLink.initial(other)
 		var name := PlayerLink.display_name(other)
 		_label.text = name if name == PlayerLink.player_title(other) else "%s · %s" % [PlayerLink.player_title(other), name]
-		_live.visible = true
+		if not signed_in:
+			_label.text = "%s · %s" % [PlayerLink.player_title(other), "Signing in…" if PlayerLink.is_partner_signing_in() else "Not signed in"]
+			_spinner.visible = PlayerLink.is_partner_signing_in()
+		_live.visible = not _spinner.visible
 		_live.fill = Palette.SUCCESS if signed_in else Palette.WARN
 		var where := "paired from another device" if PlayerLink.is_remote(other) else "open in another window"
 		tooltip_text = "%s is %s%s" % [PlayerLink.player_title(other), where, "" if signed_in else " and still signing in"]

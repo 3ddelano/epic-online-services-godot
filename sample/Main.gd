@@ -61,6 +61,19 @@ func _ready() -> void:
 	_parse_cmdline_user_args()
 
 
+func _auto_sign_in() -> void:
+	var method: String = Playground.setting("sign_in", "method", "")
+	Activity.note("Signing in", "Automatically, with %s" % method)
+	Playground.begin_sign_in(method)
+	match method:
+		"Dev Auth Tool":
+			HAuth.login_devtool_async(Playground.setting("sign_in", "server", "localhost:4545"), Playground.setting("sign_in", "credential", ""))
+		"Persistent Auth":
+			HAuth.login_persistent_auth_async()
+		"Device ID":
+			HAuth.login_anonymous_async(Playground.setting("sign_in", "display_name", "Player 1"))
+
+
 func _fit_window() -> void:
 	var win := get_window()
 	if _in_game:
@@ -189,15 +202,22 @@ func _load_dedicated_client_script():
 
 func _parse_cmdline_user_args():
 	var args = OS.get_cmdline_user_args()
+	var from_cli := false
+	for arg in args:
+		from_cli = from_cli or arg.begins_with("--devuser=") or arg.begins_with("--deviceid=")
+	if not from_cli and PlayerLink.is_host() and Playground.setting("sign_in", "auto", false):
+		_auto_sign_in()
 
 
 	for arg in args:
 		if arg.begins_with("--devuser="):
 			var username = arg.replace("--devuser=", "")
 			Activity.note("Signing in", "Dev Auth credential from the command line")
-			HAuth.login_devtool_async("localhost:4545", username)
+			Playground.begin_sign_in("Dev Auth Tool")
+			HAuth.login_devtool_async(PlayerLink.flag_value("--devauth-host") if PlayerLink.flag_value("--devauth-host") != "" else "localhost:4545", username)
 
 		if arg.begins_with("--deviceid="):
 			Activity.note("Signing in", "Device ID from the command line")
+			Playground.begin_sign_in("Device ID")
 			HAuth.login_anonymous_async(arg.replace("--deviceid=", ""))
 
