@@ -1,6 +1,14 @@
 class_name MyNetwork
 extends Node2D
 
+signal game_shown
+signal game_hidden
+
+enum Maps { Margao, Bellandur, NewYork }
+
+const MAP_ATTRIBUTE_KEY = "LEVEL"
+const USERNAME_ATTRIBUTE_KEY = "USER_NAME"
+
 
 const PLAYER = preload("res://game/entities/player/player.tscn")
 const MAP_BELLANDUR = preload("res://game/maps/map_bellandur.tscn")
@@ -10,7 +18,7 @@ const MAP_NEW_YORK = preload("res://game/maps/map_new_york.tscn")
 
 @onready var _player_spawner: MultiplayerSpawner = $Game/PlayerSpawner
 @onready var _network_spawn: Node2D = $Game/NetworkSpawn
-@onready var _mc: MarginContainer = $"../MC"
+@onready var _mc: Control = $"../Shell"
 @onready var _canvas_layer: CanvasLayer = $Game/CanvasLayer
 
 
@@ -38,8 +46,8 @@ func close_peer():
 	multiplayer.multiplayer_peer = null
 
 
-func start_game(map: LobbiesView.Maps):
-	print("Starting game: map=%s" % LobbiesView.Maps.find_key(map))
+func start_game(map: Maps):
+	print("Starting game: map=%s" % Maps.find_key(map))
 	_spawn_map(map)
 	_player_spawner.spawn({peer_id = 1, puid = HAuth.product_user_id})
 	_show_map()
@@ -83,14 +91,14 @@ func _on_peer_disconnected(peer_id: int):
 		multiplayer.multiplayer_peer = null
 
 
-func _spawn_map(map: LobbiesView.Maps):
+func _spawn_map(map: Maps):
 	var map_node = null
 	match map:
-		LobbiesView.Maps.Margao:
+		Maps.Margao:
 			map_node = MAP_MARGAO.instantiate()
-		LobbiesView.Maps.Bellandur:
+		Maps.Bellandur:
 			map_node = MAP_BELLANDUR.instantiate()
-		LobbiesView.Maps.NewYork:
+		Maps.NewYork:
 			map_node = MAP_NEW_YORK.instantiate()
 	if map_node:
 		_network_spawn.add_child(map_node, true)
@@ -128,7 +136,19 @@ func _on_player_died(player: Player, _killing_peer_id: int):
 func _show_map():
 	show()
 	_mc.hide()
+	$"../Background".color = Color("#1f1f1f")
 	_canvas_layer.show()
+	game_shown.emit()
+
+
+func show_ui():
+	for child in _network_spawn.get_children():
+		child.queue_free()
+	hide()
+	_canvas_layer.hide()
+	_mc.show()
+	$"../Background".color = Color.WHITE
+	game_hidden.emit()
 
 
 func _get_random_spawn_point() -> Node2D:

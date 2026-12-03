@@ -31,10 +31,12 @@ func _ready():
 
 
 func _run():
-	user2_puid = Store.second_product_user_id
 	IEOS.rtc_audio_audio_before_render.connect(_on_rtc_audio_audio_before_render)
 	
 	await HAuth.logged_in
+	while PlayerLink.is_host() and not PlayerLink.is_partner_signed_in():
+		await get_tree().create_timer(0.5).timeout
+	user2_puid = PlayerLink.partner_product_user_id() if PlayerLink.is_host() else HAuth.product_user_id
 	
 	if is_user2():
 		_setup_audio_capture()

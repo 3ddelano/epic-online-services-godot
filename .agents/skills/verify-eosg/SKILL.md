@@ -44,23 +44,29 @@ $E start client --devuser=<cred2>  # second instance, next window quadrant
 ## Control
 
 Targets are a ref from `snapshot` (`@e12`, stable for the node's lifetime), an absolute path
-(`/root/Main/...`), or a unique node-path suffix (`LoginView/HB/Right/LoginButton`). Prefer
-path suffixes in anything you write down; refs are for the current session.
+(`/root/Main/...`), or a unique node-path suffix (`Stops/sign_in`, `"Credential name/Input"`).
+Prefer path suffixes in anything you write down; refs are for the current session.
+
+The sample is a list of missions (`sample/missions/catalog.gd`). In the sidebar, each chapter's
+header is `<chapter>/Header` and each mission is `Stops/<mission>`; only the current chapter is
+expanded. On the mission page, each step is a node named after its id under `Steps/`, its
+buttons are named after their text (`"Create lobby"`), and each input is `<field label>/Input`.
+`--mission=<id>` after `--` opens a mission at start, and the second instance you start is
+Player 2: it follows Player 1 into two-player missions.
 
 ```sh
 $E snapshot host                                   # visible buttons, inputs, labels with refs
-$E snapshot host --root LoginView --full           # subtree, untruncated, with node paths
-$E get host LoginTypeButton                        # full detail incl. items, rect, children
-$E select host LoginTypeButton "Developer App"     # opens the popup by click, arrows, Enter
-$E click host LoginView/HB/Right/LoginButton --shot open-creds \
-    --wait-visible LoginView/HB/Right/EnterCredentials
-$E type host IdLineEdit "localhost:4545" --clear   # click to focus, select all, Backspace, keys
-$E type host TokenLineEdit "host" --submit         # Enter afterwards
-$E type host IngestAmount "102" --clear --submit    # SpinBox: types into its LineEdit, Enter applies
+$E snapshot host --root MissionPage --full         # subtree, untruncated, with node paths
+$E click host Stops/sign_in                        # open a mission from the sidebar
+$E get host Method/Input                           # full detail incl. items, rect, children
+$E select host Method/Input "Dev Auth Tool"        # opens the popup by click, arrows, Enter
+$E type host "Credential name/Input" "user1" --clear  # click to focus, select all, Backspace, keys
+$E click host "Sign in" --shot sign-in --wait-text "Signed in"
+$E type host "Amount/Input" "102" --clear --submit  # SpinBox: types into its LineEdit, Enter applies
 $E key host Escape
-$E scroll host AchievementsList --to @e23            # mouse wheel until the target is fully visible
-$E scroll host AchievementsList --down 2            # or a fixed number of notches (--up N)
-$E wait host --text "LoginStatus=Login Error" --timeout 30
+$E scroll host MissionPage/Scroll --to @e23         # mouse wheel until the target is fully visible
+$E scroll host MissionPage/Scroll --down 2          # or a fixed number of notches (--up N)
+$E wait host --text "Failed" --timeout 30
 $E wait host --log "User display name" --new       # log lines since the last action
 $E screenshot host after-login
 $E logs host --grep "ERROR|Failed" --tail 20
@@ -86,10 +92,11 @@ Every session writes to `.verification/eosg/<YYYYmmdd-HHMMSS>/` (gitignored):
 command and harness reply). Look at screenshots with the Read tool; they are the viewport
 exactly as rendered.
 
-Screenshots for a PR, issue or anything else shared: collapse the EOS logs panel first
-(`$E click host LogsBtn --wait-hidden LogsView`; the button toggles it back). The panel shows
-the client, product, sandbox and deployment ids, Epic and product user ids, and display names.
-Look at every shared screenshot before posting it and make sure none of that is visible.
+Screenshots for a PR, issue or anything else shared: start every instance with
+`--godot-arg=--anonymize`, which shows "Player 1", "Player 2" instead of display names, and
+leave **SDK log** off in the Activity panel (its messages can include names and ids). Look at
+every shared screenshot before posting it and make sure no client, product, sandbox or
+deployment id, Epic or product user id, or display name is visible.
 
 Proof standards:
 - Drive the real user path: the controls a player would click, in the order they would. Never

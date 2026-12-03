@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/components/transit_stop.gd" id="1"]
+
+[node name="TransitStop" type="Button"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 3
+anchors_preset = 0
+focus_mode = 1
+theme_type_variation = &"StopButton"
+toggle_mode = true
+text = "Mission"
+alignment = 0
+text_overrun_behavior = 3
+script = ExtResource("1")

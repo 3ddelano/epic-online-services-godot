@@ -29,6 +29,7 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
 
 - `src/`: one `*_interface.cpp` per EOS interface, the `IEOS` singleton (`ieos.*`, registered in `register_types.cpp`), and P2P (`EOSGMultiplayerPeer`, `EOSGPacketPeerMediator`).
 - `src/gen/`: interfaces and their `EOSG*` handle classes (`EOSGLobbyDetails`, ...) generated from the SDK headers (`adr/0009-generated-bindings.md`). Never edit by hand: change `scripts/gen/specs/<interface>.toml` or the generator, then run `python3 scripts/gen` (needs the extracted SDK). This also rewrites the interface's `#region ... (GENERATED ...)` block in `eos.gd`.
+- `sample/missions/`, `sample/ui/`: the sample's playground, one script per mission plus shared component scenes and theme (`adr/0020-sample-playground.md`).
 - `sample/addons/epic-online-services-godot/`: the shipped plugin.
   - `eos.gd`: low-level `EOS.*` API, close to 1:1 with the C SDK. Typed Options classes (Dataclass pattern in `dataclass.gd`/`base_class.gd`); results are Dictionaries with a `result_code`. Async calls return an `EOSGRequest` (`await request.completed`, `adr/0018-async-calls-return-requests.md`).
   - `heos/`: high-level `H*` autoloads (`HAuth`, `HLobbies`, ...) with async methods and signals.
@@ -50,7 +51,7 @@ No unit tests. The sample project is the integration test: use the `verify-eosg`
 - Title: conventional commit style, optional scope (`fix(p2p): validate packet length before parsing`).
 - Description: one line on what changed, then `## Verification` with short bullets on how it was checked: what was run live in the sample and which checks passed.
 - Show anything visible with real screenshots of the sample, as a Before/After table when behavior changes. Attach them with `gh pr create --attach './shot.png#alt'` and reference them in the body as `![alt](./shot.png)`.
-- Screenshots must not leak private data. Hide the EOS logs panel first (`LogsBtn` in the top bar). Look at every image for client, product, sandbox or deployment ids, user ids and display names before attaching it.
+- Screenshots must not leak private data. Start the sample with `--anonymize` and leave **SDK log** off in the Activity panel. Look at every image for client, product, sandbox or deployment ids, user ids and display names before attaching it.
 - Draft the title and description and get them approved before pushing and opening the PR.
 - One concern per PR. Unrelated fixes found along the way go in their own branch and PR.
 
