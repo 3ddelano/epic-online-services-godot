@@ -2,6 +2,9 @@ class_name CodePanel
 extends PanelContainer
 
 const KEYWORDS := ["var", "const", "func", "await", "if", "elif", "else", "for", "in", "while", "return", "and", "or", "not", "match", "true", "false", "null", "self", "extends", "class_name", "signal", "static", "break", "continue", "pass", "is", "as"]
+const COPY_ICON := preload("res://ui/icons/copy.tres")
+const COPIED_ICON := preload("res://ui/icons/check.tres")
+
 const TYPES := ["String", "int", "float", "bool", "Array", "Dictionary", "PackedByteArray", "PackedStringArray", "Vector2", "Callable", "EOSGRequest", "StringName"]
 
 @onready var _code_tab: Button = %CodeTab
@@ -20,6 +23,7 @@ const TYPES := ["String", "int", "float", "bool", "Array", "Dictionary", "Packed
 var _collapsible := false
 var _collapsed := false
 var _code_tab_on := true
+var _copy_timer: Timer
 
 
 func _ready() -> void:
@@ -29,11 +33,34 @@ func _ready() -> void:
 	_how_tab.button_group = group
 	_code_tab.toggled.connect(func(on): if on: _show_tab(true))
 	_how_tab.toggled.connect(func(on): if on: _show_tab(false))
-	_copy.pressed.connect(func(): DisplayServer.clipboard_set(_code.text))
+	_copy.pressed.connect(_on_copy)
 	_how_text.meta_clicked.connect(func(meta): OS.shell_open(str(meta)))
 	_code.syntax_highlighter = _highlighter()
 	_toggle.pressed.connect(func(): _set_collapsed(not _collapsed))
+	_copy_timer = Timer.new()
+	_copy_timer.one_shot = true
+	_copy_timer.wait_time = 1.6
+	_copy_timer.timeout.connect(_reset_copy)
+	add_child(_copy_timer)
 	_show_tab(true)
+
+
+func _on_copy() -> void:
+	DisplayServer.clipboard_set(_code.text)
+	_copy.text = "Copied"
+	_copy.icon = COPIED_ICON
+	_copy.add_theme_color_override("font_color", Palette.SUCCESS_TEXT)
+	_copy.add_theme_color_override("icon_normal_color", Palette.SUCCESS_TEXT)
+	_copy.add_theme_color_override("font_hover_color", Palette.SUCCESS_TEXT)
+	_copy.add_theme_color_override("icon_hover_color", Palette.SUCCESS_TEXT)
+	_copy_timer.start()
+
+
+func _reset_copy() -> void:
+	_copy.text = "Copy"
+	_copy.icon = COPY_ICON
+	for item in ["font_color", "icon_normal_color", "font_hover_color", "icon_hover_color"]:
+		_copy.remove_theme_color_override(item)
 
 
 func set_collapsible(on: bool) -> void:
@@ -55,6 +82,7 @@ func apply_palette() -> void:
 
 
 func show_code(caption: String, code: String) -> void:
+	_reset_copy()
 	_caption.text = caption
 	_code.text = code
 	_show_tab(_code_tab_on)
