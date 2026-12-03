@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/components/player_card.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/components/Avatar.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/Spinner.tscn" id="3"]
 
 [node name="PlayerCard" type="PanelContainer"]
 theme_type_variation = &"PlayerCard"
@@ -34,3 +35,9 @@ layout_mode = 2
 theme_type_variation = &"Small"
 text = "Not signed in"
 text_overrun_behavior = 3
+
+[node name="Spinner" parent="HB" instance=ExtResource("3")]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2

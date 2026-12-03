@@ -10,6 +10,7 @@ var _server_field: Field
 var _credential_field: Field
 var _name_field: Field
 var _hint: Label
+var _auto: CheckBox
 var _signing_out := false
 
 
@@ -31,21 +32,26 @@ func docs() -> Array:
 
 func build() -> void:
 	var sign_in := add_step("sign_in", "Sign in", "Pick how this player signs in.")
-	_method = option_input(METHODS, 0)
+	_method = option_input(METHODS, maxi(0, METHODS.find(Playground.setting("sign_in", "method", METHODS[0]))))
 	_method.item_selected.connect(func(_i): _refresh_fields())
 	sign_in.add_body(field("Method", _method))
-	_server = text_input("localhost:4545", "localhost:4545")
+	_server = text_input("localhost:4545", Playground.setting("sign_in", "server", "localhost:4545"))
 	_server_field = field("Dev Auth Tool address", _server)
 	sign_in.add_body(_server_field)
-	_credential = text_input("user1")
+	_credential = text_input("user1", Playground.setting("sign_in", "credential", ""))
 	_credential.text_submitted.connect(func(_t): _sign_in())
 	_credential_field = field("Credential name", _credential)
 	sign_in.add_body(_credential_field)
-	_display_name = text_input("Player name", PlayerLink.player_title())
+	_display_name = text_input("Player name", Playground.setting("sign_in", "display_name", PlayerLink.player_title()))
 	_name_field = field("Display name", _display_name)
 	sign_in.add_body(_name_field)
 	_hint = note_label("", &"Small")
 	sign_in.add_body(_hint)
+	_auto = check_input("Sign in like this automatically when the sample starts", Playground.setting("sign_in", "auto", false))
+	_auto.name = "AutoSignIn"
+	_auto.set_meta("always_enabled", true)
+	_auto.toggled.connect(func(on): Playground.set_setting("sign_in", "auto", on))
+	sign_in.add_body(_auto)
 	sign_in.add_action("Sign in", _sign_in, true)
 	_refresh_fields()
 
@@ -64,6 +70,8 @@ func build() -> void:
 func on_start() -> void:
 	if HAuth.product_user_id != "":
 		done("sign_in", "Already signed in as %s." % PlayerLink.display_name())
+	elif Playground.signing_in != "":
+		waiting("sign_in", "Signing in with %s…" % Playground.signing_in)
 
 
 func _refresh_fields() -> void:
@@ -71,6 +79,8 @@ func _refresh_fields() -> void:
 	_server_field.visible = method == "Dev Auth Tool"
 	_credential_field.visible = method == "Dev Auth Tool"
 	_name_field.visible = method == "Device ID"
+	if _auto:
+		_auto.visible = method != "Account Portal"
 	match method:
 		"Dev Auth Tool":
 			_hint.text = "Start the Dev Auth Tool, sign in to an Epic account and give it a credential name, then type that name here."
@@ -90,6 +100,8 @@ func _sign_in() -> void:
 	if method == "Dev Auth Tool" and _credential.text.strip_edges() == "":
 		failed("sign_in", "Type the credential name you gave the account in the Dev Auth Tool.")
 		return
+	_remember(method)
+	Playground.begin_sign_in(method)
 	waiting("sign_in", "Signing in with %s…" % method)
 	#region sign_in
 	var signed_in := false
@@ -105,6 +117,13 @@ func _sign_in() -> void:
 	#endregion
 	if not signed_in and step("sign_in").state == StepRow.State.WAITING:
 		failed("sign_in", "Sign-in did not finish. Check the method's settings and try again.")
+
+
+func _remember(method: String) -> void:
+	Playground.set_setting("sign_in", "method", method)
+	Playground.set_setting("sign_in", "server", _server.text.strip_edges())
+	Playground.set_setting("sign_in", "credential", _credential.text.strip_edges())
+	Playground.set_setting("sign_in", "display_name", _display_name.text.strip_edges())
 
 
 func _on_logged_in_auth() -> void:

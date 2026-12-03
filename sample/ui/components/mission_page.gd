@@ -18,6 +18,10 @@ var _code_step: StepRow
 @onready var _restart: Button = %Restart
 @onready var _extra: VBoxContainer = %Extra
 @onready var _margin: MarginContainer = %Margin
+@onready var _complete: PanelContainer = %Complete
+@onready var _complete_gap: Control = %CompleteGap
+@onready var _complete_body: Label = %CompleteBody
+@onready var _next_btn: Button = %NextBtn
 @onready var _dock: PanelContainer = %Dock
 @onready var _dock_button: Button = %DockButton
 @onready var _dock_restart: Button = %DockRestart
@@ -37,6 +41,7 @@ func open(mission_id: String) -> void:
 	_restart.pressed.connect(func(): Playground.open(mission_id))
 	_dock_restart.pressed.connect(func(): Playground.open(mission_id))
 	_dock_button.pressed.connect(_on_dock_pressed)
+	_next_btn.pressed.connect(func(): Playground.open(Playground.next_mission(info.id)))
 	resized.connect(_fit_width)
 	var script: Script = load(_script_path)
 	mission = script.new()
@@ -90,6 +95,7 @@ func update_flow() -> void:
 	if mission == null:
 		return
 	var can := mission.can_start()
+	var blocked := "" if can else "Sign in first"
 	var active_found := false
 	var done := 0
 	var any_done := false
@@ -97,20 +103,27 @@ func update_flow() -> void:
 		if row.is_finished():
 			done += 1
 			any_done = any_done or row.state == StepRow.State.DONE
-			row.set_interactive(can)
+			row.set_interactive(can, blocked)
 			continue
 		if not active_found:
 			active_found = true
 			if row.state == StepRow.State.TODO:
 				row.set_state(StepRow.State.ACTIVE)
-			row.set_interactive(can)
+			row.set_interactive(can, blocked)
 			if _code_step == null or _code_step.is_finished():
 				_show_code_for(row)
 		else:
 			if row.state == StepRow.State.ACTIVE:
 				row.set_state(StepRow.State.TODO)
-			row.set_interactive(false)
+			row.set_interactive(false, blocked if blocked != "" else "Finish the steps above first")
 	Playground.set_live_progress(info.id, done, mission.steps.size())
+	var complete := done == mission.steps.size() and mission.steps.size() > 0
+	_complete.visible = complete and not compact
+	_complete_gap.visible = _complete.visible
+	if complete:
+		var next_info := MissionCatalog.mission(Playground.next_mission(info.id))
+		_complete_body.text = "All %d steps done. Up next: %s." % [mission.steps.size(), next_info.title]
+		_next_btn.text = "Next: %s" % next_info.title
 	_update_dock(can)
 	if compact:
 		_build_meta()

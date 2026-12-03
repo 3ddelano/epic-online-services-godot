@@ -56,6 +56,18 @@ theme_type_variation = &"GhostButton"
 icon = ExtResource("4")
 icon_alignment = 1
 
+[node name="SearchMargin" type="MarginContainer" parent="VB"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="Search" type="LineEdit" parent="VB/SearchMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Search missions"
+clear_button_enabled = true
+
 [node name="Scroll" type="ScrollContainer" parent="VB"]
 unique_name_in_owner = true
 layout_mode = 2

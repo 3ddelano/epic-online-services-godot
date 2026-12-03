@@ -41,6 +41,8 @@ func start() -> void:
 	if first == "" and not PlayerLink.is_host():
 		first = PlayerLink.host().get("mission", "")
 	if first == "":
+		first = Playground.last_mission()
+	if first == "":
 		first = "boot" if Playground.done_count() == 0 else Playground.first_open_mission()
 	Playground.open(first)
 
@@ -132,6 +134,15 @@ func _on_activity_entry(entry: Dictionary) -> void:
 func _clear_unseen() -> void:
 	_unseen = 0
 	_top_bar.set_badge(0)
+
+
+func _shortcut_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and key.keycode == KEY_K and (key.ctrl_pressed or key.meta_pressed):
+		get_viewport().set_input_as_handled()
+		if layout == Layout.COMPACT:
+			_drawer.open()
+		_sidebar.focus_search()
 
 
 func _on_partner_mission_changed(mission_id: String) -> void:

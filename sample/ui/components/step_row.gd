@@ -13,6 +13,7 @@ var state := State.TODO
 var _interactive := false
 var _compact := false
 var _mirrored := false
+var _reason := ""
 var _description := ""
 
 @onready var _indicator: StepIndicator = %Indicator
@@ -130,8 +131,9 @@ func set_state(new_state: State, text := "") -> void:
 	_apply()
 
 
-func set_interactive(on: bool) -> void:
+func set_interactive(on: bool, reason := "") -> void:
 	_interactive = on
+	_reason = reason
 	_apply()
 
 
@@ -166,7 +168,9 @@ func _apply() -> void:
 	for b in _actions.get_children():
 		if b != _code_btn and b is BaseButton:
 			b.disabled = not enabled
+			b.tooltip_text = _reason if b.disabled else ""
 			b.visible = (not is_finished() or repeatable) and not (first and _mirrored)
 			first = false
 	for c in _body.find_children("*", "BaseButton", true, false):
-		c.disabled = not enabled
+		if not c.has_meta("always_enabled"):
+			c.disabled = not enabled

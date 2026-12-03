@@ -22,7 +22,8 @@ To run the sample project which showcases most of the EOS features, follow these
 
 The sample is a playground of short missions, grouped into chapters in the sidebar: Get connected, Friends, Play together, Progress, Save & content, Store, Keep it safe and Run your game. Each mission is a few steps that call the plugin for real. A step is marked done when the SDK's result or notification arrives, and the code panel under the steps shows the GDScript that ran.
 
-- **Sign in first.** Most missions act for a signed-in player. Open Get connected › Sign in, or start the sample with a Dev Auth credential: `godot --path sample -- --devuser=<credential>`.
+- **Sign in first.** Most missions act for a signed-in player. Click your player card at the bottom of the sidebar (or open Get connected › Sign in), or start the sample with a Dev Auth credential: `godot --path sample -- --devuser=<credential>`. The Sign in mission remembers what you used, and can sign you in that way every time the sample starts. When you are signed in, the player card opens your account details and Sign out.
+- **Find a mission** with the search box at the top of the sidebar (Ctrl+K, or ⌘K on macOS). Enter opens the first match. The sample reopens the mission you were on last time, and **Reset progress** in Setup check starts over.
 - **Two-player missions** (invites, lobbies, sessions, P2P, voice) need a second player. Click **Add Player 2** in the top bar.
   - **Open a window** on this computer: it signs in with a different Dev Auth credential, or with a device ID if you leave the credential empty.
   - **Pair another device**, such as a phone, a tablet or another computer: one device shows a 6-digit code and the other enters it. Pairing goes through an EOS lobby, so it works across networks.

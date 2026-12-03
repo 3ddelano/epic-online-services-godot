@@ -22,3 +22,26 @@ text = "Setup check"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
+
+[node name="Sep" type="HSeparator" parent="VB"]
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="VB"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FooterText" type="Label" parent="VB/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Small"
+text = "Progress is saved on this device."
+autowrap_mode = 3
+
+[node name="Reset" type="Button" parent="VB/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Mark every mission as not done"
+theme_type_variation = &"SmallButton"
+text = "Reset progress"

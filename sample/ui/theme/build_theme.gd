@@ -155,6 +155,11 @@ func _buttons() -> void:
 	theme.set_font_size("font_size", "DockButton", 15)
 	theme.set_font("font", "DockButton", semibold)
 
+	variation("MenuItem", "GhostButton")
+	var mi := Vector4(10, 8, 10, 8)
+	button_styles("MenuItem", empty(mi), box(P.RAIL, Color(0, 0, 0, 0), 7, mi), box(P.LINE, Color(0, 0, 0, 0), 7, mi), empty(mi), 7)
+	theme.set_font_size("font_size", "MenuItem", 14)
+
 	variation("PillButton", "Button")
 	var pm := Vector4(6, 4, 12, 4)
 	button_styles("PillButton", box(P.PAPER, P.LINE, 16, pm), box(P.SUBTLE, P.LINE_STRONG, 16, pm), box(P.ACTIVE, P.LINE_STRONG, 16, pm), box(P.SUBTLE, P.LINE, 16, pm), 16)
@@ -288,6 +293,8 @@ func _panels() -> void:
 	panel("BannerInfo", box(P.EVENT_BG, P.EVENT_BORDER, 10, Vector4(14, 12, 14, 12)))
 	panel("BannerError", box(P.ERROR_BG, P.ERROR_BORDER, 10, Vector4(14, 12, 14, 12)))
 	panel("PlayerCard", box(P.PAPER, P.LINE, 10, Vector4(12, 10, 12, 10)))
+	panel("PlayerCardHover", box(P.SUBTLE, P.LINE_STRONG, 10, Vector4(12, 10, 12, 10)))
+	panel("BannerSuccess", box(P.SUCCESS_BG, P.SUCCESS, 10, Vector4(16, 14, 16, 14)))
 	var pop := box(P.PAPER, P.LINE, 12, Vector4(16, 16, 16, 16))
 	pop.shadow_color = Color(0.08, 0.09, 0.11, 0.12)
 	pop.shadow_size = 14
