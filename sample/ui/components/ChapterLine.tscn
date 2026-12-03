@@ -1,0 +1,55 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/components/chapter_line.gd" id="1"]
+[ext_resource type="Script" path="res://ui/components/swatch.gd" id="2"]
+
+[node name="ChapterLine" type="VBoxContainer"]
+theme_override_constants/separation = 0
+script = ExtResource("1")
+
+[node name="Header" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 1
+theme_type_variation = &"ChapterButton"
+
+[node name="HB" type="HBoxContainer" parent="Header"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Swatch" type="Control" parent="Header/HB"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Title" type="Label" parent="Header/HB"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PanelTitle"
+theme_override_colors/font_color = Color(0.294118, 0.32549, 0.364706, 1)
+text = "Chapter"
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Header/HB"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Small"
+text = "0 / 0"
+vertical_alignment = 1
+
+[node name="Stops" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0

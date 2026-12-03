@@ -18,4 +18,21 @@ To run the sample project which showcases most of the EOS features, follow these
 
 5. Finally open the `./sample` folder in Godot.
 
-The sample shows EOS logs in its Logs panel. To also print them to the terminal, pass `--eos-logs-stdout` after `--` on the command line, for example `godot --path sample -- --eos-logs-stdout`.
+## Using the sample
+
+The sample is a playground of short missions, grouped into chapters in the sidebar: Get connected, Friends, Play together, Progress, Save & content, Store, Keep it safe and Run your game. Each mission is a few steps that call the plugin for real. A step is marked done when the SDK's result or notification arrives, and the code panel under the steps shows the GDScript that ran.
+
+- **Sign in first.** Most missions act for a signed-in player. Open Get connected › Sign in, or start the sample with a Dev Auth credential: `godot --path sample -- --devuser=<credential>`.
+- **Two-player missions** (invites, lobbies, sessions, P2P, voice) need a second player. Click **Open Player 2** in the top bar: it starts another window of the sample that signs in with a different Dev Auth credential, or with a device ID if you leave the credential empty.
+- **Activity** on the right lists every call and every notification from both windows. **SDK log** adds the SDK's own log messages, with ids masked.
+- **Setup check** in the top bar shows what this machine can run. Missions that need Developer Portal setup, the Epic overlay or the Epic Games Store still open and say what is missing.
+
+Command-line options, passed after `--`:
+
+| Option | Effect |
+| --- | --- |
+| `--devuser=<credential>` | Sign in with the Dev Auth Tool on `localhost:4545`. |
+| `--deviceid=<name>` | Sign in with a device ID and this display name. |
+| `--mission=<id>` | Open this mission at start, for example `host_lobby`. |
+| `--anonymize` | Show "Player 1", "Player 2" instead of display names, for screenshots. |
+| `--eos-logs-stdout` | Also print the SDK's log to the terminal. |

@@ -9,8 +9,7 @@ extends Control
 @onready var CLIENT_SECRET: String = Env.get_var("CLIENT_SECRET")
 @onready var ENCRYPTION_KEY: String = Env.get_var("ENCRYPTION_KEY")
 
-@export var _views_path: NodePath
-@onready var views = get_node(_views_path) as VBoxContainer
+@onready var shell: Shell = $Shell
 
 
 func _ready() -> void:
@@ -18,9 +17,13 @@ func _ready() -> void:
 		return
 	print("Ready!")
 	Store._main_node = self
+	get_window().title = "EOS Playground · %s" % PlayerLink.player_title()
 	
 	HLog.log_level = HLog.LogLevel.INFO
+	HPlatform.platform_initialized.connect(_on_platform_initialized)
+	HPlatform.log_msg.connect(_on_sdk_log)
 
+	#region Create the platform
 	var credentials = HCredentials.new()
 	credentials.product_name = PRODUCT_NAME
 	credentials.product_version = PRODUCT_VERSION
@@ -33,18 +36,29 @@ func _ready() -> void:
 	
 	print("Setting up EOS...")
 	var setup_success := await HPlatform.setup_eos_async(credentials)
+	#endregion
 	if not setup_success:
 		printerr("Failed to setup EOS. See logs for error details")
+		Activity.note("Platform not created", "See the Boot the SDK mission", "error")
+		shell.start()
 		return
 	
 	var sdk_constants := EOS.Version.VersionInterface.get_constants()
-	print("EOS SDK Version: %s (%s)" % [EOS.Version.VersionInterface.get_version(), sdk_constants.copyright_string])
+	Playground.sdk_version = EOS.Version.VersionInterface.get_version()
+	Playground.platform_ready = true
+	print("EOS SDK Version: %s (%s)" % [Playground.sdk_version, sdk_constants.copyright_string])
 
+	shell.start()
 	_parse_cmdline_user_args()
 
 
-func get_view_manager():
-	return views
+func _on_platform_initialized() -> void:
+	HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info)
+
+
+func _on_sdk_log(msg: EOS.Logging.LogMessage) -> void:
+	if PlayerLink.has_flag("--eos-logs-stdout"):
+		print("[%s] %s" % [msg.category, msg.message])
 
 
 func _notification(what: int) -> void:
@@ -109,11 +123,13 @@ func _parse_cmdline_user_args():
 
 	for arg in args:
 		if arg.begins_with("--devuser="):
-			var login_view = Store.get_view("Login")
 			var username = arg.replace("--devuser=", "")
-			login_view._set_login_status("Logging in with devtool using cli arg...")
-			login_view._set_login_state(LoginView.States.Pending)
+			Activity.note("Signing in", "Dev Auth credential from the command line")
 			HAuth.login_devtool_async("localhost:4545", username)
+
+		if arg.begins_with("--deviceid="):
+			Activity.note("Signing in", "Device ID from the command line")
+			HAuth.login_anonymous_async(arg.replace("--deviceid=", ""))
 		
 		if arg.begins_with("--screenpos="):
 			var rows = 2

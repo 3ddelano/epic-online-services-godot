@@ -1,0 +1,46 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/components/player_pill.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/components/Avatar.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/components/Dot.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/components/Spinner.tscn" id="4"]
+
+[node name="PlayerPill" type="Button"]
+custom_minimum_size = Vector2(0, 32)
+focus_mode = 1
+theme_type_variation = &"PillButton"
+script = ExtResource("1")
+
+[node name="HB" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Avatar" parent="HB" instance=ExtResource("2")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HB"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.294118, 0.32549, 0.364706, 1)
+theme_override_font_sizes/font_size = 13
+text = "Open Player 2"
+vertical_alignment = 1
+
+[node name="Live" parent="HB" instance=ExtResource("3")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(7, 7)
+layout_mode = 2
+
+[node name="Spinner" parent="HB" instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 2

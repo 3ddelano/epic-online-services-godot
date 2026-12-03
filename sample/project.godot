@@ -39,10 +39,15 @@ HLeaderboards="*res://addons/epic-online-services-godot/heos/hleaderboards.gd"
 HLobbies="*res://addons/epic-online-services-godot/heos/hlobbies.gd"
 HP2P="*res://addons/epic-online-services-godot/heos/hp2p.gd"
 HSessions="*res://addons/epic-online-services-godot/heos/hsessions.gd"
+PlayerLink="*res://scripts/PlayerLink.gd"
+Activity="*res://scripts/Activity.gd"
+Playground="*res://scripts/Playground.gd"
 
 [display]
 
-window/size/viewport_height=640
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/stretch/aspect="expand"
 window/stretch/mode="canvas_items"
 window/dpi/allow_hidpi=false
 
