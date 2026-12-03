@@ -164,7 +164,27 @@ The plugin supports the Android platform on Godot 4.5 or newer, but needs a few 
         ... other code
     ```
 
-5. In the `res://android/build/config.gradle` file, update the `minSdk` to `23` to match with the requirements of the `EOS Android SDK`.
+5. In the `res://android/build/build.gradle` file, turn on core library desugaring, which the EOS Android SDK requires. Add one line to `compileOptions` in the `android` section and one line to the `dependencies` section.
+
+    ```gradle
+    android {
+        compileOptions {
+            sourceCompatibility versions.javaVersion
+            targetCompatibility versions.javaVersion
+            // highlight-next-line
+            coreLibraryDesugaringEnabled true
+        }
+        ... other code
+    }
+
+    dependencies {
+        // highlight-next-line
+        coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+        ... other code
+    }
+    ```
+
+6. In the `res://android/build/config.gradle` file, update the `minSdk` to `23` to match with the requirements of the `EOS Android SDK`.
 
     Before
     ```gradle
@@ -175,7 +195,7 @@ The plugin supports the Android platform on Godot 4.5 or newer, but needs a few 
     minSdk             : 23,
     ```
 
-6. In the `res://android/build/src/com/godot/game/GodotGame.java` file, update it as follows.
+7. In the `res://android/build/src/com/godot/game/GodotGame.java` file, update it as follows.
     ```java
     package com.godot.game;
 
@@ -205,11 +225,11 @@ The plugin supports the Android platform on Godot 4.5 or newer, but needs a few 
 
     ```
 
-7. Now open your project in the Godot Editor, and goto `Project -> Export` and create a new Android export profile.
+8. Now open your project in the Godot Editor, and goto `Project -> Export` and create a new Android export profile.
 
-8. In the `Gradle Build` section, enable `Use Gradle Build`. In the `Architectures` section enable `arm64-v8a`. In the `Permissions` section ensure that `ACESSS_NETWORK_STATE`, `ACCESS_WIFI_STATE` and `INTERNET` are enabled. These permissions are needed for the EOS SDK to work. Fill in the other details such as package name, etc as needed.
+9. In the `Gradle Build` section, enable `Use Gradle Build`. In the `Architectures` section enable `arm64-v8a`. In the `Permissions` section ensure that `ACESSS_NETWORK_STATE`, `ACCESS_WIFI_STATE` and `INTERNET` are enabled. These permissions are needed for the EOS SDK to work. Fill in the other details such as package name, etc as needed.
 
-9. You can now export the Android APK by clicking the `Export Project` button.
+10. You can now export the Android APK by clicking the `Export Project` button.
 
 ### Storage directories
 
