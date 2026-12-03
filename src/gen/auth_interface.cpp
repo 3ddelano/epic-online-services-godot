@@ -3,6 +3,25 @@
 
 using namespace godot;
 
+Ref<EOSGRequest> IEOS::auth_interface_cancel_login(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    EOS_Auth_CancelLoginOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_AUTH_CANCELLOGIN_API_LATEST;
+
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Auth_CancelLogin(s_authInterface, &options, begin_request(p_options, request), [](const EOS_Auth_CancelLoginCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        pending.request->complete(ret);
+    });
+
+    return request;
+}
+
 Dictionary IEOS::auth_interface_copy_id_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_authInterface, eosg_invalid_state_result());
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
@@ -139,7 +158,6 @@ Ref<EOSGRequest> IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
         } else {
             ret["pin_grant_info"] = Variant();
         }
-        ret["selected_account_id"] = eosg_epic_account_id_to_string(data->SelectedAccountId);
         pending.request->complete(ret);
     });
 
@@ -191,7 +209,6 @@ Ref<EOSGRequest> IEOS::auth_interface_login(Ref<RefCounted> p_options) {
             ret["pin_grant_info"] = Variant();
         }
         ret["continuance_token"] = eosg_auth_continuance_token_to_wrapper(data->ContinuanceToken);
-        ret["selected_account_id"] = eosg_epic_account_id_to_string(data->SelectedAccountId);
         pending.request->complete(ret);
     });
 

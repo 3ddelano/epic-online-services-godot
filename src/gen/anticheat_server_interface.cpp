@@ -352,6 +352,7 @@ int IEOS::anticheat_server_interface_register_client(Ref<RefCounted> p_options) 
         options.IpAddress = ip_address.get_data();
     }
     options.UserId = eosg_string_to_product_user_id(user_id.get_data());
+    options.RequiredSystemConfig = static_cast<EOS_EAntiCheatCommonClientSystemConfig>(static_cast<int>(p_options->get("required_system_config")));
 
     return static_cast<int>(EOS_AntiCheatServer_RegisterClient(s_antiCheatServerInterface, &options));
 }

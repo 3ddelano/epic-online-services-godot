@@ -40,6 +40,9 @@ Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["transaction_id"] = EOSG_GET_STRING(data->TransactionId);
+        ret["ctc_token"] = EOSG_GET_STRING(data->CTCToken);
+        ret["ctc_token_type"] = EOSG_GET_STRING(data->CTCTokenType);
+        ret["catalog_region"] = EOSG_GET_STRING(data->CatalogRegion);
         pending.request->complete(ret);
     });
 

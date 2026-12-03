@@ -1,8 +1,8 @@
 name = "AntiCheatClient"
 prefix = "anticheat_client"
-enums = { ViolationType = "EOS_EAntiCheatClientViolationType" }
-shared_enums = { AntiCheatCommonClientAuthStatus = "EOS_EAntiCheatCommonClientAuthStatus", AntiCheatCommonClientActionReason = "EOS_EAntiCheatCommonClientActionReason", AntiCheatCommonClientAction = "EOS_EAntiCheatCommonClientAction", AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform", AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType" }
-skip = { Reserved01 = "reserved by the SDK, must not be called" }
+manual = ["GetPersistentSetting", "GetSystemRequirementStatus"]
+enums = { ViolationType = "EOS_EAntiCheatClientViolationType", PersistentSetting = "EOS_EAntiCheatClientPersistentSetting", SystemRequirementStatus = "EOS_EAntiCheatClientSystemRequirementStatus" }
+shared_enums = { AntiCheatCommonClientAuthStatus = "EOS_EAntiCheatCommonClientAuthStatus", AntiCheatCommonClientActionReason = "EOS_EAntiCheatCommonClientActionReason", AntiCheatCommonClientAction = "EOS_EAntiCheatCommonClientAction", AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform", AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType", AntiCheatCommonClientSystemConfig = "EOS_EAntiCheatCommonClientSystemConfig" }
 
 [functions]
 AddNotifyMessageToServer = { platform = true, signal = "anticheat_client_interface_message_to_server_callback" }
@@ -16,6 +16,8 @@ UnprotectMessage = {}
 BeginSession = {}
 EndSession = {}
 GetModuleBuildId = {}
+GetSystemConfig = {}
+SetPersistentSetting = {}
 GetProtectMessageOutputLength = {}
 ReceiveMessageFromPeer = {}
 ReceiveMessageFromServer = {}

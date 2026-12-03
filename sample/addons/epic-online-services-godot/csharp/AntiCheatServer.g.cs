@@ -198,6 +198,7 @@ public static partial class AntiCheatServer
         public AntiCheatCommonClientPlatform ClientPlatform { get => GetEnum<AntiCheatCommonClientPlatform>("client_platform"); set => SetEnum("client_platform", value); }
         public string IpAddress { get => GetString("ip_address"); set => Set("ip_address", value); }
         public string UserId { get => GetString("user_id"); set => Set("user_id", value); }
+        public AntiCheatCommonClientSystemConfig RequiredSystemConfig { get => GetEnum<AntiCheatCommonClientSystemConfig>("required_system_config"); set => SetEnum("required_system_config", value); }
     }
 
     public sealed class RegisterEventOptions : Options

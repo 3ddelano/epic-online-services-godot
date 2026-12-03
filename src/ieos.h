@@ -123,6 +123,8 @@ public:
     int rtc_audio_interface_send_audio(const Ref<RefCounted> &options);
 
     bool anticheat_client_interface_is_available();
+    Dictionary anticheat_client_interface_get_persistent_setting(Ref<RefCounted> options);
+    Dictionary anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> options);
 
     void *_anticheat_id_to_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
         std::string id = p_id.get_data();

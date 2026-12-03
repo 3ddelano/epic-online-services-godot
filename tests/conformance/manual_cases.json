@@ -2,6 +2,8 @@
  "cases": [
   {"binding": "EOSGRequest.get_result", "handle": "EOSGRequest", "method": "get_result", "args": [], "expected": {"type": "Dictionary"}},
   {"binding": "EOSGRequest.is_done", "handle": "EOSGRequest", "method": "is_done", "args": [], "expected": {"bool": false}},
+  {"binding": "anticheat_client_interface_get_persistent_setting", "path": ["AntiCheatClient", "AntiCheatClientInterface", "get_persistent_setting"], "options": ["AntiCheatClient", "GetPersistentSettingOptions"], "args": [], "expected": {"dict": "InvalidState"}},
+  {"binding": "anticheat_client_interface_get_system_requirement_status", "path": ["AntiCheatClient", "AntiCheatClientInterface", "get_system_requirement_status"], "options": ["AntiCheatClient", "GetSystemRequirementStatusOptions"], "args": [], "expected": {"dict": "InvalidState"}},
   {"binding": "anticheat_client_interface_is_available", "path": ["AntiCheatClient", "AntiCheatClientInterface", "is_available"], "args": [], "expected": {"bool": false}},
   {"binding": "is_operation_complete", "path": ["is_operation_complete"], "args": ["int"], "expected": {"bool": true}},
   {"binding": "lobby_interface_get_rtc_room_name", "path": ["Lobby", "LobbyInterface", "get_rtc_room_name"], "options": ["Lobby", "GetRtcRoomNameOptions"], "args": [], "expected": {"dict": "InvalidState"}},

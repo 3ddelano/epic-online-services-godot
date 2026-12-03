@@ -93,6 +93,22 @@ Returns:
 | `result_code` | Result |
 | `join_info` | String |
 
+### has_explicit_presence
+
+```gdscript
+EOS.Presence.PresenceInterface.has_explicit_presence(options: HasExplicitPresenceOptions) -> bool
+```
+
+C#: `Presence.PresenceInterface.HasExplicitPresence` returns `bool`.
+
+SDK: [EOS_Presence_HasExplicitPresence](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-has-explicit-presence)
+
+Options: `HasExplicitPresenceOptions` ([EOS_Presence_HasExplicitPresenceOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-has-explicit-presence-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
 ### has_presence
 
 ```gdscript

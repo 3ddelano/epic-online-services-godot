@@ -28,6 +28,19 @@ public static partial class AntiCheatClient
         ForbiddenSystemConfiguration = 15,
     }
 
+    public enum PersistentSetting : long
+    {
+        Invalid = 0,
+        StrictInjectionPolicy = 1,
+    }
+
+    public enum SystemRequirementStatus : long
+    {
+        NotMet = 0,
+        MetWithWarning = 1,
+        FullyMet = 2,
+    }
+
     public sealed class AddExternalIntegrityCatalogOptions : Options
     {
         public AddExternalIntegrityCatalogOptions() : base("AntiCheatClient", "AddExternalIntegrityCatalogOptions") { }
@@ -110,6 +123,18 @@ public static partial class AntiCheatClient
         public long BufferSizeBytes => GetLong("buffer_size_bytes");
     }
 
+    public sealed class GetSystemConfigOptions : Options
+    {
+        public GetSystemConfigOptions() : base("AntiCheatClient", "GetSystemConfigOptions") { }
+        internal GetSystemConfigOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class GetSystemConfigResult : Data
+    {
+        public GetSystemConfigResult(GDictionary raw) : base(raw) { }
+        public AntiCheatCommonClientSystemConfig SystemConfig => GetEnum<AntiCheatCommonClientSystemConfig>("system_config");
+    }
+
     public sealed class ProtectMessageOptions : Options
     {
         public ProtectMessageOptions() : base("AntiCheatClient", "ProtectMessageOptions") { }
@@ -161,6 +186,14 @@ public static partial class AntiCheatClient
         public long Reserved3 { get => GetLong("reserved3"); set => Set("reserved3", value); }
     }
 
+    public sealed class SetPersistentSettingOptions : Options
+    {
+        public SetPersistentSettingOptions() : base("AntiCheatClient", "SetPersistentSettingOptions") { }
+        internal SetPersistentSettingOptions(GodotObject native) : base(native) { }
+        public AntiCheatClient.PersistentSetting Setting { get => GetEnum<AntiCheatClient.PersistentSetting>("setting"); set => SetEnum("setting", value); }
+        public Variant Value { get => GetVariant("value"); set => Set("value", value); }
+    }
+
     public sealed class UnprotectMessageOptions : Options
     {
         public UnprotectMessageOptions() : base("AntiCheatClient", "UnprotectMessageOptions") { }
@@ -195,11 +228,13 @@ public static partial class AntiCheatClient
         public static Result EndSession(EndSessionOptions? options = null) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "end_session", (options ?? new EndSessionOptions()).Native).AsInt64();
         public static GetModuleBuildIdResult GetModuleBuildId(GetModuleBuildIdOptions? options = null) => new GetModuleBuildIdResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_module_build_id", (options ?? new GetModuleBuildIdOptions()).Native).AsGodotDictionary());
         public static GetProtectMessageOutputLengthResult GetProtectMessageOutputLength(GetProtectMessageOutputLengthOptions options) => new GetProtectMessageOutputLengthResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_protect_message_output_length", options.Native).AsGodotDictionary());
+        public static GetSystemConfigResult GetSystemConfig(GetSystemConfigOptions? options = null) => new GetSystemConfigResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_system_config", (options ?? new GetSystemConfigOptions()).Native).AsGodotDictionary());
         public static ProtectMessageResult ProtectMessage(ProtectMessageOptions options) => new ProtectMessageResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "protect_message", options.Native).AsGodotDictionary());
         public static Result ReceiveMessageFromPeer(ReceiveMessageFromPeerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "receive_message_from_peer", options.Native).AsInt64();
         public static Result ReceiveMessageFromServer(ReceiveMessageFromServerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "receive_message_from_server", options.Native).AsInt64();
         public static Result RegisterPeer(RegisterPeerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "register_peer", options.Native).AsInt64();
         public static Result Reserved02(Reserved02Options options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "reserved02", options.Native).AsInt64();
+        public static Result SetPersistentSetting(SetPersistentSettingOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "set_persistent_setting", options.Native).AsInt64();
         public static UnprotectMessageResult UnprotectMessage(UnprotectMessageOptions options) => new UnprotectMessageResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "unprotect_message", options.Native).AsGodotDictionary());
         public static Result UnregisterPeer(UnregisterPeerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "unregister_peer", options.Native).AsInt64();
     }

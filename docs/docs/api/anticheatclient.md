@@ -31,6 +31,25 @@ SDK: [EOS_EAntiCheatClientViolationType](https://dev.epicgames.com/docs/api-ref/
 | `VirtualMachineNotAllowed` | 14 |
 | `ForbiddenSystemConfiguration` | 15 |
 
+### PersistentSetting
+
+SDK: [EOS_EAntiCheatClientPersistentSetting](https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-client-persistent-setting)
+
+| Name | Value |
+| --- | --- |
+| `Invalid` | 0 |
+| `StrictInjectionPolicy` | 1 |
+
+### SystemRequirementStatus
+
+SDK: [EOS_EAntiCheatClientSystemRequirementStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-client-system-requirement-status)
+
+| Name | Value |
+| --- | --- |
+| `NotMet` | 0 |
+| `MetWithWarning` | 1 |
+| `FullyMet` | 2 |
+
 ## Functions
 
 ### add_external_integrity_catalog
@@ -115,6 +134,23 @@ Returns:
 | --- | --- |
 | `result_code` | Result |
 | `buffer_size_bytes` | int |
+
+### get_system_config
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.get_system_config(options: GetSystemConfigOptions = new()) -> Dictionary
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.GetSystemConfig` returns `GetSystemConfigResult`.
+
+SDK: [EOS_AntiCheatClient_GetSystemConfig](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-system-config)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `system_config` | AntiCheatCommonClientSystemConfig |
 
 ### protect_message
 
@@ -212,6 +248,23 @@ Options: `Reserved02Options` ([EOS_AntiCheatClient_Reserved02Options](https://de
 | `reserved1` | int |  |
 | `reserved2` | int |  |
 | `reserved3` | int |  |
+
+### set_persistent_setting
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.set_persistent_setting(options: SetPersistentSettingOptions) -> Result
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.SetPersistentSetting` returns `Result`.
+
+SDK: [EOS_AntiCheatClient_SetPersistentSetting](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-set-persistent-setting)
+
+Options: `SetPersistentSettingOptions` ([EOS_AntiCheatClient_SetPersistentSettingOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-set-persistent-setting-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `setting` | PersistentSetting |  |
+| `value` | Variant |  |
 
 ### unprotect_message
 

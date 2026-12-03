@@ -9,6 +9,7 @@ AntiCheatCommonClientFlags = "EOS_EAntiCheatCommonClientFlags"
 AntiCheatCommonClientInput = "EOS_EAntiCheatCommonClientInput"
 AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform"
 AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType"
+AntiCheatCommonClientSystemConfig = "EOS_EAntiCheatCommonClientSystemConfig"
 AntiCheatCommonEventParamType = "EOS_EAntiCheatCommonEventParamType"
 AntiCheatCommonEventType = "EOS_EAntiCheatCommonEventType"
 AntiCheatCommonGameRoundCompetitionType = "EOS_EAntiCheatCommonGameRoundCompetitionType"
@@ -37,7 +38,7 @@ LogPlayerTick = {}
 LogPlayerUseAbility = {}
 LogPlayerUseWeapon = {}
 ReceiveMessageFromClient = {}
-RegisterClient = { optional = ["IpAddress"], skip = ["Reserved01"] }
+RegisterClient = { optional = ["IpAddress"], skip = ["Reserved02"] }
 RegisterEvent = {}
 SetClientDetails = {}
 SetClientNetworkState = {}

@@ -75,6 +75,9 @@ Completes with:
 | `result_code` | Result |
 | `local_user_id` | String |
 | `transaction_id` | String |
+| `ctc_token` | String |
+| `ctc_token_type` | String |
+| `catalog_region` | String |
 
 ### copy_entitlement_by_id
 

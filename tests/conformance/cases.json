@@ -898,6 +898,22 @@
    "args": []
   },
   {
+   "binding": "anticheat_client_interface_get_system_config",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "get_system_config"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "GetSystemConfigOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "anticheat_client_interface_protect_message",
    "path": [
     "AntiCheatClient",
@@ -974,6 +990,22 @@
    "options": [
     "AntiCheatClient",
     "Reserved02Options"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_set_persistent_setting",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "set_persistent_setting"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "SetPersistentSettingOptions"
    ],
    "args": []
   },
@@ -1358,6 +1390,22 @@
    "options": [
     "AntiCheatServer",
     "UnregisterClientOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "auth_interface_cancel_login",
+   "path": [
+    "Auth",
+    "AuthInterface",
+    "cancel_login"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "Auth",
+    "CancelLoginOptions"
    ],
    "args": []
   },
@@ -3963,6 +4011,22 @@
    "options": [
     "Presence",
     "GetJoinInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "presence_interface_has_explicit_presence",
+   "path": [
+    "Presence",
+    "PresenceInterface",
+    "has_explicit_presence"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "options": [
+    "Presence",
+    "HasExplicitPresenceOptions"
    ],
    "args": []
   },

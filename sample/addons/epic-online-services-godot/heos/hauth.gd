@@ -196,8 +196,8 @@ func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 		_emit_login_auth_error(auth_res)
 		return false
 	
-	if auth_login_ret.selected_account_id:
-		epic_account_id = auth_login_ret.selected_account_id
+	if auth_login_ret.local_user_id:
+		epic_account_id = auth_login_ret.local_user_id
 	
 	if epic_account_id:
 		_log.info("Logged into Epic Account Services with Epic Account ID: %s" % epic_account_id)
@@ -549,8 +549,8 @@ func _continue_login_async(continuance_token: EOSGContinuanceToken) -> bool:
 		_emit_login_auth_error(link_ret.result_code)
 		return false
 	
-	if link_ret.selected_account_id:
-		epic_account_id = link_ret.selected_account_id
+	if link_ret.local_user_id:
+		epic_account_id = link_ret.local_user_id
 
 	return true
 	

@@ -18,12 +18,16 @@ class EOS.AntiCheatClient.AntiCheatClientInterface extends RefCounted
 class EOS.AntiCheatClient.BeginSessionOptions extends BaseClass
 class EOS.AntiCheatClient.EndSessionOptions extends BaseClass
 class EOS.AntiCheatClient.GetModuleBuildIdOptions extends BaseClass
+class EOS.AntiCheatClient.GetPersistentSettingOptions extends BaseClass
 class EOS.AntiCheatClient.GetProtectMessageOutputLengthOptions extends BaseClass
+class EOS.AntiCheatClient.GetSystemConfigOptions extends BaseClass
+class EOS.AntiCheatClient.GetSystemRequirementStatusOptions extends BaseClass
 class EOS.AntiCheatClient.ProtectMessageOptions extends BaseClass
 class EOS.AntiCheatClient.ReceiveMessageFromPeerOptions extends BaseClass
 class EOS.AntiCheatClient.ReceiveMessageFromServerOptions extends BaseClass
 class EOS.AntiCheatClient.RegisterPeerOptions extends BaseClass
 class EOS.AntiCheatClient.Reserved02Options extends BaseClass
+class EOS.AntiCheatClient.SetPersistentSettingOptions extends BaseClass
 class EOS.AntiCheatClient.UnprotectMessageOptions extends BaseClass
 class EOS.AntiCheatClient.UnregisterPeerOptions extends BaseClass
 class EOS.AntiCheatServer extends RefCounted
@@ -52,6 +56,7 @@ class EOS.AntiCheatServer.UnprotectMessageOptions extends BaseClass
 class EOS.AntiCheatServer.UnregisterClientOptions extends BaseClass
 class EOS.Auth extends RefCounted
 class EOS.Auth.AuthInterface extends RefCounted
+class EOS.Auth.CancelLoginOptions extends BaseClass
 class EOS.Auth.CopyIdTokenOptions extends BaseClass
 class EOS.Auth.CopyUserAuthTokenOptions extends BaseClass
 class EOS.Auth.Credentials extends BaseClass
@@ -237,6 +242,7 @@ class EOS.Presence extends RefCounted
 class EOS.Presence.CopyPresenceOptions extends BaseClass
 class EOS.Presence.CreatePresenceModificationOptions extends BaseClass
 class EOS.Presence.GetJoinInfoOptions extends BaseClass
+class EOS.Presence.HasExplicitPresenceOptions extends BaseClass
 class EOS.Presence.HasPresenceOptions extends BaseClass
 class EOS.Presence.PresenceInterface extends RefCounted
 class EOS.Presence.QueryPresenceOptions extends BaseClass
@@ -429,13 +435,14 @@ const EOS.Sessions.SEARCH_MINSLOTSAVAILABLE: String = "minslotsavailable"
 const EOS.Sessions.SEARCH_NONEMPTY_SERVERS_ONLY: String = "nonemptyonly"
 const EOS.Stats.STATS_TIME_UNDEFINED: int = -1
 const EOS.UI.Alt: int = 262144
+const EOS.UI.AltGr: int = 1048576
 const EOS.UI.Control_: int = 131072
 const EOS.UI.KeyTypeMask: int = 65535
 const EOS.UI.Meta: int = 524288
 const EOS.UI.ModifierMask: int = -65536
 const EOS.UI.ModifierShift: int = 16
 const EOS.UI.Shift: int = 65536
-const EOS.UI.ValidModifierMask: int = 983040
+const EOS.UI.ValidModifierMask: int = 2031616
 const heos/hplatform.gd.CREATE_RETRY_COUNT: int = 10
 const heos/hplatform.gd.CREATE_RETRY_DElAY_SEC: float = 0.2
 const heos/hplatform.gd.INITIALIZE_RETRY_COUNT: int = 10
@@ -445,6 +452,11 @@ enum Dataclass.__DEFAULT_OPTIONS__.include_null_in_print = true
 enum Dataclass.__DEFAULT_OPTIONS__.print_exclude = []
 enum Dataclass.__DEFAULT_OPTIONS__.print_newline = false
 enum Dataclass.__DEFAULT_OPTIONS__.sort_keys = true
+enum EOS.AntiCheatClient.PersistentSetting.Invalid = 0
+enum EOS.AntiCheatClient.PersistentSetting.StrictInjectionPolicy = 1
+enum EOS.AntiCheatClient.SystemRequirementStatus.FullyMet = 2
+enum EOS.AntiCheatClient.SystemRequirementStatus.MetWithWarning = 1
+enum EOS.AntiCheatClient.SystemRequirementStatus.NotMet = 0
 enum EOS.AntiCheatClient.ViolationType.CorruptedMemory = 10
 enum EOS.AntiCheatClient.ViolationType.CorruptedNetworkMessageFlow = 13
 enum EOS.AntiCheatClient.ViolationType.ForbiddenModuleLoaded = 9
@@ -495,6 +507,16 @@ enum EOS.AntiCheatCommonClientPlatform.Unknown = 0
 enum EOS.AntiCheatCommonClientPlatform.Windows = 1
 enum EOS.AntiCheatCommonClientPlatform.Xbox = 4
 enum EOS.AntiCheatCommonClientPlatform.iOS = 7
+enum EOS.AntiCheatCommonClientSystemConfig.CryptoProcessor = 1
+enum EOS.AntiCheatCommonClientSystemConfig.DmaRemapping = 128
+enum EOS.AntiCheatCommonClientSystemConfig.IOMMU = 8
+enum EOS.AntiCheatCommonClientSystemConfig.KernelCodeIntegrity = 4
+enum EOS.AntiCheatCommonClientSystemConfig.NoOutdatedOS = 256
+enum EOS.AntiCheatCommonClientSystemConfig.None = 0
+enum EOS.AntiCheatCommonClientSystemConfig.SecureBoot = 2
+enum EOS.AntiCheatCommonClientSystemConfig.SecureFirmware = 64
+enum EOS.AntiCheatCommonClientSystemConfig.StableOSVersion = 16
+enum EOS.AntiCheatCommonClientSystemConfig.StrictInjectionPolicy = 32
 enum EOS.AntiCheatCommonClientType.AIBot = 2
 enum EOS.AntiCheatCommonClientType.ProtectedClient = 0
 enum EOS.AntiCheatCommonClientType.UnprotectedClient = 1
@@ -554,6 +576,7 @@ enum EOS.Auth.LoginCredentialType.None = -1
 enum EOS.Auth.LoginCredentialType.Password = 0
 enum EOS.Auth.LoginCredentialType.PersistentAuth = 2
 enum EOS.Auth.LoginCredentialType.RefreshToken = 5
+enum EOS.Auth.LoginFlags.NoInternalRetry = 2
 enum EOS.Auth.LoginFlags.NoUserInterface = 1
 enum EOS.Auth.LoginFlags.None = 0
 enum EOS.Auth.ScopeFlags.BasicProfile = 1
@@ -882,10 +905,12 @@ enum EOS.Result.DesktopCrossplayServiceNotRunning = 19003
 enum EOS.Result.DesktopCrossplayServiceStartFailed = 19002
 enum EOS.Result.Disabled = 23
 enum EOS.Result.DuplicateNotAllowed = 24
+enum EOS.Result.DuplicateSession = 13015
 enum EOS.Result.EcomCatalogItemStale = 4002
 enum EOS.Result.EcomCatalogOfferInvalid = 4006
 enum EOS.Result.EcomCatalogOfferPriceInvalid = 4003
 enum EOS.Result.EcomCatalogOfferStale = 4001
+enum EOS.Result.EcomCheckoutCTCUnavailable = 4007
 enum EOS.Result.EcomCheckoutLoadError = 4004
 enum EOS.Result.EcomEntitlementStale = 4000
 enum EOS.Result.EcomPurchaseProcessing = 4005
@@ -1011,6 +1036,7 @@ enum EOS.Result.RequestInProgress = 39
 enum EOS.Result.ReservedMustBeNull = 17002
 enum EOS.Result.ReservedMustReferenceLocalVM = 17001
 enum EOS.Result.RoomAlreadyExists = 13001
+enum EOS.Result.RoomNotFound = 13014
 enum EOS.Result.RoomOptionsMismatch = 13012
 enum EOS.Result.RoomWasLeft = 13004
 enum EOS.Result.ServiceFailure = 35
@@ -1090,6 +1116,7 @@ enum EOS.UI.InputStateButtonFlags.RightTrigger = 2048
 enum EOS.UI.InputStateButtonFlags.SpecialLeft = 4096
 enum EOS.UI.InputStateButtonFlags.SpecialRight = 8192
 enum EOS.UI.KeyCombination.Alt = 262144
+enum EOS.UI.KeyCombination.AltGr = 1048576
 enum EOS.UI.KeyCombination.Backspace = 2
 enum EOS.UI.KeyCombination.Control_ = 131072
 enum EOS.UI.KeyCombination.Delete = 10
@@ -1199,7 +1226,7 @@ enum EOS.UI.KeyCombination.Shift = 65536
 enum EOS.UI.KeyCombination.Space = 1
 enum EOS.UI.KeyCombination.Tab = 3
 enum EOS.UI.KeyCombination.Up = 12
-enum EOS.UI.KeyCombination.ValidModifierMask = 983040
+enum EOS.UI.KeyCombination.ValidModifierMask = 2031616
 enum EOS.UI.NotificationLocation.BottomLeft = 2
 enum EOS.UI.NotificationLocation.BottomRight = 3
 enum EOS.UI.NotificationLocation.TopLeft = 0
@@ -1374,13 +1401,17 @@ func IEOS.anticheat_client_interface_add_external_integrity_catalog(_unnamed_arg
 func IEOS.anticheat_client_interface_begin_session(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_end_session(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_get_module_build_id(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.anticheat_client_interface_get_persistent_setting(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_client_interface_get_protect_message_output_length(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.anticheat_client_interface_get_system_config(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.anticheat_client_interface_get_system_requirement_status(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_client_interface_is_available() -> bool
 func IEOS.anticheat_client_interface_protect_message(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_client_interface_receive_message_from_peer(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_receive_message_from_server(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_register_peer(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_reserved02(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_client_interface_set_persistent_setting(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_unprotect_message(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_client_interface_unregister_peer(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_begin_session(_unnamed_arg0: RefCounted) -> int
@@ -1405,6 +1436,7 @@ func IEOS.anticheat_server_interface_set_client_network_state(_unnamed_arg0: Ref
 func IEOS.anticheat_server_interface_set_game_session_id(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_unprotect_message(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_server_interface_unregister_client(_unnamed_arg0: RefCounted) -> int
+func IEOS.auth_interface_cancel_login(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.auth_interface_copy_id_token(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.auth_interface_copy_user_auth_token(_unnamed_arg0: RefCounted, _unnamed_arg1: String) -> Dictionary
 func IEOS.auth_interface_delete_persistent_auth(_unnamed_arg0: RefCounted) -> EOSGRequest
@@ -1581,6 +1613,7 @@ func IEOS.playerdatastorage_interface_write_file(_unnamed_arg0: RefCounted) -> E
 func IEOS.presence_interface_copy_presence(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.presence_interface_create_presence_modification(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.presence_interface_get_join_info(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.presence_interface_has_explicit_presence(_unnamed_arg0: RefCounted) -> bool
 func IEOS.presence_interface_has_presence(_unnamed_arg0: RefCounted) -> bool
 func IEOS.presence_interface_query_presence(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.presence_interface_set_presence(_unnamed_arg0: RefCounted) -> EOSGRequest
@@ -1871,13 +1904,17 @@ static func EOS.AntiCheatClient.AntiCheatClientInterface.add_external_integrity_
 static func EOS.AntiCheatClient.AntiCheatClientInterface.begin_session(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.end_session(options: RefCounted = null) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.get_module_build_id(options: RefCounted = null) -> Dictionary
+static func EOS.AntiCheatClient.AntiCheatClientInterface.get_persistent_setting(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatClient.AntiCheatClientInterface.get_protect_message_output_length(options: RefCounted) -> Dictionary
+static func EOS.AntiCheatClient.AntiCheatClientInterface.get_system_config(options: RefCounted = null) -> Dictionary
+static func EOS.AntiCheatClient.AntiCheatClientInterface.get_system_requirement_status(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatClient.AntiCheatClientInterface.is_available() -> bool
 static func EOS.AntiCheatClient.AntiCheatClientInterface.protect_message(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatClient.AntiCheatClientInterface.receive_message_from_peer(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.receive_message_from_server(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.register_peer(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.reserved02(options: RefCounted) -> EOS.Result
+static func EOS.AntiCheatClient.AntiCheatClientInterface.set_persistent_setting(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.unprotect_message(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatClient.AntiCheatClientInterface.unregister_peer(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.begin_session(options: RefCounted) -> EOS.Result
@@ -1902,6 +1939,7 @@ static func EOS.AntiCheatServer.AntiCheatServerInterface.set_client_network_stat
 static func EOS.AntiCheatServer.AntiCheatServerInterface.set_game_session_id(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.unprotect_message(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatServer.AntiCheatServerInterface.unregister_client(options: RefCounted) -> EOS.Result
+static func EOS.Auth.AuthInterface.cancel_login(options: RefCounted = null) -> EOSGRequest
 static func EOS.Auth.AuthInterface.copy_id_token(options: RefCounted) -> Dictionary
 static func EOS.Auth.AuthInterface.copy_user_auth_token(options: RefCounted = null, local_user_id: String = null) -> Dictionary
 static func EOS.Auth.AuthInterface.delete_persistent_auth(options: RefCounted) -> EOSGRequest
@@ -2078,6 +2116,7 @@ static func EOS.PlayerDataStorage.PlayerDataStorageInterface.write_file(options:
 static func EOS.Presence.PresenceInterface.copy_presence(options: RefCounted) -> Dictionary
 static func EOS.Presence.PresenceInterface.create_presence_modification(options: RefCounted) -> Dictionary
 static func EOS.Presence.PresenceInterface.get_join_info(options: RefCounted) -> Dictionary
+static func EOS.Presence.PresenceInterface.has_explicit_presence(options: RefCounted) -> bool
 static func EOS.Presence.PresenceInterface.has_presence(options: RefCounted) -> bool
 static func EOS.Presence.PresenceInterface.query_presence(options: RefCounted) -> EOSGRequest
 static func EOS.Presence.PresenceInterface.set_presence(options: RefCounted) -> EOSGRequest
@@ -2238,7 +2277,9 @@ var EOS.Achievements.UnlockAchievementsOptions.user_id: String
 var EOS.AntiCheatClient.AddExternalIntegrityCatalogOptions.path_to_bin_file: String
 var EOS.AntiCheatClient.BeginSessionOptions.local_user_id: Variant
 var EOS.AntiCheatClient.BeginSessionOptions.mode: EOS.AntiCheatClientMode
+var EOS.AntiCheatClient.GetPersistentSettingOptions.setting: EOS.AntiCheatClient.PersistentSetting
 var EOS.AntiCheatClient.GetProtectMessageOutputLengthOptions.data_length_bytes: int
+var EOS.AntiCheatClient.GetSystemRequirementStatusOptions.client_system_config: EOS.AntiCheatCommonClientSystemConfig
 var EOS.AntiCheatClient.ProtectMessageOptions.data: PackedByteArray
 var EOS.AntiCheatClient.ProtectMessageOptions.out_buffer_size_bytes: int
 var EOS.AntiCheatClient.ReceiveMessageFromPeerOptions.data: PackedByteArray
@@ -2253,6 +2294,8 @@ var EOS.AntiCheatClient.RegisterPeerOptions.peer_product_user_id: String
 var EOS.AntiCheatClient.Reserved02Options.reserved1: int
 var EOS.AntiCheatClient.Reserved02Options.reserved2: int
 var EOS.AntiCheatClient.Reserved02Options.reserved3: int
+var EOS.AntiCheatClient.SetPersistentSettingOptions.setting: EOS.AntiCheatClient.PersistentSetting
+var EOS.AntiCheatClient.SetPersistentSettingOptions.value: Variant
 var EOS.AntiCheatClient.UnprotectMessageOptions.data: PackedByteArray
 var EOS.AntiCheatClient.UnprotectMessageOptions.out_buffer_size_bytes: int
 var EOS.AntiCheatClient.UnregisterPeerOptions.peer_handle: String
@@ -2315,6 +2358,7 @@ var EOS.AntiCheatServer.RegisterClientOptions.client_handle: String
 var EOS.AntiCheatServer.RegisterClientOptions.client_platform: EOS.AntiCheatCommonClientPlatform
 var EOS.AntiCheatServer.RegisterClientOptions.client_type: EOS.AntiCheatCommonClientType
 var EOS.AntiCheatServer.RegisterClientOptions.ip_address: String
+var EOS.AntiCheatServer.RegisterClientOptions.required_system_config: EOS.AntiCheatCommonClientSystemConfig
 var EOS.AntiCheatServer.RegisterClientOptions.user_id: String
 var EOS.AntiCheatServer.RegisterEventOptions.event_id: int
 var EOS.AntiCheatServer.RegisterEventOptions.event_name: String
@@ -2673,6 +2717,7 @@ var EOS.Presence.CopyPresenceOptions.target_user_id: Variant
 var EOS.Presence.CreatePresenceModificationOptions.local_user_id: Variant
 var EOS.Presence.GetJoinInfoOptions.local_user_id: Variant
 var EOS.Presence.GetJoinInfoOptions.target_user_id: Variant
+var EOS.Presence.HasExplicitPresenceOptions.local_user_id: Variant
 var EOS.Presence.HasPresenceOptions.local_user_id: Variant
 var EOS.Presence.HasPresenceOptions.target_user_id: Variant
 var EOS.Presence.QueryPresenceOptions.local_user_id: Variant

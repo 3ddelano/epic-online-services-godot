@@ -90,12 +90,8 @@ Ref<EOSGRequest> IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted>
     options.RoomName = room_name.get_data();
     options.TargetUserIds = target_user_ids.ptr();
     options.TargetUserIdsCount = target_user_ids_count;
-    if (target_user_ip_addresses_count != 0) {
-        if (target_user_ip_addresses_count != target_user_ids_count) {
-            ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "target_user_ip_addresses must be empty or have one entry per target_user_ids.");
-        }
-        options.TargetUserIpAddresses = target_user_ip_addresses;
-    }
+    options.TargetUserIpAddresses = target_user_ip_addresses;
+    options.TargetUserIpAddressesCount = target_user_ip_addresses_count;
 
     Ref<EOSGRequest> request;
     request.instantiate();
