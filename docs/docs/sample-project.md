@@ -22,12 +22,20 @@ To run the sample project which showcases most of the EOS features, follow these
 
 The sample is a playground of short missions, grouped into chapters in the sidebar: Get connected, Friends, Play together, Progress, Save & content, Store, Keep it safe and Run your game. Each mission is a few steps that call the plugin for real. A step is marked done when the SDK's result or notification arrives, and the code panel under the steps shows the GDScript that ran.
 
+![The sample on Linux: the mission list in the sidebar, the completed Invite and join mission, and the Activity panel](/img/screenshots/linux_playground.png)
+
 - **Sign in first.** Most missions act for a signed-in player. Click your player card at the bottom of the sidebar (or open Get connected › Sign in), or start the sample with a Dev Auth credential: `godot --path sample -- --devuser=<credential>`. The Sign in mission remembers what you used, and can sign you in that way every time the sample starts. When you are signed in, the player card opens your account details and Sign out.
 - **Find a mission** with the search box at the top of the sidebar (Ctrl+K, or ⌘K on macOS). Enter opens the first match. The sample reopens the mission you were on last time, and **Reset progress** in Setup check starts over.
 - **Two-player missions** (invites, lobbies, sessions, P2P, voice) need a second player. Click **Add Player 2** in the top bar.
   - **Open a window** on this computer: it signs in with a different Dev Auth credential, or with a device ID if you leave the credential empty.
   - **Pair another device**, such as a phone, a tablet or another computer: one device shows a 6-digit code and the other enters it. Pairing goes through an EOS lobby, so it works across networks.
 - **Phones and small windows** get a compact layout: the missions open from the menu button, Activity opens as a sheet from the bottom, and the current step's button sits at the bottom of the screen.
+
+  <div style={{display: "flex", flexWrap: "wrap", gap: "1rem"}}>
+    <img src={require("@site/static/img/screenshots/phone_missions.png").default} width="260" alt="The mission list opened from the menu button on a phone" />
+    <img src={require("@site/static/img/screenshots/ios_phone_mission.png").default} width="260" alt="The Talk over voice mission on an iPhone, with the step's button at the bottom" />
+  </div>
+
 - **Light and dark:** the button next to the progress count in the sidebar switches between System, Light and Dark.
 - **Activity** on the right lists every call and every notification from both windows. **SDK log** adds the SDK's own log messages, with ids masked.
 - **Setup check** in the top bar shows what this machine can run. Missions that need Developer Portal setup, the Epic overlay or the Epic Games Store still open and say what is missing.

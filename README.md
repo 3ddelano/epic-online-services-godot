@@ -163,22 +163,26 @@ Join the Discord server for discussing suggestions or bugs: [3ddelano Cafe](http
 
 ## Screenshots
 
+The [sample project](https://3ddelano.github.io/epic-online-services-godot/docs/sample-project) on each platform.
+
 - Windows
-  <img src="./_media/windows_auth_success.png">
+  <img src="./_media/windows_playground.png" alt="The sample on Windows in the dark theme, with the Open the overlay mission completed">
 
-- Android
-  <img src="./_media/android_auth_success.jpg">
+- macOS
+  <img src="./_media/mac_playground.png" alt="The sample on macOS, with the Invite and join mission completed with Player 2">
 
-   <img src="./_media/android_p2p_game.jpg">
+- Linux
+  <img src="./_media/linux_playground.png" alt="The sample on Linux, with the Invite and join mission completed with Player 2">
 
-- iOS
-  <img src="./_media/ios_simulator_auth_success.png">
+- iOS and Android
+  <p>
+    <img src="./_media/ios_phone_mission.png" width="250" alt="The Talk over voice mission on an iPhone">
+    <img src="./_media/ios_pairing.png" width="250" alt="An iPhone paired with a Mac as Player 2, in the dark theme">
+    <img src="./_media/android_phone_mission.png" width="250" alt="The Talk over voice mission on an Android phone">
+  </p>
 
-- Cross platform lobbies
-  - iOS
-    <img src="./_media/ios_simulator_in_lobby.png">
-  - macOS
-    <img src="./_media/mac_in_lobby.png">
+- P2P match on Android
+  <img src="./_media/android_p2p_game.png" alt="The P2P match mission on Android with two players">
 
 ## How does it work
 

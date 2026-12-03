@@ -1,43 +1,49 @@
-const SCREENSHOTS_DATA = [
+type Screenshot = {
+  title: string;
+  src: string;
+  alt: string;
+  size?: "phone" | "wide";
+};
+
+const SCREENSHOTS_DATA: Screenshot[] = [
   {
-    category: "Windows",
-    images: [
-      {
-        src: "img/screenshots/windows_auth_success.png",
-        alt: "Windows Auth Success Screenshot",
-      },
-    ],
+    title: "Windows",
+    src: "img/screenshots/windows_playground.png",
+    alt: "The sample on Windows in the dark theme, with the Open the overlay mission completed",
   },
   {
-    category: "Android",
-    images: [
-      {
-        src: "img/screenshots/android_auth_success.jpg",
-        alt: "Android Auth Success Screenshot",
-      },
-      {
-        src: "img/screenshots/android_p2p_game.jpg",
-        alt: "Android P2P Game Screenshot",
-      },
-    ],
+    title: "macOS",
+    src: "img/screenshots/mac_playground.png",
+    alt: "The sample on macOS, with the Invite and join mission completed with Player 2",
   },
   {
-    category: "iOS / macOS",
-    images: [
-      {
-        src: "img/screenshots/ios_simulator_auth_success.png",
-        alt: "iOS Simulator Auth Success Screenshot",
-      },
-      {
-        src: "img/screenshots/ios_simulator_in_lobby.png",
-        alt: "iOS Simulator In Lobby Screenshot",
-        subtitle: "Cross-Platform Lobbies",
-      },
-      {
-        src: "img/screenshots/mac_in_lobby.png",
-        alt: "macOS In Lobby Screenshot",
-      },
-    ],
+    title: "Linux",
+    src: "img/screenshots/linux_playground.png",
+    alt: "The sample on Linux, with the Invite and join mission completed with Player 2",
+  },
+  {
+    title: "iOS",
+    src: "img/screenshots/ios_phone_mission.png",
+    alt: "The Talk over voice mission on an iPhone",
+    size: "phone",
+  },
+  {
+    title: "iPhone paired with a Mac",
+    src: "img/screenshots/ios_pairing.png",
+    alt: "An iPhone paired with a Mac as Player 2, in the dark theme",
+    size: "phone",
+  },
+  {
+    title: "Android",
+    src: "img/screenshots/android_phone_mission.png",
+    alt: "The Talk over voice mission on an Android phone",
+    size: "phone",
+  },
+  {
+    title: "P2P match on Android",
+    src: "img/screenshots/android_p2p_game.png",
+    alt: "The P2P match mission on Android with two players",
+    size: "wide",
   },
 ];
 
@@ -56,30 +62,34 @@ export function ScreenshotsSection() {
           Screenshots & Demos
         </h2>
         <p className="text-gray-400 text-center mb-14 max-w-2xl mx-auto font-light">
-          See the plugin running on multiple platforms.
+          The sample project running on every platform the plugin supports.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {SCREENSHOTS_DATA.map((platform, i) => (
-            <div key={i} className="flex items-center flex-col">
+          {SCREENSHOTS_DATA.map((shot) => (
+            <div
+              key={shot.src}
+              className={`flex items-center flex-col ${
+                shot.size === "wide" ? "sm:col-span-2 lg:col-span-3" : ""
+              }`}
+            >
               <h3 className="text-lg font-bold mb-4 text-center text-gray-200 uppercase tracking-wider">
-                {platform.category}
+                {shot.title}
               </h3>
-              {platform.images.map((image, j) => (
-                <div key={j} className="flex flex-col items-center w-full">
-                  {image.subtitle && (
-                    <h4 className="text-sm font-bold my-3 text-center text-gray-400 uppercase tracking-wider">
-                      {image.subtitle}
-                    </h4>
-                  )}
-                  <img
-                    src={image.src}
-                    alt={image.alt}
-                    className={`w-full max-w-[800px] h-auto rounded-xl glass border-white/10 hover:brightness-110 transition-all duration-300 ${
-                      j < platform.images.length - 1 ? "mb-4" : ""
-                    }`}
-                  />
-                </div>
-              ))}
+              <div
+                className={`w-full ${
+                  shot.size === "phone"
+                    ? "max-w-[280px]"
+                    : shot.size === "wide"
+                      ? "max-w-[960px]"
+                      : "max-w-[800px]"
+                }`}
+              >
+                <img
+                  src={shot.src}
+                  alt={shot.alt}
+                  className="w-full h-auto rounded-xl glass border-white/10 hover:brightness-110 transition-all duration-300"
+                />
+              </div>
             </div>
           ))}
         </div>
