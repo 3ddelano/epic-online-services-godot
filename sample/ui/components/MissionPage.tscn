@@ -96,6 +96,7 @@ layout_mode = 2
 unique_name_in_owner = true
 clip_children = 2
 layout_mode = 2
+mouse_filter = 1
 theme_type_variation = &"Card"
 
 [node name="Steps" type="VBoxContainer" parent="Layout/Scroll/Margin/Column/StepsCard"]
@@ -113,6 +114,7 @@ layout_mode = 2
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+mouse_filter = 1
 theme_type_variation = &"BannerSuccess"
 
 [node name="HB" type="HBoxContainer" parent="Layout/Scroll/Margin/Column/Complete"]

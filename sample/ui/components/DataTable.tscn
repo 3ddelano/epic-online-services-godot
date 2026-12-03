@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://ui/components/data_table.gd" id="1"]
 
 [node name="DataTable" type="PanelContainer"]
+mouse_filter = 1
 theme_type_variation = &"Inset"
 script = ExtResource("1")
 

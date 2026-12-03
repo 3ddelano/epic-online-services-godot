@@ -4,6 +4,7 @@
 [ext_resource type="DPITexture" path="res://ui/icons/copy.tres" id="2"]
 
 [node name="CodePanel" type="PanelContainer"]
+mouse_filter = 1
 theme_type_variation = &"CodeBox"
 script = ExtResource("1")
 
