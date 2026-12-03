@@ -43,7 +43,8 @@ func close_peer():
 	if peer:
 		peer.close()
 		peer = null
-	multiplayer.multiplayer_peer = null
+	if is_inside_tree():
+		multiplayer.multiplayer_peer = null
 
 
 func start_game(map: Maps):
@@ -147,7 +148,6 @@ func show_ui():
 	hide()
 	_canvas_layer.hide()
 	_mc.show()
-	$"../Background".color = Color.WHITE
 	game_hidden.emit()
 
 

@@ -1,19 +1,26 @@
 class_name PlayerPill
 extends Button
 
-const POPOVER := preload("res://ui/components/LaunchPlayerPopover.tscn")
+const POPOVER := preload("res://ui/components/AddPlayerPopover.tscn")
 
 @onready var _avatar: Avatar = %Avatar
 @onready var _label: Label = %Label
 @onready var _live: Dot = %Live
 @onready var _spinner: Spinner = %Spinner
 
-var _popover: LaunchPlayerPopover
+var _popover: AddPlayerPopover
+var compact := false:
+	set(value):
+		compact = value
+		if is_node_ready():
+			refresh()
 
 
 func _ready() -> void:
+	add_to_group("themed")
 	pressed.connect(_on_pressed)
 	PlayerLink.players_changed.connect(refresh)
+	PlayerLink.slot_changed.connect(refresh)
 	var t := Timer.new()
 	t.wait_time = 1.0
 	t.autostart = true
@@ -22,8 +29,15 @@ func _ready() -> void:
 	refresh()
 
 
+func apply_palette() -> void:
+	refresh()
+
+
 func refresh() -> void:
 	_refresh_content()
+	_label.visible = not compact or PlayerLink.partner_slot() == 0
+	if compact and PlayerLink.partner_slot() == 0:
+		_label.text = "Add"
 	custom_minimum_size.x = $HB.get_combined_minimum_size().x + 17
 
 
@@ -40,7 +54,8 @@ func _refresh_content() -> void:
 		_label.text = name if name == PlayerLink.player_title(other) else "%s · %s" % [PlayerLink.player_title(other), name]
 		_live.visible = true
 		_live.fill = Palette.SUCCESS if signed_in else Palette.WARN
-		tooltip_text = "%s is open in another window%s" % [PlayerLink.player_title(other), "" if signed_in else " and still signing in"]
+		var where := "paired from another device" if PlayerLink.is_remote(other) else "open in another window"
+		tooltip_text = "%s is %s%s" % [PlayerLink.player_title(other), where, "" if signed_in else " and still signing in"]
 		return
 	var next := PlayerLink.next_free_slot()
 	if PlayerLink.is_starting(next):
@@ -52,12 +67,12 @@ func _refresh_content() -> void:
 		return
 	_avatar.outlined = true
 	_avatar.letter = "+"
-	_label.text = "Open %s" % PlayerLink.player_title(next)
-	tooltip_text = "Start a second window that signs in as another player"
+	_label.text = "Add %s" % PlayerLink.player_title(next)
+	tooltip_text = "Add a second player: another window or another device"
 
 
 func _on_pressed() -> void:
-	if PlayerLink.partner_slot() != 0:
+	if PlayerLink.partner_slot() != 0 and not PlayerLink.is_remote(PlayerLink.partner_slot()):
 		return
 	if _popover == null:
 		_popover = POPOVER.instantiate()

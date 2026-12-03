@@ -1,15 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/components/transit_sidebar.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/components/PlayerCard.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://ui/icons/logo.svg" id="3"]
-
-[sub_resource type="StyleBoxFlat" id="mark"]
-bg_color = Color(0.0823529, 0.0941176, 0.109804, 1)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
+[ext_resource type="Script" path="res://ui/components/logo_mark.gd" id="3"]
+[ext_resource type="Texture2D" path="res://ui/icons/theme_system.svg" id="4"]
 
 [node name="TransitSidebar" type="PanelContainer"]
 custom_minimum_size = Vector2(288, 0)
@@ -24,23 +18,19 @@ theme_override_constants/separation = 0
 layout_mode = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 20
+theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
 [node name="HB" type="HBoxContainer" parent="VB/Brand"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Mark" type="PanelContainer" parent="VB/Brand/HB"]
+[node name="Mark" type="Control" parent="VB/Brand/HB"]
 custom_minimum_size = Vector2(26, 26)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("mark")
-
-[node name="Logo" type="TextureRect" parent="VB/Brand/HB/Mark"]
-layout_mode = 2
-texture = ExtResource("3")
-stretch_mode = 3
+mouse_filter = 2
+script = ExtResource("3")
 
 [node name="Title" type="Label" parent="VB/Brand/HB"]
 layout_mode = 2
@@ -55,6 +45,16 @@ tooltip_text = "Missions finished"
 mouse_filter = 1
 theme_type_variation = &"Small"
 text = "0 / 27"
+
+[node name="ThemeBtn" type="Button" parent="VB/Brand/HB"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Appearance"
+theme_type_variation = &"GhostButton"
+icon = ExtResource("4")
+icon_alignment = 1
 
 [node name="Scroll" type="ScrollContainer" parent="VB"]
 unique_name_in_owner = true

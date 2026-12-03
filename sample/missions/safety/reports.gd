@@ -23,7 +23,7 @@ func docs() -> Array:
 
 func banners() -> Array:
 	if not PlayerLink.is_partner_online():
-		return [["BannerInfo", "You need someone to report. Open Player 2 from the top bar; the report is filed against that player."]]
+		return [["BannerInfo", "You need someone to report. Add Player 2 from the top bar; the report is filed against that player."]]
 	return []
 
 
@@ -51,7 +51,7 @@ func build() -> void:
 func _send() -> void:
 	var target := partner_user_id()
 	if target == "":
-		failed("send", "Open Player 2 and let it sign in first. A player cannot report themselves.")
+		failed("send", "Add Player 2 and let it sign in first. A player cannot report themselves.")
 		return
 	waiting("send", "Sending the report…")
 	#region send

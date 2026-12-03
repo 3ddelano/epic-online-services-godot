@@ -37,8 +37,7 @@ script = ExtResource("2")
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"PanelTitle"
-theme_override_colors/font_color = Color(0.294118, 0.32549, 0.364706, 1)
+theme_type_variation = &"ChapterTitle"
 text = "Chapter"
 vertical_alignment = 1
 

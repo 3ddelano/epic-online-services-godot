@@ -71,7 +71,7 @@ func _begin() -> void:
 func _register() -> void:
 	var peer := partner_user_id()
 	if peer == "":
-		failed("register", "Open Player 2 from the top bar and let it sign in, then register it.")
+		failed("register", "Add Player 2 from the top bar and let it sign in, then register it.")
 		return
 	#region register
 	var opts := EOS.AntiCheatClient.RegisterPeerOptions.new()

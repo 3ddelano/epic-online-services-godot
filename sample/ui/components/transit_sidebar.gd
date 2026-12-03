@@ -8,6 +8,7 @@ const LINE := preload("res://ui/components/ChapterLine.tscn")
 @onready var _chapters: VBoxContainer = %Chapters
 @onready var _count: Label = %Count
 @onready var _scroll: ScrollContainer = %Scroll
+@onready var _theme_btn: Button = %ThemeBtn
 
 
 func _ready() -> void:
@@ -18,8 +19,16 @@ func _ready() -> void:
 		line.setup(chapter)
 		line.mission_selected.connect(func(id): mission_selected.emit(id))
 	Playground.progress_changed.connect(refresh)
+	_theme_btn.pressed.connect(Appearance.cycle)
+	Appearance.changed.connect(_refresh_theme_button)
+	_refresh_theme_button()
 	Playground.mission_opened.connect(_on_mission_opened)
 	refresh()
+
+
+func _refresh_theme_button() -> void:
+	_theme_btn.icon = load("res://ui/icons/theme_%s.svg" % Appearance.mode_name().to_lower())
+	_theme_btn.tooltip_text = "Appearance: %s. Click to change." % Appearance.mode_name()
 
 
 func refresh() -> void:

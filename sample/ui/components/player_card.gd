@@ -7,9 +7,15 @@ extends PanelContainer
 
 
 func _ready() -> void:
+	add_to_group("themed")
+	PlayerLink.slot_changed.connect(refresh)
 	HAuth.logged_in.connect(refresh)
 	HAuth.logged_out.connect(refresh)
 	HAuth.display_name_changed.connect(refresh)
+	refresh()
+
+
+func apply_palette() -> void:
 	refresh()
 
 

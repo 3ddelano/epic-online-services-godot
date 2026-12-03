@@ -27,6 +27,16 @@ func _ready() -> void:
 	_update_empty()
 
 
+func set_in_sheet(on: bool) -> void:
+	theme_type_variation = &"Plain" if on else &"Feed"
+	custom_minimum_size.x = 0 if on else 340
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL if on else Control.SIZE_FILL
+	var margin: MarginContainer = $Margin
+	margin.add_theme_constant_override("margin_top", 0 if on else 20)
+	margin.add_theme_constant_override("margin_left", 18 if on else 22)
+	margin.add_theme_constant_override("margin_right", 18 if on else 14)
+
+
 func _on_added(entry: Dictionary) -> void:
 	var item: ActivityItem = ITEM.instantiate()
 	_list.add_child(item)

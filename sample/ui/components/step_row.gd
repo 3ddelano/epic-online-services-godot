@@ -11,6 +11,8 @@ var index := 0
 var repeatable := false
 var state := State.TODO
 var _interactive := false
+var _compact := false
+var _mirrored := false
 var _description := ""
 
 @onready var _indicator: StepIndicator = %Indicator
@@ -25,6 +27,7 @@ var _description := ""
 
 
 func _ready() -> void:
+	add_to_group("themed")
 	_code_btn.pressed.connect(func(): code_requested.emit(self))
 	_apply()
 
@@ -44,6 +47,43 @@ func title() -> String:
 	return _title.text
 
 
+func apply_palette() -> void:
+	_apply()
+
+
+func set_compact(on: bool) -> void:
+	_compact = on
+	var target: Node = $Margin/HB/Main if on else $Margin/HB
+	if _actions.get_parent() != target:
+		_actions.reparent(target, false)
+	var margin: MarginContainer = $Margin
+	margin.add_theme_constant_override("margin_left", 14 if on else 18)
+	margin.add_theme_constant_override("margin_right", 14 if on else 18)
+	_actions.add_theme_constant_override("separation", 8)
+	for b in _actions.get_children():
+		if b is Control:
+			b.custom_minimum_size.y = 40 if on else 0
+	_apply()
+
+
+func set_mirrored(on: bool) -> void:
+	if on == _mirrored:
+		return
+	_mirrored = on
+	_apply()
+
+
+func primary_action() -> BaseButton:
+	for b in _actions.get_children():
+		if b != _code_btn and b is BaseButton and (not is_finished() or repeatable):
+			return b
+	return null
+
+
+func wait_text() -> String:
+	return _wait_label.text
+
+
 func set_has_code(on: bool) -> void:
 	_code_btn.visible = on
 
@@ -55,6 +95,7 @@ func add_action(text: String, callback: Callable, primary := false) -> Button:
 	b.theme_type_variation = &"SmallPrimaryButton" if primary else &"SmallButton"
 	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	b.pressed.connect(callback)
+	b.custom_minimum_size.y = 40 if _compact else 0
 	_actions.add_child(b)
 	_actions.move_child(_code_btn, -1)
 	_apply()
@@ -121,9 +162,11 @@ func _apply() -> void:
 		_:
 			_detail.add_theme_color_override("font_color", Palette.INK_3)
 	var enabled := _interactive and (not is_finished() or repeatable) and state != State.WAITING
+	var first := true
 	for b in _actions.get_children():
 		if b != _code_btn and b is BaseButton:
 			b.disabled = not enabled
-			b.visible = not is_finished() or repeatable
+			b.visible = (not is_finished() or repeatable) and not (first and _mirrored)
+			first = false
 	for c in _body.find_children("*", "BaseButton", true, false):
 		c.disabled = not enabled

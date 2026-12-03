@@ -8,9 +8,7 @@ const ROW := preload("res://ui/components/CheckRow.tscn")
 
 func open_below(anchor: Control) -> void:
 	_refresh()
-	reset_size()
-	var rect := anchor.get_global_rect()
-	popup(Rect2i(Vector2i(int(rect.end.x - size.x), int(rect.end.y + 8)), size))
+	PopoverPlacement.place(self, anchor)
 	await get_tree().process_frame
 	reset_size()
 
@@ -25,9 +23,9 @@ func _refresh() -> void:
 	var signed_in := HAuth.product_user_id != ""
 	_add(signed_in, "Signed in", ("Epic account and game services." if HAuth.epic_account_id != "" else "Game services only (no Epic account).") if signed_in else "Open Get connected › Sign in.")
 	var devauth := _devauth_running()
-	_add(devauth, "Dev Auth Tool", "Listening on localhost:4545." if devauth else "Not running. Dev Auth sign-in and Open Player 2 with a credential need it.", "warn")
+	_add(devauth, "Dev Auth Tool", "Listening on localhost:4545." if devauth else "Not running. Dev Auth sign-in and Add Player 2 with a credential need it.", "warn")
 	var partner := PlayerLink.is_partner_online()
-	_add(partner, "Second player", "%s is open." % PlayerLink.player_title(PlayerLink.partner_slot()) if partner else "Use Open Player 2 in the top bar for the two-player missions.", "warn")
+	_add(partner, "Second player", "%s is connected." % PlayerLink.player_title(PlayerLink.partner_slot()) if partner else "Use Add Player 2 in the top bar: open another window, or pair another device with a code.", "warn")
 	var overlay := OS.get_name() == "Windows"
 	_add(overlay, "Epic overlay", "Available on Windows." if overlay else "Not available on %s." % OS.get_name(), "warn")
 	_add(false, "Portal features", "Progression snapshots, title storage, KWS and the store need Developer Portal setup. Their missions say so when a call fails.", "info")

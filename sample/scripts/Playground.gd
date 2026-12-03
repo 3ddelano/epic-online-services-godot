@@ -7,6 +7,7 @@ const PROGRESS_PATH := "user://playground/progress.cfg"
 
 var current_mission := ""
 var platform_ready := false
+var shutting_down := false
 var sdk_version := ""
 var live_progress := {}
 var _done := {}
@@ -68,6 +69,12 @@ func chapter_done_count(chapter: Dictionary) -> int:
 		if _done.has(m.id):
 			n += 1
 	return n
+
+
+func next_mission(mission_id: String) -> String:
+	var ids := MissionCatalog.all_ids()
+	var i := ids.find(mission_id)
+	return ids[(i + 1) % ids.size()] if i != -1 else ids[0]
 
 
 func first_open_mission() -> String:

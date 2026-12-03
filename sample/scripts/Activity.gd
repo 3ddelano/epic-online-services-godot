@@ -34,8 +34,10 @@ var _poll_timer := 0.0
 
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
-	_own_file = FileAccess.open(_path_for(PlayerLink.slot), FileAccess.WRITE)
+	if PlayerLink.file_link:
+		DirAccess.make_dir_recursive_absolute(DIR)
+		_own_file = FileAccess.open(_path_for(PlayerLink.slot), FileAccess.WRITE)
+	PlayerLink.slot_changed.connect(_on_slot_changed)
 	for s in IEOS.get_signal_list():
 		var signal_name: String = s.name
 		if signal_name in IGNORED_SIGNALS or s.args.size() != 1:
@@ -50,7 +52,8 @@ func _process(delta: float) -> void:
 		return
 	_poll_timer = 0.0
 	for slot in PlayerLink.online_slots():
-		_read_remote(slot)
+		if not PlayerLink.is_remote(slot):
+			_read_remote(slot)
 
 
 func track(request: EOSGRequest, call_name: String, detail := "") -> EOSGRequest:
@@ -174,6 +177,11 @@ func _write(entry: Dictionary) -> void:
 	if _own_file:
 		_own_file.store_line(JSON.stringify(entry))
 		_own_file.flush()
+
+
+func _on_slot_changed() -> void:
+	if PlayerLink.file_link:
+		_own_file = FileAccess.open(_path_for(PlayerLink.slot), FileAccess.WRITE)
 
 
 func _path_for(slot: int) -> String:

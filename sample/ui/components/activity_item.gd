@@ -47,6 +47,14 @@ func show_entry(entry: Dictionary) -> void:
 		_detail.text = str(entry.detail)
 
 
+func _enter_tree() -> void:
+	add_to_group("themed")
+
+
+func apply_palette() -> void:
+	queue_redraw()
+
+
 func _draw() -> void:
 	if get_index() > 0:
 		draw_line(Vector2(0, 0), Vector2(size.x, 0), Palette.LINE, 1.0)

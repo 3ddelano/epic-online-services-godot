@@ -54,6 +54,15 @@ buttons are named after their text (`"Create lobby"`), and each input is `<field
 `--mission=<id>` after `--` opens a mission at start, and the second instance you start is
 Player 2: it follows Player 1 into two-player missions.
 
+The layout follows the window width in points: wide (1100+), medium (720 to 1100, Activity in a
+bottom sheet) and compact (under 720: `MenuBtn` opens the missions drawer, `ActivityBtn` the
+sheet, and `DockButton` runs the current step's main action). The default 1920x1080 display
+gives 960x540 windows, so the medium layout. For phone-sized windows, run your own display at
+twice the size, for example `Xvfb :78 -screen 0 780x1688x24` and `EOSG_DISPLAY=:78` (390x844
+windows), and `Xvfb :77 -screen 0 2560x1600x24` for 1280x800 wide ones. Pass
+`--godot-arg=--theme=dark` to check the dark theme, and `--godot-arg=--no-link` on both instances
+to test pairing through EOS instead of the same-machine link.
+
 ```sh
 $E snapshot host                                   # visible buttons, inputs, labels with refs
 $E snapshot host --root MissionPage --full         # subtree, untruncated, with node paths

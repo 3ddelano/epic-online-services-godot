@@ -23,7 +23,11 @@ To run the sample project which showcases most of the EOS features, follow these
 The sample is a playground of short missions, grouped into chapters in the sidebar: Get connected, Friends, Play together, Progress, Save & content, Store, Keep it safe and Run your game. Each mission is a few steps that call the plugin for real. A step is marked done when the SDK's result or notification arrives, and the code panel under the steps shows the GDScript that ran.
 
 - **Sign in first.** Most missions act for a signed-in player. Open Get connected › Sign in, or start the sample with a Dev Auth credential: `godot --path sample -- --devuser=<credential>`.
-- **Two-player missions** (invites, lobbies, sessions, P2P, voice) need a second player. Click **Open Player 2** in the top bar: it starts another window of the sample that signs in with a different Dev Auth credential, or with a device ID if you leave the credential empty.
+- **Two-player missions** (invites, lobbies, sessions, P2P, voice) need a second player. Click **Add Player 2** in the top bar.
+  - **Open a window** on this computer: it signs in with a different Dev Auth credential, or with a device ID if you leave the credential empty.
+  - **Pair another device**, such as a phone, a tablet or another computer: one device shows a 6-digit code and the other enters it. Pairing goes through an EOS lobby, so it works across networks.
+- **Phones and small windows** get a compact layout: the missions open from the menu button, Activity opens as a sheet from the bottom, and the current step's button sits at the bottom of the screen.
+- **Light and dark:** the button next to the progress count in the sidebar switches between System, Light and Dark.
 - **Activity** on the right lists every call and every notification from both windows. **SDK log** adds the SDK's own log messages, with ids masked.
 - **Setup check** in the top bar shows what this machine can run. Missions that need Developer Portal setup, the Epic overlay or the Epic Games Store still open and say what is missing.
 
@@ -35,4 +39,6 @@ Command-line options, passed after `--`:
 | `--deviceid=<name>` | Sign in with a device ID and this display name. |
 | `--mission=<id>` | Open this mission at start, for example `host_lobby`. |
 | `--anonymize` | Show "Player 1", "Player 2" instead of display names, for screenshots. |
+| `--theme=light` or `--theme=dark` | Start in that theme instead of the saved one. |
+| `--ui-scale=<n>` | Override the UI scale (points per pixel), for example to try the phone layout on a desktop. |
 | `--eos-logs-stdout` | Also print the SDK's log to the terminal. |

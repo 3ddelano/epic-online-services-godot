@@ -13,9 +13,17 @@ const TYPES := ["String", "int", "float", "bool", "Array", "Dictionary", "Packed
 @onready var _how_text: RichTextLabel = %HowText
 @onready var _links: HFlowContainer = %Links
 @onready var _empty: MarginContainer = %Empty
+@onready var _toggle: Button = %Toggle
+@onready var _tabs: MarginContainer = $VB/Tabs
+@onready var _sep: HSeparator = $VB/Sep
+
+var _collapsible := false
+var _collapsed := false
+var _code_tab_on := true
 
 
 func _ready() -> void:
+	add_to_group("themed")
 	var group := ButtonGroup.new()
 	_code_tab.button_group = group
 	_how_tab.button_group = group
@@ -24,15 +32,32 @@ func _ready() -> void:
 	_copy.pressed.connect(func(): DisplayServer.clipboard_set(_code.text))
 	_how_text.meta_clicked.connect(func(meta): OS.shell_open(str(meta)))
 	_code.syntax_highlighter = _highlighter()
+	_toggle.pressed.connect(func(): _set_collapsed(not _collapsed))
 	_show_tab(true)
+
+
+func set_collapsible(on: bool) -> void:
+	_collapsible = on
+	_set_collapsed(on)
+
+
+func _set_collapsed(on: bool) -> void:
+	_collapsed = on and _collapsible
+	_toggle.visible = _collapsible
+	_toggle.text = "Show the code" if _collapsed else "Hide the code"
+	_tabs.visible = not _collapsed
+	_sep.visible = not _collapsed
+	_show_tab(_code_tab_on)
+
+
+func apply_palette() -> void:
+	_code.syntax_highlighter = _highlighter()
 
 
 func show_code(caption: String, code: String) -> void:
 	_caption.text = caption
 	_code.text = code
-	_empty.visible = code == ""
-	_code.visible = code != "" and _code_tab.button_pressed
-	_copy.visible = code != "" and _code_tab.button_pressed
+	_show_tab(_code_tab_on)
 
 
 func set_how(text: String, docs: Array) -> void:
@@ -49,14 +74,18 @@ func set_how(text: String, docs: Array) -> void:
 
 func select_code_tab() -> void:
 	_code_tab.button_pressed = true
+	if _collapsed:
+		_set_collapsed(false)
 
 
 func _show_tab(code: bool) -> void:
-	_code.visible = code and _code.text != ""
-	_empty.visible = code and _code.text == ""
+	_code_tab_on = code
+	var open := not _collapsed
+	_code.visible = open and code and _code.text != ""
+	_empty.visible = open and code and _code.text == ""
 	_copy.visible = code and _code.text != ""
-	_caption.visible = code
-	_how.visible = not code
+	_caption.visible = code and not _collapsible
+	_how.visible = open and not code
 
 
 func _highlighter() -> CodeHighlighter:
@@ -71,5 +100,5 @@ func _highlighter() -> CodeHighlighter:
 		h.add_keyword_color(t, Palette.CODE_TYPE)
 	h.add_member_keyword_color("EOS", Palette.CODE_TYPE)
 	h.add_color_region("\"", "\"", Palette.CODE_STRING, true)
-	h.add_color_region("#", "", Palette.INK_4, true)
+	h.add_color_region("#", "", Palette.CODE_COMMENT, true)
 	return h
