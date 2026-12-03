@@ -13,6 +13,7 @@ var state := State.TODO
 var _interactive := false
 var _compact := false
 var _mirrored := false
+var _primary: BaseButton = null
 var _reason := ""
 var _description := ""
 
@@ -75,8 +76,12 @@ func set_mirrored(on: bool) -> void:
 
 
 func primary_action() -> BaseButton:
+	if is_finished() and not repeatable:
+		return null
+	if _primary != null:
+		return _primary
 	for b in _actions.get_children():
-		if b != _code_btn and b is BaseButton and (not is_finished() or repeatable):
+		if b != _code_btn and b is BaseButton:
 			return b
 	return null
 
@@ -97,6 +102,8 @@ func add_action(text: String, callback: Callable, primary := false) -> Button:
 	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	b.pressed.connect(callback)
 	b.custom_minimum_size.y = 40 if _compact else 0
+	if primary and _primary == null:
+		_primary = b
 	_actions.add_child(b)
 	_actions.move_child(_code_btn, -1)
 	_apply()
@@ -164,13 +171,12 @@ func _apply() -> void:
 		_:
 			_detail.add_theme_color_override("font_color", Palette.INK_3)
 	var enabled := _interactive and (not is_finished() or repeatable) and state != State.WAITING
-	var first := true
+	var mirrored_action: BaseButton = primary_action() if _mirrored else null
 	for b in _actions.get_children():
 		if b != _code_btn and b is BaseButton:
 			b.disabled = not enabled
 			b.tooltip_text = _reason if b.disabled else ""
-			b.visible = (not is_finished() or repeatable) and not (first and _mirrored)
-			first = false
+			b.visible = (not is_finished() or repeatable) and b != mirrored_action
 	for c in _body.find_children("*", "BaseButton", true, false):
 		if not c.has_meta("always_enabled"):
 			c.disabled = not enabled
