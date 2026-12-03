@@ -20,7 +20,9 @@ func _on_visible_on_screen_notifier_2d_screen_exited() -> void:
 
 
 @rpc("call_local", "reliable")
-func remove_bullet():
+func remove_bullet(hit_tank := false):
+	if hit_tank:
+		Sfx.play_at(get_parent(), Sfx.HIT, global_position, -3.0)
 	queue_free()
 
 
@@ -28,7 +30,8 @@ func _on_body_entered(body: Node2D) -> void:
 	if not is_multiplayer_authority():
 		return
 	
-	if body is Player:
+	var hit_tank := body is Player
+	if hit_tank:
 		body.take_damage.rpc_id(body.peer_id, dmg_amt, owner_peer_id)
 	
-	remove_bullet.rpc()
+	remove_bullet.rpc(hit_tank)

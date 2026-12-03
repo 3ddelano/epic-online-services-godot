@@ -14,21 +14,27 @@ const PLAYER = preload("res://game/entities/player/player.tscn")
 const MAP_BELLANDUR = preload("res://game/maps/map_bellandur.tscn")
 const MAP_MARGAO = preload("res://game/maps/map_margao.tscn")
 const MAP_NEW_YORK = preload("res://game/maps/map_new_york.tscn")
+const HUD_BAR_HEIGHT = 52.0
+const ARENA_MARGIN = 16.0
+const ARENA_BACKGROUND = Color("#2a2d31")
 
 
 @onready var _player_spawner: MultiplayerSpawner = $Game/PlayerSpawner
 @onready var _network_spawn: Node2D = $Game/NetworkSpawn
 @onready var _mc: Control = $"../Shell"
 @onready var _canvas_layer: CanvasLayer = $Game/CanvasLayer
+@onready var _map_name: Label = %MapName
 
 
 var peer: EOSGMultiplayerPeer
+var _map: ArenaMap
 
 func _ready() -> void:
 	Store.network = self
 	_player_spawner.spawn_function = _spawn_player
 	_mc.show()
 	_canvas_layer.hide()
+	get_viewport().size_changed.connect(_fit_arena)
 
 
 func create_server():
@@ -60,6 +66,12 @@ func join_game(remote_puid: String):
 	peer.create_client(Store.GAME_SOCKET_NAME, remote_puid)
 	multiplayer.multiplayer_peer = peer
 	_show_map()
+
+
+func on_map_ready(map: ArenaMap) -> void:
+	_map = map
+	_map_name.text = map.display_name.to_upper()
+	_fit_arena()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -114,7 +126,7 @@ func _spawn_player(data: Dictionary):
 	player.peer_id = peer_id
 	player.puid = puid
 	
-	player.global_position = _get_player_spawn_point().global_position
+	player.position = _network_spawn.to_local(_get_player_spawn_point().global_position)
 	player.died.connect(_on_player_died)
 	
 	return player
@@ -137,7 +149,7 @@ func _on_player_died(player: Player, _killing_peer_id: int):
 func _show_map():
 	show()
 	_mc.hide()
-	$"../Background".color = Color("#1f1f1f")
+	$"../Background".color = ARENA_BACKGROUND
 	_canvas_layer.show()
 	game_shown.emit()
 
@@ -149,6 +161,18 @@ func show_ui():
 	_canvas_layer.hide()
 	_mc.show()
 	game_hidden.emit()
+
+
+func _fit_arena() -> void:
+	if not is_instance_valid(_map):
+		return
+	var view := get_viewport_rect().size
+	var top := HUD_BAR_HEIGHT + ARENA_MARGIN
+	var available := Vector2(view.x - ARENA_MARGIN * 2.0, view.y - top - ARENA_MARGIN)
+	var arena := _map.arena_rect()
+	var fit := minf(available.x / arena.size.x, available.y / arena.size.y)
+	_network_spawn.scale = Vector2.ONE * fit
+	_network_spawn.position = Vector2(ARENA_MARGIN, top) + (available - arena.size * fit) / 2.0 - arena.position * fit
 
 
 func _get_random_spawn_point() -> Node2D:

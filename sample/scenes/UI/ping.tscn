@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://diilhyvdor4ym" path="res://scenes/UI/ping.gd" id="1_suu5i"]
 
 [node name="Ping" type="Label"]
-offset_right = 104.0
-offset_bottom = 23.0
-text = "Ping:"
-horizontal_alignment = 2
+theme_override_colors/font_color = Color(0.79, 0.81, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+text = "PING"
+vertical_alignment = 1
 script = ExtResource("1_suu5i")
 
 [node name="Timer" type="Timer" parent="."]
