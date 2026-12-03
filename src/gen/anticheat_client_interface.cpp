@@ -68,6 +68,21 @@ Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Re
     return ret;
 }
 
+Dictionary IEOS::anticheat_client_interface_get_system_config(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    EOS_AntiCheatClient_GetSystemConfigOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_GETSYSTEMCONFIG_API_LATEST;
+
+    EOS_EAntiCheatCommonClientSystemConfig outSystemConfig = {};
+    EOS_EResult res = EOS_AntiCheatClient_GetSystemConfig(s_antiCheatClientInterface, &options, &outSystemConfig);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["system_config"] = res == EOS_EResult::EOS_Success ? Variant(static_cast<int>(outSystemConfig)) : Variant();
+    return ret;
+}
+
 Dictionary IEOS::anticheat_client_interface_protect_message(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     PackedByteArray data = p_options->get("data");
@@ -155,6 +170,30 @@ int IEOS::anticheat_client_interface_reserved02(Ref<RefCounted> p_options) {
     options.Reserved3 = static_cast<uint32_t>(static_cast<int>(p_options->get("reserved3")));
 
     return static_cast<int>(EOS_AntiCheatClient_Reserved02(s_antiCheatClientInterface, &options));
+}
+
+int IEOS::anticheat_client_interface_set_persistent_setting(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    EOS_AntiCheatClient_SetPersistentSettingOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_SETPERSISTENTSETTING_API_LATEST;
+    options.Setting = static_cast<EOS_EAntiCheatClientPersistentSetting>(static_cast<int>(p_options->get("setting")));
+    CharString value_string;
+    if (p_options->get("value").get_type() == Variant::BOOL) {
+        options.ValueType = EOS_EAttributeType::EOS_AT_BOOLEAN;
+        options.Value.AsBool = static_cast<bool>(p_options->get("value")) ? EOS_TRUE : EOS_FALSE;
+    } else if (p_options->get("value").get_type() == Variant::INT) {
+        options.ValueType = EOS_EAttributeType::EOS_AT_INT64;
+        options.Value.AsInt64 = static_cast<int64_t>(p_options->get("value"));
+    } else if (p_options->get("value").get_type() == Variant::STRING || p_options->get("value").get_type() == Variant::STRING_NAME) {
+        options.ValueType = EOS_EAttributeType::EOS_AT_STRING;
+        value_string = VARIANT_TO_CHARSTRING(p_options->get("value"));
+        options.Value.AsUtf8 = value_string.get_data();
+    } else {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must be bool, int or String.");
+    }
+
+    return static_cast<int>(EOS_AntiCheatClient_SetPersistentSetting(s_antiCheatClientInterface, &options));
 }
 
 Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_options) {

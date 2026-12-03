@@ -115,6 +115,9 @@ public static partial class Ecom
         public CheckoutResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string TransactionId => GetString("transaction_id");
+        public string CtcToken => GetString("ctc_token");
+        public string CtcTokenType => GetString("ctc_token_type");
+        public string CatalogRegion => GetString("catalog_region");
     }
 
     public sealed class CopyEntitlementByIdOptions : Options

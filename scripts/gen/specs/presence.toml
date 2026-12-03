@@ -6,6 +6,7 @@ AddNotifyOnPresenceChanged = { platform = true, signal = "presence_interface_pre
 AddNotifyJoinGameAccepted = { platform = true, signal = "presence_interface_join_game_accepted_callback" }
 CopyPresence = { local_user_defaults = ["TargetUserId"], key = "presence_info" }
 CreatePresenceModification = {}
+HasExplicitPresence = {}
 GetJoinInfo = { local_user_defaults = ["TargetUserId"] }
 HasPresence = { local_user_defaults = ["TargetUserId"] }
 QueryPresence = { local_user_defaults = ["TargetUserId"] }

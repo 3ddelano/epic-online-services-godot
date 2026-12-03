@@ -683,8 +683,9 @@ def _variant_unions(sdk, fields, where):
         if mapping is None:
             continue
         names = {m.name for m in field.members}
-        if not set(mapping) <= names:
-            raise SpecError(f"{where}.{field.name}: VARIANT_UNIONS maps {sorted(set(mapping) - names)}, which are not members of the union")
+        mapping = {name: tag_value for name, tag_value in mapping.items() if name in names}
+        if not mapping:
+            raise SpecError(f"{where}.{field.name}: none of the members VARIANT_UNIONS maps for {tag.type} are in the union")
         enum_members = {m.name for m in sdk.enum(sdk.resolve(tag.type))}
         members = []
         for member in (m for m in field.members if m.name in mapping):

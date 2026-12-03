@@ -18,4 +18,5 @@ GetMergedAccountsCount = {}
 GetSelectedAccountId = {}
 LinkAccount = {}
 Logout = {}
+CancelLogin = {}
 QueryIdToken = { local_user_defaults = ["TargetAccountId"] }

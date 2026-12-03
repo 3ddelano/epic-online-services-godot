@@ -121,6 +121,7 @@ public enum Result : long
     EcomCheckoutLoadError = 4004,
     EcomPurchaseProcessing = 4005,
     EcomCatalogOfferInvalid = 4006,
+    EcomCheckoutCTCUnavailable = 4007,
     SessionsSessionInProgress = 5000,
     SessionsTooManyPlayers = 5001,
     SessionsNoPermission = 5002,
@@ -232,6 +233,8 @@ public enum Result : long
     VoiceModerationModeMismatch = 13010,
     EmptyRecord = 13011,
     RoomOptionsMismatch = 13012,
+    RoomNotFound = 13014,
+    DuplicateSession = 13015,
     ProgressionSnapshotSnapshotIdUnavailable = 14000,
     ParentEmailMissing = 15000,
     UserGraduated = 15001,
@@ -406,6 +409,20 @@ public enum AntiCheatCommonClientAuthStatus : long
     Invalid = 0,
     LocalAuthComplete = 1,
     RemoteAuthComplete = 2,
+}
+
+public enum AntiCheatCommonClientSystemConfig : long
+{
+    None = 0,
+    CryptoProcessor = 1,
+    SecureBoot = 2,
+    KernelCodeIntegrity = 4,
+    IOMMU = 8,
+    StableOSVersion = 16,
+    StrictInjectionPolicy = 32,
+    SecureFirmware = 64,
+    DmaRemapping = 128,
+    NoOutdatedOS = 256,
 }
 
 public enum AntiCheatCommonClientFlags : long

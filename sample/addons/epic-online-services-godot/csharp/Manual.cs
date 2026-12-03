@@ -38,6 +38,26 @@ public static partial class PlayerDataStorage
     public static Options NewWriteFileOptions() => new("PlayerDataStorage", "WriteFileOptions");
 }
 
+public static partial class AntiCheatClient
+{
+    public static partial class AntiCheatClientInterface
+    {
+        public static Data GetSystemRequirementStatus(AntiCheatCommonClientSystemConfig clientSystemConfig)
+        {
+            var options = new Options("AntiCheatClient", "GetSystemRequirementStatusOptions");
+            options["client_system_config"] = (long)clientSystemConfig;
+            return new Data(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_system_requirement_status", options.Native).AsGodotDictionary());
+        }
+
+        public static Data GetPersistentSetting(PersistentSetting setting)
+        {
+            var options = new Options("AntiCheatClient", "GetPersistentSettingOptions");
+            options["setting"] = (long)setting;
+            return new Data(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_persistent_setting", options.Native).AsGodotDictionary());
+        }
+    }
+}
+
 public static partial class TitleStorage
 {
     public static partial class TitleStorageInterface

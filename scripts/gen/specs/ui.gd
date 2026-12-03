@@ -5,7 +5,8 @@ const Shift: int = 1 << ModifierShift
 const Control_: int = 2 << ModifierShift
 const Alt: int = 4 << ModifierShift
 const Meta: int = 8 << ModifierShift
-const ValidModifierMask: int = Shift | Control_ | Alt | Meta
+const AltGr: int = 16 << ModifierShift
+const ValidModifierMask: int = Shift | Control_ | Alt | Meta | AltGr
 
 enum KeyCombination {
 	ModifierShift = 16,
@@ -15,7 +16,8 @@ enum KeyCombination {
 	Control_ = 2 << ModifierShift,
 	Alt = 4 << ModifierShift,
 	Meta = 8 << ModifierShift,
-	ValidModifierMask = Shift | Control_ | Alt | Meta,
+	AltGr = 16 << ModifierShift,
+	ValidModifierMask = Shift | Control_ | Alt | Meta | AltGr,
 	None = 0,
 	Space,
 	Backspace,

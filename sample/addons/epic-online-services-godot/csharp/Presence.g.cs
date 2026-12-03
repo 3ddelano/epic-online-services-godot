@@ -88,6 +88,13 @@ public static partial class Presence
         public string JoinInfo => GetString("join_info");
     }
 
+    public sealed class HasExplicitPresenceOptions : Options
+    {
+        public HasExplicitPresenceOptions() : base("Presence", "HasExplicitPresenceOptions") { }
+        internal HasExplicitPresenceOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+    }
+
     public sealed class HasPresenceOptions : Options
     {
         public HasPresenceOptions() : base("Presence", "HasPresenceOptions") { }
@@ -133,6 +140,7 @@ public static partial class Presence
         public static CopyPresenceResult CopyPresence(CopyPresenceOptions options) => new CopyPresenceResult(Native.CallStatic("Presence", "PresenceInterface", "copy_presence", options.Native).AsGodotDictionary());
         public static CreatePresenceModificationResult CreatePresenceModification(CreatePresenceModificationOptions options) => new CreatePresenceModificationResult(Native.CallStatic("Presence", "PresenceInterface", "create_presence_modification", options.Native).AsGodotDictionary());
         public static GetJoinInfoResult GetJoinInfo(GetJoinInfoOptions options) => new GetJoinInfoResult(Native.CallStatic("Presence", "PresenceInterface", "get_join_info", options.Native).AsGodotDictionary());
+        public static bool HasExplicitPresence(HasExplicitPresenceOptions options) => Native.CallStatic("Presence", "PresenceInterface", "has_explicit_presence", options.Native).AsBool();
         public static bool HasPresence(HasPresenceOptions options) => Native.CallStatic("Presence", "PresenceInterface", "has_presence", options.Native).AsBool();
         public static Request<QueryPresenceResult> QueryPresence(QueryPresenceOptions options) => new Request<QueryPresenceResult>(Native.CallStatic("Presence", "PresenceInterface", "query_presence", options.Native), d => new QueryPresenceResult(d));
         public static Request<SetPresenceResult> SetPresence(SetPresenceOptions options) => new Request<SetPresenceResult>(Native.CallStatic("Presence", "PresenceInterface", "set_presence", options.Native), d => new SetPresenceResult(d));

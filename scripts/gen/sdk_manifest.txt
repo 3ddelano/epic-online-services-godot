@@ -33,7 +33,10 @@ func EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged(EOS_HAntiCheatClient Han
 func EOS_AntiCheatClient_BeginSession(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_BeginSessionOptions* Options) -> EOS_EResult
 func EOS_AntiCheatClient_EndSession(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_EndSessionOptions* Options) -> EOS_EResult
 func EOS_AntiCheatClient_GetModuleBuildId(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_GetModuleBuildIdOptions* Options, uint32_t* OutModuleBuildId) -> EOS_EResult
+func EOS_AntiCheatClient_GetPersistentSetting(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_GetPersistentSettingOptions* Options, EOS_AntiCheatClient_PersistentSettingValue* OutValue, char* OutValueStringBuffer) -> EOS_EResult
 func EOS_AntiCheatClient_GetProtectMessageOutputLength(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions* Options, uint32_t* OutBufferSizeBytes) -> EOS_EResult
+func EOS_AntiCheatClient_GetSystemConfig(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_GetSystemConfigOptions* Options, EOS_EAntiCheatCommonClientSystemConfig* OutSystemConfig) -> EOS_EResult
+func EOS_AntiCheatClient_GetSystemRequirementStatus(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_GetSystemRequirementStatusOptions* Options, EOS_EAntiCheatClientSystemRequirementStatus* OutRequirementStatus, char* OutReason) -> EOS_EResult
 func EOS_AntiCheatClient_PollStatus(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_PollStatusOptions* Options, EOS_EAntiCheatClientViolationType* OutViolationType, char* OutMessage) -> EOS_EResult deprecated
 func EOS_AntiCheatClient_ProtectMessage(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_ProtectMessageOptions* Options, void* OutBuffer, uint32_t* OutBytesWritten) -> EOS_EResult
 func EOS_AntiCheatClient_ReceiveMessageFromPeer(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_ReceiveMessageFromPeerOptions* Options) -> EOS_EResult
@@ -44,8 +47,8 @@ func EOS_AntiCheatClient_RemoveNotifyMessageToPeer(EOS_HAntiCheatClient Handle, 
 func EOS_AntiCheatClient_RemoveNotifyMessageToServer(EOS_HAntiCheatClient Handle, EOS_NotificationId NotificationId) -> void
 func EOS_AntiCheatClient_RemoveNotifyPeerActionRequired(EOS_HAntiCheatClient Handle, EOS_NotificationId NotificationId) -> void
 func EOS_AntiCheatClient_RemoveNotifyPeerAuthStatusChanged(EOS_HAntiCheatClient Handle, EOS_NotificationId NotificationId) -> void
-func EOS_AntiCheatClient_Reserved01(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_Reserved01Options* Options, int32_t* OutValue) -> EOS_EResult
 func EOS_AntiCheatClient_Reserved02(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_Reserved02Options* Options) -> EOS_EResult
+func EOS_AntiCheatClient_SetPersistentSetting(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_SetPersistentSettingOptions* Options) -> EOS_EResult
 func EOS_AntiCheatClient_UnprotectMessage(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_UnprotectMessageOptions* Options, void* OutBuffer, uint32_t* OutBytesWritten) -> EOS_EResult
 func EOS_AntiCheatClient_UnregisterPeer(EOS_HAntiCheatClient Handle, const EOS_AntiCheatClient_UnregisterPeerOptions* Options) -> EOS_EResult
 func EOS_AntiCheatServer_AddNotifyClientActionRequired(EOS_HAntiCheatServer Handle, const EOS_AntiCheatServer_AddNotifyClientActionRequiredOptions* Options, void* ClientData, EOS_AntiCheatServer_OnClientActionRequiredCallback NotificationFn) -> EOS_NotificationId
@@ -77,6 +80,7 @@ func EOS_AntiCheatServer_SetGameSessionId(EOS_HAntiCheatServer Handle, const EOS
 func EOS_AntiCheatServer_UnprotectMessage(EOS_HAntiCheatServer Handle, const EOS_AntiCheatServer_UnprotectMessageOptions* Options, void* OutBuffer, uint32_t* OutBytesWritten) -> EOS_EResult
 func EOS_AntiCheatServer_UnregisterClient(EOS_HAntiCheatServer Handle, const EOS_AntiCheatServer_UnregisterClientOptions* Options) -> EOS_EResult
 func EOS_Auth_AddNotifyLoginStatusChanged(EOS_HAuth Handle, const EOS_Auth_AddNotifyLoginStatusChangedOptions* Options, void* ClientData, const EOS_Auth_OnLoginStatusChangedCallback Notification) -> EOS_NotificationId
+func EOS_Auth_CancelLogin(EOS_HAuth Handle, const EOS_Auth_CancelLoginOptions* Options, void* ClientData, const EOS_Auth_OnCancelLoginCallback CompletionDelegate) -> void
 func EOS_Auth_CopyIdToken(EOS_HAuth Handle, const EOS_Auth_CopyIdTokenOptions* Options, EOS_Auth_IdToken** OutIdToken) -> EOS_EResult
 func EOS_Auth_CopyUserAuthToken(EOS_HAuth Handle, const EOS_Auth_CopyUserAuthTokenOptions* Options, EOS_EpicAccountId LocalUserId, EOS_Auth_Token** OutUserAuthToken) -> EOS_EResult
 func EOS_Auth_DeletePersistentAuth(EOS_HAuth Handle, const EOS_Auth_DeletePersistentAuthOptions* Options, void* ClientData, const EOS_Auth_OnDeletePersistentAuthCallback CompletionDelegate) -> void
@@ -431,6 +435,7 @@ func EOS_Presence_AddNotifyOnPresenceChanged(EOS_HPresence Handle, const EOS_Pre
 func EOS_Presence_CopyPresence(EOS_HPresence Handle, const EOS_Presence_CopyPresenceOptions* Options, EOS_Presence_Info** OutPresence) -> EOS_EResult
 func EOS_Presence_CreatePresenceModification(EOS_HPresence Handle, const EOS_Presence_CreatePresenceModificationOptions* Options, EOS_HPresenceModification* OutPresenceModificationHandle) -> EOS_EResult
 func EOS_Presence_GetJoinInfo(EOS_HPresence Handle, const EOS_Presence_GetJoinInfoOptions* Options, char* OutBuffer, int32_t* InOutBufferLength) -> EOS_EResult
+func EOS_Presence_HasExplicitPresence(EOS_HPresence Handle, const EOS_Presence_HasExplicitPresenceOptions* Options) -> EOS_Bool
 func EOS_Presence_HasPresence(EOS_HPresence Handle, const EOS_Presence_HasPresenceOptions* Options) -> EOS_Bool
 func EOS_Presence_Info_Release(EOS_Presence_Info* PresenceInfo) -> void
 func EOS_Presence_QueryPresence(EOS_HPresence Handle, const EOS_Presence_QueryPresenceOptions* Options, void* ClientData, const EOS_Presence_OnQueryPresenceCompleteCallback CompletionDelegate) -> void
@@ -801,9 +806,19 @@ struct EOS_AntiCheatClient_EndSessionOptions
 field EOS_AntiCheatClient_EndSessionOptions.ApiVersion: int32_t
 struct EOS_AntiCheatClient_GetModuleBuildIdOptions
 field EOS_AntiCheatClient_GetModuleBuildIdOptions.ApiVersion: int32_t
+struct EOS_AntiCheatClient_GetPersistentSettingOptions
+field EOS_AntiCheatClient_GetPersistentSettingOptions.ApiVersion: int32_t
+field EOS_AntiCheatClient_GetPersistentSettingOptions.Setting: EOS_EAntiCheatClientPersistentSetting
+field EOS_AntiCheatClient_GetPersistentSettingOptions.OutValueStringBufferLength: uint32_t
 struct EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions
 field EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions.ApiVersion: int32_t
 field EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions.DataLengthBytes: uint32_t
+struct EOS_AntiCheatClient_GetSystemConfigOptions
+field EOS_AntiCheatClient_GetSystemConfigOptions.ApiVersion: int32_t
+struct EOS_AntiCheatClient_GetSystemRequirementStatusOptions
+field EOS_AntiCheatClient_GetSystemRequirementStatusOptions.ApiVersion: int32_t
+field EOS_AntiCheatClient_GetSystemRequirementStatusOptions.ClientSystemConfig: EOS_EAntiCheatCommonClientSystemConfig
+field EOS_AntiCheatClient_GetSystemRequirementStatusOptions.OutReasonLength: uint32_t
 struct EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo
 field EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo.ClientData: void*
 field EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo.ViolationType: EOS_EAntiCheatClientViolationType
@@ -812,6 +827,12 @@ struct EOS_AntiCheatClient_OnMessageToServerCallbackInfo
 field EOS_AntiCheatClient_OnMessageToServerCallbackInfo.ClientData: void*
 field EOS_AntiCheatClient_OnMessageToServerCallbackInfo.MessageData: const void*
 field EOS_AntiCheatClient_OnMessageToServerCallbackInfo.MessageDataSizeBytes: uint32_t
+struct EOS_AntiCheatClient_PersistentSettingValue
+field EOS_AntiCheatClient_PersistentSettingValue.ValueType: EOS_EAttributeType
+field EOS_AntiCheatClient_PersistentSettingValue.bIsDefaultValue: EOS_Bool
+field EOS_AntiCheatClient_PersistentSettingValue.Value.AsBool: EOS_Bool
+field EOS_AntiCheatClient_PersistentSettingValue.Value.AsInt64: int64_t
+field EOS_AntiCheatClient_PersistentSettingValue.Value.AsUtf8: const char*
 struct EOS_AntiCheatClient_PollStatusOptions
 field EOS_AntiCheatClient_PollStatusOptions.ApiVersion: int32_t
 field EOS_AntiCheatClient_PollStatusOptions.OutMessageLength: uint32_t
@@ -838,14 +859,19 @@ field EOS_AntiCheatClient_RegisterPeerOptions.AuthenticationTimeout: uint32_t
 field EOS_AntiCheatClient_RegisterPeerOptions.AccountId_DEPRECATED: const char*
 field EOS_AntiCheatClient_RegisterPeerOptions.IpAddress: const char*
 field EOS_AntiCheatClient_RegisterPeerOptions.PeerProductUserId: EOS_ProductUserId
-struct EOS_AntiCheatClient_Reserved01Options
-field EOS_AntiCheatClient_Reserved01Options.ApiVersion: int32_t
 struct EOS_AntiCheatClient_Reserved02Options
 field EOS_AntiCheatClient_Reserved02Options.ApiVersion: int32_t
 field EOS_AntiCheatClient_Reserved02Options.Reserved1: int64_t
 field EOS_AntiCheatClient_Reserved02Options.Reserved2: uint32_t
 field EOS_AntiCheatClient_Reserved02Options.Reserved3: uint32_t
 field EOS_AntiCheatClient_Reserved02Options.Reserved4: const void*
+struct EOS_AntiCheatClient_SetPersistentSettingOptions
+field EOS_AntiCheatClient_SetPersistentSettingOptions.ApiVersion: int32_t
+field EOS_AntiCheatClient_SetPersistentSettingOptions.Setting: EOS_EAntiCheatClientPersistentSetting
+field EOS_AntiCheatClient_SetPersistentSettingOptions.ValueType: EOS_EAttributeType
+field EOS_AntiCheatClient_SetPersistentSettingOptions.Value.AsBool: EOS_Bool
+field EOS_AntiCheatClient_SetPersistentSettingOptions.Value.AsInt64: int64_t
+field EOS_AntiCheatClient_SetPersistentSettingOptions.Value.AsUtf8: const char*
 struct EOS_AntiCheatClient_UnprotectMessageOptions
 field EOS_AntiCheatClient_UnprotectMessageOptions.ApiVersion: int32_t
 field EOS_AntiCheatClient_UnprotectMessageOptions.DataLengthBytes: uint32_t
@@ -1017,7 +1043,8 @@ field EOS_AntiCheatServer_RegisterClientOptions.ClientPlatform: EOS_EAntiCheatCo
 field EOS_AntiCheatServer_RegisterClientOptions.AccountId_DEPRECATED: const char*
 field EOS_AntiCheatServer_RegisterClientOptions.IpAddress: const char*
 field EOS_AntiCheatServer_RegisterClientOptions.UserId: EOS_ProductUserId
-field EOS_AntiCheatServer_RegisterClientOptions.Reserved01: int32_t
+field EOS_AntiCheatServer_RegisterClientOptions.RequiredSystemConfig: EOS_EAntiCheatCommonClientSystemConfig
+field EOS_AntiCheatServer_RegisterClientOptions.Reserved02: int32_t
 struct EOS_AntiCheatServer_SetClientNetworkStateOptions
 field EOS_AntiCheatServer_SetClientNetworkStateOptions.ApiVersion: int32_t
 field EOS_AntiCheatServer_SetClientNetworkStateOptions.ClientHandle: EOS_AntiCheatCommon_ClientHandle
@@ -1036,6 +1063,11 @@ field EOS_Auth_AccountFeatureRestrictedInfo.ApiVersion: int32_t
 field EOS_Auth_AccountFeatureRestrictedInfo.VerificationURI: const char*
 struct EOS_Auth_AddNotifyLoginStatusChangedOptions
 field EOS_Auth_AddNotifyLoginStatusChangedOptions.ApiVersion: int32_t
+struct EOS_Auth_CancelLoginCallbackInfo
+field EOS_Auth_CancelLoginCallbackInfo.ResultCode: EOS_EResult
+field EOS_Auth_CancelLoginCallbackInfo.ClientData: void*
+struct EOS_Auth_CancelLoginOptions
+field EOS_Auth_CancelLoginOptions.ApiVersion: int32_t
 struct EOS_Auth_CopyIdTokenOptions
 field EOS_Auth_CopyIdTokenOptions.ApiVersion: int32_t
 field EOS_Auth_CopyIdTokenOptions.AccountId: EOS_EpicAccountId
@@ -1063,7 +1095,7 @@ field EOS_Auth_LinkAccountCallbackInfo.ResultCode: EOS_EResult
 field EOS_Auth_LinkAccountCallbackInfo.ClientData: void*
 field EOS_Auth_LinkAccountCallbackInfo.LocalUserId: EOS_EpicAccountId
 field EOS_Auth_LinkAccountCallbackInfo.PinGrantInfo: const EOS_Auth_PinGrantInfo*
-field EOS_Auth_LinkAccountCallbackInfo.SelectedAccountId: EOS_EpicAccountId
+field EOS_Auth_LinkAccountCallbackInfo.SelectedAccountId_DEPRECATED: EOS_EpicAccountId
 struct EOS_Auth_LinkAccountOptions
 field EOS_Auth_LinkAccountOptions.ApiVersion: int32_t
 field EOS_Auth_LinkAccountOptions.LinkAccountFlags: EOS_ELinkAccountFlags
@@ -1076,7 +1108,7 @@ field EOS_Auth_LoginCallbackInfo.LocalUserId: EOS_EpicAccountId
 field EOS_Auth_LoginCallbackInfo.PinGrantInfo: const EOS_Auth_PinGrantInfo*
 field EOS_Auth_LoginCallbackInfo.ContinuanceToken: EOS_ContinuanceToken
 field EOS_Auth_LoginCallbackInfo.AccountFeatureRestrictedInfo_DEPRECATED: const EOS_Auth_AccountFeatureRestrictedInfo*
-field EOS_Auth_LoginCallbackInfo.SelectedAccountId: EOS_EpicAccountId
+field EOS_Auth_LoginCallbackInfo.SelectedAccountId_DEPRECATED: EOS_EpicAccountId
 struct EOS_Auth_LoginOptions
 field EOS_Auth_LoginOptions.ApiVersion: int32_t
 field EOS_Auth_LoginOptions.Credentials: const EOS_Auth_Credentials*
@@ -1455,6 +1487,9 @@ field EOS_Ecom_CheckoutCallbackInfo.ResultCode: EOS_EResult
 field EOS_Ecom_CheckoutCallbackInfo.ClientData: void*
 field EOS_Ecom_CheckoutCallbackInfo.LocalUserId: EOS_EpicAccountId
 field EOS_Ecom_CheckoutCallbackInfo.TransactionId: const char*
+field EOS_Ecom_CheckoutCallbackInfo.CTCToken: const char*
+field EOS_Ecom_CheckoutCallbackInfo.CTCTokenType: const char*
+field EOS_Ecom_CheckoutCallbackInfo.CatalogRegion: const char*
 struct EOS_Ecom_CheckoutEntry
 field EOS_Ecom_CheckoutEntry.ApiVersion: int32_t
 field EOS_Ecom_CheckoutEntry.OfferId: EOS_Ecom_CatalogOfferId
@@ -2698,6 +2733,9 @@ struct EOS_Presence_GetJoinInfoOptions
 field EOS_Presence_GetJoinInfoOptions.ApiVersion: int32_t
 field EOS_Presence_GetJoinInfoOptions.LocalUserId: EOS_EpicAccountId
 field EOS_Presence_GetJoinInfoOptions.TargetUserId: EOS_EpicAccountId
+struct EOS_Presence_HasExplicitPresenceOptions
+field EOS_Presence_HasExplicitPresenceOptions.ApiVersion: int32_t
+field EOS_Presence_HasExplicitPresenceOptions.LocalUserId: EOS_EpicAccountId
 struct EOS_Presence_HasPresenceOptions
 field EOS_Presence_HasPresenceOptions.ApiVersion: int32_t
 field EOS_Presence_HasPresenceOptions.LocalUserId: EOS_EpicAccountId
@@ -2796,6 +2834,7 @@ field EOS_RTCAdmin_QueryJoinRoomTokenOptions.RoomName: const char*
 field EOS_RTCAdmin_QueryJoinRoomTokenOptions.TargetUserIds: EOS_ProductUserId*
 field EOS_RTCAdmin_QueryJoinRoomTokenOptions.TargetUserIdsCount: uint32_t
 field EOS_RTCAdmin_QueryJoinRoomTokenOptions.TargetUserIpAddresses: const char**
+field EOS_RTCAdmin_QueryJoinRoomTokenOptions.TargetUserIpAddressesCount: uint32_t
 struct EOS_RTCAdmin_SetParticipantHardMuteCompleteCallbackInfo
 field EOS_RTCAdmin_SetParticipantHardMuteCompleteCallbackInfo.ResultCode: EOS_EResult
 field EOS_RTCAdmin_SetParticipantHardMuteCompleteCallbackInfo.ClientData: void*
@@ -3793,6 +3832,11 @@ field EOS_UserInfo_QueryUserInfoOptions.TargetUserId: EOS_EpicAccountId
 enum EOS_EAntiCheatClientMode.EOS_ACCM_Invalid = 0
 enum EOS_EAntiCheatClientMode.EOS_ACCM_ClientServer = 1
 enum EOS_EAntiCheatClientMode.EOS_ACCM_PeerToPeer = 2
+enum EOS_EAntiCheatClientPersistentSetting.EOS_ACCPS_Invalid = 0
+enum EOS_EAntiCheatClientPersistentSetting.EOS_ACCPS_StrictInjectionPolicy = 1
+enum EOS_EAntiCheatClientSystemRequirementStatus.EOS_ACCSRS_NotMet = 0
+enum EOS_EAntiCheatClientSystemRequirementStatus.EOS_ACCSRS_MetWithWarning = 1
+enum EOS_EAntiCheatClientSystemRequirementStatus.EOS_ACCSRS_FullyMet = 2
 enum EOS_EAntiCheatClientViolationType.EOS_ACCVT_Invalid = 0
 enum EOS_EAntiCheatClientViolationType.EOS_ACCVT_IntegrityCatalogNotFound = 1
 enum EOS_EAntiCheatClientViolationType.EOS_ACCVT_IntegrityCatalogError = 2
@@ -3840,6 +3884,16 @@ enum EOS_EAntiCheatCommonClientPlatform.EOS_ACCCP_PlayStation = 5
 enum EOS_EAntiCheatCommonClientPlatform.EOS_ACCCP_Nintendo = 6
 enum EOS_EAntiCheatCommonClientPlatform.EOS_ACCCP_iOS = 7
 enum EOS_EAntiCheatCommonClientPlatform.EOS_ACCCP_Android = 8
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_None = 0
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_CryptoProcessor = 1
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_SecureBoot = 2
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_KernelCodeIntegrity = 4
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_IOMMU = 8
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_StableOSVersion = 16
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_StrictInjectionPolicy = 32
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_SecureFirmware = 64
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_DmaRemapping = 128
+enum EOS_EAntiCheatCommonClientSystemConfig.EOS_ACCCSC_NoOutdatedOS = 256
 enum EOS_EAntiCheatCommonClientType.EOS_ACCCT_ProtectedClient = 0
 enum EOS_EAntiCheatCommonClientType.EOS_ACCCT_UnprotectedClient = 1
 enum EOS_EAntiCheatCommonClientType.EOS_ACCCT_AIBot = 2
@@ -4054,7 +4108,7 @@ enum EOS_ELogLevel.EOS_LOG_Warning = 300
 enum EOS_ELogLevel.EOS_LOG_Info = 400
 enum EOS_ELogLevel.EOS_LOG_Verbose = 500
 enum EOS_ELogLevel.EOS_LOG_VeryVerbose = 600
-enum EOS_ELoginCredentialType.EOS_LCT_Password = 0
+enum EOS_ELoginCredentialType.EOS_LCT_Password_DEPRECATED = 0
 enum EOS_ELoginCredentialType.EOS_LCT_ExchangeCode = 1
 enum EOS_ELoginCredentialType.EOS_LCT_PersistentAuth = 2
 enum EOS_ELoginCredentialType.EOS_LCT_DeviceCode = 3
@@ -4247,6 +4301,7 @@ enum EOS_EResult.EOS_Ecom_CatalogOfferPriceInvalid = 4003
 enum EOS_EResult.EOS_Ecom_CheckoutLoadError = 4004
 enum EOS_EResult.EOS_Ecom_PurchaseProcessing = 4005
 enum EOS_EResult.EOS_Ecom_CatalogOfferInvalid = 4006
+enum EOS_EResult.EOS_Ecom_CheckoutCTCUnavailable = 4007
 enum EOS_EResult.EOS_Sessions_SessionInProgress = 5000
 enum EOS_EResult.EOS_Sessions_TooManyPlayers = 5001
 enum EOS_EResult.EOS_Sessions_NoPermission = 5002
@@ -4359,6 +4414,8 @@ enum EOS_EResult.EOS_RTC_AllocationFailed = 13009
 enum EOS_EResult.EOS_RTC_VoiceModerationModeMismatch = 13010
 enum EOS_EResult.EOS_RTC_EmptyRecord = 13011
 enum EOS_EResult.EOS_RTC_RoomOptionsMismatch = 13012
+enum EOS_EResult.EOS_RTC_RoomNotFound = 13014
+enum EOS_EResult.EOS_RTC_DuplicateSession = 13015
 enum EOS_EResult.EOS_ProgressionSnapshot_SnapshotIdUnavailable = 14000
 enum EOS_EResult.EOS_KWS_ParentEmailMissing = 15000
 enum EOS_EResult.EOS_KWS_UserGraduated = 15001
@@ -4434,7 +4491,8 @@ enum EOS_UI_EKeyCombination.EOS_UIK_Shift = 65536
 enum EOS_UI_EKeyCombination.EOS_UIK_Control = 131072
 enum EOS_UI_EKeyCombination.EOS_UIK_Alt = 262144
 enum EOS_UI_EKeyCombination.EOS_UIK_Meta = 524288
-enum EOS_UI_EKeyCombination.EOS_UIK_ValidModifierMask = 983040
+enum EOS_UI_EKeyCombination.EOS_UIK_AltGr = 1048576
+enum EOS_UI_EKeyCombination.EOS_UIK_ValidModifierMask = 2031616
 enum EOS_UI_EKeyCombination.EOS_UIK_None = 0
 enum EOS_UI_EKeyCombination.EOS_UIK_Space = 1
 enum EOS_UI_EKeyCombination.EOS_UIK_Backspace = 2
@@ -4567,6 +4625,7 @@ callback EOS_AntiCheatClient_OnPeerAuthStatusChangedCallback(EOS_AntiCheatCommon
 callback EOS_AntiCheatServer_OnClientActionRequiredCallback(EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo)
 callback EOS_AntiCheatServer_OnClientAuthStatusChangedCallback(EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo)
 callback EOS_AntiCheatServer_OnMessageToClientCallback(EOS_AntiCheatCommon_OnMessageToClientCallbackInfo)
+callback EOS_Auth_OnCancelLoginCallback(EOS_Auth_CancelLoginCallbackInfo)
 callback EOS_Auth_OnDeletePersistentAuthCallback(EOS_Auth_DeletePersistentAuthCallbackInfo)
 callback EOS_Auth_OnLinkAccountCallback(EOS_Auth_LinkAccountCallbackInfo)
 callback EOS_Auth_OnLoginCallback(EOS_Auth_LoginCallbackInfo)
@@ -4779,9 +4838,13 @@ define EOS_ANTICHEATCLIENT_ADDNOTIFYPEERAUTHSTATUSCHANGED_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_BEGINSESSION_API_LATEST = 3
 define EOS_ANTICHEATCLIENT_ENDSESSION_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_GETMODULEBUILDID_API_LATEST = 1
+define EOS_ANTICHEATCLIENT_GETPERSISTENTSETTING_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_GETPROTECTMESSAGEOUTPUTLENGTH_API_LATEST = 1
+define EOS_ANTICHEATCLIENT_GETSYSTEMCONFIG_API_LATEST = 1
+define EOS_ANTICHEATCLIENT_GETSYSTEMREQUIREMENTSTATUS_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_ONMESSAGETOPEERCALLBACK_MAX_MESSAGE_SIZE = 512
 define EOS_ANTICHEATCLIENT_ONMESSAGETOSERVERCALLBACK_MAX_MESSAGE_SIZE = 512
+define EOS_ANTICHEATCLIENT_PERSISTENTSETTING_MAX_VALUE_LENGTH = 256
 define EOS_ANTICHEATCLIENT_POLLSTATUS_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_PROTECTMESSAGE_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_RECEIVEMESSAGEFROMPEER_API_LATEST = 1
@@ -4789,8 +4852,8 @@ define EOS_ANTICHEATCLIENT_RECEIVEMESSAGEFROMSERVER_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_REGISTERPEER_API_LATEST = 3
 define EOS_ANTICHEATCLIENT_REGISTERPEER_MAX_AUTHENTICATIONTIMEOUT = 120
 define EOS_ANTICHEATCLIENT_REGISTERPEER_MIN_AUTHENTICATIONTIMEOUT = 40
-define EOS_ANTICHEATCLIENT_RESERVED01_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_RESERVED02_API_LATEST = 1
+define EOS_ANTICHEATCLIENT_SETPERSISTENTSETTING_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_UNPROTECTMESSAGE_API_LATEST = 1
 define EOS_ANTICHEATCLIENT_UNREGISTERPEER_API_LATEST = 1
 define EOS_ANTICHEATCOMMON_LOGEVENT_API_LATEST = 1
@@ -4820,19 +4883,20 @@ define EOS_ANTICHEATSERVER_GETPROTECTMESSAGEOUTPUTLENGTH_API_LATEST = 1
 define EOS_ANTICHEATSERVER_ONMESSAGETOCLIENTCALLBACK_MAX_MESSAGE_SIZE = 512
 define EOS_ANTICHEATSERVER_PROTECTMESSAGE_API_LATEST = 1
 define EOS_ANTICHEATSERVER_RECEIVEMESSAGEFROMCLIENT_API_LATEST = 1
-define EOS_ANTICHEATSERVER_REGISTERCLIENT_API_LATEST = 3
+define EOS_ANTICHEATSERVER_REGISTERCLIENT_API_LATEST = 4
 define EOS_ANTICHEATSERVER_SETCLIENTNETWORKSTATE_API_LATEST = 1
 define EOS_ANTICHEATSERVER_UNPROTECTMESSAGE_API_LATEST = 1
 define EOS_ANTICHEATSERVER_UNREGISTERCLIENT_API_LATEST = 1
 define EOS_AUTH_ACCOUNTFEATURERESTRICTEDINFO_API_LATEST = 1
 define EOS_AUTH_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST = 1
+define EOS_AUTH_CANCELLOGIN_API_LATEST = 1
 define EOS_AUTH_COPYIDTOKEN_API_LATEST = 1
 define EOS_AUTH_COPYUSERAUTHTOKEN_API_LATEST = 1
 define EOS_AUTH_CREDENTIALS_API_LATEST = 4
 define EOS_AUTH_DELETEPERSISTENTAUTH_API_LATEST = 2
 define EOS_AUTH_IDTOKEN_API_LATEST = 1
 define EOS_AUTH_LINKACCOUNT_API_LATEST = 1
-define EOS_AUTH_LOGIN_API_LATEST = 3
+define EOS_AUTH_LOGIN_API_LATEST = 4
 define EOS_AUTH_LOGOUT_API_LATEST = 1
 define EOS_AUTH_PINGRANTINFO_API_LATEST = 2
 define EOS_AUTH_QUERYIDTOKEN_API_LATEST = 1
@@ -5084,7 +5148,7 @@ define EOS_LOCALECODE_MAX_LENGTH = 9
 define EOS_MAJOR_VERSION = 1
 define EOS_METRICS_BEGINPLAYERSESSION_API_LATEST = 1
 define EOS_METRICS_ENDPLAYERSESSION_API_LATEST = 1
-define EOS_MINOR_VERSION = 19
+define EOS_MINOR_VERSION = 20
 define EOS_MODS_COPYMODINFO_API_LATEST = 1
 define EOS_MODS_ENUMERATEMODS_API_LATEST = 1
 define EOS_MODS_INSTALLMOD_API_LATEST = 1
@@ -5163,6 +5227,7 @@ define EOS_PRESENCE_DATA_MAX_KEYS = 32
 define EOS_PRESENCE_DATA_MAX_KEY_LENGTH = 64
 define EOS_PRESENCE_DATA_MAX_VALUE_LENGTH = 255
 define EOS_PRESENCE_GETJOININFO_API_LATEST = 1
+define EOS_PRESENCE_HASEXPLICITPRESENCE_API_LATEST = 1
 define EOS_PRESENCE_HASPRESENCE_API_LATEST = 1
 define EOS_PRESENCE_INFO_API_LATEST = 3
 define EOS_PRESENCE_QUERYPRESENCE_API_LATEST = 1
@@ -5180,7 +5245,7 @@ define EOS_REPORTS_SENDPLAYERBEHAVIORREPORT_API_LATEST = 2
 define EOS_RTCADMIN_COPYUSERTOKENBYINDEX_API_LATEST = 2
 define EOS_RTCADMIN_COPYUSERTOKENBYUSERID_API_LATEST = 2
 define EOS_RTCADMIN_KICK_API_LATEST = 1
-define EOS_RTCADMIN_QUERYJOINROOMTOKEN_API_LATEST = 2
+define EOS_RTCADMIN_QUERYJOINROOMTOKEN_API_LATEST = 3
 define EOS_RTCADMIN_SETPARTICIPANTHARDMUTE_API_LATEST = 1
 define EOS_RTCADMIN_USERTOKEN_API_LATEST = 1
 define EOS_RTCAUDIO_ADDNOTIFYAUDIOBEFORERENDER_API_LATEST = 1

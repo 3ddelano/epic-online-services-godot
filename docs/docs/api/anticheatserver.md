@@ -317,6 +317,7 @@ Options: `RegisterClientOptions` ([EOS_AntiCheatServer_RegisterClientOptions](ht
 | `client_platform` | AntiCheatCommonClientPlatform |  |
 | `ip_address` | String | optional |
 | `user_id` | String |  |
+| `required_system_config` | AntiCheatCommonClientSystemConfig |  |
 
 ### register_event
 

@@ -471,7 +471,8 @@ class Auth:
 
 	enum LoginFlags {
 		None = 0,
-		NoUserInterface = 1
+		NoUserInterface = 1,
+		NoInternalRetry = 2
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-credentials]EOS_Auth_Credentials[/url].
@@ -507,6 +508,11 @@ class Auth:
 		var refresh_token: String
 		var refresh_expires_in: float
 		var refresh_expires_at: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-cancel-login-options]EOS_Auth_CancelLoginOptions[/url].
+	class CancelLoginOptions extends BaseClass:
+		func _init():
+			super._init("CancelLoginOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-copy-id-token-options]EOS_Auth_CopyIdTokenOptions[/url].
 	class CopyIdTokenOptions extends BaseClass:
@@ -575,6 +581,10 @@ class Auth:
 		var auth_token: Token
 
 	class AuthInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-cancel-login]EOS_Auth_CancelLogin[/url].
+		static func cancel_login(options: CancelLoginOptions = CancelLoginOptions.new()) -> EOSGRequest:
+			return IEOS.auth_interface_cancel_login(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-id-token]EOS_Auth_CopyIdToken[/url].
 		static func copy_id_token(options: CopyIdTokenOptions) -> Dictionary:
 			return IEOS.auth_interface_copy_id_token(options)
@@ -2429,6 +2439,13 @@ class Presence:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-has-explicit-presence-options]EOS_Presence_HasExplicitPresenceOptions[/url].
+	class HasExplicitPresenceOptions extends BaseClass:
+		func _init():
+			super._init("HasExplicitPresenceOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-has-presence-options]EOS_Presence_HasPresenceOptions[/url].
 	class HasPresenceOptions extends BaseClass:
 		func _init():
@@ -2465,6 +2482,10 @@ class Presence:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-get-join-info]EOS_Presence_GetJoinInfo[/url].
 		static func get_join_info(options: GetJoinInfoOptions) -> Dictionary:
 			return IEOS.presence_interface_get_join_info(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-has-explicit-presence]EOS_Presence_HasExplicitPresence[/url].
+		static func has_explicit_presence(options: HasExplicitPresenceOptions) -> bool:
+			return IEOS.presence_interface_has_explicit_presence(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-has-presence]EOS_Presence_HasPresence[/url].
 		static func has_presence(options: HasPresenceOptions) -> bool:
@@ -2614,7 +2635,8 @@ class UI:
 	const Control_: int = 2 << ModifierShift
 	const Alt: int = 4 << ModifierShift
 	const Meta: int = 8 << ModifierShift
-	const ValidModifierMask: int = Shift | Control_ | Alt | Meta
+	const AltGr: int = 16 << ModifierShift
+	const ValidModifierMask: int = Shift | Control_ | Alt | Meta | AltGr
 
 	enum KeyCombination {
 		ModifierShift = 16,
@@ -2624,7 +2646,8 @@ class UI:
 		Control_ = 2 << ModifierShift,
 		Alt = 4 << ModifierShift,
 		Meta = 8 << ModifierShift,
-		ValidModifierMask = Shift | Control_ | Alt | Meta,
+		AltGr = 16 << ModifierShift,
+		ValidModifierMask = Shift | Control_ | Alt | Meta | AltGr,
 		None = 0,
 		Space,
 		Backspace,
@@ -4530,6 +4553,7 @@ class AntiCheatServer:
 		var client_platform: AntiCheatCommonClientPlatform
 		var ip_address: String
 		var user_id: String
+		var required_system_config: AntiCheatCommonClientSystemConfig
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-register-event-options]EOS_AntiCheatCommon_RegisterEventOptions[/url].
 	class RegisterEventOptions extends BaseClass:
@@ -4696,6 +4720,31 @@ class AntiCheatClient:
 		ForbiddenSystemConfiguration = 15,
 	}
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-client-persistent-setting]EOS_EAntiCheatClientPersistentSetting[/url].
+	enum PersistentSetting {
+		Invalid = 0,
+		StrictInjectionPolicy = 1,
+	}
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-client-system-requirement-status]EOS_EAntiCheatClientSystemRequirementStatus[/url].
+	enum SystemRequirementStatus {
+		NotMet = 0,
+		MetWithWarning = 1,
+		FullyMet = 2,
+	}
+
+	class GetSystemRequirementStatusOptions extends BaseClass:
+		func _init():
+			super._init("GetSystemRequirementStatusOptions")
+
+		var client_system_config: AntiCheatCommonClientSystemConfig
+
+	class GetPersistentSettingOptions extends BaseClass:
+		func _init():
+			super._init("GetPersistentSettingOptions")
+
+		var setting: PersistentSetting
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-external-integrity-catalog-options]EOS_AntiCheatClient_AddExternalIntegrityCatalogOptions[/url].
 	class AddExternalIntegrityCatalogOptions extends BaseClass:
 		func _init():
@@ -4727,6 +4776,11 @@ class AntiCheatClient:
 			super._init("GetProtectMessageOutputLengthOptions")
 
 		var data_length_bytes: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-system-config-options]EOS_AntiCheatClient_GetSystemConfigOptions[/url].
+	class GetSystemConfigOptions extends BaseClass:
+		func _init():
+			super._init("GetSystemConfigOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-protect-message-options]EOS_AntiCheatClient_ProtectMessageOptions[/url].
 	class ProtectMessageOptions extends BaseClass:
@@ -4772,6 +4826,14 @@ class AntiCheatClient:
 		var reserved2: int
 		var reserved3: int
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-set-persistent-setting-options]EOS_AntiCheatClient_SetPersistentSettingOptions[/url].
+	class SetPersistentSettingOptions extends BaseClass:
+		func _init():
+			super._init("SetPersistentSettingOptions")
+
+		var setting: PersistentSetting
+		var value: Variant
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unprotect-message-options]EOS_AntiCheatClient_UnprotectMessageOptions[/url].
 	class UnprotectMessageOptions extends BaseClass:
 		func _init():
@@ -4804,9 +4866,21 @@ class AntiCheatClient:
 		static func get_module_build_id(options: GetModuleBuildIdOptions = GetModuleBuildIdOptions.new()) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_module_build_id(options)
 
+		## Returns [code]result_code[/code], [code]value[/code] (bool, int or String) and [code]is_default_value[/code].
+		static func get_persistent_setting(options: GetPersistentSettingOptions) -> Dictionary:
+			return IEOS.anticheat_client_interface_get_persistent_setting(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-protect-message-output-length]EOS_AntiCheatClient_GetProtectMessageOutputLength[/url].
 		static func get_protect_message_output_length(options: GetProtectMessageOutputLengthOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_protect_message_output_length(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-system-config]EOS_AntiCheatClient_GetSystemConfig[/url].
+		static func get_system_config(options: GetSystemConfigOptions = GetSystemConfigOptions.new()) -> Dictionary:
+			return IEOS.anticheat_client_interface_get_system_config(options)
+
+		## Returns [code]result_code[/code], [code]requirement_status[/code] ([enum SystemRequirementStatus]) and [code]reason[/code]. Ask for one [enum AntiCheatCommonClientSystemConfig] flag at a time.
+		static func get_system_requirement_status(options: GetSystemRequirementStatusOptions) -> Dictionary:
+			return IEOS.anticheat_client_interface_get_system_requirement_status(options)
 
 		## False when the game was not started through the anti-cheat bootstrapper.
 		static func is_available() -> bool:
@@ -4831,6 +4905,10 @@ class AntiCheatClient:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-reserved-02]EOS_AntiCheatClient_Reserved02[/url].
 		static func reserved02(options: Reserved02Options) -> Result:
 			return IEOS.anticheat_client_interface_reserved02(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-set-persistent-setting]EOS_AntiCheatClient_SetPersistentSetting[/url].
+		static func set_persistent_setting(options: SetPersistentSettingOptions) -> Result:
+			return IEOS.anticheat_client_interface_set_persistent_setting(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-unprotect-message]EOS_AntiCheatClient_UnprotectMessage[/url].
 		static func unprotect_message(options: UnprotectMessageOptions) -> Dictionary:
@@ -4969,6 +5047,7 @@ enum Result {
 	EcomCheckoutLoadError = 4004,
 	EcomPurchaseProcessing = 4005,
 	EcomCatalogOfferInvalid = 4006,
+	EcomCheckoutCTCUnavailable = 4007,
 	SessionsSessionInProgress = 5000,
 	SessionsTooManyPlayers = 5001,
 	SessionsNoPermission = 5002,
@@ -5080,6 +5159,8 @@ enum Result {
 	VoiceModerationModeMismatch = 13010,
 	EmptyRecord = 13011,
 	RoomOptionsMismatch = 13012,
+	RoomNotFound = 13014,
+	DuplicateSession = 13015,
 	ProgressionSnapshotSnapshotIdUnavailable = 14000,
 	ParentEmailMissing = 15000,
 	UserGraduated = 15001,
@@ -5241,6 +5322,19 @@ enum AntiCheatCommonClientAuthStatus {
 	Invalid = 0,
 	LocalAuthComplete = 1,
 	RemoteAuthComplete = 2,
+}
+
+enum AntiCheatCommonClientSystemConfig {
+	None = 0,
+	CryptoProcessor = 1,
+	SecureBoot = 2,
+	KernelCodeIntegrity = 4,
+	IOMMU = 8,
+	StableOSVersion = 16,
+	StrictInjectionPolicy = 32,
+	SecureFirmware = 64,
+	DmaRemapping = 128,
+	NoOutdatedOS = 256,
 }
 
 enum AntiCheatCommonClientFlags {

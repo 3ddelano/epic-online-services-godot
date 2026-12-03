@@ -48,6 +48,7 @@ public static partial class Auth
     {
         None = 0,
         NoUserInterface = 1,
+        NoInternalRetry = 2,
     }
 
     public sealed class IdTokenData : Data
@@ -114,6 +115,17 @@ public static partial class Auth
         public LoginStatus CurrentStatus => GetEnum<LoginStatus>("current_status");
     }
 
+    public sealed class CancelLoginOptions : Options
+    {
+        public CancelLoginOptions() : base("Auth", "CancelLoginOptions") { }
+        internal CancelLoginOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class CancelLoginResult : Data
+    {
+        public CancelLoginResult(GDictionary raw) : base(raw) { }
+    }
+
     public sealed class CopyIdTokenOptions : Options
     {
         public CopyIdTokenOptions() : base("Auth", "CopyIdTokenOptions") { }
@@ -171,7 +183,6 @@ public static partial class Auth
         public LinkAccountResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public GDictionary PinGrantInfo => GetDictionary("pin_grant_info");
-        public string SelectedAccountId => GetString("selected_account_id");
     }
 
     public sealed class LoginOptions : Options
@@ -189,7 +200,6 @@ public static partial class Auth
         public string LocalUserId => GetString("local_user_id");
         public GDictionary PinGrantInfo => GetDictionary("pin_grant_info");
         public ContinuanceToken? ContinuanceToken => GetHandle("continuance_token", o => new ContinuanceToken(o));
-        public string SelectedAccountId => GetString("selected_account_id");
     }
 
     public sealed class LogoutOptions : Options
@@ -258,6 +268,7 @@ public static partial class Auth
     public static partial class AuthInterface
     {
         public static event Action<LoginStatusChangedInfo> LoginStatusChanged { add => Signals.Add("auth_interface_login_status_changed", value, d => new LoginStatusChangedInfo(d)); remove => Signals.Remove("auth_interface_login_status_changed", value); }
+        public static Request<CancelLoginResult> CancelLogin(CancelLoginOptions? options = null) => new Request<CancelLoginResult>(Native.CallStatic("Auth", "AuthInterface", "cancel_login", (options ?? new CancelLoginOptions()).Native), d => new CancelLoginResult(d));
         public static CopyIdTokenResult CopyIdToken(CopyIdTokenOptions options) => new CopyIdTokenResult(Native.CallStatic("Auth", "AuthInterface", "copy_id_token", options.Native).AsGodotDictionary());
         public static CopyUserAuthTokenResult CopyUserAuthToken(CopyUserAuthTokenOptions? options = null, string? localUserId = null) => new CopyUserAuthTokenResult(Native.CallStatic("Auth", "AuthInterface", "copy_user_auth_token", (options ?? new CopyUserAuthTokenOptions()).Native, localUserId ?? Runtime.LocalEpicAccountId).AsGodotDictionary());
         public static Request<DeletePersistentAuthResult> DeletePersistentAuth(DeletePersistentAuthOptions options) => new Request<DeletePersistentAuthResult>(Native.CallStatic("Auth", "AuthInterface", "delete_persistent_auth", options.Native), d => new DeletePersistentAuthResult(d));

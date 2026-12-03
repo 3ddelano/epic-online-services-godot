@@ -43,6 +43,7 @@ public static partial class UI
         Control_ = 2,
         Alt = 4,
         Meta = 8,
+        AltGr = 16,
         ValidModifierMask = Shift,
         None = 0,
     }

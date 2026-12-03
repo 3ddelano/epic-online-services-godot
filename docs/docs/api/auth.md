@@ -42,6 +42,22 @@ SDK: [EOS_EAuthScopeFlags](https://dev.epicgames.com/docs/api-ref/enums/eos-e-au
 
 ## Functions
 
+### cancel_login
+
+```gdscript
+EOS.Auth.AuthInterface.cancel_login(options: CancelLoginOptions = new()) -> EOSGRequest
+```
+
+C#: `Auth.AuthInterface.CancelLogin` returns `Request<CancelLoginResult>`.
+
+SDK: [EOS_Auth_CancelLogin](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-cancel-login)
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+
 ### copy_id_token
 
 ```gdscript
@@ -189,7 +205,6 @@ Completes with:
 | `result_code` | Result |
 | `local_user_id` | String |
 | `pin_grant_info` | Dictionary |
-| `selected_account_id` | String |
 
 ### login
 
@@ -217,7 +232,6 @@ Completes with:
 | `local_user_id` | String |
 | `pin_grant_info` | Dictionary |
 | `continuance_token` | EOSGContinuanceToken |
-| `selected_account_id` | String |
 
 ### logout
 

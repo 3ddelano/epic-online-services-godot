@@ -8,6 +8,18 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### EOS SDK 1.20.1.2
+
+The plugin now ships EOS SDK 1.20.1.2. Changes to existing APIs:
+
+| Before | After |
+| --- | --- |
+| `selected_account_id` in the results of `EOS.Auth.AuthInterface.login` and `link_account` | Removed: the SDK no longer fills it. Use `local_user_id`, the Epic account that signed in. `HAuth` already does |
+| `EOS.UI.ValidModifierMask` and `EOS.UI.KeyCombination.ValidModifierMask` were `983040` | Include the new `AltGr` modifier: `2031616` |
+| `EOS.AntiCheatServer.RegisterClientOptions` had no system requirements | New `required_system_config` (`EOS.AntiCheatCommonClientSystemConfig` flags), `None` by default |
+
+New calls: `EOS.Auth.AuthInterface.cancel_login`, `EOS.Presence.PresenceInterface.has_explicit_presence`, and in `EOS.AntiCheatClient.AntiCheatClientInterface`, `get_system_config`, `get_system_requirement_status`, `get_persistent_setting` and `set_persistent_setting`. The Ecom checkout result adds `ctc_token`, `ctc_token_type` and `catalog_region`, `EOS.Auth.LoginFlags` adds `NoInternalRetry`, and `EOS.Result` adds `EcomCheckoutCTCUnavailable`, `RoomNotFound` and `DuplicateSession`.
+
 ### Async calls return requests
 
 Every async `EOS.*` call now returns an `EOSGRequest` instead of reporting its result through an `IEOS` signal. Await the request's `completed` signal for that call's result:

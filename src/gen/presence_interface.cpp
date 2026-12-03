@@ -62,6 +62,18 @@ Dictionary IEOS::presence_interface_get_join_info(Ref<RefCounted> p_options) {
     return ret;
 }
 
+bool IEOS::presence_interface_has_explicit_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_presenceInterface, false);
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Presence_HasExplicitPresenceOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_PRESENCE_HASEXPLICITPRESENCE_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+
+    return EOSG_GET_BOOL(EOS_Presence_HasExplicitPresence(s_presenceInterface, &options));
+}
+
 bool IEOS::presence_interface_has_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_presenceInterface, false);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
