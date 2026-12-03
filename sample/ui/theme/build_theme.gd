@@ -16,7 +16,7 @@ func _init() -> void:
 	medium = load(P.FONT_MEDIUM)
 	semibold = load(P.FONT_SEMIBOLD)
 	mono = load(P.FONT_MONO)
-	var failed := false
+	var failed := _build_icons()
 	for dark in [false, true]:
 		P.use(dark)
 		theme = Theme.new()
@@ -65,8 +65,22 @@ func empty(margins := Vector4(0, 0, 0, 0)) -> StyleBoxEmpty:
 
 func icon(name: String) -> Texture2D:
 	if P.dark and name in THEMED_ICONS:
-		return load("res://ui/icons/dark/%s.svg" % name)
-	return load("res://ui/icons/%s.svg" % name)
+		return load("res://ui/icons/dark/%s.tres" % name)
+	return load("res://ui/icons/%s.tres" % name)
+
+
+func _build_icons() -> bool:
+	var failed := false
+	for dir in ["res://ui/icons", "res://ui/icons/dark"]:
+		for file in DirAccess.get_files_at(dir):
+			if not file.ends_with(".svg"):
+				continue
+			var texture := DPITexture.create_from_string(FileAccess.get_file_as_string("%s/%s" % [dir, file]))
+			var path := "%s/%s" % [dir, file.replace(".svg", ".tres")]
+			var err := ResourceSaver.save(texture, path)
+			failed = failed or err != OK
+	print("Saved icons: %s" % ("failed" if failed else "OK"))
+	return failed
 
 
 func focus_ring(radius := 8) -> StyleBoxFlat:

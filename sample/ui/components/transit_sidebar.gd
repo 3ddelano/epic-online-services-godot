@@ -27,7 +27,7 @@ func _ready() -> void:
 
 
 func _refresh_theme_button() -> void:
-	_theme_btn.icon = load("res://ui/icons/theme_%s.svg" % Appearance.mode_name().to_lower())
+	_theme_btn.icon = load("res://ui/icons/theme_%s.tres" % Appearance.mode_name().to_lower())
 	_theme_btn.tooltip_text = "Appearance: %s. Click to change." % Appearance.mode_name()
 
 
