@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://ui/components/Spinner.tscn" id="3"]
 
 [node name="StepRow" type="PanelContainer"]
+mouse_filter = 1
 script = ExtResource("1")
 
 [node name="Margin" type="MarginContainer" parent="."]

@@ -219,6 +219,7 @@ func refresh_banners() -> void:
 func _add_banner(style: String, text: String, action_text := "", action := Callable()) -> void:
 	var panel := PanelContainer.new()
 	panel.theme_type_variation = style
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 12)
 	panel.add_child(hb)
