@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://ui/components/top_bar.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/components/PlayerPill.tscn" id="2"]
-[ext_resource type="Texture2D" path="res://ui/icons/checklist.svg" id="3"]
-[ext_resource type="Texture2D" path="res://ui/icons/pulse.svg" id="4"]
-[ext_resource type="Texture2D" path="res://ui/icons/menu.svg" id="5"]
+[ext_resource type="DPITexture" path="res://ui/icons/checklist.tres" id="3"]
+[ext_resource type="DPITexture" path="res://ui/icons/pulse.tres" id="4"]
+[ext_resource type="DPITexture" path="res://ui/icons/menu.tres" id="5"]
 
 [node name="TopBar" type="PanelContainer"]
 custom_minimum_size = Vector2(0, 56)

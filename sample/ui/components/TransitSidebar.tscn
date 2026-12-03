@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/components/transit_sidebar.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/components/PlayerCard.tscn" id="2"]
 [ext_resource type="Script" path="res://ui/components/logo_mark.gd" id="3"]
-[ext_resource type="Texture2D" path="res://ui/icons/theme_system.svg" id="4"]
+[ext_resource type="DPITexture" path="res://ui/icons/theme_system.tres" id="4"]
 
 [node name="TransitSidebar" type="PanelContainer"]
 custom_minimum_size = Vector2(288, 0)

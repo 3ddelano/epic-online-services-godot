@@ -19,6 +19,7 @@ func _ready() -> void:
 		return
 	print("Ready!")
 	Store._main_node = self
+	_size_window_for_screen()
 	get_window().size_changed.connect(_fit_window)
 	Appearance.changed.connect(_on_appearance_changed)
 	$Network.game_shown.connect(func(): _in_game = true; _fit_window())
@@ -80,11 +81,29 @@ func _ui_scale() -> float:
 	var forced := PlayerLink.flag_value("--ui-scale")
 	if forced != "":
 		return maxf(0.5, forced.to_float())
-	if OS.get_name() == "iOS":
-		return DisplayServer.screen_get_scale()
-	if OS.get_name() == "Android":
-		return clampf(DisplayServer.screen_get_dpi() / 160.0, 1.0, 4.0)
-	return 1.0
+	var screen := get_window().current_screen
+	match OS.get_name():
+		"macOS", "iOS":
+			return maxf(1.0, DisplayServer.screen_get_scale(screen))
+		"Android":
+			return clampf(DisplayServer.screen_get_dpi(screen) / 160.0, 1.0, 4.0)
+		"Windows":
+			return clampf(DisplayServer.screen_get_dpi(screen) / 96.0, 1.0, 4.0)
+	return maxf(1.0, DisplayServer.screen_get_scale(screen))
+
+
+func _size_window_for_screen() -> void:
+	var win := get_window()
+	if OS.has_feature("mobile") or PlayerLink.flag_value("--screenpos") != "" or "--resolution" in OS.get_cmdline_args() or win.mode != Window.MODE_WINDOWED:
+		return
+	var scale := _ui_scale()
+	var base := Vector2(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+	if scale <= 1.0 or win.size.x >= base.x * scale * 0.75:
+		return
+	var usable := DisplayServer.screen_get_usable_rect(win.current_screen)
+	var size := Vector2i(mini(int(base.x * scale), usable.size.x - 40), mini(int(base.y * scale), usable.size.y - 40))
+	win.size = size
+	win.position = usable.position + (usable.size - size) / 2
 
 
 func _set_insets(insets: Vector4) -> void:
@@ -110,6 +129,8 @@ func _on_sdk_log(msg: EOS.Logging.LogMessage) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_DPI_CHANGE and is_node_ready():
+		_fit_window()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		Playground.shutting_down = true
 		print("Shutting down EOS...")

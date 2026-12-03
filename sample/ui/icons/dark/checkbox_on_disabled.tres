@@ -1,0 +1,5 @@
+[gd_resource type="DPITexture" format=3]
+
+[resource]
+_source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#eceef1\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"1\" y=\"1\" width=\"14\" height=\"14\" rx=\"4\" fill=\"#3b424b\" stroke=\"none\"/><path d=\"M4.5 8.2l2.3 2.3 4.7-5\" stroke=\"#171a1f\" stroke-width=\"1.8\"/></svg>
+"
