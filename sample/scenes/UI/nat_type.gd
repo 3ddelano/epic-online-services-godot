@@ -1,4 +1,13 @@
-extends RichTextLabel
+extends PanelContainer
+
+const COLORS := {
+	EOS.P2P.NATType.Open: Color("#3ecf8e"),
+	EOS.P2P.NATType.Moderate: Color("#e8b818"),
+	EOS.P2P.NATType.Strict: Color("#ff7a66"),
+}
+const UNKNOWN_COLOR := Color("#8a96a3")
+
+@onready var _label: Label = $Label
 
 
 #region built-in methods
@@ -6,6 +15,8 @@ extends RichTextLabel
 func _ready() -> void:
 	HAuth.logged_in.connect(_on_logged_in)
 	HAuth.logged_out.connect(_on_logged_out)
+	if HAuth.product_user_id != "":
+		_on_logged_in()
 
 #endregion
 
@@ -14,21 +25,16 @@ func _ready() -> void:
 
 func _on_logged_in():
 	var nat_type := await HP2P.get_nat_type_async()
-	
-	match nat_type:
-		EOS.P2P.NATType.Open:
-			text = "[right]NAT: [color=#00ff00]Open[/color][/right]"
-		EOS.P2P.NATType.Moderate:
-			text = "[right]NAT: [color=#ffff00]Moderate[/color][/right]"
-		EOS.P2P.NATType.Strict:
-			text = "[right]NAT: [color=#ff0000]Strict[/color][/right]"
-		_:
-			text = "[right]NAT: [color=#515151]Unknown[/color][/right]"
-
+	var known := COLORS.has(nat_type)
+	var type_name: String = EOS.P2P.NATType.find_key(nat_type) if known else "Unknown"
+	_label.text = "NAT %s" % type_name.to_upper()
+	var style := get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	style.bg_color = COLORS.get(nat_type, UNKNOWN_COLOR)
+	add_theme_stylebox_override("panel", style)
 	show()
 
 
 func _on_logged_out():
-	text = ""
 	hide()
+
 #endregion

@@ -64,7 +64,7 @@ func _update_text() -> void:
 		hide()
 		return
 
-	text = "Ping: %d ms" % ceili(worst_avg)
+	text = "PING %d ms" % ceili(worst_avg)
 	show()
 
 

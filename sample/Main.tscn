@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3 uid="uid://gcoi8ld0uvkl"]
+[gd_scene load_steps=19 format=3 uid="uid://gcoi8ld0uvkl"]
 
 [ext_resource type="Script" uid="uid://cf8kvjx2nbysy" path="res://Main.gd" id="3"]
 [ext_resource type="Script" path="res://ui/shell.gd" id="4_shell"]
@@ -15,6 +15,13 @@
 [ext_resource type="PackedScene" uid="uid://8kmyoi08gr22" path="res://scenes/UI/players_score.tscn" id="20_i3cca"]
 [ext_resource type="Script" uid="uid://cgmpdyovn5vfm" path="res://scenes/UI/touch_screen_joystick.gd" id="21_5h21x"]
 [ext_resource type="Script" uid="uid://dygslh2f7uw40" path="res://scenes/UI/joysticks.gd" id="21_einjf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hudbar"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.082, 0.09, 0.102, 1)
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -106,24 +113,44 @@ spawn_path = NodePath("../NetworkSpawn")
 [node name="CanvasLayer" type="CanvasLayer" parent="Network/Game"]
 visible = false
 
-[node name="NatType" parent="Network/Game/CanvasLayer" instance=ExtResource("18_vylep")]
-offset_left = -196.0
-text = "NAT TYPE: Moderate"
-
-[node name="Ping" parent="Network/Game/CanvasLayer" instance=ExtResource("19_enhih")]
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
+[node name="TopBar" type="PanelContainer" parent="Network/Game/CanvasLayer"]
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -305.0
-offset_top = -30.0
-offset_right = -213.0
-offset_bottom = -7.0
-grow_horizontal = 0
-grow_vertical = 0
+offset_bottom = 52.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hudbar")
 
-[node name="PlayersScore" parent="Network/Game/CanvasLayer" instance=ExtResource("20_i3cca")]
+[node name="Row" type="HBoxContainer" parent="Network/Game/CanvasLayer/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Left" type="Control" parent="Network/Game/CanvasLayer/TopBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PlayersScore" parent="Network/Game/CanvasLayer/TopBar/Row" instance=ExtResource("20_i3cca")]
+layout_mode = 2
+
+[node name="Right" type="HBoxContainer" parent="Network/Game/CanvasLayer/TopBar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="MapName" type="Label" parent="Network/Game/CanvasLayer/TopBar/Row/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.79, 0.81, 0.83, 1)
+theme_override_font_sizes/font_size = 13
+vertical_alignment = 1
+
+[node name="Ping" parent="Network/Game/CanvasLayer/TopBar/Row/Right" instance=ExtResource("19_enhih")]
+layout_mode = 2
+
+[node name="NatType" parent="Network/Game/CanvasLayer/TopBar/Row/Right" instance=ExtResource("18_vylep")]
+layout_mode = 2
 
 [node name="Joysticks" type="Control" parent="Network/Game/CanvasLayer"]
 visible = false
@@ -143,8 +170,8 @@ offset_right = 221.0
 offset_bottom = 430.0
 pivot_offset = Vector2(20, 20)
 script = ExtResource("21_5h21x")
-knob_color = Color(0.560955, 0.560955, 0.560955, 1)
-base_color = Color(0.560784, 0.560784, 0.560784, 1)
+knob_color = Color(1, 1, 1, 0.55)
+base_color = Color(1, 1, 1, 0.45)
 anti_aliased = true
 mode = 1
 use_input_actions = true
@@ -161,7 +188,7 @@ offset_right = 978.0
 offset_bottom = 441.0
 pivot_offset = Vector2(20, 20)
 script = ExtResource("21_5h21x")
-knob_color = Color(0.560784, 0.560784, 0.560784, 1)
-base_color = Color(0.560784, 0.560784, 0.560784, 1)
+knob_color = Color(1, 1, 1, 0.55)
+base_color = Color(1, 1, 1, 0.45)
 anti_aliased = true
 mode = 1
