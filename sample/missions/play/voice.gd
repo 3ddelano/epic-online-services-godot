@@ -185,7 +185,7 @@ func _on_member_status(data: Dictionary) -> void:
 
 
 func _on_invite_received(data: Dictionary) -> void:
-	if _invite_id != "" or _lobby_id != "":
+	if _lobby_id != "":
 		return
 	var copy_opts := EOS.Lobby.CopyLobbyDetailsByInviteIdOptions.new()
 	copy_opts.invite_id = data.invite_id
