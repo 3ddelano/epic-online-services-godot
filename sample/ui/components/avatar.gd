@@ -16,6 +16,14 @@ extends Control
 		queue_redraw()
 
 
+func _ready() -> void:
+	add_to_group("themed")
+
+
+func apply_palette() -> void:
+	queue_redraw()
+
+
 func _draw() -> void:
 	var r := minf(size.x, size.y) * 0.5
 	var c := size * 0.5
@@ -28,5 +36,5 @@ func _draw() -> void:
 	if font_size <= 0:
 		font_size = int(r)
 	var text_size := font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	var color := Palette.INK_3 if outlined else Palette.PAPER
+	var color := Palette.INK_3 if outlined else Palette.ON_COLOR
 	draw_string(font, Vector2(c.x - text_size.x * 0.5, c.y + font.get_ascent(font_size) * 0.5 - font.get_descent(font_size) * 0.35), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

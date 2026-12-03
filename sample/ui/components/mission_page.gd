@@ -17,6 +17,16 @@ var _code_step: StepRow
 @onready var _code: CodePanel = %CodePanel
 @onready var _restart: Button = %Restart
 @onready var _extra: VBoxContainer = %Extra
+@onready var _margin: MarginContainer = %Margin
+@onready var _dock: PanelContainer = %Dock
+@onready var _dock_button: Button = %DockButton
+@onready var _dock_restart: Button = %DockRestart
+@onready var _dock_spinner: Spinner = %DockSpinner
+
+const MAX_WIDTH := 860.0
+
+var compact := false
+var _dock_action := Callable()
 
 
 func open(mission_id: String) -> void:
@@ -25,6 +35,9 @@ func open(mission_id: String) -> void:
 	_title.text = info.title
 	_build_meta()
 	_restart.pressed.connect(func(): Playground.open(mission_id))
+	_dock_restart.pressed.connect(func(): Playground.open(mission_id))
+	_dock_button.pressed.connect(_on_dock_pressed)
+	resized.connect(_fit_width)
 	var script: Script = load(_script_path)
 	mission = script.new()
 	mission.name = "Mission"
@@ -57,6 +70,7 @@ func add_step(id: String, title: String, description: String, region: String) ->
 	row.region = region
 	row.set_has_code(_snippet(region) != "")
 	row.code_requested.connect(show_step_code)
+	row.set_compact(compact)
 	return row
 
 
@@ -97,8 +111,79 @@ func update_flow() -> void:
 				row.set_state(StepRow.State.TODO)
 			row.set_interactive(false)
 	Playground.set_live_progress(info.id, done, mission.steps.size())
+	_update_dock(can)
+	if compact:
+		_build_meta()
 	if done == mission.steps.size() and any_done:
 		Playground.mark_done(info.id)
+
+
+func set_compact(on: bool) -> void:
+	compact = on
+	if not is_node_ready():
+		return
+	_title.add_theme_font_size_override("font_size", 24 if on else 30)
+	_restart.visible = not on
+	_code.set_collapsible(on)
+	if mission:
+		for row in mission.steps:
+			row.set_compact(on)
+		_build_meta()
+		update_flow()
+	_fit_width()
+
+
+func _fit_width() -> void:
+	var side := 20.0 if compact else 36.0
+	var extra := maxf(0.0, size.x - side * 2.0 - MAX_WIDTH) * 0.5
+	_margin.add_theme_constant_override("margin_left", int(side + extra))
+	_margin.add_theme_constant_override("margin_right", int(side + extra))
+	_margin.add_theme_constant_override("margin_top", 18 if compact else 30)
+	_margin.add_theme_constant_override("margin_bottom", 24 if compact else 36)
+
+
+func _on_dock_pressed() -> void:
+	if _dock_action.is_valid():
+		_dock_action.call()
+
+
+func _update_dock(can: bool) -> void:
+	_dock.visible = compact and mission != null
+	if mission:
+		for row in mission.steps:
+			row.set_mirrored(false)
+	if not _dock.visible:
+		return
+	_dock_spinner.hide()
+	_dock_action = Callable()
+	_dock_button.disabled = true
+	if not can:
+		_dock_button.text = "Sign in first"
+		_dock_button.disabled = false
+		_dock_action = func(): Playground.open("sign_in")
+		return
+	var active: StepRow = null
+	for row in mission.steps:
+		if not row.is_finished():
+			active = row
+			break
+	if active == null:
+		_dock_button.text = "Done. Next: %s" % MissionCatalog.mission(Playground.next_mission(info.id)).title
+		_dock_button.disabled = false
+		_dock_action = func(): Playground.open(Playground.next_mission(info.id))
+		return
+	if active.state == StepRow.State.WAITING:
+		_dock_button.text = "      " + active.wait_text()
+		_dock_spinner.show()
+		return
+	var action := active.primary_action()
+	if action == null:
+		_dock_button.text = active.title()
+		return
+	active.set_mirrored(true)
+	_dock_button.text = action.text
+	_dock_button.disabled = action.disabled
+	_dock_action = func(): action.pressed.emit()
 
 
 func refresh_banners() -> void:
@@ -110,7 +195,7 @@ func refresh_banners() -> void:
 	if mission.needs_login() and HAuth.product_user_id == "":
 		_add_banner("BannerInfo", "Sign in first. Every call in this mission acts for a signed-in player.", "Go to Sign in", func(): Playground.open("sign_in"))
 	elif info.get("players", 1) > 1 and not PlayerLink.is_partner_online():
-		_add_banner("BannerInfo", "This mission needs a second player. Open one from the top bar: it starts another window of this sample signed in as someone else.")
+		_add_banner("BannerInfo", "This mission needs a second player. Use Add Player 2 in the top bar to open another window, or to pair a phone or another computer with a code.")
 	elif info.get("players", 1) > 1 and not PlayerLink.is_partner_signed_in():
 		_add_banner("BannerInfo", "%s is open but not signed in yet." % PlayerLink.player_title(PlayerLink.partner_slot()))
 	for extra in mission.banners():
@@ -163,8 +248,27 @@ func _on_login_changed() -> void:
 
 func _build_meta() -> void:
 	for child in _meta.get_children():
+		_meta.remove_child(child)
 		child.queue_free()
-	var parts: Array = ["%s interface" % info.interfaces[0] if info.interfaces.size() == 1 else " · ".join(info.interfaces)]
+	var parts: Array = []
+	if compact and mission and mission.steps.size() > 0:
+		var done := 0
+		for row in mission.steps:
+			if row.is_finished():
+				done += 1
+		parts.append("Step %d of %d" % [mini(done + 1, mission.steps.size()), mission.steps.size()] if done < mission.steps.size() else "Done")
+		parts.append(info.interfaces[0])
+		if info.get("players", 1) > 1:
+			parts.append("2 players")
+		parts.append("%d min" % info.minutes)
+		var l := Label.new()
+		l.text = " · ".join(parts)
+		l.theme_type_variation = &"Muted"
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_meta.add_child(l)
+		return
+	parts.append("%s interface" % info.interfaces[0] if info.interfaces.size() == 1 else " · ".join(info.interfaces))
 	if info.get("players", 1) > 1:
 		parts.append("Needs a second player")
 	parts.append("About %d minutes" % info.minutes)
@@ -176,5 +280,5 @@ func _build_meta() -> void:
 
 
 func _exit_tree() -> void:
-	if mission:
+	if mission and not Playground.shutting_down:
 		mission.cleanup()

@@ -1,0 +1,123 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/components/add_player_popover.gd" id="1"]
+
+[node name="AddPlayerPopover" type="PopupPanel"]
+size = Vector2i(360, 420)
+script = ExtResource("1")
+
+[node name="VB" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(320, 0)
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 344.0
+offset_bottom = 404.0
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="VB"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"H3"
+text = "Add Player 2"
+
+[node name="Local" type="VBoxContainer" parent="VB"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="VB/Local"]
+layout_mode = 2
+theme_type_variation = &"Strong"
+theme_override_font_sizes/font_size = 13
+text = "Open a window on this computer"
+
+[node name="CredLabel" type="Label" parent="VB/Local"]
+layout_mode = 2
+theme_type_variation = &"Small"
+text = "Dev Auth credential (leave empty for a device ID)"
+autowrap_mode = 3
+
+[node name="Row" type="HBoxContainer" parent="VB/Local"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Credential" type="LineEdit" parent="VB/Local/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "user2"
+
+[node name="Open" type="Button" parent="VB/Local/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallPrimaryButton"
+text = "Open window"
+
+[node name="Sep" type="HSeparator" parent="VB/Local"]
+layout_mode = 2
+
+[node name="Pair" type="VBoxContainer" parent="VB"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="VB/Pair"]
+layout_mode = 2
+theme_type_variation = &"Strong"
+theme_override_font_sizes/font_size = 13
+text = "Pair another device"
+
+[node name="PairBody" type="Label" parent="VB/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"Small"
+text = "A phone, a tablet or another computer running this sample. Pairing goes through an EOS lobby, so it works across networks."
+autowrap_mode = 3
+
+[node name="ShowCode" type="Button" parent="VB/Pair"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+text = "Show a code"
+
+[node name="Code" type="Label" parent="VB/Pair"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"H1"
+text = "000 000"
+horizontal_alignment = 1
+
+[node name="Entry" type="HBoxContainer" parent="VB/Pair"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CodeInput" type="LineEdit" parent="VB/Pair/Entry"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Or enter a code"
+max_length = 7
+virtual_keyboard_type = 2
+
+[node name="Join" type="Button" parent="VB/Pair/Entry"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallPrimaryButton"
+text = "Join"
+
+[node name="Status" type="Label" parent="VB/Pair"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"Small"
+autowrap_mode = 3
+
+[node name="Unpair" type="Button" parent="VB/Pair"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"SmallButton"
+text = "Unpair"

@@ -13,7 +13,7 @@ func show_toast(text: String, seconds := 4.0) -> void:
 	panel.theme_type_variation = &"Toast"
 	var label := Label.new()
 	label.text = text
-	label.add_theme_color_override("font_color", Palette.PAPER)
+	label.theme_type_variation = &"ToastLabel"
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x = 260
 	panel.add_child(label)

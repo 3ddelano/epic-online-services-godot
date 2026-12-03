@@ -40,8 +40,10 @@ HLobbies="*res://addons/epic-online-services-godot/heos/hlobbies.gd"
 HP2P="*res://addons/epic-online-services-godot/heos/hp2p.gd"
 HSessions="*res://addons/epic-online-services-godot/heos/hsessions.gd"
 PlayerLink="*res://scripts/PlayerLink.gd"
+Appearance="*res://scripts/Appearance.gd"
 Activity="*res://scripts/Activity.gd"
 Playground="*res://scripts/Playground.gd"
+Pairing="*res://scripts/Pairing.gd"
 
 [display]
 
@@ -63,6 +65,10 @@ enabled=PackedStringArray("res://addons/epic-online-services-godot/plugin.cfg")
 
 GRP_MAP=""
 GRP_PLAYER=""
+
+[gui]
+
+theme/custom="res://ui/theme/playground_light.tres"
 
 [input]
 

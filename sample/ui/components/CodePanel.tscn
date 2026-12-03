@@ -11,6 +11,16 @@ script = ExtResource("1")
 layout_mode = 2
 theme_override_constants/separation = 0
 
+[node name="Toggle" type="Button" parent="VB"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_font_sizes/font_size = 14
+text = "Show the code"
+alignment = 0
+
 [node name="Tabs" type="MarginContainer" parent="VB"]
 layout_mode = 2
 theme_override_constants/margin_left = 16

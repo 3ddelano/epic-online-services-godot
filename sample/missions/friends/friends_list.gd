@@ -90,7 +90,7 @@ func _display_name(friend_id: String) -> String:
 func _check_partner() -> void:
 	var partner_epic := PlayerLink.partner_epic_account_id()
 	if partner_epic == "":
-		failed("partner", "Open Player 2 with an Epic account (Dev Auth credential) first, then check again.")
+		failed("partner", "Add Player 2 with an Epic account (Dev Auth credential) first, then check again.")
 		return
 	#region partner
 	var opts := EOS.Friends.GetStatusOptions.new()

@@ -33,9 +33,15 @@ var mission_id := ""
 
 
 func _ready() -> void:
+	add_to_group("themed")
 	toggle_mode = true
 	button_pressed = state == State.CURRENT
 	_refresh_font()
+
+
+func apply_palette() -> void:
+	_refresh_font()
+	queue_redraw()
 
 
 func _toggled(_on: bool) -> void:

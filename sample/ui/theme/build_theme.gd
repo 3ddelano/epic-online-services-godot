@@ -1,9 +1,10 @@
 extends SceneTree
 
-const OUT := "res://ui/theme/playground.tres"
+const OUT := "res://ui/theme/playground_%s.tres"
+const THEMED_ICONS := ["checkbox_on", "checkbox_off", "checkbox_on_disabled", "checkbox_off_disabled", "radio_on", "radio_off", "chevron_down", "spin_updown", "grabber", "slider_tick"]
 const P = preload("res://ui/theme/palette.gd")
 
-var theme := Theme.new()
+var theme: Theme
 var regular: Font
 var medium: Font
 var semibold: Font
@@ -15,19 +16,23 @@ func _init() -> void:
 	medium = load(P.FONT_MEDIUM)
 	semibold = load(P.FONT_SEMIBOLD)
 	mono = load(P.FONT_MONO)
-	theme.default_font = regular
-	theme.default_font_size = 14
-
-	_buttons()
-	_labels()
-	_panels()
-	_inputs()
-	_menus()
-	_misc()
-
-	var err := ResourceSaver.save(theme, OUT)
-	print("Saved %s: %s" % [OUT, error_string(err)])
-	quit(0 if err == OK else 1)
+	var failed := false
+	for dark in [false, true]:
+		P.use(dark)
+		theme = Theme.new()
+		theme.default_font = regular
+		theme.default_font_size = 14
+		_buttons()
+		_labels()
+		_panels()
+		_inputs()
+		_menus()
+		_misc()
+		var path := OUT % ("dark" if dark else "light")
+		var err := ResourceSaver.save(theme, path)
+		print("Saved %s: %s" % [path, error_string(err)])
+		failed = failed or err != OK
+	quit(1 if failed else 0)
 
 
 func box(bg: Variant, border := Color(0, 0, 0, 0), radius := 0, margins := Vector4(0, 0, 0, 0), border_width := 1) -> StyleBoxFlat:
@@ -59,11 +64,13 @@ func empty(margins := Vector4(0, 0, 0, 0)) -> StyleBoxEmpty:
 
 
 func icon(name: String) -> Texture2D:
+	if P.dark and name in THEMED_ICONS:
+		return load("res://ui/icons/dark/%s.svg" % name)
 	return load("res://ui/icons/%s.svg" % name)
 
 
 func focus_ring(radius := 8) -> StyleBoxFlat:
-	var s := box(null, P.PLAYER_1, radius, Vector4.ZERO, 2)
+	var s := box(null, P.FOCUS, radius, Vector4.ZERO, 2)
 	s.set_expand_margin_all(2)
 	return s
 
@@ -105,8 +112,8 @@ func _buttons() -> void:
 	theme.set_constant("h_separation", "Button", 8)
 
 	variation("PrimaryButton", "Button")
-	button_styles("PrimaryButton", box(P.INK, P.INK, 8, m), box(Color("#2a2f36"), Color("#2a2f36"), 8, m), box(Color("#000000"), Color("#000000"), 8, m), box(Color("#aab1ba"), Color("#aab1ba"), 8, m))
-	button_colors("PrimaryButton", P.PAPER, P.PAPER, P.PAPER, Color("#f3f5f7"))
+	button_styles("PrimaryButton", box(P.INK, P.INK, 8, m), box(P.PRIMARY_HOVER, P.PRIMARY_HOVER, 8, m), box(P.PRIMARY_PRESSED, P.PRIMARY_PRESSED, 8, m), box(P.PRIMARY_DISABLED, P.PRIMARY_DISABLED, 8, m))
+	button_colors("PrimaryButton", P.PAPER, P.PAPER, P.PAPER, P.PRIMARY_DISABLED_TEXT)
 
 	variation("SmallButton", "Button")
 	var sm := Vector4(10, 4, 10, 4)
@@ -114,7 +121,7 @@ func _buttons() -> void:
 	theme.set_font_size("font_size", "SmallButton", 13)
 
 	variation("SmallPrimaryButton", "PrimaryButton")
-	button_styles("SmallPrimaryButton", box(P.INK, P.INK, 7, sm), box(Color("#2a2f36"), Color("#2a2f36"), 7, sm), box(Color("#000000"), Color("#000000"), 7, sm), box(Color("#aab1ba"), Color("#aab1ba"), 7, sm), 7)
+	button_styles("SmallPrimaryButton", box(P.INK, P.INK, 7, sm), box(P.PRIMARY_HOVER, P.PRIMARY_HOVER, 7, sm), box(P.PRIMARY_PRESSED, P.PRIMARY_PRESSED, 7, sm), box(P.PRIMARY_DISABLED, P.PRIMARY_DISABLED, 7, sm), 7)
 	theme.set_font_size("font_size", "SmallPrimaryButton", 13)
 
 	variation("GhostButton", "Button")
@@ -122,6 +129,17 @@ func _buttons() -> void:
 	button_styles("GhostButton", empty(gm), box(P.RAIL, Color(0, 0, 0, 0), 7, gm), box(P.LINE, Color(0, 0, 0, 0), 7, gm), empty(gm), 7)
 	button_colors("GhostButton", P.INK_2, P.INK, P.INK, P.INK_4)
 	theme.set_font_size("font_size", "GhostButton", 13)
+
+	variation("IconButton", "Button")
+	var im := Vector4(9, 9, 9, 9)
+	button_styles("IconButton", box(P.PAPER, P.LINE, 10, im), box(P.SUBTLE, P.LINE_STRONG, 10, im), box(P.ACTIVE, P.LINE_STRONG, 10, im), box(P.SUBTLE, P.LINE, 10, im), 10)
+
+	variation("DockButton", "PrimaryButton")
+	var dm := Vector4(16, 12, 16, 12)
+	button_styles("DockButton", box(P.INK, P.INK, 12, dm), box(P.PRIMARY_HOVER, P.PRIMARY_HOVER, 12, dm), box(P.PRIMARY_PRESSED, P.PRIMARY_PRESSED, 12, dm), box(P.RAIL, P.LINE, 12, dm), 12)
+	button_colors("DockButton", P.PAPER, P.PAPER, P.PAPER, P.INK_2)
+	theme.set_font_size("font_size", "DockButton", 15)
+	theme.set_font("font", "DockButton", semibold)
 
 	variation("PillButton", "Button")
 	var pm := Vector4(6, 4, 12, 4)
@@ -140,7 +158,7 @@ func _buttons() -> void:
 
 	variation("ChapterButton", "Button")
 	var cm := Vector4(8, 7, 8, 7)
-	button_styles("ChapterButton", empty(cm), box(Color("#e3e7eb"), Color(0, 0, 0, 0), 8, cm), box(Color("#dde2e7"), Color(0, 0, 0, 0), 8, cm), empty(cm))
+	button_styles("ChapterButton", empty(cm), box(P.RAIL_HOVER, Color(0, 0, 0, 0), 8, cm), box(P.RAIL_PRESSED, Color(0, 0, 0, 0), 8, cm), empty(cm))
 	button_colors("ChapterButton", P.INK_2, P.INK, P.INK, P.INK_4)
 	theme.set_font("font", "ChapterButton", semibold)
 	theme.set_font_size("font_size", "ChapterButton", 13)
@@ -151,7 +169,7 @@ func _buttons() -> void:
 	current.shadow_color = Color(0.08, 0.09, 0.11, 0.08)
 	current.shadow_size = 2
 	current.shadow_offset = Vector2(0, 1)
-	button_styles("StopButton", empty(stm), box(Color("#e3e7eb"), Color(0, 0, 0, 0), 8, stm), current, empty(stm))
+	button_styles("StopButton", empty(stm), box(P.RAIL_HOVER, Color(0, 0, 0, 0), 8, stm), current, empty(stm))
 	button_colors("StopButton", P.INK_2, P.INK, P.INK, P.INK_3)
 	theme.set_font_size("font_size", "StopButton", 14)
 	theme.set_font("font", "StopButton", regular)
@@ -214,7 +232,12 @@ func _labels() -> void:
 	label("PanelTitle", semibold, 13, P.INK)
 	label("Mono", mono, 13, P.INK)
 	label("MonoSmall", mono, 12, P.INK_2)
-	label("Avatar", semibold, 12, P.PAPER)
+	label("Avatar", semibold, 12, P.ON_COLOR)
+	label("Secondary", regular, 13, P.INK_2)
+	label("ChapterTitle", semibold, 13, P.INK_2)
+	label("Badge", semibold, 11, P.ON_COLOR)
+	theme.set_stylebox("normal", "Badge", box(Color("#2f6fdf"), Color(0, 0, 0, 0), 9, Vector4(5, 0, 5, 1)))
+	label("Code", semibold, 34, P.INK)
 	tag("TagSuccess", P.SUCCESS_BG, P.SUCCESS_TEXT)
 	tag("TagEvent", P.EVENT_BG, P.EVENT_TEXT)
 	tag("TagWarn", P.WARN_BG, P.WARN_TEXT)
@@ -247,9 +270,9 @@ func _panels() -> void:
 	panel("StepActive", box(P.ACTIVE))
 	panel("CodeBox", box(P.SUBTLE, P.LINE, 12))
 	panel("Inset", box(P.SUBTLE, P.LINE, 10, Vector4(12, 10, 12, 10)))
-	panel("BannerWarn", box(P.WARN_BG, Color("#f1d9a3"), 10, Vector4(14, 12, 14, 12)))
-	panel("BannerInfo", box(P.EVENT_BG, Color("#c9d8f5"), 10, Vector4(14, 12, 14, 12)))
-	panel("BannerError", box(P.ERROR_BG, Color("#f3c4c4"), 10, Vector4(14, 12, 14, 12)))
+	panel("BannerWarn", box(P.WARN_BG, P.WARN_BORDER, 10, Vector4(14, 12, 14, 12)))
+	panel("BannerInfo", box(P.EVENT_BG, P.EVENT_BORDER, 10, Vector4(14, 12, 14, 12)))
+	panel("BannerError", box(P.ERROR_BG, P.ERROR_BORDER, 10, Vector4(14, 12, 14, 12)))
 	panel("PlayerCard", box(P.PAPER, P.LINE, 10, Vector4(12, 10, 12, 10)))
 	var pop := box(P.PAPER, P.LINE, 12, Vector4(16, 16, 16, 16))
 	pop.shadow_color = Color(0.08, 0.09, 0.11, 0.12)
@@ -257,6 +280,23 @@ func _panels() -> void:
 	pop.shadow_offset = Vector2(0, 6)
 	panel("Popover", pop)
 	theme.set_stylebox("panel", "PopupPanel", pop)
+	var sheet := box(P.PAPER, Color(0, 0, 0, 0), 0, Vector4(0, 0, 0, 0))
+	sheet.corner_radius_top_left = 18
+	sheet.corner_radius_top_right = 18
+	sheet.shadow_color = Color(0.08, 0.09, 0.11, 0.18)
+	sheet.shadow_size = 18
+	sheet.shadow_offset = Vector2(0, -4)
+	panel("Sheet", sheet)
+	var drawer := box(P.RAIL)
+	drawer.shadow_color = Color(0.08, 0.09, 0.11, 0.18)
+	drawer.shadow_size = 18
+	drawer.shadow_offset = Vector2(6, 0)
+	panel("Drawer", drawer)
+	var dock := box(P.PAPER, Color(0, 0, 0, 0), 0, Vector4(16, 12, 16, 12))
+	dock.border_color = P.LINE
+	dock.border_width_top = 1
+	panel("Dock", dock)
+	panel("Plain", empty())
 	var toast := box(P.INK, Color(0, 0, 0, 0), 10, Vector4(14, 10, 14, 10))
 	toast.shadow_color = Color(0.08, 0.09, 0.11, 0.2)
 	toast.shadow_size = 10
@@ -274,7 +314,7 @@ func _inputs() -> void:
 		theme.set_color("font_placeholder_color", t, P.INK_3)
 		theme.set_color("font_readonly_color", t, P.INK_2)
 		theme.set_color("caret_color", t, P.INK)
-		theme.set_color("selection_color", t, Color("#cfe0ff"))
+		theme.set_color("selection_color", t, P.SELECTION)
 		theme.set_color("font_selected_color", t, P.INK)
 	theme.set_color("background_color", "TextEdit", Color(0, 0, 0, 0))
 	theme.set_icon("updown", "SpinBox", icon("spin_updown"))
@@ -310,6 +350,7 @@ func _menus() -> void:
 	theme.set_icon("unchecked", "PopupMenu", icon("checkbox_off"))
 	theme.set_stylebox("panel", "TooltipPanel", box(P.INK, Color(0, 0, 0, 0), 6, Vector4(8, 5, 8, 5)))
 	theme.set_color("font_color", "TooltipLabel", P.PAPER)
+	label("ToastLabel", regular, 14, P.PAPER)
 	theme.set_font_size("font_size", "TooltipLabel", 12)
 
 
@@ -317,8 +358,8 @@ func _misc() -> void:
 	for t in ["VScrollBar", "HScrollBar"]:
 		theme.set_stylebox("scroll", t, empty(Vector4(3, 3, 3, 3)))
 		theme.set_stylebox("scroll_focus", t, empty(Vector4(3, 3, 3, 3)))
-		theme.set_stylebox("grabber", t, box(Color("#cdd3da"), Color(0, 0, 0, 0), 4, Vector4(3, 3, 3, 3)))
-		theme.set_stylebox("grabber_highlight", t, box(Color("#b5bcc5"), Color(0, 0, 0, 0), 4, Vector4(3, 3, 3, 3)))
+		theme.set_stylebox("grabber", t, box(P.SCROLL, Color(0, 0, 0, 0), 4, Vector4(3, 3, 3, 3)))
+		theme.set_stylebox("grabber_highlight", t, box(P.SCROLL_HOVER, Color(0, 0, 0, 0), 4, Vector4(3, 3, 3, 3)))
 		theme.set_stylebox("grabber_pressed", t, box(P.INK_4, Color(0, 0, 0, 0), 4, Vector4(3, 3, 3, 3)))
 	var line := StyleBoxLine.new()
 	line.color = P.LINE

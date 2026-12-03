@@ -237,7 +237,6 @@ func _build_overlay() -> void:
 	_overlay.layer = 30
 	_overlay.visible = false
 	var anchor := MarginContainer.new()
-	anchor.theme = load("res://ui/theme/playground.tres")
 	anchor.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	anchor.position = Vector2(16, 16)
 	var b := Button.new()

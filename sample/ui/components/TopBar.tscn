@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/components/top_bar.gd" id="1"]
 [ext_resource type="PackedScene" path="res://ui/components/PlayerPill.tscn" id="2"]
 [ext_resource type="Texture2D" path="res://ui/icons/checklist.svg" id="3"]
 [ext_resource type="Texture2D" path="res://ui/icons/pulse.svg" id="4"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu.svg" id="5"]
 
 [node name="TopBar" type="PanelContainer"]
 custom_minimum_size = Vector2(0, 56)
@@ -18,6 +19,17 @@ theme_override_constants/margin_right = 16
 [node name="HB" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="MenuBtn" type="Button" parent="Margin/HB"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Missions"
+theme_type_variation = &"IconButton"
+icon = ExtResource("5")
+icon_alignment = 1
 
 [node name="Chapter" type="Label" parent="Margin/HB"]
 unique_name_in_owner = true
@@ -34,25 +46,46 @@ text = "Boot the SDK"
 text_overrun_behavior = 3
 
 [node name="PlayerPill" parent="Margin/HB" instance=ExtResource("2")]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 
 [node name="SetupBtn" type="Button" parent="Margin/HB"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "What this machine can run"
+tooltip_text = "What this device can run"
 theme_type_variation = &"SmallButton"
 text = "Setup check"
 icon = ExtResource("3")
+icon_alignment = 0
 
 [node name="ActivityBtn" type="Button" parent="Margin/HB"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "Show or hide the activity panel"
+tooltip_text = "Show or hide the activity"
 theme_type_variation = &"SmallButton"
 toggle_mode = true
-button_pressed = true
 text = "Activity"
 icon = ExtResource("4")
+icon_alignment = 0
+
+[node name="Badge" type="Label" parent="Margin/HB/ActivityBtn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 12.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"Badge"
+text = "3"
+horizontal_alignment = 1

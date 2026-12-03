@@ -11,12 +11,20 @@ extends Control
 
 @onready var shell: Shell = $Shell
 
+var _in_game := false
+
 
 func _ready() -> void:
 	if _check_for_dedicated_server_sample():
 		return
 	print("Ready!")
 	Store._main_node = self
+	get_window().size_changed.connect(_fit_window)
+	Appearance.changed.connect(_on_appearance_changed)
+	$Network.game_shown.connect(func(): _in_game = true; _fit_window())
+	$Network.game_hidden.connect(func(): _in_game = false; _fit_window(); _on_appearance_changed())
+	_fit_window()
+	_on_appearance_changed()
 	get_window().title = "EOS Playground · %s" % PlayerLink.player_title()
 	
 	HLog.log_level = HLog.LogLevel.INFO
@@ -52,6 +60,46 @@ func _ready() -> void:
 	_parse_cmdline_user_args()
 
 
+func _fit_window() -> void:
+	var win := get_window()
+	if _in_game:
+		win.content_scale_size = Vector2i(1152, 648)
+		_set_insets(Vector4.ZERO)
+		return
+	var scale := _ui_scale()
+	win.content_scale_size = Vector2i(maxi(320, roundi(win.size.x / scale)), maxi(320, roundi(win.size.y / scale)))
+	var insets := Vector4.ZERO
+	if OS.has_feature("mobile"):
+		var safe := DisplayServer.get_display_safe_area()
+		var screen := DisplayServer.screen_get_size()
+		insets = Vector4(safe.position.x, safe.position.y, screen.x - safe.end.x, screen.y - safe.end.y) / scale
+	_set_insets(insets)
+
+
+func _ui_scale() -> float:
+	var forced := PlayerLink.flag_value("--ui-scale")
+	if forced != "":
+		return maxf(0.5, forced.to_float())
+	if OS.get_name() == "iOS":
+		return DisplayServer.screen_get_scale()
+	if OS.get_name() == "Android":
+		return clampf(DisplayServer.screen_get_dpi() / 160.0, 1.0, 4.0)
+	return 1.0
+
+
+func _set_insets(insets: Vector4) -> void:
+	for node: Control in [$Shell, $Overlays]:
+		node.offset_left = insets.x
+		node.offset_top = insets.y
+		node.offset_right = -insets.z
+		node.offset_bottom = -insets.w
+
+
+func _on_appearance_changed() -> void:
+	if not _in_game:
+		$Background.color = Palette.PAPER
+
+
 func _on_platform_initialized() -> void:
 	HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info)
 
@@ -63,6 +111,7 @@ func _on_sdk_log(msg: EOS.Logging.LogMessage) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		Playground.shutting_down = true
 		print("Shutting down EOS...")
 		EOS.Platform.PlatformInterface.release()
 		var res := EOS.Platform.PlatformInterface.shutdown()
@@ -130,20 +179,4 @@ func _parse_cmdline_user_args():
 		if arg.begins_with("--deviceid="):
 			Activity.note("Signing in", "Device ID from the command line")
 			HAuth.login_anonymous_async(arg.replace("--deviceid=", ""))
-		
-		if arg.begins_with("--screenpos="):
-			var rows = 2
-			var cols = 2
 
-			var pos := int(arg.replace("--screenpos=", ""))
-			var screen_size = DisplayServer.screen_get_size()
-
-			var scale_x = screen_size.x / cols
-			var scale_y = screen_size.y / rows
-
-			var x = (pos - 1) % cols
-			@warning_ignore("integer_division")
-			var y = (pos - 1) / rows
-
-			get_window().position = Vector2(x * scale_x, y * scale_y)
-			get_window().size = Vector2(screen_size.x / cols, screen_size.y / rows)

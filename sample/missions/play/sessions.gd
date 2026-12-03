@@ -116,7 +116,7 @@ func _start() -> void:
 
 func _register() -> void:
 	if partner_user_id() == "":
-		failed("register", "Open Player 2 from the top bar and wait until it is signed in.")
+		failed("register", "Add Player 2 from the top bar and wait until it is signed in.")
 		return
 	waiting("register", "Registering")
 	#region register

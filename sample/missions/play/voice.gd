@@ -160,7 +160,7 @@ func _use_device(device: Dictionary) -> void:
 
 func _invite() -> void:
 	if partner_user_id() == "":
-		failed("invite", "Open Player 2 from the top bar and wait until it is signed in.")
+		failed("invite", "Add Player 2 from the top bar and wait until it is signed in.")
 		return
 	waiting("invite", "Sending the invite")
 	#region invite

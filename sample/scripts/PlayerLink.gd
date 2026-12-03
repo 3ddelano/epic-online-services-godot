@@ -1,8 +1,8 @@
 extends Node
 
 signal players_changed
+signal slot_changed
 signal partner_mission_changed(mission_id: String)
-signal message_received(from_slot: int, kind: String, data: Dictionary)
 
 const DIR := "user://playground/link"
 const MAX_SLOTS := 4
@@ -12,25 +12,25 @@ const COLORS := [Color("#2f6fdf"), Color("#d9467a"), Color("#0e9384"), Color("#c
 var slot := 1
 var anonymize := false
 var mission_id := ""
+var file_link := true
 var _players := {}
+var _remote := {}
 var _timer := 0.0
-var _inbox_offset := 0
 var _starting := {}
-var _disabled := false
 
 
 func _enter_tree() -> void:
-	DirAccess.make_dir_recursive_absolute(DIR)
 	anonymize = has_flag("--anonymize")
-	_disabled = has_flag("--no-link")
+	file_link = not has_flag("--no-link") and not OS.has_feature("mobile")
+	if file_link:
+		DirAccess.make_dir_recursive_absolute(DIR)
 	var forced := flag_value("--player-slot")
-	slot = int(forced) if forced != "" else (MAX_SLOTS if _disabled else _claim_slot())
-	FileAccess.open(_inbox_path(slot), FileAccess.WRITE)
+	slot = int(forced) if forced != "" else (_claim_slot() if file_link else 1)
 	_publish()
 
 
 func _process(delta: float) -> void:
-	if _disabled:
+	if not file_link:
 		return
 	_timer += delta
 	if _timer < 0.5:
@@ -38,11 +38,10 @@ func _process(delta: float) -> void:
 	_timer = 0.0
 	_publish()
 	_scan()
-	_read_inbox()
 
 
 func _exit_tree() -> void:
-	if not _disabled:
+	if file_link:
 		DirAccess.remove_absolute(_file_path(slot))
 
 
@@ -55,6 +54,10 @@ func flag_value(prefix: String) -> String:
 		if arg.begins_with(prefix + "="):
 			return arg.substr(prefix.length() + 1)
 	return ""
+
+
+func can_launch_windows() -> bool:
+	return file_link and OS.has_feature("pc")
 
 
 func is_host() -> bool:
@@ -74,8 +77,7 @@ func display_name(for_slot := slot) -> String:
 		return player_title(for_slot)
 	if for_slot == slot:
 		return HAuth.display_name if HAuth.display_name != "" else player_title(for_slot)
-	var p: Dictionary = _players.get(for_slot, {})
-	var name: String = p.get("name", "")
+	var name: String = _info(for_slot).get("name", "")
 	return name if name != "" else player_title(for_slot)
 
 
@@ -87,7 +89,15 @@ func initial(for_slot := slot) -> String:
 
 
 func online_slots() -> Array:
-	return _players.keys()
+	var slots := _players.keys()
+	for s in _remote:
+		if not s in slots:
+			slots.append(s)
+	return slots
+
+
+func is_remote(for_slot: int) -> bool:
+	return _remote.has(for_slot)
 
 
 func partner_slot() -> int:
@@ -97,8 +107,7 @@ func partner_slot() -> int:
 
 
 func partner() -> Dictionary:
-	var s := partner_slot()
-	return _players.get(s, {})
+	return _info(partner_slot())
 
 
 func is_partner_online() -> bool:
@@ -118,7 +127,7 @@ func partner_epic_account_id() -> String:
 
 
 func host() -> Dictionary:
-	return _players.get(1, {})
+	return _info(1)
 
 
 func label_for_user(user_id: String) -> String:
@@ -126,8 +135,8 @@ func label_for_user(user_id: String) -> String:
 		return "nobody"
 	if user_id == HAuth.product_user_id or user_id == HAuth.epic_account_id:
 		return "%s (you)" % display_name(slot)
-	for s in _players:
-		var p: Dictionary = _players[s]
+	for s in online_slots():
+		var p := _info(s)
 		if user_id == p.get("product_user_id", "") or user_id == p.get("epic_account_id", ""):
 			return display_name(s)
 	return "another player"
@@ -139,14 +148,14 @@ func is_starting(for_slot: int) -> bool:
 
 func next_free_slot() -> int:
 	for s in range(1, MAX_SLOTS + 1):
-		if s != slot and not _players.has(s):
+		if s != slot and not s in online_slots():
 			return s
 	return 0
 
 
 func launch_player(credential: String) -> int:
 	var target := next_free_slot()
-	if target == 0:
+	if target == 0 or not can_launch_windows():
 		return 0
 	var args: PackedStringArray = []
 	if not OS.has_feature("template"):
@@ -174,18 +183,41 @@ func set_mission(id: String) -> void:
 	_publish()
 
 
-func send(to_slot: int, kind: String, data := {}) -> void:
-	var path := _inbox_path(to_slot)
-	var f := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
-	if f == null:
+func set_slot(new_slot: int) -> void:
+	if new_slot == slot:
 		return
-	f.seek_end()
-	f.store_line(JSON.stringify({from = slot, kind = kind, data = data}))
+	if file_link:
+		DirAccess.remove_absolute(_file_path(slot))
+	slot = new_slot
+	_publish()
+	slot_changed.emit()
+	players_changed.emit()
 
 
-func send_partner(kind: String, data := {}) -> void:
-	if is_partner_online():
-		send(partner_slot(), kind, data)
+func set_remote(for_slot: int, info: Dictionary) -> void:
+	var old_mission: String = partner().get("mission", "")
+	_remote[for_slot] = info
+	players_changed.emit()
+	_emit_mission_change(old_mission)
+
+
+func clear_remote() -> void:
+	if _remote.is_empty():
+		return
+	_remote.clear()
+	players_changed.emit()
+
+
+func _info(for_slot: int) -> Dictionary:
+	if _players.has(for_slot):
+		return _players[for_slot]
+	return _remote.get(for_slot, {})
+
+
+func _emit_mission_change(old_mission: String) -> void:
+	var new_mission: String = partner().get("mission", "")
+	if new_mission != old_mission:
+		partner_mission_changed.emit(new_mission)
 
 
 func _claim_slot() -> int:
@@ -196,7 +228,7 @@ func _claim_slot() -> int:
 
 
 func _publish() -> void:
-	if _disabled:
+	if not file_link:
 		return
 	var tmp := _file_path(slot) + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -217,7 +249,7 @@ func _publish() -> void:
 
 func _scan() -> void:
 	var changed := false
-	var old_partner_mission: String = partner().get("mission", "")
+	var old_mission: String = partner().get("mission", "")
 	for s in range(1, MAX_SLOTS + 1):
 		if s == slot:
 			continue
@@ -235,9 +267,7 @@ func _scan() -> void:
 		_starting.erase(s)
 	if changed:
 		players_changed.emit()
-		var new_partner_mission: String = partner().get("mission", "")
-		if new_partner_mission != old_partner_mission:
-			partner_mission_changed.emit(new_partner_mission)
+		_emit_mission_change(old_mission)
 
 
 func _read_player(s: int) -> Dictionary:
@@ -256,21 +286,6 @@ func _read_player(s: int) -> Dictionary:
 	return data
 
 
-func _read_inbox() -> void:
-	var f := FileAccess.open(_inbox_path(slot), FileAccess.READ)
-	if f == null:
-		return
-	if _inbox_offset > f.get_length():
-		_inbox_offset = 0
-	var lines := read_complete_lines(f, _inbox_offset)
-	_inbox_offset = lines.offset
-	for line in lines.lines:
-		var json := JSON.new()
-		if json.parse(line) == OK and json.data is Dictionary:
-			var msg: Dictionary = json.data
-			message_received.emit(int(msg.get("from", 0)), str(msg.get("kind", "")), msg.get("data", {}))
-
-
 static func read_complete_lines(f: FileAccess, offset: int) -> Dictionary:
 	if offset > f.get_length():
 		offset = 0
@@ -285,7 +300,3 @@ static func read_complete_lines(f: FileAccess, offset: int) -> Dictionary:
 
 func _file_path(s: int) -> String:
 	return "%s/player_%d.json" % [DIR, s]
-
-
-func _inbox_path(s: int) -> String:
-	return "%s/inbox_%d.txt" % [DIR, s]

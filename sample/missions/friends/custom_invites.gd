@@ -94,7 +94,7 @@ func _set_payload() -> void:
 func _send_invite() -> void:
 	var target := partner_user_id()
 	if target == "":
-		failed("send", "Open Player 2 from the top bar and wait for them to sign in, then send again.")
+		failed("send", "Add Player 2 from the top bar and wait for them to sign in, then send again.")
 		return
 	waiting("send", "Sending…")
 	#region send
