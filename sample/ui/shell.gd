@@ -31,6 +31,7 @@ func _ready() -> void:
 	_sheet.closed.connect(func(): _top_bar.set_activity_pressed(false))
 	Activity.entry_added.connect(_on_activity_entry)
 	PlayerLink.partner_mission_changed.connect(_on_partner_mission_changed)
+	PlayerLink.slot_changed.connect(_on_slot_changed)
 	get_viewport().size_changed.connect(_fit)
 	(get_parent() as Control).resized.connect(_fit)
 	_fit()
@@ -143,6 +144,12 @@ func _shortcut_input(event: InputEvent) -> void:
 		if layout == Layout.COMPACT:
 			_drawer.open()
 		_sidebar.focus_search()
+
+
+func _on_slot_changed() -> void:
+	var id := Playground.current_mission
+	if id != "" and MissionCatalog.mission(id).get("players", 1) > 1:
+		Playground.open(id)
 
 
 func _on_partner_mission_changed(mission_id: String) -> void:
