@@ -54,7 +54,7 @@ func greet(text: String) -> void:
 	print(text)
 ```
 
-- `quick_join_async(settings)` joins a game with free slots or hosts one. On ENet it hosts when the port is free and otherwise joins `127.0.0.1`. On EOS it searches the lobby bucket and tries at most `quick_join_max_attempts` lobbies (default 3) within `quick_join_timeout` seconds (default 15) before it hosts, so lobbies left behind by a host that crashed or lost its connection don't hold it up for long.
+- `quick_join_async(settings)` joins a game with free slots or hosts one. On ENet it hosts when the port is free and otherwise joins `127.0.0.1`. On EOS it searches the lobby bucket and tries at most `quick_join_max_attempts` lobbies (default 3) within `quick_join_timeout` seconds (default 15) before it hosts, so lobbies left behind by a host that crashed or lost its connection don't hold it up for long. After hosting it keeps searching for a few seconds (at most `quick_join_recheck_time`, default 10): when two players call it at the same moment and both host, the one whose product user id sorts higher leaves its lobby and joins the other's, so they end up in one game. Set `quick_join_recheck_time` to `0` to skip this and get `hosted` right away.
 - `host_async(settings)` hosts. `settings` takes `max_players`, `port` (ENet), `bucket` and `attributes` (EOS lobby).
 - `join_async(target)` joins: an address such as `"192.168.1.5:7777"` on ENet (empty joins `127.0.0.1`), an `HLobby` or a lobby id on EOS.
 - When a player accepts an invite to the game's lobby in the [social overlay](./overlay.md), `HLobbies.join_requested(lobby, invite_id)` is emitted; pass the `lobby` to `HMultiplayer.join_async(lobby)` to join the game.

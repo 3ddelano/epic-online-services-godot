@@ -50,6 +50,7 @@ public static partial class HMultiplayer
     public static double JoinTimeout { get => Node.Get("join_timeout").AsDouble(); set => Node.Set("join_timeout", value); }
     public static long QuickJoinMaxAttempts { get => Node.Get("quick_join_max_attempts").AsInt64(); set => Node.Set("quick_join_max_attempts", value); }
     public static double QuickJoinTimeout { get => Node.Get("quick_join_timeout").AsDouble(); set => Node.Set("quick_join_timeout", value); }
+    public static double QuickJoinRecheckTime { get => Node.Get("quick_join_recheck_time").AsDouble(); set => Node.Set("quick_join_recheck_time", value); }
     public static string DisplayName { get => Node.Get("display_name").AsString(); set => Node.Set("display_name", value); }
     public static HLobby? Lobby => Heos.Object(Node.Get("lobby"), o => new HLobby(o));
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();

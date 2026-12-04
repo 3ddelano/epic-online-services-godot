@@ -59,6 +59,14 @@ var quick_join_timeout: float = 15.0
 
 EOS only: seconds [`quick_join_async()`](#quick_join_async) spends searching and trying lobbies before it hosts. Each try waits at most [`join_timeout`](#join_timeout) seconds, and less when this time is almost up.
 
+### quick_join_recheck_time {#quick_join_recheck_time}
+
+```gdscript
+var quick_join_recheck_time: float = 10.0
+```
+
+EOS only: the most seconds [`quick_join_async()`](#quick_join_async) keeps searching after it hosted, to find a player who hosted at the same moment. Of two such players, the one whose product user id sorts higher leaves its lobby and joins the other's. It stops early when another player joins, or one search after its own lobby shows up in the results. `0` turns this off, so [`quick_join_async()`](#quick_join_async) returns right after hosting.
+
 ### display_name {#display_name}
 
 ```gdscript
@@ -114,7 +122,7 @@ Join a hosted game.<br /> On ENet `target` is an address `String`, optionally wi
 func quick_join_async(settings: Dictionary = {}) -> bool
 ```
 
-Join any game with free slots, or host one when there is none.<br /> On ENet it hosts when the port is free and otherwise joins `127.0.0.1`, so two local instances find each other.<br /> On EOS it searches the bucket for lobbies with free slots whose attributes equal `settings.attributes`, joins the first that works, and hosts when none does. It tries at most [`quick_join_max_attempts`](#quick_join_max_attempts) lobbies within [`quick_join_timeout`](#quick_join_timeout) seconds. Two players that call it at the same moment can both end up hosting.<br /> `settings` takes the same keys as [`host_async()`](#host_async). Returns `true` and emits [`hosted`](#hosted) or [`joined`](#joined) when hosting or connected, otherwise emits [`join_failed`](#join_failed).
+Join any game with free slots, or host one when there is none.<br /> On ENet it hosts when the port is free and otherwise joins `127.0.0.1`, so two local instances find each other.<br /> On EOS it searches the bucket for lobbies with free slots whose attributes equal `settings.attributes`, joins the first that works, and hosts when none does. It tries at most [`quick_join_max_attempts`](#quick_join_max_attempts) lobbies within [`quick_join_timeout`](#quick_join_timeout) seconds. After hosting it searches again for up to [`quick_join_recheck_time`](#quick_join_recheck_time) seconds, so two players that call it at the same moment end up in one game: the one whose product user id sorts higher joins the other's lobby.<br /> `settings` takes the same keys as [`host_async()`](#host_async). Returns `true` and emits [`hosted`](#hosted) or [`joined`](#joined) when hosting or connected, otherwise emits [`join_failed`](#join_failed).
 
 ### leave_async {#leave_async}
 
