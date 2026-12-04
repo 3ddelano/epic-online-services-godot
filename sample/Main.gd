@@ -52,10 +52,9 @@ func _ready() -> void:
 		shell.start()
 		return
 	
-	var sdk_constants := EOS.Version.VersionInterface.get_constants()
 	Playground.sdk_version = EOS.Version.VersionInterface.get_version()
 	Playground.platform_ready = true
-	print("EOS SDK Version: %s (%s)" % [Playground.sdk_version, sdk_constants.copyright_string])
+	print("EOS SDK Version: %s (%s)" % [Playground.sdk_version, EOS.Version.COPYRIGHT_STRING])
 
 	shell.start()
 	_parse_cmdline_user_args()

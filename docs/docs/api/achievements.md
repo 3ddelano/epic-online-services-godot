@@ -6,6 +6,12 @@ title: Achievements
 
 GDScript: `EOS.Achievements`. C#: `EOSG.Achievements`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+## Constants
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `UNLOCK_TIME_UNDEFINED` | int | `-1` |
+
 ## Functions
 
 ### copy_achievement_definition_v2_by_achievement_id

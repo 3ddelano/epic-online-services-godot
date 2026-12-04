@@ -14,7 +14,6 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(anticheat_client_interface_get_persistent_setting);
     IEOS_BIND_METHOD(anticheat_client_interface_get_system_requirement_status);
     IEOS_BIND_METHOD(lobby_interface_get_rtc_room_name);
-    IEOS_BIND_METHOD(logging_interface_set_log_level);
     IEOS_BIND_METHOD(platform_interface_create);
     IEOS_BIND_METHOD(platform_interface_get_desktop_crossplay_status_info);
     IEOS_BIND_METHOD(platform_interface_initialize);
@@ -28,8 +27,6 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(rtc_audio_interface_query_output_devices_information);
     IEOS_BIND_METHOD(rtc_audio_interface_send_audio);
     IEOS_BIND_METHOD(titlestorage_interface_read_file);
-    IEOS_BIND_METHOD(version_interface_get_constants);
-    IEOS_BIND_METHOD(version_interface_get_version);
 
     ADD_SIGNAL(MethodInfo("logging_interface_callback", PropertyInfo(Variant::DICTIONARY, "log_message")));
 #include "gen/interface_bind_signals.h"

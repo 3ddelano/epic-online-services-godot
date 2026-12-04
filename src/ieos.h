@@ -1,6 +1,4 @@
 #pragma once
-#include "eos_logging.h"
-#include "eos_version.h"
 #include "eosg_file_transfer_request.h"
 #include "eosg_playerdatastorage_file_transfer_request.h"
 #include "eosg_request.h"
@@ -87,11 +85,6 @@ public:
     int platform_interface_initialize(Ref<RefCounted> options);
     void platform_interface_release();
     int platform_interface_shutdown();
-
-    int logging_interface_set_log_level(int category, int level);
-
-    Dictionary version_interface_get_constants();
-    String version_interface_get_version();
 
     Dictionary lobby_interface_get_rtc_room_name(Ref<RefCounted> options);
 

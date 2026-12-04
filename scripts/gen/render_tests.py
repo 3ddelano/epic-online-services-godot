@@ -3,8 +3,13 @@ import json
 from kinds import kind
 
 
+FREE_TYPES = {"string": "String", "result": "int", "count": "int", "bool": "bool", "id": "String", "buffer": "Dictionary", "id_result": "Dictionary"}
+
+
 def expected(function):
     kind = function.return_kind
+    if function.free:
+        return {"type": FREE_TYPES[kind]}
     if kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
         return {"dict": "InvalidState"}
     if function.kind == "count" and function.null_result:
@@ -14,7 +19,7 @@ def expected(function):
         return {"int": 0}
     if kind == "result":
         return {"result": "InvalidState"}
-    if kind == "id":
+    if kind in ("id", "string"):
         return {"string": ""}
     if function.kind == "bool":
         return {"bool": False}

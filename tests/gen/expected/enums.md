@@ -30,10 +30,6 @@ SDK: `EOS_WidgetPlatformType` and the `EOS_WPT_*` defines
 | `Unknown` | 0 |
 | `Big` | 100 |
 
-## Widgets
-
-GDScript: `EOS.Widgets.<Enum>`. C#: `EOSG.Widgets.<Enum>`.
-
 ### AttributeType
 
 SDK: [EOS_EAttributeType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-attribute-type)

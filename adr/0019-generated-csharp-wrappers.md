@@ -8,7 +8,7 @@ Godot's .NET build does not generate C# bindings for GDExtension classes. C# cod
 
 ## Decision
 
-`scripts/gen` writes one `csharp/<Interface>.g.cs` per spec into the shipped addon, plus `Enums.g.cs` with the shared top-level enums of `eos.gd` and the class enums of `scripts/gen/enums.toml` (`Logging.LogCategory`). The hand-written `csharp/EOSG.cs` holds the runtime they use, and `csharp/Manual.cs` wraps the hand-written bindings.
+`scripts/gen` writes one `csharp/<Interface>.g.cs` per spec into the shipped addon, plus `Enums.g.cs` with the shared top-level enums of `eos.gd`. The hand-written `csharp/EOSG.cs` holds the runtime they use, and `csharp/Manual.cs` wraps the hand-written bindings.
 
 - The wrappers call the GDScript API in `eos.gd` (`EOS.Lobby.LobbyInterface.create_lobby`), not `IEOS`, and their Options classes are views over the GDScript Options objects. Defaults such as the local user ids, default constants and result conversions are therefore the GDScript ones, with no second copy to keep in sync.
 - Options, results, struct outputs, notification payloads, handle classes and enums are typed. A result reads its values from the result Dictionary on access and keeps it as `Raw`, so a key the SDK did not fill reads as the type's default.

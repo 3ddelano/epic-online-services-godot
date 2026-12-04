@@ -20,13 +20,10 @@ public enum WidgetPlatformType : long
     Big = 100,
 }
 
-public static partial class Widgets
+public enum AttributeType : long
 {
-    public enum AttributeType : long
-    {
-        Boolean = 0,
-        Int64 = 1,
-        Double = 2,
-        String = 3,
-    }
+    Boolean = 0,
+    Int64 = 1,
+    Double = 2,
+    String = 3,
 }

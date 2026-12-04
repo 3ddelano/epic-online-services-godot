@@ -11,6 +11,7 @@
 #include "eos_kws.h"
 #include "eos_leaderboards.h"
 #include "eos_lobby.h"
+#include "eos_logging.h"
 #include "eos_metrics.h"
 #include "eos_mods.h"
 #include "eos_p2p.h"
@@ -29,3 +30,4 @@
 #include "eos_titlestorage.h"
 #include "eos_ui.h"
 #include "eos_userinfo.h"
+#include "eos_version.h"

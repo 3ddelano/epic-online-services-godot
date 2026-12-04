@@ -12,7 +12,7 @@ NULLABLE_TYPES = ("vec3f", "quat")
 ARRAY_ELEMENTS = {"string_array": "String", "product_user_id_array": "String", "uint32_array": "int"}
 RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "EOSGRequest",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
-                "bytes_out": "Dictionary"}
+                "bytes_out": "Dictionary", "string": "String"}
 
 
 class SpliceError(Exception):
@@ -22,8 +22,8 @@ class SpliceError(Exception):
 SHARED_REGION = "Enums"
 
 
-def region_start(name, indent=""):
-    return f"{indent}#region {name} ({MARKER})"
+def region_start(name):
+    return f"#region {name} ({MARKER})"
 
 
 def _var(option):
@@ -149,10 +149,10 @@ def _enum(enum, indent="\t"):
     return [*lines, f"{indent}}}", ""]
 
 
-def render_shared(enums, indent=""):
+def render_shared(enums):
     lines = []
     for enum in enums:
-        lines += _enum(enum, indent)
+        lines += _enum(enum, "")
     return lines[:-1]
 
 
@@ -161,8 +161,8 @@ def render(iface):
     for enum in iface.enums:
         if not enum.shared:
             lines += _enum(enum)
-    if iface.gd_constants:
-        lines += [*[f"\t{c}" for c in iface.gd_constants], ""]
+    if iface.constants:
+        lines += [*[f"\tconst {c.name}: {c.type} = {c.value}" for c in iface.constants], ""]
     if iface.manual_members:
         lines += [*_indent(iface.manual_members), ""]
     for name, element in iface.struct_classes:
@@ -184,32 +184,24 @@ def stale_regions(text, names):
     return sorted(n for n in found if n not in names)
 
 
-def splice(text, name, section, indent="", where=None):
+def splice(text, name, section):
     lines = text.splitlines(keepends=True)
-    start_line = region_start(name, indent) + "\n"
+    start_line = region_start(name) + "\n"
     starts = [i for i, line in enumerate(lines) if line == start_line]
-    if not starts and where:
-        raise SpliceError(f"add a {start_line.strip()!r} line and its {END!r} to {where}")
     if not starts:
         return text.rstrip("\n") + "\n\n\n" + section
     if len(starts) != 1:
         raise SpliceError(f"expected exactly one {start_line.strip()!r} line, found {len(starts)}")
     start = starts[0]
-    ends = [i for i in range(start + 1, len(lines)) if lines[i] == indent + END + "\n"]
+    ends = [i for i in range(start + 1, len(lines)) if lines[i] == END + "\n"]
     if not ends:
         raise SpliceError(f"no {END!r} after {start_line.strip()!r}")
     return "".join(lines[:start]) + section + "".join(lines[ends[0] + 1:])
 
 
-def _shared_section(name, enums, indent):
-    return "\n".join([region_start(name, indent), *render_shared(enums, indent), indent + END]) + "\n"
-
-
 def splice_shared(text, shared):
-    text = splice(text, SHARED_REGION, _shared_section(SHARED_REGION, shared.enums, ""))
-    for name, enums in shared.classes:
-        text = splice(text, name, _shared_section(name, enums, "\t"), "\t", f"class {name} in eos.gd")
-    return text
+    section = "\n".join([region_start(SHARED_REGION), *render_shared(shared.enums), END]) + "\n"
+    return splice(text, SHARED_REGION, section)
 
 
 def emit(sdk, ifaces, repo, shared):
