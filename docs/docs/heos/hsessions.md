@@ -44,7 +44,7 @@ Create a session and join it. Returns [`HSession`](./hsession.md) or `null`.<br 
 - `allow_invites`: `bool` (default `true`)
 - `presence_enabled`: `bool`, show the session in the player's Epic presence. Only one session can have it (default `false`)
 - `sanctions_enabled`: `bool`, keep out players sanctioned by Epic (default `false`)
-- `allowed_platform_ids`: `Array` of `int` (default empty, every platform)
+- `allowed_platform_ids`: `Array` of `int` (default empty, every platform). Platforms can be added later but not removed, see [`HSession.allowed_platform_ids`](./hsession.md#allowed_platform_ids).
 - `host_address`: `String`, the address players connect to, e.g. a dedicated server's `"ip:port"` (default none)
 - `session_id`: `String`, a globally unique id to use instead of the one EOS makes (default none)
 - `attributes`: `Dictionary` of advertised session attributes, key to value (`bool`, `int`, `float` or `String`)

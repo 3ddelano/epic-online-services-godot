@@ -65,7 +65,7 @@ func _ready() -> void:
 ## - allow_invites: [bool] (default [code]true[/code])[br]
 ## - presence_enabled: [bool], show the session in the player's Epic presence. Only one session can have it (default [code]false[/code])[br]
 ## - sanctions_enabled: [bool], keep out players sanctioned by Epic (default [code]false[/code])[br]
-## - allowed_platform_ids: [Array] of [int] (default empty, every platform)[br]
+## - allowed_platform_ids: [Array] of [int] (default empty, every platform). Platforms can be added later but not removed, see [member HSession.allowed_platform_ids].[br]
 ## - host_address: [String], the address players connect to, e.g. a dedicated server's [code]"ip:port"[/code] (default none)[br]
 ## - session_id: [String], a globally unique id to use instead of the one EOS makes (default none)[br]
 ## - attributes: [Dictionary] of advertised session attributes, key to value ([bool], [int], [float] or [String])[br]
