@@ -208,6 +208,60 @@ Dictionary IEOS::widgets_interface_get_widget_name(Ref<RefCounted> p_options) {
     return ret;
 }
 
+Ref<EOSGWidgetTransfer> IEOS::widgets_interface_read_widget(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
+
+    EOS_Widgets_ReadWidgetOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_READWIDGET_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.Filename = filename.get_data();
+    options.ReadChunkLengthBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("read_chunk_length_bytes")));
+    options.ReadWidgetDataCallback = [](const EOS_Widgets_ReadWidgetDataCallbackInfo *data) {
+        IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL_V(pending.request, EOS_Widgets_EReadResult::EOS_WRR_CancelRequest);
+        Dictionary ret;
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["is_last_chunk"] = EOSG_GET_BOOL(data->bIsLastChunk);
+        ret["data_chunk_length_bytes"] = data->DataChunkLengthBytes;
+
+        PackedByteArray data_chunk_bytes;
+        data_chunk_bytes.resize(data->DataChunkLengthBytes);
+        if (data->DataChunkLengthBytes > 0) {
+            memcpy(data_chunk_bytes.ptrw(), data->DataChunk, data->DataChunkLengthBytes);
+        }
+        ret["data_chunk"] = data_chunk_bytes;
+        pending.request->emit_signal_deferred("read_widget_data", ret);
+        return EOS_Widgets_EReadResult::EOS_WRR_ContinueReading;
+    };
+    options.TransferProgressCallback = [](const EOS_Widgets_TransferProgressCallbackInfo *data) {
+        IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL(pending.request);
+        Dictionary ret;
+        ret["bytes_transferred"] = data->BytesTransferred;
+        ret["total_file_size_bytes"] = data->TotalFileSizeBytes;
+        pending.request->emit_signal_deferred("transfer_progress", ret);
+    };
+
+    Ref<EOSGWidgetTransfer> request;
+    request.instantiate();
+    EOS_HWidgetTransfer request_handle = EOS_Widgets_ReadWidget(s_widgetsInterface, &options, begin_request(p_options, request), [](const EOS_Widgets_ReadWidgetCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        pending.request->complete(ret);
+    });
+    request->set_internal(request_handle);
+
+    return request;
+}
+
 void IEOS::widgets_interface_remove_notify_widget_changed(int p_notification_id) {
     ERR_FAIL_NULL(s_widgetsInterface);
     EOS_Widgets_RemoveNotifyWidgetChanged(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
@@ -216,6 +270,52 @@ void IEOS::widgets_interface_remove_notify_widget_changed(int p_notification_id)
 void IEOS::widgets_interface_remove_notify_widget_deleted(int p_notification_id) {
     ERR_FAIL_NULL(s_widgetsInterface);
     EOS_Widgets_RemoveNotifyWidgetDeleted(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
+Ref<EOSGWidgetTransfer> IEOS::widgets_interface_write_widget(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
+    PackedByteArray data = p_options->get("data");
+
+    EOS_Widgets_WriteWidgetOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_WRITEWIDGET_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.Filename = filename.get_data();
+    options.ChunkLengthBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("chunk_length_bytes")));
+    options.WriteWidgetDataCallback = [](const EOS_Widgets_WriteWidgetDataCallbackInfo *data, void *outDataBuffer, uint32_t *outDataWritten) {
+        IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL_V(pending.request, EOS_Widgets_EWriteResult::EOS_WWR_CancelRequest);
+        Dictionary ret;
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        ret["data_buffer_length_bytes"] = data->DataBufferLengthBytes;
+        pending.request->emit_signal_deferred("write_widget_data", ret);
+        return IEOS::get_singleton()->next_upload_chunk(data->ClientData, outDataBuffer, data->DataBufferLengthBytes, outDataWritten) ? EOS_Widgets_EWriteResult::EOS_WWR_ContinueWriting : EOS_Widgets_EWriteResult::EOS_WWR_CompleteRequest;
+    };
+    options.TransferProgressCallback = [](const EOS_Widgets_TransferProgressCallbackInfo *data) {
+        IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
+        ERR_FAIL_NULL(pending.request);
+        Dictionary ret;
+        ret["bytes_transferred"] = data->BytesTransferred;
+        ret["total_file_size_bytes"] = data->TotalFileSizeBytes;
+        pending.request->emit_signal_deferred("transfer_progress", ret);
+    };
+
+    Ref<EOSGWidgetTransfer> request;
+    request.instantiate();
+    EOS_HWidgetTransfer request_handle = EOS_Widgets_WriteWidget(s_widgetsInterface, &options, begin_request(p_options, request, data), [](const EOS_Widgets_WriteWidgetCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        pending.request->complete(ret);
+    });
+    request->set_internal(request_handle);
+
+    return request;
 }
 
 void IEOS::widgets_interface_register_notifications() {

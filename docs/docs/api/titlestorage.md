@@ -143,3 +143,49 @@ Completes with:
 | `result_code` | Result |
 | `local_user_id` | String |
 | `file_count` | int |
+
+### read_file
+
+```gdscript
+EOS.TitleStorage.TitleStorageInterface.read_file(options: ReadFileOptions) -> EOSGTitleStorageFileTransferRequest
+```
+
+C#: `TitleStorage.TitleStorageInterface.ReadFile` returns `FileTransferRequest<ReadFileResult>`.
+
+SDK: [EOS_TitleStorage_ReadFile](https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-read-file)
+
+Options: `ReadFileOptions` ([EOS_TitleStorage_ReadFileOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-read-file-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `filename` | String |  |
+| `read_chunk_length_bytes` | int | defaults to 4096 |
+
+Emits `read_file_data` on the request:
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `filename` | String |
+| `total_file_size_bytes` | int |
+| `is_last_chunk` | bool |
+| `data_chunk_length_bytes` | int |
+| `data_chunk` | PackedByteArray |
+
+Emits `file_transfer_progress` on the request:
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `filename` | String |
+| `bytes_transferred` | int |
+| `total_file_size_bytes` | int |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `filename` | String |

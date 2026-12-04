@@ -15,7 +15,7 @@ SCALAR_TYPES = {**dict.fromkeys(STRINGS, ("string", "String")), "bool": ("bool",
                 **dict.fromkeys(("int32", "uint8", "uint16"), ("int", "Int")),
                 **dict.fromkeys(("uint32", "int64", "uint64"), ("long", "Long")),
                 **dict.fromkeys(("float", "double"), ("double", "Double")), "vec3f": ("Vector3", "Vector3"), "quat": ("Quaternion", "Quaternion"),
-                "bytes": ("byte[]", "Bytes"), **dict.fromkeys(("string_array", "product_user_id_array"), ("string[]", "Strings")),
+                **dict.fromkeys(("bytes", "upload"), ("byte[]", "Bytes")), **dict.fromkeys(("string_array", "product_user_id_array"), ("string[]", "Strings")),
                 "uint32_array": ("long[]", "Longs"), **dict.fromkeys(("variant", "union"), ("Variant", "Variant")),
                 **dict.fromkeys(("struct", "echo"), ("GDictionary", "Dictionary")),
                 **dict.fromkeys(("struct_array", "array"), ("GDictionary[]", "Dictionaries"))}
@@ -277,6 +277,8 @@ def _return(names, function, result_cls, call):
     kind = function.return_kind
     if kind == "async":
         return f"Request<{result_cls}>", f"new Request<{result_cls}>({call}, d => new {result_cls}(d))"
+    if kind == "transfer":
+        return f"FileTransferRequest<{result_cls}>", f"new FileTransferRequest<{result_cls}>({call}, d => new {result_cls}(d))"
     if kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
         return result_cls, f"new {result_cls}({call}.AsGodotDictionary())"
     if kind == "result":
@@ -374,7 +376,7 @@ def render(sdk, iface, shared):
             body += [*_data_class(_notify_name(function), _callback_members(names, function)), ""]
         if function.kind != "remove_notify" and function.args is None:
             body += [*_options_class(names, iface, function.options_class, function.options), ""]
-        if function.kind == "async":
+        if function.kind in ("async", "transfer"):
             body += [*_data_class(_result_name(function), _callback_members(names, function)), ""]
         elif function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
             body += [*_data_class(_result_name(function), _output_members(names, function)), ""]

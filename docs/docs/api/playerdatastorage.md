@@ -198,3 +198,93 @@ Completes with:
 | `result_code` | Result |
 | `local_user_id` | String |
 | `file_count` | int |
+
+### read_file
+
+```gdscript
+EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file(options: ReadFileOptions) -> EOSGPlayerDataStorageFileTransferRequest
+```
+
+C#: `PlayerDataStorage.PlayerDataStorageInterface.ReadFile` returns `FileTransferRequest<ReadFileResult>`.
+
+SDK: [EOS_PlayerDataStorage_ReadFile](https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-read-file)
+
+Options: `ReadFileOptions` ([EOS_PlayerDataStorage_ReadFileOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-read-file-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `filename` | String |  |
+| `read_chunk_length_bytes` | int | defaults to 4096 |
+
+Emits `read_file_data` on the request:
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `filename` | String |
+| `total_file_size_bytes` | int |
+| `is_last_chunk` | bool |
+| `data_chunk_length_bytes` | int |
+| `data_chunk` | PackedByteArray |
+
+Emits `file_transfer_progress` on the request:
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `filename` | String |
+| `bytes_transferred` | int |
+| `total_file_size_bytes` | int |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `filename` | String |
+
+### write_file
+
+```gdscript
+EOS.PlayerDataStorage.PlayerDataStorageInterface.write_file(options: WriteFileOptions) -> EOSGPlayerDataStorageFileTransferRequest
+```
+
+C#: `PlayerDataStorage.PlayerDataStorageInterface.WriteFile` returns `FileTransferRequest<WriteFileResult>`.
+
+SDK: [EOS_PlayerDataStorage_WriteFile](https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-write-file)
+
+Options: `WriteFileOptions` ([EOS_PlayerDataStorage_WriteFileOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-write-file-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `filename` | String |  |
+| `chunk_length_bytes` | int | defaults to 4096 |
+| `data` | PackedByteArray |  |
+
+Emits `write_file_data` on the request:
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `filename` | String |
+| `data_buffer_length_bytes` | int |
+
+Emits `file_transfer_progress` on the request:
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `filename` | String |
+| `bytes_transferred` | int |
+| `total_file_size_bytes` | int |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `local_user_id` | String |
+| `filename` | String |

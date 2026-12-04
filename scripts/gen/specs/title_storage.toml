@@ -1,6 +1,5 @@
 name = "TitleStorage"
 prefix = "titlestorage"
-manual = ["ReadFile"]
 
 [functions]
 CopyFileMetadataAtIndex = {}
@@ -9,3 +8,4 @@ DeleteCache = {}
 GetFileMetadataCount = {}
 QueryFile = {}
 QueryFileList = {}
+ReadFile = { defaults = { ReadChunkLengthBytes = 4096 } }

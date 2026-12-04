@@ -18,14 +18,11 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(platform_interface_initialize);
     IEOS_BIND_METHOD(platform_interface_release);
     IEOS_BIND_METHOD(platform_interface_shutdown);
-    IEOS_BIND_METHOD(playerdatastorage_interface_read_file);
-    IEOS_BIND_METHOD(playerdatastorage_interface_write_file);
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_render);
     IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_send);
     IEOS_BIND_METHOD(rtc_audio_interface_query_input_devices_information);
     IEOS_BIND_METHOD(rtc_audio_interface_query_output_devices_information);
     IEOS_BIND_METHOD(rtc_audio_interface_send_audio);
-    IEOS_BIND_METHOD(titlestorage_interface_read_file);
 
     ADD_SIGNAL(MethodInfo("logging_interface_log_message", PropertyInfo(Variant::DICTIONARY, "log_message")));
 #include "gen/interface_bind_signals.h"
@@ -33,9 +30,9 @@ void IEOS::_bind_methods() {
     IEOS_BIND_SIGNAL(rtc_audio_interface_audio_before_send);
 }
 
-void *IEOS::begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGRequest> &p_request) {
+void *IEOS::begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGRequest> &p_request, const PackedByteArray &p_upload) {
     last_request_id++;
-    pending_requests.insert(last_request_id, { p_options, p_request });
+    pending_requests.insert(last_request_id, { p_options, p_request, p_upload });
     return reinterpret_cast<void *>(static_cast<uintptr_t>(last_request_id));
 }
 
@@ -44,19 +41,29 @@ IEOS::PendingRequest IEOS::get_request(void *p_client_data) const {
     return request == nullptr ? PendingRequest() : *request;
 }
 
-void IEOS::emit_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const {
-    Ref<EOSGRequest> request = get_request(p_client_data).request;
-    if (request.is_valid()) {
-        request->emit_signal_deferred(p_signal, p_data);
-    }
-}
-
 IEOS::PendingRequest IEOS::finish_request(void *p_client_data, EOS_EResult p_result_code) {
     PendingRequest request = get_request(p_client_data);
     if (EOS_EResult_IsOperationComplete(p_result_code)) {
         pending_requests.erase(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
     }
     return request;
+}
+
+bool IEOS::next_upload_chunk(void *p_client_data, void *r_buffer, uint32_t p_capacity, uint32_t *r_written) {
+    *r_written = 0;
+    PendingRequest *request = pending_requests.getptr(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(p_client_data)));
+    if (request == nullptr) {
+        return false;
+    }
+    int64_t remaining = MAX(request->upload.size() - request->uploaded, static_cast<int64_t>(0));
+    uint32_t count = static_cast<uint32_t>(MIN(static_cast<int64_t>(p_capacity), remaining));
+    if (count == 0) {
+        return false;
+    }
+    memcpy(r_buffer, request->upload.ptr() + request->uploaded, count);
+    *r_written = count;
+    request->uploaded += count;
+    return request->uploaded < request->upload.size();
 }
 
 void IEOS::drop_requests() {

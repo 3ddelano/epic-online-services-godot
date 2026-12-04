@@ -5163,6 +5163,38 @@
    "args": []
   },
   {
+   "binding": "playerdatastorage_interface_read_file",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "read_file"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "PlayerDataStorage",
+    "ReadFileOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "playerdatastorage_interface_write_file",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "write_file"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "PlayerDataStorage",
+    "WriteFileOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "presence_interface_add_notify_join_game_accepted",
    "path": [
     "Presence",
@@ -6927,6 +6959,22 @@
    "options": [
     "TitleStorage",
     "QueryFileListOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "titlestorage_interface_read_file",
+   "path": [
+    "TitleStorage",
+    "TitleStorageInterface",
+    "read_file"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "TitleStorage",
+    "ReadFileOptions"
    ],
    "args": []
   },

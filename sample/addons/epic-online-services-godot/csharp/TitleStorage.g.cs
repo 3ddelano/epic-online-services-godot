@@ -94,6 +94,22 @@ public static partial class TitleStorage
         public long FileCount => GetLong("file_count");
     }
 
+    public sealed class ReadFileOptions : Options
+    {
+        public ReadFileOptions() : base("TitleStorage", "ReadFileOptions") { }
+        internal ReadFileOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string Filename { get => GetString("filename"); set => Set("filename", value); }
+        public long ReadChunkLengthBytes { get => GetLong("read_chunk_length_bytes"); set => Set("read_chunk_length_bytes", value); }
+    }
+
+    public sealed class ReadFileResult : Data
+    {
+        public ReadFileResult(GDictionary raw) : base(raw) { }
+        public string LocalUserId => GetString("local_user_id");
+        public string Filename => GetString("filename");
+    }
+
     public static partial class TitleStorageInterface
     {
         public static CopyFileMetadataAtIndexResult CopyFileMetadataAtIndex(CopyFileMetadataAtIndexOptions options) => new CopyFileMetadataAtIndexResult(Native.CallStatic("TitleStorage", "TitleStorageInterface", "copy_file_metadata_at_index", options.Native).AsGodotDictionary());
@@ -102,5 +118,6 @@ public static partial class TitleStorage
         public static long GetFileMetadataCount(GetFileMetadataCountOptions options) => Native.CallStatic("TitleStorage", "TitleStorageInterface", "get_file_metadata_count", options.Native).AsInt64();
         public static Request<QueryFileResult> QueryFile(QueryFileOptions options) => new Request<QueryFileResult>(Native.CallStatic("TitleStorage", "TitleStorageInterface", "query_file", options.Native), d => new QueryFileResult(d));
         public static Request<QueryFileListResult> QueryFileList(QueryFileListOptions options) => new Request<QueryFileListResult>(Native.CallStatic("TitleStorage", "TitleStorageInterface", "query_file_list", options.Native), d => new QueryFileListResult(d));
+        public static FileTransferRequest<ReadFileResult> ReadFile(ReadFileOptions options) => new FileTransferRequest<ReadFileResult>(Native.CallStatic("TitleStorage", "TitleStorageInterface", "read_file", options.Native), d => new ReadFileResult(d));
     }
 }

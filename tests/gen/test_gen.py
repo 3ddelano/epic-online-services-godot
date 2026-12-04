@@ -118,6 +118,22 @@ class SpecErrorTest(unittest.TestCase):
                 self.assertSpecError("GetRoomName = { buffer_length = 64 }", f"GetRoomName = {{ buffer_length = {value} }}",
                                      "buffer_length must be a positive starting size")
 
+    def test_transfer_chunk_callbacks_come_from_the_options_struct(self):
+        functions = {f.name: f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions}
+        read, write = functions["ReadWidget"], functions["WriteWidget"]
+        self.assertEqual((read.kind, read.out.wrapper, write.out.c_type), ("transfer", "EOSGWidgetTransfer", "EOS_HWidgetTransfer"))
+        self.assertEqual([(c.signal, c.proceed, c.stop, c.complete) for c in read.chunks],
+                         [("read_widget_data", "EOS_WRR_ContinueReading", "EOS_WRR_CancelRequest", None), ("transfer_progress", None, None, None)])
+        self.assertEqual([f.name for f in read.chunks[0].fields], ["local_user_id", "filename", "is_last_chunk", "data_chunk_length_bytes", "data_chunk"])
+        self.assertEqual((write.chunks[0].complete, write.chunks[0].capacity), ("EOS_WWR_CompleteRequest", "DataBufferLengthBytes"))
+        self.assertEqual([(o.name, o.type) for o in write.options][-1], ("data", "upload"))
+        self.assertNotIn("data", [o.name for o in read.options])
+        self.assertNotIn("ReadWidgetDataCallback", [o.field for o in read.options])
+
+    def test_transfer_takes_callback_skip(self):
+        functions = self._load("WriteWidget = {}", 'WriteWidget = { callback_skip = ["Filename"] }').functions
+        self.assertEqual([f.name for f in next(f for f in functions if f.name == "WriteWidget").callback], ["local_user_id"])
+
     def test_copy_key_comes_from_the_out_parameter(self):
         function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "CopyWidgetByIndex")
         self.assertEqual(function.out.key, "widget_info")

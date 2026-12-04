@@ -21,7 +21,7 @@ def expected(function):
         return {"string": ""}
     if function.kind == "bool":
         return {"bool": False}
-    if function.kind == "async":
+    if function.kind in ("async", "transfer"):
         return {"request": "InvalidState"}
     return {"void": None}
 

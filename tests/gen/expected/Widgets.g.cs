@@ -152,6 +152,39 @@ public static partial class Widgets
         public string WidgetName => GetString("widget_name");
     }
 
+    public sealed class ReadWidgetOptions : Options
+    {
+        public ReadWidgetOptions() : base("Widgets", "ReadWidgetOptions") { }
+        internal ReadWidgetOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string Filename { get => GetString("filename"); set => Set("filename", value); }
+        public long ReadChunkLengthBytes { get => GetLong("read_chunk_length_bytes"); set => Set("read_chunk_length_bytes", value); }
+    }
+
+    public sealed class ReadWidgetResult : Data
+    {
+        public ReadWidgetResult(GDictionary raw) : base(raw) { }
+        public string LocalUserId => GetString("local_user_id");
+        public string Filename => GetString("filename");
+    }
+
+    public sealed class WriteWidgetOptions : Options
+    {
+        public WriteWidgetOptions() : base("Widgets", "WriteWidgetOptions") { }
+        internal WriteWidgetOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string Filename { get => GetString("filename"); set => Set("filename", value); }
+        public long ChunkLengthBytes { get => GetLong("chunk_length_bytes"); set => Set("chunk_length_bytes", value); }
+        public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
+    }
+
+    public sealed class WriteWidgetResult : Data
+    {
+        public WriteWidgetResult(GDictionary raw) : base(raw) { }
+        public string LocalUserId => GetString("local_user_id");
+        public string Filename => GetString("filename");
+    }
+
     public static partial class WidgetsInterface
     {
         public static event Action<WidgetChangedInfo> WidgetChanged { add => Signals.Add("widgets_interface_widget_changed", value, d => new WidgetChangedInfo(d)); remove => Signals.Remove("widgets_interface_widget_changed", value); }
@@ -165,8 +198,10 @@ public static partial class Widgets
         public static GetSecretResult GetSecret(GetSecretOptions? options = null) => new GetSecretResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_secret", (options ?? new GetSecretOptions()).Native).AsGodotDictionary());
         public static long GetWidgetCount(GetWidgetCountOptions options) => Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_count", options.Native).AsInt64();
         public static GetWidgetNameResult GetWidgetName(GetWidgetNameOptions options) => new GetWidgetNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_name", options.Native).AsGodotDictionary());
+        public static FileTransferRequest<ReadWidgetResult> ReadWidget(ReadWidgetOptions options) => new FileTransferRequest<ReadWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "read_widget", options.Native), d => new ReadWidgetResult(d));
         public static void RemoveNotifyWidgetChanged(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_widget_changed", notificationId);
         public static void RemoveNotifyWidgetDeleted(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_widget_deleted", notificationId);
+        public static FileTransferRequest<WriteWidgetResult> WriteWidget(WriteWidgetOptions options) => new FileTransferRequest<WriteWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "write_widget", options.Native), d => new WriteWidgetResult(d));
     }
 
     public sealed class WidgetDetailsAddPartsOptions : Options

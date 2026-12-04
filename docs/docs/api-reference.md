@@ -4,7 +4,7 @@ title: API reference
 
 # API reference
 
-Every generated binding, by interface. Hand-written calls (platform creation, file transfers and a few others) are documented in the topics and in `eos.gd`. For what each call does in the SDK, follow the links to Epic's API reference.
+Every generated binding, by interface. Hand-written calls (platform creation and a few others) are documented in the topics and in `eos.gd`. For what each call does in the SDK, follow the links to Epic's API reference.
 
 - [Achievements](./api/achievements.md)
 - [AntiCheatClient](./api/anticheatclient.md)

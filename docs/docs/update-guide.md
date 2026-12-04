@@ -8,6 +8,28 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Storage file transfers are generated
+
+`EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file()`, `write_file()` and `EOS.TitleStorage.TitleStorageInterface.read_file()` are generated like the other bindings. They keep their names, Options fields, request classes, signals and Dictionary keys, except for the write offset: `write_file()` used to store how many bytes it had sent in `written_buffer_length_bytes` on the caller's `WriteFileOptions`, so two writes started with the same Options object overwrote each other's offset. The offset now lives with the pending request, and `write_file()` keeps the `data` it was called with, so changing `data` on the same Options object for another write no longer changes a write in progress. `read_chunk_length_bytes` and `chunk_length_bytes` are typed `int`, still defaulting to 4096.
+
+In C#, the transfers take the generated `ReadFileOptions` and `WriteFileOptions` classes and return a `FileTransferRequest<T>` with a typed result.
+
+```csharp
+// Before
+var read = PlayerDataStorage.NewReadFileOptions();
+read["filename"] = "save.json";
+var request = PlayerDataStorage.PlayerDataStorageInterface.ReadFile(read);
+
+// After
+var request = PlayerDataStorage.PlayerDataStorageInterface.ReadFile(new PlayerDataStorage.ReadFileOptions { Filename = "save.json" });
+```
+
+| Before | After |
+| --- | --- |
+| `EOS.PlayerDataStorage.WriteFileOptions.written_buffer_length_bytes` | Removed, the offset is kept with the pending request |
+| C#: `EOSG.PlayerDataStorage.NewReadFileOptions()`, `NewWriteFileOptions()` and `EOSG.TitleStorage.NewReadFileOptions()` | `new PlayerDataStorage.ReadFileOptions()`, `new PlayerDataStorage.WriteFileOptions()` and `new TitleStorage.ReadFileOptions()` |
+| C#: `ReadFile(Options options)` and `WriteFile(Options options)` returning `FileTransferRequest` | `ReadFile(ReadFileOptions options)` returning `FileTransferRequest<ReadFileResult>`, `WriteFile(WriteFileOptions options)` returning `FileTransferRequest<WriteFileResult>` |
+
 ### Platform desktop crossplay status uses its SDK name
 
 `EOS.Platform.PlatformInterface.get_desktop_crossplay_status_info()` is now generated as `get_desktop_crossplay_status()`, named after `EOS_Platform_GetDesktopCrossplayStatus`. It takes an optional `EOS.Platform.GetDesktopCrossplayStatusOptions` and returns the status under `desktop_crossplay_status_info`, named after the SDK out parameter. The value holds `status` (`EOS.Platform.DesktopCrossplayStatus`) and `service_init_result` as before, and is `null` instead of an empty Dictionary when `result_code` is not `EOS.Result.Success`.

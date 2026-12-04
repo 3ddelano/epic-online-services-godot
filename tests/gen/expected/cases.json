@@ -223,6 +223,22 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_read_widget",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "read_widget"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "ReadWidgetOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_remove_notify_widget_changed",
    "path": [
     "Widgets",
@@ -249,6 +265,22 @@
    "args": [
     "int"
    ]
+  },
+  {
+   "binding": "widgets_interface_write_widget",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "write_widget"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "WriteWidgetOptions"
+   ],
+   "args": []
   }
  ]
 }

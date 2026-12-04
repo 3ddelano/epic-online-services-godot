@@ -10,6 +10,7 @@
     } name
 #define EOS_ENUM(name, ...) typedef enum name { __VA_ARGS__ } name
 #define EOS_DECLARE_CALLBACK(name, ...) typedef void (*name)(__VA_ARGS__)
+#define EOS_DECLARE_CALLBACK_RETVALUE(return_type, name, ...) typedef return_type (*name)(__VA_ARGS__)
 
 typedef int32_t EOS_Bool;
 typedef uint64_t EOS_NotificationId;

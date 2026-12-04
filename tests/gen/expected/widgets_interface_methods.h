@@ -8,6 +8,8 @@ Dictionary widgets_interface_get_room_name(Ref<RefCounted> options);
 Dictionary widgets_interface_get_secret(Ref<RefCounted> options);
 int widgets_interface_get_widget_count(Ref<RefCounted> options);
 Dictionary widgets_interface_get_widget_name(Ref<RefCounted> options);
+Ref<EOSGWidgetTransfer> widgets_interface_read_widget(Ref<RefCounted> options);
 void widgets_interface_remove_notify_widget_changed(int notification_id);
 void widgets_interface_remove_notify_widget_deleted(int notification_id);
+Ref<EOSGWidgetTransfer> widgets_interface_write_widget(Ref<RefCounted> options);
 void widgets_interface_register_notifications();
