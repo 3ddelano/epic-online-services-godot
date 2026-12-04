@@ -11,7 +11,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     CharString sandboxId = VARIANT_TO_CHARSTRING(p_options->get("sandbox_id"));
     CharString deploymentId = VARIANT_TO_CHARSTRING(p_options->get("deployment_id"));
     CharString encryptionKey = VARIANT_TO_CHARSTRING(p_options->get("encryption_key"));
-    int flags = p_options->get("flags");
+    int64_t flags = p_options->get("flags");
     int tickBudgetInMilliseconds = p_options->get("tick_budget_in_milliseconds");
     Variant taskNetworkTimeoutSeconds = p_options->get("task_network_timeout_seconds");
     CharString clientId = VARIANT_TO_CHARSTRING(p_options->get("client_id"));
@@ -46,7 +46,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
         platformOptions.CacheDirectory = cache_directory.get_data();
     }
     platformOptions.DeploymentId = deploymentId.get_data();
-    platformOptions.Flags = flags;
+    platformOptions.Flags = static_cast<uint64_t>(flags);
     platformOptions.TickBudgetInMilliseconds = tickBudgetInMilliseconds;
 
     EOS_Platform_RTCOptions rtcOptions;
