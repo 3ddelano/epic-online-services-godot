@@ -23,9 +23,9 @@ AddNotifyJoinLobbyAccepted = { platform = true, signal = "lobby_interface_join_l
 AddNotifySendLobbyNativeInviteRequested = { platform = true, signal = "lobby_interface_send_lobby_native_invite_requested_callback" }
 AddNotifyRTCRoomConnectionChanged = { platform = true, signal = "lobby_interface_rtc_room_connection_changed_callback" }
 AddNotifyLeaveLobbyRequested = { platform = true, signal = "lobby_interface_leave_lobby_requested_callback" }
-CopyLobbyDetailsHandle = { rename = "copy_lobby_details", options_class = "CopyLobbyDetailsOptions" }
-CopyLobbyDetailsHandleByInviteId = { rename = "copy_lobby_details_by_invite_id", options_class = "CopyLobbyDetailsByInviteIdOptions" }
-CopyLobbyDetailsHandleByUiEventId = { rename = "copy_lobby_details_by_ui_event_id", options_class = "CopyLobbyDetailsByUiEventIdOptions" }
+CopyLobbyDetailsHandle = {}
+CopyLobbyDetailsHandleByInviteId = {}
+CopyLobbyDetailsHandleByUiEventId = {}
 CreateLobby = { defaults = { bAllowInvites = true, bEnableJoinById = true, bPresenceEnabled = true }, optional = ["LobbyId", "LocalRTCOptions"] }
 CreateLobbySearch = { defaults = { MaxResults = 10 } }
 DestroyLobby = {}
@@ -33,7 +33,7 @@ GetConnectString = {}
 GetInviteCount = {}
 GetInviteIdByIndex = {}
 HardMuteMember = {}
-IsRTCRoomConnected = { options_class = "IsRtcRoomConnectedOptions", key = "is_connected" }
+IsRTCRoomConnected = { key = "is_connected" }
 JoinLobby = { optional = ["LocalRTCOptions"] }
 JoinLobbyById = { optional = ["LocalRTCOptions"] }
 JoinRTCRoom = { optional = ["LocalRTCOptions"] }

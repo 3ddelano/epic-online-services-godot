@@ -157,43 +157,43 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
-    public sealed class CopyLobbyDetailsOptions : Options
+    public sealed class CopyLobbyDetailsHandleOptions : Options
     {
-        public CopyLobbyDetailsOptions() : base("Lobby", "CopyLobbyDetailsOptions") { }
-        internal CopyLobbyDetailsOptions(GodotObject native) : base(native) { }
+        public CopyLobbyDetailsHandleOptions() : base("Lobby", "CopyLobbyDetailsHandleOptions") { }
+        internal CopyLobbyDetailsHandleOptions(GodotObject native) : base(native) { }
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class CopyLobbyDetailsResult : Data
+    public sealed class CopyLobbyDetailsHandleResult : Data
     {
-        public CopyLobbyDetailsResult(GDictionary raw) : base(raw) { }
+        public CopyLobbyDetailsHandleResult(GDictionary raw) : base(raw) { }
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
     }
 
-    public sealed class CopyLobbyDetailsByInviteIdOptions : Options
+    public sealed class CopyLobbyDetailsHandleByInviteIdOptions : Options
     {
-        public CopyLobbyDetailsByInviteIdOptions() : base("Lobby", "CopyLobbyDetailsByInviteIdOptions") { }
-        internal CopyLobbyDetailsByInviteIdOptions(GodotObject native) : base(native) { }
+        public CopyLobbyDetailsHandleByInviteIdOptions() : base("Lobby", "CopyLobbyDetailsHandleByInviteIdOptions") { }
+        internal CopyLobbyDetailsHandleByInviteIdOptions(GodotObject native) : base(native) { }
         public string InviteId { get => GetString("invite_id"); set => Set("invite_id", value); }
     }
 
-    public sealed class CopyLobbyDetailsByInviteIdResult : Data
+    public sealed class CopyLobbyDetailsHandleByInviteIdResult : Data
     {
-        public CopyLobbyDetailsByInviteIdResult(GDictionary raw) : base(raw) { }
+        public CopyLobbyDetailsHandleByInviteIdResult(GDictionary raw) : base(raw) { }
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
     }
 
-    public sealed class CopyLobbyDetailsByUiEventIdOptions : Options
+    public sealed class CopyLobbyDetailsHandleByUiEventIdOptions : Options
     {
-        public CopyLobbyDetailsByUiEventIdOptions() : base("Lobby", "CopyLobbyDetailsByUiEventIdOptions") { }
-        internal CopyLobbyDetailsByUiEventIdOptions(GodotObject native) : base(native) { }
+        public CopyLobbyDetailsHandleByUiEventIdOptions() : base("Lobby", "CopyLobbyDetailsHandleByUiEventIdOptions") { }
+        internal CopyLobbyDetailsHandleByUiEventIdOptions(GodotObject native) : base(native) { }
         public long UiEventId { get => GetLong("ui_event_id"); set => Set("ui_event_id", value); }
     }
 
-    public sealed class CopyLobbyDetailsByUiEventIdResult : Data
+    public sealed class CopyLobbyDetailsHandleByUiEventIdResult : Data
     {
-        public CopyLobbyDetailsByUiEventIdResult(GDictionary raw) : base(raw) { }
+        public CopyLobbyDetailsHandleByUiEventIdResult(GDictionary raw) : base(raw) { }
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
     }
 
@@ -303,10 +303,10 @@ public static partial class Lobby
         public string TargetUserId => GetString("target_user_id");
     }
 
-    public sealed class IsRtcRoomConnectedOptions : Options
+    public sealed class IsRTCRoomConnectedOptions : Options
     {
-        public IsRtcRoomConnectedOptions() : base("Lobby", "IsRtcRoomConnectedOptions") { }
-        internal IsRtcRoomConnectedOptions(GodotObject native) : base(native) { }
+        public IsRTCRoomConnectedOptions() : base("Lobby", "IsRTCRoomConnectedOptions") { }
+        internal IsRTCRoomConnectedOptions(GodotObject native) : base(native) { }
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -520,9 +520,9 @@ public static partial class Lobby
         public static event Action<LobbyUpdateReceivedInfo> LobbyUpdateReceived { add => Signals.Add("lobby_interface_lobby_update_received_callback", value, d => new LobbyUpdateReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_update_received_callback", value); }
         public static event Action<RTCRoomConnectionChangedInfo> RTCRoomConnectionChanged { add => Signals.Add("lobby_interface_rtc_room_connection_changed_callback", value, d => new RTCRoomConnectionChangedInfo(d)); remove => Signals.Remove("lobby_interface_rtc_room_connection_changed_callback", value); }
         public static event Action<SendLobbyNativeInviteRequestedInfo> SendLobbyNativeInviteRequested { add => Signals.Add("lobby_interface_send_lobby_native_invite_requested_callback", value, d => new SendLobbyNativeInviteRequestedInfo(d)); remove => Signals.Remove("lobby_interface_send_lobby_native_invite_requested_callback", value); }
-        public static CopyLobbyDetailsResult CopyLobbyDetails(CopyLobbyDetailsOptions options) => new CopyLobbyDetailsResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details", options.Native).AsGodotDictionary());
-        public static CopyLobbyDetailsByInviteIdResult CopyLobbyDetailsByInviteId(CopyLobbyDetailsByInviteIdOptions options) => new CopyLobbyDetailsByInviteIdResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_by_invite_id", options.Native).AsGodotDictionary());
-        public static CopyLobbyDetailsByUiEventIdResult CopyLobbyDetailsByUiEventId(CopyLobbyDetailsByUiEventIdOptions options) => new CopyLobbyDetailsByUiEventIdResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_by_ui_event_id", options.Native).AsGodotDictionary());
+        public static CopyLobbyDetailsHandleResult CopyLobbyDetailsHandle(CopyLobbyDetailsHandleOptions options) => new CopyLobbyDetailsHandleResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle", options.Native).AsGodotDictionary());
+        public static CopyLobbyDetailsHandleByInviteIdResult CopyLobbyDetailsHandleByInviteId(CopyLobbyDetailsHandleByInviteIdOptions options) => new CopyLobbyDetailsHandleByInviteIdResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle_by_invite_id", options.Native).AsGodotDictionary());
+        public static CopyLobbyDetailsHandleByUiEventIdResult CopyLobbyDetailsHandleByUiEventId(CopyLobbyDetailsHandleByUiEventIdOptions options) => new CopyLobbyDetailsHandleByUiEventIdResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle_by_ui_event_id", options.Native).AsGodotDictionary());
         public static Request<CreateLobbyResult> CreateLobby(CreateLobbyOptions options) => new Request<CreateLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "create_lobby", options.Native), d => new CreateLobbyResult(d));
         public static CreateLobbySearchResult CreateLobbySearch(CreateLobbySearchOptions options) => new CreateLobbySearchResult(Native.CallStatic("Lobby", "LobbyInterface", "create_lobby_search", options.Native).AsGodotDictionary());
         public static Request<DestroyLobbyResult> DestroyLobby(DestroyLobbyOptions options) => new Request<DestroyLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "destroy_lobby", options.Native), d => new DestroyLobbyResult(d));
@@ -530,7 +530,7 @@ public static partial class Lobby
         public static long GetInviteCount(GetInviteCountOptions options) => Native.CallStatic("Lobby", "LobbyInterface", "get_invite_count", options.Native).AsInt64();
         public static GetInviteIdByIndexResult GetInviteIdByIndex(GetInviteIdByIndexOptions options) => new GetInviteIdByIndexResult(Native.CallStatic("Lobby", "LobbyInterface", "get_invite_id_by_index", options.Native).AsGodotDictionary());
         public static Request<HardMuteMemberResult> HardMuteMember(HardMuteMemberOptions options) => new Request<HardMuteMemberResult>(Native.CallStatic("Lobby", "LobbyInterface", "hard_mute_member", options.Native), d => new HardMuteMemberResult(d));
-        public static IsRtcRoomConnectedResult IsRtcRoomConnected(IsRtcRoomConnectedOptions options) => new IsRtcRoomConnectedResult(Native.CallStatic("Lobby", "LobbyInterface", "is_rtc_room_connected", options.Native).AsGodotDictionary());
+        public static IsRtcRoomConnectedResult IsRtcRoomConnected(IsRTCRoomConnectedOptions options) => new IsRtcRoomConnectedResult(Native.CallStatic("Lobby", "LobbyInterface", "is_rtc_room_connected", options.Native).AsGodotDictionary());
         public static Request<JoinLobbyResult> JoinLobby(JoinLobbyOptions options) => new Request<JoinLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_lobby", options.Native), d => new JoinLobbyResult(d));
         public static Request<JoinLobbyByIdResult> JoinLobbyById(JoinLobbyByIdOptions options) => new Request<JoinLobbyByIdResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_lobby_by_id", options.Native), d => new JoinLobbyByIdResult(d));
         public static Request<JoinRtcRoomResult> JoinRtcRoom(JoinRTCRoomOptions options) => new Request<JoinRtcRoomResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_rtc_room", options.Native), d => new JoinRtcRoomResult(d));

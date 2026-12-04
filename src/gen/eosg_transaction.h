@@ -17,8 +17,8 @@ protected:
 
 public:
     Dictionary copy_entitlement_by_index(int p_entitlement_index);
-    int get_entitlement_count();
-    String get_id();
+    int get_entitlements_count();
+    String get_transaction_id();
 
     ~EOSGTransaction() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {

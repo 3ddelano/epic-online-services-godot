@@ -17,10 +17,10 @@ AddNotifySessionInviteRejected = { platform = true, signal = "sessions_interface
 AddNotifyJoinSessionAccepted = { platform = true, signal = "sessions_interface_join_session_accepted_callback" }
 AddNotifyLeaveSessionRequested = { platform = true, signal = "sessions_interface_leave_session_requested_callback" }
 AddNotifySendSessionNativeInviteRequested = { platform = true, signal = "sessions_interface_send_session_native_invite_requested_callback" }
-CopyActiveSessionHandle = { rename = "copy_active_session_details", options_class = "CopyActiveSessionDetailsOptions" }
-CopySessionHandleByInviteId = { rename = "copy_session_details_by_invite_id", options_class = "CopySessionDetailsByInviteIdOptions" }
-CopySessionHandleByUiEventId = { rename = "copy_session_details_by_ui_event_id", options_class = "CopySessionDetailsByUiEventIdOptions" }
-CopySessionHandleForPresence = { rename = "copy_session_details_for_presence", options_class = "CopySessionDetailsForPresenceOptions" }
+CopyActiveSessionHandle = {}
+CopySessionHandleByInviteId = {}
+CopySessionHandleByUiEventId = {}
+CopySessionHandleForPresence = {}
 CreateSessionModification = { optional = ["LocalUserId", "SessionId"] }
 CreateSessionSearch = { defaults = { MaxSearchResults = 10 } }
 DestroySession = {}

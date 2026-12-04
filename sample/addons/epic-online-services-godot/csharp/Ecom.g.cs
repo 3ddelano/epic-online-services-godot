@@ -553,7 +553,7 @@ public static partial class Ecom
     {
         public Transaction(GodotObject native) : base(native) { }
         public TransactionCopyEntitlementByIndexResult CopyEntitlementByIndex(long entitlementIndex) => new TransactionCopyEntitlementByIndexResult(Call("copy_entitlement_by_index", entitlementIndex).AsGodotDictionary());
-        public long GetEntitlementCount() => Call("get_entitlement_count").AsInt64();
-        public string GetId() => Call("get_id").AsString();
+        public long GetEntitlementsCount() => Call("get_entitlements_count").AsInt64();
+        public string GetTransactionId() => Call("get_transaction_id").AsString();
     }
 }

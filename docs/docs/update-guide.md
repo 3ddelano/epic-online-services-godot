@@ -8,6 +8,38 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Lobby, Sessions and Transaction bindings use their SDK names
+
+A few Lobby and Sessions functions, their Options classes and two `EOSGTransaction` methods had kept older names. They now follow their SDK function like every other binding. Arguments, result keys (`lobby_details`, `session_details`, `active_session`) and behavior are unchanged. The `IEOS` methods behind them are renamed the same way (`IEOS.lobby_interface_copy_lobby_details_handle()`).
+
+| Before | After |
+| --- | --- |
+| `EOS.Lobby.LobbyInterface.copy_lobby_details()` | `EOS.Lobby.LobbyInterface.copy_lobby_details_handle()` |
+| `EOS.Lobby.LobbyInterface.copy_lobby_details_by_invite_id()` | `EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id()` |
+| `EOS.Lobby.LobbyInterface.copy_lobby_details_by_ui_event_id()` | `EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_ui_event_id()` |
+| `EOS.Lobby.CopyLobbyDetailsOptions` | `EOS.Lobby.CopyLobbyDetailsHandleOptions` |
+| `EOS.Lobby.CopyLobbyDetailsByInviteIdOptions` | `EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions` |
+| `EOS.Lobby.CopyLobbyDetailsByUiEventIdOptions` | `EOS.Lobby.CopyLobbyDetailsHandleByUiEventIdOptions` |
+| `EOS.Lobby.IsRtcRoomConnectedOptions` | `EOS.Lobby.IsRTCRoomConnectedOptions` |
+| `EOS.Sessions.SessionsInterface.copy_active_session_details()` | `EOS.Sessions.SessionsInterface.copy_active_session_handle()` |
+| `EOS.Sessions.SessionsInterface.copy_session_details_by_invite_id()` | `EOS.Sessions.SessionsInterface.copy_session_handle_by_invite_id()` |
+| `EOS.Sessions.SessionsInterface.copy_session_details_by_ui_event_id()` | `EOS.Sessions.SessionsInterface.copy_session_handle_by_ui_event_id()` |
+| `EOS.Sessions.SessionsInterface.copy_session_details_for_presence()` | `EOS.Sessions.SessionsInterface.copy_session_handle_for_presence()` |
+| `EOS.Sessions.CopyActiveSessionDetailsOptions` | `EOS.Sessions.CopyActiveSessionHandleOptions` |
+| `EOS.Sessions.CopySessionDetailsByInviteIdOptions` | `EOS.Sessions.CopySessionHandleByInviteIdOptions` |
+| `EOS.Sessions.CopySessionDetailsByUiEventIdOptions` | `EOS.Sessions.CopySessionHandleByUiEventIdOptions` |
+| `EOS.Sessions.CopySessionDetailsForPresenceOptions` | `EOS.Sessions.CopySessionHandleForPresenceOptions` |
+| `EOSGTransaction.get_id()` | `EOSGTransaction.get_transaction_id()` |
+| `EOSGTransaction.get_entitlement_count()` | `EOSGTransaction.get_entitlements_count()` |
+| C#: `EOSG.Lobby.LobbyInterface.CopyLobbyDetails()`, `CopyLobbyDetailsByInviteId()`, `CopyLobbyDetailsByUiEventId()` | `CopyLobbyDetailsHandle()`, `CopyLobbyDetailsHandleByInviteId()`, `CopyLobbyDetailsHandleByUiEventId()` |
+| C#: `EOSG.Lobby.CopyLobbyDetailsOptions`, `CopyLobbyDetailsByInviteIdOptions`, `CopyLobbyDetailsByUiEventIdOptions` | `CopyLobbyDetailsHandleOptions`, `CopyLobbyDetailsHandleByInviteIdOptions`, `CopyLobbyDetailsHandleByUiEventIdOptions` |
+| C#: `EOSG.Lobby.CopyLobbyDetailsResult`, `CopyLobbyDetailsByInviteIdResult`, `CopyLobbyDetailsByUiEventIdResult` | `CopyLobbyDetailsHandleResult`, `CopyLobbyDetailsHandleByInviteIdResult`, `CopyLobbyDetailsHandleByUiEventIdResult` |
+| C#: `EOSG.Lobby.IsRtcRoomConnectedOptions` | `EOSG.Lobby.IsRTCRoomConnectedOptions` |
+| C#: `EOSG.Sessions.SessionsInterface.CopyActiveSessionDetails()`, `CopySessionDetailsByInviteId()`, `CopySessionDetailsByUiEventId()`, `CopySessionDetailsForPresence()` | `CopyActiveSessionHandle()`, `CopySessionHandleByInviteId()`, `CopySessionHandleByUiEventId()`, `CopySessionHandleForPresence()` |
+| C#: `EOSG.Sessions.CopyActiveSessionDetailsOptions`, `CopySessionDetailsByInviteIdOptions`, `CopySessionDetailsByUiEventIdOptions`, `CopySessionDetailsForPresenceOptions` | `CopyActiveSessionHandleOptions`, `CopySessionHandleByInviteIdOptions`, `CopySessionHandleByUiEventIdOptions`, `CopySessionHandleForPresenceOptions` |
+| C#: `EOSG.Sessions.CopyActiveSessionDetailsResult`, `CopySessionDetailsByInviteIdResult`, `CopySessionDetailsByUiEventIdResult`, `CopySessionDetailsForPresenceResult` | `CopyActiveSessionHandleResult`, `CopySessionHandleByInviteIdResult`, `CopySessionHandleByUiEventIdResult`, `CopySessionHandleForPresenceResult` |
+| C#: `EOSG.Ecom.Transaction.GetId()`, `GetEntitlementCount()` | `GetTransactionId()`, `GetEntitlementsCount()` |
+
 ### Interface enums keep their SDK name
 
 Generated interface enums are named after their SDK enum without `EOS_E`, so a few that had dropped part of it are renamed. Their members and values are unchanged. Enums the SDK declares inside an interface namespace keep the name after it (`EOS_UI_EKeyCombination` is `EOS.UI.KeyCombination`, `EOS_Presence_EStatus` is `EOS.Presence.Status`). C# uses the same names under `EOSG` (`EOSG.Auth.AuthScopeFlags`).

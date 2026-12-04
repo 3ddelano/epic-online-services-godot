@@ -1815,24 +1815,24 @@ class Lobby:
 		var lobby_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-options]EOS_Lobby_CopyLobbyDetailsHandleOptions[/url].
-	class CopyLobbyDetailsOptions extends BaseClass:
+	class CopyLobbyDetailsHandleOptions extends BaseClass:
 		func _init():
-			super._init("CopyLobbyDetailsOptions")
+			super._init("CopyLobbyDetailsHandleOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-invite-id-options]EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions[/url].
-	class CopyLobbyDetailsByInviteIdOptions extends BaseClass:
+	class CopyLobbyDetailsHandleByInviteIdOptions extends BaseClass:
 		func _init():
-			super._init("CopyLobbyDetailsByInviteIdOptions")
+			super._init("CopyLobbyDetailsHandleByInviteIdOptions")
 
 		var invite_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-ui-event-id-options]EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions[/url].
-	class CopyLobbyDetailsByUiEventIdOptions extends BaseClass:
+	class CopyLobbyDetailsHandleByUiEventIdOptions extends BaseClass:
 		func _init():
-			super._init("CopyLobbyDetailsByUiEventIdOptions")
+			super._init("CopyLobbyDetailsHandleByUiEventIdOptions")
 
 		var ui_event_id: int
 
@@ -1908,9 +1908,9 @@ class Lobby:
 		var hard_mute: bool
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options]EOS_Lobby_IsRTCRoomConnectedOptions[/url].
-	class IsRtcRoomConnectedOptions extends BaseClass:
+	class IsRTCRoomConnectedOptions extends BaseClass:
 		func _init():
-			super._init("IsRtcRoomConnectedOptions")
+			super._init("IsRTCRoomConnectedOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
@@ -2033,16 +2033,16 @@ class Lobby:
 
 	class LobbyInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle]EOS_Lobby_CopyLobbyDetailsHandle[/url].
-		static func copy_lobby_details(options: CopyLobbyDetailsOptions) -> Dictionary:
-			return IEOS.lobby_interface_copy_lobby_details(options)
+		static func copy_lobby_details_handle(options: CopyLobbyDetailsHandleOptions) -> Dictionary:
+			return IEOS.lobby_interface_copy_lobby_details_handle(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-invite-id]EOS_Lobby_CopyLobbyDetailsHandleByInviteId[/url].
-		static func copy_lobby_details_by_invite_id(options: CopyLobbyDetailsByInviteIdOptions) -> Dictionary:
-			return IEOS.lobby_interface_copy_lobby_details_by_invite_id(options)
+		static func copy_lobby_details_handle_by_invite_id(options: CopyLobbyDetailsHandleByInviteIdOptions) -> Dictionary:
+			return IEOS.lobby_interface_copy_lobby_details_handle_by_invite_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-ui-event-id]EOS_Lobby_CopyLobbyDetailsHandleByUiEventId[/url].
-		static func copy_lobby_details_by_ui_event_id(options: CopyLobbyDetailsByUiEventIdOptions) -> Dictionary:
-			return IEOS.lobby_interface_copy_lobby_details_by_ui_event_id(options)
+		static func copy_lobby_details_handle_by_ui_event_id(options: CopyLobbyDetailsHandleByUiEventIdOptions) -> Dictionary:
+			return IEOS.lobby_interface_copy_lobby_details_handle_by_ui_event_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby]EOS_Lobby_CreateLobby[/url].
 		static func create_lobby(options: CreateLobbyOptions) -> EOSGRequest:
@@ -2076,7 +2076,7 @@ class Lobby:
 			return IEOS.lobby_interface_hard_mute_member(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-is-rtc-room-connected]EOS_Lobby_IsRTCRoomConnected[/url].
-		static func is_rtc_room_connected(options: IsRtcRoomConnectedOptions) -> Dictionary:
+		static func is_rtc_room_connected(options: IsRTCRoomConnectedOptions) -> Dictionary:
 			return IEOS.lobby_interface_is_rtc_room_connected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby]EOS_Lobby_JoinLobby[/url].
@@ -3513,30 +3513,30 @@ class Sessions:
 	const SEARCH_MINSLOTSAVAILABLE: String = "minslotsavailable"
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-active-session-handle-options]EOS_Sessions_CopyActiveSessionHandleOptions[/url].
-	class CopyActiveSessionDetailsOptions extends BaseClass:
+	class CopyActiveSessionHandleOptions extends BaseClass:
 		func _init():
-			super._init("CopyActiveSessionDetailsOptions")
+			super._init("CopyActiveSessionHandleOptions")
 
 		var session_name: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-invite-id-options]EOS_Sessions_CopySessionHandleByInviteIdOptions[/url].
-	class CopySessionDetailsByInviteIdOptions extends BaseClass:
+	class CopySessionHandleByInviteIdOptions extends BaseClass:
 		func _init():
-			super._init("CopySessionDetailsByInviteIdOptions")
+			super._init("CopySessionHandleByInviteIdOptions")
 
 		var invite_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-ui-event-id-options]EOS_Sessions_CopySessionHandleByUiEventIdOptions[/url].
-	class CopySessionDetailsByUiEventIdOptions extends BaseClass:
+	class CopySessionHandleByUiEventIdOptions extends BaseClass:
 		func _init():
-			super._init("CopySessionDetailsByUiEventIdOptions")
+			super._init("CopySessionHandleByUiEventIdOptions")
 
 		var ui_event_id: int
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-for-presence-options]EOS_Sessions_CopySessionHandleForPresenceOptions[/url].
-	class CopySessionDetailsForPresenceOptions extends BaseClass:
+	class CopySessionHandleForPresenceOptions extends BaseClass:
 		func _init():
-			super._init("CopySessionDetailsForPresenceOptions")
+			super._init("CopySessionHandleForPresenceOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 
@@ -3681,20 +3681,20 @@ class Sessions:
 
 	class SessionsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-active-session-handle]EOS_Sessions_CopyActiveSessionHandle[/url].
-		static func copy_active_session_details(options: CopyActiveSessionDetailsOptions) -> Dictionary:
-			return IEOS.sessions_interface_copy_active_session_details(options)
+		static func copy_active_session_handle(options: CopyActiveSessionHandleOptions) -> Dictionary:
+			return IEOS.sessions_interface_copy_active_session_handle(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-by-invite-id]EOS_Sessions_CopySessionHandleByInviteId[/url].
-		static func copy_session_details_by_invite_id(options: CopySessionDetailsByInviteIdOptions) -> Dictionary:
-			return IEOS.sessions_interface_copy_session_details_by_invite_id(options)
+		static func copy_session_handle_by_invite_id(options: CopySessionHandleByInviteIdOptions) -> Dictionary:
+			return IEOS.sessions_interface_copy_session_handle_by_invite_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-by-ui-event-id]EOS_Sessions_CopySessionHandleByUiEventId[/url].
-		static func copy_session_details_by_ui_event_id(options: CopySessionDetailsByUiEventIdOptions) -> Dictionary:
-			return IEOS.sessions_interface_copy_session_details_by_ui_event_id(options)
+		static func copy_session_handle_by_ui_event_id(options: CopySessionHandleByUiEventIdOptions) -> Dictionary:
+			return IEOS.sessions_interface_copy_session_handle_by_ui_event_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-for-presence]EOS_Sessions_CopySessionHandleForPresence[/url].
-		static func copy_session_details_for_presence(options: CopySessionDetailsForPresenceOptions) -> Dictionary:
-			return IEOS.sessions_interface_copy_session_details_for_presence(options)
+		static func copy_session_handle_for_presence(options: CopySessionHandleForPresenceOptions) -> Dictionary:
+			return IEOS.sessions_interface_copy_session_handle_for_presence(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-create-session-modification]EOS_Sessions_CreateSessionModification[/url].
 		static func create_session_modification(options: CreateSessionModificationOptions) -> Dictionary:

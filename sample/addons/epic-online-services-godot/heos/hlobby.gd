@@ -361,9 +361,9 @@ func rtc_send_data_raw(data: PackedByteArray) -> bool:
 #region Private methods
 
 func _copy_lobby_data():
-	var copy_opts = EOS.Lobby.CopyLobbyDetailsOptions.new()
+	var copy_opts = EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
 	copy_opts.lobby_id = lobby_id
-	var copy_ret = EOS.Lobby.LobbyInterface.copy_lobby_details(copy_opts)
+	var copy_ret = EOS.Lobby.LobbyInterface.copy_lobby_details_handle(copy_opts)
 
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy lobby details: result_code=%s" % EOS.result_str(copy_ret))
@@ -543,7 +543,7 @@ func _subscribe_rtc_events():
 	else:
 		did_update = HLog._check_diff_and_set(self, "rtc_room_name", ret.rtc_room_name) or did_update
 	
-	var is_conn_opts = EOS.Lobby.IsRtcRoomConnectedOptions.new()
+	var is_conn_opts = EOS.Lobby.IsRTCRoomConnectedOptions.new()
 	is_conn_opts.lobby_id = lobby_id
 	var is_conn_ret = EOS.Lobby.LobbyInterface.is_rtc_room_connected(is_conn_opts)
 	if not EOS.is_success(is_conn_ret):

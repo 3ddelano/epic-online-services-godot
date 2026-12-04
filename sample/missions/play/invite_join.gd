@@ -19,7 +19,7 @@ func guest_lead() -> String:
 
 
 func how_it_works() -> String:
-	return "[b]send_invite[/b] asks EOS to deliver an invite to another product user. Their game hears about it through [code]lobby_invite_received[/code], copies the lobby with [code]copy_lobby_details_by_invite_id[/code] and joins with [code]join_lobby[/code]. Invites that arrived while the game was not listening can be fetched with [code]query_invites[/code].\n\nOnce both players are members, EOS pushes changes to everyone: [code]lobby_member_status_received[/code] when someone joins, leaves or is promoted, and [code]lobby_update_received[/code] when the owner changes the lobby. Each window re-reads what it needs with [code]copy_lobby_details[/code]."
+	return "[b]send_invite[/b] asks EOS to deliver an invite to another product user. Their game hears about it through [code]lobby_invite_received[/code], copies the lobby with [code]copy_lobby_details_handle_by_invite_id[/code] and joins with [code]join_lobby[/code]. Invites that arrived while the game was not listening can be fetched with [code]query_invites[/code].\n\nOnce both players are members, EOS pushes changes to everyone: [code]lobby_member_status_received[/code] when someone joins, leaves or is promoted, and [code]lobby_update_received[/code] when the owner changes the lobby. Each window re-reads what it needs with [code]copy_lobby_details_handle[/code]."
 
 
 func docs() -> Array:
@@ -166,9 +166,9 @@ func _on_invite_received(data: Dictionary) -> void:
 func _accept_if_ours(invite_id: String) -> void:
 	if _invite_id != "" or _lobby_id != "":
 		return
-	var copy_opts := EOS.Lobby.CopyLobbyDetailsByInviteIdOptions.new()
+	var copy_opts := EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions.new()
 	copy_opts.invite_id = invite_id
-	var copy_ret := EOS.Lobby.LobbyInterface.copy_lobby_details_by_invite_id(copy_opts)
+	var copy_ret := EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(copy_opts)
 	if not ok(copy_ret):
 		return
 	var info: Dictionary = copy_ret.lobby_details.copy_info().lobby_details
@@ -181,9 +181,9 @@ func _accept_if_ours(invite_id: String) -> void:
 func _join() -> void:
 	waiting("join", "Joining")
 	#region join
-	var copy_opts := EOS.Lobby.CopyLobbyDetailsByInviteIdOptions.new()
+	var copy_opts := EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions.new()
 	copy_opts.invite_id = _invite_id
-	var details: EOSGLobbyDetails = EOS.Lobby.LobbyInterface.copy_lobby_details_by_invite_id(copy_opts).lobby_details
+	var details: EOSGLobbyDetails = EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(copy_opts).lobby_details
 	var opts := EOS.Lobby.JoinLobbyOptions.new()
 	opts.lobby_details = details
 	opts.presence_enabled = false
@@ -203,9 +203,9 @@ func _on_lobby_update(data: Dictionary) -> void:
 	if data.lobby_id != _lobby_id:
 		return
 	#region see_map
-	var opts := EOS.Lobby.CopyLobbyDetailsOptions.new()
+	var opts := EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
 	opts.lobby_id = data.lobby_id
-	var details: EOSGLobbyDetails = EOS.Lobby.LobbyInterface.copy_lobby_details(opts).lobby_details
+	var details: EOSGLobbyDetails = EOS.Lobby.LobbyInterface.copy_lobby_details_handle(opts).lobby_details
 	var map_attr := details.copy_attribute_by_key(MAP_KEY)
 	#endregion
 	_refresh_members()
@@ -250,9 +250,9 @@ func _refresh_members() -> void:
 	_members.clear()
 	if _lobby_id == "":
 		return
-	var opts := EOS.Lobby.CopyLobbyDetailsOptions.new()
+	var opts := EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
 	opts.lobby_id = _lobby_id
-	var copy_ret := EOS.Lobby.LobbyInterface.copy_lobby_details(opts)
+	var copy_ret := EOS.Lobby.LobbyInterface.copy_lobby_details_handle(opts)
 	if not ok(copy_ret):
 		return
 	var details: EOSGLobbyDetails = copy_ret.lobby_details

@@ -656,18 +656,18 @@
    }
   },
   {
-   "binding": "EOSGTransaction.get_entitlement_count",
+   "binding": "EOSGTransaction.get_entitlements_count",
    "handle": "EOSGTransaction",
-   "method": "get_entitlement_count",
+   "method": "get_entitlements_count",
    "args": [],
    "expected": {
     "int": 0
    }
   },
   {
-   "binding": "EOSGTransaction.get_id",
+   "binding": "EOSGTransaction.get_transaction_id",
    "handle": "EOSGTransaction",
-   "method": "get_id",
+   "method": "get_transaction_id",
    "args": [],
    "expected": {
     "string": ""
@@ -3071,50 +3071,50 @@
    "args": []
   },
   {
-   "binding": "lobby_interface_copy_lobby_details",
+   "binding": "lobby_interface_copy_lobby_details_handle",
    "path": [
     "Lobby",
     "LobbyInterface",
-    "copy_lobby_details"
+    "copy_lobby_details_handle"
    ],
    "expected": {
     "dict": "InvalidState"
    },
    "options": [
     "Lobby",
-    "CopyLobbyDetailsOptions"
+    "CopyLobbyDetailsHandleOptions"
    ],
    "args": []
   },
   {
-   "binding": "lobby_interface_copy_lobby_details_by_invite_id",
+   "binding": "lobby_interface_copy_lobby_details_handle_by_invite_id",
    "path": [
     "Lobby",
     "LobbyInterface",
-    "copy_lobby_details_by_invite_id"
+    "copy_lobby_details_handle_by_invite_id"
    ],
    "expected": {
     "dict": "InvalidState"
    },
    "options": [
     "Lobby",
-    "CopyLobbyDetailsByInviteIdOptions"
+    "CopyLobbyDetailsHandleByInviteIdOptions"
    ],
    "args": []
   },
   {
-   "binding": "lobby_interface_copy_lobby_details_by_ui_event_id",
+   "binding": "lobby_interface_copy_lobby_details_handle_by_ui_event_id",
    "path": [
     "Lobby",
     "LobbyInterface",
-    "copy_lobby_details_by_ui_event_id"
+    "copy_lobby_details_handle_by_ui_event_id"
    ],
    "expected": {
     "dict": "InvalidState"
    },
    "options": [
     "Lobby",
-    "CopyLobbyDetailsByUiEventIdOptions"
+    "CopyLobbyDetailsHandleByUiEventIdOptions"
    ],
    "args": []
   },
@@ -3242,7 +3242,7 @@
    },
    "options": [
     "Lobby",
-    "IsRtcRoomConnectedOptions"
+    "IsRTCRoomConnectedOptions"
    ],
    "args": []
   },
@@ -4968,66 +4968,66 @@
    "args": []
   },
   {
-   "binding": "sessions_interface_copy_active_session_details",
+   "binding": "sessions_interface_copy_active_session_handle",
    "path": [
     "Sessions",
     "SessionsInterface",
-    "copy_active_session_details"
+    "copy_active_session_handle"
    ],
    "expected": {
     "dict": "InvalidState"
    },
    "options": [
     "Sessions",
-    "CopyActiveSessionDetailsOptions"
+    "CopyActiveSessionHandleOptions"
    ],
    "args": []
   },
   {
-   "binding": "sessions_interface_copy_session_details_by_invite_id",
+   "binding": "sessions_interface_copy_session_handle_by_invite_id",
    "path": [
     "Sessions",
     "SessionsInterface",
-    "copy_session_details_by_invite_id"
+    "copy_session_handle_by_invite_id"
    ],
    "expected": {
     "dict": "InvalidState"
    },
    "options": [
     "Sessions",
-    "CopySessionDetailsByInviteIdOptions"
+    "CopySessionHandleByInviteIdOptions"
    ],
    "args": []
   },
   {
-   "binding": "sessions_interface_copy_session_details_by_ui_event_id",
+   "binding": "sessions_interface_copy_session_handle_by_ui_event_id",
    "path": [
     "Sessions",
     "SessionsInterface",
-    "copy_session_details_by_ui_event_id"
+    "copy_session_handle_by_ui_event_id"
    ],
    "expected": {
     "dict": "InvalidState"
    },
    "options": [
     "Sessions",
-    "CopySessionDetailsByUiEventIdOptions"
+    "CopySessionHandleByUiEventIdOptions"
    ],
    "args": []
   },
   {
-   "binding": "sessions_interface_copy_session_details_for_presence",
+   "binding": "sessions_interface_copy_session_handle_for_presence",
    "path": [
     "Sessions",
     "SessionsInterface",
-    "copy_session_details_for_presence"
+    "copy_session_handle_for_presence"
    ],
    "expected": {
     "dict": "InvalidState"
    },
    "options": [
     "Sessions",
-    "CopySessionDetailsForPresenceOptions"
+    "CopySessionHandleForPresenceOptions"
    ],
    "args": []
   },

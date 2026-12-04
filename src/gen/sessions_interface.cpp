@@ -3,7 +3,7 @@
 
 using namespace godot;
 
-Dictionary IEOS::sessions_interface_copy_active_session_details(Ref<RefCounted> p_options) {
+Dictionary IEOS::sessions_interface_copy_active_session_handle(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
@@ -21,7 +21,7 @@ Dictionary IEOS::sessions_interface_copy_active_session_details(Ref<RefCounted> 
     return ret;
 }
 
-Dictionary IEOS::sessions_interface_copy_session_details_by_invite_id(Ref<RefCounted> p_options) {
+Dictionary IEOS::sessions_interface_copy_session_handle_by_invite_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
@@ -39,7 +39,7 @@ Dictionary IEOS::sessions_interface_copy_session_details_by_invite_id(Ref<RefCou
     return ret;
 }
 
-Dictionary IEOS::sessions_interface_copy_session_details_by_ui_event_id(Ref<RefCounted> p_options) {
+Dictionary IEOS::sessions_interface_copy_session_handle_by_ui_event_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     EOS_Sessions_CopySessionHandleByUiEventIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -55,7 +55,7 @@ Dictionary IEOS::sessions_interface_copy_session_details_by_ui_event_id(Ref<RefC
     return ret;
 }
 
-Dictionary IEOS::sessions_interface_copy_session_details_for_presence(Ref<RefCounted> p_options) {
+Dictionary IEOS::sessions_interface_copy_session_handle_for_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 

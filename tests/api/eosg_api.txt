@@ -172,9 +172,9 @@ class EOS.Leaderboards.QueryLeaderboardDefinitionsOptions extends BaseClass
 class EOS.Leaderboards.QueryLeaderboardRanksOptions extends BaseClass
 class EOS.Leaderboards.QueryLeaderboardUserScoresOptions extends BaseClass
 class EOS.Lobby extends RefCounted
-class EOS.Lobby.CopyLobbyDetailsByInviteIdOptions extends BaseClass
-class EOS.Lobby.CopyLobbyDetailsByUiEventIdOptions extends BaseClass
-class EOS.Lobby.CopyLobbyDetailsOptions extends BaseClass
+class EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions extends BaseClass
+class EOS.Lobby.CopyLobbyDetailsHandleByUiEventIdOptions extends BaseClass
+class EOS.Lobby.CopyLobbyDetailsHandleOptions extends BaseClass
 class EOS.Lobby.CreateLobbyOptions extends BaseClass
 class EOS.Lobby.CreateLobbySearchOptions extends BaseClass
 class EOS.Lobby.DestroyLobbyOptions extends BaseClass
@@ -183,7 +183,7 @@ class EOS.Lobby.GetInviteCountOptions extends BaseClass
 class EOS.Lobby.GetInviteIdByIndexOptions extends BaseClass
 class EOS.Lobby.GetRtcRoomNameOptions extends BaseClass
 class EOS.Lobby.HardMuteMemberOptions extends BaseClass
-class EOS.Lobby.IsRtcRoomConnectedOptions extends BaseClass
+class EOS.Lobby.IsRTCRoomConnectedOptions extends BaseClass
 class EOS.Lobby.JoinLobbyByIdOptions extends BaseClass
 class EOS.Lobby.JoinLobbyOptions extends BaseClass
 class EOS.Lobby.JoinRTCRoomOptions extends BaseClass
@@ -312,10 +312,10 @@ class EOS.Sanctions.GetPlayerSanctionCountOptions extends BaseClass
 class EOS.Sanctions.QueryActivePlayerSanctionsOptions extends BaseClass
 class EOS.Sanctions.SanctionsInterface extends RefCounted
 class EOS.Sessions extends RefCounted
-class EOS.Sessions.CopyActiveSessionDetailsOptions extends BaseClass
-class EOS.Sessions.CopySessionDetailsByInviteIdOptions extends BaseClass
-class EOS.Sessions.CopySessionDetailsByUiEventIdOptions extends BaseClass
-class EOS.Sessions.CopySessionDetailsForPresenceOptions extends BaseClass
+class EOS.Sessions.CopyActiveSessionHandleOptions extends BaseClass
+class EOS.Sessions.CopySessionHandleByInviteIdOptions extends BaseClass
+class EOS.Sessions.CopySessionHandleByUiEventIdOptions extends BaseClass
+class EOS.Sessions.CopySessionHandleForPresenceOptions extends BaseClass
 class EOS.Sessions.CreateSessionModificationOptions extends BaseClass
 class EOS.Sessions.CreateSessionSearchOptions extends BaseClass
 class EOS.Sessions.DestroySessionOptions extends BaseClass
@@ -1362,8 +1362,8 @@ func EOSGTitleStorageFileTransferRequest.cancel_request() -> int
 func EOSGTitleStorageFileTransferRequest.get_file_request_state() -> int
 func EOSGTitleStorageFileTransferRequest.get_filename() -> Dictionary
 func EOSGTransaction.copy_entitlement_by_index(entitlement_index: int) -> Dictionary
-func EOSGTransaction.get_entitlement_count() -> int
-func EOSGTransaction.get_id() -> String
+func EOSGTransaction.get_entitlements_count() -> int
+func EOSGTransaction.get_transaction_id() -> String
 func HAchievementData.get_description() -> String
 func HAchievementData.get_display_name() -> String
 func HAchievementData.get_icon_url() -> String
@@ -1554,9 +1554,9 @@ func IEOS.leaderboards_interface_get_leaderboard_user_score_count(_unnamed_arg0:
 func IEOS.leaderboards_interface_query_leaderboard_definitions(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.leaderboards_interface_query_leaderboard_ranks(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.leaderboards_interface_query_leaderboard_user_scores(_unnamed_arg0: RefCounted) -> EOSGRequest
-func IEOS.lobby_interface_copy_lobby_details(_unnamed_arg0: RefCounted) -> Dictionary
-func IEOS.lobby_interface_copy_lobby_details_by_invite_id(_unnamed_arg0: RefCounted) -> Dictionary
-func IEOS.lobby_interface_copy_lobby_details_by_ui_event_id(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.lobby_interface_copy_lobby_details_handle(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.lobby_interface_copy_lobby_details_handle_by_invite_id(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.lobby_interface_copy_lobby_details_handle_by_ui_event_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.lobby_interface_create_lobby(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.lobby_interface_create_lobby_search(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.lobby_interface_destroy_lobby(_unnamed_arg0: RefCounted) -> EOSGRequest
@@ -1689,10 +1689,10 @@ func IEOS.sanctions_interface_copy_player_sanction_by_index(_unnamed_arg0: RefCo
 func IEOS.sanctions_interface_create_player_sanction_appeal(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sanctions_interface_get_player_sanction_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.sanctions_interface_query_active_player_sanctions(_unnamed_arg0: RefCounted) -> EOSGRequest
-func IEOS.sessions_interface_copy_active_session_details(_unnamed_arg0: RefCounted) -> Dictionary
-func IEOS.sessions_interface_copy_session_details_by_invite_id(_unnamed_arg0: RefCounted) -> Dictionary
-func IEOS.sessions_interface_copy_session_details_by_ui_event_id(_unnamed_arg0: RefCounted) -> Dictionary
-func IEOS.sessions_interface_copy_session_details_for_presence(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.sessions_interface_copy_active_session_handle(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.sessions_interface_copy_session_handle_by_invite_id(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.sessions_interface_copy_session_handle_by_ui_event_id(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.sessions_interface_copy_session_handle_for_presence(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.sessions_interface_create_session_modification(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.sessions_interface_create_session_search(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.sessions_interface_destroy_session(_unnamed_arg0: RefCounted) -> EOSGRequest
@@ -2054,9 +2054,9 @@ static func EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_user_score_co
 static func EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(options: RefCounted) -> EOSGRequest
 static func EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_ranks(options: RefCounted) -> EOSGRequest
 static func EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_user_scores(options: RefCounted) -> EOSGRequest
-static func EOS.Lobby.LobbyInterface.copy_lobby_details(options: RefCounted) -> Dictionary
-static func EOS.Lobby.LobbyInterface.copy_lobby_details_by_invite_id(options: RefCounted) -> Dictionary
-static func EOS.Lobby.LobbyInterface.copy_lobby_details_by_ui_event_id(options: RefCounted) -> Dictionary
+static func EOS.Lobby.LobbyInterface.copy_lobby_details_handle(options: RefCounted) -> Dictionary
+static func EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(options: RefCounted) -> Dictionary
+static func EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_ui_event_id(options: RefCounted) -> Dictionary
 static func EOS.Lobby.LobbyInterface.create_lobby(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.create_lobby_search(options: RefCounted) -> Dictionary
 static func EOS.Lobby.LobbyInterface.destroy_lobby(options: RefCounted) -> EOSGRequest
@@ -2189,10 +2189,10 @@ static func EOS.Sanctions.SanctionsInterface.copy_player_sanction_by_index(optio
 static func EOS.Sanctions.SanctionsInterface.create_player_sanction_appeal(options: RefCounted) -> EOSGRequest
 static func EOS.Sanctions.SanctionsInterface.get_player_sanction_count(options: RefCounted) -> int
 static func EOS.Sanctions.SanctionsInterface.query_active_player_sanctions(options: RefCounted) -> EOSGRequest
-static func EOS.Sessions.SessionsInterface.copy_active_session_details(options: RefCounted) -> Dictionary
-static func EOS.Sessions.SessionsInterface.copy_session_details_by_invite_id(options: RefCounted) -> Dictionary
-static func EOS.Sessions.SessionsInterface.copy_session_details_by_ui_event_id(options: RefCounted) -> Dictionary
-static func EOS.Sessions.SessionsInterface.copy_session_details_for_presence(options: RefCounted) -> Dictionary
+static func EOS.Sessions.SessionsInterface.copy_active_session_handle(options: RefCounted) -> Dictionary
+static func EOS.Sessions.SessionsInterface.copy_session_handle_by_invite_id(options: RefCounted) -> Dictionary
+static func EOS.Sessions.SessionsInterface.copy_session_handle_by_ui_event_id(options: RefCounted) -> Dictionary
+static func EOS.Sessions.SessionsInterface.copy_session_handle_for_presence(options: RefCounted) -> Dictionary
 static func EOS.Sessions.SessionsInterface.create_session_modification(options: RefCounted) -> Dictionary
 static func EOS.Sessions.SessionsInterface.create_session_search(options: RefCounted) -> Dictionary
 static func EOS.Sessions.SessionsInterface.destroy_session(options: RefCounted) -> EOSGRequest
@@ -2580,10 +2580,10 @@ var EOS.Leaderboards.QueryLeaderboardUserScoresOptions.local_user_id: Variant
 var EOS.Leaderboards.QueryLeaderboardUserScoresOptions.start_time: Variant
 var EOS.Leaderboards.QueryLeaderboardUserScoresOptions.stat_info: Array
 var EOS.Leaderboards.QueryLeaderboardUserScoresOptions.user_ids: Array
-var EOS.Lobby.CopyLobbyDetailsByInviteIdOptions.invite_id: String
-var EOS.Lobby.CopyLobbyDetailsByUiEventIdOptions.ui_event_id: int
-var EOS.Lobby.CopyLobbyDetailsOptions.lobby_id: String
-var EOS.Lobby.CopyLobbyDetailsOptions.local_user_id: Variant
+var EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions.invite_id: String
+var EOS.Lobby.CopyLobbyDetailsHandleByUiEventIdOptions.ui_event_id: int
+var EOS.Lobby.CopyLobbyDetailsHandleOptions.lobby_id: String
+var EOS.Lobby.CopyLobbyDetailsHandleOptions.local_user_id: Variant
 var EOS.Lobby.CreateLobbyOptions.allow_invites: bool
 var EOS.Lobby.CreateLobbyOptions.allowed_platform_ids: Array
 var EOS.Lobby.CreateLobbyOptions.bucket_id: String
@@ -2613,8 +2613,8 @@ var EOS.Lobby.HardMuteMemberOptions.hard_mute: bool
 var EOS.Lobby.HardMuteMemberOptions.lobby_id: String
 var EOS.Lobby.HardMuteMemberOptions.local_user_id: Variant
 var EOS.Lobby.HardMuteMemberOptions.target_user_id: String
-var EOS.Lobby.IsRtcRoomConnectedOptions.lobby_id: String
-var EOS.Lobby.IsRtcRoomConnectedOptions.local_user_id: Variant
+var EOS.Lobby.IsRTCRoomConnectedOptions.lobby_id: String
+var EOS.Lobby.IsRTCRoomConnectedOptions.local_user_id: Variant
 var EOS.Lobby.JoinLobbyByIdOptions.crossplay_opt_out: bool
 var EOS.Lobby.JoinLobbyByIdOptions.lobby_id: String
 var EOS.Lobby.JoinLobbyByIdOptions.local_rtc_options: Dictionary
@@ -2843,10 +2843,10 @@ var EOS.Sanctions.CreatePlayerSanctionAppealOptions.reference_id: String
 var EOS.Sanctions.GetPlayerSanctionCountOptions.target_user_id: Variant
 var EOS.Sanctions.QueryActivePlayerSanctionsOptions.local_user_id: Variant
 var EOS.Sanctions.QueryActivePlayerSanctionsOptions.target_user_id: Variant
-var EOS.Sessions.CopyActiveSessionDetailsOptions.session_name: String
-var EOS.Sessions.CopySessionDetailsByInviteIdOptions.invite_id: String
-var EOS.Sessions.CopySessionDetailsByUiEventIdOptions.ui_event_id: int
-var EOS.Sessions.CopySessionDetailsForPresenceOptions.local_user_id: Variant
+var EOS.Sessions.CopyActiveSessionHandleOptions.session_name: String
+var EOS.Sessions.CopySessionHandleByInviteIdOptions.invite_id: String
+var EOS.Sessions.CopySessionHandleByUiEventIdOptions.ui_event_id: int
+var EOS.Sessions.CopySessionHandleForPresenceOptions.local_user_id: Variant
 var EOS.Sessions.CreateSessionModificationOptions.allowed_platform_ids: Array
 var EOS.Sessions.CreateSessionModificationOptions.bucket_id: String
 var EOS.Sessions.CreateSessionModificationOptions.local_user_id: Variant

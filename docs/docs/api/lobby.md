@@ -41,17 +41,17 @@ SDK: [EOS_ELobbyRTCRoomJoinActionType](https://dev.epicgames.com/docs/api-ref/en
 
 ## Functions
 
-### copy_lobby_details
+### copy_lobby_details_handle
 
 ```gdscript
-EOS.Lobby.LobbyInterface.copy_lobby_details(options: CopyLobbyDetailsOptions) -> Dictionary
+EOS.Lobby.LobbyInterface.copy_lobby_details_handle(options: CopyLobbyDetailsHandleOptions) -> Dictionary
 ```
 
-C#: `Lobby.LobbyInterface.CopyLobbyDetails` returns `CopyLobbyDetailsResult`.
+C#: `Lobby.LobbyInterface.CopyLobbyDetailsHandle` returns `CopyLobbyDetailsHandleResult`.
 
 SDK: [EOS_Lobby_CopyLobbyDetailsHandle](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle)
 
-Options: `CopyLobbyDetailsOptions` ([EOS_Lobby_CopyLobbyDetailsHandleOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-options))
+Options: `CopyLobbyDetailsHandleOptions` ([EOS_Lobby_CopyLobbyDetailsHandleOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -65,17 +65,17 @@ Returns:
 | `result_code` | Result |
 | `lobby_details` | EOSGLobbyDetails |
 
-### copy_lobby_details_by_invite_id
+### copy_lobby_details_handle_by_invite_id
 
 ```gdscript
-EOS.Lobby.LobbyInterface.copy_lobby_details_by_invite_id(options: CopyLobbyDetailsByInviteIdOptions) -> Dictionary
+EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(options: CopyLobbyDetailsHandleByInviteIdOptions) -> Dictionary
 ```
 
-C#: `Lobby.LobbyInterface.CopyLobbyDetailsByInviteId` returns `CopyLobbyDetailsByInviteIdResult`.
+C#: `Lobby.LobbyInterface.CopyLobbyDetailsHandleByInviteId` returns `CopyLobbyDetailsHandleByInviteIdResult`.
 
 SDK: [EOS_Lobby_CopyLobbyDetailsHandleByInviteId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-invite-id)
 
-Options: `CopyLobbyDetailsByInviteIdOptions` ([EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-invite-id-options))
+Options: `CopyLobbyDetailsHandleByInviteIdOptions` ([EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-invite-id-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -88,17 +88,17 @@ Returns:
 | `result_code` | Result |
 | `lobby_details` | EOSGLobbyDetails |
 
-### copy_lobby_details_by_ui_event_id
+### copy_lobby_details_handle_by_ui_event_id
 
 ```gdscript
-EOS.Lobby.LobbyInterface.copy_lobby_details_by_ui_event_id(options: CopyLobbyDetailsByUiEventIdOptions) -> Dictionary
+EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_ui_event_id(options: CopyLobbyDetailsHandleByUiEventIdOptions) -> Dictionary
 ```
 
-C#: `Lobby.LobbyInterface.CopyLobbyDetailsByUiEventId` returns `CopyLobbyDetailsByUiEventIdResult`.
+C#: `Lobby.LobbyInterface.CopyLobbyDetailsHandleByUiEventId` returns `CopyLobbyDetailsHandleByUiEventIdResult`.
 
 SDK: [EOS_Lobby_CopyLobbyDetailsHandleByUiEventId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-ui-event-id)
 
-Options: `CopyLobbyDetailsByUiEventIdOptions` ([EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-ui-event-id-options))
+Options: `CopyLobbyDetailsHandleByUiEventIdOptions` ([EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-ui-event-id-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -289,14 +289,14 @@ Completes with:
 ### is_rtc_room_connected
 
 ```gdscript
-EOS.Lobby.LobbyInterface.is_rtc_room_connected(options: IsRtcRoomConnectedOptions) -> Dictionary
+EOS.Lobby.LobbyInterface.is_rtc_room_connected(options: IsRTCRoomConnectedOptions) -> Dictionary
 ```
 
 C#: `Lobby.LobbyInterface.IsRtcRoomConnected` returns `IsRtcRoomConnectedResult`.
 
 SDK: [EOS_Lobby_IsRTCRoomConnected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-is-rtc-room-connected)
 
-Options: `IsRtcRoomConnectedOptions` ([EOS_Lobby_IsRTCRoomConnectedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options))
+Options: `IsRTCRoomConnectedOptions` ([EOS_Lobby_IsRTCRoomConnectedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |

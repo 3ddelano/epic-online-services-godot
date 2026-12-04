@@ -32,7 +32,7 @@ Async calls return a `Request<T>` that you can await directly, also after it com
 Handle classes such as `EOSGLobbyDetails` have typed wrappers too (`EOSG.Lobby.LobbyDetails`), and results that return a handle return the wrapper:
 
 ```csharp
-var details = Lobby.LobbyInterface.CopyLobbyDetails(new Lobby.CopyLobbyDetailsOptions { LobbyId = id }).LobbyDetails;
+var details = Lobby.LobbyInterface.CopyLobbyDetailsHandle(new Lobby.CopyLobbyDetailsHandleOptions { LobbyId = id }).LobbyDetails;
 var info = details?.CopyInfo().LobbyDetails;
 GD.Print(info?.MaxMembers);
 ```

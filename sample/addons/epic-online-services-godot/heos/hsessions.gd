@@ -48,9 +48,9 @@ func update_session_async(p_session: EOSGSessionModification) -> bool:
 func get_active_session(p_session_name: String) -> EOSGActiveSession:
 	_log.debug("Getting active session... session_name=%s" % p_session_name)
 	
-	var opts = EOS.Sessions.CopyActiveSessionDetailsOptions.new()
+	var opts = EOS.Sessions.CopyActiveSessionHandleOptions.new()
 	opts.session_name = p_session_name
-	var ret = EOS.Sessions.SessionsInterface.copy_active_session_details(opts)
+	var ret = EOS.Sessions.SessionsInterface.copy_active_session_handle(opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to get active session: %s" % EOS.result_str(ret))
 		return null
