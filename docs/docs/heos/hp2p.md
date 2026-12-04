@@ -27,7 +27,7 @@ Result of the last call on HP2P that talked to EOS: `EOS.Result.Success` when it
 func get_nat_type_async() -> EOS.P2P.NATType
 ```
 
-Returns the current user's NAT type
+Returns the current user's NAT type, or `EOS.P2P.NATType.Unknown` on failure
 
 ### get_relay_control {#get_relay_control}
 
