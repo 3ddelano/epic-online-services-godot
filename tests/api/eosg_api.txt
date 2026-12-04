@@ -518,6 +518,7 @@ class HLobbyMember extends BaseClass
 class HLog extends RefCounted
 class HLog.HEOSLogger extends RefCounted
 class HLogMessage extends BaseClass
+class HStorageFile extends BaseClass
 class HUtil extends RefCounted
 class IEOS extends Object
 class android_export_plugin.gd extends EditorExportPlugin
@@ -531,6 +532,7 @@ class heos/hp2p.gd extends Node
 class heos/hplatform.gd extends Node
 class heos/hsessions.gd extends Node
 class heos/hstats.gd extends Node
+class heos/hstorage.gd extends Node
 class plugin.gd extends EditorPlugin
 const EOS.Achievements.UNLOCK_TIME_UNDEFINED: int = -1
 const EOS.Connect.CONNECT_TIME_UNDEFINED: int = -1
@@ -2024,6 +2026,17 @@ func heos/hsessions.gd.search_by_attribute_async(attributes: Variant) -> Variant
 func heos/hsessions.gd.update_session_async(p_session: EOSGSessionModification) -> bool
 func heos/hstats.gd.get_stats_async() -> Array
 func heos/hstats.gd.ingest_stat_async(stat_name: String, _ingest_amount: int) -> bool
+func heos/hstorage.gd.copy_async(source_file_name: String, destination_file_name: String) -> bool
+func heos/hstorage.gd.delete_async(file_name: String) -> bool
+func heos/hstorage.gd.exists_async(file_name: String) -> bool
+func heos/hstorage.gd.get_file_async(file_name: String) -> HStorageFile
+func heos/hstorage.gd.list_async() -> Array
+func heos/hstorage.gd.list_title_files_async(tags: PackedStringArray) -> Array
+func heos/hstorage.gd.load_async(file_name: String) -> Variant
+func heos/hstorage.gd.load_bytes_async(file_name: String) -> PackedByteArray
+func heos/hstorage.gd.load_title_file_async(file_name: String) -> PackedByteArray
+func heos/hstorage.gd.save_async(file_name: String, data: Variant) -> bool
+func heos/hstorage.gd.save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool
 signal EOSGFileTransferRequest.file_transfer_progress(data: Dictionary)
 signal EOSGFileTransferRequest.read_file_data(data: Dictionary)
 signal EOSGFileTransferRequest.write_file_data(data: Dictionary)
@@ -2118,6 +2131,7 @@ signal heos/hplatform.gd.log_msg(msg: HLogMessage)
 signal heos/hplatform.gd.operation_failed(operation: String, result_code: EOS.Result)
 signal heos/hplatform.gd.platform_created()
 signal heos/hplatform.gd.platform_initialized()
+signal heos/hstorage.gd.transfer_progressed(file_name: String, bytes_transferred: int, total_bytes: int)
 static func EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: RefCounted = null) -> int
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id(options: RefCounted) -> Dictionary
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(options: RefCounted) -> Dictionary
@@ -2573,6 +2587,7 @@ static func EOS.wait(request: EOSGRequest) -> Dictionary
 static func EOSGMultiplayerPeer.get_local_user_id() -> String
 static func HLobby.make_attribute(key: String, value: Variant, visibility: Variant = 0) -> Dictionary
 static func HLog.logger(clazz_name: String) -> RefCounted
+static func HStorageFile.from_metadata(metadata: Dictionary) -> HStorageFile
 static func IEOS.tick() -> void
 var EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions.achievement_id: String
 var EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions.achievement_index: int
@@ -3391,6 +3406,10 @@ var HLog.HEOSLogger.clazz_name: String
 var HLogMessage.category: String
 var HLogMessage.level: EOS.Logging.LogLevel
 var HLogMessage.message: String
+var HStorageFile.file_name: String
+var HStorageFile.last_modified_time: int
+var HStorageFile.md5_hash: String
+var HStorageFile.size_bytes: int
 var heos/hachievements.gd.last_result: EOS.Result
 var heos/hauth.gd.auth_login_flags: int
 var heos/hauth.gd.auth_login_scope_flags: int
@@ -3421,3 +3440,5 @@ var heos/hplatform.gd.tick_budget_in_milliseconds: int
 var heos/hsessions.gd.last_result: EOS.Result
 var heos/hsessions.gd.max_search_results: Variant
 var heos/hstats.gd.last_result: EOS.Result
+var heos/hstorage.gd.chunk_length_bytes: int
+var heos/hstorage.gd.last_result: EOS.Result
