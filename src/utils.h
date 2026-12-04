@@ -87,21 +87,3 @@ static EOS_ProductUserId eosg_string_to_product_user_id(const char *p_account_id
 }
 
 #include "gen/interface_utils.h"
-
-static Variant eosg_rtc_audio_audio_buffer_to_dict(EOS_RTCAudio_AudioBuffer *audio_buffer) {
-    if (audio_buffer == nullptr) {
-        return Variant();
-    }
-
-    Dictionary ret;
-    ret["frames_count"] = static_cast<int>(audio_buffer->FramesCount);
-    Array frames = Array();
-    const uint32_t samples_count = audio_buffer->FramesCount * audio_buffer->Channels;
-    for (uint32_t i = 0; i < samples_count; i++) {
-        frames.append(audio_buffer->Frames[i]);
-    }
-    ret["frames"] = frames;
-    ret["sample_rate"] = audio_buffer->SampleRate;
-    ret["channels"] = audio_buffer->Channels;
-    return ret;
-}

@@ -8,6 +8,37 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### RTC Audio sends its audio buffer as an `AudioBuffer`
+
+`EOS.RTCAudio.RTCAudioInterface.send_audio()`, `add_notify_audio_before_render()`, `add_notify_audio_before_send()`, `query_input_devices_information()` and `query_output_devices_information()` are generated like the other bindings. `SendAudioOptions` now follows `EOS_RTCAudio_SendAudioOptions`: the samples, sample rate and channel count move from the Options into its `buffer`, an `EOS.RTCAudio.AudioBuffer` named after `EOS_RTCAudio_AudioBuffer`. Its fields keep their names, types and defaults (`sample_rate` 48000, `channels` 1). `send_audio()` returns a `Result`. The `rtc_audio_interface_audio_before_render` and `rtc_audio_interface_audio_before_send` signals, their `buffer` Dictionary (`frames_count`, `frames`, `sample_rate`, `channels`) and the `input_devices` and `output_devices` result keys are unchanged.
+
+```gdscript
+# Before
+var opts := EOS.RTCAudio.SendAudioOptions.new()
+opts.room_name = room_name
+opts.frames = samples
+
+# After
+var buffer := EOS.RTCAudio.AudioBuffer.new()
+buffer.frames = samples
+
+var opts := EOS.RTCAudio.SendAudioOptions.new()
+opts.room_name = room_name
+opts.buffer = buffer
+```
+
+In C#, the device queries take an optional Options object and complete with a typed result, and `SendAudio`, `AddNotifyAudioBeforeRender`, `AddNotifyAudioBeforeSend` and the `AudioBeforeRender` and `AudioBeforeSend` events are new.
+
+| Before | After |
+| --- | --- |
+| `EOS.RTCAudio.SendAudioOptions.frames` | `EOS.RTCAudio.SendAudioOptions.buffer.frames` |
+| `EOS.RTCAudio.SendAudioOptions.sample_rate` | `EOS.RTCAudio.SendAudioOptions.buffer.sample_rate` |
+| `EOS.RTCAudio.SendAudioOptions.channels` | `EOS.RTCAudio.SendAudioOptions.buffer.channels` |
+| `EOS.RTCAudio.SendAudioOptions.local_user_id: String` | `local_user_id`, untyped like the other Options |
+| `EOS.RTCAudio.RTCAudioInterface.send_audio()` returning `int` | `send_audio()` returning `EOS.Result` |
+| C#: `RTCAudio.RTCAudioInterface.QueryInputDevicesInformation()` returning `Request<Data>` | `QueryInputDevicesInformation(RTCAudio.QueryInputDevicesInformationOptions? options = null)` returning `Request<RTCAudio.QueryInputDevicesInformationResult>` |
+| C#: `RTCAudio.RTCAudioInterface.QueryOutputDevicesInformation()` returning `Request<Data>` | `QueryOutputDevicesInformation(RTCAudio.QueryOutputDevicesInformationOptions? options = null)` returning `Request<RTCAudio.QueryOutputDevicesInformationResult>` |
+
 ### Storage file transfers are generated
 
 `EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file()`, `write_file()` and `EOS.TitleStorage.TitleStorageInterface.read_file()` are generated like the other bindings. They keep their names, Options fields, request classes, signals and Dictionary keys, except for the write offset: `write_file()` used to store how many bytes it had sent in `written_buffer_length_bytes` on the caller's `WriteFileOptions`, so two writes started with the same Options object overwrote each other's offset. The offset now lives with the pending request, and `write_file()` keeps the `data` it was called with, so changing `data` on the same Options object for another write no longer changes a write in progress. `read_chunk_length_bytes` and `chunk_length_bytes` are typed `int`, still defaulting to 4096.

@@ -3,6 +3,34 @@
 
 using namespace godot;
 
+int IEOS::widgets_interface_add_notify_sound_before_play(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_Widgets_AddNotifySoundBeforePlayOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_ADDNOTIFYSOUNDBEFOREPLAY_API_LATEST;
+
+    return static_cast<int>(EOS_Widgets_AddNotifySoundBeforePlay(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_SoundBeforePlayCallbackInfo *data) {
+        Dictionary ret;
+
+        if (data->Buffer != nullptr) {
+            Dictionary buffer_dict;
+            buffer_dict["frames_count"] = data->Buffer->FramesCount;
+            buffer_dict["sample_rate"] = data->Buffer->SampleRate;
+            buffer_dict["channels"] = data->Buffer->Channels;
+
+            Array frames = Array();
+            for (uint32_t i = 0; i < data->Buffer->FramesCount * data->Buffer->Channels; i++) {
+                frames.append(data->Buffer->Frames[i]);
+            }
+            buffer_dict["frames"] = frames;
+            ret["buffer"] = buffer_dict;
+        } else {
+            ret["buffer"] = Variant();
+        }
+        IEOS::get_singleton()->emit_signal_deferred("widgets_interface_sound_before_play", ret);
+    }));
+}
+
 int IEOS::widgets_interface_add_notify_widget_changed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     EOS_Widgets_AddNotifyWidgetChangedOptions options;
@@ -28,6 +56,22 @@ int IEOS::widgets_interface_add_notify_widget_deleted(Ref<RefCounted> p_options)
         ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
         IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted", ret);
     }));
+}
+
+Dictionary IEOS::widgets_interface_copy_port_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    EOS_Widgets_CopyPortByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_COPYPORTBYINDEX_API_LATEST;
+    options.PortIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("port_index")));
+
+    EOS_Widgets_Port *outPort = nullptr;
+    EOS_EResult res = EOS_Widgets_CopyPortByIndex(s_widgetsInterface, &options, &outPort);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["port"] = eosg_widgets_port_to_dict_and_release(outPort);
+    return ret;
 }
 
 Dictionary IEOS::widgets_interface_copy_widget_by_index(Ref<RefCounted> p_options) {
@@ -135,6 +179,15 @@ Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options
     return request;
 }
 
+int IEOS::widgets_interface_get_ports_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, 0);
+    EOS_Widgets_GetPortsCountOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_GETPORTSCOUNT_API_LATEST;
+
+    return static_cast<int>(EOS_Widgets_GetPortsCount(s_widgetsInterface, &options));
+}
+
 Dictionary IEOS::widgets_interface_get_room_name(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -208,6 +261,80 @@ Dictionary IEOS::widgets_interface_get_widget_name(Ref<RefCounted> p_options) {
     return ret;
 }
 
+int IEOS::widgets_interface_play_sound(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    Variant p_buffer = p_options->get("buffer");
+    PackedInt32Array buffer_frames = p_buffer.get("frames");
+
+    int buffer_channels = static_cast<int>(p_buffer.get("channels"));
+    if (buffer_channels <= 0) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "buffer.channels must be at least 1.");
+    }
+    if (buffer_frames.size() % buffer_channels != 0) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "buffer.frames must hold the same number of samples for every channel.");
+    }
+    LocalVector<int16_t> buffer_frames_samples;
+    buffer_frames_samples.resize(buffer_frames.size());
+    for (int i = 0; i < buffer_frames.size(); i++) {
+        buffer_frames_samples[i] = static_cast<int16_t>(buffer_frames[i]);
+    }
+
+    EOS_Widgets_SoundBuffer buffer;
+    memset(&buffer, 0, sizeof(buffer));
+    buffer.ApiVersion = EOS_WIDGETS_SOUNDBUFFER_API_LATEST;
+    buffer.Frames = buffer_frames_samples.ptr();
+    buffer.FramesCount = static_cast<uint32_t>(buffer_frames.size() / buffer_channels);
+    buffer.SampleRate = static_cast<uint32_t>(static_cast<int>(p_buffer.get("sample_rate")));
+    buffer.Channels = static_cast<uint32_t>(static_cast<int>(p_buffer.get("channels")));
+
+    EOS_Widgets_PlaySoundOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_PLAYSOUND_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.Buffer = &buffer;
+
+    return static_cast<int>(EOS_Widgets_PlaySound(s_widgetsInterface, &options));
+}
+
+Ref<EOSGRequest> IEOS::widgets_interface_query_ports(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    EOS_Widgets_QueryPortsOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_QUERYPORTS_API_LATEST;
+
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_Widgets_QueryPorts(s_widgetsInterface, &options, begin_request(p_options, request), [](const EOS_Widgets_QueryPortsCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+
+        Array ports;
+        if (data->ResultCode == EOS_EResult::EOS_Success) {
+            EOS_Widgets_GetPortsCountOptions count_options;
+            memset(&count_options, 0, sizeof(count_options));
+            count_options.ApiVersion = EOS_WIDGETS_GETPORTSCOUNT_API_LATEST;
+            uint32_t count = EOS_Widgets_GetPortsCount(IEOS::get_singleton()->s_widgetsInterface, &count_options);
+            for (uint32_t i = 0; i < count; i++) {
+                EOS_Widgets_CopyPortByIndexOptions copy_options;
+                memset(&copy_options, 0, sizeof(copy_options));
+                copy_options.ApiVersion = EOS_WIDGETS_COPYPORTBYINDEX_API_LATEST;
+                copy_options.PortIndex = i;
+                EOS_Widgets_Port *item = nullptr;
+                if (EOS_Widgets_CopyPortByIndex(IEOS::get_singleton()->s_widgetsInterface, &copy_options, &item) == EOS_EResult::EOS_Success) {
+                    ports.append(eosg_widgets_port_to_dict_and_release(item));
+                }
+            }
+        }
+        ret["ports"] = ports;
+        pending.request->complete(ret);
+    });
+
+    return request;
+}
+
 Ref<EOSGWidgetTransfer> IEOS::widgets_interface_read_widget(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -260,6 +387,11 @@ Ref<EOSGWidgetTransfer> IEOS::widgets_interface_read_widget(Ref<RefCounted> p_op
     request->set_internal(request_handle);
 
     return request;
+}
+
+void IEOS::widgets_interface_remove_notify_sound_before_play(int p_notification_id) {
+    ERR_FAIL_NULL(s_widgetsInterface);
+    EOS_Widgets_RemoveNotifySoundBeforePlay(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 void IEOS::widgets_interface_remove_notify_widget_changed(int p_notification_id) {

@@ -7,6 +7,21 @@ class Widgets:
 		Star = 16,
 	}
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-sound-buffer]EOS_Widgets_SoundBuffer[/url].
+	class SoundBuffer extends BaseClass:
+		func _init():
+			super._init("SoundBuffer")
+
+		## Interleaved signed 16-bit samples, [member channels] values per frame
+		var frames: PackedInt32Array
+		var sample_rate: int
+		var channels: int = 1
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-sound-before-play-options]EOS_Widgets_AddNotifySoundBeforePlayOptions[/url].
+	class AddNotifySoundBeforePlayOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifySoundBeforePlayOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-widget-changed-options]EOS_Widgets_AddNotifyWidgetChangedOptions[/url].
 	class AddNotifyWidgetChangedOptions extends BaseClass:
 		func _init():
@@ -16,6 +31,13 @@ class Widgets:
 	class AddNotifyWidgetDeletedOptions extends BaseClass:
 		func _init():
 			super._init("AddNotifyWidgetDeletedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-port-by-index-options]EOS_Widgets_CopyPortByIndexOptions[/url].
+	class CopyPortByIndexOptions extends BaseClass:
+		func _init():
+			super._init("CopyPortByIndexOptions")
+
+		var port_index: int
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options]EOS_Widgets_CopyWidgetByIndexOptions[/url].
 	class CopyWidgetByIndexOptions extends BaseClass:
@@ -46,6 +68,11 @@ class Widgets:
 		## Array of String
 		var shared_with: Array
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-ports-count-options]EOS_Widgets_GetPortsCountOptions[/url].
+	class GetPortsCountOptions extends BaseClass:
+		func _init():
+			super._init("GetPortsCountOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-room-name-options]EOS_Widgets_GetRoomNameOptions[/url].
 	class GetRoomNameOptions extends BaseClass:
 		func _init():
@@ -72,6 +99,19 @@ class Widgets:
 			super._init("GetWidgetNameOptions")
 
 		var widget_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-play-sound-options]EOS_Widgets_PlaySoundOptions[/url].
+	class PlaySoundOptions extends BaseClass:
+		func _init():
+			super._init("PlaySoundOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var buffer: SoundBuffer
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-query-ports-options]EOS_Widgets_QueryPortsOptions[/url].
+	class QueryPortsOptions extends BaseClass:
+		func _init():
+			super._init("QueryPortsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-read-widget-options]EOS_Widgets_ReadWidgetOptions[/url].
 	class ReadWidgetOptions extends BaseClass:
@@ -126,6 +166,10 @@ class Widgets:
 		var pinned: bool
 
 	class WidgetsInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-sound-before-play]EOS_Widgets_AddNotifySoundBeforePlay[/url].
+		static func add_notify_sound_before_play(options: AddNotifySoundBeforePlayOptions = AddNotifySoundBeforePlayOptions.new()) -> int:
+			return IEOS.widgets_interface_add_notify_sound_before_play(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-changed]EOS_Widgets_AddNotifyWidgetChanged[/url].
 		static func add_notify_widget_changed(options: AddNotifyWidgetChangedOptions = AddNotifyWidgetChangedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_changed(options)
@@ -133,6 +177,10 @@ class Widgets:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-deleted]EOS_Widgets_AddNotifyWidgetDeleted[/url].
 		static func add_notify_widget_deleted(options: AddNotifyWidgetDeletedOptions = AddNotifyWidgetDeletedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_deleted(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-port-by-index]EOS_Widgets_CopyPortByIndex[/url].
+		static func copy_port_by_index(options: CopyPortByIndexOptions) -> Dictionary:
+			return IEOS.widgets_interface_copy_port_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-by-index]EOS_Widgets_CopyWidgetByIndex[/url].
 		static func copy_widget_by_index(options: CopyWidgetByIndexOptions) -> Dictionary:
@@ -145,6 +193,10 @@ class Widgets:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-create-widget]EOS_Widgets_CreateWidget[/url].
 		static func create_widget(options: CreateWidgetOptions) -> EOSGRequest:
 			return IEOS.widgets_interface_create_widget(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-ports-count]EOS_Widgets_GetPortsCount[/url].
+		static func get_ports_count(options: GetPortsCountOptions = GetPortsCountOptions.new()) -> int:
+			return IEOS.widgets_interface_get_ports_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-room-name]EOS_Widgets_GetRoomName[/url].
 		static func get_room_name(options: GetRoomNameOptions) -> Dictionary:
@@ -162,10 +214,23 @@ class Widgets:
 		static func get_widget_name(options: GetWidgetNameOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_widget_name(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-play-sound]EOS_Widgets_PlaySound[/url].
+		static func play_sound(options: PlaySoundOptions) -> Result:
+			return IEOS.widgets_interface_play_sound(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-query-ports]EOS_Widgets_QueryPorts[/url].
+		## The result lists the items in [code]ports[/code], copied while the callback runs: the SDK keeps the list only until then, so [method get_ports_count] and [method copy_port_by_index] return nothing once the request completes.
+		static func query_ports(options: QueryPortsOptions = QueryPortsOptions.new()) -> EOSGRequest:
+			return IEOS.widgets_interface_query_ports(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-read-widget]EOS_Widgets_ReadWidget[/url].
 		## The returned request emits [code]read_widget_data[/code] and [code]transfer_progress[/code] during the transfer, then [signal EOSGRequest.completed] once with the result.
 		static func read_widget(options: ReadWidgetOptions) -> EOSGWidgetTransfer:
 			return IEOS.widgets_interface_read_widget(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-sound-before-play]EOS_Widgets_RemoveNotifySoundBeforePlay[/url].
+		static func remove_notify_sound_before_play(notification_id: int) -> void:
+			IEOS.widgets_interface_remove_notify_sound_before_play(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-widget-changed]EOS_Widgets_RemoveNotifyWidgetChanged[/url].
 		static func remove_notify_widget_changed(notification_id: int) -> void:

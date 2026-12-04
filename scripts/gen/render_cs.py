@@ -16,7 +16,7 @@ SCALAR_TYPES = {**dict.fromkeys(STRINGS, ("string", "String")), "bool": ("bool",
                 **dict.fromkeys(("uint32", "int64", "uint64"), ("long", "Long")),
                 **dict.fromkeys(("float", "double"), ("double", "Double")), "vec3f": ("Vector3", "Vector3"), "quat": ("Quaternion", "Quaternion"),
                 **dict.fromkeys(("bytes", "upload"), ("byte[]", "Bytes")), **dict.fromkeys(("string_array", "product_user_id_array"), ("string[]", "Strings")),
-                "uint32_array": ("long[]", "Longs"), **dict.fromkeys(("variant", "union"), ("Variant", "Variant")),
+                "uint32_array": ("long[]", "Longs"), "samples": ("int[]", "Ints"), **dict.fromkeys(("variant", "union"), ("Variant", "Variant")),
                 **dict.fromkeys(("struct", "echo"), ("GDictionary", "Dictionary")),
                 **dict.fromkeys(("struct_array", "array"), ("GDictionary[]", "Dictionaries"))}
 USER_IDS = {"product_user_id": "Runtime.LocalProductUserId", "epic_account_id": "Runtime.LocalEpicAccountId"}
@@ -169,6 +169,9 @@ def _callback_members(names, function):
             continue
         cs_type, reader = _value_type(field.type, names, enum)
         members.append(_property(field.name, cs_type, reader))
+    if function.snapshot:
+        key, cls = function.snapshot.key, names.struct_class(names.structs[function.snapshot.struct])
+        members.append(f'public {cls}[] {pascal(key)} => GetStructs("{key}", d => new {cls}(d));')
     return members
 
 

@@ -150,11 +150,32 @@ class Struct(Kind):
             elif f.type in VECTOR_TYPES:
                 c_type, helper = VECTOR_TYPES[f.type]
                 lines.append(f"{c_type} {n}_{f.name} = {helper}({source});")
+            elif f.type == "samples":
+                lines.append(f"PackedInt32Array {n}_{f.name} = {source};")
         return lines
+
+    def _samples(self, ctx, option, function, field):
+        n, local, channels = option.name, f"{option.name}_{field.name}", f"{option.name}_{snake(field.channels)}"
+        return [
+            f"int {channels} = static_cast<int>({_struct_get(ctx, option, snake(field.channels))});",
+            f"if ({channels} <= 0) {{",
+            f"{INDENT}{_fail_msg(function, f'{n}.{snake(field.channels)} must be at least 1.')}",
+            "}",
+            f"if ({local}.size() % {channels} != 0) {{",
+            f"{INDENT}{_fail_msg(function, f'{n}.{field.name} must hold the same number of samples for every channel.')}",
+            "}",
+            f"LocalVector<int16_t> {local}_samples;",
+            f"{local}_samples.resize({local}.size());",
+            f"for (int i = 0; i < {local}.size(); i++) {{",
+            f"{INDENT}{local}_samples[i] = static_cast<int16_t>({local}[i]);",
+            "}",
+            "",
+        ]
 
     def setup(self, ctx, option, function):
         n, element = option.name, option.element
-        lines = [f"{element.c_type} {n};", f"memset(&{n}, 0, sizeof({n}));"]
+        samples = [line for f in element.fields if f.type == "samples" for line in self._samples(ctx, option, function, f)]
+        lines = [*samples, f"{element.c_type} {n};", f"memset(&{n}, 0, sizeof({n}));"]
         if element.api_version:
             lines.append(f"{n}.ApiVersion = {element.api_version};")
         tags = explicit_tags(element.fields)
@@ -173,6 +194,10 @@ class Struct(Kind):
                 value = _id_value(field.type, local)
             elif field.type in VECTOR_TYPES:
                 value = f"&{local}"
+            elif field.type == "samples":
+                lines += [f"{n}.{field.field} = {local}_samples.ptr();",
+                          f"{n}.{field.count} = static_cast<uint32_t>({local}.size() / {n}_{snake(field.channels)});"]
+                continue
             elif field.type == "variant":
                 tag = _struct_get(ctx, option, snake(field.variant.tag)) if field.variant.explicit else None
                 lines += _variant_assignments(function, n, field.field, field.variant, _struct_get(ctx, option, field.name), f"{local}_string",

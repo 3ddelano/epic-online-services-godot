@@ -5543,6 +5543,38 @@
    "args": []
   },
   {
+   "binding": "rtc_audio_interface_add_notify_audio_before_render",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "add_notify_audio_before_render"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCAudio",
+    "AddNotifyAudioBeforeRenderOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_add_notify_audio_before_send",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "add_notify_audio_before_send"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "RTCAudio",
+    "AddNotifyAudioBeforeSendOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "rtc_audio_interface_add_notify_audio_devices_changed",
    "path": [
     "RTCAudio",
@@ -5671,6 +5703,38 @@
    "args": []
   },
   {
+   "binding": "rtc_audio_interface_query_input_devices_information",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "query_input_devices_information"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "RTCAudio",
+    "QueryInputDevicesInformationOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "rtc_audio_interface_query_output_devices_information",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "query_output_devices_information"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "RTCAudio",
+    "QueryOutputDevicesInformationOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "rtc_audio_interface_register_platform_user",
    "path": [
     "RTCAudio",
@@ -5769,6 +5833,22 @@
    "args": [
     "int"
    ]
+  },
+  {
+   "binding": "rtc_audio_interface_send_audio",
+   "path": [
+    "RTCAudio",
+    "RTCAudioInterface",
+    "send_audio"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "RTCAudio",
+    "SendAudioOptions"
+   ],
+   "args": []
   },
   {
    "binding": "rtc_audio_interface_set_input_device_settings",

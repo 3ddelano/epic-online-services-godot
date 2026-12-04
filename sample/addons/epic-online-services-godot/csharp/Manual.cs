@@ -44,18 +44,6 @@ public static partial class AntiCheatClient
     }
 }
 
-public static partial class RTCAudio
-{
-    public static partial class RTCAudioInterface
-    {
-        public static Request<Data> QueryInputDevicesInformation() =>
-            new(Native.CallStatic("RTCAudio", "RTCAudioInterface", "query_input_devices_information"), result => new Data(result));
-
-        public static Request<Data> QueryOutputDevicesInformation() =>
-            new(Native.CallStatic("RTCAudio", "RTCAudioInterface", "query_output_devices_information"), result => new Data(result));
-    }
-}
-
 public static partial class Lobby
 {
     public static partial class LobbyInterface

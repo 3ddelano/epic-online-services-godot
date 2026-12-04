@@ -186,6 +186,7 @@ def _call_and_return(ctx, function):
         "IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);",
         "ERR_FAIL_NULL(pending.request);",
         *fields,
+        *(_snapshot_lines(ctx, function.snapshot) if function.snapshot else []),
         "pending.request->complete(ret);",
     ]
     if function.kind == "transfer":
@@ -211,6 +212,30 @@ def _call_and_return(ctx, function):
         "",
         "return request;",
     ]
+
+
+def _snapshot_lines(ctx, snapshot):
+    handle, key = f"IEOS::get_singleton()->{ctx.handle}", snapshot.key
+    copy = [
+        f"{snapshot.copy_options} copy_options;",
+        "memset(&copy_options, 0, sizeof(copy_options));",
+        f"copy_options.ApiVersion = {snapshot.copy_api_version};",
+        f"copy_options.{snapshot.index} = i;",
+        f"{snapshot.struct} *item = nullptr;",
+        f"if ({snapshot.copy}({handle}, &copy_options, &item) == EOS_EResult::EOS_Success) {{",
+        f"{INDENT}{key}.append({snapshot.converter}(item));",
+        "}",
+    ]
+    read = [
+        f"{snapshot.count_options} count_options;",
+        "memset(&count_options, 0, sizeof(count_options));",
+        f"count_options.ApiVersion = {snapshot.count_api_version};",
+        f"{snapshot.count_type} count = {snapshot.count}({handle}, &count_options);",
+        f"for ({snapshot.count_type} i = 0; i < count; i++) {{",
+        *_indent(copy),
+        "}",
+    ]
+    return ["", f"Array {key};", "if (data->ResultCode == EOS_EResult::EOS_Success) {", *_indent(read), "}", f'ret["{key}"] = {key};']
 
 
 def _chunk(chunk):
@@ -397,11 +422,11 @@ def _struct_value(field, source):
     return _to_variant(field.type, source)
 
 
-def _array_lines(target, key, count, source, index, item):
+def _array_lines(target, key, count, source, index, item, index_type="int"):
     return [
         "",
         f"Array {key} = Array();",
-        f"for (int {index} = 0; {index} < {count}; {index}++) {{",
+        f"for ({index_type} {index} = 0; {index} < {count}; {index}++) {{",
         f"{INDENT}{key}.append({item.format(f'{source}[{index}]')});",
         "}",
         f'{target}["{key}"] = {key};',
@@ -433,7 +458,9 @@ def _struct_array_lines(target, key, item, count, source, fields):
 def _item_lines(target, fields, base, index):
     lines = []
     for f in fields:
-        if f.type in ARRAY_ITEMS:
+        if f.type == "samples":
+            lines += _array_lines(target, f.key, f"{base}{f.count} * {base}{f.channels}", f"{base}{f.field}", index, "{}", "uint32_t")
+        elif f.type in ARRAY_ITEMS:
             lines += _array_lines(target, f.key, f"{base}{f.count}", f"{base}{f.field}", index, ARRAY_ITEMS[f.type])
         elif f.type == "variant":
             lines += _variant_lines(target, f, base)

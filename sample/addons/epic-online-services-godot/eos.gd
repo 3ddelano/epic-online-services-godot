@@ -4867,6 +4867,17 @@ class RTCAudio:
 		Failed = 2,
 	}
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-audio-buffer]EOS_RTCAudio_AudioBuffer[/url].
+	class AudioBuffer extends BaseClass:
+		func _init():
+			super._init("AudioBuffer")
+
+		## Interleaved signed 16-bit samples, [member channels] values per frame
+		var frames: PackedInt32Array
+		var sample_rate: int = 48000
+		var channels: int = 1
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-render-options]EOS_RTCAudio_AddNotifyAudioBeforeRenderOptions[/url].
 	class AddNotifyAudioBeforeRenderOptions extends BaseClass:
 		func _init():
 			super._init("AddNotifyAudioBeforeRenderOptions")
@@ -4875,31 +4886,13 @@ class RTCAudio:
 		var room_name: String
 		var unmixed_audio: bool
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-send-options]EOS_RTCAudio_AddNotifyAudioBeforeSendOptions[/url].
 	class AddNotifyAudioBeforeSendOptions extends BaseClass:
 		func _init():
 			super._init("AddNotifyAudioBeforeSendOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
-
-	class SendAudioOptions extends BaseClass:
-		func _init():
-			super._init("SendAudioOptions")
-
-		var local_user_id: String = EOSGRuntime.local_product_user_id
-		var room_name: String
-		var frames: PackedInt32Array ## Interleaved signed 16-bit samples, [member channels] values per frame
-		var sample_rate = 48000
-		var channels = 1
-
-	class QueryInputDevicesInformationOptions extends BaseClass:
-		func _init():
-			super._init("QueryInputDevicesInformationOptions")
-
-
-	class QueryOutputDevicesInformationOptions extends BaseClass:
-		func _init():
-			super._init("QueryOutputDevicesInformationOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-devices-changed-options]EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions[/url].
 	class AddNotifyAudioDevicesChangedOptions extends BaseClass:
@@ -4954,12 +4947,31 @@ class RTCAudio:
 		func _init():
 			super._init("GetOutputDevicesCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-query-input-devices-information-options]EOS_RTCAudio_QueryInputDevicesInformationOptions[/url].
+	class QueryInputDevicesInformationOptions extends BaseClass:
+		func _init():
+			super._init("QueryInputDevicesInformationOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-query-output-devices-information-options]EOS_RTCAudio_QueryOutputDevicesInformationOptions[/url].
+	class QueryOutputDevicesInformationOptions extends BaseClass:
+		func _init():
+			super._init("QueryOutputDevicesInformationOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-register-platform-user-options]EOS_RTCAudio_RegisterPlatformUserOptions[/url].
 	class RegisterPlatformUserOptions extends BaseClass:
 		func _init():
 			super._init("RegisterPlatformUserOptions")
 
 		var platform_user_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-send-audio-options]EOS_RTCAudio_SendAudioOptions[/url].
+	class SendAudioOptions extends BaseClass:
+		func _init():
+			super._init("SendAudioOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var room_name: String
+		var buffer: AudioBuffer
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-input-device-settings-options]EOS_RTCAudio_SetInputDeviceSettingsOptions[/url].
 	class SetInputDeviceSettingsOptions extends BaseClass:
@@ -5033,9 +5045,11 @@ class RTCAudio:
 		var volume: float
 
 	class RTCAudioInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render]EOS_RTCAudio_AddNotifyAudioBeforeRender[/url].
 		static func add_notify_audio_before_render(options: AddNotifyAudioBeforeRenderOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_render(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send]EOS_RTCAudio_AddNotifyAudioBeforeSend[/url].
 		static func add_notify_audio_before_send(options: AddNotifyAudioBeforeSendOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_send(options)
 
@@ -5071,13 +5085,13 @@ class RTCAudio:
 		static func get_output_devices_count(options: GetOutputDevicesCountOptions = GetOutputDevicesCountOptions.new()) -> int:
 			return IEOS.rtc_audio_interface_get_output_devices_count(options)
 
-		## Returns an [EOSGRequest] whose result lists the devices in [code]input_devices[/code], an Array of Dictionaries with [code]default_device[/code], [code]device_id[/code] and [code]device_name[/code].
-		## The SDK keeps the list only while its callback runs, so [method get_input_devices_count] and [method copy_input_device_information_by_index] return nothing once the request completes.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-input-devices-information]EOS_RTCAudio_QueryInputDevicesInformation[/url].
+		## The result lists the items in [code]input_devices[/code], copied while the callback runs: the SDK keeps the list only until then, so [method get_input_devices_count] and [method copy_input_device_information_by_index] return nothing once the request completes.
 		static func query_input_devices_information(options: QueryInputDevicesInformationOptions = QueryInputDevicesInformationOptions.new()) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_query_input_devices_information(options)
 
-		## Returns an [EOSGRequest] whose result lists the devices in [code]output_devices[/code], an Array of Dictionaries with [code]default_device[/code], [code]device_id[/code] and [code]device_name[/code].
-		## The SDK keeps the list only while its callback runs, so [method get_output_devices_count] and [method copy_output_device_information_by_index] return nothing once the request completes.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-output-devices-information]EOS_RTCAudio_QueryOutputDevicesInformation[/url].
+		## The result lists the items in [code]output_devices[/code], copied while the callback runs: the SDK keeps the list only until then, so [method get_output_devices_count] and [method copy_output_device_information_by_index] return nothing once the request completes.
 		static func query_output_devices_information(options: QueryOutputDevicesInformationOptions = QueryOutputDevicesInformationOptions.new()) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_query_output_devices_information(options)
 
@@ -5109,7 +5123,8 @@ class RTCAudio:
 		static func remove_notify_participant_updated(notification_id: int) -> void:
 			IEOS.rtc_audio_interface_remove_notify_participant_updated(notification_id)
 
-		static func send_audio(options: SendAudioOptions) -> int:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-send-audio]EOS_RTCAudio_SendAudio[/url].
+		static func send_audio(options: SendAudioOptions) -> Result:
 			return IEOS.rtc_audio_interface_send_audio(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-input-device-settings]EOS_RTCAudio_SetInputDeviceSettings[/url].

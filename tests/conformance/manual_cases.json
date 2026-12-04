@@ -10,11 +10,6 @@
   {"binding": "platform_interface_initialize", "skip": "initializes the SDK, which the sample does once per process"},
   {"binding": "platform_interface_release", "skip": "releases the platform this test runs without"},
   {"binding": "platform_interface_shutdown", "skip": "shuts the SDK down for the rest of the process"},
-  {"binding": "rtc_audio_interface_add_notify_audio_before_render", "path": ["RTCAudio", "RTCAudioInterface", "add_notify_audio_before_render"], "options": ["RTCAudio", "AddNotifyAudioBeforeRenderOptions"], "args": [], "expected": {"int": 0}},
-  {"binding": "rtc_audio_interface_add_notify_audio_before_send", "path": ["RTCAudio", "RTCAudioInterface", "add_notify_audio_before_send"], "options": ["RTCAudio", "AddNotifyAudioBeforeSendOptions"], "args": [], "expected": {"int": 0}},
-  {"binding": "rtc_audio_interface_query_input_devices_information", "path": ["RTCAudio", "RTCAudioInterface", "query_input_devices_information"], "options": ["RTCAudio", "QueryInputDevicesInformationOptions"], "args": [], "expected": {"request": "InvalidState"}},
-  {"binding": "rtc_audio_interface_query_output_devices_information", "path": ["RTCAudio", "RTCAudioInterface", "query_output_devices_information"], "options": ["RTCAudio", "QueryOutputDevicesInformationOptions"], "args": [], "expected": {"request": "InvalidState"}},
-  {"binding": "rtc_audio_interface_send_audio", "path": ["RTCAudio", "RTCAudioInterface", "send_audio"], "options": ["RTCAudio", "SendAudioOptions"], "args": [], "expected": {"result": "InvalidState"}},
   {"binding": "tick", "skip": "runtime.gd already calls it every frame"}
  ]
 }

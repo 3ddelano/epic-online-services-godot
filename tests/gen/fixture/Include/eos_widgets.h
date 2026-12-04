@@ -21,6 +21,12 @@
 #define EOS_WIDGETDETAILS_ADDPARTS_API_LATEST 1
 #define EOS_WIDGETDETAILS_PART_API_LATEST 1
 #define EOS_WIDGETDETAILS_SETATTRIBUTE_API_LATEST 1
+#define EOS_WIDGETS_SOUNDBUFFER_API_LATEST 1
+#define EOS_WIDGETS_PLAYSOUND_API_LATEST 1
+#define EOS_WIDGETS_ADDNOTIFYSOUNDBEFOREPLAY_API_LATEST 1
+#define EOS_WIDGETS_QUERYPORTS_API_LATEST 1
+#define EOS_WIDGETS_GETPORTSCOUNT_API_LATEST 1
+#define EOS_WIDGETS_COPYPORTBYINDEX_API_LATEST 1
 
 typedef struct EOS_PlatformHandle *EOS_HPlatform;
 typedef struct EOS_WidgetsHandle *EOS_HWidgets;
@@ -126,6 +132,28 @@ EOS_STRUCT(EOS_Widgets_WriteWidgetCallbackInfo, (EOS_EResult ResultCode; void *C
 
 EOS_DECLARE_CALLBACK(EOS_Widgets_OnWriteWidgetCompleteCallback, const EOS_Widgets_WriteWidgetCallbackInfo *Data);
 
+EOS_STRUCT(EOS_Widgets_SoundBuffer, (int32_t ApiVersion; int16_t * Frames; uint32_t FramesCount; uint32_t SampleRate; uint32_t Channels;));
+
+EOS_STRUCT(EOS_Widgets_PlaySoundOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId; EOS_Widgets_SoundBuffer * Buffer;));
+
+EOS_STRUCT(EOS_Widgets_AddNotifySoundBeforePlayOptions, (int32_t ApiVersion;));
+
+EOS_STRUCT(EOS_Widgets_SoundBeforePlayCallbackInfo, (void *ClientData; EOS_Widgets_SoundBuffer * Buffer;));
+
+EOS_DECLARE_CALLBACK(EOS_Widgets_OnSoundBeforePlayCallback, const EOS_Widgets_SoundBeforePlayCallbackInfo *Data);
+
+EOS_STRUCT(EOS_Widgets_QueryPortsOptions, (int32_t ApiVersion;));
+
+EOS_STRUCT(EOS_Widgets_QueryPortsCallbackInfo, (EOS_EResult ResultCode; void *ClientData;));
+
+EOS_DECLARE_CALLBACK(EOS_Widgets_OnQueryPortsCallback, const EOS_Widgets_QueryPortsCallbackInfo *Data);
+
+EOS_STRUCT(EOS_Widgets_GetPortsCountOptions, (int32_t ApiVersion;));
+
+EOS_STRUCT(EOS_Widgets_CopyPortByIndexOptions, (int32_t ApiVersion; uint32_t PortIndex;));
+
+EOS_STRUCT(EOS_Widgets_Port, (int32_t ApiVersion; const char *PortName;));
+
 EOS_STRUCT(EOS_Widgets_CopyWidgetDetailsHandleOptions, (int32_t ApiVersion; EOS_WidgetId WidgetId;));
 
 EOS_STRUCT(EOS_Widgets_OldThingOptions, (int32_t ApiVersion;));
@@ -187,5 +215,23 @@ EOS_DECLARE_FUNC(EOS_EResult)
 EOS_WidgetDetails_SetAttribute(EOS_HWidgetDetails Handle, const EOS_WidgetDetails_SetAttributeOptions *Options);
 EOS_DECLARE_FUNC(void)
 EOS_WidgetDetails_Release(EOS_HWidgetDetails WidgetDetailsHandle);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_Widgets_PlaySound(EOS_HWidgets Handle, const EOS_Widgets_PlaySoundOptions *Options);
+/**
+ * Register for sounds about to play.
+ * The delegate may be called from a thread other than the one from which the SDK is ticking.
+ */
+EOS_DECLARE_FUNC(EOS_NotificationId)
+EOS_Widgets_AddNotifySoundBeforePlay(EOS_HWidgets Handle, const EOS_Widgets_AddNotifySoundBeforePlayOptions *Options, void *ClientData, const EOS_Widgets_OnSoundBeforePlayCallback NotificationFn);
+EOS_DECLARE_FUNC(void)
+EOS_Widgets_RemoveNotifySoundBeforePlay(EOS_HWidgets Handle, EOS_NotificationId InId);
+EOS_DECLARE_FUNC(void)
+EOS_Widgets_QueryPorts(EOS_HWidgets Handle, const EOS_Widgets_QueryPortsOptions *Options, void *ClientData, const EOS_Widgets_OnQueryPortsCallback CompletionDelegate);
+EOS_DECLARE_FUNC(uint32_t)
+EOS_Widgets_GetPortsCount(EOS_HWidgets Handle, const EOS_Widgets_GetPortsCountOptions *Options);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_Widgets_CopyPortByIndex(EOS_HWidgets Handle, const EOS_Widgets_CopyPortByIndexOptions *Options, EOS_Widgets_Port **OutPort);
+EOS_DECLARE_FUNC(void)
+EOS_Widgets_Port_Release(EOS_Widgets_Port *Port);
 EOS_DECLARE_FUNC(EOS_HWidgets)
 EOS_Platform_GetWidgetsInterface(EOS_HPlatform Handle);

@@ -49,6 +49,49 @@ public static partial class RTCAudio
         public string DeviceName => GetString("device_name");
     }
 
+    public sealed class AudioBuffer : Options
+    {
+        public AudioBuffer() : base("RTCAudio", "AudioBuffer") { }
+        internal AudioBuffer(GodotObject native) : base(native) { }
+        public int[] Frames { get => GetInts("frames"); set => Set("frames", value); }
+        public long SampleRate { get => GetLong("sample_rate"); set => Set("sample_rate", value); }
+        public long Channels { get => GetLong("channels"); set => Set("channels", value); }
+    }
+
+    public sealed class AudioBeforeRenderInfo : Data
+    {
+        public AudioBeforeRenderInfo(GDictionary raw) : base(raw) { }
+        public string LocalUserId => GetString("local_user_id");
+        public string RoomName => GetString("room_name");
+        public GDictionary Buffer => GetDictionary("buffer");
+        public string ParticipantId => GetString("participant_id");
+    }
+
+    public sealed class AddNotifyAudioBeforeRenderOptions : Options
+    {
+        public AddNotifyAudioBeforeRenderOptions() : base("RTCAudio", "AddNotifyAudioBeforeRenderOptions") { }
+        internal AddNotifyAudioBeforeRenderOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
+        public bool UnmixedAudio { get => GetBool("unmixed_audio"); set => Set("unmixed_audio", value); }
+    }
+
+    public sealed class AudioBeforeSendInfo : Data
+    {
+        public AudioBeforeSendInfo(GDictionary raw) : base(raw) { }
+        public string LocalUserId => GetString("local_user_id");
+        public string RoomName => GetString("room_name");
+        public GDictionary Buffer => GetDictionary("buffer");
+    }
+
+    public sealed class AddNotifyAudioBeforeSendOptions : Options
+    {
+        public AddNotifyAudioBeforeSendOptions() : base("RTCAudio", "AddNotifyAudioBeforeSendOptions") { }
+        internal AddNotifyAudioBeforeSendOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
+    }
+
     public sealed class AudioDevicesChangedInfo : Data
     {
         public AudioDevicesChangedInfo(GDictionary raw) : base(raw) { }
@@ -148,6 +191,30 @@ public static partial class RTCAudio
         internal GetOutputDevicesCountOptions(GodotObject native) : base(native) { }
     }
 
+    public sealed class QueryInputDevicesInformationOptions : Options
+    {
+        public QueryInputDevicesInformationOptions() : base("RTCAudio", "QueryInputDevicesInformationOptions") { }
+        internal QueryInputDevicesInformationOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class QueryInputDevicesInformationResult : Data
+    {
+        public QueryInputDevicesInformationResult(GDictionary raw) : base(raw) { }
+        public InputDeviceInformation[] InputDevices => GetStructs("input_devices", d => new InputDeviceInformation(d));
+    }
+
+    public sealed class QueryOutputDevicesInformationOptions : Options
+    {
+        public QueryOutputDevicesInformationOptions() : base("RTCAudio", "QueryOutputDevicesInformationOptions") { }
+        internal QueryOutputDevicesInformationOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class QueryOutputDevicesInformationResult : Data
+    {
+        public QueryOutputDevicesInformationResult(GDictionary raw) : base(raw) { }
+        public OutputDeviceInformation[] OutputDevices => GetStructs("output_devices", d => new OutputDeviceInformation(d));
+    }
+
     public sealed class RegisterPlatformUserOptions : Options
     {
         public RegisterPlatformUserOptions() : base("RTCAudio", "RegisterPlatformUserOptions") { }
@@ -159,6 +226,15 @@ public static partial class RTCAudio
     {
         public RegisterPlatformUserResult(GDictionary raw) : base(raw) { }
         public string PlatformUserId => GetString("platform_user_id");
+    }
+
+    public sealed class SendAudioOptions : Options
+    {
+        public SendAudioOptions() : base("RTCAudio", "SendAudioOptions") { }
+        internal SendAudioOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
+        public AudioBuffer? Buffer { get => GetObject("buffer", o => new AudioBuffer(o)); set => SetObject("buffer", value); }
     }
 
     public sealed class SetInputDeviceSettingsOptions : Options
@@ -294,6 +370,10 @@ public static partial class RTCAudio
 
     public static partial class RTCAudioInterface
     {
+        public static event Action<AudioBeforeRenderInfo> AudioBeforeRender { add => Signals.Add("rtc_audio_interface_audio_before_render", value, d => new AudioBeforeRenderInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_before_render", value); }
+        public static long AddNotifyAudioBeforeRender(AddNotifyAudioBeforeRenderOptions options) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_before_render", options.Native).AsInt64();
+        public static event Action<AudioBeforeSendInfo> AudioBeforeSend { add => Signals.Add("rtc_audio_interface_audio_before_send", value, d => new AudioBeforeSendInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_before_send", value); }
+        public static long AddNotifyAudioBeforeSend(AddNotifyAudioBeforeSendOptions options) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_before_send", options.Native).AsInt64();
         public static event Action<AudioDevicesChangedInfo> AudioDevicesChanged { add => Signals.Add("rtc_audio_interface_audio_devices_changed", value, d => new AudioDevicesChangedInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_devices_changed", value); }
         public static long AddNotifyAudioDevicesChanged(AddNotifyAudioDevicesChangedOptions? options = null) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_devices_changed", (options ?? new AddNotifyAudioDevicesChangedOptions()).Native).AsInt64();
         public static event Action<AudioInputStateInfo> AudioInputState { add => Signals.Add("rtc_audio_interface_audio_input_state", value, d => new AudioInputStateInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_input_state", value); }
@@ -306,6 +386,8 @@ public static partial class RTCAudio
         public static CopyOutputDeviceInformationByIndexResult CopyOutputDeviceInformationByIndex(CopyOutputDeviceInformationByIndexOptions options) => new CopyOutputDeviceInformationByIndexResult(Native.CallStatic("RTCAudio", "RTCAudioInterface", "copy_output_device_information_by_index", options.Native).AsGodotDictionary());
         public static long GetInputDevicesCount(GetInputDevicesCountOptions? options = null) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "get_input_devices_count", (options ?? new GetInputDevicesCountOptions()).Native).AsInt64();
         public static long GetOutputDevicesCount(GetOutputDevicesCountOptions? options = null) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "get_output_devices_count", (options ?? new GetOutputDevicesCountOptions()).Native).AsInt64();
+        public static Request<QueryInputDevicesInformationResult> QueryInputDevicesInformation(QueryInputDevicesInformationOptions? options = null) => new Request<QueryInputDevicesInformationResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "query_input_devices_information", (options ?? new QueryInputDevicesInformationOptions()).Native), d => new QueryInputDevicesInformationResult(d));
+        public static Request<QueryOutputDevicesInformationResult> QueryOutputDevicesInformation(QueryOutputDevicesInformationOptions? options = null) => new Request<QueryOutputDevicesInformationResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "query_output_devices_information", (options ?? new QueryOutputDevicesInformationOptions()).Native), d => new QueryOutputDevicesInformationResult(d));
         public static Request<RegisterPlatformUserResult> RegisterPlatformUser(RegisterPlatformUserOptions options) => new Request<RegisterPlatformUserResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "register_platform_user", options.Native), d => new RegisterPlatformUserResult(d));
         public static void RemoveNotifyAudioBeforeRender(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_before_render", notificationId);
         public static void RemoveNotifyAudioBeforeSend(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_before_send", notificationId);
@@ -313,6 +395,7 @@ public static partial class RTCAudio
         public static void RemoveNotifyAudioInputState(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_input_state", notificationId);
         public static void RemoveNotifyAudioOutputState(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_output_state", notificationId);
         public static void RemoveNotifyParticipantUpdated(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_participant_updated", notificationId);
+        public static Result SendAudio(SendAudioOptions options) => (Result)Native.CallStatic("RTCAudio", "RTCAudioInterface", "send_audio", options.Native).AsInt64();
         public static Request<SetInputDeviceSettingsResult> SetInputDeviceSettings(SetInputDeviceSettingsOptions options) => new Request<SetInputDeviceSettingsResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "set_input_device_settings", options.Native), d => new SetInputDeviceSettingsResult(d));
         public static Request<SetOutputDeviceSettingsResult> SetOutputDeviceSettings(SetOutputDeviceSettingsOptions options) => new Request<SetOutputDeviceSettingsResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "set_output_device_settings", options.Native), d => new SetOutputDeviceSettingsResult(d));
         public static Request<UnregisterPlatformUserResult> UnregisterPlatformUser(UnregisterPlatformUserOptions options) => new Request<UnregisterPlatformUserResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "unregister_platform_user", options.Native), d => new UnregisterPlatformUserResult(d));

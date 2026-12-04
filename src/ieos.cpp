@@ -18,16 +18,9 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(platform_interface_initialize);
     IEOS_BIND_METHOD(platform_interface_release);
     IEOS_BIND_METHOD(platform_interface_shutdown);
-    IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_render);
-    IEOS_BIND_METHOD(rtc_audio_interface_add_notify_audio_before_send);
-    IEOS_BIND_METHOD(rtc_audio_interface_query_input_devices_information);
-    IEOS_BIND_METHOD(rtc_audio_interface_query_output_devices_information);
-    IEOS_BIND_METHOD(rtc_audio_interface_send_audio);
 
     ADD_SIGNAL(MethodInfo("logging_interface_log_message", PropertyInfo(Variant::DICTIONARY, "log_message")));
 #include "gen/interface_bind_signals.h"
-    IEOS_BIND_SIGNAL(rtc_audio_interface_audio_before_render);
-    IEOS_BIND_SIGNAL(rtc_audio_interface_audio_before_send);
 }
 
 void *IEOS::begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGRequest> &p_request, const PackedByteArray &p_upload) {
