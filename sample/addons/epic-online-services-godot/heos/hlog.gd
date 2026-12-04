@@ -13,28 +13,20 @@ enum LogLevel {
 	VERBOSE,
 }
 
+const _LOG_LEVEL_META := &"hlog_log_level"
+const _DEFAULT_LOG_LEVEL := LogLevel.INFO
+
 ## Current log level
-static var log_level = LogLevel.INFO
+static var log_level: LogLevel:
+	set(value):
+		Engine.set_meta(_LOG_LEVEL_META, value)
+	get:
+		return Engine.get_meta(_LOG_LEVEL_META, _DEFAULT_LOG_LEVEL)
 
 
 ## Returns a new logger for the given class name
 static func logger(clazz_name: String) -> HEOSLogger:
 	return HEOSLogger.new(clazz_name)
-
-
-static func _log_level_str(level: LogLevel) -> String:
-	match level:
-		LogLevel.VERBOSE:
-			return "VERBOSE"
-		LogLevel.DEBUG:
-			return "DEBUG"
-		LogLevel.INFO:
-			return "INFO"
-		LogLevel.WARN:
-			return "WARN"
-		LogLevel.ERROR:
-			return "ERROR"
-	return ""
 
 
 static func _check_diff_and_set(p_obj: Object, p_key, p_value, p_name = "") -> bool:
@@ -109,7 +101,7 @@ class HEOSLogger extends RefCounted:
 		_log(LogLevel.ERROR, msg)
 	
 	func _log(level: LogLevel, msg: String) -> void:
-		if level <= HLog.log_level:
+		if level <= Engine.get_meta(_LOG_LEVEL_META, _DEFAULT_LOG_LEVEL):
 			var timestamp = Time.get_datetime_string_from_system(true, true)
-			print("%s [%s] [%s] %s" % [timestamp, HLog._log_level_str(level), clazz_name, msg])
+			print("%s [%s] [%s] %s" % [timestamp, LogLevel.find_key(level), clazz_name, msg])
 	

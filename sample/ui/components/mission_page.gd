@@ -7,6 +7,7 @@ var mission: Mission
 var info: Dictionary
 var _script_path := ""
 var _code_step: StepRow
+var _snippets := Snippets.new()
 
 @onready var _title: Label = %Title
 @onready var _meta: HBoxContainer = %Meta
@@ -249,8 +250,8 @@ func _snippet(region: String) -> String:
 		return ""
 	if "::" in region:
 		var parts := region.split("::", true, 1)
-		return Snippets.extract(parts[0], parts[1])
-	return Snippets.extract(_script_path, region)
+		return _snippets.extract(parts[0], parts[1])
+	return _snippets.extract(_script_path, region)
 
 
 func _on_login_changed() -> void:

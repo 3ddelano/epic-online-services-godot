@@ -30,7 +30,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if not is_multiplayer_authority():
 		return
 	
-	var hit_tank := body is Player
+	var hit_tank := body.has_method("take_damage")
 	if hit_tank:
 		body.take_damage.rpc_id(body.peer_id, dmg_amt, owner_peer_id)
 	

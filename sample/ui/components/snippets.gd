@@ -1,15 +1,15 @@
 class_name Snippets
 extends RefCounted
 
-static var _cache := {}
-static var _track := RegEx.create_from_string("track\\((.*), \"[^\"]*\"(?:, [^)]*)?\\)")
+var _cache := {}
+var _track := RegEx.create_from_string("track\\((.*), \"[^\"]*\"(?:, [^)]*)?\\)")
 
 
-static func available(script_path: String) -> bool:
+func available(script_path: String) -> bool:
 	return FileAccess.file_exists(script_path) and _lines(script_path).size() > 0
 
 
-static func extract(script_path: String, region: String) -> String:
+func extract(script_path: String, region: String) -> String:
 	var lines := _lines(script_path)
 	var out: PackedStringArray = []
 	var depth := 0
@@ -35,7 +35,7 @@ static func extract(script_path: String, region: String) -> String:
 	return _clean(out)
 
 
-static func _clean(lines: PackedStringArray) -> String:
+func _clean(lines: PackedStringArray) -> String:
 	var indent := 1000
 	for line in lines:
 		if line.strip_edges() == "":
@@ -54,7 +54,7 @@ static func _clean(lines: PackedStringArray) -> String:
 	return "\n".join(result).strip_edges(false, true)
 
 
-static func _lines(script_path: String) -> PackedStringArray:
+func _lines(script_path: String) -> PackedStringArray:
 	if _cache.has(script_path):
 		return _cache[script_path]
 	var text := ""
