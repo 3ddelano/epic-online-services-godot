@@ -66,6 +66,7 @@ var rtc_options_background_mode = null
 #region Private vars 
 
 var _log = HLog.logger("HPlatform")
+var _platform_created := false
 
 #endregion
 
@@ -107,6 +108,11 @@ func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Log
 ## Create the EOS Platform. On failure [member last_result] is [code]EOS.Result.UnexpectedError[/code], as the SDK gives no reason
 func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
 	return HUtil._report_result(self, "HPlatform.create_platform_async", await _create_platform_async(opts))
+
+
+## Whether the EOS platform is set up: [method setup_eos_async] or [method create_platform_async] created it. Other HEOS calls need it
+func is_ready() -> bool:
+	return _platform_created
 
 
 ## Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an [code]EOS.AntiCheatClient[/code] function, this logs no error when the interface is missing. It reads the anti-cheat client subscriptions in [method EOS.Platform.PlatformInterface.get_notification_ids], so it returns [code]false[/code] after the game removes all of them.
@@ -205,6 +211,7 @@ func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 		_log.error("Failed to create EOS Platform")
 		return EOS.Result.UnexpectedError
 	
+	_platform_created = true
 	platform_created.emit()
 	
 	return EOS.Result.Success

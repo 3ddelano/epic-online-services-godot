@@ -1977,6 +1977,8 @@ func heos/hauth.gd.get_external_account_by_type_async(p_external_account_type: E
 func heos/hauth.gd.get_external_accounts_async(p_product_user_id: String = null) -> Array
 func heos/hauth.gd.get_product_user_info_async(p_product_user_id: String = null) -> Variant
 func heos/hauth.gd.get_user_info_async(p_epic_account_id: String = null) -> Dictionary
+func heos/hauth.gd.has_epic_account() -> bool
+func heos/hauth.gd.is_logged_in() -> bool
 func heos/hauth.gd.login_account_portal_async() -> bool
 func heos/hauth.gd.login_anonymous_async(p_user_display_name: String) -> bool
 func heos/hauth.gd.login_async(opts: RefCounted) -> bool
@@ -2010,6 +2012,7 @@ func heos/hp2p.gd.set_relay_control(relay_control: EOS.P2P.RelayControl) -> bool
 func heos/hplatform.gd.create_platform_async(opts: RefCounted) -> bool
 func heos/hplatform.gd.initialize_async(opts: RefCounted) -> EOS.Result
 func heos/hplatform.gd.is_anticheat_client_available() -> bool
+func heos/hplatform.gd.is_ready() -> bool
 func heos/hplatform.gd.set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
 func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials) -> bool
 func heos/hsessions.gd.create_search(opts: RefCounted) -> EOSGSessionSearch

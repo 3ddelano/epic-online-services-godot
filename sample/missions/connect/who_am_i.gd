@@ -35,7 +35,7 @@ func build() -> void:
 
 
 func on_start() -> void:
-	if HAuth.epic_account_id == "":
+	if not HAuth.has_epic_account():
 		skip("user_info", "Signed in without an Epic account (device ID), so there is no Epic profile to read.")
 		skip("lookup", "Needs an Epic account to look up.")
 

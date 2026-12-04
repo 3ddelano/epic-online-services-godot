@@ -59,11 +59,19 @@ signal external_account_info_changed
 
 #region Public vars
 
-## The epic account id of the logged in user (Used for Epic Account Services)
-var epic_account_id: String = ""
+## The epic account id of the logged in user (Used for Epic Account Services). Stored in [code]EOSGRuntime.local_epic_account_id[/code], so it also follows logins and logouts made through [code]EOS.Auth[/code] directly
+var epic_account_id: String:
+	get:
+		return EOSGRuntime.local_epic_account_id
+	set(value):
+		EOSGRuntime.local_epic_account_id = value
 
-## The product user id of the logged in user (Used for Epic Game Services)
-var product_user_id: String = ""
+## The product user id of the logged in user (Used for Epic Game Services). Stored in [code]EOSGRuntime.local_product_user_id[/code], so it also follows logins and logouts made through [code]EOS.Connect[/code] directly
+var product_user_id: String:
+	get:
+		return EOSGRuntime.local_product_user_id
+	set(value):
+		EOSGRuntime.local_product_user_id = value
 
 ## The display name of the logged in user
 var display_name: String
@@ -113,6 +121,15 @@ func _ready() -> void:
 
 
 #region Public methods
+
+## Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. Same as [code]product_user_id != ""[/code]
+func is_logged_in() -> bool:
+	return product_user_id != ""
+
+
+## Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none
+func has_epic_account() -> bool:
+	return epic_account_id != ""
 
 
 ## Login using the Epic Dev Auth tool

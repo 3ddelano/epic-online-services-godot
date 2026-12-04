@@ -36,7 +36,7 @@ func build() -> void:
 func _begin() -> void:
 	#region begin
 	var opts := EOS.Metrics.BeginPlayerSessionOptions.new()
-	if HAuth.epic_account_id != "":
+	if HAuth.has_epic_account():
 		opts.account_id_type = EOS.Metrics.MetricsAccountIdType.Epic
 		opts.account_id = HAuth.epic_account_id
 	else:
@@ -48,7 +48,7 @@ func _begin() -> void:
 	#endregion
 	record("begin_player_session", result)
 	if ok(result):
-		done("begin", "Session started as an %s account." % ("Epic" if HAuth.epic_account_id != "" else "external"))
+		done("begin", "Session started as an %s account." % ("Epic" if HAuth.has_epic_account() else "external"))
 	else:
 		failed("begin", result)
 
@@ -56,7 +56,7 @@ func _begin() -> void:
 func _end() -> void:
 	#region end
 	var opts := EOS.Metrics.EndPlayerSessionOptions.new()
-	if HAuth.epic_account_id != "":
+	if HAuth.has_epic_account():
 		opts.account_id_type = EOS.Metrics.MetricsAccountIdType.Epic
 		opts.account_id = HAuth.epic_account_id
 	else:

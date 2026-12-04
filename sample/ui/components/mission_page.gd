@@ -204,9 +204,9 @@ func refresh_banners() -> void:
 	for child in _banners.get_children():
 		child.queue_free()
 	var needs: String = info.get("needs", "")
-	if needs != "" and not (needs == "epic" and HAuth.epic_account_id != ""):
+	if needs != "" and not (needs == "epic" and HAuth.has_epic_account()):
 		_add_banner("BannerWarn", MissionCatalog.NEEDS[needs].text)
-	if mission.needs_login() and HAuth.product_user_id == "":
+	if mission.needs_login() and not HAuth.is_logged_in():
 		_add_banner("BannerInfo", "Sign in first. Every call in this mission acts for a signed-in player.", "Go to Sign in", func(): Playground.open("sign_in"))
 	elif info.get("players", 1) > 1 and not PlayerLink.is_partner_online():
 		_add_banner("BannerInfo", "This mission needs a second player. Use Add Player 2 in the top bar to open another window, or to pair a phone or another computer with a code.")

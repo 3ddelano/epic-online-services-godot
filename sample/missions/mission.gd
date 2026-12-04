@@ -52,7 +52,7 @@ func cleanup() -> void:
 
 
 func can_start() -> bool:
-	return not needs_login() or HAuth.product_user_id != ""
+	return not needs_login() or HAuth.is_logged_in()
 
 
 func started() -> void:

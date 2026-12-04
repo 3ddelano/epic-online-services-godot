@@ -15,7 +15,7 @@ const UNKNOWN_COLOR := Color("#8a96a3")
 func _ready() -> void:
 	HAuth.logged_in.connect(_on_logged_in)
 	HAuth.logged_out.connect(_on_logged_out)
-	if HAuth.product_user_id != "":
+	if HAuth.is_logged_in():
 		_on_logged_in()
 
 #endregion

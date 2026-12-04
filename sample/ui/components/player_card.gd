@@ -32,19 +32,19 @@ func apply_palette() -> void:
 func refresh() -> void:
 	_avatar.fill = PlayerLink.color()
 	_avatar.letter = PlayerLink.initial()
-	_avatar.outlined = HAuth.product_user_id == ""
-	_spinner.visible = Playground.signing_in != "" and HAuth.product_user_id == ""
+	_avatar.outlined = not HAuth.is_logged_in()
+	_spinner.visible = Playground.signing_in != "" and not HAuth.is_logged_in()
 	if _spinner.visible:
 		_name.text = PlayerLink.player_title()
 		_sub.text = "Signing in with %s…" % Playground.signing_in
 		tooltip_text = "Open the Sign in mission"
-	elif HAuth.product_user_id == "":
+	elif not HAuth.is_logged_in():
 		_name.text = PlayerLink.player_title()
 		_sub.text = "Sign-in failed · Click to retry" if Playground.sign_in_error != "" else "Not signed in · Click to sign in"
 		tooltip_text = Playground.sign_in_error if Playground.sign_in_error != "" else "Open the Sign in mission"
 	else:
 		_name.text = PlayerLink.display_name()
-		var how := "Epic account" if HAuth.epic_account_id != "" else "Product user only"
+		var how := "Epic account" if HAuth.has_epic_account() else "Product user only"
 		_sub.text = how if PlayerLink.display_name() == PlayerLink.player_title() else "%s · %s" % [PlayerLink.player_title(), how]
 		tooltip_text = "Account and sign out"
 
@@ -57,7 +57,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _activate() -> void:
-	if HAuth.product_user_id == "":
+	if not HAuth.is_logged_in():
 		Playground.open("sign_in")
 		return
 	if _menu == null:

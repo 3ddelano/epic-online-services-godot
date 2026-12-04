@@ -68,7 +68,7 @@ func build() -> void:
 
 
 func on_start() -> void:
-	if HAuth.product_user_id != "":
+	if HAuth.is_logged_in():
 		done("sign_in", "Already signed in as %s." % PlayerLink.display_name())
 	elif Playground.signing_in != "":
 		waiting("sign_in", "Signing in with %s…" % Playground.signing_in)
@@ -93,7 +93,7 @@ func _refresh_fields() -> void:
 
 
 func _sign_in() -> void:
-	if HAuth.product_user_id != "":
+	if HAuth.is_logged_in():
 		done("sign_in", "Already signed in. Sign out first to switch player.")
 		return
 	var method: String = METHODS[_method.selected]
@@ -149,7 +149,7 @@ func _check_status() -> void:
 	#endregion
 	Activity.note("get_login_status", "Auth: %s · Connect: %s" % [EOS.LoginStatus.find_key(auth_status), EOS.LoginStatus.find_key(connect_status)])
 	if has_product_user:
-		var auth_text := "Auth: %s" % EOS.LoginStatus.find_key(auth_status) if HAuth.epic_account_id != "" else "No Epic account (device ID)"
+		var auth_text := "Auth: %s" % EOS.LoginStatus.find_key(auth_status) if HAuth.has_epic_account() else "No Epic account (device ID)"
 		done("connect", "%s · Connect: LoggedIn, product user ID ready." % auth_text)
 	else:
 		failed("connect", "Connect is %s. Sign in first." % EOS.LoginStatus.find_key(connect_status))

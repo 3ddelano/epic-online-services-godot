@@ -85,6 +85,14 @@ func _on_eos_log_msg(msg: HLogMessage) -> void:
 	print("SDK %s | %s" % [msg.category, msg.message])
 ```
 
+## Checking the setup and login state
+
+- `HPlatform.is_ready()` is `true` once `setup_eos_async()` or `create_platform_async()` created the platform.
+- `HAuth.is_logged_in()` is `true` while a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats and achievements need.
+- `HAuth.has_epic_account()` is `true` when that user also has an Epic account. Friends, presence and user info need one; an anonymous login has none.
+
+`HAuth.product_user_id` and `HAuth.epic_account_id` are the same values as `EOSGRuntime.local_product_user_id` and `EOSGRuntime.local_epic_account_id`, so they also follow logins and logouts made with `EOS.Connect` or `EOS.Auth` directly.
+
 ## Handling failures
 
 The `H*` autoloads return `false`, `null` or an empty array when a call fails. To see why, read `last_result` on the autoload (or on the `HLobby` or `HLobbyMember`) right after the call, or connect to `HPlatform.operation_failed`, which is emitted once for every failed call:
