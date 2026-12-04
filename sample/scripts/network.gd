@@ -7,7 +7,6 @@ signal game_hidden
 enum Maps { Margao, Bellandur, NewYork }
 
 const MAP_ATTRIBUTE_KEY = "LEVEL"
-const USERNAME_ATTRIBUTE_KEY = "USER_NAME"
 
 
 const PLAYER = preload("res://game/entities/player/player.tscn")
@@ -26,7 +25,6 @@ const ARENA_BACKGROUND = Color("#2a2d31")
 @onready var _map_name: Label = %MapName
 
 
-var peer: EOSGMultiplayerPeer
 var _map: ArenaMap
 
 func _ready() -> void:
@@ -37,43 +35,23 @@ func _ready() -> void:
 	for control in _canvas_layer.get_children():
 		Appearance.follow_theme(control)
 	get_viewport().size_changed.connect(_fit_arena)
-
-
-func create_server():
-	print("Creating server...")
-	_reset_peer()
-	peer.create_server(Store.GAME_SOCKET_NAME)
-	peer.peer_connected.connect(_on_peer_connected)
-	multiplayer.multiplayer_peer = peer
-
-
-func close_peer():
-	if peer:
-		peer.close()
-		peer = null
-	if is_inside_tree():
-		multiplayer.multiplayer_peer = null
+	HMultiplayer.peer_joined.connect(_on_peer_joined)
+	HMultiplayer.peer_left.connect(_on_peer_left)
 
 
 func start_game(map: Maps):
 	print("Starting game: map=%s" % Maps.find_key(map))
 	_spawn_map(map)
-	_player_spawner.spawn({peer_id = 1, puid = HAuth.product_user_id})
-	_show_map()
-
-
-func join_game(remote_puid: String):
-	print("Joining game: remote_puid=%s" % remote_puid)
-	_reset_peer()
-	peer.create_client(Store.GAME_SOCKET_NAME, remote_puid)
-	multiplayer.multiplayer_peer = peer
-	_show_map()
+	_spawn_player_for(1)
+	for peer_id in HMultiplayer.get_peer_ids():
+		_spawn_player_for(peer_id)
 
 
 func on_map_ready(map: ArenaMap) -> void:
 	_map = map
 	_map_name.text = map.display_name.to_upper()
 	_fit_arena()
+	_show_map()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -85,25 +63,20 @@ func add_score(peer_id: int, amt: int):
 
 
 
-func _reset_peer():
-	close_peer()
-	peer = EOSGMultiplayerPeer.new()
-	peer.peer_disconnected.connect(_on_peer_disconnected)
+func _spawn_player_for(peer_id: int):
+	_player_spawner.spawn({peer_id = peer_id, puid = HMultiplayer.get_peer_user_id(peer_id)})
 
 
-func _on_peer_connected(peer_id: int):
-	var puid = peer.get_peer_user_id(peer_id)
-	print("server:: client connected: peer_id=%s, puid=%s" % [peer_id, puid])
-	_player_spawner.spawn({peer_id = peer_id, puid = puid})
+func _on_peer_joined(peer_id: int):
+	print("Peer joined: peer_id=%s" % peer_id)
+	if HMultiplayer.is_host() and _map:
+		_spawn_player_for(peer_id)
 
 
-func _on_peer_disconnected(peer_id: int):
-	if multiplayer.is_server():
-		print("server:: client disconnected: %s" % peer_id)
+func _on_peer_left(peer_id: int):
+	print("Peer left: peer_id=%s" % peer_id)
+	if HMultiplayer.is_host():
 		_remove_player_by_peer_id(peer_id)
-	else:
-		print("client:: server disconnected")
-		multiplayer.multiplayer_peer = null
 
 
 func _spawn_map(map: Maps):
@@ -149,6 +122,8 @@ func _on_player_died(player: Player, _killing_peer_id: int):
 
 
 func _show_map():
+	if _canvas_layer.visible:
+		return
 	show()
 	_mc.hide()
 	$"../Background".color = ARENA_BACKGROUND
@@ -161,7 +136,7 @@ func leave_game():
 	for child in _network_spawn.get_children():
 		_network_spawn.remove_child(child)
 		child.queue_free()
-	close_peer()
+	_map = null
 	hide()
 	_canvas_layer.hide()
 	_mc.show()

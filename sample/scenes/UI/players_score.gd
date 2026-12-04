@@ -11,16 +11,16 @@ func _ready() -> void:
 
 func _on_players_score_changed():
 	text = ""
-	if not Store.current_lobby:
+	if not HMultiplayer.is_active():
 		return
 
 	var players: Array = get_tree().get_nodes_in_group(Store.GROUP_PLAYER)
 	players.sort_custom(func(a: Player, b: Player): return a.peer_id < b.peer_id)
 	var entries: PackedStringArray = []
 	for player: Player in players:
-		var mem = Store.current_lobby.get_member_by_product_user_id(player.puid)
-		if not mem: continue
-		var display_name = mem.get_attribute_value(MyNetwork.USERNAME_ATTRIBUTE_KEY, "User")
+		var display_name := HMultiplayer.get_peer_display_name(player.peer_id)
+		if display_name == "":
+			display_name = "User"
 		var color := HOST_COLOR if player.is_host() else GUEST_COLOR
 		entries.append("[color=%s]●[/color] %s  [b]%d[/b]" % [color, str(display_name).replace("[", "[lb]"), player.score])
 

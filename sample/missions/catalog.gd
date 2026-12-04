@@ -26,7 +26,7 @@ const CHAPTERS := [
 			{id = "invite_join", title = "Invite and join", interfaces = ["Lobby"], minutes = 5, players = 2},
 			{id = "voice", title = "Talk over voice", interfaces = ["RTC", "RTCAudio", "Lobby"], minutes = 5, players = 2},
 			{id = "sessions", title = "Matchmake a session", interfaces = ["Sessions"], minutes = 6, players = 2},
-			{id = "p2p", title = "Play a P2P match", interfaces = ["P2P", "EOSGMultiplayerPeer"], minutes = 6, players = 2},
+			{id = "p2p", title = "Play a P2P match", interfaces = ["P2P", "EOSGMultiplayerPeer", "HMultiplayer"], minutes = 6, players = 2},
 			{id = "rtc_data", title = "Send data over the room", interfaces = ["RTCData"], minutes = 4, players = 2},
 		],
 	},

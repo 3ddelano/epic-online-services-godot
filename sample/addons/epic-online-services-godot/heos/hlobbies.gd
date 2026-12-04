@@ -193,19 +193,7 @@ func search_by_attribute_async(attributes):
 ## Search for lobby by id. At most will return one lobby.
 ## Returns [Array] of [HLobby] or null
 func search_by_lobby_id_async(lobby_id: String):
-	_log.debug("Searching for lobbies by lobby id: lobby_id=%s" % lobby_id)
-	var opts = EOS.Lobby.CreateLobbySearchOptions.new()
-	opts.max_results = max_search_results
-	
-	var search: EOSGLobbySearch = _create_search(opts, "HLobbies.search_by_lobby_id_async")
-	if not search:
-		return null
-	
-	var lobby_id_opts := EOS.Lobby.LobbySearchSetLobbyIdOptions.new()
-	lobby_id_opts.lobby_id = lobby_id
-	search.set_lobby_id(lobby_id_opts)
-
-	return await _search_async(search, "HLobbies.search_by_lobby_id_async")
+	return await _search_by_lobby_id_async(lobby_id, "HLobbies.search_by_lobby_id_async")
 
 
 ## Search for lobby by bucket id.
@@ -309,6 +297,22 @@ func _lobby_options_from_settings(settings: Dictionary) -> EOS.Lobby.CreateLobby
 	opts.rejoin_after_kick_requires_invite = settings.get("rejoin_after_kick_requires_invite", false)
 	opts.allowed_platform_ids = settings.get("allowed_platform_ids", [])
 	return opts
+
+
+func _search_by_lobby_id_async(lobby_id: String, operation: String):
+	_log.debug("Searching for lobbies by lobby id: lobby_id=%s" % lobby_id)
+	var opts = EOS.Lobby.CreateLobbySearchOptions.new()
+	opts.max_results = max_search_results
+	
+	var search: EOSGLobbySearch = _create_search(opts, operation)
+	if not search:
+		return null
+	
+	var lobby_id_opts := EOS.Lobby.LobbySearchSetLobbyIdOptions.new()
+	lobby_id_opts.lobby_id = lobby_id
+	search.set_lobby_id(lobby_id_opts)
+
+	return await _search_async(search, operation)
 
 
 func _search_by_attribute_async(attributes, operation: String):

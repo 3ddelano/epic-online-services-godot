@@ -238,46 +238,13 @@ func update_async() -> bool:
 ## Leave the lobby
 ## Returns true if the leave was successful
 func leave_async() -> bool:
-	if not is_valid():
-		return HUtil._report_result(self, "HLobby.leave_async", EOS.Result.InvalidState)
-
-	_log.debug("Leaving lobby: lobby_id=%s" % lobby_id)
-	var opts = EOS.Lobby.LeaveLobbyOptions.new()
-	opts.lobby_id = lobby_id
-	var ret = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
-		return HUtil._report_result(self, "HLobby.leave_async", ret.result_code)
-	
-	_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
-	lobby_id = ""
-	_disconnect_from_signals()
-	return HUtil._report_result(self, "HLobby.leave_async", EOS.Result.Success)
+	return HUtil._report_result(self, "HLobby.leave_async", await _leave_async())
 
 
 ## Destroy the lobby. Only the owner can call this.
 ## Returns true if the destroy was successful
 func destroy_async() -> bool:
-	if not is_valid():
-		return HUtil._report_result(self, "HLobby.destroy_async", EOS.Result.InvalidState)
-	
-	if not is_owner():
-		return HUtil._report_result(self, "HLobby.destroy_async", EOS.Result.LobbyNotOwner)
-
-	_log.debug("Destroying lobby: lobby_id=%s" % lobby_id)
-	var opts = EOS.Lobby.DestroyLobbyOptions.new()
-	opts.lobby_id = lobby_id
-	var ret = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
-		return HUtil._report_result(self, "HLobby.destroy_async", ret.result_code)
-	
-	_log.debug("Destroy lobby successful: lobby_id=%s" % lobby_id)
-
-	lobby_id = ""
-	_disconnect_from_signals()
-	kicked_from_lobby.emit()
-	return HUtil._report_result(self, "HLobby.destroy_async", EOS.Result.Success)
+	return HUtil._report_result(self, "HLobby.destroy_async", await _destroy_async())
 
 
 ## Returns true if the current user can invite another user
@@ -360,6 +327,47 @@ func _init_from_id(p_lobby_id: String) -> EOS.Result:
 		IEOS.rtc_data_interface_data_received.connect(_on_rtc_data_interface_data_received)
 
 	return res
+
+
+func _leave_async() -> EOS.Result:
+	if not is_valid():
+		return EOS.Result.InvalidState
+
+	_log.debug("Leaving lobby: lobby_id=%s" % lobby_id)
+	var opts = EOS.Lobby.LeaveLobbyOptions.new()
+	opts.lobby_id = lobby_id
+	var ret = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
+		return ret.result_code
+	
+	_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
+	lobby_id = ""
+	_disconnect_from_signals()
+	return EOS.Result.Success
+
+
+func _destroy_async() -> EOS.Result:
+	if not is_valid():
+		return EOS.Result.InvalidState
+	
+	if not is_owner():
+		return EOS.Result.LobbyNotOwner
+
+	_log.debug("Destroying lobby: lobby_id=%s" % lobby_id)
+	var opts = EOS.Lobby.DestroyLobbyOptions.new()
+	opts.lobby_id = lobby_id
+	var ret = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
+		return ret.result_code
+	
+	_log.debug("Destroy lobby successful: lobby_id=%s" % lobby_id)
+
+	lobby_id = ""
+	_disconnect_from_signals()
+	kicked_from_lobby.emit()
+	return EOS.Result.Success
 
 
 func _update_async() -> EOS.Result:

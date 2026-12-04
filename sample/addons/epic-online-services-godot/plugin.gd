@@ -15,6 +15,9 @@ func _enter_tree():
 	add_export_plugin(_export_plugin)
 	add_export_plugin(_android_export_plugin)
 	_add_credential_settings()
+	_add_setting("eosg/multiplayer/transport", 0, TYPE_INT, PROPERTY_HINT_ENUM, "ENet,EOS")
+	_add_setting("eosg/multiplayer/enet_port", 7777, TYPE_INT, PROPERTY_HINT_RANGE, "1,65535")
+	_add_setting("eosg/multiplayer/eos_socket_name", "EOSGGame", TYPE_STRING, PROPERTY_HINT_NONE, "")
 
 
 func _add_credential_settings() -> void:
@@ -49,6 +52,7 @@ func _enable_plugin():
 	add_autoload_singleton("HSessions", "res://addons/epic-online-services-godot/heos/hsessions.gd")
 	add_autoload_singleton("HPresence", "res://addons/epic-online-services-godot/heos/hpresence.gd")
 	add_autoload_singleton("HStorage", "res://addons/epic-online-services-godot/heos/hstorage.gd")
+	add_autoload_singleton("HMultiplayer", "res://addons/epic-online-services-godot/heos/hmultiplayer.gd")
 
 
 func _disable_plugin():
@@ -64,3 +68,12 @@ func _disable_plugin():
 	remove_autoload_singleton("HSessions")
 	remove_autoload_singleton("HPresence")
 	remove_autoload_singleton("HStorage")
+	remove_autoload_singleton("HMultiplayer")
+
+
+func _add_setting(setting_name: String, default_value: Variant, type: Variant.Type, hint: PropertyHint, hint_string: String) -> void:
+	if not ProjectSettings.has_setting(setting_name):
+		ProjectSettings.set_setting(setting_name, default_value)
+	ProjectSettings.set_initial_value(setting_name, default_value)
+	ProjectSettings.add_property_info({name = setting_name, type = type, hint = hint, hint_string = hint_string})
+	ProjectSettings.set_as_basic(setting_name, true)

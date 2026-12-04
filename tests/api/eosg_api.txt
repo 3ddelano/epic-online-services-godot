@@ -531,6 +531,7 @@ class heos/hauth.gd extends Node
 class heos/hfriends.gd extends Node
 class heos/hleaderboards.gd extends Node
 class heos/hlobbies.gd extends Node
+class heos/hmultiplayer.gd extends Node
 class heos/hp2p.gd extends Node
 class heos/hplatform.gd extends Node
 class heos/hpresence.gd extends Node
@@ -579,6 +580,14 @@ const android_export_plugin.gd.MANUAL_SETUP_MARKERS: PackedStringArray = PackedS
 const android_export_plugin.gd.MIN_SDK: int = 23
 const android_export_plugin.gd.PERMISSIONS: PackedStringArray = PackedStringArray("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.ACCESS_WIFI_STATE")
 const android_export_plugin.gd.RESOURCE_FILE: String = "res/values/eosg.xml"
+const heos/hmultiplayer.gd.DEFAULT_BUCKET: String = "eosg:game"
+const heos/hmultiplayer.gd.DEFAULT_ENET_PORT: int = 7777
+const heos/hmultiplayer.gd.DEFAULT_EOS_SOCKET_NAME: String = "EOSGGame"
+const heos/hmultiplayer.gd.DEFAULT_MAX_PLAYERS: int = 4
+const heos/hmultiplayer.gd.SETTING_ENET_PORT: String = "eosg/multiplayer/enet_port"
+const heos/hmultiplayer.gd.SETTING_EOS_SOCKET_NAME: String = "eosg/multiplayer/eos_socket_name"
+const heos/hmultiplayer.gd.SETTING_TRANSPORT: String = "eosg/multiplayer/transport"
+const heos/hmultiplayer.gd.TRANSPORT_FLAG: String = "--eosg-transport="
 const heos/hplatform.gd.CREATE_RETRY_COUNT: int = 10
 const heos/hplatform.gd.CREATE_RETRY_DELAY_SEC: float = 0.2
 const heos/hplatform.gd.CREATE_RETRY_DElAY_SEC: float = 0.2
@@ -1390,6 +1399,12 @@ enum HLog.LogLevel.WARN = 2
 enum heos/hauth.gd.AutoLoginMode.ANONYMOUS = 2
 enum heos/hauth.gd.AutoLoginMode.EPIC_ACCOUNT = 0
 enum heos/hauth.gd.AutoLoginMode.EPIC_ACCOUNT_IF_STORED = 1
+enum heos/hmultiplayer.gd.EndReason.DISCONNECTED = 3
+enum heos/hmultiplayer.gd.EndReason.HOST_LEFT = 1
+enum heos/hmultiplayer.gd.EndReason.KICKED = 2
+enum heos/hmultiplayer.gd.EndReason.LEFT = 0
+enum heos/hmultiplayer.gd.Transport.ENET = 0
+enum heos/hmultiplayer.gd.Transport.EOS = 1
 func Dataclass.from_dict(p_dict: Dictionary) -> Variant
 func Dataclass.get_class() -> String
 func Dataclass.to_dict() -> Dictionary
@@ -2026,6 +2041,15 @@ func heos/hlobbies.gd.search_by_attribute_async(attributes: Variant) -> Variant
 func heos/hlobbies.gd.search_by_bucket_id_async(bucket_id: String) -> Variant
 func heos/hlobbies.gd.search_by_lobby_id_async(lobby_id: String) -> Variant
 func heos/hlobbies.gd.search_by_product_user_id_async(product_user_id: String) -> Variant
+func heos/hmultiplayer.gd.get_peer_display_name(peer_id: int) -> String
+func heos/hmultiplayer.gd.get_peer_ids() -> Array
+func heos/hmultiplayer.gd.get_peer_user_id(peer_id: int) -> String
+func heos/hmultiplayer.gd.host_async(settings: Dictionary = null) -> bool
+func heos/hmultiplayer.gd.is_active() -> bool
+func heos/hmultiplayer.gd.is_host() -> bool
+func heos/hmultiplayer.gd.join_async(target: Variant = null) -> bool
+func heos/hmultiplayer.gd.leave_async() -> bool
+func heos/hmultiplayer.gd.quick_join_async(settings: Dictionary = null) -> bool
 func heos/hp2p.gd.get_nat_type_async() -> EOS.P2P.NATType
 func heos/hp2p.gd.get_packet_queue_info() -> Variant
 func heos/hp2p.gd.get_port_range() -> Dictionary
@@ -2155,6 +2179,12 @@ signal heos/hauth.gd.login_error(result_code: EOS.Result)
 signal heos/hauth.gd.pin_grant_requested(pin_grant_info: Dictionary)
 signal heos/hfriends.gd.friends_updated(epic_account_id: String, previous_status: EOS.Friends.FriendsStatus, current_status: EOS.Friends.FriendsStatus)
 signal heos/hlobbies.gd.lobby_invite_received(invite_id: String, target_user_id: String)
+signal heos/hmultiplayer.gd.ended(reason: res://addons/epic-online-services-godot/heos/hmultiplayer.gd.EndReason)
+signal heos/hmultiplayer.gd.hosted()
+signal heos/hmultiplayer.gd.join_failed()
+signal heos/hmultiplayer.gd.joined()
+signal heos/hmultiplayer.gd.peer_joined(peer_id: int)
+signal heos/hmultiplayer.gd.peer_left(peer_id: int)
 signal heos/hplatform.gd.log_msg(msg: HLogMessage)
 signal heos/hplatform.gd.operation_failed(operation: String, result_code: EOS.Result)
 signal heos/hplatform.gd.platform_created()
@@ -3479,6 +3509,13 @@ var heos/hlobbies.gd.last_result: EOS.Result
 var heos/hlobbies.gd.local_rtc_options: Variant
 var heos/hlobbies.gd.max_search_results: Variant
 var heos/hlobbies.gd.presence_enabled: Variant
+var heos/hmultiplayer.gd.display_name: String
+var heos/hmultiplayer.gd.enet_port: int
+var heos/hmultiplayer.gd.eos_socket_name: String
+var heos/hmultiplayer.gd.join_timeout: float
+var heos/hmultiplayer.gd.last_result: EOS.Result
+var heos/hmultiplayer.gd.lobby: HLobby
+var heos/hmultiplayer.gd.transport: res://addons/epic-online-services-godot/heos/hmultiplayer.gd.Transport
 var heos/hp2p.gd.last_result: EOS.Result
 var heos/hplatform.gd.cache_directory: String
 var heos/hplatform.gd.flags: int
