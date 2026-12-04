@@ -97,7 +97,7 @@ func is_hard_muted() -> bool:
 ## Returns true if this member is the lobby owner
 func is_owner() -> bool:
 	var lobby := get_lobby()
-	return lobby != null and lobby.owner_product_user_id == product_user_id
+	return lobby != null and product_user_id != "" and lobby.owner_product_user_id == product_user_id
 
 
 ## Mute or unmute this member, depending on [param muted]. Needs the lobby's RTC room ([member HLobby.rtc_room_enabled]).[br]

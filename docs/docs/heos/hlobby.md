@@ -139,7 +139,7 @@ Check whether the lobby is valid
 func is_owner(product_user_id: String = HAuth.product_user_id) -> bool
 ```
 
-Check whether a user is the lobby owner By default it will check the current logged in user
+Returns `true` if `product_user_id` owns the lobby. By default it checks the local player, so it is `false` when nobody is logged in.
 
 ### get_member_by_product_user_id {#get_member_by_product_user_id}
 
@@ -171,7 +171,7 @@ Returns [`HLobbyMember`](./hlobbymember.md) or null
 func init_from_id(p_lobby_id: String) -> bool
 ```
 
-Intialize the lobby from a lobby\_id. Returns true if it worked
+Fill the lobby from `p_lobby_id`, a lobby the local player is in. Returns `true` if it worked; on failure the lobby is left as it was.
 
 ### get_attribute {#get_attribute}
 

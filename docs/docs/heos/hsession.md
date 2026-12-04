@@ -163,7 +163,7 @@ Returns `true` if the local player is in this session, `false` for a search resu
 func is_owner(product_user_id: String = HAuth.product_user_id) -> bool
 ```
 
-Returns `true` if `product_user_id` owns the session. By default it checks the local player.
+Returns `true` if `product_user_id` owns the session. By default it checks the local player, so it is `false` when nobody is logged in.
 
 ### get_attribute {#get_attribute}
 
