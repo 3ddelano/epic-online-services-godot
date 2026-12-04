@@ -287,7 +287,7 @@ Helper function to create an attribute with key, value and visibility
 func update_async() -> bool
 ```
 
-Update the lobby, if any changes are pending. Returns true if it worked
+Send the pending changes to the lobby. Returns `true` if it worked.<br /> If any change fails, e.g. an attribute key longer than 64 characters, nothing is sent, [`last_result`](#last_result) holds the first failing result and the changes stay pending.
 
 ### leave_async {#leave_async}
 

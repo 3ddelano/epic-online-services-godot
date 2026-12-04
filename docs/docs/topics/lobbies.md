@@ -133,6 +133,7 @@ for member in lobby.members:
 
 - `set_attribute(key, value, visibility)` and `remove_attribute(key)` change a lobby attribute; only the owner can send them. `set_current_member_attribute()` and `remove_current_member_attribute()` change the local member's.
 - `visibility` is `EOS.Lobby.LobbyAttributeVisibility.Public` (the default; searchable) or `Private` (only members see it).
+- If one change fails, like a key longer than 64 characters, `update_async()` sends nothing and returns `false`, and the changes stay pending. Fix or remove the bad one and call it again.
 - `get_attribute_value(key, default)` on an `HLobby` or `HLobbyMember` reads a value, or `default` when there is none. Keys are case-insensitive: EOS sends them to other players in upper case.
 - When another member changes something, the `HLobby` reads the lobby again and emits `lobby_updated`.
 
