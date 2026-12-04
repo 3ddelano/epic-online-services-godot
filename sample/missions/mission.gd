@@ -5,7 +5,7 @@ const FIELD := preload("res://ui/components/Field.tscn")
 const TABLE := preload("res://ui/components/DataTable.tscn")
 
 var info: Dictionary
-var page: MissionPage
+var page
 var guest := false
 var steps: Array[StepRow] = []
 var _started := false
@@ -63,7 +63,7 @@ func started() -> void:
 
 
 func add_step(id: String, title: String, description := "", region := "") -> StepRow:
-	var row := page.add_step(id, title, description, region if region != "" else id)
+	var row: StepRow = page.add_step(id, title, description, region if region != "" else id)
 	steps.append(row)
 	return row
 
