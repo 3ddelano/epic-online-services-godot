@@ -1997,6 +1997,7 @@ func heos/hp2p.gd.set_port_range(port: int, max_additional_ports_to_try: int) ->
 func heos/hp2p.gd.set_relay_control(relay_control: EOS.P2P.RelayControl) -> EOS.Result
 func heos/hplatform.gd.create_platform_async(opts: RefCounted) -> bool
 func heos/hplatform.gd.initialize_async(opts: RefCounted) -> EOS.Result
+func heos/hplatform.gd.is_anticheat_client_available() -> bool
 func heos/hplatform.gd.set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
 func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials) -> bool
 func heos/hsessions.gd.create_search(opts: RefCounted) -> EOSGSessionSearch

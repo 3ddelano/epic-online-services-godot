@@ -403,7 +403,7 @@ The low-level API now only has EOS SDK calls and shapes:
 | `EOS.Logging.LogMessage` | `HLogMessage`, emitted by `HPlatform.log_msg` with the same `category`, `level` and `message`. `IEOS.logging_interface_log_message` still sends the SDK's Dictionary |
 | `EOS.Logging.LogMessage.from(dict)` | `HLogMessage.new().from_dict(dict)` |
 | `EOS.Auth.AuthInterface.copy_user_auth_token()` returned `token` as an `EOS.Auth.Token` | `user_auth_token` is a Dictionary with the same keys, like other copy results, and `null` when the SDK returns no token. To pass it to `verify_user_auth`, use `EOS.Auth.Token.new().from_dict(ret.user_auth_token)` |
-| `EOS.AntiCheatClient.AntiCheatClientInterface.is_available()` and `IEOS.anticheat_client_interface_is_available()` | Removed. `get_module_build_id()` returns `EOS.Result.InvalidState` when the game was not started through the anti-cheat bootstrapper |
+| `EOS.AntiCheatClient.AntiCheatClientInterface.is_available()` and `IEOS.anticheat_client_interface_is_available()` | Removed. `HPlatform.is_anticheat_client_available()` returns whether the game was started through the anti-cheat bootstrapper, without logging an error |
 | C#: `EOSG.Auth.CopyUserAuthTokenResult.Token` was an `Options` | `TokenData` |
 
 ### Removed `eos.gd` members
