@@ -132,8 +132,8 @@ func unlock_achievement_async(achievement_id: String) -> bool:
 
 
 ## Unlock several achievements for the logged in user. Returns true if it worked
-func unlock_achievements_async(achievement_ids: Array[String]) -> bool:
-	return HUtil._report_result(self, "HAchievements.unlock_achievements_async", await _unlock_achievements_async(achievement_ids))
+func unlock_achievements_async(achievement_ids: PackedStringArray) -> bool:
+	return HUtil._report_result(self, "HAchievements.unlock_achievements_async", await _unlock_achievements_async(Array(achievement_ids)))
 
 #endregion
 

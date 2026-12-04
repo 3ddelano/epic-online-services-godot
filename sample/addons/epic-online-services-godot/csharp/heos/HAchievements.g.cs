@@ -21,5 +21,5 @@ public static partial class HAchievements
     public static async Task<IReadOnlyList<HAchievementData>> GetAchievementDefinitionsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_achievement_definitions_async")), o => new HAchievementData(o));
     public static async Task<IReadOnlyList<HAchievementData>> GetPlayerAchievementsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_player_achievements_async")), o => new HAchievementData(o));
     public static async Task<bool> UnlockAchievementAsync(string achievementId) => (await Heos.Await(Node, Node.Call("unlock_achievement_async", achievementId))).AsBool();
-    public static async Task<bool> UnlockAchievementsAsync(IEnumerable<string> achievementIds) => (await Heos.Await(Node, Node.Call("unlock_achievements_async", Heos.Typed(Variant.Type.String, achievementIds, v => v)))).AsBool();
+    public static async Task<bool> UnlockAchievementsAsync(IEnumerable<string> achievementIds) => (await Heos.Await(Node, Node.Call("unlock_achievements_async", Heos.Strings(achievementIds)))).AsBool();
 }

@@ -72,7 +72,7 @@ Spins it, see [`HWidgets.Kind.FANCY`](./hwidgets.md#Kind) and [`HWidgets.MAX_SIZ
 ### find_async {#find_async}
 
 ```gdscript
-func find_async(names: Array[String] = [], shape: EOS.Widgets.WidgetShape = EOS.Widgets.WidgetShape.Round, owner_id: String = label) -> Array[HGadget]
+func find_async(names: PackedStringArray = PackedStringArray(), shape: EOS.Widgets.WidgetShape = EOS.Widgets.WidgetShape.Round, owner_id: String = label) -> Array[HGadget]
 ```
 
 Finds gadgets by name

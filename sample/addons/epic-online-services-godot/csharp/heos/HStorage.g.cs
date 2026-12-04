@@ -28,6 +28,6 @@ public static partial class HStorage
     public static async Task<IReadOnlyList<HStorageFile>> ListAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("list_async")), o => new HStorageFile(o));
     public static async Task<bool> CopyAsync(string sourceFileName, string destinationFileName) => (await Heos.Await(Node, Node.Call("copy_async", sourceFileName, destinationFileName))).AsBool();
     public static async Task<bool> DeleteAsync(string fileName) => (await Heos.Await(Node, Node.Call("delete_async", fileName))).AsBool();
-    public static async Task<IReadOnlyList<HStorageFile>> ListTitleFilesAsync(string[] tags) => Heos.Objects(await Heos.Await(Node, Node.Call("list_title_files_async", tags)), o => new HStorageFile(o));
+    public static async Task<IReadOnlyList<HStorageFile>> ListTitleFilesAsync(IEnumerable<string> tags) => Heos.Objects(await Heos.Await(Node, Node.Call("list_title_files_async", Heos.Strings(tags))), o => new HStorageFile(o));
     public static async Task<byte[]> LoadTitleFileAsync(string fileName) => (await Heos.Await(Node, Node.Call("load_title_file_async", fileName))).AsByteArray();
 }

@@ -24,7 +24,7 @@ Read-only. Result of the last call on HStats that talked to EOS: `EOS.Result.Suc
 ### get_stats_async {#get_stats_async}
 
 ```gdscript
-func get_stats_async(product_user_id: String = "", stat_names: Array[String] = []) -> Array[HStat]
+func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray = PackedStringArray()) -> Array[HStat]
 ```
 
 Returns the stats of a player as an `Array` of [`HStat`](./hstat.md), or an empty `Array` on failure.<br /> `product_user_id` is the player to read; empty means the local player. Whether a game client can read another player's stats depends on the client policy in the Developer Portal.<br /> `stat_names` limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with `EOS.Result.NotFound`.

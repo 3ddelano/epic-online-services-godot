@@ -33,7 +33,7 @@ func _ready() -> void:
 
 ## Returns the ids in [param item_ids] that the local user owns, or an empty [Array] on failure. [param item_ids] are catalog item ids from the Developer Portal.[br]
 ## Ecom needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
-func owns_async(item_ids: Array[String]) -> Array[String]:
+func owns_async(item_ids: PackedStringArray) -> Array[String]:
 	var operation := "HEcom.owns_async"
 	var owned: Array[String] = []
 	var ret: Dictionary = await _query_ownership_async(item_ids)
@@ -49,7 +49,7 @@ func owns_async(item_ids: Array[String]) -> Array[String]:
 ## Ecom needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func owns_item_async(item_id: String) -> bool:
 	var operation := "HEcom.owns_item_async"
-	var item_ids: Array[String] = [item_id]
+	var item_ids := PackedStringArray([item_id])
 	var ret: Dictionary = await _query_ownership_async(item_ids)
 	if not _report(operation, ret.result_code):
 		return false
@@ -62,7 +62,7 @@ func owns_item_async(item_id: String) -> bool:
 ## Returns the local user's entitlements as [HEntitlement] objects, or an empty [Array] on failure.[br]
 ## [param include_redeemed] also returns the entitlements that were already redeemed. [param entitlement_names] limits the result to those names; empty returns every entitlement.[br]
 ## Ecom needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
-func get_entitlements_async(include_redeemed: bool = false, entitlement_names: Array[String] = []) -> Array[HEntitlement]:
+func get_entitlements_async(include_redeemed: bool = false, entitlement_names: PackedStringArray = PackedStringArray()) -> Array[HEntitlement]:
 	var operation := "HEcom.get_entitlements_async"
 	var entitlements: Array[HEntitlement] = []
 	if not HAuth.has_epic_account():
@@ -70,7 +70,7 @@ func get_entitlements_async(include_redeemed: bool = false, entitlement_names: A
 		return entitlements
 	var query_opts := EOS.Ecom.QueryEntitlementsOptions.new()
 	query_opts.include_redeemed = include_redeemed
-	query_opts.entitlement_names = entitlement_names
+	query_opts.entitlement_names = Array(entitlement_names)
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.query_entitlements(query_opts).completed
 	if not _report(operation, ret.result_code):
 		return entitlements
@@ -88,19 +88,19 @@ func get_entitlements_async(include_redeemed: bool = false, entitlement_names: A
 
 ## Redeems the entitlements with [param entitlement_ids], marking consumable ones as used so they are not granted twice. Returns [code]true[/code] when it worked. Ids that were already redeemed or are invalid don't make it fail.[br]
 ## Ecom needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
-func redeem_entitlements_async(entitlement_ids: Array[String]) -> bool:
+func redeem_entitlements_async(entitlement_ids: PackedStringArray) -> bool:
 	var operation := "HEcom.redeem_entitlements_async"
 	if not HAuth.has_epic_account():
 		return _report(operation, EOS.Result.InvalidUser)
 	var opts := EOS.Ecom.RedeemEntitlementsOptions.new()
-	opts.entitlement_ids = entitlement_ids
+	opts.entitlement_ids = Array(entitlement_ids)
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.redeem_entitlements(opts).completed
 	return _report(operation, ret.result_code)
 
 
 ## Opens the Epic overlay to buy the offers with [param offer_ids]. Returns [code]true[/code] when the purchase finished. When the player closes the purchase, it returns [code]false[/code] and [member last_result] is [code]EOS.Result.Canceled[/code].[br]
 ## Checkout needs the Epic overlay and a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
-func checkout_async(offer_ids: Array[String]) -> bool:
+func checkout_async(offer_ids: PackedStringArray) -> bool:
 	var operation := "HEcom.checkout_async"
 	if not HAuth.has_epic_account():
 		return _report(operation, EOS.Result.InvalidUser)
@@ -115,11 +115,11 @@ func checkout_async(offer_ids: Array[String]) -> bool:
 
 #region Private methods
 
-func _query_ownership_async(item_ids: Array[String]) -> Dictionary:
+func _query_ownership_async(item_ids: PackedStringArray) -> Dictionary:
 	if not HAuth.has_epic_account():
 		return {result_code = EOS.Result.InvalidUser}
 	var opts := EOS.Ecom.QueryOwnershipOptions.new()
-	opts.catalog_item_ids = item_ids
+	opts.catalog_item_ids = Array(item_ids)
 	return await EOS.Ecom.EcomInterface.query_ownership(opts).completed
 
 

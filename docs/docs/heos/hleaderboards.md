@@ -48,7 +48,7 @@ Returns a player's rank and score on the leaderboard `leaderboard_id` as an [`HL
 ### get_user_scores_async {#get_user_scores_async}
 
 ```gdscript
-func get_user_scores_async(leaderboard_id: String, product_user_ids: Array[String] = []) -> Array[HLeaderboardUserScore]
+func get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStringArray = PackedStringArray()) -> Array[HLeaderboardUserScore]
 ```
 
 Returns the scores of players on the leaderboard `leaderboard_id`, whatever their rank, as an `Array` of [`HLeaderboardUserScore`](./hleaderboarduserscore.md).<br /> `product_user_ids` are the players to look up; empty means the local player. A player with no score is left out.<br /> The score is computed from the leaderboard's stat, aggregation and time window. Returns an empty `Array` on failure.

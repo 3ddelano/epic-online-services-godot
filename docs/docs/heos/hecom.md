@@ -24,7 +24,7 @@ Read-only. Result of the last call on HEcom that talked to EOS: `EOS.Result.Succ
 ### owns_async {#owns_async}
 
 ```gdscript
-func owns_async(item_ids: Array[String]) -> Array[String]
+func owns_async(item_ids: PackedStringArray) -> Array[String]
 ```
 
 Returns the ids in `item_ids` that the local user owns, or an empty `Array` on failure. `item_ids` are catalog item ids from the Developer Portal.<br /> Ecom needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
@@ -40,7 +40,7 @@ Returns `true` when the local user owns the catalog item `item_id`. Returns `fal
 ### get_entitlements_async {#get_entitlements_async}
 
 ```gdscript
-func get_entitlements_async(include_redeemed: bool = false, entitlement_names: Array[String] = []) -> Array[HEntitlement]
+func get_entitlements_async(include_redeemed: bool = false, entitlement_names: PackedStringArray = PackedStringArray()) -> Array[HEntitlement]
 ```
 
 Returns the local user's entitlements as [`HEntitlement`](./hentitlement.md) objects, or an empty `Array` on failure.<br /> `include_redeemed` also returns the entitlements that were already redeemed. `entitlement_names` limits the result to those names; empty returns every entitlement.<br /> Ecom needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
@@ -48,7 +48,7 @@ Returns the local user's entitlements as [`HEntitlement`](./hentitlement.md) obj
 ### redeem_entitlements_async {#redeem_entitlements_async}
 
 ```gdscript
-func redeem_entitlements_async(entitlement_ids: Array[String]) -> bool
+func redeem_entitlements_async(entitlement_ids: PackedStringArray) -> bool
 ```
 
 Redeems the entitlements with `entitlement_ids`, marking consumable ones as used so they are not granted twice. Returns `true` when it worked. Ids that were already redeemed or are invalid don't make it fail.<br /> Ecom needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
@@ -56,7 +56,7 @@ Redeems the entitlements with `entitlement_ids`, marking consumable ones as used
 ### checkout_async {#checkout_async}
 
 ```gdscript
-func checkout_async(offer_ids: Array[String]) -> bool
+func checkout_async(offer_ids: PackedStringArray) -> bool
 ```
 
 Opens the Epic overlay to buy the offers with `offer_ids`. Returns `true` when the purchase finished. When the player closes the purchase, it returns `false` and [`last_result`](#last_result) is `EOS.Result.Canceled`.<br /> Checkout needs the Epic overlay and a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`

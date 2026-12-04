@@ -37,6 +37,12 @@ class BreakingChangesTest(unittest.TestCase):
     def test_argument_widened_to_variant_is_compatible(self):
         self.assertEqual(self._changes("rename(name: String)", "rename(name: Variant)"), [])
 
+    def test_array_argument_widened_to_packed_string_array_is_compatible(self):
+        self.assertEqual(self._changes("rename(name: String)", "rename(name: PackedStringArray)"), ["changed arguments: func EOSGThing.rename"])
+        array = BASE.replace("rename(name: String)", "rename(names: Array)")
+        self.assertEqual(breaking_changes(array, array.replace("names: Array", "names: PackedStringArray")), [])
+        self.assertEqual(breaking_changes(array.replace("names: Array", "names: PackedStringArray"), array), ["changed arguments: func EOSGThing.rename"])
+
     def test_argument_narrowed_from_variant_is_breaking(self):
         self.assertEqual(breaking_changes(BASE.replace("rename(name: String)", "rename(name: Variant)"), BASE), ["changed arguments: func EOSGThing.rename"])
 

@@ -320,6 +320,8 @@ public static class Heos
         return target.Call(method, values);
     }
 
+    public static Variant Strings(IEnumerable<string> values) => values as string[] ?? values.ToArray();
+
     public static Variant Typed<T>(Variant.Type type, IEnumerable<T> values, Func<T, Variant> convert) =>
         Script(UtilScriptPath).Call("_typed_array", new GArray(values.Select(convert)), (long)type);
 
