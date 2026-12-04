@@ -2,8 +2,6 @@
  "cases": [
   {"binding": "EOSGRequest.get_result", "handle": "EOSGRequest", "method": "get_result", "args": [], "expected": {"type": "Dictionary"}},
   {"binding": "EOSGRequest.is_done", "handle": "EOSGRequest", "method": "is_done", "args": [], "expected": {"bool": false}},
-  {"binding": "anticheat_client_interface_get_persistent_setting", "path": ["AntiCheatClient", "AntiCheatClientInterface", "get_persistent_setting"], "options": ["AntiCheatClient", "GetPersistentSettingOptions"], "args": [], "expected": {"dict": "InvalidState"}},
-  {"binding": "anticheat_client_interface_get_system_requirement_status", "path": ["AntiCheatClient", "AntiCheatClientInterface", "get_system_requirement_status"], "options": ["AntiCheatClient", "GetSystemRequirementStatusOptions"], "args": [], "expected": {"dict": "InvalidState"}},
   {"binding": "is_operation_complete", "path": ["is_operation_complete"], "args": ["int"], "expected": {"bool": true}},
   {"binding": "platform_interface_create", "skip": "creates the platform this test runs without"},
   {"binding": "platform_interface_get_notification_ids", "path": ["Platform", "PlatformInterface", "get_notification_ids"], "args": [], "expected": {"type": "Dictionary"}},

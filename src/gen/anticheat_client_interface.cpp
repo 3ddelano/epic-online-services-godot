@@ -135,6 +135,31 @@ Dictionary IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> 
     return ret;
 }
 
+Dictionary IEOS::anticheat_client_interface_get_persistent_setting(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    EOS_AntiCheatClient_GetPersistentSettingOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_GETPERSISTENTSETTING_API_LATEST;
+    options.Setting = static_cast<EOS_EAntiCheatClientPersistentSetting>(static_cast<int>(p_options->get("setting")));
+
+    EOS_AntiCheatClient_PersistentSettingValue outValue;
+    memset(&outValue, 0, sizeof(outValue));
+    char outValueStringBuffer[EOS_ANTICHEATCLIENT_PERSISTENTSETTING_MAX_VALUE_LENGTH + 1] = {};
+    options.OutValueStringBufferLength = sizeof(outValueStringBuffer);
+    EOS_EResult res = EOS_AntiCheatClient_GetPersistentSetting(s_antiCheatClientInterface, &options, &outValue, outValueStringBuffer);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    if (res == EOS_EResult::EOS_Success) {
+        ret.merge(eosg_anticheat_client_persistent_setting_value_to_dict(&outValue));
+    } else {
+        ret["is_default_value"] = Variant();
+        ret["value_type"] = Variant();
+        ret["value"] = Variant();
+    }
+    return ret;
+}
+
 Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions options;
@@ -163,6 +188,25 @@ Dictionary IEOS::anticheat_client_interface_get_system_config(Ref<RefCounted> p_
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
     ret["system_config"] = res == EOS_EResult::EOS_Success ? Variant(static_cast<int>(outSystemConfig)) : Variant();
+    return ret;
+}
+
+Dictionary IEOS::anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    EOS_AntiCheatClient_GetSystemRequirementStatusOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATCLIENT_GETSYSTEMREQUIREMENTSTATUS_API_LATEST;
+    options.ClientSystemConfig = static_cast<EOS_EAntiCheatCommonClientSystemConfig>(static_cast<int>(p_options->get("client_system_config")));
+
+    EOS_EAntiCheatClientSystemRequirementStatus outRequirementStatus = {};
+    char outReason[512 + 1] = {};
+    options.OutReasonLength = sizeof(outReason);
+    EOS_EResult res = EOS_AntiCheatClient_GetSystemRequirementStatus(s_antiCheatClientInterface, &options, &outRequirementStatus, outReason);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["requirement_status"] = res == EOS_EResult::EOS_Success ? Variant(static_cast<int>(outRequirementStatus)) : Variant();
+    ret["reason"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outReason) : String();
     return ret;
 }
 

@@ -230,6 +230,31 @@ Dictionary IEOS::widgets_interface_get_secret(Ref<RefCounted> p_options) {
     return ret;
 }
 
+Dictionary IEOS::widgets_interface_get_setting(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    EOS_Widgets_GetSettingOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_GETSETTING_API_LATEST;
+    options.Shape = static_cast<EOS_EWidgetShape>(static_cast<int>(p_options->get("shape")));
+
+    EOS_Widgets_Setting outSetting;
+    memset(&outSetting, 0, sizeof(outSetting));
+    char outValueBuffer[EOS_WIDGETS_SETTING_MAX_VALUE_LENGTH + 1] = {};
+    options.OutValueBufferLength = sizeof(outValueBuffer);
+    EOS_EResult res = EOS_Widgets_GetSetting(s_widgetsInterface, &options, &outSetting, outValueBuffer);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    if (res == EOS_EResult::EOS_Success) {
+        ret.merge(eosg_widgets_setting_to_dict(&outSetting));
+    } else {
+        ret["is_default_value"] = Variant();
+        ret["value_type"] = Variant();
+        ret["value"] = Variant();
+    }
+    return ret;
+}
+
 int IEOS::widgets_interface_get_widget_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -258,6 +283,27 @@ Dictionary IEOS::widgets_interface_get_widget_name(Ref<RefCounted> p_options) {
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
     ret["widget_name"] = EOSG_GET_STRING(outBuffer);
+    return ret;
+}
+
+Dictionary IEOS::widgets_interface_get_widget_status(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    CharString widget_id = VARIANT_TO_CHARSTRING(p_options->get("widget_id"));
+
+    EOS_Widgets_GetWidgetStatusOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_GETWIDGETSTATUS_API_LATEST;
+    options.WidgetId = widget_id.get_data();
+
+    EOS_EWidgetShape outShape = {};
+    char outReason[128 + 1] = {};
+    options.OutReasonLength = sizeof(outReason);
+    EOS_EResult res = EOS_Widgets_GetWidgetStatus(s_widgetsInterface, &options, &outShape, outReason);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["shape"] = res == EOS_EResult::EOS_Success ? Variant(static_cast<int>(outShape)) : Variant();
+    ret["reason"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outReason) : String();
     return ret;
 }
 

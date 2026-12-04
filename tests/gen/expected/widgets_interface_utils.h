@@ -9,6 +9,30 @@ static Variant eosg_widgets_port_to_dict_and_release(EOS_Widgets_Port *port) {
     return ret;
 }
 
+static Variant eosg_widgets_setting_to_dict(const EOS_Widgets_Setting *setting) {
+    if (setting == nullptr) {
+        return Variant();
+    }
+    Dictionary ret;
+    ret["is_default_value"] = EOSG_GET_BOOL(setting->bIsDefaultValue);
+    ret["value_type"] = static_cast<int>(setting->ValueType);
+    switch (setting->ValueType) {
+        case EOS_EAttributeType::EOS_AT_BOOLEAN:
+            ret["value"] = EOSG_GET_BOOL(setting->Value.AsBool);
+            break;
+        case EOS_EAttributeType::EOS_AT_INT64:
+            ret["value"] = setting->Value.AsInt64;
+            break;
+        case EOS_EAttributeType::EOS_AT_STRING:
+            ret["value"] = EOSG_GET_STRING(setting->Value.AsUtf8);
+            break;
+        default:
+            ret["value"] = Variant();
+            break;
+    }
+    return ret;
+}
+
 static Variant eosg_widgets_settings_to_dict(const EOS_Widgets_Settings *settings) {
     if (settings == nullptr) {
         return Variant();

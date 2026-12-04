@@ -69,6 +69,8 @@ def _result_rows(function):
         return rows + ([[_code(function.snapshot.key), f"Array of Dictionary ({function.snapshot.struct})"]] if function.snapshot else [])
     outs = function.outs or ((function.out,) if function.out else ())
     rows = [[_code("result_code"), "Result"]]
+    if function.flatten:
+        return rows + [[_code(key), "int" if kind == "enum" else GD_TYPES.get(kind, "Variant")] for key, kind in function.flatten]
     for out in outs:
         if out.wrapper:
             rows.append([_code(out.key), out.wrapper])
@@ -78,7 +80,7 @@ def _result_rows(function):
             rows.append([_code(out.key), out.enum.name])
         elif out.c_type == "EOS_Bool":
             rows.append([_code(out.key), "bool"])
-        elif function.kind in ("buffer", "id_result") or out.c_type in ("EOS_ProductUserId", "EOS_EpicAccountId"):
+        elif function.kind in ("buffer", "id_result") or out.sized_by or out.c_type in ("EOS_ProductUserId", "EOS_EpicAccountId"):
             rows.append([_code(out.key), "String"])
         elif function.kind == "bytes_out":
             rows.append([_code(out.key), "PackedByteArray" if out is outs[0] else "int"])

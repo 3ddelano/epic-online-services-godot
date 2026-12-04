@@ -177,6 +177,8 @@ def _callback_members(names, function):
 
 def _output_members(names, function):
     outs = function.outs or ((function.out,) if function.out else ())
+    if function.flatten:
+        return _struct_members(names, names.structs[function.out.struct])
     members = []
     for out in outs:
         if out.wrapper:
@@ -193,7 +195,7 @@ def _output_members(names, function):
             members.append(_property(out.key, enum, f"Enum<{enum}>") if enum else _property(out.key, "long", "Long"))
         elif out.c_type == "EOS_Bool":
             members.append(_property(out.key, "bool", "Bool"))
-        elif function.kind in ("buffer", "id_result") or out.c_type in ("EOS_ProductUserId", "EOS_EpicAccountId"):
+        elif function.kind in ("buffer", "id_result") or out.sized_by or out.c_type in ("EOS_ProductUserId", "EOS_EpicAccountId"):
             members.append(_property(out.key, "string", "String"))
         else:
             members.append(_property(out.key, "long", "Long"))

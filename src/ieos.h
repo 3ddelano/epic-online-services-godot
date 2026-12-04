@@ -107,9 +107,6 @@ public:
     void _p2p_remove_notify_peer_connection_request(EOS_NotificationId callback_id);
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
 
-    Dictionary anticheat_client_interface_get_persistent_setting(Ref<RefCounted> options);
-    Dictionary anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> options);
-
     void *_anticheat_id_to_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
         std::string id = p_id.get_data();
         auto it = p_handles.by_id.find(id);

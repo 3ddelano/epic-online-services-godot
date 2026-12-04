@@ -297,6 +297,18 @@ class SpecErrorTest(unittest.TestCase):
                 self.assertSpecError("GetRoomName = { buffer_length = 64 }", f"GetRoomName = {{ buffer_length = {value} }}",
                                      "buffer_length must be a positive starting size")
 
+    def test_sized_string_buffer_hides_its_length_option(self):
+        function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "GetWidgetStatus")
+        self.assertEqual([o.name for o in function.options], ["widget_id"])
+        self.assertEqual([(o.key, o.sized_by) for o in function.outs], [("shape", None), ("reason", "OutReasonLength")])
+
+    def test_sized_string_buffer_without_a_derivable_length_needs_one(self):
+        self.assertSpecError("GetWidgetStatus = { buffer_length = 128 }", "GetWidgetStatus = {}", "add buffer_length")
+
+    def test_flatten_only_applies_to_fills(self):
+        self.assertSpecError("GetWidgetStatus = { buffer_length = 128 }", "GetWidgetStatus = { buffer_length = 128, flatten = true }",
+                             "flatten must be true or false, and only applies to functions that fill a struct")
+
     def test_transfer_chunk_callbacks_come_from_the_options_struct(self):
         functions = {f.name: f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions}
         read, write = functions["ReadWidget"], functions["WriteWidget"]

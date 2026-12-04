@@ -1121,6 +1121,22 @@
    "args": []
   },
   {
+   "binding": "anticheat_client_interface_get_persistent_setting",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "get_persistent_setting"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "GetPersistentSettingOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "anticheat_client_interface_get_protect_message_output_length",
    "path": [
     "AntiCheatClient",
@@ -1149,6 +1165,22 @@
    "options": [
     "AntiCheatClient",
     "GetSystemConfigOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_client_interface_get_system_requirement_status",
+   "path": [
+    "AntiCheatClient",
+    "AntiCheatClientInterface",
+    "get_system_requirement_status"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "AntiCheatClient",
+    "GetSystemRequirementStatusOptions"
    ],
    "args": []
   },

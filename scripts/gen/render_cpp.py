@@ -131,16 +131,26 @@ def _call_and_return(ctx, function):
         ]
     if function.kind == "fill":
         out = function.out
-        return [
+        lines = [
             "",
             f"{out.struct} {out.var};",
             f"memset(&{out.var}, 0, sizeof({out.var}));",
             *([f"{out.var}.ApiVersion = {out.api_version};"] if out.api_version else []),
-            f"EOS_EResult res = {eos_function}({ctx.handle}, &options, &{out.var});",
+            *_string_buffer_lines(function),
+            f"EOS_EResult res = {eos_function}({', '.join([ctx.handle, '&options', '&' + out.var, *_string_buffer_args(function)])});",
             "",
             "Dictionary ret;",
             'ret["result_code"] = static_cast<int>(res);',
-            f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? {out.converter}(&{out.var}) : Variant();',
+        ]
+        if not function.flatten:
+            return [*lines, f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? {out.converter}(&{out.var}) : Variant();', "return ret;"]
+        return [
+            *lines,
+            "if (res == EOS_EResult::EOS_Success) {",
+            f"{INDENT}ret.merge({out.converter}(&{out.var}));",
+            "} else {",
+            *(f'{INDENT}ret["{key}"] = Variant();' for key, _ in function.flatten),
+            "}",
             "return ret;",
         ]
     if function.kind == "bytes_out":
@@ -164,14 +174,18 @@ def _call_and_return(ctx, function):
             "return ret;",
         ]
     if function.kind == "get":
-        lines = [""] + [f"{out.c_type} {out.var} = {{}};" for out in function.outs]
+        values = [out for out in function.outs if not out.sized_by]
+        lines = ["", *(f"{out.c_type} {out.var} = {{}};" for out in values), *_string_buffer_lines(function)]
         lines += [
-            f"EOS_EResult res = {eos_function}({', '.join([ctx.handle, '&options', *('&' + out.var for out in function.outs)])});",
+            f"EOS_EResult res = {eos_function}({', '.join([ctx.handle, '&options', *('&' + out.var for out in values), *_string_buffer_args(function)])});",
             "",
             "Dictionary ret;",
             'ret["result_code"] = static_cast<int>(res);',
         ]
         for out in function.outs:
+            if out.sized_by:
+                lines.append(f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING({out.var}) : String();')
+                continue
             result = f"static_cast<int>({out.var})" if out.enum else f"EOSG_GET_BOOL({out.var})" if out.c_type == "EOS_Bool" else out.var
             lines.append(f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? Variant({result}) : Variant();')
         return [*lines, "return ret;"]
@@ -299,6 +313,17 @@ def _params(function, prefix=""):
     if function.args is not None:
         return ", ".join(ARG_DECLARATIONS[a.type].format(prefix + a.name) for a in function.args)
     return ", ".join([f"Ref<RefCounted> {prefix}options", *(ARG_DECLARATIONS[a.type].format(prefix + a.name) for a in function.extra_args)])
+
+
+def _string_buffer_lines(function):
+    buffer = function.string_buffer
+    if buffer is None:
+        return []
+    return [f"char {buffer.var}[{buffer.c_type} + 1] = {{}};", f"options.{buffer.sized_by} = sizeof({buffer.var});"]
+
+
+def _string_buffer_args(function):
+    return [function.string_buffer.var] if function.string_buffer else []
 
 
 def _declaration(function):

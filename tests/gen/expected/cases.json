@@ -239,6 +239,22 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_setting",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_setting"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "GetSettingOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_get_widget_count",
    "path": [
     "Widgets",
@@ -267,6 +283,22 @@
    "options": [
     "Widgets",
     "GetWidgetNameOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_get_widget_status",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_widget_status"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "GetWidgetStatusOptions"
    ],
    "args": []
   },

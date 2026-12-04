@@ -86,6 +86,13 @@ class Widgets:
 		func _init():
 			super._init("GetSecretOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-setting-options]EOS_Widgets_GetSettingOptions[/url].
+	class GetSettingOptions extends BaseClass:
+		func _init():
+			super._init("GetSettingOptions")
+
+		var shape: WidgetShape
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-count-options]EOS_Widgets_GetWidgetCountOptions[/url].
 	class GetWidgetCountOptions extends BaseClass:
 		func _init():
@@ -97,6 +104,13 @@ class Widgets:
 	class GetWidgetNameOptions extends BaseClass:
 		func _init():
 			super._init("GetWidgetNameOptions")
+
+		var widget_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-status-options]EOS_Widgets_GetWidgetStatusOptions[/url].
+	class GetWidgetStatusOptions extends BaseClass:
+		func _init():
+			super._init("GetWidgetStatusOptions")
 
 		var widget_id: String
 
@@ -207,6 +221,10 @@ class Widgets:
 		static func get_secret(options: GetSecretOptions = GetSecretOptions.new()) -> Dictionary:
 			return IEOS.widgets_interface_get_secret(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-setting]EOS_Widgets_GetSetting[/url].
+		static func get_setting(options: GetSettingOptions) -> Dictionary:
+			return IEOS.widgets_interface_get_setting(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-count]EOS_Widgets_GetWidgetCount[/url].
 		static func get_widget_count(options: GetWidgetCountOptions) -> int:
 			return IEOS.widgets_interface_get_widget_count(options)
@@ -214,6 +232,10 @@ class Widgets:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-name]EOS_Widgets_GetWidgetName[/url].
 		static func get_widget_name(options: GetWidgetNameOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_widget_name(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-status]EOS_Widgets_GetWidgetStatus[/url].
+		static func get_widget_status(options: GetWidgetStatusOptions) -> Dictionary:
+			return IEOS.widgets_interface_get_widget_status(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-play-sound]EOS_Widgets_PlaySound[/url].
 		static func play_sound(options: PlaySoundOptions) -> Result:

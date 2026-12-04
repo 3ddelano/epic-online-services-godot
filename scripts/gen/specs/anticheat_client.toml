@@ -1,6 +1,5 @@
 name = "AntiCheatClient"
 prefix = "anticheat_client"
-manual = ["GetPersistentSetting", "GetSystemRequirementStatus"]
 enums = ["EOS_EAntiCheatClientViolationType", "EOS_EAntiCheatClientPersistentSetting", "EOS_EAntiCheatClientSystemRequirementStatus"]
 shared_enums = { AntiCheatCommonClientAuthStatus = "EOS_EAntiCheatCommonClientAuthStatus", AntiCheatCommonClientActionReason = "EOS_EAntiCheatCommonClientActionReason", AntiCheatCommonClientAction = "EOS_EAntiCheatCommonClientAction", AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform", AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType", AntiCheatCommonClientSystemConfig = "EOS_EAntiCheatCommonClientSystemConfig" }
 
@@ -22,6 +21,8 @@ BeginSession = {}
 EndSession = {}
 GetModuleBuildId = {}
 GetSystemConfig = {}
+GetSystemRequirementStatus = { buffer_length = 512 }
+GetPersistentSetting = { buffer_length = "EOS_ANTICHEATCLIENT_PERSISTENTSETTING_MAX_VALUE_LENGTH", flatten = true }
 SetPersistentSetting = {}
 GetProtectMessageOutputLength = {}
 ReceiveMessageFromPeer = {}

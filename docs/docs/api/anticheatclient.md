@@ -162,6 +162,31 @@ Returns:
 | `result_code` | Result |
 | `module_build_id` | int |
 
+### get_persistent_setting
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.get_persistent_setting(options: GetPersistentSettingOptions) -> Dictionary
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.GetPersistentSetting` returns `GetPersistentSettingResult`.
+
+SDK: [EOS_AntiCheatClient_GetPersistentSetting](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-persistent-setting)
+
+Options: `GetPersistentSettingOptions` ([EOS_AntiCheatClient_GetPersistentSettingOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-persistent-setting-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `setting` | AntiCheatClientPersistentSetting |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `is_default_value` | bool |
+| `value_type` | int |
+| `value` | Variant |
+
 ### get_protect_message_output_length
 
 ```gdscript
@@ -201,6 +226,30 @@ Returns:
 | --- | --- |
 | `result_code` | Result |
 | `system_config` | AntiCheatCommonClientSystemConfig |
+
+### get_system_requirement_status
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.get_system_requirement_status(options: GetSystemRequirementStatusOptions) -> Dictionary
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.GetSystemRequirementStatus` returns `GetSystemRequirementStatusResult`.
+
+SDK: [EOS_AntiCheatClient_GetSystemRequirementStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-system-requirement-status)
+
+Options: `GetSystemRequirementStatusOptions` ([EOS_AntiCheatClient_GetSystemRequirementStatusOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-system-requirement-status-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `client_system_config` | AntiCheatCommonClientSystemConfig |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `requirement_status` | AntiCheatClientSystemRequirementStatus |
+| `reason` | String |
 
 ### protect_message
 
