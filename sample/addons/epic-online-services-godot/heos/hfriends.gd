@@ -2,6 +2,11 @@ extends Node
 
 #region Signals
 
+## Emitted when the local user's friend list changes: a friend request is sent or received, accepted or rejected, or a friend is removed.[br]
+## [param epic_account_id] is the other user. [param previous_status] and [param current_status] tell what changed, for example [code]EOS.Friends.FriendsStatus.InviteReceived[/code] for a new friend request, or [code]Friends[/code] to [code]NotFriends[/code] for a removed friend.[br]
+## [member friends] is already updated when it is emitted
+signal friends_updated(epic_account_id: String, previous_status: EOS.Friends.FriendsStatus, current_status: EOS.Friends.FriendsStatus)
+
 #endregion
 
 
@@ -9,6 +14,10 @@ extends Node
 
 ## Result of the last call on HFriends that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
+
+## The local user's friend list as user info [Dictionary]s, the same entries [method get_friends_async] returns. Filled by [method get_friends_async], then kept up to date as [signal friends_updated] is emitted, and cleared on logout.[br]
+## See [method HAuth.get_user_info_async] for the keys of a user info [Dictionary]
+var friends: Array[Dictionary] = []
 
 #endregion
 
@@ -23,14 +32,15 @@ var _log = HLog.logger("HFriends")
 #region Built-in methods
 
 func _ready() -> void:
-	pass
+	IEOS.friends_interface_friends_update.connect(_on_friends_interface_friends_update)
+	HAuth.logged_out.connect(_on_auth_logged_out)
 
 #endregion
 
 
 #region Public methods
 
-## Returns an [Array] of user info [Dictionary] representing all the user's friends, in the SDK's friend order.
+## Returns an [Array] of user info [Dictionary] representing all the user's friends, in the SDK's friend order, and stores it in [member friends].
 ## The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
 ## See [method HAuth.get_user_info_async] for the return type of user info
 func get_friends_async() -> Array:
@@ -57,20 +67,75 @@ func get_friends_async() -> Array:
 		friend_ids.append(friend_epic_account_id)
 		requests.append(HAuth._query_user_info(friend_epic_account_id))
 
-	var user_infos = []
+	var user_infos: Array[Dictionary] = []
 	for i: int in requests.size():
 		var request: EOSGRequest = requests[i]
 		var query_ret: Dictionary = request.get_result() if request.is_done() else await request.completed
 		var user_info_ret: Dictionary = HAuth._copy_user_info(query_ret, friend_ids[i])
 		if user_info_ret.user_info:
 			user_infos.append(user_info_ret.user_info)
+	friends = user_infos
 	HUtil._report_result(self, "HFriends.get_friends_async", EOS.Result.Success)
-	return user_infos
+	return user_infos.duplicate()
+
+
+## Sends a friend request to the user with [param epic_account_id]. Returns [code]true[/code] when EOS sent it, not when the user accepted it: [signal friends_updated] is emitted when they do
+func send_invite_async(epic_account_id: String) -> bool:
+	var opts := EOS.Friends.SendInviteOptions.new()
+	opts.target_user_id = epic_account_id
+	var ret: Dictionary = await EOS.Friends.FriendsInterface.send_invite(opts).completed
+	return _report("HFriends.send_invite_async", ret.result_code)
+
+
+## Accepts the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked
+func accept_invite_async(epic_account_id: String) -> bool:
+	var opts := EOS.Friends.AcceptInviteOptions.new()
+	opts.target_user_id = epic_account_id
+	var ret: Dictionary = await EOS.Friends.FriendsInterface.accept_invite(opts).completed
+	return _report("HFriends.accept_invite_async", ret.result_code)
+
+
+## Rejects the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked
+func reject_invite_async(epic_account_id: String) -> bool:
+	var opts := EOS.Friends.RejectInviteOptions.new()
+	opts.target_user_id = epic_account_id
+	var ret: Dictionary = await EOS.Friends.FriendsInterface.reject_invite(opts).completed
+	return _report("HFriends.reject_invite_async", ret.result_code)
 
 #endregion
 
 
 #region Private methods
 
+func _report(operation: String, result_code: EOS.Result) -> bool:
+	if result_code != EOS.Result.Success:
+		_log.error("%s failed: result_code=%s" % [operation, EOS.result_str(result_code)])
+	return HUtil._report_result(self, operation, result_code)
+
+
+func _find_friend(epic_account_id: String) -> int:
+	for i: int in friends.size():
+		if friends[i].get("user_id", "") == epic_account_id:
+			return i
+	return -1
+
+
+func _on_friends_interface_friends_update(data: Dictionary) -> void:
+	var epic_account_id: String = data.get("target_user_id", "")
+	var previous_status: EOS.Friends.FriendsStatus = data.get("previous_status", EOS.Friends.FriendsStatus.NotFriends)
+	var current_status: EOS.Friends.FriendsStatus = data.get("current_status", EOS.Friends.FriendsStatus.NotFriends)
+	var index := _find_friend(epic_account_id)
+	if current_status == EOS.Friends.FriendsStatus.NotFriends:
+		if index != -1:
+			friends.remove_at(index)
+	elif index == -1:
+		var user_info_ret: Dictionary = await HAuth._get_user_info_async(epic_account_id)
+		if user_info_ret.user_info and _find_friend(epic_account_id) == -1:
+			friends.append(user_info_ret.user_info)
+	friends_updated.emit(epic_account_id, previous_status, current_status)
+
+
+func _on_auth_logged_out() -> void:
+	friends.clear()
 
 #endregion

@@ -1999,7 +1999,10 @@ func heos/hauth.gd.login_game_services_async(opts: RefCounted) -> bool
 func heos/hauth.gd.login_launcher_async() -> bool
 func heos/hauth.gd.login_persistent_auth_async() -> bool
 func heos/hauth.gd.logout_async() -> bool
+func heos/hfriends.gd.accept_invite_async(epic_account_id: String) -> bool
 func heos/hfriends.gd.get_friends_async() -> Array
+func heos/hfriends.gd.reject_invite_async(epic_account_id: String) -> bool
+func heos/hfriends.gd.send_invite_async(epic_account_id: String) -> bool
 func heos/hleaderboards.gd.get_leaderboard_definitions_async() -> Array
 func heos/hleaderboards.gd.get_leaderboard_records_async(leaderboard_id: String) -> Array
 func heos/hlobbies.gd.create_lobby_async(settings: Variant = null) -> HLobby
@@ -2141,6 +2144,7 @@ signal heos/hauth.gd.login_auth_error(result_code: EOS.Result)
 signal heos/hauth.gd.login_connect_error(result_code: EOS.Result)
 signal heos/hauth.gd.login_error(result_code: EOS.Result)
 signal heos/hauth.gd.pin_grant_requested(pin_grant_info: Dictionary)
+signal heos/hfriends.gd.friends_updated(epic_account_id: String, previous_status: EOS.Friends.FriendsStatus, current_status: EOS.Friends.FriendsStatus)
 signal heos/hlobbies.gd.lobby_invite_received(invite_id: String, target_user_id: String)
 signal heos/hplatform.gd.log_msg(msg: HLogMessage)
 signal heos/hplatform.gd.operation_failed(operation: String, result_code: EOS.Result)
@@ -3446,6 +3450,7 @@ var heos/hauth.gd.epic_account_id: String
 var heos/hauth.gd.external_account_info: Dictionary
 var heos/hauth.gd.last_result: EOS.Result
 var heos/hauth.gd.product_user_id: String
+var heos/hfriends.gd.friends: Array
 var heos/hfriends.gd.last_result: EOS.Result
 var heos/hleaderboards.gd.last_result: EOS.Result
 var heos/hlobbies.gd.last_result: EOS.Result

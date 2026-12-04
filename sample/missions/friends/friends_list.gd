@@ -9,7 +9,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "The Friends interface keeps a local copy of the friends list. [b]query_friends[/b] refreshes it from the backend; after that the count and index getters read the copy without another request.\n\nFriends only hands out Epic account IDs. To show names you ask [b]UserInfo[/b] for each one.\n\nWhen the list changes (a request is accepted, a friend is removed), the SDK raises [code]friends_update[/code] so you can refresh just that friend."
+	return "The Friends interface keeps a local copy of the friends list. [b]query_friends[/b] refreshes it from the backend; after that the count and index getters read the copy without another request.\n\nFriends only hands out Epic account IDs. To show names you ask [b]UserInfo[/b] for each one.\n\nWhen the list changes (a request is accepted, a friend is removed), the SDK raises [code]friends_update[/code] so you can refresh just that friend.\n\nThis mission shows the SDK calls. In a game, the plugin's [b]HFriends[/b] autoload does this for you: [b]HFriends.get_friends_async[/b] returns the friends with their names, [b]HFriends.friends[/b] keeps that list up to date, and its [b]friends_updated[/b] signal reports each change."
 
 
 func docs() -> Array:
