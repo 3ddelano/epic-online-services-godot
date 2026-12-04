@@ -23,7 +23,7 @@ The first argument is the session's local name, which the local game uses to fin
 
 ```gdscript
 var sessions := await HSessions.search_by_bucket_id_async("deathmatch")
-var desert := await HSessions.search_by_attribute_async({key = "map", value = "desert"})
+var desert := await HSessions.search_by_attribute_async({map = "desert"})
 var with_room := await HSessions.search_by_attribute_async({key = EOS.Sessions.SEARCH_MINSLOTSAVAILABLE, value = 1, comparison = EOS.ComparisonOp.GreaterThanOrEqual})
 
 if sessions:
@@ -68,7 +68,7 @@ EOS doesn't tell other players when the owner updates a session. Call `session.r
 
 ## Invites
 
-`session.invite_async(product_user_id)` invites a player. Their game gets `HSessions.session_invite_received(invite_id, target_user_id)` and joins with `HSessions.join_by_invite_async(invite_id, "Match")`, or looks at the session first with `HSessions.get_session_by_invite_id(invite_id)`. An invite sent within about a second of the player signing in, before EOS delivers notifications to them, doesn't emit the signal, so also call `HSessions.query_invites_async()` after sign-in for the invite ids.
+`session.invite_async(product_user_id)` invites a player. Their game gets `HSessions.session_invite_received(invite_id, sender_product_user_id)` and joins with `HSessions.join_by_invite_async(invite_id, "Match")`, or looks at the session first with `HSessions.get_session_by_invite_id(invite_id)`. An invite sent within about a second of the player signing in, before EOS delivers notifications to them, doesn't emit the signal, so also call `HSessions.query_invites_async()` after sign-in for the invite ids.
 
 When the player accepts a session invite in the [social overlay](./overlay.md), or clicks Join on a friend who is in a session with presence, `HSessions.join_requested(session, invite_id)` is emitted. `session` is the session to join, like a search result, and `invite_id` is empty when the player clicked Join. HSessions doesn't join on its own, since the game picks the local session name and may need to leave its current match first:
 

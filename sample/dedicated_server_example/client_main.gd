@@ -79,7 +79,7 @@ func _find_session():
 	var deadline := Time.get_ticks_msec() + SESSION_SEARCH_TIMEOUT_SEC * 1000
 	var delay := 1.0
 	while true:
-		var sessions := await HSessions.search_by_attribute_async({key = "level", value = "margao"})
+		var sessions := await HSessions.search_by_attribute_async({level = "margao"})
 		if sessions:
 			return sessions[-1]
 		if Time.get_ticks_msec() + delay * 1000 > deadline:

@@ -6,9 +6,9 @@ extends Node
 
 ## Emitted when the local user receives a session invite.[br]
 ## [param invite_id] is passed to [method join_by_invite_async] or [method get_session_by_invite_id].[br]
-## [param target_user_id] is the product user id of the player who sent the invite.[br]
+## [param sender_product_user_id] is the product user id of the player who sent the invite.[br]
 ## An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call [method query_invites_async] after sign-in.
-signal session_invite_received(invite_id: String, target_user_id: String)
+signal session_invite_received(invite_id: String, sender_product_user_id: String)
 
 ## Emitted when the local player accepts a session invite in the Epic social overlay, or clicks Join on a friend who is in a session.[br]
 ## [param session] is the session to join, like a search result: pass it to [method join_async] with a local session name. HSessions doesn't join it on its own, so the game can pick the name, first leave its current session or match, or ask the player.[br]
@@ -113,12 +113,10 @@ func join_async(session: HSession, session_name: String, presence_enabled: bool 
 	return await _join_async(session, session_name, presence_enabled, "HSessions.join_async")
 
 
-## Search for sessions with the given attributes.[br]
-## [param attributes] is a [Dictionary] or an [Array] of [Dictionary], all of which must match, each with the keys:[br]
-## - key: [String], the attribute key[br]
-## - value: the attribute value ([bool], [int], [float] or [String])[br]
-## - comparison: [enum EOS.ComparisonOp] (default [code]Equal[/code])[br]
-## Returns an [Array] of [HSession], empty if none match or the search failed
+## Search for sessions with the given attributes, all of which must match.[br]
+## [param attributes] takes the same form as the [code]attributes[/code] setting of [method create_session_async], attribute key to value ([bool], [int], [float] or [String]), each compared with [code]Equal[/code]: [code]{map = "desert", mode = "ranked"}[/code].[br]
+## For another comparison, pass a filter [Dictionary] with the keys [code]key[/code], [code]value[/code] and [code]comparison[/code] ([enum EOS.ComparisonOp], default [code]Equal[/code]), or an [Array] of such filters and attribute Dictionaries: [code][{key = "level", value = 10, comparison = EOS.ComparisonOp.GreaterThanOrEqual}][/code]. A Dictionary with a [code]key[/code] entry is read as a filter, so an attribute named [code]key[/code] needs the filter form.[br]
+## Fails with [code]EOS.Result.InvalidParameters[/code] for an empty or malformed filter. Returns an [Array] of [HSession], empty if none match or the search failed
 func search_by_attribute_async(attributes: Variant) -> Array[HSession]:
 	if not HUtil._check_ready(self, "HSessions.search_by_attribute_async", HUtil._NEEDS_PLATFORM):
 		return []
@@ -319,7 +317,11 @@ func _search_options() -> EOS.Sessions.CreateSessionSearchOptions:
 
 
 func _search_by_attribute_async(attributes: Variant, operation: String) -> Array[HSession]:
-	var params: Array = [attributes] if attributes is Dictionary else attributes
+	var params := HUtil._search_filters(attributes)
+	if params.is_empty():
+		_log.error("Failed to search for sessions: the attributes must be a Dictionary of attribute values or search filters, or an Array of them")
+		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+		return []
 	var search := _create_search(_search_options(), operation)
 	if not search:
 		return []
@@ -328,7 +330,7 @@ func _search_by_attribute_async(attributes: Variant, operation: String) -> Array
 		param_opts.key = attr.key
 		param_opts.value = attr.value
 		param_opts.value_type = HUtil._attribute_type(attr.value)
-		param_opts.comparison_op = attr.get("comparison", EOS.ComparisonOp.Equal)
+		param_opts.comparison_op = attr.comparison
 		var param_res: EOS.Result = search.set_parameter(param_opts)
 		if param_res != EOS.Result.Success:
 			_log.error("Failed to set session search parameter: result_code=%s, key=%s" % [EOS.result_str(param_res), attr.key])

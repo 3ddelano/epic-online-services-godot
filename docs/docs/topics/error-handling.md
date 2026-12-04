@@ -12,7 +12,7 @@ Read `last_result` right after the call, before awaiting anything else, since th
 
 ```gdscript
 func create_match() -> void:
-	var lobby := await HLobbies.create_lobby_async({max_members = 4})
+	var lobby := await HLobbies.create_lobby_async({max_players = 4})
 	if lobby:
 		return
 	match HLobbies.last_result:

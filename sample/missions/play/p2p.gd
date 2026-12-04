@@ -66,7 +66,7 @@ func _open() -> void:
 	#region open
 	HMultiplayer.display_name = PlayerLink.display_name()
 	var hosted := await HMultiplayer.host_async({
-		bucket = BUCKET,
+		bucket_id = BUCKET,
 		max_players = 4,
 		attributes = {MyNetwork.MAP_ATTRIBUTE_KEY: map_name},
 	})
@@ -115,7 +115,7 @@ func _find() -> void:
 	for lobby: HLobby in lobbies if lobbies else []:
 		if lobby.bucket_id != BUCKET:
 			continue
-		_results.add_row([short_id(lobby.lobby_id), lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, "-"), "%d / %d" % [lobby.max_members - lobby.available_slots, lobby.max_members], small_button("Join", _join.bind(lobby))])
+		_results.add_row([short_id(lobby.lobby_id), lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, "-"), "%d / %d" % [lobby.max_members - lobby.open_slots, lobby.max_members], small_button("Join", _join.bind(lobby))])
 	#endregion
 	if _results.row_count() == 0:
 		failed("find", "No match lobby from Player 1 yet. Host one in Player 1's window, then search again.")

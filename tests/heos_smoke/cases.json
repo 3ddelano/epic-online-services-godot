@@ -766,6 +766,14 @@
    "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
   },
   {
+   "case": "HLobby.is_active",
+   "class": "HLobby",
+   "method": "is_active",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
    "case": "HLobby.is_owner",
    "class": "HLobby",
    "method": "is_owner",
@@ -779,7 +787,8 @@
    "method": "is_valid",
    "args": [],
    "returns": "bool",
-   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd",
+   "deprecated": true
   },
   {
    "case": "HLobby.leave_async",

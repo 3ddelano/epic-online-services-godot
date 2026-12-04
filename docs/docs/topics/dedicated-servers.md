@@ -69,7 +69,7 @@ A player logs in as usual (any login works, also an anonymous one), searches for
 
 ```gdscript
 func join_server() -> void:
-	var sessions := await HSessions.search_by_attribute_async({key = "map", value = "desert"})
+	var sessions := await HSessions.search_by_attribute_async({map = "desert"})
 	if sessions.is_empty():
 		return
 	var session := await HSessions.join_async(sessions[0], "Match")

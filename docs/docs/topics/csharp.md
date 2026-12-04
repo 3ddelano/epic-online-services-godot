@@ -38,7 +38,7 @@ public partial class Game : Node
 
         var lobby = await HLobbies.CreateLobbyAsync(new GDictionary
         {
-            { "max_members", 4 },
+            { "max_players", 4 },
             { "bucket_id", "deathmatch" },
             { "attributes", new GDictionary { { "map", "desert" } } },
         });

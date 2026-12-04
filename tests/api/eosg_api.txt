@@ -1588,6 +1588,7 @@ func HLobby.get_member_by_product_user_id(product_user_id: String) -> HLobbyMemb
 func HLobby.get_owner() -> HLobbyMember
 func HLobby.init_from_id(p_lobby_id: String) -> bool
 func HLobby.invite_async(product_user_id: String) -> bool
+func HLobby.is_active() -> bool
 func HLobby.is_owner(product_user_id: String = "") -> bool
 func HLobby.is_valid() -> bool
 func HLobby.leave_async() -> bool
@@ -2323,7 +2324,7 @@ signal heos/hauth.gd.login_refreshed()
 signal heos/hauth.gd.pin_grant_requested(pin_grant_info: Dictionary)
 signal heos/hfriends.gd.friends_updated(epic_account_id: String, previous_status: EOS.Friends.FriendsStatus, current_status: EOS.Friends.FriendsStatus)
 signal heos/hlobbies.gd.join_requested(lobby: HLobby, invite_id: String)
-signal heos/hlobbies.gd.lobby_invite_received(invite_id: String, target_user_id: String)
+signal heos/hlobbies.gd.lobby_invite_received(invite_id: String, sender_product_user_id: String)
 signal heos/hmultiplayer.gd.ended(reason: res://addons/epic-online-services-godot/heos/hmultiplayer.gd.EndReason)
 signal heos/hmultiplayer.gd.hosted()
 signal heos/hmultiplayer.gd.join_failed()
@@ -2337,7 +2338,7 @@ signal heos/hplatform.gd.platform_initialized()
 signal heos/hpresence.gd.join_game_requested(join_info: String, epic_account_id: String)
 signal heos/hpresence.gd.presence_changed(epic_account_id: String)
 signal heos/hsessions.gd.join_requested(session: HSession, invite_id: String)
-signal heos/hsessions.gd.session_invite_received(invite_id: String, target_user_id: String)
+signal heos/hsessions.gd.session_invite_received(invite_id: String, sender_product_user_id: String)
 signal heos/hstorage.gd.transfer_progressed(file_name: String, bytes_transferred: int, total_bytes: int)
 signal heos/hui.gd.overlay_visibility_changed(visible: bool, exclusive_input: bool)
 static func EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: RefCounted = null) -> int
@@ -3689,6 +3690,7 @@ var HLobby.last_result: EOS.Result
 var HLobby.lobby_id: String
 var HLobby.max_members: int
 var HLobby.members: Array
+var HLobby.open_slots: int
 var HLobby.owner_product_user_id: String
 var HLobby.permission_level: EOS.Lobby.LobbyPermissionLevel
 var HLobby.presence_enabled: bool

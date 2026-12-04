@@ -57,7 +57,11 @@ var bucket_id: String
 ## The most members the lobby allows. The owner can change it and send it with [method update_async].
 var max_members: int
 ## Read-only. The number of free member slots
-var available_slots: int
+var open_slots: int
+## Deprecated: use [member open_slots] instead.
+var available_slots: int:
+	get:
+		return open_slots
 ## Read-only. The members of the lobby, the local player included
 var members: Array[HLobbyMember] = []
 ## Whether members can invite other players with [method invite_async]. The owner can change it and send it with [method update_async].
@@ -133,7 +137,12 @@ func _notification(what: int) -> void:
 
 #region Public methods
 
-## Check whether the lobby is valid
+## Returns [code]true[/code] if the local player is in this lobby: it was created or joined and not left. [code]false[/code] for a search result the local player is not a member of, and after [signal left]
+func is_active() -> bool:
+	return lobby_id != "" and get_current_member() != null
+
+
+## Deprecated: use [method is_active] instead. Returns [code]true[/code] while the lobby has a [member lobby_id], also for a search result
 func is_valid() -> bool:
 	return lobby_id != ""
 
@@ -309,13 +318,13 @@ func destroy_async() -> bool:
 ## Returns true if the current user can invite another user
 ## p_product_user_id: The product user id of the user to invite
 func can_invite(p_product_user_id: String) -> bool:
-	if not is_valid():
+	if lobby_id == "":
 		return false
 	
 	if not get_current_member():
 		return false
 	
-	if (not allow_invites) or (not available_slots) or (members.size() >= max_members):
+	if (not allow_invites) or (not open_slots) or (members.size() >= max_members):
 		return false
 	
 	if get_member_by_product_user_id(p_product_user_id):
@@ -330,7 +339,7 @@ func can_invite(p_product_user_id: String) -> bool:
 func invite_async(product_user_id: String) -> bool:
 	if not HUtil._check_ready(self, "HLobby.invite_async"):
 		return false
-	if not is_valid():
+	if lobby_id == "":
 		return HUtil._report_result(self, "HLobby.invite_async", EOS.Result.InvalidState)
 
 	if product_user_id == "":
@@ -375,7 +384,7 @@ func _init_from_id(p_lobby_id: String) -> EOS.Result:
 	_log.debug("Initializing from lobby id: %s" % p_lobby_id)
 	var res: EOS.Result = _copy_lobby_data(p_lobby_id)
 
-	if is_valid() and get_current_member() and not _connected_to_lobby_events:
+	if lobby_id != "" and get_current_member() and not _connected_to_lobby_events:
 		_connected_to_lobby_events = true
 		IEOS.lobby_interface_lobby_update_received.connect(_on_lobby_update_received)
 		IEOS.lobby_interface_lobby_member_update_received.connect(_on_lobby_interface_lobby_member_update_received)
@@ -392,7 +401,7 @@ func _init_from_id(p_lobby_id: String) -> EOS.Result:
 
 
 func _leave_async() -> EOS.Result:
-	if not is_valid():
+	if lobby_id == "":
 		return EOS.Result.InvalidState
 
 	_log.debug("Leaving lobby: lobby_id=%s" % lobby_id)
@@ -411,7 +420,7 @@ func _leave_async() -> EOS.Result:
 
 
 func _destroy_async() -> EOS.Result:
-	if not is_valid():
+	if lobby_id == "":
 		return EOS.Result.InvalidState
 	
 	if not is_owner():
@@ -436,7 +445,7 @@ func _destroy_async() -> EOS.Result:
 
 func _update_async() -> EOS.Result:
 	_log.debug("Updating lobby: lobby_id=%s" % lobby_id)
-	if not is_valid():
+	if lobby_id == "":
 		_log.error("Cannot update invalid lobby")
 		return EOS.Result.InvalidState
 
@@ -532,7 +541,7 @@ func _update_async() -> EOS.Result:
 
 
 func _owner_write_result() -> EOS.Result:
-	if not is_valid():
+	if lobby_id == "":
 		return EOS.Result.InvalidState
 	if not is_owner():
 		return EOS.Result.LobbyNotOwner
@@ -649,7 +658,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 	HUtil._check_diff_and_set(self, "lobby_id", details.lobby_id)
 	HUtil._check_diff_and_set(self, "owner_product_user_id", details.lobby_owner_user_id)
 	HUtil._check_diff_and_set(self, "permission_level", details.permission_level)
-	HUtil._check_diff_and_set(self, "available_slots", details.available_slots)
+	HUtil._check_diff_and_set(self, "open_slots", details.available_slots)
 	HUtil._check_diff_and_set(self, "max_members", details.max_members)
 	HUtil._check_diff_and_set(self, "allow_invites", details.allow_invites)
 	HUtil._check_diff_and_set(self, "bucket_id", details.bucket_id)
@@ -702,7 +711,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 
 
 func _on_lobby_update_received(data: Dictionary) -> void:
-	if not is_valid() or data.lobby_id != lobby_id:
+	if lobby_id == "" or data.lobby_id != lobby_id:
 		return
 	_log.verbose("Got lobby update: lobby_id=%s" % lobby_id)
 	_copy_lobby_data(lobby_id)
@@ -710,7 +719,7 @@ func _on_lobby_update_received(data: Dictionary) -> void:
 
 
 func _on_lobby_interface_lobby_member_update_received(data: Dictionary) -> void:
-	if not is_valid() or data.lobby_id != lobby_id:
+	if lobby_id == "" or data.lobby_id != lobby_id:
 		return
 	_log.verbose("Got lobby member update: lobby_id=%s" % lobby_id)
 	_copy_lobby_data(lobby_id)
@@ -718,7 +727,7 @@ func _on_lobby_interface_lobby_member_update_received(data: Dictionary) -> void:
 
 
 func _on_lobby_member_status_received(data: Dictionary) -> void:
-	if not is_valid() or data.lobby_id != lobby_id:
+	if lobby_id == "" or data.lobby_id != lobby_id:
 		return
 	var member_id: String = data.target_user_id
 	var status: EOS.Lobby.LobbyMemberStatus = data.current_status
@@ -743,7 +752,7 @@ func _on_lobby_member_status_received(data: Dictionary) -> void:
 
 
 func _on_lobby_interface_rtc_room_connection_changed(data: Dictionary) -> void:
-	if not is_valid() or data.lobby_id != lobby_id:
+	if lobby_id == "" or data.lobby_id != lobby_id:
 		return
 	
 	if data.local_user_id != HAuth.product_user_id:
@@ -767,7 +776,7 @@ func _on_lobby_interface_rtc_room_connection_changed(data: Dictionary) -> void:
 
 
 func _on_lobby_interface_leave_lobby_requested(data: Dictionary) -> void:
-	if not is_valid() or data.lobby_id != lobby_id:
+	if lobby_id == "" or data.lobby_id != lobby_id:
 		return
 
 	_log.debug("Lobby leave requested from UI: lobby_id=%s" % lobby_id)
@@ -775,7 +784,7 @@ func _on_lobby_interface_leave_lobby_requested(data: Dictionary) -> void:
 
 
 func _subscribe_rtc_events() -> void:
-	if not is_valid() or not rtc_room_enabled:
+	if lobby_id == "" or not rtc_room_enabled:
 		return
 	
 	if get_member_by_product_user_id(HAuth.product_user_id) == null:
@@ -828,7 +837,7 @@ func _subscribe_rtc_events() -> void:
 
 
 func _on_rtc_interface_participant_status_changed(data: Dictionary) -> void:
-	if not is_valid() or data.room_name != rtc_room_name:
+	if lobby_id == "" or data.room_name != rtc_room_name:
 		return
 	
 	var participant_id: String = data.participant_id
@@ -852,7 +861,7 @@ func _on_rtc_interface_participant_status_changed(data: Dictionary) -> void:
 
 
 func _on_rtc_audio_interface_participant_updated(data: Dictionary) -> void:
-	if not is_valid() or data.room_name != rtc_room_name:
+	if lobby_id == "" or data.room_name != rtc_room_name:
 		return
 	
 	var participant_puid: String = data.participant_id
@@ -881,7 +890,7 @@ func _on_rtc_audio_interface_participant_updated(data: Dictionary) -> void:
 
 
 func _on_rtc_data_interface_participant_updated(data: Dictionary) -> void:
-	if not is_valid() or data.room_name != rtc_room_name:
+	if lobby_id == "" or data.room_name != rtc_room_name:
 		return
 	
 	var participant_puid: String = data.participant_id
@@ -891,7 +900,7 @@ func _on_rtc_data_interface_participant_updated(data: Dictionary) -> void:
 
 
 func _on_rtc_data_interface_data_received(p_data: Dictionary) -> void:
-	if not is_valid() or p_data.room_name != rtc_room_name:
+	if lobby_id == "" or p_data.room_name != rtc_room_name:
 		return
 	
 	rtc_data_received.emit(p_data.data, p_data.participant_id)

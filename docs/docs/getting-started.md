@@ -128,7 +128,7 @@ Every high-level call reports a failure the same way:
 - `HPlatform.operation_failed(operation, result_code)` is emitted once, with the call's name, like `"HLobbies.create_lobby_async"`.
 
 ```gdscript
-var lobby := await HLobbies.create_lobby_async({max_members = 4})
+var lobby := await HLobbies.create_lobby_async({max_players = 4})
 if not lobby:
 	print("Could not create the lobby: ", EOS.result_str(HLobbies.last_result))
 ```
