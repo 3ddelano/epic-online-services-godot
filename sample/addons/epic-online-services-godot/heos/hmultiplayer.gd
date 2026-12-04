@@ -420,6 +420,7 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 	join_opts.lobby_details = found._lobby_details
 	join_opts.presence_enabled = false
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(join_opts).completed
+	HLobbies._acknowledge_join(found.lobby_id, ret.result_code)
 	if not EOS.is_success(ret):
 		return _fail(operation, ret.result_code, report)
 	var joined_lobby: HLobby = HLobby.new()

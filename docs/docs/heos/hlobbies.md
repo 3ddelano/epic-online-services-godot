@@ -194,3 +194,11 @@ signal lobby_invite_received(invite_id: String, target_user_id: String)
 ```
 
 Emitted when the local user receives a lobby invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_lobby_by_invite_id()`](#get_lobby_by_invite_id).<br /> `target_user_id` is the product user id of the player who sent the invite.<br /> An invite sent within about 0.25 s of sign-in is stored without emitting this signal, so also call [`query_invites_async()`](#query_invites_async) after sign-in.
+
+### join_requested {#join_requested}
+
+```gdscript
+signal join_requested(lobby: HLobby, invite_id: String)
+```
+
+Emitted when the local player accepts a lobby invite in the Epic social overlay, or clicks Join on a friend who is in a lobby.<br /> `lobby` is the lobby to join, like a search result: pass it to [`join_async()`](#join_async). HLobbies doesn't join it on its own, so the game can first leave its current lobby or match, or ask the player.<br /> `invite_id` is the id of the accepted invite, or empty when the player clicked Join.

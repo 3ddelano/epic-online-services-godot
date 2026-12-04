@@ -1304,6 +1304,16 @@
    "autoload": true
   },
   {
+   "case": "HPresence.set_join_info_async",
+   "class": "HPresence",
+   "method": "set_join_info_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
    "case": "HPresence.set_presence_async",
    "class": "HPresence",
    "method": "set_presence_async",

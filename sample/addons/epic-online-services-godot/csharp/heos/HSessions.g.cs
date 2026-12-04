@@ -15,6 +15,7 @@ public static partial class HSessions
     public static Godot.Node Node => Heos.Autoload("HSessions");
 
     public static event Action<string, string> SessionInviteReceived { add => Heos.Connect(Node, "session_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Heos.Disconnect(Node, "session_invite_received", value); }
+    public static event Action<HSession?, string> JoinRequested { add => Heos.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HSession(o)), a1.AsString()); })); remove => Heos.Disconnect(Node, "join_requested", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
     public static long MaxSearchResults { get => Node.Get("max_search_results").AsInt64(); set => Node.Set("max_search_results", value); }

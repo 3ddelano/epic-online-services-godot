@@ -10,6 +10,11 @@ extends Node
 ## An invite sent within about 0.25 s of sign-in is stored without emitting this signal, so also call [method query_invites_async] after sign-in.
 signal lobby_invite_received(invite_id: String, target_user_id: String)
 
+## Emitted when the local player accepts a lobby invite in the Epic social overlay, or clicks Join on a friend who is in a lobby.[br]
+## [param lobby] is the lobby to join, like a search result: pass it to [method join_async]. HLobbies doesn't join it on its own, so the game can first leave its current lobby or match, or ask the player.[br]
+## [param invite_id] is the id of the accepted invite, or empty when the player clicked Join.
+signal join_requested(lobby: HLobby, invite_id: String)
+
 #endregion
 
 
@@ -52,6 +57,7 @@ var _member_info_queue: Array[String] = []
 var _member_info_in_flight: Dictionary = {}
 var _member_info_lobbies: Array[WeakRef] = []
 var _member_info_flush_queued := false
+var _ui_event_ids: Dictionary = {}
 
 #endregion
 
@@ -61,6 +67,8 @@ var _member_info_flush_queued := false
 func _ready() -> void:
 	HAuth.logged_out.connect(_on_logged_out)
 	IEOS.lobby_interface_lobby_invite_received.connect(_on_lobby_invite_received)
+	IEOS.lobby_interface_lobby_invite_accepted.connect(_on_lobby_invite_accepted)
+	IEOS.lobby_interface_join_lobby_accepted.connect(_on_join_lobby_accepted)
 
 #endregion
 
@@ -111,6 +119,7 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 	opts.presence_enabled = presence_enabled and HAuth.has_epic_account()
 	opts.local_rtc_options = local_rtc_options
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby_by_id(opts).completed
+	_acknowledge_join(lobby_id, ret.result_code)
 	if not EOS.is_success(ret):
 		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HLobbies.join_by_id_async", ret.result_code)
@@ -431,6 +440,7 @@ func _join_async(lobby: HLobby, operation: String) -> HLobby:
 	opts.presence_enabled = presence_enabled and HAuth.has_epic_account()
 	opts.local_rtc_options = local_rtc_options
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(opts).completed
+	_acknowledge_join(lobby.lobby_id, ret.result_code)
 	if not EOS.is_success(ret):
 		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
@@ -585,7 +595,41 @@ func _on_lobby_invite_received(data: Dictionary) -> void:
 	lobby_invite_received.emit(data.invite_id, data.target_user_id)
 
 
+func _acknowledge_join(lobby_id: String, result_code: EOS.Result) -> void:
+	if _ui_event_ids.has(lobby_id):
+		HUtil._acknowledge_ui_event(_ui_event_ids[lobby_id], result_code)
+		_ui_event_ids.erase(lobby_id)
+
+
+func _on_lobby_invite_accepted(data: Dictionary) -> void:
+	_log.debug("Lobby invite accepted from the overlay: invite_id=%s" % data.invite_id)
+	var lobby := _get_lobby_by_invite_id(data.invite_id, "HLobbies.join_requested")
+	if lobby:
+		join_requested.emit(lobby, data.invite_id)
+
+
+func _on_join_lobby_accepted(data: Dictionary) -> void:
+	_log.debug("Lobby join accepted from the overlay")
+	var opts := EOS.Lobby.CopyLobbyDetailsHandleByUiEventIdOptions.new()
+	opts.ui_event_id = data.ui_event_id
+	var ret: Dictionary = EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_ui_event_id(opts)
+	var lobby := HLobby.new()
+	var result_code: EOS.Result = ret.result_code
+	if result_code == EOS.Result.Success:
+		result_code = lobby._init_from_details(ret.lobby_details)
+	if result_code != EOS.Result.Success:
+		_log.error("Failed to copy the lobby to join from the overlay: result_code=%s" % EOS.result_str(result_code))
+		HUtil._acknowledge_ui_event(data.ui_event_id, result_code)
+		HUtil._report_result(self, "HLobbies.join_requested", result_code)
+		return
+	HUtil._report_result(self, "HLobbies.join_requested", EOS.Result.Success)
+	_ui_event_ids[lobby.lobby_id] = data.ui_event_id
+	join_requested.emit(lobby, "")
+
+
 func _on_logged_out() -> void:
 	_member_infos.clear()
+	for lobby_id: String in _ui_event_ids.keys():
+		_acknowledge_join(lobby_id, EOS.Result.Canceled)
 
 #endregion

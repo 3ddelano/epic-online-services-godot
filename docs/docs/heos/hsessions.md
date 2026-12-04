@@ -154,3 +154,11 @@ signal session_invite_received(invite_id: String, target_user_id: String)
 ```
 
 Emitted when the local user receives a session invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_session_by_invite_id()`](#get_session_by_invite_id).<br /> `target_user_id` is the product user id of the player who sent the invite.<br /> EOS doesn't send this to every player: in testing a player signed in with `HAuth.login_anonymous_async()` never got it, so also call [`query_invites_async()`](#query_invites_async).
+
+### join_requested {#join_requested}
+
+```gdscript
+signal join_requested(session: HSession, invite_id: String)
+```
+
+Emitted when the local player accepts a session invite in the Epic social overlay, or clicks Join on a friend who is in a session.<br /> `session` is the session to join, like a search result: pass it to [`join_async()`](#join_async) with a local session name. HSessions doesn't join it on its own, so the game can pick the name, first leave its current session or match, or ask the player.<br /> `invite_id` is the id of the accepted invite, or empty when the player clicked Join.

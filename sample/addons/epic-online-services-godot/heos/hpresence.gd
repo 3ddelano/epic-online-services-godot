@@ -6,6 +6,11 @@ extends Node
 ## Emitted when the presence of the local user or one of their friends changes. Call [method get_presence_async] to read it
 signal presence_changed(epic_account_id: String)
 
+## Emitted when the local player clicks Join on a friend in the Epic social overlay, for a friend whose presence has join info set with [method set_join_info_async].[br]
+## [param join_info] is the friend's join info, which the game uses to join them. [param epic_account_id] is the friend's Epic account id.[br]
+## Joining a friend's lobby or session from the overlay emits [signal HLobbies.join_requested] or [signal HSessions.join_requested] instead.
+signal join_game_requested(join_info: String, epic_account_id: String)
+
 #endregion
 
 
@@ -28,6 +33,7 @@ var _log := HLog.logger("HPresence")
 
 func _ready() -> void:
 	IEOS.presence_interface_on_presence_changed.connect(_on_presence_interface_on_presence_changed)
+	IEOS.presence_interface_join_game_accepted.connect(_on_presence_interface_join_game_accepted)
 
 #endregion
 
@@ -97,6 +103,16 @@ func remove_data_async(keys: PackedStringArray) -> bool:
 	return _report("HPresence.remove_data_async", await _modify_async(change))
 
 
+## Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits [signal join_game_requested] in their game. Returns [code]true[/code] when it worked.[br]
+## The overlay shows a Join button for only one of: a lobby with presence ([member HLobbies.presence_enabled]), a session with presence, or join info. Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+func set_join_info_async(join_info: String) -> bool:
+	var change := func(modification: EOSGPresenceModification) -> int:
+		var opts := EOS.Presence.PresenceModificationSetJoinInfoOptions.new()
+		opts.join_info = join_info
+		return modification.set_join_info(opts)
+	return _report("HPresence.set_join_info_async", await _modify_async(change))
+
+
 ## Returns the presence of the user with [param epic_account_id], or [code]null[/code] on failure. Pass [member HAuth.epic_account_id] for the local user.[br]
 ## Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func get_presence_async(epic_account_id: String) -> HPresenceInfo:
@@ -148,6 +164,12 @@ func _report(operation: String, result_code: EOS.Result) -> bool:
 	if result_code != EOS.Result.Success:
 		_log.error("%s failed: result_code=%s" % [operation, EOS.result_str(result_code)])
 	return HUtil._report_result(self, operation, result_code)
+
+
+func _on_presence_interface_join_game_accepted(data: Dictionary) -> void:
+	_log.debug("Join game accepted from the overlay")
+	join_game_requested.emit(data.get("join_info", ""), data.get("target_user_id", ""))
+	HUtil._acknowledge_ui_event(data.get("ui_event_id", 0), EOS.Result.Success)
 
 
 func _on_presence_interface_on_presence_changed(data: Dictionary) -> void:

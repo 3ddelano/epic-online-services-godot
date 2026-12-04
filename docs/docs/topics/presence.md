@@ -21,6 +21,20 @@ HPresence.presence_changed.connect(func(epic_account_id: String) -> void:
 - `get_presence_async(epic_account_id)` returns an `HPresenceInfo` (status, rich text, data, product and platform). Presence is shared between friends only, so reading someone who is not a friend fails. Pass `HAuth.epic_account_id` to read your own.
 - `presence_changed(epic_account_id)` is emitted when the local player's or a friend's presence changes.
 
+## Join a friend's game
+
+`set_join_info_async(join_info)` puts a string in the player's presence that your game uses to join them, like a server address. Friends then see a Join button in the [social overlay](./overlay.md), and clicking it emits `HPresence.join_game_requested(join_info, epic_account_id)` in their game:
+
+```gdscript
+await HPresence.set_join_info_async("203.0.113.7:7777")
+
+HPresence.join_game_requested.connect(func(join_info: String, _epic_account_id: String) -> void:
+	await HMultiplayer.join_async(join_info)
+)
+```
+
+The overlay shows a Join button for one of: a lobby with presence (`HLobbies.presence_enabled`), a session with presence, or join info. A friend's lobby or session emits `HLobbies.join_requested` or `HSessions.join_requested` instead.
+
 ## When a call fails
 
 A failed call returns `false` or `null`, `HPresence.last_result` holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HPresence.set_status_async"`).

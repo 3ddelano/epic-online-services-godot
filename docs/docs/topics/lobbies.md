@@ -116,6 +116,23 @@ func _on_lobby_invite_received(invite_id: String, sender_product_user_id: String
 - The invited player's game gets `HLobbies.lobby_invite_received(invite_id, sender_product_user_id)`. `HLobbies.get_lobby_by_invite_id(invite_id)` reads the lobby without joining it, and `HLobbies.join_by_invite_async(invite_id)` joins it.
 - An invite sent before the player logged in, or within about a quarter of a second after, doesn't emit `lobby_invite_received`. Call `HLobbies.query_invites_async()` after login, and again when you show the player their invites; it returns the invite ids.
 
+### Join from the social overlay
+
+When the player accepts a lobby invite in the [social overlay](./overlay.md), or clicks Join on a friend who is in a lobby with presence, `HLobbies.join_requested(lobby, invite_id)` is emitted. `lobby` is the lobby to join, like a search result, and `invite_id` is empty when the player clicked Join. HLobbies doesn't join on its own, so the game can leave its current lobby or match first:
+
+```gdscript
+func _ready() -> void:
+	HLobbies.join_requested.connect(_on_join_requested)
+
+
+func _on_join_requested(requested: HLobby, _invite_id: String) -> void:
+	if lobby:
+		await lobby.leave_async()
+	lobby = await HLobbies.join_async(requested)
+```
+
+`join_async()` tells the overlay whether the join worked, so it can update its Join button. A player who joins lobbies with `HLobbies.presence_enabled` shows a Join button to their friends; this needs an Epic account.
+
 ## Attributes
 
 The owner sets the lobby's attributes, and every member sets its own member attributes, like a ready flag or a chosen character. Changes are sent together with `update_async()`:

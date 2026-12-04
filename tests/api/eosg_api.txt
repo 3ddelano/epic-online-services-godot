@@ -2115,6 +2115,7 @@ func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials = null) -> bool
 func heos/hpresence.gd.get_presence_async(epic_account_id: String) -> HPresenceInfo
 func heos/hpresence.gd.remove_data_async(keys: PackedStringArray) -> bool
 func heos/hpresence.gd.set_data_async(data: Dictionary) -> bool
+func heos/hpresence.gd.set_join_info_async(join_info: String) -> bool
 func heos/hpresence.gd.set_presence_async(status: EOS.Presence.Status, rich_text: String, data: Dictionary = null) -> bool
 func heos/hpresence.gd.set_rich_text_async(text: String) -> bool
 func heos/hpresence.gd.set_status_async(status: EOS.Presence.Status) -> bool
@@ -2249,6 +2250,7 @@ signal heos/hauth.gd.login_error(result_code: EOS.Result)
 signal heos/hauth.gd.login_refreshed()
 signal heos/hauth.gd.pin_grant_requested(pin_grant_info: Dictionary)
 signal heos/hfriends.gd.friends_updated(epic_account_id: String, previous_status: EOS.Friends.FriendsStatus, current_status: EOS.Friends.FriendsStatus)
+signal heos/hlobbies.gd.join_requested(lobby: HLobby, invite_id: String)
 signal heos/hlobbies.gd.lobby_invite_received(invite_id: String, target_user_id: String)
 signal heos/hmultiplayer.gd.ended(reason: res://addons/epic-online-services-godot/heos/hmultiplayer.gd.EndReason)
 signal heos/hmultiplayer.gd.hosted()
@@ -2260,7 +2262,9 @@ signal heos/hplatform.gd.log_msg(msg: HLogMessage)
 signal heos/hplatform.gd.operation_failed(operation: String, result_code: EOS.Result)
 signal heos/hplatform.gd.platform_created()
 signal heos/hplatform.gd.platform_initialized()
+signal heos/hpresence.gd.join_game_requested(join_info: String, epic_account_id: String)
 signal heos/hpresence.gd.presence_changed(epic_account_id: String)
+signal heos/hsessions.gd.join_requested(session: HSession, invite_id: String)
 signal heos/hsessions.gd.session_invite_received(invite_id: String, target_user_id: String)
 signal heos/hstorage.gd.transfer_progressed(file_name: String, bytes_transferred: int, total_bytes: int)
 signal heos/hui.gd.overlay_visibility_changed(visible: bool, exclusive_input: bool)

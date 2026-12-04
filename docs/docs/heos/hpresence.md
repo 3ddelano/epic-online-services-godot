@@ -61,6 +61,14 @@ func remove_data_async(keys: PackedStringArray) -> bool
 
 Removes the custom data `keys` from the local user's presence. Returns `true` when it worked.<br /> Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
 
+### set_join_info_async {#set_join_info_async}
+
+```gdscript
+func set_join_info_async(join_info: String) -> bool
+```
+
+Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits [`join_game_requested`](#join_game_requested) in their game. Returns `true` when it worked.<br /> The overlay shows a Join button for only one of: a lobby with presence ([`HLobbies.presence_enabled`](./hlobbies.md#presence_enabled)), a session with presence, or join info. Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
+
 ### get_presence_async {#get_presence_async}
 
 ```gdscript
@@ -78,3 +86,11 @@ signal presence_changed(epic_account_id: String)
 ```
 
 Emitted when the presence of the local user or one of their friends changes. Call [`get_presence_async()`](#get_presence_async) to read it
+
+### join_game_requested {#join_game_requested}
+
+```gdscript
+signal join_game_requested(join_info: String, epic_account_id: String)
+```
+
+Emitted when the local player clicks Join on a friend in the Epic social overlay, for a friend whose presence has join info set with [`set_join_info_async()`](#set_join_info_async).<br /> `join_info` is the friend's join info, which the game uses to join them. `epic_account_id` is the friend's Epic account id.<br /> Joining a friend's lobby or session from the overlay emits [`HLobbies.join_requested`](./hlobbies.md#join_requested) or [`HSessions.join_requested`](./hsessions.md#join_requested) instead.
