@@ -5,11 +5,11 @@ enums = ["EOS_EAntiCheatClientViolationType", "EOS_EAntiCheatClientPersistentSet
 shared_enums = { AntiCheatCommonClientAuthStatus = "EOS_EAntiCheatCommonClientAuthStatus", AntiCheatCommonClientActionReason = "EOS_EAntiCheatCommonClientActionReason", AntiCheatCommonClientAction = "EOS_EAntiCheatCommonClientAction", AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform", AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType", AntiCheatCommonClientSystemConfig = "EOS_EAntiCheatCommonClientSystemConfig" }
 
 [functions]
-AddNotifyMessageToServer = { platform = true, signal = "anticheat_client_interface_message_to_server_callback" }
-AddNotifyMessageToPeer = { platform = true, signal = "anticheat_client_interface_message_to_peer_callback" }
-AddNotifyPeerActionRequired = { platform = true, signal = "anticheat_client_interface_peer_action_required_callback" }
-AddNotifyPeerAuthStatusChanged = { platform = true, signal = "anticheat_client_interface_peer_auth_status_changed_callback" }
-AddNotifyClientIntegrityViolated = { platform = true, signal = "anticheat_client_interface_client_integrity_violated_callback" }
+AddNotifyMessageToServer = { platform = true }
+AddNotifyMessageToPeer = { platform = true }
+AddNotifyPeerActionRequired = { platform = true }
+AddNotifyPeerAuthStatusChanged = { platform = true }
+AddNotifyClientIntegrityViolated = { platform = true }
 AddExternalIntegrityCatalog = { paths = ["PathToBinFile"] }
 ProtectMessage = {}
 UnprotectMessage = {}

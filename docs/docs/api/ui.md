@@ -417,7 +417,7 @@ Completes with:
 
 ## Notifications
 
-### ui_interface_display_settings_updated_callback
+### ui_interface_display_settings_updated
 
 Signal on `IEOS`. C#: event `UI.UIInterface.DisplaySettingsUpdated`.
 
@@ -430,7 +430,7 @@ Registered for the lifetime of the platform.
 | `is_visible` | bool |
 | `is_exclusive_input` | bool |
 
-### ui_interface_memory_monitor_callback
+### ui_interface_memory_monitor
 
 Signal on `IEOS`. C#: event `UI.UIInterface.MemoryMonitor`.
 

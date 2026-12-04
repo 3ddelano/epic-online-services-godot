@@ -38,7 +38,7 @@ func build() -> void:
 	var partner := add_step("partner", "Read Player 2's presence", "Presence is shared between friends. Try reading the player in the other window.", "read")
 	partner.add_action("Read Player 2", _read_partner, true)
 
-	IEOS.presence_interface_presence_changed_callback.connect(_on_presence_changed)
+	IEOS.presence_interface_on_presence_changed.connect(_on_presence_changed)
 
 
 func on_start() -> void:

@@ -433,7 +433,7 @@ Options: `UnregisterClientOptions` ([EOS_AntiCheatServer_UnregisterClientOptions
 
 ## Notifications
 
-### anticheatserver_interface_client_action_required_callback
+### anticheat_server_interface_client_action_required
 
 Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.ClientActionRequired`.
 
@@ -448,7 +448,7 @@ Registered for the lifetime of the platform.
 | `action_reason_code` | int |
 | `action_reason_details_string` | String |
 
-### anticheatserver_interface_client_auth_status_changed_callback
+### anticheat_server_interface_client_auth_status_changed
 
 Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.ClientAuthStatusChanged`.
 
@@ -461,7 +461,7 @@ Registered for the lifetime of the platform.
 | `client_handle` | String |
 | `client_auth_status` | int |
 
-### anticheatserver_interface_message_to_client_callback
+### anticheat_server_interface_message_to_client
 
 Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.MessageToClient`.
 

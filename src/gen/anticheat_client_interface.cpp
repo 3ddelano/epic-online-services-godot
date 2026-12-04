@@ -253,7 +253,7 @@ void IEOS::anticheat_client_interface_register_notifications() {
             Dictionary ret;
             ret["violation_type"] = static_cast<int>(data->ViolationType);
             ret["violation_message"] = EOSG_GET_STRING(data->ViolationMessage);
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_client_integrity_violated_callback", ret);
+            IEOS::get_singleton()->emit_signal("anticheat_client_interface_client_integrity_violated", ret);
         });
     }
 
@@ -271,7 +271,7 @@ void IEOS::anticheat_client_interface_register_notifications() {
                 memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
             }
             ret["message_data"] = message_data_bytes;
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_peer_callback", ret);
+            IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_peer", ret);
         });
     }
 
@@ -288,7 +288,7 @@ void IEOS::anticheat_client_interface_register_notifications() {
                 memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
             }
             ret["message_data"] = message_data_bytes;
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_server_callback", ret);
+            IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_server", ret);
         });
     }
 
@@ -302,7 +302,7 @@ void IEOS::anticheat_client_interface_register_notifications() {
             ret["client_action"] = static_cast<int>(data->ClientAction);
             ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
             ret["action_reason_details_string"] = EOSG_GET_STRING(data->ActionReasonDetailsString);
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_action_required_callback", ret);
+            IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_action_required", ret);
         });
     }
 
@@ -314,7 +314,7 @@ void IEOS::anticheat_client_interface_register_notifications() {
             Dictionary ret;
             ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_client_handles, data->ClientHandle);
             ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
-            IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_auth_status_changed_callback", ret);
+            IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_auth_status_changed", ret);
         });
     }
 }

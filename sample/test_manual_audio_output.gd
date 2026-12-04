@@ -31,7 +31,7 @@ func _ready():
 
 
 func _run():
-	IEOS.rtc_audio_audio_before_render.connect(_on_rtc_audio_audio_before_render)
+	IEOS.rtc_audio_interface_audio_before_render.connect(_on_rtc_audio_interface_audio_before_render)
 	
 	await HAuth.logged_in
 	while PlayerLink.is_host() and not PlayerLink.is_partner_signed_in():
@@ -123,7 +123,7 @@ func _setup_audio_capture():
 	_audio_input.bus = "Microphone"
 
 
-func _on_rtc_audio_audio_before_render(data: Dictionary):
+func _on_rtc_audio_interface_audio_before_render(data: Dictionary):
 	var puid = data.participant_id
 	if puid != user2_puid:
 		return

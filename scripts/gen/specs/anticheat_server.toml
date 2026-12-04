@@ -19,9 +19,9 @@ AntiCheatCommonPlayerTakeDamageSource = "EOS_EAntiCheatCommonPlayerTakeDamageSou
 AntiCheatCommonPlayerTakeDamageType = "EOS_EAntiCheatCommonPlayerTakeDamageType"
 
 [functions]
-AddNotifyMessageToClient = { platform = true, signal = "anticheatserver_interface_message_to_client_callback" }
-AddNotifyClientActionRequired = { platform = true, signal = "anticheatserver_interface_client_action_required_callback" }
-AddNotifyClientAuthStatusChanged = { platform = true, signal = "anticheatserver_interface_client_auth_status_changed_callback" }
+AddNotifyMessageToClient = { platform = true }
+AddNotifyClientActionRequired = { platform = true }
+AddNotifyClientAuthStatusChanged = { platform = true }
 LogEvent = {}
 ProtectMessage = {}
 UnprotectMessage = {}

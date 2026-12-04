@@ -178,7 +178,7 @@ Completes with:
 
 ## Notifications
 
-### presence_interface_join_game_accepted_callback
+### presence_interface_join_game_accepted
 
 Signal on `IEOS`. C#: event `Presence.PresenceInterface.JoinGameAccepted`.
 
@@ -193,7 +193,7 @@ Registered for the lifetime of the platform.
 | `target_user_id` | String |
 | `ui_event_id` | int |
 
-### presence_interface_presence_changed_callback
+### presence_interface_on_presence_changed
 
 Signal on `IEOS`. C#: event `Presence.PresenceInterface.OnPresenceChanged`.
 

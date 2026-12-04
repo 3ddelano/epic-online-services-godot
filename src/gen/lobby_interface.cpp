@@ -640,7 +640,7 @@ void IEOS::lobby_interface_register_notifications() {
             Dictionary ret;
             ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
             ret["ui_event_id"] = data->UiEventId;
-            IEOS::get_singleton()->emit_signal("lobby_interface_join_lobby_accepted_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_join_lobby_accepted", ret);
         });
     }
 
@@ -652,7 +652,7 @@ void IEOS::lobby_interface_register_notifications() {
             Dictionary ret;
             ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
             ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_leave_lobby_requested_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_leave_lobby_requested", ret);
         });
     }
 
@@ -666,7 +666,7 @@ void IEOS::lobby_interface_register_notifications() {
             ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
             ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_accepted_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_accepted", ret);
         });
     }
 
@@ -679,7 +679,7 @@ void IEOS::lobby_interface_register_notifications() {
             ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
             ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_received_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_received", ret);
         });
     }
 
@@ -693,7 +693,7 @@ void IEOS::lobby_interface_register_notifications() {
             ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
             ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_rejected_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_rejected", ret);
         });
     }
 
@@ -706,7 +706,7 @@ void IEOS::lobby_interface_register_notifications() {
             ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
             ret["current_status"] = static_cast<int>(data->CurrentStatus);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_status_received_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_status_received", ret);
         });
     }
 
@@ -718,7 +718,7 @@ void IEOS::lobby_interface_register_notifications() {
             Dictionary ret;
             ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_update_received_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_update_received", ret);
         });
     }
 
@@ -729,7 +729,7 @@ void IEOS::lobby_interface_register_notifications() {
         EOS_Lobby_AddNotifyLobbyUpdateReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyUpdateReceivedCallbackInfo *data) {
             Dictionary ret;
             ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_update_received_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_lobby_update_received", ret);
         });
     }
 
@@ -743,7 +743,7 @@ void IEOS::lobby_interface_register_notifications() {
             ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
             ret["is_connected"] = EOSG_GET_BOOL(data->bIsConnected);
             ret["disconnect_reason"] = static_cast<int>(data->DisconnectReason);
-            IEOS::get_singleton()->emit_signal("lobby_interface_rtc_room_connection_changed_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_rtc_room_connection_changed", ret);
         });
     }
 
@@ -758,7 +758,7 @@ void IEOS::lobby_interface_register_notifications() {
             ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
             ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
             ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
-            IEOS::get_singleton()->emit_signal("lobby_interface_send_lobby_native_invite_requested_callback", ret);
+            IEOS::get_singleton()->emit_signal("lobby_interface_send_lobby_native_invite_requested", ret);
         });
     }
 }

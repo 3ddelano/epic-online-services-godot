@@ -41,12 +41,12 @@ func build() -> void:
 	unlock.add_action("Unlock", _unlock, true)
 	unlock.repeatable = true
 
-	IEOS.achievements_interface_achievements_unlocked_v2_callback.connect(_on_unlocked)
+	IEOS.achievements_interface_achievements_unlocked_v2.connect(_on_unlocked)
 
 
 func cleanup() -> void:
-	if IEOS.achievements_interface_achievements_unlocked_v2_callback.is_connected(_on_unlocked):
-		IEOS.achievements_interface_achievements_unlocked_v2_callback.disconnect(_on_unlocked)
+	if IEOS.achievements_interface_achievements_unlocked_v2.is_connected(_on_unlocked):
+		IEOS.achievements_interface_achievements_unlocked_v2.disconnect(_on_unlocked)
 
 
 func _load_definitions() -> void:

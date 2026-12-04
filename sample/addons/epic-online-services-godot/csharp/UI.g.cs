@@ -251,8 +251,8 @@ public static partial class UI
     public static partial class UIInterface
     {
         public static Result AcknowledgeEventId(AcknowledgeEventIdOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "acknowledge_event_id", options.Native).AsInt64();
-        public static event Action<DisplaySettingsUpdatedInfo> DisplaySettingsUpdated { add => Signals.Add("ui_interface_display_settings_updated_callback", value, d => new DisplaySettingsUpdatedInfo(d)); remove => Signals.Remove("ui_interface_display_settings_updated_callback", value); }
-        public static event Action<MemoryMonitorInfo> MemoryMonitor { add => Signals.Add("ui_interface_memory_monitor_callback", value, d => new MemoryMonitorInfo(d)); remove => Signals.Remove("ui_interface_memory_monitor_callback", value); }
+        public static event Action<DisplaySettingsUpdatedInfo> DisplaySettingsUpdated { add => Signals.Add("ui_interface_display_settings_updated", value, d => new DisplaySettingsUpdatedInfo(d)); remove => Signals.Remove("ui_interface_display_settings_updated", value); }
+        public static event Action<MemoryMonitorInfo> MemoryMonitor { add => Signals.Add("ui_interface_memory_monitor", value, d => new MemoryMonitorInfo(d)); remove => Signals.Remove("ui_interface_memory_monitor", value); }
         public static event Action<OnScreenKeyboardRequestedInfo> OnScreenKeyboardRequested { add => Signals.Add("ui_interface_on_screen_keyboard_requested", value, d => new OnScreenKeyboardRequestedInfo(d)); remove => Signals.Remove("ui_interface_on_screen_keyboard_requested", value); }
         public static long AddNotifyOnScreenKeyboardRequested(AddNotifyOnScreenKeyboardRequestedOptions? options = null) => Native.CallStatic("UI", "UIInterface", "add_notify_on_screen_keyboard_requested", (options ?? new AddNotifyOnScreenKeyboardRequestedOptions()).Native).AsInt64();
         public static Result ConfigureOnScreenKeyboard(ConfigureOnScreenKeyboardOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "configure_on_screen_keyboard", options.Native).AsInt64();

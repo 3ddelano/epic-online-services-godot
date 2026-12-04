@@ -153,7 +153,7 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
         logMsg["category"] = logMessage->Category;
         logMsg["message"] = logMessage->Message;
         logMsg["level"] = (int)logMessage->Level;
-        IEOS::get_singleton()->emit_signal("logging_interface_callback", logMsg);
+        IEOS::get_singleton()->emit_signal("logging_interface_log_message", logMsg);
     });
 
     if (setCallbackResult != EOS_EResult::EOS_Success) {

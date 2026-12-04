@@ -206,7 +206,7 @@ Completes with:
 
 ## Notifications
 
-### kws_interface_permissions_update_received_callback
+### kws_interface_permissions_update_received
 
 Signal on `IEOS`. C#: event `KWS.KWSInterface.PermissionsUpdateReceived`.
 

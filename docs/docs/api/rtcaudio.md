@@ -447,7 +447,7 @@ Completes with:
 
 ## Notifications
 
-### rtc_audio_audio_devices_changed
+### rtc_audio_interface_audio_devices_changed
 
 Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioDevicesChanged`.
 
@@ -455,7 +455,7 @@ SDK: [EOS_RTCAudio_AddNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/
 
 Registered for the lifetime of the platform.
 
-### rtc_audio_audio_input_state
+### rtc_audio_interface_audio_input_state
 
 Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioInputState`.
 
@@ -467,7 +467,7 @@ SDK: [EOS_RTCAudio_AddNotifyAudioInputState](https://dev.epicgames.com/docs/api-
 | `room_name` | String |
 | `status` | int |
 
-### rtc_audio_audio_output_state
+### rtc_audio_interface_audio_output_state
 
 Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioOutputState`.
 
@@ -479,7 +479,7 @@ SDK: [EOS_RTCAudio_AddNotifyAudioOutputState](https://dev.epicgames.com/docs/api
 | `room_name` | String |
 | `status` | int |
 
-### rtc_audio_participant_updated
+### rtc_audio_interface_participant_updated
 
 Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.ParticipantUpdated`.
 

@@ -128,16 +128,16 @@ func init_from_id(p_lobby_id: String):
 
 	if is_valid() and get_current_member() and not _connected_to_lobby_events:
 		_connected_to_lobby_events = true
-		IEOS.lobby_interface_lobby_update_received_callback.connect(_on_lobby_update_received_callback)
-		IEOS.lobby_interface_lobby_member_update_received_callback.connect(_on_lobby_interface_lobby_member_update_received_callback)
-		IEOS.lobby_interface_lobby_member_status_received_callback.connect(_on_lobby_member_status_received_callback)
-		IEOS.lobby_interface_rtc_room_connection_changed_callback.connect(_on_lobby_interface_rtc_room_connection_changed_callback)
-		IEOS.lobby_interface_leave_lobby_requested_callback.connect(_on_lobby_interface_leave_lobby_requested_callback)
+		IEOS.lobby_interface_lobby_update_received.connect(_on_lobby_update_received)
+		IEOS.lobby_interface_lobby_member_update_received.connect(_on_lobby_interface_lobby_member_update_received)
+		IEOS.lobby_interface_lobby_member_status_received.connect(_on_lobby_member_status_received)
+		IEOS.lobby_interface_rtc_room_connection_changed.connect(_on_lobby_interface_rtc_room_connection_changed)
+		IEOS.lobby_interface_leave_lobby_requested.connect(_on_lobby_interface_leave_lobby_requested)
 
 		IEOS.rtc_interface_participant_status_changed.connect(_on_rtc_interface_participant_status_changed)
-		IEOS.rtc_audio_participant_updated.connect(_on_rtc_audio_participant_updated)
-		IEOS.rtc_data_participant_updated.connect(_on_rtc_data_participant_updated)
-		IEOS.rtc_data_data_received.connect(_on_rtc_data_data_received)
+		IEOS.rtc_audio_interface_participant_updated.connect(_on_rtc_audio_interface_participant_updated)
+		IEOS.rtc_data_interface_participant_updated.connect(_on_rtc_data_interface_participant_updated)
+		IEOS.rtc_data_interface_data_received.connect(_on_rtc_data_interface_data_received)
 
 
 
@@ -448,7 +448,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 	_subscribe_rtc_events()
 
 
-func _on_lobby_update_received_callback(data: Dictionary):
+func _on_lobby_update_received(data: Dictionary):
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	_log.verbose("Got lobby update: lobby_id=%s" % lobby_id)
@@ -456,7 +456,7 @@ func _on_lobby_update_received_callback(data: Dictionary):
 	lobby_updated.emit()
 
 
-func _on_lobby_interface_lobby_member_update_received_callback(data: Dictionary):
+func _on_lobby_interface_lobby_member_update_received(data: Dictionary):
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	_log.verbose("Got lobby member update: lobby_id=%s" % lobby_id)
@@ -464,7 +464,7 @@ func _on_lobby_interface_lobby_member_update_received_callback(data: Dictionary)
 	lobby_updated.emit()
 
 
-func _on_lobby_member_status_received_callback(data: Dictionary):
+func _on_lobby_member_status_received(data: Dictionary):
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	var member_id = data.target_user_id
@@ -490,7 +490,7 @@ func _on_lobby_member_status_received_callback(data: Dictionary):
 		lobby_owner_changed.emit()
 
 
-func _on_lobby_interface_rtc_room_connection_changed_callback(data: Dictionary):
+func _on_lobby_interface_rtc_room_connection_changed(data: Dictionary):
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	
@@ -514,7 +514,7 @@ func _on_lobby_interface_rtc_room_connection_changed_callback(data: Dictionary):
 	lobby_updated.emit()
 
 
-func _on_lobby_interface_leave_lobby_requested_callback(data: Dictionary):
+func _on_lobby_interface_leave_lobby_requested(data: Dictionary):
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 
@@ -600,7 +600,7 @@ func _on_rtc_interface_participant_status_changed(data: Dictionary):
 	lobby_updated.emit()
 
 
-func _on_rtc_audio_participant_updated(data: Dictionary):
+func _on_rtc_audio_interface_participant_updated(data: Dictionary):
 	if not is_valid() or data.room_name != rtc_room_name:
 		return
 	
@@ -629,7 +629,7 @@ func _on_rtc_audio_participant_updated(data: Dictionary):
 		lobby_updated.emit()
 
 
-func _on_rtc_data_participant_updated(data: Dictionary):
+func _on_rtc_data_interface_participant_updated(data: Dictionary):
 	if not is_valid() or data.room_name != rtc_room_name:
 		return
 	
@@ -639,7 +639,7 @@ func _on_rtc_data_participant_updated(data: Dictionary):
 	_log.debug("Got rtc data participant update: participant_id=%s, data_status=%s" % [participant_puid, EOS.RTCData.RTCDataStatus.find_key(data_status)])
 
 
-func _on_rtc_data_data_received(p_data: Dictionary):
+func _on_rtc_data_interface_data_received(p_data: Dictionary):
 	if not is_valid() or p_data.room_name != rtc_room_name:
 		return
 	
@@ -647,16 +647,16 @@ func _on_rtc_data_data_received(p_data: Dictionary):
 
 
 func _disconnect_from_signals() -> void:
-	_disconnect_signal_if_connected(IEOS, "lobby_interface_lobby_update_received_callback", _on_lobby_update_received_callback)
-	_disconnect_signal_if_connected(IEOS, "lobby_interface_lobby_member_update_received_callback", _on_lobby_interface_lobby_member_update_received_callback)
-	_disconnect_signal_if_connected(IEOS, "lobby_interface_lobby_member_status_received_callback", _on_lobby_member_status_received_callback)
-	_disconnect_signal_if_connected(IEOS, "lobby_interface_rtc_room_connection_changed_callback", _on_lobby_interface_rtc_room_connection_changed_callback)
-	_disconnect_signal_if_connected(IEOS, "lobby_interface_leave_lobby_requested_callback", _on_lobby_interface_leave_lobby_requested_callback)
+	_disconnect_signal_if_connected(IEOS, "lobby_interface_lobby_update_received", _on_lobby_update_received)
+	_disconnect_signal_if_connected(IEOS, "lobby_interface_lobby_member_update_received", _on_lobby_interface_lobby_member_update_received)
+	_disconnect_signal_if_connected(IEOS, "lobby_interface_lobby_member_status_received", _on_lobby_member_status_received)
+	_disconnect_signal_if_connected(IEOS, "lobby_interface_rtc_room_connection_changed", _on_lobby_interface_rtc_room_connection_changed)
+	_disconnect_signal_if_connected(IEOS, "lobby_interface_leave_lobby_requested", _on_lobby_interface_leave_lobby_requested)
 
 	_disconnect_signal_if_connected(IEOS, "rtc_interface_participant_status_changed", _on_rtc_interface_participant_status_changed)
-	_disconnect_signal_if_connected(IEOS, "rtc_audio_participant_updated", _on_rtc_audio_participant_updated)
-	_disconnect_signal_if_connected(IEOS, "rtc_data_participant_updated", _on_rtc_data_participant_updated)
-	_disconnect_signal_if_connected(IEOS, "rtc_data_data_received", _on_rtc_data_data_received)
+	_disconnect_signal_if_connected(IEOS, "rtc_audio_interface_participant_updated", _on_rtc_audio_interface_participant_updated)
+	_disconnect_signal_if_connected(IEOS, "rtc_data_interface_participant_updated", _on_rtc_data_interface_participant_updated)
+	_disconnect_signal_if_connected(IEOS, "rtc_data_interface_data_received", _on_rtc_data_interface_data_received)
 
 	if _notif_rtc_parti_status_changed != EOS.NotificationIdInvalid:
 		EOS.RTC.RTCInterface.remove_notify_participant_status_changed(_notif_rtc_parti_status_changed)

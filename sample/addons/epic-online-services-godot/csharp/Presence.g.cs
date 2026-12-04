@@ -135,8 +135,8 @@ public static partial class Presence
 
     public static partial class PresenceInterface
     {
-        public static event Action<JoinGameAcceptedInfo> JoinGameAccepted { add => Signals.Add("presence_interface_join_game_accepted_callback", value, d => new JoinGameAcceptedInfo(d)); remove => Signals.Remove("presence_interface_join_game_accepted_callback", value); }
-        public static event Action<OnPresenceChangedInfo> OnPresenceChanged { add => Signals.Add("presence_interface_presence_changed_callback", value, d => new OnPresenceChangedInfo(d)); remove => Signals.Remove("presence_interface_presence_changed_callback", value); }
+        public static event Action<JoinGameAcceptedInfo> JoinGameAccepted { add => Signals.Add("presence_interface_join_game_accepted", value, d => new JoinGameAcceptedInfo(d)); remove => Signals.Remove("presence_interface_join_game_accepted", value); }
+        public static event Action<OnPresenceChangedInfo> OnPresenceChanged { add => Signals.Add("presence_interface_on_presence_changed", value, d => new OnPresenceChangedInfo(d)); remove => Signals.Remove("presence_interface_on_presence_changed", value); }
         public static CopyPresenceResult CopyPresence(CopyPresenceOptions options) => new CopyPresenceResult(Native.CallStatic("Presence", "PresenceInterface", "copy_presence", options.Native).AsGodotDictionary());
         public static CreatePresenceModificationResult CreatePresenceModification(CreatePresenceModificationOptions options) => new CreatePresenceModificationResult(Native.CallStatic("Presence", "PresenceInterface", "create_presence_modification", options.Native).AsGodotDictionary());
         public static GetJoinInfoResult GetJoinInfo(GetJoinInfoOptions options) => new GetJoinInfoResult(Native.CallStatic("Presence", "PresenceInterface", "get_join_info", options.Native).AsGodotDictionary());

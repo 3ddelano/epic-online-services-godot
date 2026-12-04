@@ -186,7 +186,7 @@ void IEOS::widgets_interface_register_notifications() {
         EOS_Widgets_AddNotifyWidgetDeleted(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetDeletedCallbackInfo *data) {
             Dictionary ret;
             ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
-            IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted_callback", ret);
+            IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted", ret);
         });
     }
 }

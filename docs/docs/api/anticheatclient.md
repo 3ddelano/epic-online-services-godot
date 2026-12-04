@@ -309,7 +309,7 @@ Options: `UnregisterPeerOptions` ([EOS_AntiCheatClient_UnregisterPeerOptions](ht
 
 ## Notifications
 
-### anticheat_client_interface_client_integrity_violated_callback
+### anticheat_client_interface_client_integrity_violated
 
 Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.ClientIntegrityViolated`.
 
@@ -322,7 +322,7 @@ Registered for the lifetime of the platform.
 | `violation_type` | int |
 | `violation_message` | String |
 
-### anticheat_client_interface_message_to_peer_callback
+### anticheat_client_interface_message_to_peer
 
 Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToPeer`.
 
@@ -335,7 +335,7 @@ Registered for the lifetime of the platform.
 | `client_handle` | String |
 | `message_data` | PackedByteArray |
 
-### anticheat_client_interface_message_to_server_callback
+### anticheat_client_interface_message_to_server
 
 Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToServer`.
 
@@ -347,7 +347,7 @@ Registered for the lifetime of the platform.
 | --- | --- |
 | `message_data` | PackedByteArray |
 
-### anticheat_client_interface_peer_action_required_callback
+### anticheat_client_interface_peer_action_required
 
 Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.PeerActionRequired`.
 
@@ -362,7 +362,7 @@ Registered for the lifetime of the platform.
 | `action_reason_code` | int |
 | `action_reason_details_string` | String |
 
-### anticheat_client_interface_peer_auth_status_changed_callback
+### anticheat_client_interface_peer_auth_status_changed
 
 Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.PeerAuthStatusChanged`.
 

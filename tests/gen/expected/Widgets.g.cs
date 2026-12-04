@@ -136,7 +136,7 @@ public static partial class Widgets
     {
         public static event Action<WidgetChangedInfo> WidgetChanged { add => Signals.Add("widgets_interface_widget_changed", value, d => new WidgetChangedInfo(d)); remove => Signals.Remove("widgets_interface_widget_changed", value); }
         public static long AddNotifyWidgetChanged(AddNotifyWidgetChangedOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "add_notify_widget_changed", (options ?? new AddNotifyWidgetChangedOptions()).Native).AsInt64();
-        public static event Action<WidgetDeletedInfo> WidgetDeleted { add => Signals.Add("widgets_interface_widget_deleted_callback", value, d => new WidgetDeletedInfo(d)); remove => Signals.Remove("widgets_interface_widget_deleted_callback", value); }
+        public static event Action<WidgetDeletedInfo> WidgetDeleted { add => Signals.Add("widgets_interface_widget_deleted", value, d => new WidgetDeletedInfo(d)); remove => Signals.Remove("widgets_interface_widget_deleted", value); }
         public static CopyWidgetByIndexResult CopyWidgetByIndex(CopyWidgetByIndexOptions options) => new CopyWidgetByIndexResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_widget_by_index", options.Native).AsGodotDictionary());
         public static CopyWidgetDetailsHandleResult CopyWidgetDetailsHandle(CopyWidgetDetailsHandleOptions options) => new CopyWidgetDetailsHandleResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_widget_details_handle", options.Native).AsGodotDictionary());
         public static Request<CreateWidgetResult> CreateWidget(CreateWidgetOptions options) => new Request<CreateWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "create_widget", options.Native), d => new CreateWidgetResult(d));

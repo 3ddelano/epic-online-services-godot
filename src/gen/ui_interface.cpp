@@ -316,7 +316,7 @@ void IEOS::ui_interface_register_notifications() {
             Dictionary ret;
             ret["is_visible"] = EOSG_GET_BOOL(data->bIsVisible);
             ret["is_exclusive_input"] = EOSG_GET_BOOL(data->bIsExclusiveInput);
-            IEOS::get_singleton()->emit_signal("ui_interface_display_settings_updated_callback", ret);
+            IEOS::get_singleton()->emit_signal("ui_interface_display_settings_updated", ret);
         });
     }
 
@@ -326,7 +326,7 @@ void IEOS::ui_interface_register_notifications() {
         options.ApiVersion = EOS_UI_ADDNOTIFYMEMORYMONITOR_API_LATEST;
         EOS_UI_AddNotifyMemoryMonitor(s_uiInterface, &options, nullptr, [](const EOS_UI_MemoryMonitorCallbackInfo *data) {
             Dictionary ret;
-            IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor_callback", ret);
+            IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor", ret);
         });
     }
 }

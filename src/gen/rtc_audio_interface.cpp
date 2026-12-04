@@ -19,7 +19,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_input_state(Ref<RefCounted> p_opt
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["status"] = static_cast<int>(data->Status);
-        IEOS::get_singleton()->emit_signal("rtc_audio_audio_input_state", ret);
+        IEOS::get_singleton()->emit_signal("rtc_audio_interface_audio_input_state", ret);
     }));
 }
 
@@ -39,7 +39,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_output_state(Ref<RefCounted> p_op
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["status"] = static_cast<int>(data->Status);
-        IEOS::get_singleton()->emit_signal("rtc_audio_audio_output_state", ret);
+        IEOS::get_singleton()->emit_signal("rtc_audio_interface_audio_output_state", ret);
     }));
 }
 
@@ -61,7 +61,7 @@ int IEOS::rtc_audio_interface_add_notify_participant_updated(Ref<RefCounted> p_o
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["speaking"] = EOSG_GET_BOOL(data->bSpeaking);
         ret["audio_status"] = static_cast<int>(data->AudioStatus);
-        IEOS::get_singleton()->emit_signal("rtc_audio_participant_updated", ret);
+        IEOS::get_singleton()->emit_signal("rtc_audio_interface_participant_updated", ret);
     }));
 }
 
@@ -394,7 +394,7 @@ void IEOS::rtc_audio_interface_register_notifications() {
         options.ApiVersion = EOS_RTCAUDIO_ADDNOTIFYAUDIODEVICESCHANGED_API_LATEST;
         EOS_RTCAudio_AddNotifyAudioDevicesChanged(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioDevicesChangedCallbackInfo *data) {
             Dictionary ret;
-            IEOS::get_singleton()->emit_signal("rtc_audio_audio_devices_changed", ret);
+            IEOS::get_singleton()->emit_signal("rtc_audio_interface_audio_devices_changed", ret);
         });
     }
 }

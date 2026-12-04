@@ -8,6 +8,62 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Notification signals use one naming rule
+
+Every notification signal on `IEOS` is named `<interface>_interface_<event>`, with the same interface prefix as the methods and the event from the SDK's `AddNotify<Event>` function. The `_callback` suffix is gone, AntiCheatServer signals use `anticheat_server_interface_` like its methods, and RTC Audio and RTC Data signals gain `_interface`. The SDK log signal, which has no `AddNotify` function, is named after the SDK's `EOS_LogMessage`. Signal arguments are unchanged, and C# events keep their names.
+
+| Before | After |
+| --- | --- |
+| `IEOS.achievements_interface_achievements_unlocked_v2_callback` | `IEOS.achievements_interface_achievements_unlocked_v2` |
+| `IEOS.anticheat_client_interface_client_integrity_violated_callback` | `IEOS.anticheat_client_interface_client_integrity_violated` |
+| `IEOS.anticheat_client_interface_message_to_peer_callback` | `IEOS.anticheat_client_interface_message_to_peer` |
+| `IEOS.anticheat_client_interface_message_to_server_callback` | `IEOS.anticheat_client_interface_message_to_server` |
+| `IEOS.anticheat_client_interface_peer_action_required_callback` | `IEOS.anticheat_client_interface_peer_action_required` |
+| `IEOS.anticheat_client_interface_peer_auth_status_changed_callback` | `IEOS.anticheat_client_interface_peer_auth_status_changed` |
+| `IEOS.anticheatserver_interface_client_action_required_callback` | `IEOS.anticheat_server_interface_client_action_required` |
+| `IEOS.anticheatserver_interface_client_auth_status_changed_callback` | `IEOS.anticheat_server_interface_client_auth_status_changed` |
+| `IEOS.anticheatserver_interface_message_to_client_callback` | `IEOS.anticheat_server_interface_message_to_client` |
+| `IEOS.custom_invites_interface_custom_invite_accepted_callback` | `IEOS.custom_invites_interface_custom_invite_accepted` |
+| `IEOS.custom_invites_interface_custom_invite_received_callback` | `IEOS.custom_invites_interface_custom_invite_received` |
+| `IEOS.custom_invites_interface_custom_invite_rejected_callback` | `IEOS.custom_invites_interface_custom_invite_rejected` |
+| `IEOS.custom_invites_interface_request_to_join_accepted_callback` | `IEOS.custom_invites_interface_request_to_join_accepted` |
+| `IEOS.custom_invites_interface_request_to_join_received_callback` | `IEOS.custom_invites_interface_request_to_join_received` |
+| `IEOS.custom_invites_interface_request_to_join_rejected_callback` | `IEOS.custom_invites_interface_request_to_join_rejected` |
+| `IEOS.custom_invites_interface_request_to_join_response_received_callback` | `IEOS.custom_invites_interface_request_to_join_response_received` |
+| `IEOS.custom_invites_interface_send_custom_native_invite_requested_callback` | `IEOS.custom_invites_interface_send_custom_native_invite_requested` |
+| `IEOS.friends_interface_blocked_users_update_callback` | `IEOS.friends_interface_blocked_users_update` |
+| `IEOS.friends_interface_friends_update_callback` | `IEOS.friends_interface_friends_update` |
+| `IEOS.kws_interface_permissions_update_received_callback` | `IEOS.kws_interface_permissions_update_received` |
+| `IEOS.lobby_interface_join_lobby_accepted_callback` | `IEOS.lobby_interface_join_lobby_accepted` |
+| `IEOS.lobby_interface_leave_lobby_requested_callback` | `IEOS.lobby_interface_leave_lobby_requested` |
+| `IEOS.lobby_interface_lobby_invite_accepted_callback` | `IEOS.lobby_interface_lobby_invite_accepted` |
+| `IEOS.lobby_interface_lobby_invite_received_callback` | `IEOS.lobby_interface_lobby_invite_received` |
+| `IEOS.lobby_interface_lobby_invite_rejected_callback` | `IEOS.lobby_interface_lobby_invite_rejected` |
+| `IEOS.lobby_interface_lobby_member_status_received_callback` | `IEOS.lobby_interface_lobby_member_status_received` |
+| `IEOS.lobby_interface_lobby_member_update_received_callback` | `IEOS.lobby_interface_lobby_member_update_received` |
+| `IEOS.lobby_interface_lobby_update_received_callback` | `IEOS.lobby_interface_lobby_update_received` |
+| `IEOS.lobby_interface_rtc_room_connection_changed_callback` | `IEOS.lobby_interface_rtc_room_connection_changed` |
+| `IEOS.lobby_interface_send_lobby_native_invite_requested_callback` | `IEOS.lobby_interface_send_lobby_native_invite_requested` |
+| `IEOS.logging_interface_callback` | `IEOS.logging_interface_log_message` |
+| `IEOS.presence_interface_join_game_accepted_callback` | `IEOS.presence_interface_join_game_accepted` |
+| `IEOS.presence_interface_presence_changed_callback` | `IEOS.presence_interface_on_presence_changed` |
+| `IEOS.rtc_audio_audio_before_render` | `IEOS.rtc_audio_interface_audio_before_render` |
+| `IEOS.rtc_audio_audio_before_send` | `IEOS.rtc_audio_interface_audio_before_send` |
+| `IEOS.rtc_audio_audio_devices_changed` | `IEOS.rtc_audio_interface_audio_devices_changed` |
+| `IEOS.rtc_audio_audio_input_state` | `IEOS.rtc_audio_interface_audio_input_state` |
+| `IEOS.rtc_audio_audio_output_state` | `IEOS.rtc_audio_interface_audio_output_state` |
+| `IEOS.rtc_audio_participant_updated` | `IEOS.rtc_audio_interface_participant_updated` |
+| `IEOS.rtc_data_data_received` | `IEOS.rtc_data_interface_data_received` |
+| `IEOS.rtc_data_participant_updated` | `IEOS.rtc_data_interface_participant_updated` |
+| `IEOS.sessions_interface_join_session_accepted_callback` | `IEOS.sessions_interface_join_session_accepted` |
+| `IEOS.sessions_interface_leave_session_requested_callback` | `IEOS.sessions_interface_leave_session_requested` |
+| `IEOS.sessions_interface_send_session_native_invite_requested_callback` | `IEOS.sessions_interface_send_session_native_invite_requested` |
+| `IEOS.sessions_interface_session_invite_accepted_callback` | `IEOS.sessions_interface_session_invite_accepted` |
+| `IEOS.sessions_interface_session_invite_received_callback` | `IEOS.sessions_interface_session_invite_received` |
+| `IEOS.sessions_interface_session_invite_rejected_callback` | `IEOS.sessions_interface_session_invite_rejected` |
+| `IEOS.ui_interface_display_settings_updated_callback` | `IEOS.ui_interface_display_settings_updated` |
+| `IEOS.ui_interface_memory_monitor_callback` | `IEOS.ui_interface_memory_monitor` |
+
 ### Result keys follow the SDK out parameter
 
 Copied structs and named string buffers are now returned under the name of their SDK out parameter without `Out`, in snake_case, instead of a name kept from older versions or taken from the struct. `EOS_Presence_CopyPresence` fills `OutPresence`, so `copy_presence()` returns `presence`. The three `copy_info()` handle methods follow their own out parameters, so their keys differ. Handle results (`lobby_details`, `session_details`) and string buffers that fill the SDK's generic `OutBuffer` (`country_code`, `invite_id`) keep their keys. The C# result properties are renamed the same way.
@@ -96,7 +152,7 @@ Generated interface enums are named after their SDK enum without `EOS_E`, so a f
 
 ### Logging and Version are generated like the other interfaces
 
-`EOS.Logging` and `EOS.Version` are generated from the EOS SDK headers. Their functions sit in an `<Interface>Interface` class like every other interface, and the version macros are constants. `HPlatform.set_eos_log_level()` and the `IEOS.logging_interface_callback` signal are unchanged.
+`EOS.Logging` and `EOS.Version` are generated from the EOS SDK headers. Their functions sit in an `<Interface>Interface` class like every other interface, and the version macros are constants. `HPlatform.set_eos_log_level()` is unchanged. The SDK log signal is renamed to `IEOS.logging_interface_log_message`, see [Notification signals use one naming rule](#notification-signals-use-one-naming-rule).
 
 | Before | After |
 | --- | --- |
@@ -152,7 +208,7 @@ The low-level API now only has EOS SDK calls and shapes:
 | Before | After |
 | --- | --- |
 | `EOS.is_success(value)` accepted a `bool` and returned it | Takes only an `EOS.Result` or a result Dictionary with `result_code`. Any other value logs an error and returns `false`. `EOS.Platform.PlatformInterface.create()` and `HPlatform.create_platform_async()` return a `bool`: test it directly |
-| `EOS.Logging.LogMessage` | `HLogMessage`, emitted by `HPlatform.log_msg` with the same `category`, `level` and `message`. `IEOS.logging_interface_callback` still sends the SDK's Dictionary |
+| `EOS.Logging.LogMessage` | `HLogMessage`, emitted by `HPlatform.log_msg` with the same `category`, `level` and `message`. `IEOS.logging_interface_log_message` still sends the SDK's Dictionary |
 | `EOS.Logging.LogMessage.from(dict)` | `HLogMessage.new().from_dict(dict)` |
 | `EOS.Auth.AuthInterface.copy_user_auth_token()` returned `token` as an `EOS.Auth.Token` | `user_auth_token` is a Dictionary with the same keys, like other copy results, and `null` when the SDK returns no token. To pass it to `verify_user_auth`, use `EOS.Auth.Token.new().from_dict(ret.user_auth_token)` |
 | `EOS.AntiCheatClient.AntiCheatClientInterface.is_available()` and `IEOS.anticheat_client_interface_is_available()` | Removed. `get_module_build_id()` returns `EOS.Result.InvalidState` when the game was not started through the anti-cheat bootstrapper |
@@ -204,7 +260,7 @@ The result Dictionary is the same, except for the removed keys below. Other chan
 
 | Before | After |
 | --- | --- |
-| `IEOS.<interface>_interface_<call>_callback` signals | Removed. Use `completed` on the returned request. Notification signals (`IEOS.lobby_interface_lobby_update_received_callback`, ...) are unchanged |
+| `IEOS.<interface>_interface_<call>_callback` signals | Removed. Use `completed` on the returned request. Notification signals remain, renamed in [Notification signals use one naming rule](#notification-signals-use-one-naming-rule) (`IEOS.lobby_interface_lobby_update_received`, ...) |
 | Results that are not final (`EOS.Result.OperationWillRetry`) arrived through the same signal | They arrive as the request's `progressed` signal. `completed` is emitted once, with the final result |
 | `client_data` on Options and in results | Removed. Each request only reports its own result, so there is nothing to match |
 | `HRequest.tag()` and `HRequest.wait_async()` | Removed with `HRequest`. Use `await call(opts).completed` |
@@ -216,7 +272,7 @@ The result Dictionary is the same, except for the removed keys below. Other chan
 
 ### Lobby native invite requests
 
-The `lobby_interface_send_lobby_native_invite_requested_callback` Dictionary now names the native account id `target_user_native_account_id`, like the matching Sessions and Custom Invites signals and the SDK field `TargetUserNativeAccountId`. It used to be `target_native_account_id`.
+The `lobby_interface_send_lobby_native_invite_requested` Dictionary now names the native account id `target_user_native_account_id`, like the matching Sessions and Custom Invites signals and the SDK field `TargetUserNativeAccountId`. It used to be `target_native_account_id`.
 
 ### Low-level `EOS.P2P` API
 

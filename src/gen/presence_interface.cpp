@@ -157,7 +157,7 @@ void IEOS::presence_interface_register_notifications() {
             ret["join_info"] = EOSG_GET_STRING(data->JoinInfo);
             ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
             ret["ui_event_id"] = data->UiEventId;
-            IEOS::get_singleton()->emit_signal("presence_interface_join_game_accepted_callback", ret);
+            IEOS::get_singleton()->emit_signal("presence_interface_join_game_accepted", ret);
         });
     }
 
@@ -169,7 +169,7 @@ void IEOS::presence_interface_register_notifications() {
             Dictionary ret;
             ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
             ret["presence_user_id"] = eosg_epic_account_id_to_string(data->PresenceUserId);
-            IEOS::get_singleton()->emit_signal("presence_interface_presence_changed_callback", ret);
+            IEOS::get_singleton()->emit_signal("presence_interface_on_presence_changed", ret);
         });
     }
 }

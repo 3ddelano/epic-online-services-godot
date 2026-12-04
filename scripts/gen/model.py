@@ -827,7 +827,7 @@ class _Structs:
         return tuple(sorted(structs, key=lambda s: (s.level, s.release_converter if s.release else s.converter)))
 
 
-FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "signal", "buffer_length",
+FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
                  "platform", "callback_skip")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
@@ -864,7 +864,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     if len(params) < 2 or params[0].type != handle_type or not OPTIONS_PARAM.fullmatch(params[1].type):
         raise SpecError(f"{eos_name}: expected ({handle_type} Handle, const EOS_*Options* Options, ...)")
     spec = _spec(table, where, FUNCTION_KEYS)
-    key, buffer_length, signal = spec["key"], spec["buffer_length"], spec["signal"]
+    key, buffer_length = spec["key"], spec["buffer_length"]
     if spec["null_result"] is not None:
         raise SpecError(f"{where}: null_result only applies to functions without an Options struct")
     if owner.is_handle:
@@ -936,8 +936,6 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{where}: buffer_length only applies to functions that fill a string buffer")
     if key and kind not in ("copy", "fill", "get", "buffer", "handle"):
         raise SpecError(f"{where}: key only applies to functions with an out parameter")
-    if signal and kind != "notify":
-        raise SpecError(f"{where}: signal only applies to AddNotify functions")
     if extra_args and owner.is_handle:
         raise SpecError(f"{where}: parameters after the Options struct are not supported in handle methods")
     if spec["platform"] is not None and (kind != "notify" or owner.is_handle or not isinstance(spec["platform"], bool)):
@@ -967,8 +965,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     callback_fields = {f.name for f in sdk.struct(callback_info).fields} if callback_info else set()
     short_name = spec["rename"] or snake(name)
     godot_name = owner.godot_name(short_name)
-    if kind == "notify":
-        signal = signal or f"{owner.godot_prefix}_{snake(name.removeprefix('AddNotify'))}"
+    signal = f"{owner.godot_prefix}_{snake(name.removeprefix('AddNotify'))}" if kind == "notify" else None
     function = Function(
         name=name,
         kind=kind,

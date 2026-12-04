@@ -210,7 +210,7 @@ Completes with:
 
 ## Notifications
 
-### achievements_interface_achievements_unlocked_v2_callback
+### achievements_interface_achievements_unlocked_v2
 
 Signal on `IEOS`. C#: event `Achievements.AchievementsInterface.AchievementsUnlockedV2`.
 

@@ -137,7 +137,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_o
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["buffer"] = eosg_rtc_audio_audio_buffer_to_dict(data->Buffer);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_audio_before_render", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_audio_before_render", ret);
     });
 
     return static_cast<int>(notification_id);
@@ -159,7 +159,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p_opt
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["room_name"] = EOSG_GET_STRING(data->RoomName);
         ret["buffer"] = eosg_rtc_audio_audio_buffer_to_dict(data->Buffer);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_audio_before_send", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_audio_before_send", ret);
     });
     return static_cast<int>(notification_id);
 }

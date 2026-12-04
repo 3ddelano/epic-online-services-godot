@@ -3,7 +3,7 @@ enums = ["EOS_EWidgetShape"]
 
 [functions]
 AddNotifyWidgetChanged = {}
-AddNotifyWidgetDeleted = { platform = true, signal = "widgets_interface_widget_deleted_callback", callback_skip = ["Report"] }
+AddNotifyWidgetDeleted = { platform = true, callback_skip = ["Report"] }
 CopyWidgetByIndex = {}
 CopyWidgetDetailsHandle = {}
 CreateWidget = { optional = ["Name"] }

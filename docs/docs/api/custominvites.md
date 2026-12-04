@@ -167,7 +167,7 @@ Options: `SetCustomInviteOptions` ([EOS_CustomInvites_SetCustomInviteOptions](ht
 
 ## Notifications
 
-### custom_invites_interface_custom_invite_accepted_callback
+### custom_invites_interface_custom_invite_accepted
 
 Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteAccepted`.
 
@@ -182,7 +182,7 @@ Registered for the lifetime of the platform.
 | `custom_invite_id` | String |
 | `payload` | String |
 
-### custom_invites_interface_custom_invite_received_callback
+### custom_invites_interface_custom_invite_received
 
 Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteReceived`.
 
@@ -197,7 +197,7 @@ Registered for the lifetime of the platform.
 | `custom_invite_id` | String |
 | `payload` | String |
 
-### custom_invites_interface_custom_invite_rejected_callback
+### custom_invites_interface_custom_invite_rejected
 
 Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteRejected`.
 
@@ -212,7 +212,7 @@ Registered for the lifetime of the platform.
 | `custom_invite_id` | String |
 | `payload` | String |
 
-### custom_invites_interface_request_to_join_accepted_callback
+### custom_invites_interface_request_to_join_accepted
 
 Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinAccepted`.
 
@@ -225,7 +225,7 @@ Registered for the lifetime of the platform.
 | `local_user_id` | String |
 | `target_user_id` | String |
 
-### custom_invites_interface_request_to_join_received_callback
+### custom_invites_interface_request_to_join_received
 
 Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinReceived`.
 
@@ -238,7 +238,7 @@ Registered for the lifetime of the platform.
 | `from_user_id` | String |
 | `to_user_id` | String |
 
-### custom_invites_interface_request_to_join_rejected_callback
+### custom_invites_interface_request_to_join_rejected
 
 Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinRejected`.
 
@@ -251,7 +251,7 @@ Registered for the lifetime of the platform.
 | `local_user_id` | String |
 | `target_user_id` | String |
 
-### custom_invites_interface_request_to_join_response_received_callback
+### custom_invites_interface_request_to_join_response_received
 
 Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinResponseReceived`.
 
@@ -265,7 +265,7 @@ Registered for the lifetime of the platform.
 | `to_user_id` | String |
 | `response` | int |
 
-### custom_invites_interface_send_custom_native_invite_requested_callback
+### custom_invites_interface_send_custom_native_invite_requested
 
 Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.SendCustomNativeInviteRequested`.
 

@@ -633,7 +633,7 @@ Returns:
 
 ## Notifications
 
-### lobby_interface_join_lobby_accepted_callback
+### lobby_interface_join_lobby_accepted
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.JoinLobbyAccepted`.
 
@@ -646,7 +646,7 @@ Registered for the lifetime of the platform.
 | `local_user_id` | String |
 | `ui_event_id` | int |
 
-### lobby_interface_leave_lobby_requested_callback
+### lobby_interface_leave_lobby_requested
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LeaveLobbyRequested`.
 
@@ -659,7 +659,7 @@ Registered for the lifetime of the platform.
 | `local_user_id` | String |
 | `lobby_id` | String |
 
-### lobby_interface_lobby_invite_accepted_callback
+### lobby_interface_lobby_invite_accepted
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteAccepted`.
 
@@ -674,7 +674,7 @@ Registered for the lifetime of the platform.
 | `target_user_id` | String |
 | `lobby_id` | String |
 
-### lobby_interface_lobby_invite_received_callback
+### lobby_interface_lobby_invite_received
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteReceived`.
 
@@ -688,7 +688,7 @@ Registered for the lifetime of the platform.
 | `invite_id` | String |
 | `target_user_id` | String |
 
-### lobby_interface_lobby_invite_rejected_callback
+### lobby_interface_lobby_invite_rejected
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteRejected`.
 
@@ -703,7 +703,7 @@ Registered for the lifetime of the platform.
 | `target_user_id` | String |
 | `lobby_id` | String |
 
-### lobby_interface_lobby_member_status_received_callback
+### lobby_interface_lobby_member_status_received
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberStatusReceived`.
 
@@ -717,7 +717,7 @@ Registered for the lifetime of the platform.
 | `target_user_id` | String |
 | `current_status` | int |
 
-### lobby_interface_lobby_member_update_received_callback
+### lobby_interface_lobby_member_update_received
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberUpdateReceived`.
 
@@ -730,7 +730,7 @@ Registered for the lifetime of the platform.
 | `lobby_id` | String |
 | `target_user_id` | String |
 
-### lobby_interface_lobby_update_received_callback
+### lobby_interface_lobby_update_received
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyUpdateReceived`.
 
@@ -742,7 +742,7 @@ Registered for the lifetime of the platform.
 | --- | --- |
 | `lobby_id` | String |
 
-### lobby_interface_rtc_room_connection_changed_callback
+### lobby_interface_rtc_room_connection_changed
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.RTCRoomConnectionChanged`.
 
@@ -757,7 +757,7 @@ Registered for the lifetime of the platform.
 | `is_connected` | bool |
 | `disconnect_reason` | Result |
 
-### lobby_interface_send_lobby_native_invite_requested_callback
+### lobby_interface_send_lobby_native_invite_requested
 
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.SendLobbyNativeInviteRequested`.
 

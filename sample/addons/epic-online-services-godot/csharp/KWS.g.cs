@@ -144,7 +144,7 @@ public static partial class KWS
 
     public static partial class KWSInterface
     {
-        public static event Action<PermissionsUpdateReceivedInfo> PermissionsUpdateReceived { add => Signals.Add("kws_interface_permissions_update_received_callback", value, d => new PermissionsUpdateReceivedInfo(d)); remove => Signals.Remove("kws_interface_permissions_update_received_callback", value); }
+        public static event Action<PermissionsUpdateReceivedInfo> PermissionsUpdateReceived { add => Signals.Add("kws_interface_permissions_update_received", value, d => new PermissionsUpdateReceivedInfo(d)); remove => Signals.Remove("kws_interface_permissions_update_received", value); }
         public static CopyPermissionByIndexResult CopyPermissionByIndex(CopyPermissionByIndexOptions options) => new CopyPermissionByIndexResult(Native.CallStatic("KWS", "KWSInterface", "copy_permission_by_index", options.Native).AsGodotDictionary());
         public static Request<CreateUserResult> CreateUser(CreateUserOptions options) => new Request<CreateUserResult>(Native.CallStatic("KWS", "KWSInterface", "create_user", options.Native), d => new CreateUserResult(d));
         public static GetPermissionByKeyResult GetPermissionByKey(GetPermissionByKeyOptions options) => new GetPermissionByKeyResult(Native.CallStatic("KWS", "KWSInterface", "get_permission_by_key", options.Native).AsGodotDictionary());
