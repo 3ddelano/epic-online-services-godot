@@ -5,7 +5,7 @@ sidebar_position: 30
 
 # HPresenceInfo
 
-Class, defined in `heos/hpresence_info.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hpresence_info.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A user's presence, returned by `HPresence.get_presence_async`
 

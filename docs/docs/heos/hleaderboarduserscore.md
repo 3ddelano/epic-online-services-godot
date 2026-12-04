@@ -5,7 +5,7 @@ sidebar_position: 22
 
 # HLeaderboardUserScore
 
-Class, defined in `heos/hleaderboard_user_score.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hleaderboard_user_score.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A player's score on a leaderboard, returned by `HLeaderboards`. Unlike [`HLeaderboardRecord`](./hleaderboardrecord.md) it has no rank
 

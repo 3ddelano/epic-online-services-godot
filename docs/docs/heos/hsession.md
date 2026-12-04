@@ -5,7 +5,7 @@ sidebar_position: 31
 
 # HSession
 
-Class, defined in `heos/hsession.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hsession.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A session from HSessions: one the local player is in, which it can update, start, end and leave, or a search result to join with [`HSessions.join_async()`](./hsessions.md#join_async).
 

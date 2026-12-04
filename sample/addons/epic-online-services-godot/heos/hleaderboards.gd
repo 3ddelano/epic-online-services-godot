@@ -16,18 +16,10 @@ var last_result: EOS.Result = EOS.Result.Success
 #endregion
 
 
-#region Private vars 
+#region Private vars
 
 var _log := HLog.logger("HLeaderboards")
 var _query_running := false
-
-#endregion
-
-
-#region Built-in methods
-
-func _ready() -> void:
-	pass
 
 #endregion
 

@@ -5,7 +5,7 @@ sidebar_position: 33
 
 # HStorageFile
 
-Class, defined in `heos/hstorage_file.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hstorage_file.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A file in Player Data Storage or Title Storage, returned by `HStorage`
 

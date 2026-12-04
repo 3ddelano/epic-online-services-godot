@@ -1,10 +1,7 @@
 ## A file in Player Data Storage or Title Storage, returned by [code]HStorage[/code]
 class_name HStorageFile
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HStorageFile")
 
 ## Name of the file
 var file_name: String

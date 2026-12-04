@@ -377,12 +377,7 @@ func _try_search_by_attribute_async(attributes: Variant) -> Dictionary:
 	var search: EOSGLobbySearch = create_ret.lobby_search
 
 	for attr: Dictionary in filters:
-		var param_opts := EOS.Lobby.LobbySearchSetParameterOptions.new()
-		param_opts.key = attr.key
-		param_opts.value = attr.value
-		param_opts.value_type = HUtil._attribute_type(attr.value)
-		param_opts.comparison_op = attr.comparison
-		var param_res: EOS.Result = search.set_parameter(param_opts)
+		var param_res := HUtil._set_search_parameter(search, EOS.Lobby.LobbySearchSetParameterOptions, attr)
 		if param_res != EOS.Result.Success:
 			_log.error("Failed to set lobby search parameter: result_code=%s, key=%s" % [EOS.result_str(param_res), attr.key])
 			return _no_lobbies(param_res)

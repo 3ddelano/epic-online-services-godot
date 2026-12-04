@@ -5,7 +5,7 @@ sidebar_position: 15
 
 # HAchievementData
 
-Class, defined in `heos/hachievement_data.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hachievement_data.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 Achievement data from Epic Online Services
 

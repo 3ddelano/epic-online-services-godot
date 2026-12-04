@@ -1,6 +1,6 @@
 ## A high-level lobby wrapper for EOSG
 class_name HLobby
-extends BaseClass
+extends RefCounted
 
 
 #region Signals
@@ -88,7 +88,7 @@ var rtc_room_connected: bool
 var allow_join_by_id: bool
 ## Read-only. Whether a kicked member needs an invite to join again
 var rejoin_after_kick_requires_invite: bool
-## The platform ids that can join, or empty for every platform. The owner can set a non-empty list and send it with [method update_async].
+## The platform ids that can join, or empty for every platform. The owner can change it and send it with [method update_async].
 var allowed_platform_ids: Array
 
 #endregion
@@ -121,10 +121,6 @@ var _rtc_states_before_member_join: Dictionary = {}
 
 
 #region Built-in methods
-
-func _init() -> void:
-	super._init("HLobby")
-
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
@@ -187,10 +183,7 @@ func init_from_id(p_lobby_id: String) -> bool:
 ## Returns the lobby attribute [param key] as a [Dictionary] with [code]key[/code], [code]value[/code] and [code]visibility[/code], or an empty [Dictionary] if the lobby has none.[br]
 ## Keys are case-insensitive: EOS sends them to other players in upper case, so [code]"map"[/code] arrives as [code]"MAP"[/code].
 func get_attribute(key: String) -> Dictionary:
-	for attr: Dictionary in attributes:
-		if attr.key.nocasecmp_to(key) == 0:
-			return attr
-	return {}
+	return HUtil._find_attribute(attributes, key)
 
 
 ## Returns the value of the lobby attribute [param key], or [param default] if the lobby has none.[br]
@@ -206,12 +199,7 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
 	if not HUtil._report_result(self, "HLobby.set_attribute", _owner_write_result()):
 		return false
-	var attr := _checked_attribute(key, value, visibility)
-	if attr.is_empty():
-		return false
-	_attributes_to_remove.erase(key.to_upper())
-	_attributes_to_add[key.to_upper()] = attr
-	return true
+	return HUtil._queue_attribute(_attributes_to_add, _attributes_to_remove, HUtil._new_attribute(key, value, &"visibility", visibility))
 
 
 ## Remove the lobby attribute [param key]. Call [method update_async] to send the change.[br]
@@ -219,12 +207,7 @@ func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttri
 func remove_attribute(key: String) -> bool:
 	if not HUtil._report_result(self, "HLobby.remove_attribute", _owner_write_result()):
 		return false
-	if key.is_empty():
-		return false
-	_attributes_to_add.erase(key.to_upper())
-	if not key.to_upper() in _attributes_to_remove:
-		_attributes_to_remove.append(key.to_upper())
-	return true
+	return HUtil._queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key)
 
 
 ## Deprecated: use [method set_attribute] instead.
@@ -256,24 +239,16 @@ func set_current_member_attribute(key: String, value: Variant, visibility: EOS.L
 	var member: HLobbyMember = get_current_member()
 	if not member:
 		return false
-	var attr := _checked_attribute(key, value, visibility)
-	if attr.is_empty():
-		return false
-	member._attributes_to_remove.erase(key.to_upper())
-	member._attributes_to_add[key.to_upper()] = attr
-	return true
+	return HUtil._queue_attribute(member._attributes_to_add, member._attributes_to_remove, HUtil._new_attribute(key, value, &"visibility", visibility))
 
 
 ## Remove the local member's attribute [param key]. Call [method update_async] to send the change.[br]
 ## Returns [code]false[/code] if the local user is not in the lobby or [param key] is empty
 func remove_current_member_attribute(key: String) -> bool:
 	var member: HLobbyMember = get_current_member()
-	if not member or key.is_empty():
+	if not member:
 		return false
-	member._attributes_to_add.erase(key.to_upper())
-	if not key.to_upper() in member._attributes_to_remove:
-		member._attributes_to_remove.append(key.to_upper())
-	return true
+	return HUtil._queue_attribute_removal(member._attributes_to_add, member._attributes_to_remove, key)
 
 
 ## Deprecated: use [method set_current_member_attribute] instead.
@@ -467,13 +442,12 @@ func _update_async() -> EOS.Result:
 		_log.debug("Updating lobby as owner...")
 		sent_attributes = _attributes_to_add.duplicate()
 		sent_removals = _attributes_to_remove.duplicate()
-		if allowed_platform_ids.size() > 0:
-			var platform_ids_opts := EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions.new()
-			platform_ids_opts.allowed_platform_ids = allowed_platform_ids
-			var set_allowed_platform_ids_ret: EOS.Result = lobby_mod.set_allowed_platform_ids(platform_ids_opts)
-			if not EOS.is_success(set_allowed_platform_ids_ret):
-				_log.error("Failed to set allowed platform ids on lobby modification: result_code=%s" % EOS.result_str(set_allowed_platform_ids_ret))
-				return set_allowed_platform_ids_ret
+		var platform_ids_opts := EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions.new()
+		platform_ids_opts.allowed_platform_ids = allowed_platform_ids
+		var set_allowed_platform_ids_ret: EOS.Result = lobby_mod.set_allowed_platform_ids(platform_ids_opts)
+		if not EOS.is_success(set_allowed_platform_ids_ret):
+			_log.error("Failed to set allowed platform ids on lobby modification: result_code=%s" % EOS.result_str(set_allowed_platform_ids_ret))
+			return set_allowed_platform_ids_ret
 
 		var bucket_opts := EOS.Lobby.LobbyModificationSetBucketIdOptions.new()
 		bucket_opts.bucket_id = bucket_id
@@ -530,9 +504,9 @@ func _update_async() -> EOS.Result:
 	
 	_log.debug("Lobby updated successfully: lobby_id=%s" % lobby_id)
 
-	_clear_sent_attribute_changes(_attributes_to_add, _attributes_to_remove, sent_attributes, sent_removals)
+	HUtil._clear_sent_attributes(_attributes_to_add, _attributes_to_remove, sent_attributes, sent_removals)
 	if member:
-		_clear_sent_attribute_changes(member._attributes_to_add, member._attributes_to_remove, sent_member_attributes, sent_member_removals)
+		HUtil._clear_sent_attributes(member._attributes_to_add, member._attributes_to_remove, sent_member_attributes, sent_member_removals)
 
 	_copy_lobby_data(lobby_id)
 	lobby_updated.emit()
@@ -566,27 +540,12 @@ func _restore_owner_settings() -> bool:
 	return changed
 
 
-static func _checked_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility) -> Dictionary:
-	if key.is_empty():
-		return {}
-	if value is StringName:
-		value = String(value)
-	if not typeof(value) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
-		return {}
-	return make_attribute(key, value, visibility)
-
-
 func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array[Dictionary], to_add: Dictionary, to_remove: Array[String], for_member: bool) -> EOS.Result:
-	var changes: Array = []
 	var current_keys: Array[String] = []
 	for attr: Dictionary in current:
-		var upper_key: String = attr.key.to_upper()
-		current_keys.append(upper_key)
-		if not to_add.has(upper_key) and not upper_key in to_remove:
-			changes.append(attr)
-	changes.append_array(to_add.values())
+		current_keys.append(attr.key.to_upper())
 
-	for attr: Dictionary in changes:
+	for attr: Dictionary in to_add.values():
 		var add_opts: Variant
 		if for_member:
 			add_opts = EOS.Lobby.LobbyModificationAddMemberAttributeOptions.new()
@@ -615,14 +574,6 @@ func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array[D
 			_log.error("Failed to remove attribute on lobby modification: result_code=%s, key=%s, member=%s" % [EOS.result_str(remove_ret), key, for_member])
 			return remove_ret
 	return EOS.Result.Success
-
-
-static func _clear_sent_attribute_changes(to_add: Dictionary, to_remove: Array[String], sent: Dictionary, sent_removals: Array[String]) -> void:
-	for key: String in sent:
-		if to_add.get(key) == sent[key]:
-			to_add.erase(key)
-	for key: String in sent_removals:
-		to_remove.erase(key)
 
 
 func _rtc_send_data_raw(data: PackedByteArray) -> EOS.Result:

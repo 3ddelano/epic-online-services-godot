@@ -1,10 +1,7 @@
 ## A leaderboard definition, returned by [code]HLeaderboards.get_leaderboard_definitions_async[/code]
 class_name HLeaderboard
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HLeaderboard")
 
 ## Unique id of the leaderboard
 var leaderboard_id: String

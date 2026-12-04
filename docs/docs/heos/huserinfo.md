@@ -5,7 +5,7 @@ sidebar_position: 34
 
 # HUserInfo
 
-Class, defined in `heos/huser_info.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/huser_info.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 An Epic account's user info, returned by `HAuth.get_user_info_async` and `HFriends`
 

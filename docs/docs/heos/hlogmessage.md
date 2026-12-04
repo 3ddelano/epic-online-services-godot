@@ -5,7 +5,7 @@ sidebar_position: 26
 
 # HLogMessage
 
-Class, defined in `heos/hlog_message.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hlog_message.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A log message from the EOS SDK, emitted by [`HPlatform.log_msg`](./hplatform.md#log_msg)
 

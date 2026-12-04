@@ -152,10 +152,16 @@ func _query_definitions_async() -> EOS.Result:
 	var achievements: Array[HAchievementData] = []
 	for definition: Dictionary in definitions:
 		var data := HAchievementData.new()
-		var stat_thresholds: Array = definition.stat_thresholds
-		definition.erase("stat_thresholds")
-		data.from_dict(definition)
-		for threshold_data: Dictionary in stat_thresholds:
+		data.achievement_id = definition.achievement_id
+		data.unlocked_display_name = definition.unlocked_display_name
+		data.unlocked_description = definition.unlocked_description
+		data.unlocked_icon_url = definition.unlocked_icon_url
+		data.locked_display_name = definition.locked_display_name
+		data.locked_description = definition.locked_description
+		data.locked_icon_url = definition.locked_icon_url
+		data.flavor_text = definition.flavor_text
+		data.is_hidden = definition.is_hidden
+		for threshold_data: Dictionary in definition.stat_thresholds:
 			var stat: Dictionary = {name = threshold_data.name, current_value = 0, threshold_value = threshold_data.threshold}
 			data.update_stat(stat)
 

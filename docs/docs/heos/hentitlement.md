@@ -5,7 +5,7 @@ sidebar_position: 18
 
 # HEntitlement
 
-Class, defined in `heos/hentitlement.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hentitlement.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 An entitlement the local user owns, returned by [`HEcom.get_entitlements_async()`](./hecom.md#get_entitlements_async)
 

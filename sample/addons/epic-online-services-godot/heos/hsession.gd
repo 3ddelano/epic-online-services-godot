@@ -1,6 +1,6 @@
 ## A session from HSessions: one the local player is in, which it can update, start, end and leave, or a search result to join with [method HSessions.join_async].
 class_name HSession
-extends BaseClass
+extends RefCounted
 
 
 #region Signals
@@ -98,10 +98,6 @@ var _attributes_to_remove: Array[String] = []
 
 #region Built-in methods
 
-func _init() -> void:
-	super._init("HSession")
-
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_session_details = null
@@ -125,10 +121,7 @@ func is_owner(product_user_id: String = "") -> bool:
 ## Returns the session attribute [param key] as a [Dictionary] with [code]key[/code], [code]value[/code] and [code]advertisement_type[/code], or an empty [Dictionary] if the session has none.[br]
 ## Keys are case-insensitive: EOS sends them to other players in upper case.
 func get_attribute(key: String) -> Dictionary:
-	for attr: Dictionary in attributes:
-		if attr.key.nocasecmp_to(key) == 0:
-			return attr
-	return {}
+	return HUtil._find_attribute(attributes, key)
 
 
 ## Returns the value of the session attribute [param key], or [param default] if the session has none.[br]
@@ -142,23 +135,13 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 ## [param value] is a [bool], [int], [float] or [String]. An advertised attribute can be searched with [method HSessions.search_by_attribute_async]. Call [method update_async] to send the change.[br]
 ## Returns [code]false[/code] if [param key] is empty or [param value] has another type
 func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions.SessionAttributeAdvertisementType = EOS.Sessions.SessionAttributeAdvertisementType.Advertise) -> bool:
-	var attr := _checked_attribute(key, value, advertisement_type)
-	if attr.is_empty():
-		return false
-	_attributes_to_remove.erase(key.to_upper())
-	_attributes_to_add[key.to_upper()] = attr
-	return true
+	return HUtil._queue_attribute(_attributes_to_add, _attributes_to_remove, HUtil._new_attribute(key, value, &"advertisement_type", advertisement_type))
 
 
 ## Remove the session attribute [param key]. Only the owner can change attributes. Call [method update_async] to send the change.[br]
 ## Returns [code]false[/code] if [param key] is empty
 func remove_attribute(key: String) -> bool:
-	if key.is_empty():
-		return false
-	_attributes_to_add.erase(key.to_upper())
-	if not key.to_upper() in _attributes_to_remove:
-		_attributes_to_remove.append(key.to_upper())
-	return true
+	return HUtil._queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key)
 
 
 ## Send the pending attribute changes and the current [member bucket_id], [member max_players], [member permission_level], [member allow_join_in_progress], [member allow_invites], [member host_address] and [member allowed_platform_ids]. Only the owner can update a session.[br]
@@ -313,7 +296,7 @@ func _init_from_details(details: EOSGSessionDetails) -> EOS.Result:
 
 	attributes.clear()
 	for attr: Dictionary in details.copy_all_session_attributes():
-		attributes.append(_make_attribute(attr.data.key, attr.data.value, attr.advertisement_type))
+		attributes.append({key = attr.data.key, value = attr.data.value, advertisement_type = attr.advertisement_type})
 	return EOS.Result.Success
 
 
@@ -441,11 +424,7 @@ func _update_async() -> EOS.Result:
 		return update_ret.result_code
 
 	_apply_sent_attributes(sent_attributes, sent_removals)
-	for key: String in sent_attributes:
-		if _attributes_to_add.get(key) == sent_attributes[key]:
-			_attributes_to_add.erase(key)
-	for key: String in sent_removals:
-		_attributes_to_remove.erase(key)
+	HUtil._clear_sent_attributes(_attributes_to_add, _attributes_to_remove, sent_attributes, sent_removals)
 	_refresh_active()
 	updated.emit()
 	return EOS.Result.Success
@@ -537,19 +516,5 @@ func _apply_sent_attributes(sent: Dictionary, removals: Array[String]) -> void:
 	for attr: Dictionary in sent.values():
 		kept.append(attr.duplicate())
 	attributes = kept
-
-
-static func _checked_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions.SessionAttributeAdvertisementType) -> Dictionary:
-	if key.is_empty():
-		return {}
-	if value is StringName:
-		value = String(value)
-	if not typeof(value) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
-		return {}
-	return _make_attribute(key, value, advertisement_type)
-
-
-static func _make_attribute(key: String, value: Variant, advertisement_type: int) -> Dictionary:
-	return {key = key, value = value, advertisement_type = advertisement_type}
 
 #endregion

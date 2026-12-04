@@ -1,10 +1,7 @@
 ## A player's stat, returned by [code]HStats.get_stats_async[/code]
 class_name HStat
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HStat")
 
 ## Name of the stat
 var name: String

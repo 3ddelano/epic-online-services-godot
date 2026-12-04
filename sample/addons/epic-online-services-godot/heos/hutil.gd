@@ -56,6 +56,61 @@ static func _check_attr_diff(orig_attrs: Array, new_attrs: Array, p_name: String
 			print_rich("[color=yellow]CHANGED %s[/color]: attr added: %s = (%s,%s)" % [p_name, id, new_map[id].value, new_map[id].visibility])
 
 
+static func _find_attribute(attributes: Array[Dictionary], key: String) -> Dictionary:
+	for attr: Dictionary in attributes:
+		if attr.key.nocasecmp_to(key) == 0:
+			return attr
+	return {}
+
+
+static func _new_attribute(key: String, value: Variant, scope_key: StringName, scope: int) -> Dictionary:
+	if key.is_empty():
+		return {}
+	if value is StringName:
+		value = String(value)
+	if not typeof(value) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
+		return {}
+	var attr := {key = key, value = value}
+	attr[scope_key] = scope
+	return attr
+
+
+static func _queue_attribute(to_add: Dictionary, to_remove: Array[String], attr: Dictionary) -> bool:
+	if attr.is_empty():
+		return false
+	var upper_key: String = attr.key.to_upper()
+	to_remove.erase(upper_key)
+	to_add[upper_key] = attr
+	return true
+
+
+static func _queue_attribute_removal(to_add: Dictionary, to_remove: Array[String], key: String) -> bool:
+	if key.is_empty():
+		return false
+	var upper_key := key.to_upper()
+	to_add.erase(upper_key)
+	if not upper_key in to_remove:
+		to_remove.append(upper_key)
+	return true
+
+
+static func _clear_sent_attributes(to_add: Dictionary, to_remove: Array[String], sent: Dictionary, sent_removals: Array[String]) -> void:
+	for key: String in sent:
+		if to_add.get(key) == sent[key]:
+			to_add.erase(key)
+	for key: String in sent_removals:
+		to_remove.erase(key)
+
+
+static func _set_search_parameter(search: RefCounted, options_class: GDScript, attr: Dictionary) -> EOS.Result:
+	var opts: RefCounted = options_class.new()
+	opts.set(&"key", attr.key)
+	opts.set(&"value", attr.value)
+	opts.set(&"value_type", _attribute_type(attr.value))
+	opts.set(&"comparison_op", attr.comparison)
+	return search.call(&"set_parameter", opts)
+
+
 static func _attribute_type(value: Variant) -> EOS.AttributeType:
 	match typeof(value):
 		TYPE_BOOL:
@@ -89,10 +144,12 @@ static func _search_filters(attributes: Variant) -> Array[Dictionary]:
 	return filters
 
 
-static func _report_result(source: Object, operation: String, result_code: EOS.Result) -> bool:
+static func _report_result(source: Object, operation: String, result_code: EOS.Result, log_failure: bool = false) -> bool:
 	source.set(&"last_result", result_code)
 	if result_code == EOS.Result.Success:
 		return true
+	if log_failure:
+		HLog.logger(operation.get_slice(".", 0)).error("%s failed: result_code=%s" % [operation, EOS.result_str(result_code)])
 	var tree := Engine.get_main_loop() as SceneTree
 	var platform: Node = tree.root.get_node_or_null(^"/root/HPlatform") if tree else null
 	if platform:

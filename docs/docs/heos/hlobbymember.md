@@ -5,7 +5,7 @@ sidebar_position: 24
 
 # HLobbyMember
 
-Class, defined in `heos/hlobbymember.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hlobbymember.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A high-level lobby member wrapper for EOSG
 
