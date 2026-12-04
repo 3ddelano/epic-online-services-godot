@@ -20,7 +20,7 @@ GetLoginStatus = {}
 GetProductUserExternalAccountCount = { local_user_defaults = ["TargetUserId"], default_options = true }
 GetProductUserIdMapping = { local_user_defaults = ["TargetProductUserId"], key = "account_id" }
 LinkAccount = {}
-Login = { classes = { Credentials = "Credentials", UserLoginInfo = "UserLoginInfo" }, defaults = { "Credentials.Type" = -1 }, nullable = ["Credentials.Token"], optional = ["Credentials.Token", "UserLoginInfo", "UserLoginInfo.DisplayName", "UserLoginInfo.NsaIdToken"] }
+Login = { classes = { Credentials = "Credentials", UserLoginInfo = "UserLoginInfo" }, nullable = ["Credentials.Token"], optional = ["Credentials.Token", "UserLoginInfo", "UserLoginInfo.DisplayName", "UserLoginInfo.NsaIdToken"] }
 Logout = {}
 QueryExternalAccountMappings = {}
 QueryProductUserIdMappings = {}

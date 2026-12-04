@@ -566,7 +566,7 @@ def render_wiring(ifaces, out_dir):
     }
 
 
-def emit(sdk, ifaces, repo):
+def emit(sdk, ifaces, repo, shared):
     out_dir = repo / "src" / "gen"
     files = {}
     for iface in ifaces:

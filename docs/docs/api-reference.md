@@ -35,3 +35,4 @@ Every generated binding, by interface. Hand-written calls (platform creation, lo
 - [TitleStorage](./api/titlestorage.md)
 - [UI](./api/ui.md)
 - [UserInfo](./api/userinfo.md)
+- [Shared enums](./api/enums.md)

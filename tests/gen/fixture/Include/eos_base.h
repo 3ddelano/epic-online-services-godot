@@ -19,4 +19,9 @@ typedef struct EOS_EpicAccountIdDetails *EOS_EpicAccountId;
 EOS_ENUM(EOS_EResult,
         EOS_Success = 0,
         EOS_InvalidParameters = 10,
-        EOS_InvalidState = 38);
+        EOS_InvalidState = 38,
+        EOS_Widgets_Broken = 1000);
+
+typedef uint32_t EOS_WidgetPlatformType;
+#define EOS_WPT_Unknown 0
+#define EOS_WPT_Big 100

@@ -19,8 +19,11 @@ class SpliceError(Exception):
     pass
 
 
-def region_start(iface):
-    return f"#region {iface.name} ({MARKER})"
+SHARED_REGION = "Enums"
+
+
+def region_start(name, indent=""):
+    return f"{indent}#region {name} ({MARKER})"
 
 
 def _var(option):
@@ -135,15 +138,26 @@ def _indent(lines):
     return [f"\t{line}" if line else "" for line in lines]
 
 
-def _enum(enum):
-    lines = [_reference(enum.c_type, "enums", "\t"), f"\tenum {enum.name} {{"]
+def _enum(enum, indent="\t"):
+    if enum.defines:
+        reference = f"{indent}## See [code]{enum.c_type}[/code] and the [code]{enum.defines}*[/code] defines."
+    else:
+        reference = _reference(enum.c_type, "enums", indent)
+    lines = [reference, f"{indent}enum {enum.name} {{"]
     for name, value in enum.members:
-        lines.append(f"\t\t{name} = {value},")
-    return [*lines, "\t}", ""]
+        lines.append(f"{indent}\t{name} = {value},")
+    return [*lines, f"{indent}}}", ""]
+
+
+def render_shared(enums, indent=""):
+    lines = []
+    for enum in enums:
+        lines += _enum(enum, indent)
+    return lines[:-1]
 
 
 def render(iface):
-    lines = [region_start(iface), f"class {iface.name}:"]
+    lines = [region_start(iface.name), f"class {iface.name}:"]
     for enum in iface.enums:
         if not enum.shared:
             lines += _enum(enum)
@@ -165,33 +179,46 @@ def render(iface):
     return "\n".join(lines) + "\n"
 
 
-def stale_regions(text, ifaces):
-    names = {i.name for i in ifaces}
+def stale_regions(text, names):
     found = re.findall(rf"^#region (\w+) \({re.escape(MARKER)}\)$", text, re.M)
     return sorted(n for n in found if n not in names)
 
 
-def splice(text, iface, section):
+def splice(text, name, section, indent="", where=None):
     lines = text.splitlines(keepends=True)
-    start_line = region_start(iface) + "\n"
+    start_line = region_start(name, indent) + "\n"
     starts = [i for i, line in enumerate(lines) if line == start_line]
+    if not starts and where:
+        raise SpliceError(f"add a {start_line.strip()!r} line and its {END!r} to {where}")
     if not starts:
         return text.rstrip("\n") + "\n\n\n" + section
     if len(starts) != 1:
         raise SpliceError(f"expected exactly one {start_line.strip()!r} line, found {len(starts)}")
     start = starts[0]
-    ends = [i for i in range(start + 1, len(lines)) if lines[i] == END + "\n"]
+    ends = [i for i in range(start + 1, len(lines)) if lines[i] == indent + END + "\n"]
     if not ends:
         raise SpliceError(f"no {END!r} after {start_line.strip()!r}")
     return "".join(lines[:start]) + section + "".join(lines[ends[0] + 1:])
 
 
-def emit(sdk, ifaces, repo):
+def _shared_section(name, enums, indent):
+    return "\n".join([region_start(name, indent), *render_shared(enums, indent), indent + END]) + "\n"
+
+
+def splice_shared(text, shared):
+    text = splice(text, SHARED_REGION, _shared_section(SHARED_REGION, shared.enums, ""))
+    for name, enums in shared.classes:
+        text = splice(text, name, _shared_section(name, enums, "\t"), "\t", f"class {name} in eos.gd")
+    return text
+
+
+def emit(sdk, ifaces, repo, shared):
     path = repo / "sample" / "addons" / "epic-online-services-godot" / "eos.gd"
     text = path.read_text(encoding="utf-8")
     for iface in ifaces:
-        text = splice(text, iface, render(iface))
-    stale = stale_regions(text, ifaces)
+        text = splice(text, iface.name, render(iface))
+    text = splice_shared(text, shared)
+    stale = stale_regions(text, {*(i.name for i in ifaces), SHARED_REGION})
     if stale:
         raise SpliceError(f"eos.gd has generated regions {stale} that no spec produces, delete them")
     return {path: text}

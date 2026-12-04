@@ -1,0 +1,6 @@
+[enums]
+Result = "EOS_EResult"
+WidgetPlatformType = { type = "EOS_WidgetPlatformType", defines = "EOS_WPT_" }
+
+[classes.Widgets]
+AttributeType = "EOS_EAttributeType"

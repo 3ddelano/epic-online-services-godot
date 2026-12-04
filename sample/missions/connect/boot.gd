@@ -57,7 +57,7 @@ func _apply_level() -> void:
 	var level_name: String = LEVELS[_level.selected]
 	#region logs
 	var level: EOS.Logging.LogLevel = EOS.Logging.LogLevel[level_name]
-	var result := EOS.Logging.set_log_level(EOS.Logging.LogCategory.AllCategories, level)
+	var result := EOS.Logging.set_log_level(EOS.Logging.LogCategory.ALL_CATEGORIES, level)
 	#endregion
 	record("set_log_level", result, level_name)
 	_log_counts.clear()

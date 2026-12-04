@@ -56,5 +56,5 @@ def render(ifaces):
     return json.dumps({"cases": sorted(cases, key=lambda c: c["binding"])}, indent=1) + "\n"
 
 
-def emit(sdk, ifaces, repo):
+def emit(sdk, ifaces, repo, shared):
     return {repo / "tests" / "conformance" / "cases.json": render(ifaces)}

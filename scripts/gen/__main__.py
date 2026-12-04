@@ -19,6 +19,7 @@ import render_tests
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 SPECS = HERE / "specs"
+SHARED_ENUMS = HERE / "enums.toml"
 GEN_DIR = REPO / "src" / "gen"
 SDK_INCLUDE = REPO / "thirdparty" / "eos-sdk" / "SDK" / "Include"
 
@@ -49,9 +50,10 @@ def outputs(sdk_include):
     ifaces = [model.load(spec, sdk, hand_written, wired) for spec in specs]
     model.check_handles(sdk, ifaces)
     model.check_bindings(ifaces, hand_written)
+    shared = model.load_shared(SHARED_ENUMS, sdk)
     files = {}
     for emit in EMITTERS:
-        files.update(emit(sdk, ifaces, REPO))
+        files.update(emit(sdk, ifaces, REPO, shared))
     return files
 
 

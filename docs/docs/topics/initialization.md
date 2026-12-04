@@ -63,7 +63,7 @@ func _ready() -> void:
 	# Setup Logs from EOS
 	HPlatform.log_msg.connect(_on_eos_log_msg)
 	# This will control which logs you get from EOS SDK
-	var log_res := HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info)
+	var log_res := HPlatform.set_eos_log_level(EOS.Logging.LogCategory.ALL_CATEGORIES, EOS.Logging.LogLevel.Info)
 	if not EOS.is_success(log_res):
 		printerr("Failed to set logging level")
 		return
