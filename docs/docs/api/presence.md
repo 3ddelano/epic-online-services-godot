@@ -8,6 +8,15 @@ GDScript: `EOS.Presence`. C#: `EOSG.Presence`. Generated from `scripts/gen/specs
 
 ## Enums
 
+### PresenceModificationTemplateType
+
+SDK: [EOS_EPresenceModificationTemplateType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-presence-modification-template-type)
+
+| Name | Value |
+| --- | --- |
+| `Int` | 1 |
+| `String` | 2 |
+
 ### Status
 
 SDK: [EOS_Presence_EStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-presence-e-status)
@@ -250,12 +259,116 @@ Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterfa
 
 C#: `PresenceModification`. Released with [EOS_PresenceModification_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-release).
 
-| Method | SDK |
-| --- | --- |
-| `delete_data(records: Array) -> Result` | [EOS_PresenceModification_DeleteData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-delete-data) |
-| `set_data(records: Array) -> Result` | [EOS_PresenceModification_SetData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-data) |
-| `set_join_info(join_info: String) -> Result` | [EOS_PresenceModification_SetJoinInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-join-info) |
-| `set_raw_rich_text(rich_text: String) -> Result` | [EOS_PresenceModification_SetRawRichText](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-raw-rich-text) |
-| `set_status(status: Status) -> Result` | [EOS_PresenceModification_SetStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-status) |
-| `set_template_data(key: String, value: Variant) -> Result` | [EOS_PresenceModification_SetTemplateData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-template-data) |
-| `set_template_id(template_id: String) -> Result` | [EOS_PresenceModification_SetTemplateId](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-template-id) |
+### EOSGPresenceModification.delete_data
+
+```gdscript
+delete_data(options: EOS.Presence.PresenceModificationDeleteDataOptions) -> Result
+```
+
+C#: `PresenceModification.DeleteData` returns `Result`.
+
+SDK: [EOS_PresenceModification_DeleteData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-delete-data)
+
+Options: `PresenceModificationDeleteDataOptions` ([EOS_PresenceModification_DeleteDataOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-delete-data-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `records` | Array |  |
+
+### EOSGPresenceModification.set_data
+
+```gdscript
+set_data(options: EOS.Presence.PresenceModificationSetDataOptions) -> Result
+```
+
+C#: `PresenceModification.SetData` returns `Result`.
+
+SDK: [EOS_PresenceModification_SetData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-data)
+
+Options: `PresenceModificationSetDataOptions` ([EOS_PresenceModification_SetDataOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-data-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `records` | Dictionary |  |
+
+### EOSGPresenceModification.set_join_info
+
+```gdscript
+set_join_info(options: EOS.Presence.PresenceModificationSetJoinInfoOptions) -> Result
+```
+
+C#: `PresenceModification.SetJoinInfo` returns `Result`.
+
+SDK: [EOS_PresenceModification_SetJoinInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-join-info)
+
+Options: `PresenceModificationSetJoinInfoOptions` ([EOS_PresenceModification_SetJoinInfoOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-join-info-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `join_info` | String |  |
+
+### EOSGPresenceModification.set_raw_rich_text
+
+```gdscript
+set_raw_rich_text(options: EOS.Presence.PresenceModificationSetRawRichTextOptions) -> Result
+```
+
+C#: `PresenceModification.SetRawRichText` returns `Result`.
+
+SDK: [EOS_PresenceModification_SetRawRichText](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-raw-rich-text)
+
+Options: `PresenceModificationSetRawRichTextOptions` ([EOS_PresenceModification_SetRawRichTextOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-raw-rich-text-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `rich_text` | String |  |
+
+### EOSGPresenceModification.set_status
+
+```gdscript
+set_status(options: EOS.Presence.PresenceModificationSetStatusOptions) -> Result
+```
+
+C#: `PresenceModification.SetStatus` returns `Result`.
+
+SDK: [EOS_PresenceModification_SetStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-status)
+
+Options: `PresenceModificationSetStatusOptions` ([EOS_PresenceModification_SetStatusOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-status-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `status` | Status |  |
+
+### EOSGPresenceModification.set_template_data
+
+```gdscript
+set_template_data(options: EOS.Presence.PresenceModificationSetTemplateDataOptions) -> Result
+```
+
+C#: `PresenceModification.SetTemplateData` returns `Result`.
+
+SDK: [EOS_PresenceModification_SetTemplateData](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-template-data)
+
+Options: `PresenceModificationSetTemplateDataOptions` ([EOS_PresenceModification_SetTemplateDataOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-data-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+| `value` | Variant | matching `value_type` |
+| `value_type` | PresenceModificationTemplateType |  |
+
+### EOSGPresenceModification.set_template_id
+
+```gdscript
+set_template_id(options: EOS.Presence.PresenceModificationSetTemplateIdOptions) -> Result
+```
+
+C#: `PresenceModification.SetTemplateId` returns `Result`.
+
+SDK: [EOS_PresenceModification_SetTemplateId](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-template-id)
+
+Options: `PresenceModificationSetTemplateIdOptions` ([EOS_PresenceModification_SetTemplateIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `template_id` | String |  |

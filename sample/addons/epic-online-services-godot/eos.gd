@@ -1424,6 +1424,18 @@ class Ecom:
 		## Array of String
 		var entitlement_ids: Array
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options]EOS_Ecom_Transaction_CopyEntitlementByIndexOptions[/url].
+	class TransactionCopyEntitlementByIndexOptions extends BaseClass:
+		func _init():
+			super._init("TransactionCopyEntitlementByIndexOptions")
+
+		var entitlement_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-get-entitlements-count-options]EOS_Ecom_Transaction_GetEntitlementsCountOptions[/url].
+	class TransactionGetEntitlementsCountOptions extends BaseClass:
+		func _init():
+			super._init("TransactionGetEntitlementsCountOptions")
+
 	class EcomInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-checkout]EOS_Ecom_Checkout[/url].
 		static func checkout(options: CheckoutOptions) -> EOSGRequest:
@@ -2280,6 +2292,208 @@ class Lobby:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options]EOS_LobbyDetails_CopyAttributeByIndexOptions[/url].
+	class LobbyDetailsCopyAttributeByIndexOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsCopyAttributeByIndexOptions")
+
+		var attr_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-key-options]EOS_LobbyDetails_CopyAttributeByKeyOptions[/url].
+	class LobbyDetailsCopyAttributeByKeyOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsCopyAttributeByKeyOptions")
+
+		var attr_key: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-info-options]EOS_LobbyDetails_CopyInfoOptions[/url].
+	class LobbyDetailsCopyInfoOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsCopyInfoOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options]EOS_LobbyDetails_CopyMemberAttributeByIndexOptions[/url].
+	class LobbyDetailsCopyMemberAttributeByIndexOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsCopyMemberAttributeByIndexOptions")
+
+		var target_user_id: String
+		var attr_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-key-options]EOS_LobbyDetails_CopyMemberAttributeByKeyOptions[/url].
+	class LobbyDetailsCopyMemberAttributeByKeyOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsCopyMemberAttributeByKeyOptions")
+
+		var target_user_id: String
+		var attr_key: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-info-options]EOS_LobbyDetails_CopyMemberInfoOptions[/url].
+	class LobbyDetailsCopyMemberInfoOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsCopyMemberInfoOptions")
+
+		var target_user_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-attribute-count-options]EOS_LobbyDetails_GetAttributeCountOptions[/url].
+	class LobbyDetailsGetAttributeCountOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsGetAttributeCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-lobby-owner-options]EOS_LobbyDetails_GetLobbyOwnerOptions[/url].
+	class LobbyDetailsGetLobbyOwnerOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsGetLobbyOwnerOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-attribute-count-options]EOS_LobbyDetails_GetMemberAttributeCountOptions[/url].
+	class LobbyDetailsGetMemberAttributeCountOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsGetMemberAttributeCountOptions")
+
+		var target_user_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options]EOS_LobbyDetails_GetMemberByIndexOptions[/url].
+	class LobbyDetailsGetMemberByIndexOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsGetMemberByIndexOptions")
+
+		var member_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-count-options]EOS_LobbyDetails_GetMemberCountOptions[/url].
+	class LobbyDetailsGetMemberCountOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsGetMemberCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-attribute-options]EOS_LobbyModification_AddAttributeOptions[/url].
+	class LobbyModificationAddAttributeOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationAddAttributeOptions")
+
+		var key: String
+		## int, float, bool or String, matching value_type
+		var value: Variant
+		var value_type: AttributeType
+		var visibility: LobbyAttributeVisibility
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-member-attribute-options]EOS_LobbyModification_AddMemberAttributeOptions[/url].
+	class LobbyModificationAddMemberAttributeOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationAddMemberAttributeOptions")
+
+		var key: String
+		## int, float, bool or String, matching value_type
+		var value: Variant
+		var value_type: AttributeType
+		var visibility: LobbyAttributeVisibility
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-attribute-options]EOS_LobbyModification_RemoveAttributeOptions[/url].
+	class LobbyModificationRemoveAttributeOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationRemoveAttributeOptions")
+
+		var key: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-member-attribute-options]EOS_LobbyModification_RemoveMemberAttributeOptions[/url].
+	class LobbyModificationRemoveMemberAttributeOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationRemoveMemberAttributeOptions")
+
+		var key: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-allowed-platform-ids-options]EOS_LobbyModification_SetAllowedPlatformIdsOptions[/url].
+	class LobbyModificationSetAllowedPlatformIdsOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationSetAllowedPlatformIdsOptions")
+
+		## Array of int
+		var allowed_platform_ids: Array
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-bucket-id-options]EOS_LobbyModification_SetBucketIdOptions[/url].
+	class LobbyModificationSetBucketIdOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationSetBucketIdOptions")
+
+		var bucket_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-invites-allowed-options]EOS_LobbyModification_SetInvitesAllowedOptions[/url].
+	class LobbyModificationSetInvitesAllowedOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationSetInvitesAllowedOptions")
+
+		var invites_allowed: bool
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-max-members-options]EOS_LobbyModification_SetMaxMembersOptions[/url].
+	class LobbyModificationSetMaxMembersOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationSetMaxMembersOptions")
+
+		var max_members: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-permission-level-options]EOS_LobbyModification_SetPermissionLevelOptions[/url].
+	class LobbyModificationSetPermissionLevelOptions extends BaseClass:
+		func _init():
+			super._init("LobbyModificationSetPermissionLevelOptions")
+
+		var permission_level: LobbyPermissionLevel
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options]EOS_LobbySearch_CopySearchResultByIndexOptions[/url].
+	class LobbySearchCopySearchResultByIndexOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchCopySearchResultByIndexOptions")
+
+		var lobby_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-find-options]EOS_LobbySearch_FindOptions[/url].
+	class LobbySearchFindOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchFindOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-get-search-result-count-options]EOS_LobbySearch_GetSearchResultCountOptions[/url].
+	class LobbySearchGetSearchResultCountOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchGetSearchResultCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-remove-parameter-options]EOS_LobbySearch_RemoveParameterOptions[/url].
+	class LobbySearchRemoveParameterOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchRemoveParameterOptions")
+
+		var key: String
+		var comparison_op: ComparisonOp
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-lobby-id-options]EOS_LobbySearch_SetLobbyIdOptions[/url].
+	class LobbySearchSetLobbyIdOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchSetLobbyIdOptions")
+
+		var lobby_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-max-results-options]EOS_LobbySearch_SetMaxResultsOptions[/url].
+	class LobbySearchSetMaxResultsOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchSetMaxResultsOptions")
+
+		var max_results: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-parameter-options]EOS_LobbySearch_SetParameterOptions[/url].
+	class LobbySearchSetParameterOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchSetParameterOptions")
+
+		var key: String
+		## int, float, bool or String, matching value_type
+		var value: Variant
+		var value_type: AttributeType
+		var comparison_op: ComparisonOp
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-target-user-id-options]EOS_LobbySearch_SetTargetUserIdOptions[/url].
+	class LobbySearchSetTargetUserIdOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchSetTargetUserIdOptions")
+
+		var target_user_id: String
+
 	class LobbyInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted]EOS_Lobby_AddNotifyJoinLobbyAccepted[/url].
 		static func add_notify_join_lobby_accepted(options: AddNotifyJoinLobbyAcceptedOptions = AddNotifyJoinLobbyAcceptedOptions.new()) -> int:
@@ -2739,6 +2953,12 @@ class P2P:
 
 #region Presence (GENERATED by scripts/gen, DO NOT EDIT)
 class Presence:
+	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-e-presence-modification-template-type]EOS_EPresenceModificationTemplateType[/url].
+	enum PresenceModificationTemplateType {
+		Int = 1,
+		String = 2,
+	}
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-presence-e-status]EOS_Presence_EStatus[/url].
 	enum Status {
 		Offline = 0,
@@ -2811,6 +3031,60 @@ class Presence:
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var presence_modification: EOSGPresenceModification
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-delete-data-options]EOS_PresenceModification_DeleteDataOptions[/url].
+	class PresenceModificationDeleteDataOptions extends BaseClass:
+		func _init():
+			super._init("PresenceModificationDeleteDataOptions")
+
+		## Array of String
+		var records: Array
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-data-options]EOS_PresenceModification_SetDataOptions[/url].
+	class PresenceModificationSetDataOptions extends BaseClass:
+		func _init():
+			super._init("PresenceModificationSetDataOptions")
+
+		## Dictionary of String keys to String values
+		var records: Dictionary
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-join-info-options]EOS_PresenceModification_SetJoinInfoOptions[/url].
+	class PresenceModificationSetJoinInfoOptions extends BaseClass:
+		func _init():
+			super._init("PresenceModificationSetJoinInfoOptions")
+
+		var join_info: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-raw-rich-text-options]EOS_PresenceModification_SetRawRichTextOptions[/url].
+	class PresenceModificationSetRawRichTextOptions extends BaseClass:
+		func _init():
+			super._init("PresenceModificationSetRawRichTextOptions")
+
+		var rich_text: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-status-options]EOS_PresenceModification_SetStatusOptions[/url].
+	class PresenceModificationSetStatusOptions extends BaseClass:
+		func _init():
+			super._init("PresenceModificationSetStatusOptions")
+
+		var status: Status
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-data-options]EOS_PresenceModification_SetTemplateDataOptions[/url].
+	class PresenceModificationSetTemplateDataOptions extends BaseClass:
+		func _init():
+			super._init("PresenceModificationSetTemplateDataOptions")
+
+		var key: String
+		## int or String, matching value_type
+		var value: Variant
+		var value_type: PresenceModificationTemplateType
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-id-options]EOS_PresenceModification_SetTemplateIdOptions[/url].
+	class PresenceModificationSetTemplateIdOptions extends BaseClass:
+		func _init():
+			super._init("PresenceModificationSetTemplateIdOptions")
+
+		var template_id: String
 
 	class PresenceInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted]EOS_Presence_AddNotifyJoinGameAccepted[/url].
@@ -4102,6 +4376,174 @@ class Sessions:
 			super._init("UpdateSessionModificationOptions")
 
 		var session_name: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-copy-info-options]EOS_ActiveSession_CopyInfoOptions[/url].
+	class ActiveSessionCopyInfoOptions extends BaseClass:
+		func _init():
+			super._init("ActiveSessionCopyInfoOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options]EOS_ActiveSession_GetRegisteredPlayerByIndexOptions[/url].
+	class ActiveSessionGetRegisteredPlayerByIndexOptions extends BaseClass:
+		func _init():
+			super._init("ActiveSessionGetRegisteredPlayerByIndexOptions")
+
+		var player_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-count-options]EOS_ActiveSession_GetRegisteredPlayerCountOptions[/url].
+	class ActiveSessionGetRegisteredPlayerCountOptions extends BaseClass:
+		func _init():
+			super._init("ActiveSessionGetRegisteredPlayerCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-info-options]EOS_SessionDetails_CopyInfoOptions[/url].
+	class SessionDetailsCopyInfoOptions extends BaseClass:
+		func _init():
+			super._init("SessionDetailsCopyInfoOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options]EOS_SessionDetails_CopySessionAttributeByIndexOptions[/url].
+	class SessionDetailsCopySessionAttributeByIndexOptions extends BaseClass:
+		func _init():
+			super._init("SessionDetailsCopySessionAttributeByIndexOptions")
+
+		var attr_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-key-options]EOS_SessionDetails_CopySessionAttributeByKeyOptions[/url].
+	class SessionDetailsCopySessionAttributeByKeyOptions extends BaseClass:
+		func _init():
+			super._init("SessionDetailsCopySessionAttributeByKeyOptions")
+
+		var attr_key: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-get-session-attribute-count-options]EOS_SessionDetails_GetSessionAttributeCountOptions[/url].
+	class SessionDetailsGetSessionAttributeCountOptions extends BaseClass:
+		func _init():
+			super._init("SessionDetailsGetSessionAttributeCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-add-attribute-options]EOS_SessionModification_AddAttributeOptions[/url].
+	class SessionModificationAddAttributeOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationAddAttributeOptions")
+
+		var key: String
+		## int, float, bool or String, matching value_type
+		var value: Variant
+		var value_type: AttributeType
+		var advertisement_type: SessionAttributeAdvertisementType
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-remove-attribute-options]EOS_SessionModification_RemoveAttributeOptions[/url].
+	class SessionModificationRemoveAttributeOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationRemoveAttributeOptions")
+
+		var key: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-allowed-platform-ids-options]EOS_SessionModification_SetAllowedPlatformIdsOptions[/url].
+	class SessionModificationSetAllowedPlatformIdsOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationSetAllowedPlatformIdsOptions")
+
+		## Array of int
+		var allowed_platform_ids: Array
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-bucket-id-options]EOS_SessionModification_SetBucketIdOptions[/url].
+	class SessionModificationSetBucketIdOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationSetBucketIdOptions")
+
+		var bucket_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-host-address-options]EOS_SessionModification_SetHostAddressOptions[/url].
+	class SessionModificationSetHostAddressOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationSetHostAddressOptions")
+
+		var host_address: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-invites-allowed-options]EOS_SessionModification_SetInvitesAllowedOptions[/url].
+	class SessionModificationSetInvitesAllowedOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationSetInvitesAllowedOptions")
+
+		var invites_allowed: bool
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-join-in-progress-allowed-options]EOS_SessionModification_SetJoinInProgressAllowedOptions[/url].
+	class SessionModificationSetJoinInProgressAllowedOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationSetJoinInProgressAllowedOptions")
+
+		var allow_join_in_progress: bool
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-max-players-options]EOS_SessionModification_SetMaxPlayersOptions[/url].
+	class SessionModificationSetMaxPlayersOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationSetMaxPlayersOptions")
+
+		var max_players: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-permission-level-options]EOS_SessionModification_SetPermissionLevelOptions[/url].
+	class SessionModificationSetPermissionLevelOptions extends BaseClass:
+		func _init():
+			super._init("SessionModificationSetPermissionLevelOptions")
+
+		var permission_level: OnlineSessionPermissionLevel
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options]EOS_SessionSearch_CopySearchResultByIndexOptions[/url].
+	class SessionSearchCopySearchResultByIndexOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchCopySearchResultByIndexOptions")
+
+		var session_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-find-options]EOS_SessionSearch_FindOptions[/url].
+	class SessionSearchFindOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchFindOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-get-search-result-count-options]EOS_SessionSearch_GetSearchResultCountOptions[/url].
+	class SessionSearchGetSearchResultCountOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchGetSearchResultCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-remove-parameter-options]EOS_SessionSearch_RemoveParameterOptions[/url].
+	class SessionSearchRemoveParameterOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchRemoveParameterOptions")
+
+		var key: String
+		var comparison_op: ComparisonOp
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-max-results-options]EOS_SessionSearch_SetMaxResultsOptions[/url].
+	class SessionSearchSetMaxResultsOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchSetMaxResultsOptions")
+
+		var max_search_results: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-parameter-options]EOS_SessionSearch_SetParameterOptions[/url].
+	class SessionSearchSetParameterOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchSetParameterOptions")
+
+		var key: String
+		## int, float, bool or String, matching value_type
+		var value: Variant
+		var value_type: AttributeType
+		var comparison_op: ComparisonOp
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-session-id-options]EOS_SessionSearch_SetSessionIdOptions[/url].
+	class SessionSearchSetSessionIdOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchSetSessionIdOptions")
+
+		var session_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-target-user-id-options]EOS_SessionSearch_SetTargetUserIdOptions[/url].
+	class SessionSearchSetTargetUserIdOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchSetTargetUserIdOptions")
+
+		var target_user_id: String
 
 	class SessionsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted]EOS_Sessions_AddNotifyJoinSessionAccepted[/url].

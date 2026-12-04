@@ -476,18 +476,43 @@ public static partial class Sessions
         public static UpdateSessionModificationResult UpdateSessionModification(UpdateSessionModificationOptions options) => new UpdateSessionModificationResult(Native.CallStatic("Sessions", "SessionsInterface", "update_session_modification", options.Native).AsGodotDictionary());
     }
 
+    public sealed class ActiveSessionCopyInfoOptions : Options
+    {
+        public ActiveSessionCopyInfoOptions() : base("Sessions", "ActiveSessionCopyInfoOptions") { }
+        internal ActiveSessionCopyInfoOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class ActiveSessionCopyInfoResult : Data
     {
         public ActiveSessionCopyInfoResult(GDictionary raw) : base(raw) { }
         public ActiveSessionInfo? ActiveSessionInfo => GetStruct("active_session_info", d => new ActiveSessionInfo(d));
     }
 
+    public sealed class ActiveSessionGetRegisteredPlayerByIndexOptions : Options
+    {
+        public ActiveSessionGetRegisteredPlayerByIndexOptions() : base("Sessions", "ActiveSessionGetRegisteredPlayerByIndexOptions") { }
+        internal ActiveSessionGetRegisteredPlayerByIndexOptions(GodotObject native) : base(native) { }
+        public long PlayerIndex { get => GetLong("player_index"); set => Set("player_index", value); }
+    }
+
+    public sealed class ActiveSessionGetRegisteredPlayerCountOptions : Options
+    {
+        public ActiveSessionGetRegisteredPlayerCountOptions() : base("Sessions", "ActiveSessionGetRegisteredPlayerCountOptions") { }
+        internal ActiveSessionGetRegisteredPlayerCountOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class ActiveSession : Handle
     {
         public ActiveSession(GodotObject native) : base(native) { }
-        public ActiveSessionCopyInfoResult CopyInfo() => new ActiveSessionCopyInfoResult(Call("copy_info").AsGodotDictionary());
-        public string GetRegisteredPlayerByIndex(long playerIndex) => Call("get_registered_player_by_index", playerIndex).AsString();
-        public long GetRegisteredPlayerCount() => Call("get_registered_player_count").AsInt64();
+        public ActiveSessionCopyInfoResult CopyInfo(ActiveSessionCopyInfoOptions? options = null) => new ActiveSessionCopyInfoResult(Call("copy_info", (options ?? new ActiveSessionCopyInfoOptions()).Native).AsGodotDictionary());
+        public string GetRegisteredPlayerByIndex(ActiveSessionGetRegisteredPlayerByIndexOptions options) => Call("get_registered_player_by_index", options.Native).AsString();
+        public long GetRegisteredPlayerCount(ActiveSessionGetRegisteredPlayerCountOptions? options = null) => Call("get_registered_player_count", (options ?? new ActiveSessionGetRegisteredPlayerCountOptions()).Native).AsInt64();
+    }
+
+    public sealed class SessionDetailsCopyInfoOptions : Options
+    {
+        public SessionDetailsCopyInfoOptions() : base("Sessions", "SessionDetailsCopyInfoOptions") { }
+        internal SessionDetailsCopyInfoOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class SessionDetailsCopyInfoResult : Data
@@ -496,10 +521,24 @@ public static partial class Sessions
         public SessionDetailsInfo? SessionInfo => GetStruct("session_info", d => new SessionDetailsInfo(d));
     }
 
+    public sealed class SessionDetailsCopySessionAttributeByIndexOptions : Options
+    {
+        public SessionDetailsCopySessionAttributeByIndexOptions() : base("Sessions", "SessionDetailsCopySessionAttributeByIndexOptions") { }
+        internal SessionDetailsCopySessionAttributeByIndexOptions(GodotObject native) : base(native) { }
+        public long AttrIndex { get => GetLong("attr_index"); set => Set("attr_index", value); }
+    }
+
     public sealed class SessionDetailsCopySessionAttributeByIndexResult : Data
     {
         public SessionDetailsCopySessionAttributeByIndexResult(GDictionary raw) : base(raw) { }
         public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
+    }
+
+    public sealed class SessionDetailsCopySessionAttributeByKeyOptions : Options
+    {
+        public SessionDetailsCopySessionAttributeByKeyOptions() : base("Sessions", "SessionDetailsCopySessionAttributeByKeyOptions") { }
+        internal SessionDetailsCopySessionAttributeByKeyOptions(GodotObject native) : base(native) { }
+        public string AttrKey { get => GetString("attr_key"); set => Set("attr_key", value); }
     }
 
     public sealed class SessionDetailsCopySessionAttributeByKeyResult : Data
@@ -508,27 +547,106 @@ public static partial class Sessions
         public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
     }
 
+    public sealed class SessionDetailsGetSessionAttributeCountOptions : Options
+    {
+        public SessionDetailsGetSessionAttributeCountOptions() : base("Sessions", "SessionDetailsGetSessionAttributeCountOptions") { }
+        internal SessionDetailsGetSessionAttributeCountOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class SessionDetails : Handle
     {
         public SessionDetails(GodotObject native) : base(native) { }
-        public SessionDetailsCopyInfoResult CopyInfo() => new SessionDetailsCopyInfoResult(Call("copy_info").AsGodotDictionary());
-        public SessionDetailsCopySessionAttributeByIndexResult CopySessionAttributeByIndex(long attrIndex) => new SessionDetailsCopySessionAttributeByIndexResult(Call("copy_session_attribute_by_index", attrIndex).AsGodotDictionary());
-        public SessionDetailsCopySessionAttributeByKeyResult CopySessionAttributeByKey(string attrKey) => new SessionDetailsCopySessionAttributeByKeyResult(Call("copy_session_attribute_by_key", attrKey).AsGodotDictionary());
-        public long GetSessionAttributeCount() => Call("get_session_attribute_count").AsInt64();
+        public SessionDetailsCopyInfoResult CopyInfo(SessionDetailsCopyInfoOptions? options = null) => new SessionDetailsCopyInfoResult(Call("copy_info", (options ?? new SessionDetailsCopyInfoOptions()).Native).AsGodotDictionary());
+        public SessionDetailsCopySessionAttributeByIndexResult CopySessionAttributeByIndex(SessionDetailsCopySessionAttributeByIndexOptions options) => new SessionDetailsCopySessionAttributeByIndexResult(Call("copy_session_attribute_by_index", options.Native).AsGodotDictionary());
+        public SessionDetailsCopySessionAttributeByKeyResult CopySessionAttributeByKey(SessionDetailsCopySessionAttributeByKeyOptions options) => new SessionDetailsCopySessionAttributeByKeyResult(Call("copy_session_attribute_by_key", options.Native).AsGodotDictionary());
+        public long GetSessionAttributeCount(SessionDetailsGetSessionAttributeCountOptions? options = null) => Call("get_session_attribute_count", (options ?? new SessionDetailsGetSessionAttributeCountOptions()).Native).AsInt64();
+    }
+
+    public sealed class SessionModificationAddAttributeOptions : Options
+    {
+        public SessionModificationAddAttributeOptions() : base("Sessions", "SessionModificationAddAttributeOptions") { }
+        internal SessionModificationAddAttributeOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public Variant Value { get => GetVariant("value"); set => Set("value", value); }
+        public AttributeType ValueType { get => GetEnum<AttributeType>("value_type"); set => SetEnum("value_type", value); }
+        public Sessions.SessionAttributeAdvertisementType AdvertisementType { get => GetEnum<Sessions.SessionAttributeAdvertisementType>("advertisement_type"); set => SetEnum("advertisement_type", value); }
+    }
+
+    public sealed class SessionModificationRemoveAttributeOptions : Options
+    {
+        public SessionModificationRemoveAttributeOptions() : base("Sessions", "SessionModificationRemoveAttributeOptions") { }
+        internal SessionModificationRemoveAttributeOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+    }
+
+    public sealed class SessionModificationSetAllowedPlatformIdsOptions : Options
+    {
+        public SessionModificationSetAllowedPlatformIdsOptions() : base("Sessions", "SessionModificationSetAllowedPlatformIdsOptions") { }
+        internal SessionModificationSetAllowedPlatformIdsOptions(GodotObject native) : base(native) { }
+        public long[] AllowedPlatformIds { get => GetLongs("allowed_platform_ids"); set => Set("allowed_platform_ids", value); }
+    }
+
+    public sealed class SessionModificationSetBucketIdOptions : Options
+    {
+        public SessionModificationSetBucketIdOptions() : base("Sessions", "SessionModificationSetBucketIdOptions") { }
+        internal SessionModificationSetBucketIdOptions(GodotObject native) : base(native) { }
+        public string BucketId { get => GetString("bucket_id"); set => Set("bucket_id", value); }
+    }
+
+    public sealed class SessionModificationSetHostAddressOptions : Options
+    {
+        public SessionModificationSetHostAddressOptions() : base("Sessions", "SessionModificationSetHostAddressOptions") { }
+        internal SessionModificationSetHostAddressOptions(GodotObject native) : base(native) { }
+        public string HostAddress { get => GetString("host_address"); set => Set("host_address", value); }
+    }
+
+    public sealed class SessionModificationSetInvitesAllowedOptions : Options
+    {
+        public SessionModificationSetInvitesAllowedOptions() : base("Sessions", "SessionModificationSetInvitesAllowedOptions") { }
+        internal SessionModificationSetInvitesAllowedOptions(GodotObject native) : base(native) { }
+        public bool InvitesAllowed { get => GetBool("invites_allowed"); set => Set("invites_allowed", value); }
+    }
+
+    public sealed class SessionModificationSetJoinInProgressAllowedOptions : Options
+    {
+        public SessionModificationSetJoinInProgressAllowedOptions() : base("Sessions", "SessionModificationSetJoinInProgressAllowedOptions") { }
+        internal SessionModificationSetJoinInProgressAllowedOptions(GodotObject native) : base(native) { }
+        public bool AllowJoinInProgress { get => GetBool("allow_join_in_progress"); set => Set("allow_join_in_progress", value); }
+    }
+
+    public sealed class SessionModificationSetMaxPlayersOptions : Options
+    {
+        public SessionModificationSetMaxPlayersOptions() : base("Sessions", "SessionModificationSetMaxPlayersOptions") { }
+        internal SessionModificationSetMaxPlayersOptions(GodotObject native) : base(native) { }
+        public long MaxPlayers { get => GetLong("max_players"); set => Set("max_players", value); }
+    }
+
+    public sealed class SessionModificationSetPermissionLevelOptions : Options
+    {
+        public SessionModificationSetPermissionLevelOptions() : base("Sessions", "SessionModificationSetPermissionLevelOptions") { }
+        internal SessionModificationSetPermissionLevelOptions(GodotObject native) : base(native) { }
+        public Sessions.OnlineSessionPermissionLevel PermissionLevel { get => GetEnum<Sessions.OnlineSessionPermissionLevel>("permission_level"); set => SetEnum("permission_level", value); }
     }
 
     public sealed class SessionModification : Handle
     {
         public SessionModification(GodotObject native) : base(native) { }
-        public Result AddAttribute(string key, Variant value, Sessions.SessionAttributeAdvertisementType advertisementType) => (Result)Call("add_attribute", key, value, Convert.ToInt64(advertisementType)).AsInt64();
-        public Result RemoveAttribute(string key) => (Result)Call("remove_attribute", key).AsInt64();
-        public Result SetAllowedPlatformIds(long[] allowedPlatformIds) => (Result)Call("set_allowed_platform_ids", EOSG.Native.ToArray(allowedPlatformIds)).AsInt64();
-        public Result SetBucketId(string bucketId) => (Result)Call("set_bucket_id", bucketId).AsInt64();
-        public Result SetHostAddress(string hostAddress) => (Result)Call("set_host_address", hostAddress).AsInt64();
-        public Result SetInvitesAllowed(bool invitesAllowed) => (Result)Call("set_invites_allowed", invitesAllowed).AsInt64();
-        public Result SetJoinInProgressAllowed(bool allowJoinInProgress) => (Result)Call("set_join_in_progress_allowed", allowJoinInProgress).AsInt64();
-        public Result SetMaxPlayers(long maxPlayers) => (Result)Call("set_max_players", maxPlayers).AsInt64();
-        public Result SetPermissionLevel(Sessions.OnlineSessionPermissionLevel permissionLevel) => (Result)Call("set_permission_level", Convert.ToInt64(permissionLevel)).AsInt64();
+        public Result AddAttribute(SessionModificationAddAttributeOptions options) => (Result)Call("add_attribute", options.Native).AsInt64();
+        public Result RemoveAttribute(SessionModificationRemoveAttributeOptions options) => (Result)Call("remove_attribute", options.Native).AsInt64();
+        public Result SetAllowedPlatformIds(SessionModificationSetAllowedPlatformIdsOptions options) => (Result)Call("set_allowed_platform_ids", options.Native).AsInt64();
+        public Result SetBucketId(SessionModificationSetBucketIdOptions options) => (Result)Call("set_bucket_id", options.Native).AsInt64();
+        public Result SetHostAddress(SessionModificationSetHostAddressOptions options) => (Result)Call("set_host_address", options.Native).AsInt64();
+        public Result SetInvitesAllowed(SessionModificationSetInvitesAllowedOptions options) => (Result)Call("set_invites_allowed", options.Native).AsInt64();
+        public Result SetJoinInProgressAllowed(SessionModificationSetJoinInProgressAllowedOptions options) => (Result)Call("set_join_in_progress_allowed", options.Native).AsInt64();
+        public Result SetMaxPlayers(SessionModificationSetMaxPlayersOptions options) => (Result)Call("set_max_players", options.Native).AsInt64();
+        public Result SetPermissionLevel(SessionModificationSetPermissionLevelOptions options) => (Result)Call("set_permission_level", options.Native).AsInt64();
+    }
+
+    public sealed class SessionSearchCopySearchResultByIndexOptions : Options
+    {
+        public SessionSearchCopySearchResultByIndexOptions() : base("Sessions", "SessionSearchCopySearchResultByIndexOptions") { }
+        internal SessionSearchCopySearchResultByIndexOptions(GodotObject native) : base(native) { }
+        public long SessionIndex { get => GetLong("session_index"); set => Set("session_index", value); }
     }
 
     public sealed class SessionSearchCopySearchResultByIndexResult : Data
@@ -537,21 +655,73 @@ public static partial class Sessions
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
     }
 
+    public sealed class SessionSearchFindOptions : Options
+    {
+        public SessionSearchFindOptions() : base("Sessions", "SessionSearchFindOptions") { }
+        internal SessionSearchFindOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+    }
+
     public sealed class SessionSearchFindResult : Data
     {
         public SessionSearchFindResult(GDictionary raw) : base(raw) { }
     }
 
+    public sealed class SessionSearchGetSearchResultCountOptions : Options
+    {
+        public SessionSearchGetSearchResultCountOptions() : base("Sessions", "SessionSearchGetSearchResultCountOptions") { }
+        internal SessionSearchGetSearchResultCountOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class SessionSearchRemoveParameterOptions : Options
+    {
+        public SessionSearchRemoveParameterOptions() : base("Sessions", "SessionSearchRemoveParameterOptions") { }
+        internal SessionSearchRemoveParameterOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public ComparisonOp ComparisonOp { get => GetEnum<ComparisonOp>("comparison_op"); set => SetEnum("comparison_op", value); }
+    }
+
+    public sealed class SessionSearchSetMaxResultsOptions : Options
+    {
+        public SessionSearchSetMaxResultsOptions() : base("Sessions", "SessionSearchSetMaxResultsOptions") { }
+        internal SessionSearchSetMaxResultsOptions(GodotObject native) : base(native) { }
+        public long MaxSearchResults { get => GetLong("max_search_results"); set => Set("max_search_results", value); }
+    }
+
+    public sealed class SessionSearchSetParameterOptions : Options
+    {
+        public SessionSearchSetParameterOptions() : base("Sessions", "SessionSearchSetParameterOptions") { }
+        internal SessionSearchSetParameterOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public Variant Value { get => GetVariant("value"); set => Set("value", value); }
+        public AttributeType ValueType { get => GetEnum<AttributeType>("value_type"); set => SetEnum("value_type", value); }
+        public ComparisonOp ComparisonOp { get => GetEnum<ComparisonOp>("comparison_op"); set => SetEnum("comparison_op", value); }
+    }
+
+    public sealed class SessionSearchSetSessionIdOptions : Options
+    {
+        public SessionSearchSetSessionIdOptions() : base("Sessions", "SessionSearchSetSessionIdOptions") { }
+        internal SessionSearchSetSessionIdOptions(GodotObject native) : base(native) { }
+        public string SessionId { get => GetString("session_id"); set => Set("session_id", value); }
+    }
+
+    public sealed class SessionSearchSetTargetUserIdOptions : Options
+    {
+        public SessionSearchSetTargetUserIdOptions() : base("Sessions", "SessionSearchSetTargetUserIdOptions") { }
+        internal SessionSearchSetTargetUserIdOptions(GodotObject native) : base(native) { }
+        public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
+    }
+
     public sealed class SessionSearch : Handle
     {
         public SessionSearch(GodotObject native) : base(native) { }
-        public SessionSearchCopySearchResultByIndexResult CopySearchResultByIndex(long sessionIndex) => new SessionSearchCopySearchResultByIndexResult(Call("copy_search_result_by_index", sessionIndex).AsGodotDictionary());
-        public Request<SessionSearchFindResult> Find(string? localUserId = null) => new Request<SessionSearchFindResult>(Call("find", localUserId ?? Runtime.LocalProductUserId), d => new SessionSearchFindResult(d));
-        public long GetSearchResultCount() => Call("get_search_result_count").AsInt64();
-        public Result RemoveParameter(string key, ComparisonOp comparisonOp) => (Result)Call("remove_parameter", key, Convert.ToInt64(comparisonOp)).AsInt64();
-        public Result SetMaxResults(long maxSearchResults) => (Result)Call("set_max_results", maxSearchResults).AsInt64();
-        public Result SetParameter(string key, Variant value, ComparisonOp comparisonOp) => (Result)Call("set_parameter", key, value, Convert.ToInt64(comparisonOp)).AsInt64();
-        public Result SetSessionId(string sessionId) => (Result)Call("set_session_id", sessionId).AsInt64();
-        public Result SetTargetUserId(string targetUserId) => (Result)Call("set_target_user_id", targetUserId).AsInt64();
+        public SessionSearchCopySearchResultByIndexResult CopySearchResultByIndex(SessionSearchCopySearchResultByIndexOptions options) => new SessionSearchCopySearchResultByIndexResult(Call("copy_search_result_by_index", options.Native).AsGodotDictionary());
+        public Request<SessionSearchFindResult> Find(SessionSearchFindOptions options) => new Request<SessionSearchFindResult>(Call("find", options.Native), d => new SessionSearchFindResult(d));
+        public long GetSearchResultCount(SessionSearchGetSearchResultCountOptions? options = null) => Call("get_search_result_count", (options ?? new SessionSearchGetSearchResultCountOptions()).Native).AsInt64();
+        public Result RemoveParameter(SessionSearchRemoveParameterOptions options) => (Result)Call("remove_parameter", options.Native).AsInt64();
+        public Result SetMaxResults(SessionSearchSetMaxResultsOptions options) => (Result)Call("set_max_results", options.Native).AsInt64();
+        public Result SetParameter(SessionSearchSetParameterOptions options) => (Result)Call("set_parameter", options.Native).AsInt64();
+        public Result SetSessionId(SessionSearchSetSessionIdOptions options) => (Result)Call("set_session_id", options.Native).AsInt64();
+        public Result SetTargetUserId(SessionSearchSetTargetUserIdOptions options) => (Result)Call("set_target_user_id", options.Native).AsInt64();
     }
 }

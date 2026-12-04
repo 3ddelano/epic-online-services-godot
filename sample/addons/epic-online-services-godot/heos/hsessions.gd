@@ -95,10 +95,12 @@ func search_by_attribute_async(attributes):
 		return null
 	
 	for attr in attributes:
-		if attr.has("comparison"):
-			search.set_parameter(attr.key, attr.value, attr.comparison)
-		else:
-			search.set_parameter(attr.key, attr.value, EOS.ComparisonOp.Equal)
+		var param_opts := EOS.Sessions.SessionSearchSetParameterOptions.new()
+		param_opts.key = attr.key
+		param_opts.value = attr.value
+		param_opts.value_type = _attribute_type(attr.value)
+		param_opts.comparison_op = attr.get("comparison", EOS.ComparisonOp.Equal)
+		search.set_parameter(param_opts)
 
 	return await search_async(search)
 
@@ -119,7 +121,9 @@ func create_search(opts: EOS.Sessions.CreateSessionSearchOptions) -> EOSGSession
 func search_async(session_search: EOSGSessionSearch):
 	_log.debug("Searching for sessions...")
 
-	var search_ret: Dictionary = await session_search.find(HAuth.product_user_id).completed
+	var find_opts := EOS.Sessions.SessionSearchFindOptions.new()
+	find_opts.local_user_id = HAuth.product_user_id
+	var search_ret: Dictionary = await session_search.find(find_opts).completed
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for sessions: result_code=%s" % EOS.result_str(search_ret))
 		return null
@@ -129,7 +133,9 @@ func search_async(session_search: EOSGSessionSearch):
 	
 	var sessions: Array = []
 	for search_idx in count:
-		var copy_ret = session_search.copy_search_result_by_index(search_idx)
+		var copy_opts := EOS.Sessions.SessionSearchCopySearchResultByIndexOptions.new()
+		copy_opts.session_index = search_idx
+		var copy_ret = session_search.copy_search_result_by_index(copy_opts)
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy session search result by index: result_code=%s" % EOS.result_str(copy_ret))
 			continue
@@ -138,5 +144,20 @@ func search_async(session_search: EOSGSessionSearch):
 		sessions.append(details)
 	
 	return sessions
+
+#endregion
+
+
+#region Private methods
+
+func _attribute_type(value: Variant) -> EOS.AttributeType:
+	match typeof(value):
+		TYPE_BOOL:
+			return EOS.AttributeType.Boolean
+		TYPE_INT:
+			return EOS.AttributeType.Int64
+		TYPE_FLOAT:
+			return EOS.AttributeType.Double
+	return EOS.AttributeType.String
 
 #endregion

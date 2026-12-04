@@ -120,7 +120,12 @@ func _set_map() -> void:
 	var mod_opts := EOS.Lobby.UpdateLobbyModificationOptions.new()
 	mod_opts.lobby_id = _lobby_id
 	var modification: EOSGLobbyModification = EOS.Lobby.LobbyInterface.update_lobby_modification(mod_opts).lobby_modification
-	modification.add_attribute(MAP_KEY, map_name, EOS.Lobby.LobbyAttributeVisibility.Public)
+	var attr_opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
+	attr_opts.key = MAP_KEY
+	attr_opts.value = map_name
+	attr_opts.value_type = EOS.AttributeType.String
+	attr_opts.visibility = EOS.Lobby.LobbyAttributeVisibility.Public
+	modification.add_attribute(attr_opts)
 	var update_opts := EOS.Lobby.UpdateLobbyOptions.new()
 	update_opts.lobby_modification = modification
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.update_lobby(update_opts), "update_lobby").completed
@@ -206,7 +211,9 @@ func _on_lobby_update(data: Dictionary) -> void:
 	var opts := EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
 	opts.lobby_id = data.lobby_id
 	var details: EOSGLobbyDetails = EOS.Lobby.LobbyInterface.copy_lobby_details_handle(opts).lobby_details
-	var map_attr := details.copy_attribute_by_key(MAP_KEY)
+	var map_opts := EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions.new()
+	map_opts.attr_key = MAP_KEY
+	var map_attr := details.copy_attribute_by_key(map_opts)
 	#endregion
 	_refresh_members()
 	if ok(map_attr) and not is_step_done("see_map"):
@@ -257,8 +264,10 @@ func _refresh_members() -> void:
 		return
 	var details: EOSGLobbyDetails = copy_ret.lobby_details
 	var owner_id := details.get_lobby_owner()
+	var member_opts := EOS.Lobby.LobbyDetailsGetMemberByIndexOptions.new()
 	for i in details.get_member_count():
-		var member := details.get_member_by_index(i)
+		member_opts.member_index = i
+		var member := details.get_member_by_index(member_opts)
 		_members.add_row([who(member), "Owner" if member == owner_id else "Member"])
 
 

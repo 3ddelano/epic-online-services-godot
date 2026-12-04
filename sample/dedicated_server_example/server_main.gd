@@ -57,9 +57,18 @@ func _ready() -> void:
 	
 	_log("Created session")
 	
-	session.add_attribute("level", "margao", EOS.Sessions.SessionAttributeAdvertisementType.Advertise)
-	session.set_permission_level(EOS.Sessions.OnlineSessionPermissionLevel.PublicAdvertised)
-	session.set_host_address("localhost:" + str(PORT))
+	var attr_opts := EOS.Sessions.SessionModificationAddAttributeOptions.new()
+	attr_opts.key = "level"
+	attr_opts.value = "margao"
+	attr_opts.value_type = EOS.AttributeType.String
+	attr_opts.advertisement_type = EOS.Sessions.SessionAttributeAdvertisementType.Advertise
+	session.add_attribute(attr_opts)
+	var permission_opts := EOS.Sessions.SessionModificationSetPermissionLevelOptions.new()
+	permission_opts.permission_level = EOS.Sessions.OnlineSessionPermissionLevel.PublicAdvertised
+	session.set_permission_level(permission_opts)
+	var host_opts := EOS.Sessions.SessionModificationSetHostAddressOptions.new()
+	host_opts.host_address = "localhost:" + str(PORT)
+	session.set_host_address(host_opts)
 	var update_success := await HSessions.update_session_async(session)
 	if not update_success:
 		return

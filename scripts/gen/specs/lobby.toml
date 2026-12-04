@@ -9,6 +9,7 @@ enums = [
 ]
 
 [shared_enums]
+AttributeType = "EOS_ELobbyAttributeType"
 ComparisonOp = "EOS_EComparisonOp"
 LobbyPermissionLevel = "EOS_ELobbyPermissionLevel"
 

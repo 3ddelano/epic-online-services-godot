@@ -41,10 +41,10 @@ class Ctx:
     handle: str
     cls: str = "IEOS"
     anticheat_handles: str | None = None
-    params: bool = False
+    flat: bool = False
 
     def get(self, name):
-        return f"p_{name}" if self.params else f'p_options->get("{name}")'
+        return f'p_options->get("{name}")'
 
     @property
     def ieos(self):
@@ -100,8 +100,8 @@ def _dict_get(dictionary, key):
 
 
 def _struct_get(ctx, option, key):
-    if ctx.params:
-        return f"p_{key}"
+    if ctx.flat:
+        return ctx.get(key)
     if option.struct_class:
         return f'p_{option.name}.get("{key}")'
     return _dict_get(f"p_{option.name}", key)
@@ -111,19 +111,45 @@ def _element_value(field, source):
     return _from_variant(field.type, source, field.enum)
 
 
-def _variant_assignments(function, target, field_name, union, source, holder, declare=True):
+def _or(names):
+    names = list(dict.fromkeys(names))
+    return " or ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+
+
+def _accepted(kind, explicit):
+    return [VARIANT_ENUMS[kind], *(["Variant::INT"] if explicit and kind in ("double", "float") else []),
+            *(["Variant::STRING_NAME"] if kind == "string" else [])]
+
+
+def _accepted_names(kind, explicit):
+    return _or([GODOT_TYPES[kind], *(["int"] if explicit and kind in ("double", "float") else [])])
+
+
+def _variant_assignments(function, target, field_name, union, source, holder, declare=True, tag_source=None, local=None):
     lines = [f"CharString {holder};"] if declare and any(kind == "string" for _, kind, _ in union.members) else []
+    if union.explicit:
+        lines += [f"Variant {local} = {source};", f"int {local}_type = static_cast<int>({tag_source});"]
+        source = local
     for i, (member, kind, tag) in enumerate(union.members):
-        check = f"{source}.get_type() == {VARIANT_ENUMS[kind]}"
+        types = _accepted(kind, union.explicit)
+        check = " || ".join(f"{source}.get_type() == {t}" for t in types)
+        if union.explicit:
+            check = f"{local}_type == static_cast<int>({union.tag_type}::{tag}) && {check if len(types) == 1 else f'({check})'}"
         if kind == "string":
-            check += f" || {source}.get_type() == Variant::STRING_NAME"
             value = [f"{holder} = VARIANT_TO_CHARSTRING({source});", f"{target}.{field_name}.{member} = {holder}.get_data();"]
         else:
             value = [f"{target}.{field_name}.{member} = {_from_variant(kind, source)};"]
         lines += [f"{'} else ' if i else ''}if ({check}) {{", f"{INDENT}{target}.{union.tag} = {union.tag_type}::{tag};", *_indent(value)]
-    names = [GODOT_TYPES[kind] for _, kind, _ in union.members]
-    expected = " or ".join([", ".join(dict.fromkeys(names[:-1])), names[-1]] if len(names) > 1 else names)
-    return [*lines, "} else {", f"{INDENT}{_fail_msg(function, f'{snake(field_name)} must be {expected}.')}", "}"]
+    if union.explicit:
+        pairs = ", ".join(f"{_accepted_names(kind, True)} for {name}" for (_, kind, _), name in zip(union.members, union.tag_names))
+        message = f"{snake(field_name)} must match {snake(union.tag)}: {pairs}."
+    else:
+        message = f"{snake(field_name)} must be {_or([GODOT_TYPES[kind] for _, kind, _ in union.members])}."
+    return [*lines, "} else {", f"{INDENT}{_fail_msg(function, message)}", "}"]
+
+
+def explicit_tags(fields):
+    return {f.variant.tag for f in fields if f.type == "variant" and f.variant.explicit}
 
 
 def _id_value(kind, name):

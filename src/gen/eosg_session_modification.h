@@ -16,15 +16,15 @@ protected:
     static void _bind_methods();
 
 public:
-    int add_attribute(const String &p_key, const Variant &p_value, int p_advertisement_type);
-    int remove_attribute(const String &p_key);
-    int set_allowed_platform_ids(const Array &p_allowed_platform_ids);
-    int set_bucket_id(const String &p_bucket_id);
-    int set_host_address(const String &p_host_address);
-    int set_invites_allowed(bool p_invites_allowed);
-    int set_join_in_progress_allowed(bool p_allow_join_in_progress);
-    int set_max_players(int p_max_players);
-    int set_permission_level(int p_permission_level);
+    int add_attribute(Ref<RefCounted> options);
+    int remove_attribute(Ref<RefCounted> options);
+    int set_allowed_platform_ids(Ref<RefCounted> options);
+    int set_bucket_id(Ref<RefCounted> options);
+    int set_host_address(Ref<RefCounted> options);
+    int set_invites_allowed(Ref<RefCounted> options);
+    int set_join_in_progress_allowed(Ref<RefCounted> options);
+    int set_max_players(Ref<RefCounted> options);
+    int set_permission_level(Ref<RefCounted> options);
 
     ~EOSGSessionModification() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {

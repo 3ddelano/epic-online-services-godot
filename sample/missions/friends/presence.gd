@@ -52,10 +52,16 @@ func _set_presence() -> void:
 	#region set
 	var create := EOS.Presence.CreatePresenceModificationOptions.new()
 	var modification: EOSGPresenceModification = EOS.Presence.PresenceInterface.create_presence_modification(create).presence_modification
-	modification.set_status(EOS.Presence.Status[STATUSES[_status.selected]])
-	modification.set_raw_rich_text(_rich_text.text)
+	var status_opts := EOS.Presence.PresenceModificationSetStatusOptions.new()
+	status_opts.status = EOS.Presence.Status[STATUSES[_status.selected]]
+	modification.set_status(status_opts)
+	var text_opts := EOS.Presence.PresenceModificationSetRawRichTextOptions.new()
+	text_opts.rich_text = _rich_text.text
+	modification.set_raw_rich_text(text_opts)
 	if _join_info.text != "":
-		modification.set_join_info(_join_info.text)
+		var join_opts := EOS.Presence.PresenceModificationSetJoinInfoOptions.new()
+		join_opts.join_info = _join_info.text
+		modification.set_join_info(join_opts)
 	var opts := EOS.Presence.SetPresenceOptions.new()
 	opts.presence_modification = modification
 	var ret: Dictionary = await track(EOS.Presence.PresenceInterface.set_presence(opts), "set_presence").completed

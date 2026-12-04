@@ -89,6 +89,11 @@ class VariantUnion:
     tag: str
     tag_type: str
     members: tuple
+    tag_names: tuple = ()
+
+    @property
+    def explicit(self):
+        return bool(self.tag_names)
 
 
 @dataclass(frozen=True)
@@ -466,14 +471,14 @@ def _counted_structs(sdk, fields):
     return {f.name for i, f in enumerate(fields) if _struct_pointer(sdk, f.type) and counted(i)}
 
 
-def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
+def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where="", explicit=False):
     optional, defaults, nullable, skip = nested or ((), {}, (), ())
     fields = []
     struct = sdk.struct(struct_name)
     unknown = sorted(set(skip) - {f.name for f in struct.fields})
     if unknown:
         raise SpecError(f"{where}: skip {unknown} are not fields of {struct_name}")
-    unions = _variant_unions(sdk, struct.fields, struct_name)
+    unions = _variant_unions(sdk, struct.fields, struct_name, explicit)
     for field in _without_tags(struct.fields, unions):
         if field.name in SKIPPED_OPTION_FIELDS or field.name in skip or (field.name.startswith("Reserved") and field.type == "void*"):
             continue
@@ -485,6 +490,8 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
             continue
         if _unmapped_enum(sdk, field.type):
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums list of the spec")
+        if _unmapped_enum(sdk, sdk.resolve(field.type)):
+            raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the shared_enums of the spec")
         kind = _kind(sdk, field.type, ELEMENT_KINDS)
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option element type {field.type!r}")
@@ -518,7 +525,7 @@ def _split_nested(names):
 
 
 def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where, skip=(), classes=None,
-             nullable=()):
+             nullable=(), explicit=False):
     optional, nested_optional = _split_nested(optional)
     nullable, nested_nullable = _split_nested(nullable)
     skip, nested_skip = _split_nested(skip)
@@ -529,7 +536,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
     for name in skip:
         if name not in {f.name for f in struct.fields}:
             raise SpecError(f"{where}: skip {name!r} is not a field of {struct_name}")
-    unions = _variant_unions(sdk, struct.fields, struct_name)
+    unions = _variant_unions(sdk, struct.fields, struct_name, explicit)
     fields = [f for f in _without_tags(struct.fields, unions)
               if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED") and f.name not in skip]
     fields, lengths = _pair_bytes(fields, struct_name)
@@ -583,7 +590,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         element_name = None if kind else _struct_pointer(sdk, field.type, const=field.name in struct_arrays)
         nested = (nested_optional.get(field.name, ()), nested_defaults.get(field.name, {}), nested_nullable.get(field.name, ()),
                   nested_skip.get(field.name, ()))
-        element = _option_struct(sdk, iface_name, element_name, enums, nested, where) if element_name else None
+        element = _option_struct(sdk, iface_name, element_name, enums, nested, where, explicit) if element_name else None
         if element:
             kind = "struct_array" if field.name in struct_arrays else "struct"
         if kind == "struct" and field.name in optional and any(f.type == "variant" for f in element.fields):
@@ -595,6 +602,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
             kind = "enum"
         elif _unmapped_enum(sdk, field.type):
             raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums list of the spec")
+        elif kind is None and _unmapped_enum(sdk, sdk.resolve(field.type)):
+            raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the shared_enums of the spec")
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
         name = snake(wrapper_class(sdk, field.type).removeprefix("EOSG") if kind == "handle" else field.name)
@@ -693,7 +702,7 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None, skip=(
     return tuple(result)
 
 
-def _variant_unions(sdk, fields, where):
+def _variant_unions(sdk, fields, where, explicit=False):
     unions = {}
     for field in fields:
         tag = next((f for f in fields if f.name == f"{field.name}Type"), None) if field.type == "union" else None
@@ -716,12 +725,14 @@ def _variant_unions(sdk, fields, where):
         variant_types = [GODOT_TYPES[kind] for _, kind, _ in members]
         if len(set(variant_types)) != len(variant_types):
             raise SpecError(f"{where}.{field.name}: two union members take the same Godot type, so a Variant cannot pick between them")
-        unions[field.name] = VariantUnion(tag.name, tag.type, tuple(members))
+        c_names = [m.name for m in sdk.enum(sdk.resolve(tag.type))]
+        tag_names = tuple(dict(zip(c_names, _member_names(c_names)))[tag] for _, _, tag in members) if explicit else ()
+        unions[field.name] = VariantUnion(tag.name, tag.type, tuple(members), tag_names)
     return unions
 
 
 def _without_tags(fields, unions):
-    tags = {u.tag for u in unions.values()}
+    tags = {u.tag for u in unions.values() if not u.explicit}
     return [f for f in fields if f.name not in tags]
 
 
@@ -832,7 +843,6 @@ FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
                  "platform", "callback_skip")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
-OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "classes")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
                "enum", "result", "bool", "float", "variant", "vec3f", "quat", "string_array", "product_user_id_array", "uint32_array",
                "struct_array", "bytes", "struct")
@@ -868,10 +878,8 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     key, buffer_length = spec["key"], spec["buffer_length"]
     if spec["null_result"] is not None:
         raise SpecError(f"{where}: null_result only applies to functions without an Options struct")
-    if owner.is_handle:
-        used = [k for k in OPTIONS_ONLY_KEYS if spec[k] is not None]
-        if used:
-            raise SpecError(f"{where}: {used} only apply to functions that take an Options object, not to handle methods")
+    if owner.is_handle and spec["classes"] is not None:
+        raise SpecError(f"{where}: classes does not apply to handle methods, whose Options flatten struct fields")
     options_struct = params[1].type[len("const "):-1]
     api_version = _api_version(sdk, owner.eos_prefix.removeprefix("EOS_"), options_struct, "Options")
     out, callback, callback_info, return_enum, outs, extra_args = None, (), None, None, [], []
@@ -947,7 +955,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify* and to belong to an interface")
     options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
                        tuple(spec["optional"] or ()), spec["docs"] or {}, constants, enums, where, tuple(spec["skip"] or ()),
-                       spec["classes"], tuple(spec["nullable"] or ()))
+                       spec["classes"], tuple(spec["nullable"] or ()), owner.is_handle)
     if spec["platform"] and options:
         raise SpecError(f"{where}: platform only applies to notifications whose Options struct has no fields to fill")
     options = _shaped(options, owner.is_handle)
@@ -981,7 +989,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         callback_info=callback_info,
         out=out,
         return_enum=return_enum,
-        options_class=spec["options_class"] or f"{name}Options",
+        options_class=spec["options_class"] or f"{owner.wrapper.removeprefix('EOSG') if owner.is_handle else ''}{name}Options",
         async_result=kind == "async" and declaration.result == "EOS_EResult",
         signal=signal,
         callback_result=kind == "async" or "ResultCode" in callback_fields,
@@ -1004,13 +1012,13 @@ def _param_options(options, where):
     result = []
     for option in options:
         if option.type not in PARAM_KINDS:
-            raise SpecError(f"{where}.{option.field}: {option.type} fields are not supported as handle method parameters")
+            raise SpecError(f"{where}.{option.field}: {option.type} fields are not supported in handle method Options")
         if option.type == "struct" and option.optional:
-            raise SpecError(f"{where}.{option.field}: an optional struct cannot be flattened into handle method parameters")
+            raise SpecError(f"{where}.{option.field}: an optional struct cannot be flattened into handle method Options")
         if option.type == "struct":
             unsupported = [f.field for f in option.element.fields if f.type not in PARAM_KINDS]
             if unsupported:
-                raise SpecError(f"{where}.{option.field}: fields {unsupported} are not supported as handle method parameters")
+                raise SpecError(f"{where}.{option.field}: fields {unsupported} are not supported in handle method Options")
         result.append(option)
     return tuple(result)
 
@@ -1289,8 +1297,9 @@ def load(path, sdk, hand_written="", wired=()):
               for f, t in functions.items()]
     parsed_handles = tuple(_handle(sdk, name, snake_name, c, t, f"{where}.handles.{c}", structs, by_type, set(constants or {}))
                            for c, t in sorted(handles.items()))
-    _check_classes(parsed, where)
-    manual_members, manual_functions = _manual(path.with_suffix(".gd"), name, parsed)
+    handle_functions = [f for h in parsed_handles for f in h.functions]
+    _check_classes([*parsed, *handle_functions], where)
+    manual_members, manual_functions = _manual(path.with_suffix(".gd"), name, parsed, handle_functions)
     getter = _getter(sdk, name)
     return Interface(
         name=name,
@@ -1345,7 +1354,10 @@ def _header(sdk, name, functions):
 
 def _check_classes(functions, where):
     structs = {}
-    options_classes = {f.options_class for f in functions}
+    options_classes = [f.options_class for f in functions if f.args is None and f.kind != "remove_notify"]
+    twice = sorted({c for c in options_classes if options_classes.count(c) > 1})
+    if twice:
+        raise SpecError(f"{where}: several functions use the Options classes {twice}")
     for function in functions:
         for option in function.options:
             if not option.struct_class:
@@ -1364,7 +1376,7 @@ def _trim(lines):
     return lines
 
 
-def _manual(path, iface_name, functions):
+def _manual(path, iface_name, functions, handle_functions=()):
     if not path.exists():
         return (), ()
     where = path.name
@@ -1374,7 +1386,8 @@ def _manual(path, iface_name, functions):
     if len(starts) != 1:
         raise SpecError(f"{where}: expected exactly one {header!r} line")
     members = _trim(lines[:starts[0]])
-    generated_classes = {f.options_class for f in functions} | {o.struct_class for f in functions for o in f.options if o.struct_class}
+    generated_classes = {f.options_class for f in (*functions, *handle_functions)}
+    generated_classes |= {o.struct_class for f in functions for o in f.options if o.struct_class}
     for line in members:
         match = MANUAL_CLASS.match(line)
         if match and match.group(1) in generated_classes:

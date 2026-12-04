@@ -16,8 +16,8 @@ protected:
     static void _bind_methods();
 
 public:
-    Dictionary copy_entitlement_by_index(int p_entitlement_index);
-    int get_entitlements_count();
+    Dictionary copy_entitlement_by_index(Ref<RefCounted> options);
+    int get_entitlements_count(Ref<RefCounted> options);
     String get_transaction_id();
 
     ~EOSGTransaction() {

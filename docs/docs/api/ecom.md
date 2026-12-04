@@ -770,8 +770,45 @@ Completes with:
 
 C#: `Transaction`. Released with [EOS_Ecom_Transaction_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-release).
 
-| Method | SDK |
+### EOSGTransaction.copy_entitlement_by_index
+
+```gdscript
+copy_entitlement_by_index(options: EOS.Ecom.TransactionCopyEntitlementByIndexOptions) -> Dictionary
+```
+
+C#: `Transaction.CopyEntitlementByIndex` returns `TransactionCopyEntitlementByIndexResult`.
+
+SDK: [EOS_Ecom_Transaction_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-copy-entitlement-by-index)
+
+Options: `TransactionCopyEntitlementByIndexOptions` ([EOS_Ecom_Transaction_CopyEntitlementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `entitlement_index` | int |  |
+
+Returns:
+
+| Key | Type |
 | --- | --- |
-| `copy_entitlement_by_index(entitlement_index: int) -> Dictionary` | [EOS_Ecom_Transaction_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-copy-entitlement-by-index) |
-| `get_entitlements_count() -> int` | [EOS_Ecom_Transaction_GetEntitlementsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-entitlements-count) |
-| `get_transaction_id() -> String` | [EOS_Ecom_Transaction_GetTransactionId](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-transaction-id) |
+| `result_code` | Result |
+| `entitlement` | Dictionary (EOS_Ecom_Entitlement) |
+
+### EOSGTransaction.get_entitlements_count
+
+```gdscript
+get_entitlements_count(options: EOS.Ecom.TransactionGetEntitlementsCountOptions = null) -> int
+```
+
+C#: `Transaction.GetEntitlementsCount` returns `long`.
+
+SDK: [EOS_Ecom_Transaction_GetEntitlementsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-entitlements-count)
+
+### EOSGTransaction.get_transaction_id
+
+```gdscript
+get_transaction_id() -> String
+```
+
+C#: `Transaction.GetTransactionId` returns `string`.
+
+SDK: [EOS_Ecom_Transaction_GetTransactionId](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-transaction-id)

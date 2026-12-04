@@ -16,9 +16,9 @@ protected:
     static void _bind_methods();
 
 public:
-    Dictionary copy_info();
-    String get_registered_player_by_index(int p_player_index);
-    int get_registered_player_count();
+    Dictionary copy_info(Ref<RefCounted> options);
+    String get_registered_player_by_index(Ref<RefCounted> options);
+    int get_registered_player_count(Ref<RefCounted> options);
 
     ~EOSGActiveSession() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {

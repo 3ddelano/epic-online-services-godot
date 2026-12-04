@@ -4,13 +4,13 @@
 using namespace godot;
 
 void EOSGSessionDetails::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("copy_info"), &EOSGSessionDetails::copy_info);
-    ClassDB::bind_method(D_METHOD("copy_session_attribute_by_index", "attr_index"), &EOSGSessionDetails::copy_session_attribute_by_index);
-    ClassDB::bind_method(D_METHOD("copy_session_attribute_by_key", "attr_key"), &EOSGSessionDetails::copy_session_attribute_by_key);
-    ClassDB::bind_method(D_METHOD("get_session_attribute_count"), &EOSGSessionDetails::get_session_attribute_count);
+    ClassDB::bind_method(D_METHOD("copy_info", "options"), &EOSGSessionDetails::copy_info, DEFVAL(Variant()));
+    ClassDB::bind_method(D_METHOD("copy_session_attribute_by_index", "options"), &EOSGSessionDetails::copy_session_attribute_by_index);
+    ClassDB::bind_method(D_METHOD("copy_session_attribute_by_key", "options"), &EOSGSessionDetails::copy_session_attribute_by_key);
+    ClassDB::bind_method(D_METHOD("get_session_attribute_count", "options"), &EOSGSessionDetails::get_session_attribute_count, DEFVAL(Variant()));
 }
 
-Dictionary EOSGSessionDetails::copy_info() {
+Dictionary EOSGSessionDetails::copy_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     EOS_SessionDetails_CopyInfoOptions options;
     memset(&options, 0, sizeof(options));
@@ -25,12 +25,13 @@ Dictionary EOSGSessionDetails::copy_info() {
     return ret;
 }
 
-Dictionary EOSGSessionDetails::copy_session_attribute_by_index(int p_attr_index) {
+Dictionary EOSGSessionDetails::copy_session_attribute_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     EOS_SessionDetails_CopySessionAttributeByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONDETAILS_COPYSESSIONATTRIBUTEBYINDEX_API_LATEST;
-    options.AttrIndex = static_cast<uint32_t>(static_cast<int>(p_attr_index));
+    options.AttrIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("attr_index")));
 
     EOS_SessionDetails_Attribute *outSessionAttribute = nullptr;
     EOS_EResult res = EOS_SessionDetails_CopySessionAttributeByIndex(m_internal, &options, &outSessionAttribute);
@@ -41,9 +42,10 @@ Dictionary EOSGSessionDetails::copy_session_attribute_by_index(int p_attr_index)
     return ret;
 }
 
-Dictionary EOSGSessionDetails::copy_session_attribute_by_key(const String &p_attr_key) {
+Dictionary EOSGSessionDetails::copy_session_attribute_by_key(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    CharString attr_key = VARIANT_TO_CHARSTRING(p_attr_key);
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
+    CharString attr_key = VARIANT_TO_CHARSTRING(p_options->get("attr_key"));
 
     EOS_SessionDetails_CopySessionAttributeByKeyOptions options;
     memset(&options, 0, sizeof(options));
@@ -59,7 +61,7 @@ Dictionary EOSGSessionDetails::copy_session_attribute_by_key(const String &p_att
     return ret;
 }
 
-int EOSGSessionDetails::get_session_attribute_count() {
+int EOSGSessionDetails::get_session_attribute_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, 0);
     EOS_SessionDetails_GetSessionAttributeCountOptions options;
     memset(&options, 0, sizeof(options));

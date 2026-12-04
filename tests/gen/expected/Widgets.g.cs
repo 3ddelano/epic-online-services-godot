@@ -154,11 +154,43 @@ public static partial class Widgets
         public static void RemoveNotifyWidgetDeleted(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_widget_deleted", notificationId);
     }
 
+    public sealed class WidgetDetailsAddPartsOptions : Options
+    {
+        public WidgetDetailsAddPartsOptions() : base("Widgets", "WidgetDetailsAddPartsOptions") { }
+        internal WidgetDetailsAddPartsOptions(GodotObject native) : base(native) { }
+        public GDictionary Parts { get => GetDictionary("parts"); set => Set("parts", value); }
+    }
+
+    public sealed class WidgetDetailsGetPartCountOptions : Options
+    {
+        public WidgetDetailsGetPartCountOptions() : base("Widgets", "WidgetDetailsGetPartCountOptions") { }
+        internal WidgetDetailsGetPartCountOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class WidgetDetailsSetAttributeOptions : Options
+    {
+        public WidgetDetailsSetAttributeOptions() : base("Widgets", "WidgetDetailsSetAttributeOptions") { }
+        internal WidgetDetailsSetAttributeOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public Variant Value { get => GetVariant("value"); set => Set("value", value); }
+        public long ValueType { get => GetLong("value_type"); set => Set("value_type", value); }
+        public Widgets.WidgetShape Shape { get => GetEnum<Widgets.WidgetShape>("shape"); set => SetEnum("shape", value); }
+    }
+
+    public sealed class WidgetDetailsSetLabelOptions : Options
+    {
+        public WidgetDetailsSetLabelOptions() : base("Widgets", "WidgetDetailsSetLabelOptions") { }
+        internal WidgetDetailsSetLabelOptions(GodotObject native) : base(native) { }
+        public string Label { get => GetString("label"); set => Set("label", value); }
+        public bool Pinned { get => GetBool("pinned"); set => Set("pinned", value); }
+    }
+
     public sealed class WidgetDetails : Handle
     {
         public WidgetDetails(GodotObject native) : base(native) { }
-        public Result AddParts(GDictionary[] parts) => (Result)Call("add_parts", EOSG.Native.ToArray(parts)).AsInt64();
-        public long GetPartCount() => Call("get_part_count").AsInt64();
-        public Result SetLabel(string label, bool pinned) => (Result)Call("set_label", label, pinned).AsInt64();
+        public Result AddParts(WidgetDetailsAddPartsOptions options) => (Result)Call("add_parts", options.Native).AsInt64();
+        public long GetPartCount(WidgetDetailsGetPartCountOptions? options = null) => Call("get_part_count", (options ?? new WidgetDetailsGetPartCountOptions()).Native).AsInt64();
+        public Result SetAttribute(WidgetDetailsSetAttributeOptions options) => (Result)Call("set_attribute", options.Native).AsInt64();
+        public Result SetLabel(WidgetDetailsSetLabelOptions options) => (Result)Call("set_label", options.Native).AsInt64();
     }
 }

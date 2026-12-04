@@ -65,6 +65,38 @@ class Widgets:
 
 		var widget_id: String
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-add-parts-options]EOS_WidgetDetails_AddPartsOptions[/url].
+	class WidgetDetailsAddPartsOptions extends BaseClass:
+		func _init():
+			super._init("WidgetDetailsAddPartsOptions")
+
+		## Dictionary of String keys to String values
+		var parts: Dictionary
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-count-options]EOS_WidgetDetails_GetPartCountOptions[/url].
+	class WidgetDetailsGetPartCountOptions extends BaseClass:
+		func _init():
+			super._init("WidgetDetailsGetPartCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-attribute-options]EOS_WidgetDetails_SetAttributeOptions[/url].
+	class WidgetDetailsSetAttributeOptions extends BaseClass:
+		func _init():
+			super._init("WidgetDetailsSetAttributeOptions")
+
+		var key: String
+		## int, float, bool or String, matching value_type
+		var value: Variant
+		var value_type: AttributeType
+		var shape: WidgetShape
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-label-options]EOS_WidgetDetails_SetLabelOptions[/url].
+	class WidgetDetailsSetLabelOptions extends BaseClass:
+		func _init():
+			super._init("WidgetDetailsSetLabelOptions")
+
+		var label: String
+		var pinned: bool
+
 	class WidgetsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-changed]EOS_Widgets_AddNotifyWidgetChanged[/url].
 		static func add_notify_widget_changed(options: AddNotifyWidgetChangedOptions = AddNotifyWidgetChangedOptions.new()) -> int:

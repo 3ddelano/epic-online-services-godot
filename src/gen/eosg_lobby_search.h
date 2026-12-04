@@ -16,14 +16,14 @@ protected:
     static void _bind_methods();
 
 public:
-    Dictionary copy_search_result_by_index(int p_lobby_index);
-    Ref<EOSGRequest> find(const String &p_local_user_id);
-    int get_search_result_count();
-    int remove_parameter(const String &p_key, int p_comparison_op);
-    int set_lobby_id(const String &p_lobby_id);
-    int set_max_results(int p_max_results);
-    int set_parameter(const String &p_key, const Variant &p_value, int p_comparison_op);
-    int set_target_user_id(const String &p_target_user_id);
+    Dictionary copy_search_result_by_index(Ref<RefCounted> options);
+    Ref<EOSGRequest> find(Ref<RefCounted> options);
+    int get_search_result_count(Ref<RefCounted> options);
+    int remove_parameter(Ref<RefCounted> options);
+    int set_lobby_id(Ref<RefCounted> options);
+    int set_max_results(Ref<RefCounted> options);
+    int set_parameter(Ref<RefCounted> options);
+    int set_target_user_id(Ref<RefCounted> options);
 
     ~EOSGLobbySearch() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {

@@ -1,4 +1,5 @@
-from naming import epic_slug
+from model import ElementField
+from naming import epic_slug, snake
 from render_cs import _notify_name, _result_name, pascal, wrapper_name
 from render_gd import GD_DEFAULTS, GD_TYPES, RETURN_TYPES
 
@@ -130,17 +131,49 @@ def _notification(iface, function):
     return lines + _table(["Key", "Type"], _result_rows(function))
 
 
-def _handle(handle):
+def _field_type(field):
+    if isinstance(field, ElementField):
+        return field.enum.name if field.enum else GD_TYPES.get(field.type, "Variant")
+    if field.shape == "map":
+        return "Dictionary"
+    return _option_type(field)
+
+
+def _field_note(field):
+    notes = [] if isinstance(field, ElementField) else [_option_note(field)]
+    if field.type == "variant" and field.variant.explicit:
+        notes.append(f"matching {_code(snake(field.variant.tag))}")
+    return ", ".join(n for n in notes if n)
+
+
+def _handle_method(iface, handle, function):
+    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
+    if function.args is not None:
+        params = ", ".join(f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" for a in function.args)
+    else:
+        params = f"options: EOS.{iface.name}.{function.options_class}" + ("" if function.options else " = null")
+    lines = [f"### {handle.wrapper}.{function.godot_name}", "", f"```gdscript\n{function.godot_name}({params}) -> {result}\n```", ""]
+    result_cls = _result_name(function, wrapper_name(handle.wrapper))
+    lines += [f"C#: {_code(f'{wrapper_name(handle.wrapper)}.{pascal(function.godot_name)}')} returns {_code(_cs_return(function, result_cls))}.", ""]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", ""]
+    if function.args is not None:
+        return lines
+    rows = [[_code(f.name), _field_type(f), _field_note(f)] for f in function.params]
+    if rows:
+        lines += [f"Options: {_code(function.options_class)} ({_epic(function.options_struct, 'structs')})", ""]
+        lines += _table(["Field", "Type", "Notes"], rows)
+    if function.kind == "async":
+        lines += ["Completes with:", ""] + _table(["Key", "Type"], _result_rows(function))
+    elif function.return_kind in RESULT_KINDS:
+        lines += ["Returns:", ""] + _table(["Key", "Type"], _result_rows(function))
+    return lines
+
+
+def _handle(iface, handle):
     lines = [f"## {handle.wrapper}", "", f"C#: {_code(wrapper_name(handle.wrapper))}. Released with {_epic(handle.release, 'functions')}.", ""]
-    rows = []
     for function in handle.functions:
-        if function.args is not None:
-            params = ", ".join(f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" for a in function.args)
-        else:
-            params = ", ".join(f"{p.name}: {p.enum.name if getattr(p, 'enum', None) else GD_TYPES.get(p.type, 'Variant')}" for p in function.params)
-        result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
-        rows.append([_code(f"{function.godot_name}({params}) -> {result}"), _epic(function.eos_function, "functions")])
-    return lines + _table(["Method", "SDK"], rows)
+        lines += _handle_method(iface, handle, function)
+    return lines
 
 
 def _enum(enum):
@@ -181,7 +214,7 @@ def render(iface):
         for function in notifications:
             lines += _notification(iface, function)
     for handle in iface.handles:
-        lines += _handle(handle)
+        lines += _handle(iface, handle)
     return "\n".join(lines).rstrip("\n") + "\n"
 
 

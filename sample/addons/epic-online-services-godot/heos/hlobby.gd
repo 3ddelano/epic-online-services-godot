@@ -209,27 +209,37 @@ func update_async() -> bool:
 	if is_owner(HAuth.product_user_id):
 		_log.debug("Updating lobby as owner...")
 		if allowed_platform_ids.size() > 0:
-			var set_allowed_platform_ids_ret = lobby_mod.set_allowed_platform_ids(allowed_platform_ids)
+			var platform_ids_opts := EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions.new()
+			platform_ids_opts.allowed_platform_ids = allowed_platform_ids
+			var set_allowed_platform_ids_ret = lobby_mod.set_allowed_platform_ids(platform_ids_opts)
 			if not EOS.is_success(set_allowed_platform_ids_ret):
 				_log.error("Failed to set allowed platform ids on lobby modification: result_code=%s" % EOS.result_str(set_allowed_platform_ids_ret))
 				return false
 
-		var set_bucket_ret = lobby_mod.set_bucket_id(bucket_id)
+		var bucket_opts := EOS.Lobby.LobbyModificationSetBucketIdOptions.new()
+		bucket_opts.bucket_id = bucket_id
+		var set_bucket_ret = lobby_mod.set_bucket_id(bucket_opts)
 		if not EOS.is_success(set_bucket_ret):
 			_log.error("Failed to set bucket id on lobby modification: result_code=%s" % EOS.result_str(set_bucket_ret))
 			return false
 
-		var set_invites_allowed_ret = lobby_mod.set_invites_allowed(allow_invites)
+		var invites_opts := EOS.Lobby.LobbyModificationSetInvitesAllowedOptions.new()
+		invites_opts.invites_allowed = allow_invites
+		var set_invites_allowed_ret = lobby_mod.set_invites_allowed(invites_opts)
 		if not EOS.is_success(set_invites_allowed_ret):
 			_log.error("Failed to set invites allowed on lobby modification: result_code=%s" % EOS.result_str(set_invites_allowed_ret))
 			return false
 
-		var set_max_members_ret = lobby_mod.set_max_members(max_members)
+		var max_members_opts := EOS.Lobby.LobbyModificationSetMaxMembersOptions.new()
+		max_members_opts.max_members = max_members
+		var set_max_members_ret = lobby_mod.set_max_members(max_members_opts)
 		if not EOS.is_success(set_max_members_ret):
 			_log.error("Failed to set max members on lobby modification: result_code=%s" % EOS.result_str(set_max_members_ret))
 			return false
 		
-		var set_perm_ret = lobby_mod.set_permission_level(permission_level)
+		var perm_opts := EOS.Lobby.LobbyModificationSetPermissionLevelOptions.new()
+		perm_opts.permission_level = permission_level
+		var set_perm_ret = lobby_mod.set_permission_level(perm_opts)
 		if not EOS.is_success(set_perm_ret):
 			_log.error("Failed to set permission level on lobby modification: result_code=%s" % EOS.result_str(set_perm_ret))
 			return false
@@ -238,7 +248,12 @@ func update_async() -> bool:
 		new_attrs.append_array(_attributes_to_add)
 		sent_attribute_count = _attributes_to_add.size()
 		for attr in new_attrs:
-			var add_ret = lobby_mod.add_attribute(attr.key, attr.value, attr.visibility)
+			var add_opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
+			add_opts.key = attr.key
+			add_opts.value = attr.value
+			add_opts.value_type = _attribute_type(attr.value)
+			add_opts.visibility = attr.visibility
+			var add_ret = lobby_mod.add_attribute(add_opts)
 			if not EOS.is_success(add_ret):
 				_log.error("Failed to add attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility])
 	
@@ -251,7 +266,12 @@ func update_async() -> bool:
 		mem_attrs.append_array(member._attributes_to_add)
 		sent_member_attribute_count = member._attributes_to_add.size()
 		for attr in mem_attrs:
-			var add_ret = lobby_mod.add_member_attribute(attr.key, attr.value, attr.visibility)
+			var add_opts := EOS.Lobby.LobbyModificationAddMemberAttributeOptions.new()
+			add_opts.key = attr.key
+			add_opts.value = attr.value
+			add_opts.value_type = _attribute_type(attr.value)
+			add_opts.visibility = attr.visibility
+			var add_ret = lobby_mod.add_member_attribute(add_opts)
 			if not EOS.is_success(add_ret):
 				_log.error("Failed to add member attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility])
 
@@ -360,6 +380,17 @@ func rtc_send_data_raw(data: PackedByteArray) -> bool:
 
 #region Private methods
 
+static func _attribute_type(value: Variant) -> EOS.AttributeType:
+	match typeof(value):
+		TYPE_BOOL:
+			return EOS.AttributeType.Boolean
+		TYPE_INT:
+			return EOS.AttributeType.Int64
+		TYPE_FLOAT:
+			return EOS.AttributeType.Double
+	return EOS.AttributeType.String
+
+
 func _copy_lobby_data():
 	var copy_opts = EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
 	copy_opts.lobby_id = lobby_id
@@ -401,7 +432,9 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 	var orig_attributes = attributes.duplicate(true)
 	attributes = []
 	for attr_idx in attr_count:
-		var copy_attr_ret = lobby_details.copy_attribute_by_index(attr_idx)
+		var copy_attr_opts := EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions.new()
+		copy_attr_opts.attr_index = attr_idx
+		var copy_attr_ret = lobby_details.copy_attribute_by_index(copy_attr_opts)
 		if not EOS.is_success(copy_attr_ret):
 			_log.error("Failed to copy EOSGLobbyDetails attribute by index: result_code=%s" % EOS.result_str(copy_attr_ret))
 			continue
@@ -416,7 +449,9 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 	
 	members = []
 	for member_idx in members_count:
-		var member_product_user_id = lobby_details.get_member_by_index(member_idx)
+		var member_opts := EOS.Lobby.LobbyDetailsGetMemberByIndexOptions.new()
+		member_opts.member_index = member_idx
+		var member_product_user_id = lobby_details.get_member_by_index(member_opts)
 		
 		var member = old_members.filter(func(m): return m.product_user_id == member_product_user_id)
 		if member.size() > 0:
@@ -431,12 +466,17 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 		members.append(member)
 		_rtc_states_before_member_join.erase(member_product_user_id)
 
-		var mem_attr_count = lobby_details.get_member_attribute_count(member_product_user_id)
+		var mem_attr_count_opts := EOS.Lobby.LobbyDetailsGetMemberAttributeCountOptions.new()
+		mem_attr_count_opts.target_user_id = member_product_user_id
+		var mem_attr_count = lobby_details.get_member_attribute_count(mem_attr_count_opts)
 
 		var orig_mem_attr = member.attributes.duplicate(true)
 		member.attributes = []
 		for mem_attr_idx in mem_attr_count:
-			var copy_mem_attr_ret = lobby_details.copy_member_attribute_by_index(member_product_user_id, mem_attr_idx)
+			var copy_mem_attr_opts := EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions.new()
+			copy_mem_attr_opts.target_user_id = member_product_user_id
+			copy_mem_attr_opts.attr_index = mem_attr_idx
+			var copy_mem_attr_ret = lobby_details.copy_member_attribute_by_index(copy_mem_attr_opts)
 			if not EOS.is_success(copy_mem_attr_ret):
 				_log.error("Failed to copy EOSGLobbyDetails member attribute by index: result_code=%s" % EOS.result_str(copy_mem_attr_ret))
 				continue

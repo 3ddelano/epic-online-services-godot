@@ -1,5 +1,5 @@
-from cpp import ARRAY_ITEMS, INDENT, MARKER, USER_ID_C_TYPES, Ctx, _fail_null, _id_value, _indent, _to_variant
-from kinds import kind as option_kind, param_declaration
+from cpp import ARRAY_ITEMS, INDENT, MARKER, USER_ID_C_TYPES, Ctx, _fail_null, _id_value, _indent, _to_variant, explicit_tags
+from kinds import kind as option_kind
 from naming import singular, snake
 
 
@@ -220,21 +220,19 @@ def _param_names(function):
         return ["notification_id"]
     if function.args is not None:
         return [a.name for a in function.args]
-    return [p.name for p in function.params]
+    return ["options", *(a.name for a in function.extra_args)]
 
 
-def _params(function, prefix="", plain=False):
+def _params(function, prefix=""):
     if function.kind == "remove_notify":
         return f"int {prefix}notification_id"
     if function.args is not None:
         return ", ".join(ARG_DECLARATIONS[a.type].format(prefix + a.name) for a in function.args)
-    if plain:
-        return ", ".join(param_declaration(p, prefix) for p in function.params)
     return ", ".join([f"Ref<RefCounted> {prefix}options", *(ARG_DECLARATIONS[a.type].format(prefix + a.name) for a in function.extra_args)])
 
 
-def _declaration(function, plain=False):
-    return f"{RETURN_TYPES[function.return_kind]} {function.godot_name}({_params(function, 'p_' if plain else '', plain)});"
+def _declaration(function):
+    return f"{RETURN_TYPES[function.return_kind]} {function.godot_name}({_params(function)});"
 
 
 def _buffer_returns(function, leading):
@@ -312,7 +310,10 @@ def _function(ctx, function):
     locals_ = [line for option in function.options for line in option_kind(option.type).locals(ctx, option, function)]
     locals_ += [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.extra_args if a.type in (*USER_ID_C_TYPES, "string")]
     setups = [setup for option in function.options if (setup := option_kind(option.type).setup(ctx, option, function))]
-    body = [_guard(ctx, function), *locals_]
+    body = [_guard(ctx, function)]
+    if ctx.flat and function.options:
+        body.append(_fail_null(function, "p_options", "options is null."))
+    body += locals_
     for setup in setups:
         body += ["", *setup]
     if locals_ or setups:
@@ -321,11 +322,12 @@ def _function(ctx, function):
         f"{function.options_struct} options;",
         "memset(&options, 0, sizeof(options));",
         f"options.ApiVersion = {function.api_version};",
-        *[line for option in function.options for line in option_kind(option.type).assign(ctx, option, function)],
+        *[line for option in function.options if option.field not in explicit_tags(function.options)
+          for line in option_kind(option.type).assign(ctx, option, function)],
         *[line for option in function.options if option.type == "union" for line in _union_assignments(option)],
         *_call_and_return(ctx, function),
     ]
-    signature = f"{RETURN_TYPES[function.return_kind]} {ctx.cls}::{function.godot_name}({_params(function, 'p_', ctx.params)}) {{"
+    signature = f"{RETURN_TYPES[function.return_kind]} {ctx.cls}::{function.godot_name}({_params(function, 'p_')}) {{"
     return [signature, *_indent(body), "}"]
 
 
@@ -455,7 +457,7 @@ def _handle_header(handle):
         f"{INDENT}static void _bind_methods();",
         "",
         "public:",
-        *_indent([_declaration(f, plain=True) for f in handle.functions]),
+        *_indent([_declaration(f) for f in handle.functions]),
         "",
         *_indent(lifetime),
         "};",
@@ -466,11 +468,12 @@ def _handle_header(handle):
 
 def _handle_source(iface, handle):
     cls = handle.wrapper
-    ctx = Ctx("m_internal", cls, iface.anticheat_handles, params=True)
+    ctx = Ctx("m_internal", cls, iface.anticheat_handles, flat=True)
     binds = []
     for f in handle.functions:
         names = ", ".join(f'"{n}"' for n in [f.godot_name, *_param_names(f)])
-        binds.append(f"ClassDB::bind_method(D_METHOD({names}), &{cls}::{f.godot_name});")
+        default = ", DEFVAL(Variant())" if f.args is None and not f.options else ""
+        binds.append(f"ClassDB::bind_method(D_METHOD({names}), &{cls}::{f.godot_name}{default});")
     return _file([
         '#include "utils.h"',
         "",

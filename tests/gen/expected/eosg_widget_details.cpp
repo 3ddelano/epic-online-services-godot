@@ -4,13 +4,16 @@
 using namespace godot;
 
 void EOSGWidgetDetails::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("add_parts", "parts"), &EOSGWidgetDetails::add_parts);
-    ClassDB::bind_method(D_METHOD("get_part_count"), &EOSGWidgetDetails::get_part_count);
-    ClassDB::bind_method(D_METHOD("set_label", "label", "pinned"), &EOSGWidgetDetails::set_label);
+    ClassDB::bind_method(D_METHOD("add_parts", "options"), &EOSGWidgetDetails::add_parts);
+    ClassDB::bind_method(D_METHOD("get_part_count", "options"), &EOSGWidgetDetails::get_part_count, DEFVAL(Variant()));
+    ClassDB::bind_method(D_METHOD("set_attribute", "options"), &EOSGWidgetDetails::set_attribute);
+    ClassDB::bind_method(D_METHOD("set_label", "options"), &EOSGWidgetDetails::set_label);
 }
 
-int EOSGWidgetDetails::add_parts(const Dictionary &p_parts) {
+int EOSGWidgetDetails::add_parts(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    Dictionary p_parts = p_options->get("parts");
     int parts_count = p_parts.size();
 
     Array parts_keys = p_parts.keys();
@@ -35,7 +38,7 @@ int EOSGWidgetDetails::add_parts(const Dictionary &p_parts) {
     return static_cast<int>(EOS_WidgetDetails_AddParts(m_internal, &options));
 }
 
-int EOSGWidgetDetails::get_part_count() {
+int EOSGWidgetDetails::get_part_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, 0);
     EOS_WidgetDetails_GetPartCountOptions options;
     memset(&options, 0, sizeof(options));
@@ -44,15 +47,54 @@ int EOSGWidgetDetails::get_part_count() {
     return static_cast<int>(EOS_WidgetDetails_GetPartCount(m_internal, &options));
 }
 
-int EOSGWidgetDetails::set_label(const String &p_label, bool p_pinned) {
+int EOSGWidgetDetails::set_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString label = VARIANT_TO_CHARSTRING(p_label);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString attribute_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
+
+    EOS_Widgets_AttributeData attribute;
+    memset(&attribute, 0, sizeof(attribute));
+    attribute.ApiVersion = EOS_WIDGETS_ATTRIBUTEDATA_API_LATEST;
+    attribute.Key = attribute_key.get_data();
+    CharString attribute_value_string;
+    Variant attribute_value = p_options->get("value");
+    int attribute_value_type = static_cast<int>(p_options->get("value_type"));
+    if (attribute_value_type == static_cast<int>(EOS_EWidgetAttributeType::EOS_AT_INT64) && attribute_value.get_type() == Variant::INT) {
+        attribute.ValueType = EOS_EWidgetAttributeType::EOS_AT_INT64;
+        attribute.Value.AsInt64 = static_cast<int64_t>(attribute_value);
+    } else if (attribute_value_type == static_cast<int>(EOS_EWidgetAttributeType::EOS_AT_DOUBLE) && (attribute_value.get_type() == Variant::FLOAT || attribute_value.get_type() == Variant::INT)) {
+        attribute.ValueType = EOS_EWidgetAttributeType::EOS_AT_DOUBLE;
+        attribute.Value.AsDouble = static_cast<double>(attribute_value);
+    } else if (attribute_value_type == static_cast<int>(EOS_EWidgetAttributeType::EOS_AT_BOOLEAN) && attribute_value.get_type() == Variant::BOOL) {
+        attribute.ValueType = EOS_EWidgetAttributeType::EOS_AT_BOOLEAN;
+        attribute.Value.AsBool = static_cast<bool>(attribute_value) ? EOS_TRUE : EOS_FALSE;
+    } else if (attribute_value_type == static_cast<int>(EOS_EWidgetAttributeType::EOS_AT_STRING) && (attribute_value.get_type() == Variant::STRING || attribute_value.get_type() == Variant::STRING_NAME)) {
+        attribute.ValueType = EOS_EWidgetAttributeType::EOS_AT_STRING;
+        attribute_value_string = VARIANT_TO_CHARSTRING(attribute_value);
+        attribute.Value.AsUtf8 = attribute_value_string.get_data();
+    } else {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must match value_type: int for Int64, float or int for Double, bool for Boolean, String for String.");
+    }
+
+    EOS_WidgetDetails_SetAttributeOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETDETAILS_SETATTRIBUTE_API_LATEST;
+    options.Attribute = &attribute;
+    options.Shape = static_cast<EOS_EWidgetShape>(static_cast<int>(p_options->get("shape")));
+
+    return static_cast<int>(EOS_WidgetDetails_SetAttribute(m_internal, &options));
+}
+
+int EOSGWidgetDetails::set_label(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString label = VARIANT_TO_CHARSTRING(p_options->get("label"));
 
     EOS_WidgetDetails_SetLabelOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETDETAILS_SETLABEL_API_LATEST;
     options.Label = label.get_data();
-    options.bPinned = static_cast<bool>(p_pinned) ? EOS_TRUE : EOS_FALSE;
+    options.bPinned = static_cast<bool>(p_options->get("pinned")) ? EOS_TRUE : EOS_FALSE;
 
     return static_cast<int>(EOS_WidgetDetails_SetLabel(m_internal, &options));
 }

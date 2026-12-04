@@ -4,9 +4,11 @@
    "binding": "EOSGWidgetDetails.add_parts",
    "handle": "EOSGWidgetDetails",
    "method": "add_parts",
-   "args": [
-    "Dictionary"
+   "options": [
+    "Widgets",
+    "WidgetDetailsAddPartsOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -15,19 +17,37 @@
    "binding": "EOSGWidgetDetails.get_part_count",
    "handle": "EOSGWidgetDetails",
    "method": "get_part_count",
+   "options": [
+    "Widgets",
+    "WidgetDetailsGetPartCountOptions"
+   ],
    "args": [],
    "expected": {
     "int": 0
    }
   },
   {
+   "binding": "EOSGWidgetDetails.set_attribute",
+   "handle": "EOSGWidgetDetails",
+   "method": "set_attribute",
+   "options": [
+    "Widgets",
+    "WidgetDetailsSetAttributeOptions"
+   ],
+   "args": [],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
    "binding": "EOSGWidgetDetails.set_label",
    "handle": "EOSGWidgetDetails",
    "method": "set_label",
-   "args": [
-    "String",
-    "bool"
+   "options": [
+    "Widgets",
+    "WidgetDetailsSetLabelOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }

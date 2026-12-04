@@ -16,10 +16,10 @@ protected:
     static void _bind_methods();
 
 public:
-    Dictionary copy_info();
-    Dictionary copy_session_attribute_by_index(int p_attr_index);
-    Dictionary copy_session_attribute_by_key(const String &p_attr_key);
-    int get_session_attribute_count();
+    Dictionary copy_info(Ref<RefCounted> options);
+    Dictionary copy_session_attribute_by_index(Ref<RefCounted> options);
+    Dictionary copy_session_attribute_by_key(Ref<RefCounted> options);
+    int get_session_attribute_count(Ref<RefCounted> options);
 
     ~EOSGSessionDetails() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {

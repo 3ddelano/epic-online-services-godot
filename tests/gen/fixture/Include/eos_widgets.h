@@ -17,6 +17,7 @@
 #define EOS_WIDGETDETAILS_SETLABEL_API_LATEST 1
 #define EOS_WIDGETDETAILS_ADDPARTS_API_LATEST 1
 #define EOS_WIDGETDETAILS_PART_API_LATEST 1
+#define EOS_WIDGETDETAILS_SETATTRIBUTE_API_LATEST 1
 
 typedef struct EOS_PlatformHandle *EOS_HPlatform;
 typedef struct EOS_WidgetsHandle *EOS_HWidgets;
@@ -96,6 +97,8 @@ EOS_STRUCT(EOS_WidgetDetails_Part, (int32_t ApiVersion; const char *Key; const c
 
 EOS_STRUCT(EOS_WidgetDetails_AddPartsOptions, (int32_t ApiVersion; int32_t PartsCount; const EOS_WidgetDetails_Part *Parts;));
 
+EOS_STRUCT(EOS_WidgetDetails_SetAttributeOptions, (int32_t ApiVersion; const EOS_Widgets_AttributeData *Attribute; EOS_EWidgetShape Shape;));
+
 EOS_DECLARE_FUNC(uint32_t)
 EOS_Widgets_GetWidgetCount(EOS_HWidgets Handle, const EOS_Widgets_GetWidgetCountOptions *Options);
 EOS_DECLARE_FUNC(EOS_EResult)
@@ -131,6 +134,8 @@ EOS_DECLARE_FUNC(EOS_EResult)
 EOS_WidgetDetails_SetLabel(EOS_HWidgetDetails Handle, const EOS_WidgetDetails_SetLabelOptions *Options);
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_WidgetDetails_AddParts(EOS_HWidgetDetails Handle, const EOS_WidgetDetails_AddPartsOptions *Options);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_WidgetDetails_SetAttribute(EOS_HWidgetDetails Handle, const EOS_WidgetDetails_SetAttributeOptions *Options);
 EOS_DECLARE_FUNC(void)
 EOS_WidgetDetails_Release(EOS_HWidgetDetails WidgetDetailsHandle);
 EOS_DECLARE_FUNC(EOS_HWidgets)

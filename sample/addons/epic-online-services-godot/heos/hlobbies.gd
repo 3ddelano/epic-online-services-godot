@@ -121,7 +121,9 @@ func search_by_product_user_id_async(product_user_id: String):
 	if not search:
 		return null
 	
-	search.set_target_user_id(product_user_id)
+	var target_opts := EOS.Lobby.LobbySearchSetTargetUserIdOptions.new()
+	target_opts.target_user_id = product_user_id
+	search.set_target_user_id(target_opts)
 
 	return await search_async(search)
 
@@ -147,10 +149,12 @@ func search_by_attribute_async(attributes):
 		return null
 	
 	for attr in attributes:
-		if attr.has("comparison"):
-			search.set_parameter(attr.key, attr.value, attr.comparison)
-		else:
-			search.set_parameter(attr.key, attr.value, EOS.ComparisonOp.Equal)
+		var param_opts := EOS.Lobby.LobbySearchSetParameterOptions.new()
+		param_opts.key = attr.key
+		param_opts.value = attr.value
+		param_opts.value_type = HLobby._attribute_type(attr.value)
+		param_opts.comparison_op = attr.get("comparison", EOS.ComparisonOp.Equal)
+		search.set_parameter(param_opts)
 
 	return await search_async(search)
 
@@ -166,7 +170,9 @@ func search_by_lobby_id_async(lobby_id: String):
 	if not search:
 		return null
 	
-	search.set_lobby_id(lobby_id)
+	var lobby_id_opts := EOS.Lobby.LobbySearchSetLobbyIdOptions.new()
+	lobby_id_opts.lobby_id = lobby_id
+	search.set_lobby_id(lobby_id_opts)
 
 	return await search_async(search)
 
@@ -198,7 +204,9 @@ func create_search(opts: EOS.Lobby.CreateLobbySearchOptions):
 func search_async(lobby_search: EOSGLobbySearch):
 	_log.debug("Searching for lobbies...")
 
-	var search_ret: Dictionary = await lobby_search.find(HAuth.product_user_id).completed
+	var find_opts := EOS.Lobby.LobbySearchFindOptions.new()
+	find_opts.local_user_id = HAuth.product_user_id
+	var search_ret: Dictionary = await lobby_search.find(find_opts).completed
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for lobbies: result_code=%s" % EOS.result_str(search_ret))
 		return null
@@ -208,7 +216,9 @@ func search_async(lobby_search: EOSGLobbySearch):
 	
 	var lobbies: Array[HLobby] = []
 	for search_idx in count:
-		var copy_ret = lobby_search.copy_search_result_by_index(search_idx)
+		var copy_opts := EOS.Lobby.LobbySearchCopySearchResultByIndexOptions.new()
+		copy_opts.lobby_index = search_idx
+		var copy_ret = lobby_search.copy_search_result_by_index(copy_opts)
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy lobby search result by index: result_code=%s" % EOS.result_str(copy_ret))
 			continue

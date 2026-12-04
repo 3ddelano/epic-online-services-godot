@@ -4,6 +4,10 @@
    "binding": "EOSGActiveSession.copy_info",
    "handle": "EOSGActiveSession",
    "method": "copy_info",
+   "options": [
+    "Sessions",
+    "ActiveSessionCopyInfoOptions"
+   ],
    "args": [],
    "expected": {
     "dict": "InvalidState"
@@ -13,9 +17,11 @@
    "binding": "EOSGActiveSession.get_registered_player_by_index",
    "handle": "EOSGActiveSession",
    "method": "get_registered_player_by_index",
-   "args": [
-    "int"
+   "options": [
+    "Sessions",
+    "ActiveSessionGetRegisteredPlayerByIndexOptions"
    ],
+   "args": [],
    "expected": {
     "string": ""
    }
@@ -24,6 +30,10 @@
    "binding": "EOSGActiveSession.get_registered_player_count",
    "handle": "EOSGActiveSession",
    "method": "get_registered_player_count",
+   "options": [
+    "Sessions",
+    "ActiveSessionGetRegisteredPlayerCountOptions"
+   ],
    "args": [],
    "expected": {
     "int": 0
@@ -33,9 +43,11 @@
    "binding": "EOSGLobbyDetails.copy_attribute_by_index",
    "handle": "EOSGLobbyDetails",
    "method": "copy_attribute_by_index",
-   "args": [
-    "int"
+   "options": [
+    "Lobby",
+    "LobbyDetailsCopyAttributeByIndexOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -44,9 +56,11 @@
    "binding": "EOSGLobbyDetails.copy_attribute_by_key",
    "handle": "EOSGLobbyDetails",
    "method": "copy_attribute_by_key",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbyDetailsCopyAttributeByKeyOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -55,6 +69,10 @@
    "binding": "EOSGLobbyDetails.copy_info",
    "handle": "EOSGLobbyDetails",
    "method": "copy_info",
+   "options": [
+    "Lobby",
+    "LobbyDetailsCopyInfoOptions"
+   ],
    "args": [],
    "expected": {
     "dict": "InvalidState"
@@ -64,10 +82,11 @@
    "binding": "EOSGLobbyDetails.copy_member_attribute_by_index",
    "handle": "EOSGLobbyDetails",
    "method": "copy_member_attribute_by_index",
-   "args": [
-    "String",
-    "int"
+   "options": [
+    "Lobby",
+    "LobbyDetailsCopyMemberAttributeByIndexOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -76,10 +95,11 @@
    "binding": "EOSGLobbyDetails.copy_member_attribute_by_key",
    "handle": "EOSGLobbyDetails",
    "method": "copy_member_attribute_by_key",
-   "args": [
-    "String",
-    "String"
+   "options": [
+    "Lobby",
+    "LobbyDetailsCopyMemberAttributeByKeyOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -88,9 +108,11 @@
    "binding": "EOSGLobbyDetails.copy_member_info",
    "handle": "EOSGLobbyDetails",
    "method": "copy_member_info",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbyDetailsCopyMemberInfoOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -99,6 +121,10 @@
    "binding": "EOSGLobbyDetails.get_attribute_count",
    "handle": "EOSGLobbyDetails",
    "method": "get_attribute_count",
+   "options": [
+    "Lobby",
+    "LobbyDetailsGetAttributeCountOptions"
+   ],
    "args": [],
    "expected": {
     "int": 0
@@ -108,6 +134,10 @@
    "binding": "EOSGLobbyDetails.get_lobby_owner",
    "handle": "EOSGLobbyDetails",
    "method": "get_lobby_owner",
+   "options": [
+    "Lobby",
+    "LobbyDetailsGetLobbyOwnerOptions"
+   ],
    "args": [],
    "expected": {
     "string": ""
@@ -117,9 +147,11 @@
    "binding": "EOSGLobbyDetails.get_member_attribute_count",
    "handle": "EOSGLobbyDetails",
    "method": "get_member_attribute_count",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbyDetailsGetMemberAttributeCountOptions"
    ],
+   "args": [],
    "expected": {
     "int": 0
    }
@@ -128,9 +160,11 @@
    "binding": "EOSGLobbyDetails.get_member_by_index",
    "handle": "EOSGLobbyDetails",
    "method": "get_member_by_index",
-   "args": [
-    "int"
+   "options": [
+    "Lobby",
+    "LobbyDetailsGetMemberByIndexOptions"
    ],
+   "args": [],
    "expected": {
     "string": ""
    }
@@ -139,6 +173,10 @@
    "binding": "EOSGLobbyDetails.get_member_count",
    "handle": "EOSGLobbyDetails",
    "method": "get_member_count",
+   "options": [
+    "Lobby",
+    "LobbyDetailsGetMemberCountOptions"
+   ],
    "args": [],
    "expected": {
     "int": 0
@@ -148,11 +186,11 @@
    "binding": "EOSGLobbyModification.add_attribute",
    "handle": "EOSGLobbyModification",
    "method": "add_attribute",
-   "args": [
-    "String",
-    "Variant",
-    "int"
+   "options": [
+    "Lobby",
+    "LobbyModificationAddAttributeOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -161,11 +199,11 @@
    "binding": "EOSGLobbyModification.add_member_attribute",
    "handle": "EOSGLobbyModification",
    "method": "add_member_attribute",
-   "args": [
-    "String",
-    "Variant",
-    "int"
+   "options": [
+    "Lobby",
+    "LobbyModificationAddMemberAttributeOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -174,9 +212,11 @@
    "binding": "EOSGLobbyModification.remove_attribute",
    "handle": "EOSGLobbyModification",
    "method": "remove_attribute",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbyModificationRemoveAttributeOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -185,9 +225,11 @@
    "binding": "EOSGLobbyModification.remove_member_attribute",
    "handle": "EOSGLobbyModification",
    "method": "remove_member_attribute",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbyModificationRemoveMemberAttributeOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -196,9 +238,11 @@
    "binding": "EOSGLobbyModification.set_allowed_platform_ids",
    "handle": "EOSGLobbyModification",
    "method": "set_allowed_platform_ids",
-   "args": [
-    "Array"
+   "options": [
+    "Lobby",
+    "LobbyModificationSetAllowedPlatformIdsOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -207,9 +251,11 @@
    "binding": "EOSGLobbyModification.set_bucket_id",
    "handle": "EOSGLobbyModification",
    "method": "set_bucket_id",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbyModificationSetBucketIdOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -218,9 +264,11 @@
    "binding": "EOSGLobbyModification.set_invites_allowed",
    "handle": "EOSGLobbyModification",
    "method": "set_invites_allowed",
-   "args": [
-    "bool"
+   "options": [
+    "Lobby",
+    "LobbyModificationSetInvitesAllowedOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -229,9 +277,11 @@
    "binding": "EOSGLobbyModification.set_max_members",
    "handle": "EOSGLobbyModification",
    "method": "set_max_members",
-   "args": [
-    "int"
+   "options": [
+    "Lobby",
+    "LobbyModificationSetMaxMembersOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -240,9 +290,11 @@
    "binding": "EOSGLobbyModification.set_permission_level",
    "handle": "EOSGLobbyModification",
    "method": "set_permission_level",
-   "args": [
-    "int"
+   "options": [
+    "Lobby",
+    "LobbyModificationSetPermissionLevelOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -251,9 +303,11 @@
    "binding": "EOSGLobbySearch.copy_search_result_by_index",
    "handle": "EOSGLobbySearch",
    "method": "copy_search_result_by_index",
-   "args": [
-    "int"
+   "options": [
+    "Lobby",
+    "LobbySearchCopySearchResultByIndexOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -262,9 +316,11 @@
    "binding": "EOSGLobbySearch.find",
    "handle": "EOSGLobbySearch",
    "method": "find",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbySearchFindOptions"
    ],
+   "args": [],
    "expected": {
     "request": "InvalidState"
    }
@@ -273,6 +329,10 @@
    "binding": "EOSGLobbySearch.get_search_result_count",
    "handle": "EOSGLobbySearch",
    "method": "get_search_result_count",
+   "options": [
+    "Lobby",
+    "LobbySearchGetSearchResultCountOptions"
+   ],
    "args": [],
    "expected": {
     "int": 0
@@ -282,10 +342,11 @@
    "binding": "EOSGLobbySearch.remove_parameter",
    "handle": "EOSGLobbySearch",
    "method": "remove_parameter",
-   "args": [
-    "String",
-    "int"
+   "options": [
+    "Lobby",
+    "LobbySearchRemoveParameterOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -294,9 +355,11 @@
    "binding": "EOSGLobbySearch.set_lobby_id",
    "handle": "EOSGLobbySearch",
    "method": "set_lobby_id",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbySearchSetLobbyIdOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -305,9 +368,11 @@
    "binding": "EOSGLobbySearch.set_max_results",
    "handle": "EOSGLobbySearch",
    "method": "set_max_results",
-   "args": [
-    "int"
+   "options": [
+    "Lobby",
+    "LobbySearchSetMaxResultsOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -316,11 +381,11 @@
    "binding": "EOSGLobbySearch.set_parameter",
    "handle": "EOSGLobbySearch",
    "method": "set_parameter",
-   "args": [
-    "String",
-    "Variant",
-    "int"
+   "options": [
+    "Lobby",
+    "LobbySearchSetParameterOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -329,9 +394,11 @@
    "binding": "EOSGLobbySearch.set_target_user_id",
    "handle": "EOSGLobbySearch",
    "method": "set_target_user_id",
-   "args": [
-    "String"
+   "options": [
+    "Lobby",
+    "LobbySearchSetTargetUserIdOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -340,9 +407,11 @@
    "binding": "EOSGPresenceModification.delete_data",
    "handle": "EOSGPresenceModification",
    "method": "delete_data",
-   "args": [
-    "Array"
+   "options": [
+    "Presence",
+    "PresenceModificationDeleteDataOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -351,9 +420,11 @@
    "binding": "EOSGPresenceModification.set_data",
    "handle": "EOSGPresenceModification",
    "method": "set_data",
-   "args": [
-    "Dictionary"
+   "options": [
+    "Presence",
+    "PresenceModificationSetDataOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -362,9 +433,11 @@
    "binding": "EOSGPresenceModification.set_join_info",
    "handle": "EOSGPresenceModification",
    "method": "set_join_info",
-   "args": [
-    "String"
+   "options": [
+    "Presence",
+    "PresenceModificationSetJoinInfoOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -373,9 +446,11 @@
    "binding": "EOSGPresenceModification.set_raw_rich_text",
    "handle": "EOSGPresenceModification",
    "method": "set_raw_rich_text",
-   "args": [
-    "String"
+   "options": [
+    "Presence",
+    "PresenceModificationSetRawRichTextOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -384,9 +459,11 @@
    "binding": "EOSGPresenceModification.set_status",
    "handle": "EOSGPresenceModification",
    "method": "set_status",
-   "args": [
-    "int"
+   "options": [
+    "Presence",
+    "PresenceModificationSetStatusOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -395,10 +472,11 @@
    "binding": "EOSGPresenceModification.set_template_data",
    "handle": "EOSGPresenceModification",
    "method": "set_template_data",
-   "args": [
-    "String",
-    "Variant"
+   "options": [
+    "Presence",
+    "PresenceModificationSetTemplateDataOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -407,9 +485,11 @@
    "binding": "EOSGPresenceModification.set_template_id",
    "handle": "EOSGPresenceModification",
    "method": "set_template_id",
-   "args": [
-    "String"
+   "options": [
+    "Presence",
+    "PresenceModificationSetTemplateIdOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -418,6 +498,10 @@
    "binding": "EOSGSessionDetails.copy_info",
    "handle": "EOSGSessionDetails",
    "method": "copy_info",
+   "options": [
+    "Sessions",
+    "SessionDetailsCopyInfoOptions"
+   ],
    "args": [],
    "expected": {
     "dict": "InvalidState"
@@ -427,9 +511,11 @@
    "binding": "EOSGSessionDetails.copy_session_attribute_by_index",
    "handle": "EOSGSessionDetails",
    "method": "copy_session_attribute_by_index",
-   "args": [
-    "int"
+   "options": [
+    "Sessions",
+    "SessionDetailsCopySessionAttributeByIndexOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -438,9 +524,11 @@
    "binding": "EOSGSessionDetails.copy_session_attribute_by_key",
    "handle": "EOSGSessionDetails",
    "method": "copy_session_attribute_by_key",
-   "args": [
-    "String"
+   "options": [
+    "Sessions",
+    "SessionDetailsCopySessionAttributeByKeyOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -449,6 +537,10 @@
    "binding": "EOSGSessionDetails.get_session_attribute_count",
    "handle": "EOSGSessionDetails",
    "method": "get_session_attribute_count",
+   "options": [
+    "Sessions",
+    "SessionDetailsGetSessionAttributeCountOptions"
+   ],
    "args": [],
    "expected": {
     "int": 0
@@ -458,11 +550,11 @@
    "binding": "EOSGSessionModification.add_attribute",
    "handle": "EOSGSessionModification",
    "method": "add_attribute",
-   "args": [
-    "String",
-    "Variant",
-    "int"
+   "options": [
+    "Sessions",
+    "SessionModificationAddAttributeOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -471,9 +563,11 @@
    "binding": "EOSGSessionModification.remove_attribute",
    "handle": "EOSGSessionModification",
    "method": "remove_attribute",
-   "args": [
-    "String"
+   "options": [
+    "Sessions",
+    "SessionModificationRemoveAttributeOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -482,9 +576,11 @@
    "binding": "EOSGSessionModification.set_allowed_platform_ids",
    "handle": "EOSGSessionModification",
    "method": "set_allowed_platform_ids",
-   "args": [
-    "Array"
+   "options": [
+    "Sessions",
+    "SessionModificationSetAllowedPlatformIdsOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -493,9 +589,11 @@
    "binding": "EOSGSessionModification.set_bucket_id",
    "handle": "EOSGSessionModification",
    "method": "set_bucket_id",
-   "args": [
-    "String"
+   "options": [
+    "Sessions",
+    "SessionModificationSetBucketIdOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -504,9 +602,11 @@
    "binding": "EOSGSessionModification.set_host_address",
    "handle": "EOSGSessionModification",
    "method": "set_host_address",
-   "args": [
-    "String"
+   "options": [
+    "Sessions",
+    "SessionModificationSetHostAddressOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -515,9 +615,11 @@
    "binding": "EOSGSessionModification.set_invites_allowed",
    "handle": "EOSGSessionModification",
    "method": "set_invites_allowed",
-   "args": [
-    "bool"
+   "options": [
+    "Sessions",
+    "SessionModificationSetInvitesAllowedOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -526,9 +628,11 @@
    "binding": "EOSGSessionModification.set_join_in_progress_allowed",
    "handle": "EOSGSessionModification",
    "method": "set_join_in_progress_allowed",
-   "args": [
-    "bool"
+   "options": [
+    "Sessions",
+    "SessionModificationSetJoinInProgressAllowedOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -537,9 +641,11 @@
    "binding": "EOSGSessionModification.set_max_players",
    "handle": "EOSGSessionModification",
    "method": "set_max_players",
-   "args": [
-    "int"
+   "options": [
+    "Sessions",
+    "SessionModificationSetMaxPlayersOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -548,9 +654,11 @@
    "binding": "EOSGSessionModification.set_permission_level",
    "handle": "EOSGSessionModification",
    "method": "set_permission_level",
-   "args": [
-    "int"
+   "options": [
+    "Sessions",
+    "SessionModificationSetPermissionLevelOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -559,9 +667,11 @@
    "binding": "EOSGSessionSearch.copy_search_result_by_index",
    "handle": "EOSGSessionSearch",
    "method": "copy_search_result_by_index",
-   "args": [
-    "int"
+   "options": [
+    "Sessions",
+    "SessionSearchCopySearchResultByIndexOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -570,9 +680,11 @@
    "binding": "EOSGSessionSearch.find",
    "handle": "EOSGSessionSearch",
    "method": "find",
-   "args": [
-    "String"
+   "options": [
+    "Sessions",
+    "SessionSearchFindOptions"
    ],
+   "args": [],
    "expected": {
     "request": "InvalidState"
    }
@@ -581,6 +693,10 @@
    "binding": "EOSGSessionSearch.get_search_result_count",
    "handle": "EOSGSessionSearch",
    "method": "get_search_result_count",
+   "options": [
+    "Sessions",
+    "SessionSearchGetSearchResultCountOptions"
+   ],
    "args": [],
    "expected": {
     "int": 0
@@ -590,10 +706,11 @@
    "binding": "EOSGSessionSearch.remove_parameter",
    "handle": "EOSGSessionSearch",
    "method": "remove_parameter",
-   "args": [
-    "String",
-    "int"
+   "options": [
+    "Sessions",
+    "SessionSearchRemoveParameterOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -602,9 +719,11 @@
    "binding": "EOSGSessionSearch.set_max_results",
    "handle": "EOSGSessionSearch",
    "method": "set_max_results",
-   "args": [
-    "int"
+   "options": [
+    "Sessions",
+    "SessionSearchSetMaxResultsOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -613,11 +732,11 @@
    "binding": "EOSGSessionSearch.set_parameter",
    "handle": "EOSGSessionSearch",
    "method": "set_parameter",
-   "args": [
-    "String",
-    "Variant",
-    "int"
+   "options": [
+    "Sessions",
+    "SessionSearchSetParameterOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -626,9 +745,11 @@
    "binding": "EOSGSessionSearch.set_session_id",
    "handle": "EOSGSessionSearch",
    "method": "set_session_id",
-   "args": [
-    "String"
+   "options": [
+    "Sessions",
+    "SessionSearchSetSessionIdOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -637,9 +758,11 @@
    "binding": "EOSGSessionSearch.set_target_user_id",
    "handle": "EOSGSessionSearch",
    "method": "set_target_user_id",
-   "args": [
-    "String"
+   "options": [
+    "Sessions",
+    "SessionSearchSetTargetUserIdOptions"
    ],
+   "args": [],
    "expected": {
     "result": "InvalidState"
    }
@@ -648,9 +771,11 @@
    "binding": "EOSGTransaction.copy_entitlement_by_index",
    "handle": "EOSGTransaction",
    "method": "copy_entitlement_by_index",
-   "args": [
-    "int"
+   "options": [
+    "Ecom",
+    "TransactionCopyEntitlementByIndexOptions"
    ],
+   "args": [],
    "expected": {
     "dict": "InvalidState"
    }
@@ -659,6 +784,10 @@
    "binding": "EOSGTransaction.get_entitlements_count",
    "handle": "EOSGTransaction",
    "method": "get_entitlements_count",
+   "options": [
+    "Ecom",
+    "TransactionGetEntitlementsCountOptions"
+   ],
    "args": [],
    "expected": {
     "int": 0

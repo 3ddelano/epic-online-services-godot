@@ -16,9 +16,10 @@ protected:
     static void _bind_methods();
 
 public:
-    int add_parts(const Dictionary &p_parts);
-    int get_part_count();
-    int set_label(const String &p_label, bool p_pinned);
+    int add_parts(Ref<RefCounted> options);
+    int get_part_count(Ref<RefCounted> options);
+    int set_attribute(Ref<RefCounted> options);
+    int set_label(Ref<RefCounted> options);
 
     ~EOSGWidgetDetails() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {

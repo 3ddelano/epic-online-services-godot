@@ -114,8 +114,30 @@ class SpecErrorTest(unittest.TestCase):
         function = next(f for f in self._load("GetWidgetCount = {}", "GetWidgetCount = {}").functions if f.name == "GetWidgetCount")
         self.assertEqual(function.api_version, "EOS_WIDGETS_COUNTWIDGETS_API_LATEST")
 
-    def test_handle_methods_reject_options_only_keys(self):
-        self.assertSpecError("SetLabel = {}", 'SetLabel = { options_class = "X" }', "only apply to functions that take an Options object")
+    def test_handle_methods_reject_struct_classes(self):
+        self.assertSpecError("SetAttribute = {}", 'SetAttribute = { classes = { Attribute = "X" } }', "classes does not apply to handle methods")
+
+    def test_handle_options_classes_carry_the_handle_name(self):
+        handle = self._load("SetLabel = {}", "SetLabel = {}").handles[0]
+        self.assertEqual([f.options_class for f in handle.functions],
+                         ["WidgetDetailsAddPartsOptions", "WidgetDetailsGetPartCountOptions", "WidgetDetailsSetAttributeOptions",
+                          "WidgetDetailsSetLabelOptions"])
+
+    def test_handle_value_unions_take_an_explicit_type(self):
+        handle = self._load("SetLabel = {}", "SetLabel = {}").handles[0]
+        function = next(f for f in handle.functions if f.name == "SetAttribute")
+        self.assertEqual([(p.name, p.type) for p in function.params], [("key", "string"), ("value", "variant"), ("value_type", "enum"),
+                                                                       ("shape", "enum")])
+        self.assertEqual(function.params[1].variant.tag_names, ("Int64", "Double", "Boolean", "String"))
+
+    def test_interface_value_unions_keep_inferring_the_type(self):
+        function = next(f for f in self._load("SetLabel = {}", "SetLabel = {}").functions if f.name == "CreateWidget")
+        attribute = next(o for o in function.options if o.name == "attribute")
+        self.assertEqual([f.name for f in attribute.element.fields], ["key", "value"])
+        self.assertFalse(attribute.element.fields[1].variant.explicit)
+
+    def test_handle_value_union_type_needs_a_mapped_enum(self):
+        self.assertSpecError('[shared_enums]\nAttributeType = "EOS_EWidgetAttributeType"\n', "", "add EOS_EWidgetAttributeType to the shared_enums")
 
     def test_spec_enum_required_for_sdk_enum_fields(self):
         self.assertSpecError('enums = ["EOS_EWidgetShape"]\n', "", "add EOS_EWidgetShape to the enums list")

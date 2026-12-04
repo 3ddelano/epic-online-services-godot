@@ -626,10 +626,24 @@ public static partial class Lobby
         public static UpdateLobbyModificationResult UpdateLobbyModification(UpdateLobbyModificationOptions options) => new UpdateLobbyModificationResult(Native.CallStatic("Lobby", "LobbyInterface", "update_lobby_modification", options.Native).AsGodotDictionary());
     }
 
+    public sealed class LobbyDetailsCopyAttributeByIndexOptions : Options
+    {
+        public LobbyDetailsCopyAttributeByIndexOptions() : base("Lobby", "LobbyDetailsCopyAttributeByIndexOptions") { }
+        internal LobbyDetailsCopyAttributeByIndexOptions(GodotObject native) : base(native) { }
+        public long AttrIndex { get => GetLong("attr_index"); set => Set("attr_index", value); }
+    }
+
     public sealed class LobbyDetailsCopyAttributeByIndexResult : Data
     {
         public LobbyDetailsCopyAttributeByIndexResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
+    }
+
+    public sealed class LobbyDetailsCopyAttributeByKeyOptions : Options
+    {
+        public LobbyDetailsCopyAttributeByKeyOptions() : base("Lobby", "LobbyDetailsCopyAttributeByKeyOptions") { }
+        internal LobbyDetailsCopyAttributeByKeyOptions(GodotObject native) : base(native) { }
+        public string AttrKey { get => GetString("attr_key"); set => Set("attr_key", value); }
     }
 
     public sealed class LobbyDetailsCopyAttributeByKeyResult : Data
@@ -638,10 +652,24 @@ public static partial class Lobby
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
     }
 
+    public sealed class LobbyDetailsCopyInfoOptions : Options
+    {
+        public LobbyDetailsCopyInfoOptions() : base("Lobby", "LobbyDetailsCopyInfoOptions") { }
+        internal LobbyDetailsCopyInfoOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class LobbyDetailsCopyInfoResult : Data
     {
         public LobbyDetailsCopyInfoResult(GDictionary raw) : base(raw) { }
         public LobbyDetailsInfo? LobbyDetailsInfo => GetStruct("lobby_details_info", d => new LobbyDetailsInfo(d));
+    }
+
+    public sealed class LobbyDetailsCopyMemberAttributeByIndexOptions : Options
+    {
+        public LobbyDetailsCopyMemberAttributeByIndexOptions() : base("Lobby", "LobbyDetailsCopyMemberAttributeByIndexOptions") { }
+        internal LobbyDetailsCopyMemberAttributeByIndexOptions(GodotObject native) : base(native) { }
+        public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
+        public long AttrIndex { get => GetLong("attr_index"); set => Set("attr_index", value); }
     }
 
     public sealed class LobbyDetailsCopyMemberAttributeByIndexResult : Data
@@ -650,10 +678,25 @@ public static partial class Lobby
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
     }
 
+    public sealed class LobbyDetailsCopyMemberAttributeByKeyOptions : Options
+    {
+        public LobbyDetailsCopyMemberAttributeByKeyOptions() : base("Lobby", "LobbyDetailsCopyMemberAttributeByKeyOptions") { }
+        internal LobbyDetailsCopyMemberAttributeByKeyOptions(GodotObject native) : base(native) { }
+        public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
+        public string AttrKey { get => GetString("attr_key"); set => Set("attr_key", value); }
+    }
+
     public sealed class LobbyDetailsCopyMemberAttributeByKeyResult : Data
     {
         public LobbyDetailsCopyMemberAttributeByKeyResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
+    }
+
+    public sealed class LobbyDetailsCopyMemberInfoOptions : Options
+    {
+        public LobbyDetailsCopyMemberInfoOptions() : base("Lobby", "LobbyDetailsCopyMemberInfoOptions") { }
+        internal LobbyDetailsCopyMemberInfoOptions(GodotObject native) : base(native) { }
+        public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
     public sealed class LobbyDetailsCopyMemberInfoResult : Data
@@ -662,34 +705,142 @@ public static partial class Lobby
         public LobbyDetailsMemberInfo? LobbyDetailsMemberInfo => GetStruct("lobby_details_member_info", d => new LobbyDetailsMemberInfo(d));
     }
 
+    public sealed class LobbyDetailsGetAttributeCountOptions : Options
+    {
+        public LobbyDetailsGetAttributeCountOptions() : base("Lobby", "LobbyDetailsGetAttributeCountOptions") { }
+        internal LobbyDetailsGetAttributeCountOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class LobbyDetailsGetLobbyOwnerOptions : Options
+    {
+        public LobbyDetailsGetLobbyOwnerOptions() : base("Lobby", "LobbyDetailsGetLobbyOwnerOptions") { }
+        internal LobbyDetailsGetLobbyOwnerOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class LobbyDetailsGetMemberAttributeCountOptions : Options
+    {
+        public LobbyDetailsGetMemberAttributeCountOptions() : base("Lobby", "LobbyDetailsGetMemberAttributeCountOptions") { }
+        internal LobbyDetailsGetMemberAttributeCountOptions(GodotObject native) : base(native) { }
+        public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
+    }
+
+    public sealed class LobbyDetailsGetMemberByIndexOptions : Options
+    {
+        public LobbyDetailsGetMemberByIndexOptions() : base("Lobby", "LobbyDetailsGetMemberByIndexOptions") { }
+        internal LobbyDetailsGetMemberByIndexOptions(GodotObject native) : base(native) { }
+        public long MemberIndex { get => GetLong("member_index"); set => Set("member_index", value); }
+    }
+
+    public sealed class LobbyDetailsGetMemberCountOptions : Options
+    {
+        public LobbyDetailsGetMemberCountOptions() : base("Lobby", "LobbyDetailsGetMemberCountOptions") { }
+        internal LobbyDetailsGetMemberCountOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class LobbyDetails : Handle
     {
         public LobbyDetails(GodotObject native) : base(native) { }
-        public LobbyDetailsCopyAttributeByIndexResult CopyAttributeByIndex(long attrIndex) => new LobbyDetailsCopyAttributeByIndexResult(Call("copy_attribute_by_index", attrIndex).AsGodotDictionary());
-        public LobbyDetailsCopyAttributeByKeyResult CopyAttributeByKey(string attrKey) => new LobbyDetailsCopyAttributeByKeyResult(Call("copy_attribute_by_key", attrKey).AsGodotDictionary());
-        public LobbyDetailsCopyInfoResult CopyInfo() => new LobbyDetailsCopyInfoResult(Call("copy_info").AsGodotDictionary());
-        public LobbyDetailsCopyMemberAttributeByIndexResult CopyMemberAttributeByIndex(string targetUserId, long attrIndex) => new LobbyDetailsCopyMemberAttributeByIndexResult(Call("copy_member_attribute_by_index", targetUserId, attrIndex).AsGodotDictionary());
-        public LobbyDetailsCopyMemberAttributeByKeyResult CopyMemberAttributeByKey(string targetUserId, string attrKey) => new LobbyDetailsCopyMemberAttributeByKeyResult(Call("copy_member_attribute_by_key", targetUserId, attrKey).AsGodotDictionary());
-        public LobbyDetailsCopyMemberInfoResult CopyMemberInfo(string targetUserId) => new LobbyDetailsCopyMemberInfoResult(Call("copy_member_info", targetUserId).AsGodotDictionary());
-        public long GetAttributeCount() => Call("get_attribute_count").AsInt64();
-        public string GetLobbyOwner() => Call("get_lobby_owner").AsString();
-        public long GetMemberAttributeCount(string targetUserId) => Call("get_member_attribute_count", targetUserId).AsInt64();
-        public string GetMemberByIndex(long memberIndex) => Call("get_member_by_index", memberIndex).AsString();
-        public long GetMemberCount() => Call("get_member_count").AsInt64();
+        public LobbyDetailsCopyAttributeByIndexResult CopyAttributeByIndex(LobbyDetailsCopyAttributeByIndexOptions options) => new LobbyDetailsCopyAttributeByIndexResult(Call("copy_attribute_by_index", options.Native).AsGodotDictionary());
+        public LobbyDetailsCopyAttributeByKeyResult CopyAttributeByKey(LobbyDetailsCopyAttributeByKeyOptions options) => new LobbyDetailsCopyAttributeByKeyResult(Call("copy_attribute_by_key", options.Native).AsGodotDictionary());
+        public LobbyDetailsCopyInfoResult CopyInfo(LobbyDetailsCopyInfoOptions? options = null) => new LobbyDetailsCopyInfoResult(Call("copy_info", (options ?? new LobbyDetailsCopyInfoOptions()).Native).AsGodotDictionary());
+        public LobbyDetailsCopyMemberAttributeByIndexResult CopyMemberAttributeByIndex(LobbyDetailsCopyMemberAttributeByIndexOptions options) => new LobbyDetailsCopyMemberAttributeByIndexResult(Call("copy_member_attribute_by_index", options.Native).AsGodotDictionary());
+        public LobbyDetailsCopyMemberAttributeByKeyResult CopyMemberAttributeByKey(LobbyDetailsCopyMemberAttributeByKeyOptions options) => new LobbyDetailsCopyMemberAttributeByKeyResult(Call("copy_member_attribute_by_key", options.Native).AsGodotDictionary());
+        public LobbyDetailsCopyMemberInfoResult CopyMemberInfo(LobbyDetailsCopyMemberInfoOptions options) => new LobbyDetailsCopyMemberInfoResult(Call("copy_member_info", options.Native).AsGodotDictionary());
+        public long GetAttributeCount(LobbyDetailsGetAttributeCountOptions? options = null) => Call("get_attribute_count", (options ?? new LobbyDetailsGetAttributeCountOptions()).Native).AsInt64();
+        public string GetLobbyOwner(LobbyDetailsGetLobbyOwnerOptions? options = null) => Call("get_lobby_owner", (options ?? new LobbyDetailsGetLobbyOwnerOptions()).Native).AsString();
+        public long GetMemberAttributeCount(LobbyDetailsGetMemberAttributeCountOptions options) => Call("get_member_attribute_count", options.Native).AsInt64();
+        public string GetMemberByIndex(LobbyDetailsGetMemberByIndexOptions options) => Call("get_member_by_index", options.Native).AsString();
+        public long GetMemberCount(LobbyDetailsGetMemberCountOptions? options = null) => Call("get_member_count", (options ?? new LobbyDetailsGetMemberCountOptions()).Native).AsInt64();
+    }
+
+    public sealed class LobbyModificationAddAttributeOptions : Options
+    {
+        public LobbyModificationAddAttributeOptions() : base("Lobby", "LobbyModificationAddAttributeOptions") { }
+        internal LobbyModificationAddAttributeOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public Variant Value { get => GetVariant("value"); set => Set("value", value); }
+        public AttributeType ValueType { get => GetEnum<AttributeType>("value_type"); set => SetEnum("value_type", value); }
+        public Lobby.LobbyAttributeVisibility Visibility { get => GetEnum<Lobby.LobbyAttributeVisibility>("visibility"); set => SetEnum("visibility", value); }
+    }
+
+    public sealed class LobbyModificationAddMemberAttributeOptions : Options
+    {
+        public LobbyModificationAddMemberAttributeOptions() : base("Lobby", "LobbyModificationAddMemberAttributeOptions") { }
+        internal LobbyModificationAddMemberAttributeOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public Variant Value { get => GetVariant("value"); set => Set("value", value); }
+        public AttributeType ValueType { get => GetEnum<AttributeType>("value_type"); set => SetEnum("value_type", value); }
+        public Lobby.LobbyAttributeVisibility Visibility { get => GetEnum<Lobby.LobbyAttributeVisibility>("visibility"); set => SetEnum("visibility", value); }
+    }
+
+    public sealed class LobbyModificationRemoveAttributeOptions : Options
+    {
+        public LobbyModificationRemoveAttributeOptions() : base("Lobby", "LobbyModificationRemoveAttributeOptions") { }
+        internal LobbyModificationRemoveAttributeOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+    }
+
+    public sealed class LobbyModificationRemoveMemberAttributeOptions : Options
+    {
+        public LobbyModificationRemoveMemberAttributeOptions() : base("Lobby", "LobbyModificationRemoveMemberAttributeOptions") { }
+        internal LobbyModificationRemoveMemberAttributeOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+    }
+
+    public sealed class LobbyModificationSetAllowedPlatformIdsOptions : Options
+    {
+        public LobbyModificationSetAllowedPlatformIdsOptions() : base("Lobby", "LobbyModificationSetAllowedPlatformIdsOptions") { }
+        internal LobbyModificationSetAllowedPlatformIdsOptions(GodotObject native) : base(native) { }
+        public long[] AllowedPlatformIds { get => GetLongs("allowed_platform_ids"); set => Set("allowed_platform_ids", value); }
+    }
+
+    public sealed class LobbyModificationSetBucketIdOptions : Options
+    {
+        public LobbyModificationSetBucketIdOptions() : base("Lobby", "LobbyModificationSetBucketIdOptions") { }
+        internal LobbyModificationSetBucketIdOptions(GodotObject native) : base(native) { }
+        public string BucketId { get => GetString("bucket_id"); set => Set("bucket_id", value); }
+    }
+
+    public sealed class LobbyModificationSetInvitesAllowedOptions : Options
+    {
+        public LobbyModificationSetInvitesAllowedOptions() : base("Lobby", "LobbyModificationSetInvitesAllowedOptions") { }
+        internal LobbyModificationSetInvitesAllowedOptions(GodotObject native) : base(native) { }
+        public bool InvitesAllowed { get => GetBool("invites_allowed"); set => Set("invites_allowed", value); }
+    }
+
+    public sealed class LobbyModificationSetMaxMembersOptions : Options
+    {
+        public LobbyModificationSetMaxMembersOptions() : base("Lobby", "LobbyModificationSetMaxMembersOptions") { }
+        internal LobbyModificationSetMaxMembersOptions(GodotObject native) : base(native) { }
+        public long MaxMembers { get => GetLong("max_members"); set => Set("max_members", value); }
+    }
+
+    public sealed class LobbyModificationSetPermissionLevelOptions : Options
+    {
+        public LobbyModificationSetPermissionLevelOptions() : base("Lobby", "LobbyModificationSetPermissionLevelOptions") { }
+        internal LobbyModificationSetPermissionLevelOptions(GodotObject native) : base(native) { }
+        public Lobby.LobbyPermissionLevel PermissionLevel { get => GetEnum<Lobby.LobbyPermissionLevel>("permission_level"); set => SetEnum("permission_level", value); }
     }
 
     public sealed class LobbyModification : Handle
     {
         public LobbyModification(GodotObject native) : base(native) { }
-        public Result AddAttribute(string key, Variant value, Lobby.LobbyAttributeVisibility visibility) => (Result)Call("add_attribute", key, value, Convert.ToInt64(visibility)).AsInt64();
-        public Result AddMemberAttribute(string key, Variant value, Lobby.LobbyAttributeVisibility visibility) => (Result)Call("add_member_attribute", key, value, Convert.ToInt64(visibility)).AsInt64();
-        public Result RemoveAttribute(string key) => (Result)Call("remove_attribute", key).AsInt64();
-        public Result RemoveMemberAttribute(string key) => (Result)Call("remove_member_attribute", key).AsInt64();
-        public Result SetAllowedPlatformIds(long[] allowedPlatformIds) => (Result)Call("set_allowed_platform_ids", EOSG.Native.ToArray(allowedPlatformIds)).AsInt64();
-        public Result SetBucketId(string bucketId) => (Result)Call("set_bucket_id", bucketId).AsInt64();
-        public Result SetInvitesAllowed(bool invitesAllowed) => (Result)Call("set_invites_allowed", invitesAllowed).AsInt64();
-        public Result SetMaxMembers(long maxMembers) => (Result)Call("set_max_members", maxMembers).AsInt64();
-        public Result SetPermissionLevel(Lobby.LobbyPermissionLevel permissionLevel) => (Result)Call("set_permission_level", Convert.ToInt64(permissionLevel)).AsInt64();
+        public Result AddAttribute(LobbyModificationAddAttributeOptions options) => (Result)Call("add_attribute", options.Native).AsInt64();
+        public Result AddMemberAttribute(LobbyModificationAddMemberAttributeOptions options) => (Result)Call("add_member_attribute", options.Native).AsInt64();
+        public Result RemoveAttribute(LobbyModificationRemoveAttributeOptions options) => (Result)Call("remove_attribute", options.Native).AsInt64();
+        public Result RemoveMemberAttribute(LobbyModificationRemoveMemberAttributeOptions options) => (Result)Call("remove_member_attribute", options.Native).AsInt64();
+        public Result SetAllowedPlatformIds(LobbyModificationSetAllowedPlatformIdsOptions options) => (Result)Call("set_allowed_platform_ids", options.Native).AsInt64();
+        public Result SetBucketId(LobbyModificationSetBucketIdOptions options) => (Result)Call("set_bucket_id", options.Native).AsInt64();
+        public Result SetInvitesAllowed(LobbyModificationSetInvitesAllowedOptions options) => (Result)Call("set_invites_allowed", options.Native).AsInt64();
+        public Result SetMaxMembers(LobbyModificationSetMaxMembersOptions options) => (Result)Call("set_max_members", options.Native).AsInt64();
+        public Result SetPermissionLevel(LobbyModificationSetPermissionLevelOptions options) => (Result)Call("set_permission_level", options.Native).AsInt64();
+    }
+
+    public sealed class LobbySearchCopySearchResultByIndexOptions : Options
+    {
+        public LobbySearchCopySearchResultByIndexOptions() : base("Lobby", "LobbySearchCopySearchResultByIndexOptions") { }
+        internal LobbySearchCopySearchResultByIndexOptions(GodotObject native) : base(native) { }
+        public long LobbyIndex { get => GetLong("lobby_index"); set => Set("lobby_index", value); }
     }
 
     public sealed class LobbySearchCopySearchResultByIndexResult : Data
@@ -698,21 +849,73 @@ public static partial class Lobby
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
     }
 
+    public sealed class LobbySearchFindOptions : Options
+    {
+        public LobbySearchFindOptions() : base("Lobby", "LobbySearchFindOptions") { }
+        internal LobbySearchFindOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+    }
+
     public sealed class LobbySearchFindResult : Data
     {
         public LobbySearchFindResult(GDictionary raw) : base(raw) { }
     }
 
+    public sealed class LobbySearchGetSearchResultCountOptions : Options
+    {
+        public LobbySearchGetSearchResultCountOptions() : base("Lobby", "LobbySearchGetSearchResultCountOptions") { }
+        internal LobbySearchGetSearchResultCountOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class LobbySearchRemoveParameterOptions : Options
+    {
+        public LobbySearchRemoveParameterOptions() : base("Lobby", "LobbySearchRemoveParameterOptions") { }
+        internal LobbySearchRemoveParameterOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public ComparisonOp ComparisonOp { get => GetEnum<ComparisonOp>("comparison_op"); set => SetEnum("comparison_op", value); }
+    }
+
+    public sealed class LobbySearchSetLobbyIdOptions : Options
+    {
+        public LobbySearchSetLobbyIdOptions() : base("Lobby", "LobbySearchSetLobbyIdOptions") { }
+        internal LobbySearchSetLobbyIdOptions(GodotObject native) : base(native) { }
+        public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
+    }
+
+    public sealed class LobbySearchSetMaxResultsOptions : Options
+    {
+        public LobbySearchSetMaxResultsOptions() : base("Lobby", "LobbySearchSetMaxResultsOptions") { }
+        internal LobbySearchSetMaxResultsOptions(GodotObject native) : base(native) { }
+        public long MaxResults { get => GetLong("max_results"); set => Set("max_results", value); }
+    }
+
+    public sealed class LobbySearchSetParameterOptions : Options
+    {
+        public LobbySearchSetParameterOptions() : base("Lobby", "LobbySearchSetParameterOptions") { }
+        internal LobbySearchSetParameterOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public Variant Value { get => GetVariant("value"); set => Set("value", value); }
+        public AttributeType ValueType { get => GetEnum<AttributeType>("value_type"); set => SetEnum("value_type", value); }
+        public ComparisonOp ComparisonOp { get => GetEnum<ComparisonOp>("comparison_op"); set => SetEnum("comparison_op", value); }
+    }
+
+    public sealed class LobbySearchSetTargetUserIdOptions : Options
+    {
+        public LobbySearchSetTargetUserIdOptions() : base("Lobby", "LobbySearchSetTargetUserIdOptions") { }
+        internal LobbySearchSetTargetUserIdOptions(GodotObject native) : base(native) { }
+        public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
+    }
+
     public sealed class LobbySearch : Handle
     {
         public LobbySearch(GodotObject native) : base(native) { }
-        public LobbySearchCopySearchResultByIndexResult CopySearchResultByIndex(long lobbyIndex) => new LobbySearchCopySearchResultByIndexResult(Call("copy_search_result_by_index", lobbyIndex).AsGodotDictionary());
-        public Request<LobbySearchFindResult> Find(string? localUserId = null) => new Request<LobbySearchFindResult>(Call("find", localUserId ?? Runtime.LocalProductUserId), d => new LobbySearchFindResult(d));
-        public long GetSearchResultCount() => Call("get_search_result_count").AsInt64();
-        public Result RemoveParameter(string key, ComparisonOp comparisonOp) => (Result)Call("remove_parameter", key, Convert.ToInt64(comparisonOp)).AsInt64();
-        public Result SetLobbyId(string lobbyId) => (Result)Call("set_lobby_id", lobbyId).AsInt64();
-        public Result SetMaxResults(long maxResults) => (Result)Call("set_max_results", maxResults).AsInt64();
-        public Result SetParameter(string key, Variant value, ComparisonOp comparisonOp) => (Result)Call("set_parameter", key, value, Convert.ToInt64(comparisonOp)).AsInt64();
-        public Result SetTargetUserId(string targetUserId) => (Result)Call("set_target_user_id", targetUserId).AsInt64();
+        public LobbySearchCopySearchResultByIndexResult CopySearchResultByIndex(LobbySearchCopySearchResultByIndexOptions options) => new LobbySearchCopySearchResultByIndexResult(Call("copy_search_result_by_index", options.Native).AsGodotDictionary());
+        public Request<LobbySearchFindResult> Find(LobbySearchFindOptions options) => new Request<LobbySearchFindResult>(Call("find", options.Native), d => new LobbySearchFindResult(d));
+        public long GetSearchResultCount(LobbySearchGetSearchResultCountOptions? options = null) => Call("get_search_result_count", (options ?? new LobbySearchGetSearchResultCountOptions()).Native).AsInt64();
+        public Result RemoveParameter(LobbySearchRemoveParameterOptions options) => (Result)Call("remove_parameter", options.Native).AsInt64();
+        public Result SetLobbyId(LobbySearchSetLobbyIdOptions options) => (Result)Call("set_lobby_id", options.Native).AsInt64();
+        public Result SetMaxResults(LobbySearchSetMaxResultsOptions options) => (Result)Call("set_max_results", options.Native).AsInt64();
+        public Result SetParameter(LobbySearchSetParameterOptions options) => (Result)Call("set_parameter", options.Native).AsInt64();
+        public Result SetTargetUserId(LobbySearchSetTargetUserIdOptions options) => (Result)Call("set_target_user_id", options.Native).AsInt64();
     }
 }
