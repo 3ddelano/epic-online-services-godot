@@ -58,6 +58,7 @@ var request = PlayerDataStorage.PlayerDataStorageInterface.ReadFile(new PlayerDa
 | Before | After |
 | --- | --- |
 | `EOS.PlayerDataStorage.WriteFileOptions.written_buffer_length_bytes` | Removed, the offset is kept with the pending request |
+| `file_transfer_progress_callback` signal of `EOSGPlayerDataStorageFileTransferRequest` and `EOSGTitleStorageFileTransferRequest`, which was never emitted | Removed. Progress arrives on the request's `file_transfer_progress` signal |
 | C#: `EOSG.PlayerDataStorage.NewReadFileOptions()`, `NewWriteFileOptions()` and `EOSG.TitleStorage.NewReadFileOptions()` | `new PlayerDataStorage.ReadFileOptions()`, `new PlayerDataStorage.WriteFileOptions()` and `new TitleStorage.ReadFileOptions()` |
 | C#: `ReadFile(Options options)` and `WriteFile(Options options)` returning `FileTransferRequest` | `ReadFile(ReadFileOptions options)` returning `FileTransferRequest<ReadFileResult>`, `WriteFile(WriteFileOptions options)` returning `FileTransferRequest<WriteFileResult>` |
 
