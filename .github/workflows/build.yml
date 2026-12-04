@@ -331,6 +331,14 @@ jobs:
       - name: Check heos smoke test
         run: python scripts/heos_smoke.py --godot ./godot
 
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Check doc snippets
+        run: python scripts/check_doc_snippets.py --godot ./godot --dotnet dotnet
+
   merge-platforms:
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest

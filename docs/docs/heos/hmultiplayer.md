@@ -75,7 +75,14 @@ Read-only. The result of the last public call, `EOS.Result.Success` when it work
 func host_async(settings: Dictionary = {}) -> bool
 ```
 
-Host a game. On ENet it listens on [`enet_port`](#enet_port). On EOS it creates a public lobby and listens for P2P connections from its members.<br /> `settings` keys, all optional:<br /> - `max_players`: `int`, the host included (default [`DEFAULT_MAX_PLAYERS`](#DEFAULT_MAX_PLAYERS))<br /> - `port`: `int`, ENet only (default [`enet_port`](#enet_port))<br /> - `bucket`: `String`, EOS only, the lobby bucket id (default [`DEFAULT_BUCKET`](#DEFAULT_BUCKET))<br /> - `attributes`: `Dictionary` of lobby attributes, EOS only<br /> Returns `true` and emits [`hosted`](#hosted) when the game is hosted.
+Host a game. On ENet it listens on [`enet_port`](#enet_port). On EOS it creates a public lobby and listens for P2P connections from its members.<br /> `settings` keys, all optional:
+
+- `max_players`: `int`, the host included (default [`DEFAULT_MAX_PLAYERS`](#DEFAULT_MAX_PLAYERS))
+- `port`: `int`, ENet only (default [`enet_port`](#enet_port))
+- `bucket`: `String`, EOS only, the lobby bucket id (default [`DEFAULT_BUCKET`](#DEFAULT_BUCKET))
+- `attributes`: `Dictionary` of lobby attributes, EOS only
+
+Returns `true` and emits [`hosted`](#hosted) when the game is hosted.
 
 ### join_async {#join_async}
 

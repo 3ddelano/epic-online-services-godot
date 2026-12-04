@@ -393,7 +393,7 @@ class Page:
 
 
 def render(sources, autoloads, eos):
-    pages = render_heos.load(sources, autoloads)
+    pages = {name: page for name, page in render_heos.load(sources, autoloads).items() if not page.script.owner}
     names = Names(pages, eos)
     return {f"{name}.g.cs": Page(names, page).render() for name, page in sorted(pages.items())}
 

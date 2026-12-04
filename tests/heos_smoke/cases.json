@@ -244,6 +244,76 @@
    "static": true
   },
   {
+   "case": "HEOSLogger.debug",
+   "class": "HEOSLogger",
+   "method": "debug",
+   "args": [
+    "String"
+   ],
+   "returns": "void",
+   "script": "res://addons/epic-online-services-godot/heos/hlog.gd",
+   "inner": "HEOSLogger",
+   "init": [
+    "String"
+   ]
+  },
+  {
+   "case": "HEOSLogger.error",
+   "class": "HEOSLogger",
+   "method": "error",
+   "args": [
+    "String"
+   ],
+   "returns": "void",
+   "script": "res://addons/epic-online-services-godot/heos/hlog.gd",
+   "inner": "HEOSLogger",
+   "init": [
+    "String"
+   ]
+  },
+  {
+   "case": "HEOSLogger.info",
+   "class": "HEOSLogger",
+   "method": "info",
+   "args": [
+    "String"
+   ],
+   "returns": "void",
+   "script": "res://addons/epic-online-services-godot/heos/hlog.gd",
+   "inner": "HEOSLogger",
+   "init": [
+    "String"
+   ]
+  },
+  {
+   "case": "HEOSLogger.verbose",
+   "class": "HEOSLogger",
+   "method": "verbose",
+   "args": [
+    "String"
+   ],
+   "returns": "void",
+   "script": "res://addons/epic-online-services-godot/heos/hlog.gd",
+   "inner": "HEOSLogger",
+   "init": [
+    "String"
+   ]
+  },
+  {
+   "case": "HEOSLogger.warn",
+   "class": "HEOSLogger",
+   "method": "warn",
+   "args": [
+    "String"
+   ],
+   "returns": "void",
+   "script": "res://addons/epic-online-services-godot/heos/hlog.gd",
+   "inner": "HEOSLogger",
+   "init": [
+    "String"
+   ]
+  },
+  {
    "case": "HEcom.checkout_async",
    "class": "HEcom",
    "method": "checkout_async",

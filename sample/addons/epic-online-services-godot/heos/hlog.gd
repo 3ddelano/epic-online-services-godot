@@ -4,6 +4,7 @@
 class_name HLog
 extends RefCounted
 
+## How much the heos classes log. Each level also logs the levels above it
 enum LogLevel {
 	OFF,
 	ERROR,
@@ -29,25 +30,31 @@ static func logger(clazz_name: String) -> HEOSLogger:
 	return HEOSLogger.new(clazz_name)
 
 
-## Used internally by HEOS classes for logging
+## Used internally by HEOS classes for logging. Get one with [method HLog.logger]. A message is printed when its level is at most [member HLog.log_level]
 class HEOSLogger extends RefCounted:
+	## The name printed with each message
 	var clazz_name: String
 
 	func _init(p_clazz_name: String) -> void:
 		clazz_name = p_clazz_name
 
+	## Logs [param msg] at [constant HLog.LogLevel.VERBOSE]
 	func verbose(msg: String) -> void:
 		_log(LogLevel.VERBOSE, msg)
 
+	## Logs [param msg] at [constant HLog.LogLevel.DEBUG]
 	func debug(msg: String) -> void:
 		_log(LogLevel.DEBUG, msg)
 
+	## Logs [param msg] at [constant HLog.LogLevel.INFO]
 	func info(msg: String) -> void:
 		_log(LogLevel.INFO, msg)
 
+	## Logs [param msg] at [constant HLog.LogLevel.WARN]
 	func warn(msg: String) -> void:
 		_log(LogLevel.WARN, msg)
 
+	## Logs [param msg] at [constant HLog.LogLevel.ERROR]
 	func error(msg: String) -> void:
 		_log(LogLevel.ERROR, msg)
 	

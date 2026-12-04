@@ -79,9 +79,9 @@ func _run_case(phase: String, case: Dictionary, manual: Dictionary) -> void:
 	if case.get("autoload", false):
 		target = root.get_node(NodePath("/root/" + case["class"]))
 	elif case.get("static", false):
-		target = load(case.script)
+		target = _script(case)
 	else:
-		target = _instantiate(case.script, case.get("init", []))
+		target = _instantiate(_script(case), case.get("init", []))
 	var args: Array = manual.get("args", {}).get(name, []).duplicate() if manual.get("args", {}).has(name) else case.args.map(_default)
 	var has_result: bool = not case.get("static", false) and &"last_result" in target
 	if has_result:
@@ -157,9 +157,14 @@ func _default(type: String) -> Variant:
 	return null
 
 
-func _instantiate(path: String, init: Array) -> Object:
-	var args: Array = init.map(func(type: String) -> Variant: return _instantiate(_classes[type], []) if _classes.has(type) else _default(type))
-	return load(path).callv(&"new", args)
+func _script(case: Dictionary) -> Script:
+	var script: Script = load(case.script)
+	return script.get_script_constant_map()[case.inner] if case.has("inner") else script
+
+
+func _instantiate(script: Script, init: Array) -> Object:
+	var args: Array = init.map(func(type: String) -> Variant: return _instantiate(load(_classes[type]), []) if _classes.has(type) else _default(type))
+	return script.callv(&"new", args)
 
 
 func _typed_array(element: String) -> Array:

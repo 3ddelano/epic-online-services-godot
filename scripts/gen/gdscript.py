@@ -5,6 +5,7 @@ DECLARATION = re.compile(r"^(?:static\s+)?(signal|var|func|const|enum)\b\s*([A-Z
 ANNOTATION = re.compile(r"^(?:@\w+(?:\([^)]*\))?\s*)+")
 CLASS_NAME = re.compile(r"^class_name\s+(\w+)(?:\s+extends\s+(\S+))?")
 EXTENDS = re.compile(r"^extends\s+(\S+)")
+INNER_CLASS = re.compile(r"^class\s+(\w+)(?:\s+extends\s+([^:\s]+))?\s*:\s*$")
 DOC_TAG = re.compile(r"^@(deprecated|experimental|tutorial)\b(?:\([^)]*\))?:?\s*(.*)$")
 OPENERS = "([{"
 CLOSERS = {")": "(", "]": "[", "}": "{"}
@@ -50,6 +51,8 @@ class Script:
     extends: str
     doc: Doc
     members: list
+    inner: list = field(default_factory=list)
+    owner: str = None
 
     def public(self, kind=None):
         return [m for m in self.members if not m.name.startswith("_") and kind in (None, m.kind)]
@@ -211,6 +214,7 @@ def parse(text, path):
     members = []
     class_name = extends = None
     class_doc = Doc([], 1)
+    inner_classes = []
     pending = []
     pending_line = 0
     header = True
@@ -239,6 +243,20 @@ def parse(text, path):
             i += 1
             continue
         header = False
+        inner = INNER_CLASS.match(code)
+        if inner:
+            end = i + 1
+            while end < len(lines) and (lines[end][:1] in ("\t", " ") or not lines[end].strip()):
+                end += 1
+            body = "\n".join(line[1:] if line[:1] == "\t" else line.lstrip(" ") for line in lines[i + 1:end])
+            script = parse(body, path)
+            script.class_name, script.extends = inner.group(1), inner.group(2)
+            script.doc = _doc(pending, pending_line, path) if pending else Doc([], i + 1)
+            _shift(script, i + 1)
+            inner_classes.append(script)
+            pending = []
+            i = end
+            continue
         decl = DECLARATION.match(code)
         start = i
         codes, comment, i = _statement(lines, start, code, path)
@@ -266,4 +284,15 @@ def parse(text, path):
             members += [Member("const", v.name, f"const {v.name} = {v.value}", v.doc, start + 1) for v in member.values]
         else:
             members.append(member)
-    return Script(path, class_name, extends, class_doc, members)
+    script = Script(path, class_name, extends, class_doc, members, inner_classes)
+    for inner in inner_classes:
+        inner.owner = class_name
+    return script
+
+
+def _shift(script, offset):
+    for member in script.members:
+        member.line += offset
+        member.doc.line += offset
+        for value in member.values:
+            value.doc.line += offset

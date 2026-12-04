@@ -17,7 +17,7 @@ CLANG_FORMAT_VERSION = "16.0.2"
 CLANG_FORMAT_FILES = re.compile(r"\.(c|h|cc|cpp|cxx|c\+\+|hh|hpp|hxx|h\+\+|inl|ipp|tcc|tpp|cu|cuh)$")
 DETAIL_LIMIT = 1200
 LINT = ["comments", "gdscript-types", "clang-format", "unit-tests", "gen", "csharp"]
-NATIVE = ["build", "api", "conformance", "heos-smoke"]
+NATIVE = ["build", "api", "conformance", "heos-smoke", "doc-snippets"]
 CI_JOBS = {
     "comments": "Lint / No comments (ratchet)",
     "gdscript-types": "Lint / Typed heos GDScript",
@@ -29,10 +29,11 @@ CI_JOBS = {
     "api": "Builds / Public API and conformance",
     "conformance": "Builds / Public API and conformance",
     "heos-smoke": "Builds / Public API and conformance",
+    "doc-snippets": "Builds / Public API and conformance",
 }
 COMMANDS = {
     "lint": "run the Lint workflow's checks and the generated-bindings check (default)",
-    "all": "lint, then build the plugin and run the public API, conformance and heos smoke checks",
+    "all": "lint, then build the plugin and run the public API, conformance, heos smoke and doc snippet checks",
     "run": "run the named checks: run <check> [<check> ...]",
     "fix": "apply the automatic fixes: clang-format and regenerated bindings",
     "list": "list the checks, the CI job each mirrors, and whether it can run here",
@@ -277,6 +278,23 @@ def check_heos_smoke(opts):
                   "fix the heos method, or list it in tests/heos_smoke/manual.json: skip with a reason, or an expected failure with its issue")
 
 
+def check_doc_snippets(opts):
+    godot = find_godot(opts["godot"])
+    if godot is None:
+        return result("doc-snippets", "skip", "Godot not found", "", 0, f"{TOOL} run doc-snippets --godot <path to godot 4.7>")
+    dotnet = find_dotnet()
+    command = [sys.executable, "scripts/check_doc_snippets.py", "--godot", godot]
+    command += ["--dotnet", dotnet] if dotnet else ["--no-csharp"]
+    code, output, seconds = run(command, timeout=900)
+    last = output.splitlines()[-1] if output else ""
+    if code != 0:
+        return result("doc-snippets", "fail", last or "doc snippet check failed", tail(output, 40), seconds,
+                      "fix the snippet in docs/docs, or mark one that is not meant to compile with ```gdscript no-check")
+    if not dotnet:
+        return result("doc-snippets", "skip", "C# snippets not compiled: dotnet not found", "", seconds, "install the .NET 8 SDK")
+    return result("doc-snippets", "pass", last, "", seconds)
+
+
 CHECKS = {
     "comments": check_comments,
     "gdscript-types": check_gdscript_types,
@@ -288,6 +306,7 @@ CHECKS = {
     "api": check_api,
     "conformance": check_conformance,
     "heos-smoke": check_heos_smoke,
+    "doc-snippets": check_doc_snippets,
 }
 
 
@@ -301,7 +320,7 @@ def run_checks(names, opts):
             for name, res in zip(parallel, pool.map(lambda n: CHECKS[n](opts), parallel)):
                 results[name] = res
     for name in sequential:
-        if name in ("api", "conformance", "heos-smoke") and results.get("build", {}).get("status") == "fail":
+        if name in ("api", "conformance", "heos-smoke", "doc-snippets") and results.get("build", {}).get("status") == "fail":
             results[name] = result(name, "skip", "the build failed", "", 0, "fix the build first")
             continue
         progress(f"running {name}")
@@ -341,7 +360,7 @@ def report(results, opts, command):
     if failed:
         hints.append(f"Run `{TOOL} run {failed[0]['name']}` to recheck one check after fixing")
     elif command == "lint":
-        hints.append(f"Run `{TOOL} all` to also build and run the API, conformance and heos smoke checks")
+        hints.append(f"Run `{TOOL} all` to also build and run the API, conformance, heos smoke and doc snippet checks")
     if hints:
         lines += toon_list("help", hints)
     print("\n".join(lines))
@@ -367,7 +386,7 @@ def command_help(command):
         lines += toon_list("flags", [
             "--full: show untruncated failure output",
             "--base <ref>: branch to compare against for the comment baseline and breaking API changes (default origin/main)",
-            "--godot <path>: Godot 4.7 binary for api, conformance and heos-smoke (default $EOSG_GODOT, then godot4.7 on PATH)",
+            "--godot <path>: Godot 4.7 binary for api, conformance, heos-smoke and doc-snippets (default $EOSG_GODOT, then godot4.7 on PATH)",
             "--title <text>: PR title for the breaking-change check (default the last commit's subject)",
         ])
         lines += toon_list("examples", [f"{TOOL}", f"{TOOL} run clang-format gen", f"{TOOL} all --godot ~/bin/godot4.7"])
@@ -390,6 +409,7 @@ def list_checks():
         "api": find_godot(None) is not None,
         "conformance": find_godot(None) is not None,
         "heos-smoke": find_godot(None) is not None,
+        "doc-snippets": find_godot(None) is not None,
     }
     for name in CHECKS:
         rows.append({"name": name, "ci_job": CI_JOBS[name], "runs_here": "yes" if availability.get(name, True) else "no",

@@ -1,6 +1,6 @@
 ---
 title: HLog
-sidebar_position: 24
+sidebar_position: 25
 ---
 
 # HLog
@@ -45,3 +45,5 @@ enum LogLevel {
 	VERBOSE,
 }
 ```
+
+How much the heos classes log. Each level also logs the levels above it

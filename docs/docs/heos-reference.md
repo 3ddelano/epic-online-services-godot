@@ -31,6 +31,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | --- | --- |
 | [HAchievementData](./heos/hachievementdata.md) | Achievement data from Epic Online Services |
 | [HCredentials](./heos/hcredentials.md) | Credentials required by Epic Online Services. Get these values from the [Dev Portal](https://dev.epicgames.com/portal/en-US/).<br /> [`HPlatform.setup_eos_async()`](./heos/hplatform.md#setup_eos_async) reads them from the `eosg/credentials/*` Project Settings when no [`HCredentials`](./heos/hcredentials.md) is passed. See [`from_project_settings()`](./heos/hcredentials.md#from_project_settings) |
+| [HEOSLogger](./heos/heoslogger.md) | Used internally by HEOS classes for logging. Get one with [`HLog.logger()`](./heos/hlog.md#logger). A message is printed when its level is at most [`HLog.log_level`](./heos/hlog.md#log_level) |
 | [HEntitlement](./heos/hentitlement.md) | An entitlement the local user owns, returned by [`HEcom.get_entitlements_async()`](./heos/hecom.md#get_entitlements_async) |
 | [HExternalAccount](./heos/hexternalaccount.md) | An external account linked to a product user, returned by `HAuth` |
 | [HLeaderboard](./heos/hleaderboard.md) | A leaderboard definition, returned by `HLeaderboards.get_leaderboard_definitions_async` |

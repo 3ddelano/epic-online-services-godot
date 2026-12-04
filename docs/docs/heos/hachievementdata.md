@@ -146,3 +146,5 @@ Get the appropriate icon URL based on whether the achievement is unlocked or not
 ```gdscript
 func update_stat(p_stat: Dictionary) -> void
 ```
+
+Replaces the stat threshold in [`stats`](#stats) that has the same `name` as `p_stat`, or adds `p_stat`. [`HAchievements`](./hachievements.md) calls it when it reads the player's progress

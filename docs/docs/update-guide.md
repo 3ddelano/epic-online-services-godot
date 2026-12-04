@@ -325,7 +325,8 @@ Each of them now also has `add_notify_*` and `remove_notify_*` in `eos.gd` and C
 
 ```gdscript
 var ids := EOS.Platform.PlatformInterface.get_notification_ids()
-EOS.Lobby.LobbyInterface.remove_notify_lobby_update_received(ids.lobby_interface_lobby_update_received)
+var default_id: int = ids.lobby_interface_lobby_update_received
+EOS.Lobby.LobbyInterface.remove_notify_lobby_update_received(default_id)
 var my_id := EOS.Lobby.LobbyInterface.add_notify_lobby_update_received()
 ```
 
@@ -584,7 +585,7 @@ EOS.Friends.FriendsInterface.query_friends(opts)
 var ret: Dictionary = await IEOS.friends_interface_query_friends_callback
 
 # After
-var opts = EOS.Friends.QueryFriendsOptions.new()
+var opts := EOS.Friends.QueryFriendsOptions.new()
 var ret: Dictionary = await EOS.Friends.FriendsInterface.query_friends(opts).completed
 ```
 
