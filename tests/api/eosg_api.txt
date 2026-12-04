@@ -1502,7 +1502,7 @@ func HLobby.rtc_send_data(data: Variant) -> bool
 func HLobby.rtc_send_data_raw(data: PackedByteArray) -> bool
 func HLobby.update_async() -> bool
 func HLobbyMember.get_attribute(key: String) -> Variant
-func HLobbyMember.get_lobby() -> HLobby
+func HLobbyMember.get_lobby() -> BaseClass
 func HLobbyMember.is_hard_muted() -> bool
 func HLobbyMember.is_muted() -> bool
 func HLobbyMember.is_owner() -> bool
