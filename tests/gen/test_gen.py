@@ -110,6 +110,10 @@ class HeosDocTest(unittest.TestCase):
     def test_unregistered_script_without_class_name_fails(self):
         self.assertDocError("hgadget.gd", "class_name HGadget\n", "", "neither a class_name script nor an autoload")
 
+    def test_autoloads_are_read_from_calls_and_tables(self):
+        text = 'add_autoload_singleton("HWidgets", "res://addons/epic-online-services-godot/heos/hwidgets.gd")\nvar _autoloads: Dictionary = {\n\t"HGadgets": "res://addons/epic-online-services-godot/heos/hgadgets.gd",\n}\n'
+        self.assertEqual(render_heos.read_autoloads(text), {"hwidgets.gd": "HWidgets", "hgadgets.gd": "HGadgets"})
+
     def test_page_needs_a_class_description(self):
         self.assertDocError("hgadget.gd", "## A gadget made by [signal HWidgets.changed]\n", "", "heos/hgadget.gd: add a ## class description")
 

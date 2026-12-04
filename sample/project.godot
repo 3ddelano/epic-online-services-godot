@@ -71,6 +71,7 @@ enabled=PackedStringArray("res://addons/epic-online-services-godot/plugin.cfg")
 
 multiplayer/transport=1
 multiplayer/eos_socket_name="EOSGSAMPLE"
+editor/registered_autoloads=PackedStringArray("EOSGRuntime", "HPlatform", "HAuth", "HAchievements", "HFriends", "HStats", "HLeaderboards", "HLobbies", "HP2P", "HSessions", "HPresence", "HStorage", "HMultiplayer", "HEcom", "HUI")
 
 [global_group]
 

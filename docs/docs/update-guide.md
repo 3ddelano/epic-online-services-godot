@@ -6,6 +6,9 @@ Follow these steps to update to a newer version of the plugin:
 2. Delete the `res://addons/epic-online-services-godot` folder.
 3. Now you can install the newer version using any of the methods described in [Installation](/docs/installation) section
 4. After installing, enable the plugin and restart the Editor.
+
+If you replace the addon files without disabling the plugin, the plugin registers the autoloads added in the new version (`HPresence`, `HStorage`, `HMultiplayer`, `HEcom` and `HUI` in 3.1.0) the next time the Editor loads it. It adds them after your own autoloads and keeps their order. It remembers which autoloads it added in the `eosg/editor/registered_autoloads` Project Setting, so an `H*` autoload you removed yourself stays removed.
+
 ## Deprecated names
 
 These names still work and forward to the new ones, so existing games keep running. Move to the new names; the old ones will be removed in a later major version.
