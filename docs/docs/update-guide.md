@@ -9,7 +9,9 @@ Follow these steps to update to a newer version of the plugin:
 
 If you replace the addon files without disabling the plugin, the plugin registers the autoloads added in the new version (`HPresence`, `HStorage`, `HMultiplayer`, `HEcom` and `HUI` in 3.1.0) the next time the Editor loads it. It adds them after your own autoloads and keeps their order. It remembers which autoloads it added in the `eosg/editor/registered_autoloads` Project Setting, so an `H*` autoload you removed yourself stays removed.
 
-## Deprecated names
+Each version's section lists what changed since the version before it. When you skip versions, follow the sections of every version after the one you have.
+
+## Deprecated names in 3.1.0
 
 These names still work and forward to the new ones, so existing games keep running. Move to the new names; the old ones will be removed in a later major version.
 
@@ -23,7 +25,9 @@ These names still work and forward to the new ones, so existing games keep runni
 | `HAchievements.get_all_achievements_async()` | `HAchievements.get_achievement_definitions_async()` |
 | `HAchievements.achievement_unlocked(data: Dictionary)` | `HAchievements.unlocked(achievement_id: String, unlock_time: int)` |
 
-## Breaking changes
+## Breaking changes in 3.1.0
+
+Updating from 3.0.0 to 3.1.0.
 
 ### HSessions returns `HSession` objects
 
@@ -104,7 +108,7 @@ Every public member of the `H*` autoloads and objects now has a static type, so 
 | `HLobby.attributes`, `HLobbyMember.attributes`, `HAchievementData.stats` were untyped arrays | `Array[Dictionary]` |
 | `HLobbyMember.rtc_state` was untyped | `Dictionary` |
 | `HLobby.is_owner(product_user_id)`, `HSessions.join_async(..., presence_enabled)` and the `visibility` argument of `HLobby.add_attribute()`, `add_current_member_attribute()` and `make_attribute()` were untyped | `String`, `bool` and `EOS.Lobby.LobbyAttributeVisibility` |
-| `HAuth.get_external_accounts_async()`, `HFriends.get_friends_async()`, `HStats.get_stats_async()` and `HLeaderboards.get_leaderboard_definitions_async()` / `get_leaderboard_records_async()` returned `Array` | Return `Array[Dictionary]` |
+| `HAuth.get_external_accounts_async()`, `HFriends.get_friends_async()`, `HStats.get_stats_async()` and `HLeaderboards.get_leaderboard_definitions_async()` / `get_leaderboard_records_async()` returned `Array` | Return `Array[HExternalAccount]`, `Array[HUserInfo]`, `Array[HStat]`, `Array[HLeaderboard]` and `Array[HLeaderboardRecord]`, see [heos queries return typed objects](#heos-queries-return-typed-objects) |
 
 ### heos actions return `bool` and report failures in one place
 
@@ -552,6 +556,10 @@ These members had no EOS SDK counterpart and are removed from `eos.gd` and the C
 ### Android exports
 
 The plugin now sets up Android exports itself (see [Initialization on Android](/docs/topics/initialization#initialization-on-android)). If you added the EOS SDK to `res://android/build` by hand for an older version, delete the `res://android` folder, install the Android build template again, and set **Client ID** under **Epic Online Services** in your Android export preset.
+
+## Breaking changes in 3.0.0
+
+Updating from 2.x to 3.0.0.
 
 ### EOS SDK 1.20.1.2
 

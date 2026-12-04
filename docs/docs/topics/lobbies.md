@@ -227,7 +227,8 @@ A failed call returns `false`, `null` or an empty array. `last_result` on `HLobb
 
 - `EOS.Result.InvalidUser`: no player is logged in.
 - `EOS.Result.LobbyNotOwner`: a call only the owner can make, like `destroy_async()` or `kick_async()`.
-- `EOS.Result.InvalidState`: the `HLobby` is not a lobby the player is in, for example a search result or a lobby that emitted `left`.
+- `EOS.Result.NotFound`: the player is not in the lobby, for example a search result they haven't joined. Owner-only calls on it fail with `LobbyNotOwner` first.
+- `EOS.Result.InvalidState`: the `HLobby` emitted `left`, so `is_valid()` is `false`.
 - `EOS.Result.LobbyLobbyAlreadyExists` or `EOS.Result.LobbyTooManyPlayers` when joining.
 
 ## Reference

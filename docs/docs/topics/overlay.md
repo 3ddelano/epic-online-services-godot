@@ -25,7 +25,7 @@ if not HUI.is_friends_visible():
 
 ## When a call fails
 
-A failed call returns `false`, `HUI.last_result` holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HUI.show_friends_async"`). Calls made before `HPlatform.setup_eos_async()` fail with `EOS.Result.NotConfigured`.
+A failed call returns `false`, `HUI.last_result` holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HUI.show_friends_async"`). Before `HPlatform.setup_eos_async()`, the toggle key and notification calls fail with `EOS.Result.NotConfigured`, and the friends list calls with `EOS.Result.InvalidUser`, as nobody can be logged in yet.
 
 ## Reference
 

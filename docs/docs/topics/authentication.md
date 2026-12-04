@@ -58,8 +58,9 @@ After an Epic account login, `HAuth` also logs the player in to Epic Game Servic
 
 An anonymous login uses the device id, which is stored for the user account of the computer. Two copies of the game on one computer therefore log in as the same player and can't see each other as two players in a lobby. To test with two players on one computer, use the Dev Auth Tool:
 
-1. Run the Dev Auth Tool from the EOS SDK (`SDK/Tools/EOS_DevAuthTool`) on port `4545` and log in to two Epic accounts in it, with the credential names `Player1` and `Player2`.
-2. Log in each copy of the game with its own credential:
+1. Get the Dev Auth Tool. It is not part of the plugin: it comes with the EOS SDK, which you download from the [Developer Portal](https://dev.epicgames.com/portal). In the download, unzip `EOS_DevAuthTool-<platform>-<version>.zip` from the `SDK/Tools` folder. See Epic's [Developer Authentication Tool](https://dev.epicgames.com/docs/epic-online-services/accounts-and-social/eos-epic-account-services/developer-authentication-tool) page.
+2. Run it, start it on port `4545`, and log in to two Epic accounts in it, with the credential names `Player1` and `Player2`. The Epic accounts need the [Epic Account Services setup](../getting-started.md#6-optional-log-in-with-epic-accounts) like any Epic account login.
+3. Log in each copy of the game with its own credential:
 
 ```gdscript
 var credential := "Player2" if "--player2" in OS.get_cmdline_user_args() else "Player1"
