@@ -525,6 +525,7 @@ class HLogMessage extends BaseClass
 class HP2PPacketQueueInfo extends BaseClass
 class HP2PPortRange extends BaseClass
 class HPresenceInfo extends BaseClass
+class HSession extends BaseClass
 class HStat extends BaseClass
 class HStorageFile extends BaseClass
 class HUserInfo extends BaseClass
@@ -1570,6 +1571,21 @@ func HLog.HEOSLogger.error(msg: String) -> void
 func HLog.HEOSLogger.info(msg: String) -> void
 func HLog.HEOSLogger.verbose(msg: String) -> void
 func HLog.HEOSLogger.warn(msg: String) -> void
+func HSession.destroy_async() -> bool
+func HSession.end_async() -> bool
+func HSession.get_attribute(key: String) -> Dictionary
+func HSession.get_attribute_value(key: String, default: Variant = null) -> Variant
+func HSession.invite_async(product_user_id: String) -> bool
+func HSession.is_active() -> bool
+func HSession.is_owner(product_user_id: String = null) -> bool
+func HSession.leave_async() -> bool
+func HSession.refresh_async() -> bool
+func HSession.register_players_async(product_user_ids: Array) -> bool
+func HSession.remove_attribute(key: String) -> bool
+func HSession.set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions.SessionAttributeAdvertisementType = 1) -> bool
+func HSession.start_async() -> bool
+func HSession.unregister_players_async(product_user_ids: Array) -> bool
+func HSession.update_async() -> bool
 func IEOS.achievements_interface_add_notify_achievements_unlocked_v2(_unnamed_arg0: RefCounted) -> int
 func IEOS.achievements_interface_copy_achievement_definition_v2_by_achievement_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.achievements_interface_copy_achievement_definition_v2_by_index(_unnamed_arg0: RefCounted) -> Dictionary
@@ -2088,12 +2104,17 @@ func heos/hpresence.gd.set_data_async(data: Dictionary) -> bool
 func heos/hpresence.gd.set_rich_text_async(text: String) -> bool
 func heos/hpresence.gd.set_status_async(status: EOS.Presence.Status) -> bool
 func heos/hsessions.gd.create_search(opts: RefCounted) -> EOSGSessionSearch
-func heos/hsessions.gd.create_session(opts: RefCounted) -> EOSGSessionModification
-func heos/hsessions.gd.get_active_session(p_session_name: String) -> EOSGActiveSession
-func heos/hsessions.gd.join_async(session: EOSGSessionDetails, session_name: String, presence_enabled: bool = false) -> bool
+func heos/hsessions.gd.create_session_async(session_name: String, settings: Dictionary = null) -> HSession
+func heos/hsessions.gd.get_session(session_name: String) -> HSession
+func heos/hsessions.gd.get_session_by_invite_id(invite_id: String) -> HSession
+func heos/hsessions.gd.join_async(session: HSession, session_name: String, presence_enabled: bool = false) -> HSession
+func heos/hsessions.gd.join_by_invite_async(invite_id: String, session_name: String, presence_enabled: bool = false) -> HSession
+func heos/hsessions.gd.query_invites_async() -> Array
 func heos/hsessions.gd.search_async(session_search: EOSGSessionSearch) -> Array
 func heos/hsessions.gd.search_by_attribute_async(attributes: Variant) -> Array
-func heos/hsessions.gd.update_session_async(p_session: EOSGSessionModification) -> bool
+func heos/hsessions.gd.search_by_bucket_id_async(bucket_id: String) -> Array
+func heos/hsessions.gd.search_by_product_user_id_async(product_user_id: String) -> Array
+func heos/hsessions.gd.search_by_session_id_async(session_id: String) -> Array
 func heos/hstats.gd.get_stats_async(product_user_id: String = "", stat_names: Array = null) -> Array
 func heos/hstats.gd.ingest_async(stats: Dictionary) -> bool
 func heos/hstats.gd.ingest_stat_async(stat_name: String, ingest_amount: int) -> bool
@@ -2126,6 +2147,8 @@ signal HLobby.lobby_owner_changed()
 signal HLobby.lobby_updated()
 signal HLobby.rtc_data_received(data: PackedByteArray, participant_id: String)
 signal HLobbyMember.rtc_state_updated()
+signal HSession.left()
+signal HSession.updated()
 signal IEOS.achievements_interface_achievements_unlocked_v2(callback_data: Dictionary)
 signal IEOS.anticheat_client_interface_client_integrity_violated(callback_data: Dictionary)
 signal IEOS.anticheat_client_interface_message_to_peer(callback_data: Dictionary)
@@ -2211,6 +2234,7 @@ signal heos/hplatform.gd.operation_failed(operation: String, result_code: EOS.Re
 signal heos/hplatform.gd.platform_created()
 signal heos/hplatform.gd.platform_initialized()
 signal heos/hpresence.gd.presence_changed(epic_account_id: String)
+signal heos/hsessions.gd.session_invite_received(invite_id: String, target_user_id: String)
 signal heos/hstorage.gd.transfer_progressed(file_name: String, bytes_transferred: int, total_bytes: int)
 static func EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: RefCounted = null) -> int
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id(options: RefCounted) -> Dictionary
@@ -3530,6 +3554,23 @@ var HPresenceInfo.product_name: String
 var HPresenceInfo.product_version: String
 var HPresenceInfo.rich_text: String
 var HPresenceInfo.status: EOS.Presence.Status
+var HSession.allow_invites: bool
+var HSession.allow_join_in_progress: bool
+var HSession.allowed_platform_ids: Array
+var HSession.attributes: Array
+var HSession.bucket_id: String
+var HSession.host_address: String
+var HSession.last_result: EOS.Result
+var HSession.max_players: int
+var HSession.open_slots: int
+var HSession.owner_product_user_id: String
+var HSession.owner_server_client_id: String
+var HSession.permission_level: EOS.Sessions.OnlineSessionPermissionLevel
+var HSession.registered_players: Array
+var HSession.sanctions_enabled: bool
+var HSession.session_id: String
+var HSession.session_name: String
+var HSession.state: EOS.Sessions.OnlineSessionState
 var HStat.end_time: int
 var HStat.name: String
 var HStat.product_user_id: String

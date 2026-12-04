@@ -21,6 +21,39 @@ These names still work and forward to the new ones, so existing games keep runni
 
 ## Breaking changes
 
+### HSessions returns `HSession` objects
+
+`HSessions` passed the SDK handles (`EOSGSessionModification`, `EOSGSessionDetails`, `EOSGActiveSession`) through and could not start, end, leave or destroy a session or register players. It now works like `HLobbies`: sessions are `HSession` objects with their info, attributes, `update_async()`, `start_async()`, `end_async()`, `register_players_async()`, `unregister_players_async()`, `invite_async()`, `refresh_async()`, `leave_async()`, `destroy_async()` and the `updated` and `left` signals. Searches return an `Array[HSession]`, empty when nothing matches or the search failed. See [Sessions](/docs/topics/sessions).
+
+```gdscript
+# Before
+var opts := EOS.Sessions.CreateSessionModificationOptions.new()
+opts.session_name = "Match"
+opts.bucket_id = "deathmatch"
+opts.max_players = 4
+var mod := HSessions.create_session(opts)
+var attr := EOS.Sessions.SessionModificationAddAttributeOptions.new()
+attr.key = "map"
+attr.value = "desert"
+attr.value_type = EOS.AttributeType.String
+attr.advertisement_type = EOS.Sessions.SessionAttributeAdvertisementType.Advertise
+mod.add_attribute(attr)
+await HSessions.update_session_async(mod)
+
+# After
+var session := await HSessions.create_session_async("Match", {bucket_id = "deathmatch", max_players = 4, attributes = {map = "desert"}})
+```
+
+| Before | After |
+| --- | --- |
+| `HSessions.create_session(opts) -> EOSGSessionModification`, then `HSessions.update_session_async(modification) -> bool` | Removed. `HSessions.create_session_async(session_name, settings) -> HSession` |
+| `HSessions.update_session_async(modification) -> bool` on a created session | Removed. `HSession.set_attribute()`, `remove_attribute()` or its settings, then `HSession.update_async() -> bool` |
+| `HSessions.get_active_session(session_name) -> EOSGActiveSession` | Removed. `HSessions.get_session(session_name) -> HSession` |
+| `HSessions.join_async(session: EOSGSessionDetails, session_name, presence_enabled) -> bool` | `HSessions.join_async(session: HSession, session_name, presence_enabled) -> HSession` |
+| `HSessions.search_by_attribute_async(attributes)` returned an `Array` of `EOSGSessionDetails` or `null` | Returns `Array[HSession]`, empty on failure |
+| `HSessions.search_async(session_search)` returned an `Array` of `EOSGSessionDetails` or `null` | Returns `Array[HSession]`, empty on failure |
+| `EOS.Sessions.SessionsInterface.register_players()` and the other calls `HSessions` did not wrap | `HSession.register_players_async()`, `unregister_players_async()`, `start_async()`, `end_async()`, `leave_async()`, `destroy_async()`, `invite_async()` |
+
 ### heos queries return typed objects
 
 Stats, leaderboards, user info, external accounts and the `HP2P` getters return objects instead of Dictionaries, so the editor autocompletes them and a typo fails when the script loads. Reading a field with a dot (`info.display_name`) keeps working with the same names, except on leaderboard records (below). What breaks is using the result as a Dictionary: `result["key"]`, `result.get("key")`, `result.has("key")`, `result.keys()`, iterating over it, `result.is_empty()`, and comparing with `{}`. A query that fails returns `null` (or an empty array) instead of an empty Dictionary, and the result code is in `last_result` instead of a `result_code` key.
@@ -60,7 +93,6 @@ Every public member of the `H*` autoloads and objects now has a static type, so 
 | --- | --- |
 | `HLobbies.search_by_product_user_id_async()`, `search_by_attribute_async()`, `search_by_lobby_id_async()`, `search_by_bucket_id_async()`, `search_async()` returned an `Array` or `null` | Return `Array[HLobby]`, empty on failure |
 | `HLobbies.query_invites_async()` returned an `Array` or `null` | Returns `Array[String]`, empty on failure |
-| `HSessions.search_by_attribute_async()`, `search_async()` returned an `Array` or `null` | Return `Array[EOSGSessionDetails]`, empty on failure |
 | `HLobbies.max_search_results`, `presence_enabled`, `local_rtc_options` were untyped | `int`, `bool`, `Dictionary` |
 | `HSessions.max_search_results` was untyped | `int` |
 | `HPlatform.task_network_timeout_seconds = null` | `HPlatform.task_network_timeout_seconds = 0.0` (the SDK default) |

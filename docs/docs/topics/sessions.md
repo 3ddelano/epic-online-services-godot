@@ -1,0 +1,64 @@
+# Sessions
+
+A session advertises a game, often one on a dedicated server, so players can find and join it. The `HSessions` autoload creates, searches and joins sessions, and returns each one as an `HSession`. Use a lobby (`HLobbies`) instead when players gather and chat before a match; use a session when players find a game by its attributes and connect to its `host_address`.
+
+Set up the platform and log in first (see [Initialization](./initialization.md)). A dedicated server uses `HPlatform.is_server` and no login.
+
+## Create a session
+
+```gdscript
+var session := await HSessions.create_session_async("Match", {
+	max_players = 8,
+	bucket_id = "deathmatch",
+	host_address = "203.0.113.5:7777",
+	attributes = {map = "desert", ranked = true},
+})
+if not session:
+	printerr("Create failed: ", EOS.result_str(HSessions.last_result))
+```
+
+The first argument is the session's local name, which the local game uses to find it again with `HSessions.get_session("Match")`. The settings and their defaults are listed in [`HSessions.create_session_async()`](../heos/hsessions.md#create_session_async).
+
+## Find and join
+
+```gdscript
+var sessions := await HSessions.search_by_bucket_id_async("deathmatch")
+var desert := await HSessions.search_by_attribute_async({key = "map", value = "desert"})
+var with_room := await HSessions.search_by_attribute_async({key = EOS.Sessions.SEARCH_MINSLOTSAVAILABLE, value = 1, comparison = EOS.ComparisonOp.GreaterThanOrEqual})
+
+if sessions:
+	var session := await HSessions.join_async(sessions[0], "Match")
+	if session:
+		connect_to(session.host_address)
+```
+
+A search returns `HSession` search results with the session's info and attributes (`get_attribute_value("map")`). `join_async()` returns a new `HSession` for the joined session. `search_by_session_id_async()` and `search_by_product_user_id_async()` find a known session or the sessions a registered player is in.
+
+## Run a match
+
+The owner changes the session, and every player in it can start, end and leave it:
+
+```gdscript
+await session.register_players_async([product_user_id])
+await session.start_async()
+
+session.set_attribute("map", "snow")
+session.max_players = 10
+await session.update_async()
+
+await session.end_async()
+await session.destroy_async()
+```
+
+- `register_players_async()` and `unregister_players_async()` track who is in the game, e.g. when players connect to and leave your server. Registered players fill `open_slots` and can be found with `search_by_product_user_id_async()`.
+- `start_async()` and `end_async()` move `state` to `InProgress` and `Ended`. Players can join a started session only if `allow_join_in_progress` is `true`.
+- `update_async()` sends attribute changes and the current `bucket_id`, `max_players`, `permission_level`, `allow_join_in_progress`, `allow_invites` and `host_address`.
+- `leave_async()` leaves the session; for the owner it destroys it. `destroy_async()` is owner-only. Both emit `left`.
+
+EOS doesn't tell other players when the owner updates a session. Call `session.refresh_async()` to read it again, e.g. before showing it or when the game server tells players something changed. It emits `updated`.
+
+## Invites
+
+`session.invite_async(product_user_id)` invites a player. Their game gets `HSessions.session_invite_received(invite_id, target_user_id)` and joins with `HSessions.join_by_invite_async(invite_id, "Match")`, or looks at the session first with `HSessions.get_session_by_invite_id(invite_id)`. EOS doesn't send the notification to every player (a player signed in with `HAuth.login_anonymous_async()` didn't get it), so also call `HSessions.query_invites_async()` for the invite ids.
+
+A failed call returns `false`, `null` or an empty array, `last_result` on `HSessions` or the `HSession` holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HSession.start_async"`).

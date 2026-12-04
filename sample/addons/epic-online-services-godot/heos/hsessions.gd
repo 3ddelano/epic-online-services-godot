@@ -1,5 +1,16 @@
-## Autoload that creates, updates, searches and joins sessions.
+## Autoload that creates, searches and joins sessions, which it returns as [HSession] objects, and handles session invites.
 extends Node
+
+
+#region Signals
+
+## Emitted when the local user receives a session invite.[br]
+## [param invite_id] is passed to [method join_by_invite_async] or [method get_session_by_invite_id].[br]
+## [param target_user_id] is the product user id of the player who sent the invite.[br]
+## EOS doesn't send this to every player: in testing a player signed in with [code]HAuth.login_anonymous_async()[/code] never got it, so also call [method query_invites_async].
+signal session_invite_received(invite_id: String, target_user_id: String)
+
+#endregion
 
 
 #region Public vars
@@ -7,107 +18,174 @@ extends Node
 ## Result of the last call on HSessions that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
-## The maximum number of sessions to return in [method search_by_attribute_async]
+## The maximum number of sessions to return in search calls, except [method create_search] and [method search_async]
 var max_search_results: int = 25
 
 #endregion
 
 
-#region Private vars 
+#region Private vars
+
+const _SESSION_SETTING_KEYS: Array[String] = ["max_players", "bucket_id", "permission_level", "allow_join_in_progress", "allow_invites", "presence_enabled", "sanctions_enabled", "allowed_platform_ids", "host_address", "session_id", "attributes"]
 
 var _log := HLog.logger("HSessions")
+
+var _sessions: Dictionary = {}
+
+#endregion
+
+
+#region Built-in methods
+
+func _ready() -> void:
+	IEOS.sessions_interface_session_invite_received.connect(_on_session_invite_received)
+	IEOS.sessions_interface_leave_session_requested.connect(_on_leave_session_requested)
 
 #endregion
 
 
 #region Public methods
 
-## Create a session modification for a new session. Returns [EOSGSessionModification] or [code]null[/code]. Pass it to [method update_session_async] to create the session
-func create_session(opts: EOS.Sessions.CreateSessionModificationOptions) -> EOSGSessionModification:
-	_log.debug("Creating session...")
-	var ret: Dictionary = EOS.Sessions.SessionsInterface.create_session_modification(opts)
-	if not EOS.is_success(ret):
-		_log.error("Failed to create session: %s" % EOS.result_str(ret))
-		HUtil._report_result(self, "HSessions.create_session", ret.result_code)
+## Create a session and join it. Returns [HSession] or [code]null[/code].[br]
+## [param session_name] is the local name of the session, unique among the sessions the local player is in. [method get_session] finds it by this name.[br]
+## [param settings] is a [Dictionary] with any of these keys:[br]
+## - max_players: [int] (default [code]4[/code])[br]
+## - bucket_id: [String], used to find the session with [method search_by_bucket_id_async] (default [code]"default"[/code])[br]
+## - permission_level: [enum EOS.Sessions.OnlineSessionPermissionLevel] (default [code]PublicAdvertised[/code])[br]
+## - allow_join_in_progress: [bool], let players join after [method HSession.start_async] (default [code]true[/code])[br]
+## - allow_invites: [bool] (default [code]true[/code])[br]
+## - presence_enabled: [bool], show the session in the player's Epic presence. Only one session can have it (default [code]false[/code])[br]
+## - sanctions_enabled: [bool], keep out players sanctioned by Epic (default [code]false[/code])[br]
+## - allowed_platform_ids: [Array] of [int] (default empty, every platform)[br]
+## - host_address: [String], the address players connect to, e.g. a dedicated server's [code]"ip:port"[/code] (default none)[br]
+## - session_id: [String], a globally unique id to use instead of the one EOS makes (default none)[br]
+## - attributes: [Dictionary] of advertised session attributes, key to value ([bool], [int], [float] or [String])[br]
+## Example: [code]await HSessions.create_session_async("Match", {max_players = 8, bucket_id = "deathmatch", attributes = {map = "desert"}})[/code]
+func create_session_async(session_name: String, settings: Dictionary = {}) -> HSession:
+	var res: Variant = await _create_session_async(session_name, settings)
+	if res is HSession:
+		HUtil._report_result(self, "HSessions.create_session_async", EOS.Result.Success)
+		return res
+	HUtil._report_result(self, "HSessions.create_session_async", res)
+	return null
+
+
+## Returns the session the local player is in under [param session_name], created with [method create_session_async] or joined with [method join_async], or [code]null[/code].[br]
+## It returns the same [HSession] each time, read again from EOS.
+func get_session(session_name: String) -> HSession:
+	var session: HSession = _sessions.get(session_name)
+	if session:
+		var refresh_res := session._refresh_active()
+		if refresh_res != EOS.Result.Success:
+			HUtil._report_result(self, "HSessions.get_session", refresh_res)
+			return null
+		HUtil._report_result(self, "HSessions.get_session", EOS.Result.Success)
+		return session
+
+	session = HSession.new()
+	var res := session._init_active(session_name)
+	if res != EOS.Result.Success:
+		HUtil._report_result(self, "HSessions.get_session", res)
 		return null
-	
-	var session_mod: EOSGSessionModification = ret.session_modification
-	
-	_log.debug("Session created session_name=%s, session_id=%s" % [opts.session_name, opts.session_id])
-	
-	HUtil._report_result(self, "HSessions.create_session", EOS.Result.Success)
-	return session_mod
+	_track(session)
+	HUtil._report_result(self, "HSessions.get_session", EOS.Result.Success)
+	return session
 
 
-## Create or update a session from a session modification. Returns true if it worked
-func update_session_async(p_session: EOSGSessionModification) -> bool:
-	_log.debug("Updating session...")
-	
-	var opts: EOS.Sessions.UpdateSessionOptions = EOS.Sessions.UpdateSessionOptions.new()
-	opts.session_modification = p_session
-	var ret: Dictionary = await EOS.Sessions.SessionsInterface.update_session(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to update session: %s" % EOS.result_str(ret))
-		return HUtil._report_result(self, "HSessions.update_session_async", ret.result_code)
-	
-	_log.debug("Session updated session_name=%s, session_id=%s" % [ret.session_name, ret.session_id])
-	return HUtil._report_result(self, "HSessions.update_session_async", EOS.Result.Success)
+## Join a session, e.g. one from a search, under the local name [param session_name].[br]
+## Returns a new [HSession] for the joined session, which [method get_session] also returns, or [code]null[/code]. [param session] stays a search result.
+func join_async(session: HSession, session_name: String, presence_enabled: bool = false) -> HSession:
+	return await _join_async(session, session_name, presence_enabled, "HSessions.join_async")
 
 
-## Returns the [EOSGActiveSession] for a session name, or [code]null[/code]
-func get_active_session(p_session_name: String) -> EOSGActiveSession:
-	_log.debug("Getting active session... session_name=%s" % p_session_name)
-	
-	var opts := EOS.Sessions.CopyActiveSessionHandleOptions.new()
-	opts.session_name = p_session_name
-	var ret: Dictionary = EOS.Sessions.SessionsInterface.copy_active_session_handle(opts)
-	if not EOS.is_success(ret):
-		_log.error("Failed to get active session: %s" % EOS.result_str(ret))
-		HUtil._report_result(self, "HSessions.get_active_session", ret.result_code)
-		return null
-	
-	_log.debug("Got active session session_name=%s" % p_session_name)
-	HUtil._report_result(self, "HSessions.get_active_session", EOS.Result.Success)
-	return ret.active_session
-
-
-## Join a session, e.g. one returned from a search, under a local session name. Returns true if it worked
-func join_async(session: EOSGSessionDetails, session_name: String, presence_enabled: bool = false) -> bool:
-	if not session:
-		return HUtil._report_result(self, "HSessions.join_async", EOS.Result.InvalidParameters)
-	var info_ret: Dictionary = session.copy_info()
-	if not info_ret.get("session_info"):
-		var info_res: EOS.Result = info_ret.get("result_code", EOS.Result.InvalidParameters)
-		_log.error("Failed to copy session info: result_code=%s" % EOS.result_str(info_res))
-		return HUtil._report_result(self, "HSessions.join_async", EOS.Result.InvalidParameters if info_res == EOS.Result.Success else info_res)
-	var session_id: String = info_ret.session_info.session_id
-	_log.debug("Joining session... session_name=%s, session_id=%s" % [session_name, session_id])
-
-	var opts := EOS.Sessions.JoinSessionOptions.new()
-	opts.session_details = session
-	opts.presence_enabled = presence_enabled
-	opts.session_name = session_name
-	var ret: Dictionary = await EOS.Sessions.SessionsInterface.join_session(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to join session session_id=%s: result_code=%s" % [session_id, EOS.result_str(ret)])
-		return HUtil._report_result(self, "HSessions.join_async", ret.result_code)
-
-	_log.debug("Session joined: session_id=%s" % session_id)
-	return HUtil._report_result(self, "HSessions.join_async", EOS.Result.Success)
-
-
-## Search for sessions based on attributes, like [method HLobbies.search_by_attribute_async]. Returns an [Array] of [EOSGSessionDetails], empty on failure
-func search_by_attribute_async(attributes: Variant) -> Array[EOSGSessionDetails]:
+## Search for sessions with the given attributes.[br]
+## [param attributes] is a [Dictionary] or an [Array] of [Dictionary], all of which must match, each with the keys:[br]
+## - key: [String], the attribute key[br]
+## - value: the attribute value ([bool], [int], [float] or [String])[br]
+## - comparison: [enum EOS.ComparisonOp] (default [code]Equal[/code])[br]
+## Returns an [Array] of [HSession], empty if none match or the search failed
+func search_by_attribute_async(attributes: Variant) -> Array[HSession]:
 	return await _search_by_attribute_async(attributes, "HSessions.search_by_attribute_async")
 
 
-## (Advanced) Create a new session search. Returns [EOSGSessionSearch] or null. Use [method search_async] to perform the search
+## Search for sessions in a bucket, set with the [code]bucket_id[/code] setting of [method create_session_async].[br]
+## Returns an [Array] of [HSession], empty if none match or the search failed
+func search_by_bucket_id_async(bucket_id: String) -> Array[HSession]:
+	return await _search_by_attribute_async({key = EOS.Sessions.SEARCH_BUCKET_ID, value = bucket_id}, "HSessions.search_by_bucket_id_async")
+
+
+## Search for a session by its id. Returns an [Array] with at most one [HSession], empty if none match or the search failed
+func search_by_session_id_async(session_id: String) -> Array[HSession]:
+	var search := _create_search(_search_options(), "HSessions.search_by_session_id_async")
+	if not search:
+		return []
+	var id_opts := EOS.Sessions.SessionSearchSetSessionIdOptions.new()
+	id_opts.session_id = session_id
+	search.set_session_id(id_opts)
+	return await _search_async(search, "HSessions.search_by_session_id_async")
+
+
+## Search for the public sessions a player is registered in with [method HSession.register_players_async]. Creating or joining a session doesn't register the player.[br]
+## Returns an [Array] of [HSession], empty if none match or the search failed
+func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]:
+	var search := _create_search(_search_options(), "HSessions.search_by_product_user_id_async")
+	if not search:
+		return []
+	var target_opts := EOS.Sessions.SessionSearchSetTargetUserIdOptions.new()
+	target_opts.target_user_id = product_user_id
+	search.set_target_user_id(target_opts)
+	return await _search_async(search, "HSessions.search_by_product_user_id_async")
+
+
+## Query the session invites the local user has received, including ones sent before sign-in or that didn't emit [signal session_invite_received].[br]
+## Returns an [Array] of invite ids, empty if there are none or the query failed
+func query_invites_async() -> Array[String]:
+	var invite_ids: Array[String] = []
+	var ret: Dictionary = await EOS.Sessions.SessionsInterface.query_invites(EOS.Sessions.QueryInvitesOptions.new()).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to query session invites: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HSessions.query_invites_async", ret.result_code)
+		return invite_ids
+
+	for invite_idx: int in EOS.Sessions.SessionsInterface.get_invite_count(EOS.Sessions.GetInviteCountOptions.new()):
+		var index_opts := EOS.Sessions.GetInviteIdByIndexOptions.new()
+		index_opts.index = invite_idx
+		var index_ret: Dictionary = EOS.Sessions.SessionsInterface.get_invite_id_by_index(index_opts)
+		if not EOS.is_success(index_ret):
+			_log.error("Failed to get session invite id by index: result_code=%s" % EOS.result_str(index_ret))
+			continue
+		invite_ids.append(index_ret.invite_id)
+	HUtil._report_result(self, "HSessions.query_invites_async", EOS.Result.Success)
+	return invite_ids
+
+
+## Get the session an invite is for, without joining it, like a search result. Returns [HSession] or [code]null[/code]
+func get_session_by_invite_id(invite_id: String) -> HSession:
+	var session := _get_session_by_invite_id(invite_id, "HSessions.get_session_by_invite_id")
+	if session:
+		HUtil._report_result(self, "HSessions.get_session_by_invite_id", EOS.Result.Success)
+	return session
+
+
+## Join the session an invite is for, e.g. one from [signal session_invite_received], under the local name [param session_name].[br]
+## Returns [HSession] or [code]null[/code]
+func join_by_invite_async(invite_id: String, session_name: String, presence_enabled: bool = false) -> HSession:
+	var session := _get_session_by_invite_id(invite_id, "HSessions.join_by_invite_async")
+	if not session:
+		return null
+	return await _join_async(session, session_name, presence_enabled, "HSessions.join_by_invite_async")
+
+
+## (Advanced) Create a session search to set up with the [EOSGSessionSearch] methods. Returns [EOSGSessionSearch] or [code]null[/code]. Run it with [method search_async].
 func create_search(opts: EOS.Sessions.CreateSessionSearchOptions) -> EOSGSessionSearch:
-	return _create_search(opts, "HSessions.create_search")
+	var search := _create_search(opts, "HSessions.create_search")
+	if search:
+		HUtil._report_result(self, "HSessions.create_search", EOS.Result.Success)
+	return search
 
 
-## (Advanced) Perform the session search. Returns an [Array] of [EOSGSessionDetails], empty on failure
-func search_async(session_search: EOSGSessionSearch) -> Array[EOSGSessionDetails]:
+## (Advanced) Run a session search from [method create_search]. Returns an [Array] of [HSession], empty if none match or the search failed
+func search_async(session_search: EOSGSessionSearch) -> Array[HSession]:
 	return await _search_async(session_search, "HSessions.search_async")
 
 #endregion
@@ -115,66 +193,194 @@ func search_async(session_search: EOSGSessionSearch) -> Array[EOSGSessionDetails
 
 #region Private methods
 
-func _search_by_attribute_async(attributes: Variant, operation: String) -> Array[EOSGSessionDetails]:
-	var filters: Array = [attributes] if attributes is Dictionary else attributes
-	_log.debug("Searching for session by attributes: attributes=%s" % str(filters))
+func _create_session_async(session_name: String, settings: Dictionary) -> Variant:
+	if session_name == "":
+		_log.error("Failed to create session: session_name is empty")
+		return EOS.Result.InvalidParameters
+	for key: Variant in settings:
+		if not str(key) in _SESSION_SETTING_KEYS:
+			_log.error("Failed to create session: unknown setting %s" % str(key))
+			return EOS.Result.InvalidParameters
+	var attributes: Variant = settings.get("attributes", {})
+	if not attributes is Dictionary:
+		_log.error("Failed to create session: attributes must be a Dictionary")
+		return EOS.Result.InvalidParameters
+
+	var opts := EOS.Sessions.CreateSessionModificationOptions.new()
+	opts.session_name = session_name
+	opts.bucket_id = settings.get("bucket_id", "default")
+	opts.max_players = settings.get("max_players", 4)
+	opts.presence_enabled = settings.get("presence_enabled", false)
+	opts.session_id = settings.get("session_id", "")
+	opts.sanctions_enabled = settings.get("sanctions_enabled", false)
+	opts.allowed_platform_ids = settings.get("allowed_platform_ids", [])
+	_log.debug("Creating session: session_name=%s" % session_name)
+	var mod_ret: Dictionary = EOS.Sessions.SessionsInterface.create_session_modification(opts)
+	if not EOS.is_success(mod_ret):
+		_log.error("Failed to create session modification: result_code=%s" % EOS.result_str(mod_ret))
+		return mod_ret.result_code
+	var mod: EOSGSessionModification = mod_ret.session_modification
+
+	var session := HSession.new()
+	var res := session._apply_settings(mod, {
+		permission_level = settings.get("permission_level", EOS.Sessions.OnlineSessionPermissionLevel.PublicAdvertised),
+		allow_join_in_progress = settings.get("allow_join_in_progress", true),
+		allow_invites = settings.get("allow_invites", true),
+		host_address = settings.get("host_address", ""),
+	})
+	if res != EOS.Result.Success:
+		return res
+
+	var sent: Dictionary = {}
+	for key: Variant in attributes:
+		var attr := HSession._checked_attribute(str(key), attributes[key], EOS.Sessions.SessionAttributeAdvertisementType.Advertise)
+		if attr.is_empty():
+			_log.error("Failed to create session: attribute %s must be a bool, int, float or String" % str(key))
+			return EOS.Result.InvalidParameters
+		sent[str(key).to_upper()] = attr
+	var no_removals: Array[String] = []
+	res = session._apply_attribute_changes(mod, sent, no_removals)
+	if res != EOS.Result.Success:
+		return res
+
+	var update_opts := EOS.Sessions.UpdateSessionOptions.new()
+	update_opts.session_modification = mod
+	var update_ret: Dictionary = await EOS.Sessions.SessionsInterface.update_session(update_opts).completed
+	if not EOS.is_success(update_ret):
+		_log.error("Failed to create session: result_code=%s" % EOS.result_str(update_ret))
+		return update_ret.result_code
+	_log.debug("Session created: session_name=%s, session_id=%s" % [session_name, update_ret.session_id])
+
+	res = session._init_active(session_name)
+	if res != EOS.Result.Success:
+		return res
+	session._apply_sent_attributes(sent, no_removals)
+	_track(session)
+	return session
+
+
+func _join_async(session: HSession, session_name: String, presence_enabled: bool, operation: String) -> HSession:
+	if not session or not session._session_details or session_name == "":
+		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+		return null
+	_log.debug("Joining session: session_name=%s, session_id=%s" % [session_name, session.session_id])
+	var opts := EOS.Sessions.JoinSessionOptions.new()
+	opts.session_name = session_name
+	opts.session_details = session._session_details
+	opts.presence_enabled = presence_enabled
+	var ret: Dictionary = await EOS.Sessions.SessionsInterface.join_session(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to join session: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, operation, ret.result_code)
+		return null
+
+	var joined := HSession.new()
+	joined._init_from_details(session._session_details)
+	var res := joined._init_active(session_name)
+	if res != EOS.Result.Success:
+		HUtil._report_result(self, operation, res)
+		return null
+	_track(joined)
+	HUtil._report_result(self, operation, EOS.Result.Success)
+	return joined
+
+
+func _search_options() -> EOS.Sessions.CreateSessionSearchOptions:
 	var opts := EOS.Sessions.CreateSessionSearchOptions.new()
 	opts.max_search_results = max_search_results
-	
-	var search: EOSGSessionSearch = _create_search(opts, operation)
+	return opts
+
+
+func _search_by_attribute_async(attributes: Variant, operation: String) -> Array[HSession]:
+	var params: Array = [attributes] if attributes is Dictionary else attributes
+	var search := _create_search(_search_options(), operation)
 	if not search:
 		return []
-	
-	for attr: Dictionary in filters:
+	for attr: Dictionary in params:
 		var param_opts := EOS.Sessions.SessionSearchSetParameterOptions.new()
 		param_opts.key = attr.key
 		param_opts.value = attr.value
 		param_opts.value_type = HUtil._attribute_type(attr.value)
 		param_opts.comparison_op = attr.get("comparison", EOS.ComparisonOp.Equal)
-		search.set_parameter(param_opts)
-
+		var param_res: EOS.Result = search.set_parameter(param_opts)
+		if param_res != EOS.Result.Success:
+			_log.error("Failed to set session search parameter: result_code=%s, key=%s" % [EOS.result_str(param_res), attr.key])
+			HUtil._report_result(self, operation, param_res)
+			return []
 	return await _search_async(search, operation)
 
 
 func _create_search(opts: EOS.Sessions.CreateSessionSearchOptions, operation: String) -> EOSGSessionSearch:
-	_log.debug("Creating session search...")
-	
-	var create_ret: Dictionary = EOS.Sessions.SessionsInterface.create_session_search(opts)
-	if not EOS.is_success(create_ret):
-		_log.error("Failed to create session search: result_code=%s" % EOS.result_str(create_ret))
-		HUtil._report_result(self, operation, create_ret.result_code)
+	var ret: Dictionary = EOS.Sessions.SessionsInterface.create_session_search(opts)
+	if not EOS.is_success(ret):
+		_log.error("Failed to create session search: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, operation, ret.result_code)
 		return null
-	
-	HUtil._report_result(self, operation, EOS.Result.Success)
-	return create_ret.session_search
+	return ret.session_search
 
 
-func _search_async(session_search: EOSGSessionSearch, operation: String) -> Array[EOSGSessionDetails]:
+func _search_async(session_search: EOSGSessionSearch, operation: String) -> Array[HSession]:
+	var sessions: Array[HSession] = []
+	if not session_search:
+		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+		return sessions
 	_log.debug("Searching for sessions...")
+	var ret: Dictionary = await session_search.find(EOS.Sessions.SessionSearchFindOptions.new()).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to search for sessions: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, operation, ret.result_code)
+		return sessions
 
-	var find_opts := EOS.Sessions.SessionSearchFindOptions.new()
-	find_opts.local_user_id = HAuth.product_user_id
-	var search_ret: Dictionary = await session_search.find(find_opts).completed
-	if not EOS.is_success(search_ret):
-		_log.error("Failed to search for sessions: result_code=%s" % EOS.result_str(search_ret))
-		HUtil._report_result(self, operation, search_ret.result_code)
-		return []
-	
-	var count: int = session_search.get_search_result_count()
-	_log.debug("Found sessions: count=%s" % count)
-	
-	var sessions: Array[EOSGSessionDetails] = []
-	for search_idx: int in count:
+	for search_idx: int in session_search.get_search_result_count():
 		var copy_opts := EOS.Sessions.SessionSearchCopySearchResultByIndexOptions.new()
 		copy_opts.session_index = search_idx
 		var copy_ret: Dictionary = session_search.copy_search_result_by_index(copy_opts)
 		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy session search result by index: result_code=%s" % EOS.result_str(copy_ret))
+			_log.error("Failed to copy session search result: result_code=%s" % EOS.result_str(copy_ret))
 			continue
-	
-		sessions.append(copy_ret.session_details)
-	
+		var session := HSession.new()
+		if session._init_from_details(copy_ret.session_details) == EOS.Result.Success:
+			sessions.append(session)
+	_log.debug("Found sessions: count=%d" % sessions.size())
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return sessions
+
+
+func _get_session_by_invite_id(invite_id: String, operation: String) -> HSession:
+	var opts := EOS.Sessions.CopySessionHandleByInviteIdOptions.new()
+	opts.invite_id = invite_id
+	var ret: Dictionary = EOS.Sessions.SessionsInterface.copy_session_handle_by_invite_id(opts)
+	if not EOS.is_success(ret):
+		_log.error("Failed to copy session by invite id: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, operation, ret.result_code)
+		return null
+	var session := HSession.new()
+	var res := session._init_from_details(ret.session_details)
+	if res != EOS.Result.Success:
+		HUtil._report_result(self, operation, res)
+		return null
+	return session
+
+
+func _track(session: HSession) -> void:
+	_sessions[session.session_name] = session
+	session.left.connect(_on_session_left.bind(session.session_name, weakref(session)))
+
+
+func _on_session_left(session_name: String, session_ref: WeakRef) -> void:
+	if _sessions.get(session_name) == session_ref.get_ref():
+		_sessions.erase(session_name)
+
+
+func _on_session_invite_received(data: Dictionary) -> void:
+	_log.debug("Session invite received: invite_id=%s" % data.invite_id)
+	session_invite_received.emit(data.invite_id, data.target_user_id)
+
+
+func _on_leave_session_requested(data: Dictionary) -> void:
+	var session: HSession = _sessions.get(data.session_name)
+	if session:
+		_log.debug("Session leave requested from the overlay: session_name=%s" % data.session_name)
+		session.leave_async()
 
 #endregion
