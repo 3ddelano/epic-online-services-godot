@@ -97,6 +97,7 @@ func _create() -> void:
 	opts.bucket_id = BUCKET
 	opts.max_lobby_members = 4
 	opts.permission_level = EOS.Lobby.LobbyPermissionLevel.InviteOnly
+	opts.allow_invites = true
 	opts.presence_enabled = false
 	opts.enable_rtc_room = true
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.create_lobby(opts), "create_lobby").completed

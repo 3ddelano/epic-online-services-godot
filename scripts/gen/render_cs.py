@@ -302,7 +302,7 @@ def _interface_function(names, iface, function):
                 values.append(_arg_value(names, arg, name))
         call = f"Native.CallStatic({', '.join([path, *values])})"
     else:
-        default = (function.default_options or not function.options) and all(a.default for a in function.extra_args)
+        default = not function.options and all(a.default for a in function.extra_args)
         params = [f"{function.options_class}? options = null" if default else f"{function.options_class} options"]
         values = [f"(options ?? new {function.options_class}()).Native" if default else "options.Native"]
         for arg in function.extra_args:

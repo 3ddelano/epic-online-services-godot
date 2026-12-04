@@ -216,7 +216,6 @@ class Function:
     out: Output | None
     return_enum: Enum | None = None
     options_class: str = ""
-    default_options: bool = False
     async_result: bool = False
     signal: str | None = None
     callback_result: bool = False
@@ -603,7 +602,9 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if default and kind not in USER_ID_TYPES.values():
             raise SpecError(f"{struct_name}.{field.name}: only user id fields can default to the local user")
         default_constant = defaults.get(field.name)
-        if (default_constant is not None and kind not in CONSTANT_DEFAULT_TYPES and not isinstance(default_constant, bool)
+        if isinstance(default_constant, bool):
+            raise SpecError(f"{struct_name}.{field.name}: boolean fields default to false, like a zeroed SDK struct")
+        if (default_constant is not None and kind not in CONSTANT_DEFAULT_TYPES
                 and not (kind == "enum" and isinstance(default_constant, int))):
             raise SpecError(f"{struct_name}.{field.name}: only integer fields can default to a constant, and enum fields to an integer")
         count = counts[field.name].name if field.name in counts else None
@@ -827,11 +828,11 @@ class _Structs:
         return tuple(sorted(structs, key=lambda s: (s.level, s.release_converter if s.release else s.converter)))
 
 
-FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "buffer_length",
+FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
                  "platform", "callback_skip")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
-OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "default_options", "classes")
+OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "classes")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
                "enum", "result", "bool", "float", "variant", "vec3f", "quat", "string_array", "product_user_id_array", "uint32_array",
                "struct_array", "bytes", "struct")
@@ -981,7 +982,6 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         out=out,
         return_enum=return_enum,
         options_class=spec["options_class"] or f"{name}Options",
-        default_options=bool(spec["default_options"]),
         async_result=kind == "async" and declaration.result == "EOS_EResult",
         signal=signal,
         callback_result=kind == "async" or "ResultCode" in callback_fields,

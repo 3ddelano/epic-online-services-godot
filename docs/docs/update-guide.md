@@ -8,6 +8,35 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Options no longer default to the local user as a target or turn on lobby features
+
+These Options fields defaulted to a value the SDK does not pick. They now start like a zeroed SDK struct: an empty user id or `false`. `local_user_id` still defaults to the signed-in user in every Options class, and so do target user ids where reading your own data is a usual call, such as `EOS.Stats.QueryStatsOptions.target_user_id`. Field types follow the other user id fields: the user ids below are now typed `String`. C# options follow the GDScript defaults, and `Connect.ConnectInterface.GetProductUserExternalAccountCount(options)` also needs its `options`.
+
+| Field | Before | After | To keep the old behavior |
+| --- | --- | --- | --- |
+| `EOS.Friends.AcceptInviteOptions.target_user_id` | The signed-in Epic account | `""` | Set it to the Epic account id whose invite you accept |
+| `EOS.Friends.RejectInviteOptions.target_user_id` | The signed-in Epic account | `""` | Set it to the Epic account id whose invite you reject |
+| `EOS.Friends.SendInviteOptions.target_user_id` | The signed-in Epic account | `""` | Set it to the Epic account id you invite |
+| `EOS.Friends.GetStatusOptions.target_user_id` | The signed-in Epic account | `""` | Set it to the friend's Epic account id |
+| `EOS.Connect.TransferDeviceIdAccountOptions.primary_local_user_id` | The signed-in product user | `""` | Set it to the product user id of the primary account |
+| `EOS.Connect.TransferDeviceIdAccountOptions.local_device_user_id` | The signed-in product user | `""` | Set it to the product user id of the Device ID account |
+| `EOS.Lobby.CreateLobbyOptions.presence_enabled` | `true` | `false` | Set it to `true` |
+| `EOS.Lobby.CreateLobbyOptions.allow_invites` | `true` | `false` | Set it to `true` |
+| `EOS.Lobby.CreateLobbyOptions.enable_join_by_id` | `true` | `false` | Set it to `true` |
+| `EOS.Connect.ConnectInterface.get_product_user_external_account_count(options = GetProductUserExternalAccountCountOptions.new())` | `options` could be left out | `options` is required | Pass `EOS.Connect.GetProductUserExternalAccountCountOptions.new()`; its `target_user_id` still defaults to the signed-in product user |
+
+`HLobbies.create_lobby_async(opts)` passes `opts` to the SDK as is, so the three `CreateLobbyOptions` changes apply to it too. Set the fields you rely on:
+
+```gdscript
+var opts := EOS.Lobby.CreateLobbyOptions.new()
+opts.bucket_id = "my_bucket"
+opts.max_lobby_members = 4
+opts.presence_enabled = true
+opts.allow_invites = true
+opts.enable_join_by_id = true
+var lobby: HLobby = await HLobbies.create_lobby_async(opts)
+```
+
 ### Notifications subscribed at platform creation can be removed
 
 No change is needed. EOSG still subscribes to the notifications it always did (Auth and Connect login status, Lobby, Sessions, CustomInvites, Friends, Presence, UI, AntiCheat and the others) when the platform is created, and their `IEOS` signals fire once per SDK notification as before.

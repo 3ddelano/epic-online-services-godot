@@ -36,7 +36,7 @@ RemoveNotifyLeaveLobbyRequested = {}
 CopyLobbyDetailsHandle = {}
 CopyLobbyDetailsHandleByInviteId = {}
 CopyLobbyDetailsHandleByUiEventId = {}
-CreateLobby = { defaults = { bAllowInvites = true, bEnableJoinById = true, bPresenceEnabled = true }, optional = ["LobbyId", "LocalRTCOptions"] }
+CreateLobby = { optional = ["LobbyId", "LocalRTCOptions"] }
 CreateLobbySearch = { defaults = { MaxResults = 10 } }
 DestroyLobby = {}
 GetConnectString = {}

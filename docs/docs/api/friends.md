@@ -36,7 +36,7 @@ Options: `AcceptInviteOptions` ([EOS_Friends_AcceptInviteOptions](https://dev.ep
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `target_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
 
 Completes with:
 
@@ -147,7 +147,7 @@ Options: `GetStatusOptions` ([EOS_Friends_GetStatusOptions](https://dev.epicgame
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `target_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
 
 ### query_friends
 
@@ -187,7 +187,7 @@ Options: `RejectInviteOptions` ([EOS_Friends_RejectInviteOptions](https://dev.ep
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `target_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
 
 Completes with:
 
@@ -232,7 +232,7 @@ Options: `SendInviteOptions` ([EOS_Friends_SendInviteOptions](https://dev.epicga
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `target_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
 
 Completes with:
 

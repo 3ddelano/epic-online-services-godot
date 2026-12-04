@@ -49,7 +49,8 @@ func _ready() -> void:
 
 #region Public methods
 
-## Create a new lobby. Returns [HLobby] or [null]
+## Create a new lobby. Returns [HLobby] or [null][br]
+## [param opts] is passed to the SDK as is: set [code]presence_enabled[/code], [code]allow_invites[/code] and [code]enable_join_by_id[/code] to [code]true[/code] to turn them on.
 func create_lobby_async(opts: EOS.Lobby.CreateLobbyOptions) -> HLobby:
 	_log.debug("Creating lobby...")
 	var ret = await EOS.Lobby.LobbyInterface.create_lobby(opts).completed
