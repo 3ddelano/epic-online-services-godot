@@ -1,6 +1,6 @@
 name = "Platform"
 prefix = "platform"
-manual = ["GetDesktopCrossplayStatus", "Release", "Tick"]
+manual = ["Release", "Tick"]
 skip = { GetIntegratedPlatformInterface = "the Integrated Platform interface is not wrapped" }
 
 enums = [
@@ -13,6 +13,7 @@ enums = [
 CheckForLauncherAndRestart = {}
 GetActiveCountryCode = { key = "country_code" }
 GetActiveLocaleCode = { key = "locale_code" }
+GetDesktopCrossplayStatus = {}
 GetApplicationStatus = { null_result = "EOS_AS_Foreground" }
 GetNetworkStatus = { null_result = "EOS_NS_Online" }
 GetOverrideCountryCode = { key = "country_code" }
