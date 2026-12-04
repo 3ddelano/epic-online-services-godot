@@ -33,7 +33,7 @@ Read-only. The id of the lobby, empty once it was left or destroyed
 var owner_product_user_id: String
 ```
 
-Read-only. The product user id of the lobby owner
+Read-only. The product user id of the lobby owner. See [`is_owner()`](#is_owner) and [`get_owner()`](#get_owner).
 
 ### bucket_id {#bucket_id}
 
@@ -41,11 +41,15 @@ Read-only. The product user id of the lobby owner
 var bucket_id: String
 ```
 
+The bucket the lobby is in, searched with [`HLobbies.search_by_bucket_id_async()`](./hlobbies.md#search_by_bucket_id_async). The owner can change it and send it with [`update_async()`](#update_async).
+
 ### max_members {#max_members}
 
 ```gdscript
 var max_members: int
 ```
+
+The most members the lobby allows. The owner can change it and send it with [`update_async()`](#update_async).
 
 ### available_slots {#available_slots}
 
@@ -61,17 +65,23 @@ Read-only. The number of free member slots
 var members: Array[HLobbyMember] = []
 ```
 
+Read-only. The members of the lobby, the local player included
+
 ### allow_invites {#allow_invites}
 
 ```gdscript
 var allow_invites: bool
 ```
 
+Whether members can invite other players with [`invite_async()`](#invite_async). The owner can change it and send it with [`update_async()`](#update_async).
+
 ### permission_level {#permission_level}
 
 ```gdscript
 var permission_level: EOS.Lobby.LobbyPermissionLevel
 ```
+
+Who can find and join the lobby. The owner can change it and send it with [`update_async()`](#update_async).
 
 ### presence_enabled {#presence_enabled}
 
@@ -95,7 +105,7 @@ Read-only. Whether another member becomes the owner when the owner leaves
 var attributes: Array[Dictionary] = []
 ```
 
-`Array` of `Dictionary` having \{"key": String, "value": Variant, "visibility": `EOS.Lobby.LobbyAttributeVisibility` \}
+Read-only. The lobby attributes, an `Array` of `Dictionary` having \{"key": String, "value": Variant, "visibility": `EOS.Lobby.LobbyAttributeVisibility` \}. Change them with [`set_attribute()`](#set_attribute) and [`remove_attribute()`](#remove_attribute).
 
 ### rtc_room_enabled {#rtc_room_enabled}
 
@@ -142,6 +152,8 @@ Read-only. Whether a kicked member needs an invite to join again
 ```gdscript
 var allowed_platform_ids: Array
 ```
+
+The platform ids that can join, or empty for every platform. The owner can set a non-empty list and send it with [`update_async()`](#update_async).
 
 ## Methods
 
@@ -215,7 +227,7 @@ Returns the value of the lobby attribute `key`, or `default` if the lobby has no
 func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
 ```
 
-Set a lobby attribute, replacing any earlier value for `key`. Only the lobby owner can set lobby attributes.<br /> `value` is a `bool`, `int`, `float` or `String`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty or `value` has another type
+Set a lobby attribute, replacing any earlier value for `key`. Call [`update_async()`](#update_async) to send the change.<br /> `value` is a `bool`, `int`, `float` or `String`.<br /> Returns `false` if `key` is empty or `value` has another type. Only the lobby owner can set lobby attributes: for anyone else it fails with `EOS.Result.LobbyNotOwner` in [`last_result`](#last_result).
 
 ### remove_attribute {#remove_attribute}
 
@@ -223,7 +235,7 @@ Set a lobby attribute, replacing any earlier value for `key`. Only the lobby own
 func remove_attribute(key: String) -> bool
 ```
 
-Remove the lobby attribute `key`. Only the lobby owner can remove lobby attributes. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty
+Remove the lobby attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty. Only the lobby owner can remove lobby attributes: for anyone else it fails with `EOS.Result.LobbyNotOwner` in [`last_result`](#last_result).
 
 ### add_attribute {#add_attribute}
 
@@ -287,7 +299,7 @@ Helper function to create an attribute with key, value and visibility
 func update_async() -> bool
 ```
 
-Send the pending changes to the lobby. Returns `true` if it worked.<br /> If any change fails, e.g. an attribute key longer than 64 characters, nothing is sent, [`last_result`](#last_result) holds the first failing result and the changes stay pending.
+Send the pending changes to the lobby: the local member's attributes, and for the owner the lobby attributes and the current [`max_members`](#max_members), [`bucket_id`](#bucket_id), [`permission_level`](#permission_level), [`allow_invites`](#allow_invites) and [`allowed_platform_ids`](#allowed_platform_ids). Returns `true` if it worked.<br /> If any change fails, e.g. an attribute key longer than 64 characters, nothing is sent, [`last_result`](#last_result) holds the first failing result and the changes stay pending.<br /> If a member who is not the owner changed one of those settings, it fails with `EOS.Result.LobbyNotOwner`, nothing is sent and the settings go back to the lobby's values.
 
 ### leave_async {#leave_async}
 

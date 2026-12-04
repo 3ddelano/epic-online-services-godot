@@ -132,7 +132,8 @@ for member in lobby.members:
 	print(member.display_name, " ready: ", member.get_attribute_value("ready", false))
 ```
 
-- `set_attribute(key, value, visibility)` and `remove_attribute(key)` change a lobby attribute; only the owner can send them. `set_current_member_attribute()` and `remove_current_member_attribute()` change the local member's.
+- `set_attribute(key, value, visibility)` and `remove_attribute(key)` change a lobby attribute. Only the owner can: for anyone else they return `false` and `last_result` is `EOS.Result.LobbyNotOwner`. `set_current_member_attribute()` and `remove_current_member_attribute()` change the local member's.
+- The owner can also change `max_members`, `bucket_id`, `permission_level`, `allow_invites` and `allowed_platform_ids` on the `HLobby` and send them with `update_async()`. When another member changes them, `update_async()` fails with `EOS.Result.LobbyNotOwner` and puts them back. The other settings are read-only after the lobby is created.
 - `visibility` is `EOS.Lobby.LobbyAttributeVisibility.Public` (the default; searchable) or `Private` (only members see it).
 - If one change fails, like a key longer than 64 characters, `update_async()` sends nothing and returns `false`, and the changes stay pending. Fix or remove the bad one and call it again.
 - `get_attribute_value(key, default)` on an `HLobby` or `HLobbyMember` reads a value, or `default` when there is none. Keys are case-insensitive: EOS sends them to other players in upper case.
