@@ -93,7 +93,8 @@ Pick a guide for what your game needs:
 
 - [Lobbies](./topics/lobbies.md): gather players, with attributes, invites, voice and chat data.
 - [Multiplayer](./topics/multiplayer.md): host and join a game with `@rpc`, over Godot's ENet while you develop and over EOS P2P when you ship.
-- [Sessions](./topics/sessions.md): advertise a game, often on a dedicated server, so players can find it.
+- [Sessions](./topics/sessions.md): advertise a game, often on a [dedicated server](./topics/dedicated-servers.md), so players can find it.
+- [External logins](./topics/external-logins.md): log players in with Steam, Apple, OpenID and other accounts.
 - [Cloud saves](./topics/cloud-saves.md), [Achievements](./topics/achievements.md) and [Stats and leaderboards](./topics/stats-and-leaderboards.md).
 - [Friends](./topics/friends.md), [Presence](./topics/presence.md), [Social overlay](./topics/overlay.md) and [Store and ownership](./topics/store.md), which need an Epic account.
 
@@ -129,17 +130,14 @@ Every high-level call reports a failure the same way:
 ```gdscript
 var lobby := await HLobbies.create_lobby_async({max_members = 4})
 if not lobby:
-	match HLobbies.last_result:
-		EOS.Result.InvalidUser:
-			print("Log in first")
-		_:
-			print("Could not create the lobby: ", EOS.result_str(HLobbies.last_result))
+	print("Could not create the lobby: ", EOS.result_str(HLobbies.last_result))
 ```
 
-Some results are expected and are not reported through `operation_failed`, like loading a cloud save that doesn't exist yet. Each guide says which.
+[Error handling](./topics/error-handling.md) lists the common results, and the results that are expected and not reported, like loading a cloud save that doesn't exist yet. [Logging](./topics/logging.md) shows how to see what the plugin and the SDK do.
 
 ## Reference
 
 - [High-level API reference](./heos-reference.md): every `H*` autoload and class, with each method, signal and property.
 - [Low-level API reference](./api-reference.md): the `EOS.*` bindings of the C SDK, for what the high-level API doesn't cover.
 - [Sample project](./sample-project.md): a playground with a mission for each feature.
+- [Glossary](./glossary.md): product, sandbox, deployment, client policy, product user and the other EOS terms.

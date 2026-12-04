@@ -5,7 +5,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Getting started',
-      items: ['introduction', 'installation', 'getting-started', 'sample-project'],
+      items: ['introduction', 'installation', 'getting-started', 'sample-project', 'glossary'],
       collapsed: false
     },
     {
@@ -14,9 +14,13 @@ const sidebars: SidebarsConfig = {
       items: [
         'topics/initialization',
         'topics/authentication',
+        'topics/external-logins',
+        'topics/error-handling',
+        'topics/logging',
         'topics/lobbies',
         'topics/multiplayer',
         'topics/sessions',
+        'topics/dedicated-servers',
         'topics/cloud-saves',
         'topics/achievements',
         'topics/stats-and-leaderboards',

@@ -5,31 +5,33 @@ extends Node
 
 #region Signals
 
-## Emitted when the user logs in to Epic Game Services. If [member auto_connect_account] is false, this will also be emitted when the user logs in to Epic Account Services. Not emitted when HAuth refreshes the login, see [signal login_refreshed]
+## Emitted when the user is logged in: after the Epic Game Services login (so [member product_user_id] is set), which every login method ends with, also after an Epic account login. With [member auto_connect_account] off, an Epic account login emits it right after [signal logged_in_auth] instead, without a product user id.[br]
+## Not emitted when HAuth refreshes the login, see [signal login_refreshed]. A new [method login_game_services_async] call after [signal connect_auth_expiring] emits it again
 signal logged_in
 
 ## Emitted when the user logs out of Epic Game Services: after [method logout_async], and when the SDK logs the user out, for example when a login refresh fails or the game logs out through [code]EOS.Connect[/code] directly
 signal logged_out
 
-## Emitted when an error occurs while loggin in
+## Emitted with [param result_code] when the SDK rejected a login or a step of it, right after [signal login_auth_error] or [signal login_connect_error].[br]
+## Checks HAuth makes before calling the SDK, like an empty display name or a missing [code]-AUTH_PASSWORD[/code], and a failed device id creation in [method login_anonymous_async] don't emit it, and neither does the attempt at the stored login in [method login_auto_async]. The login call's return value and [signal HPlatform.operation_failed] report every failure
 signal login_error(result_code: EOS.Result)
 
-## Related to Epic Account Services
+## Emitted when the user logged in to Epic Account Services with an Epic account, so [member epic_account_id] is set. It comes before the Epic Game Services login, and before [signal logged_in]
 signal logged_in_auth
 
-## Related to Epic Account Services
+## Emitted when the Epic account logged out of Epic Account Services, after [method logout_async] or when the SDK logged it out. [member epic_account_id] is empty again
 signal logged_out_auth
 
-## Related to Epic Account Services
+## Emitted with [param result_code] when the Epic Account Services part of a login failed: the SDK rejected the Epic account login, linking an external account to an Epic account failed, or the Epic account had no token for the Epic Game Services login. [signal login_error] follows
 signal login_auth_error(result_code: EOS.Result)
 
-## Related to Epic Game Services
+## Emitted when the user logged in to Epic Game Services, so [member product_user_id] is set, right before [signal logged_in]. Not emitted when HAuth refreshes the login
 signal logged_in_connect
 
-## Related to Epic Game Services
+## Emitted when the user logged out of Epic Game Services, after [method logout_async] or when the SDK logged them out. [member product_user_id] is empty again. [signal logged_out] follows
 signal logged_out_connect
 
-## Related to Epic Game Services
+## Emitted with [param result_code] when the SDK rejected the Epic Game Services login, or could not create the product user on a first login. [signal login_error] follows
 signal login_connect_error(result_code: EOS.Result)
 
 ## Emitted when HAuth refreshed the Epic Game Services login before it expired, which happens about once an hour after a device id or Epic account login. The user stays logged in with the same ids; [signal logged_in] is not emitted again
@@ -50,14 +52,10 @@ signal connect_auth_expiring
 ## [/codeblock]
 signal pin_grant_requested(pin_grant_info: Dictionary)
 
-## Emitted when the display name is changed. Get the display name using HAuth.display_name.
-## When user logs in, this event will be emitted when we receive the user's display name.
-## When user logs out, this event will be emitted as display name will be empty string.
+## Emitted when [member display_name] changed: after an anonymous login, when the account's name arrives after a login with an Epic account or external credentials (with [member auto_fetch_external_account] on), and when it is cleared on logout
 signal display_name_changed
 
-## Emitted when the external account info is changed.
-## When user logs in, this event will be emitted when we receive the user's external account info.
-## When user logs out, this event will be emitted as external account info will be empty.
+## Emitted when [member external_account_info] changed: when it arrives after a login with an Epic account or external credentials (with [member auto_fetch_external_account] on), and when it is cleared on logout
 signal external_account_info_changed
 
 #endregion
