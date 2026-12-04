@@ -55,6 +55,16 @@ SDK: [EOS_ELoginCredentialType](https://dev.epicgames.com/docs/api-ref/enums/eos
 | `AccountPortal` | 6 |
 | `ExternalAuth` | 7 |
 
+### LoginFlags
+
+SDK: bit flags, the `EOS_LF_*` defines
+
+| Name | Value |
+| --- | --- |
+| `None` | 0 |
+| `NoUserInterface` | 1 |
+| `NoInternalRetry` | 2 |
+
 ## Functions
 
 ### add_notify_login_status_changed

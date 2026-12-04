@@ -551,3 +551,24 @@ SDK: [EOS_EAntiCheatClientMode](https://dev.epicgames.com/docs/api-ref/enums/eos
 | `Invalid` | 0 |
 | `ClientServer` | 1 |
 | `PeerToPeer` | 2 |
+
+### ComparisonOp
+
+SDK: [EOS_EComparisonOp](https://dev.epicgames.com/docs/api-ref/enums/eos-e-comparison-op)
+
+| Name | Value |
+| --- | --- |
+| `Equal` | 0 |
+| `NotEqual` | 1 |
+| `GreaterThan` | 2 |
+| `GreaterThanOrEqual` | 3 |
+| `LessThan` | 4 |
+| `LessThanOrEqual` | 5 |
+| `Distance` | 6 |
+| `AnyOf` | 7 |
+| `NotAnyOf` | 8 |
+| `OneOf` | 9 |
+| `NotOneOf` | 10 |
+| `Contains` | 11 |
+| `RegexMatch` | 12 |
+| `Size` | 13 |

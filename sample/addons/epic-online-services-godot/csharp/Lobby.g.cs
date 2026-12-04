@@ -37,6 +37,10 @@ public static partial class Lobby
         InviteOnly = 2,
     }
 
+    public const string SEARCH_BUCKET_ID = "bucket";
+    public const string SEARCH_MINCURRENT_MEMBERS = "mincurrentmembers";
+    public const string SEARCH_MINSLOTSAVAILABLE = "minslotsavailable";
+
     public sealed class Attribute : Data
     {
         public Attribute(GDictionary raw) : base(raw) { }

@@ -5,12 +5,17 @@ enums = [
   "EOS_ELobbyAttributeVisibility",
   "EOS_ELobbyMemberStatus",
   "EOS_ELobbyRTCRoomJoinActionType",
+  { type = "EOS_ELobbyPermissionLevel", rename = { EOS_LPL_PUBLICADVERTISED = "PublicAdvertised", EOS_LPL_JOINVIAPRESENCE = "JoinViaPresence", EOS_LPL_INVITEONLY = "InviteOnly" } },
 ]
+
+[constants]
+SEARCH_BUCKET_ID = "EOS_LOBBY_SEARCH_BUCKET_ID"
+SEARCH_MINCURRENT_MEMBERS = "EOS_LOBBY_SEARCH_MINCURRENTMEMBERS"
+SEARCH_MINSLOTSAVAILABLE = "EOS_LOBBY_SEARCH_MINSLOTSAVAILABLE"
 
 [shared_enums]
 AttributeType = "EOS_ELobbyAttributeType"
 ComparisonOp = "EOS_EComparisonOp"
-LobbyPermissionLevel = "EOS_ELobbyPermissionLevel"
 
 [functions]
 AddNotifyLobbyUpdateReceived = { platform = true }

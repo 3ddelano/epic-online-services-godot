@@ -8,6 +8,10 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### C# `UI.KeyCombination` and `UI.InputStateButtonFlags` have their SDK values
+
+In C#, `EOSG.UI.KeyCombination` had the wrong modifier values (`Shift` was `1` instead of `65536`, and `Control_`, `Alt`, `Meta`, `AltGr` and `ValidModifierMask` were wrong too) and no key members, and `EOSG.UI.InputStateButtonFlags` only had `None`. Both are now generated from the SDK, so they match `EOS.UI.KeyCombination` and `EOS.UI.InputStateButtonFlags` in GDScript. Code that compared a key combination against the old C# values must use the SDK values. C# also gains the `EOSG.UI` modifier constants (`Shift`, `Control_`, ...) and the `SEARCH_*` constants of `EOSG.Lobby` and `EOSG.Sessions`. GDScript names and values are unchanged; `EOS.RTC.JoinRoomFlags` adds `None`, `ReservedVoiceFeature` and `ReservedVoiceFeature2`.
+
 ### RTC Audio sends its audio buffer as an `AudioBuffer`
 
 `EOS.RTCAudio.RTCAudioInterface.send_audio()`, `add_notify_audio_before_render()`, `add_notify_audio_before_send()`, `query_input_devices_information()` and `query_output_devices_information()` are generated like the other bindings. `SendAudioOptions` now follows `EOS_RTCAudio_SendAudioOptions`: the samples, sample rate and channel count move from the Options into its `buffer`, an `EOS.RTCAudio.AudioBuffer` named after `EOS_RTCAudio_AudioBuffer`. Its fields keep their names, types and defaults (`sample_rate` 48000, `channels` 1). `send_audio()` returns a `Result`. The `rtc_audio_interface_audio_before_render` and `rtc_audio_interface_audio_before_send` signals, their `buffer` Dictionary (`frames_count`, `frames`, `sample_rate`, `channels`) and the `input_devices` and `output_devices` result keys are unchanged.

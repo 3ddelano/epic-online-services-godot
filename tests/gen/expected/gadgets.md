@@ -17,12 +17,24 @@ SDK: [EOS_EGadgetLevel](https://dev.epicgames.com/docs/api-ref/enums/eos-e-gadge
 | `Off` | 0 |
 | `Loud` | 100 |
 
+### GadgetFlags
+
+SDK: bit flags, the `EOS_GF_*` defines
+
+| Name | Value |
+| --- | --- |
+| `None` | 0 |
+| `NoSound` | 1 |
+| `LowPowerUSB` | 2 |
+| `WifiOnly` | 4 |
+
 ## Constants
 
 | Name | Type | Value |
 | --- | --- | --- |
 | `VENDOR` | String | `"Gadget Works"` |
 | `MAJOR` | int | `3` |
+| `LOUD` | int | `100` |
 
 ## Functions
 

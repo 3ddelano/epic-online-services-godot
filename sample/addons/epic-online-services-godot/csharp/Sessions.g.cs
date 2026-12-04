@@ -33,6 +33,11 @@ public static partial class Sessions
         Advertise = 1,
     }
 
+    public const string SEARCH_BUCKET_ID = "bucket";
+    public const string SEARCH_EMPTY_SERVERS_ONLY = "emptyonly";
+    public const string SEARCH_NONEMPTY_SERVERS_ONLY = "nonemptyonly";
+    public const string SEARCH_MINSLOTSAVAILABLE = "minslotsavailable";
+
     public sealed class ActiveSessionInfo : Data
     {
         public ActiveSessionInfo(GDictionary raw) : base(raw) { }

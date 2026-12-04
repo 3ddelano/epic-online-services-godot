@@ -14,8 +14,17 @@ public static partial class Gadgets
         Loud = 100,
     }
 
+    public enum GadgetFlags : long
+    {
+        None = 0,
+        NoSound = 1,
+        LowPowerUSB = 2,
+        WifiOnly = 4,
+    }
+
     public const string VENDOR = "Gadget Works";
     public const long MAJOR = 3;
+    public const long LOUD = 100;
 
     public static partial class GadgetsInterface
     {

@@ -36,24 +36,24 @@ public static partial class Platform
         Online = 2,
     }
 
-    public enum PlatformFlags : long
-    {
-        None = 0x0,
-        LoadingInEditor = 0x00001,
-        DisableOverlay = 0x00002,
-        DisableSocialOverlay = 0x00004,
-        Reserved1 = 0x00008,
-        WindowsEnableOverlayD3D9 = 0x00010,
-        WindowsEnableOverlayD3D10 = 0x00020,
-        WindowsEnableOverlayOpengl = 0x00040,
-        ConsoleEnableOverlayAutomaticUnloading = 0x00080,
-        EnableOverlayDebugLogging = 0x00100,
-    }
-
     public enum RTCBackgroundMode : long
     {
         LeaveRooms = 0,
         KeepRoomsAlive = 1,
+    }
+
+    public enum PlatformFlags : long
+    {
+        None = 0,
+        LoadingInEditor = 1,
+        DisableOverlay = 2,
+        DisableSocialOverlay = 4,
+        Reserved1 = 8,
+        WindowsEnableOverlayD3D9 = 16,
+        WindowsEnableOverlayD3D10 = 32,
+        WindowsEnableOverlayOpengl = 64,
+        ConsoleEnableOverlayAutomaticUnloading = 128,
+        EnableOverlayDebugLogging = 256,
     }
 
     public sealed class DesktopCrossplayStatusInfo : Data

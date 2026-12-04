@@ -250,6 +250,41 @@ class FreeFunctionsTest(unittest.TestCase):
                              '[constants]\nBANNER = "EOS_GADGETS_BANNER"\n[functions]\nGetVendor = {}\nSetLevel = {}\n',
                              "only integer and plain string constants are supported")
 
+    def _flags(self, entry):
+        return self._load(f'name = "Gadgets"\nheader = "eos_gadgets.h"\nenums = ["EOS_EGadgetLevel", {entry}]\n'
+                          '[functions]\nGetVendor = {}\nSetLevel = {}\n')
+
+    def test_flag_defines_become_an_enum_with_none(self):
+        enum = self._flags('{ name = "GadgetFlags", flags = "EOS_GF_" }').enums[1]
+        self.assertEqual((enum.name, enum.flags, enum.c_type), ("GadgetFlags", True, None))
+        self.assertEqual(enum.members, (("None", 0), ("NoSound", 1), ("LowPowerUsb", 2), ("WifiOnly", 4)))
+
+    def test_flag_defines_need_a_name(self):
+        with self.assertRaises(model.SpecError) as raised:
+            self._flags('{ flags = "EOS_GF_" }')
+        self.assertIn("missing keys ['name']", str(raised.exception))
+        with self.assertRaises(model.SpecError) as raised:
+            self._flags('{ name = "gadget_flags", flags = "EOS_GF_" }')
+        self.assertIn("name must be the PascalCase name of the enum", str(raised.exception))
+
+    def test_flag_defines_must_be_single_bits(self):
+        with self.assertRaises(model.SpecError) as raised:
+            self._flags('{ name = "Major", flags = "EOS_GADGETS_MAJ" }')
+        self.assertIn("is not a single bit", str(raised.exception))
+
+    def test_flag_defines_need_a_match_and_known_renames(self):
+        with self.assertRaises(model.SpecError) as raised:
+            self._flags('{ name = "GadgetFlags", flags = "EOS_NOPE_" }')
+        self.assertIn("no defines start with EOS_NOPE_", str(raised.exception))
+        with self.assertRaises(model.SpecError) as raised:
+            self._flags('{ name = "GadgetFlags", flags = "EOS_GF_", rename = { EOS_GF_NOPE = "Nope" } }')
+        self.assertIn("are not defines starting with EOS_GF_", str(raised.exception))
+
+    def test_constants_can_name_enum_members(self):
+        iface = self._load('name = "Gadgets"\nheader = "eos_gadgets.h"\nenums = ["EOS_EGadgetLevel"]\n'
+                           '[constants]\nLOUD = "EOS_GL_Loud"\n[functions]\nGetVendor = {}\nSetLevel = {}\n')
+        self.assertEqual([(c.name, c.type, c.value) for c in iface.constants], [("LOUD", "int", "100")])
+
 
 class SharedEnumsTest(unittest.TestCase):
     @classmethod

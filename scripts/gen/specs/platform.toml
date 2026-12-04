@@ -7,6 +7,8 @@ enums = [
   "EOS_EApplicationStatus",
   "EOS_EDesktopCrossplayStatus",
   "EOS_ENetworkStatus",
+  "EOS_ERTCBackgroundMode",
+  { name = "PlatformFlags", flags = "EOS_PF_", rename = { EOS_PF_WINDOWS_ENABLE_OVERLAY_D3D9 = "WindowsEnableOverlayD3D9", EOS_PF_WINDOWS_ENABLE_OVERLAY_D3D10 = "WindowsEnableOverlayD3D10" } },
 ]
 
 [functions]

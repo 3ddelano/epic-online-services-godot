@@ -17,6 +17,18 @@ SDK: [EOS_ERTCParticipantStatus](https://dev.epicgames.com/docs/api-ref/enums/eo
 | `Joined` | 0 |
 | `Left` | 1 |
 
+### JoinRoomFlags
+
+SDK: bit flags, the `EOS_RTC_JOINROOMFLAGS_*` defines
+
+| Name | Value |
+| --- | --- |
+| `None` | 0 |
+| `EnableEcho` | 1 |
+| `EnableDataChannel` | 4 |
+| `ReservedVoiceFeature` | 8 |
+| `ReservedVoiceFeature2` | 16 |
+
 ## Functions
 
 ### add_notify_disconnected

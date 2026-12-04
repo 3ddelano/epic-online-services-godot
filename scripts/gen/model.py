@@ -218,6 +218,7 @@ class Enum:
     c_names: tuple = ()
     shared: bool = False
     defines: str | None = None
+    flags: bool = False
 
 
 @dataclass(frozen=True)
@@ -1344,6 +1345,9 @@ def _handle(sdk, iface_name, snake_name, c_type, table, where, structs, enums, c
 
 
 def _constant(sdk, name, define, where):
+    member = next((m for members in sdk.enums.values() for m in members if m.name == define), None)
+    if member is not None:
+        return Constant(name, "int", member.value)
     value = sdk.define(define)
     if INTEGER.fullmatch(value):
         return Constant(name, "int", value)
@@ -1403,6 +1407,27 @@ def _define_enum(sdk, name, c_type, prefix, where):
     return Enum(name, c_type, tuple(zip(_member_names(c_names), values)), tuple(c_names), defines=prefix)
 
 
+def _flag_enum(sdk, name, prefix, rename, where):
+    if not isinstance(name, str) or not re.fullmatch(r"[A-Z][A-Za-z0-9]*", name):
+        raise SpecError(f"{where}: name must be the PascalCase name of the enum, since bit-flag defines have no SDK type")
+    where = f"{where}.{name}"
+    c_names = [d for d in sdk.defines if d.startswith(prefix)]
+    if not c_names:
+        raise SpecError(f"{where}: no defines start with {prefix}")
+    rename = rename or {}
+    unknown = sorted(set(rename) - set(c_names))
+    if unknown:
+        raise SpecError(f"{where}.rename: {unknown} are not defines starting with {prefix}")
+    members = []
+    for c_name in c_names:
+        value = _enum_value(sdk.defines[c_name], 0, f"{where}.{c_name}")
+        if value <= 0 or value & (value - 1):
+            raise SpecError(f"{where}.{c_name}: {sdk.defines[c_name]} is not a single bit")
+        member = rename.get(c_name) or "".join(w.capitalize() for w in c_name[len(prefix):].split("_"))
+        members.append((member, value))
+    return Enum(name, None, (("None", 0), *members), tuple(c_names), defines=prefix, flags=True)
+
+
 @dataclass(frozen=True)
 class SharedEnums:
     enums: tuple
@@ -1413,6 +1438,13 @@ def _enum_list(sdk, entries, where):
         raise SpecError(f"{where}: expected a list of SDK enums")
     result = []
     for value in entries:
+        if isinstance(value, dict) and "flags" in value:
+            name, prefix, rename = _take(value, where, ("name", "flags"), ("rename",))
+            enum = _flag_enum(sdk, name, prefix, rename, where)
+            if any(e.name == enum.name for e in result):
+                raise SpecError(f"{where}.{enum.name}: another enum is already named {enum.name}")
+            result.append(enum)
+            continue
         if isinstance(value, str):
             c_type, prefix, join, rename = value, None, None, None
         elif isinstance(value, dict):

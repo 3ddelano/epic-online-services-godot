@@ -1,21 +1,3 @@
-enum PlatformFlags {
-	None = 0x0,
-	LoadingInEditor = 0x00001,
-	DisableOverlay = 0x00002,
-	DisableSocialOverlay = 0x00004,
-	Reserved1 = 0x00008,
-	WindowsEnableOverlayD3D9 = 0x00010,
-	WindowsEnableOverlayD3D10 = 0x00020,
-	WindowsEnableOverlayOpengl = 0x00040,
-	ConsoleEnableOverlayAutomaticUnloading = 0x00080,
-	EnableOverlayDebugLogging = 0x00100,
-}
-
-enum RTCBackgroundMode {
-	LeaveRooms = 0,
-	KeepRoomsAlive = 1,
-}
-
 class InitializeOptions extends BaseClass:
 	func _init():
 		super._init("InitializeOptions")

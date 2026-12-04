@@ -1,10 +1,14 @@
 name = "Gadgets"
 header = "eos_gadgets.h"
-enums = ["EOS_EGadgetLevel"]
+enums = [
+  "EOS_EGadgetLevel",
+  { name = "GadgetFlags", flags = "EOS_GF_", rename = { EOS_GF_LOW_POWER_USB = "LowPowerUSB" } },
+]
 
 [constants]
 VENDOR = "EOS_GADGETS_VENDOR"
 MAJOR = "EOS_GADGETS_MAJOR"
+LOUD = "EOS_GL_Loud"
 
 [functions]
 GetVendor = {}

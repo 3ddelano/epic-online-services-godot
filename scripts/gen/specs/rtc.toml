@@ -1,6 +1,9 @@
 name = "RTC"
 handle = "s_rtcInterface"
-enums = ["EOS_ERTCParticipantStatus"]
+enums = [
+  "EOS_ERTCParticipantStatus",
+  { name = "JoinRoomFlags", flags = "EOS_RTC_JOINROOMFLAGS_", rename = { EOS_RTC_JOINROOMFLAGS_ENABLE_DATACHANNEL = "EnableDataChannel" } },
+]
 
 [functions]
 AddNotifyDisconnected = {}

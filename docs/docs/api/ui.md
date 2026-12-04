@@ -45,6 +45,163 @@ SDK: [EOS_UI_EOnScreenKeyboardType](https://dev.epicgames.com/docs/api-ref/enums
 | `Decimal` | 7 |
 | `Search` | 8 |
 
+### KeyCombination
+
+SDK: [EOS_UI_EKeyCombination](https://dev.epicgames.com/docs/api-ref/enums/eos-ui-e-key-combination)
+
+| Name | Value |
+| --- | --- |
+| `ModifierShift` | 16 |
+| `KeyTypeMask` | 65535 |
+| `ModifierMask` | -65536 |
+| `Shift` | 65536 |
+| `Control_` | 131072 |
+| `Alt` | 262144 |
+| `Meta` | 524288 |
+| `AltGr` | 1048576 |
+| `ValidModifierMask` | 2031616 |
+| `None` | 0 |
+| `Space` | 1 |
+| `Backspace` | 2 |
+| `Tab` | 3 |
+| `Escape` | 4 |
+| `PageUp` | 5 |
+| `PageDown` | 6 |
+| `End` | 7 |
+| `Home` | 8 |
+| `Insert` | 9 |
+| `Delete` | 10 |
+| `Left` | 11 |
+| `Up` | 12 |
+| `Right` | 13 |
+| `Down` | 14 |
+| `Key0` | 15 |
+| `Key1` | 16 |
+| `Key2` | 17 |
+| `Key3` | 18 |
+| `Key4` | 19 |
+| `Key5` | 20 |
+| `Key6` | 21 |
+| `Key7` | 22 |
+| `Key8` | 23 |
+| `Key9` | 24 |
+| `KeyA` | 25 |
+| `KeyB` | 26 |
+| `KeyC` | 27 |
+| `KeyD` | 28 |
+| `KeyE` | 29 |
+| `KeyF` | 30 |
+| `KeyG` | 31 |
+| `KeyH` | 32 |
+| `KeyI` | 33 |
+| `KeyJ` | 34 |
+| `KeyK` | 35 |
+| `KeyL` | 36 |
+| `KeyM` | 37 |
+| `KeyN` | 38 |
+| `KeyO` | 39 |
+| `KeyP` | 40 |
+| `KeyQ` | 41 |
+| `KeyR` | 42 |
+| `KeyS` | 43 |
+| `KeyT` | 44 |
+| `KeyU` | 45 |
+| `KeyV` | 46 |
+| `KeyW` | 47 |
+| `KeyX` | 48 |
+| `KeyY` | 49 |
+| `KeyZ` | 50 |
+| `Numpad0` | 51 |
+| `Numpad1` | 52 |
+| `Numpad2` | 53 |
+| `Numpad3` | 54 |
+| `Numpad4` | 55 |
+| `Numpad5` | 56 |
+| `Numpad6` | 57 |
+| `Numpad7` | 58 |
+| `Numpad8` | 59 |
+| `Numpad9` | 60 |
+| `NumpadAsterisk` | 61 |
+| `NumpadPlus` | 62 |
+| `NumpadMinus` | 63 |
+| `NumpadPeriod` | 64 |
+| `NumpadDivide` | 65 |
+| `F1` | 66 |
+| `F2` | 67 |
+| `F3` | 68 |
+| `F4` | 69 |
+| `F5` | 70 |
+| `F6` | 71 |
+| `F7` | 72 |
+| `F8` | 73 |
+| `F9` | 74 |
+| `F10` | 75 |
+| `F11` | 76 |
+| `F12` | 77 |
+| `F13` | 78 |
+| `F14` | 79 |
+| `F15` | 80 |
+| `F16` | 81 |
+| `F17` | 82 |
+| `F18` | 83 |
+| `F19` | 84 |
+| `F20` | 85 |
+| `F21` | 86 |
+| `F22` | 87 |
+| `F23` | 88 |
+| `F24` | 89 |
+| `OemPlus` | 90 |
+| `OemComma` | 91 |
+| `OemMinus` | 92 |
+| `OemPeriod` | 93 |
+| `Oem1` | 94 |
+| `Oem2` | 95 |
+| `Oem3` | 96 |
+| `Oem4` | 97 |
+| `Oem5` | 98 |
+| `Oem6` | 99 |
+| `Oem7` | 100 |
+| `Oem8` | 101 |
+| `MaxKeyType` | 102 |
+
+### InputStateButtonFlags
+
+SDK: [EOS_UI_EInputStateButtonFlags](https://dev.epicgames.com/docs/api-ref/enums/eos-ui-e-input-state-button-flags)
+
+| Name | Value |
+| --- | --- |
+| `None` | 0 |
+| `DPadLeft` | 1 |
+| `DPadRight` | 2 |
+| `DPadDown` | 4 |
+| `DPadUp` | 8 |
+| `FaceButtonLeft` | 16 |
+| `FaceButtonRight` | 32 |
+| `FaceButtonBottom` | 64 |
+| `FaceButtonTop` | 128 |
+| `LeftShoulder` | 256 |
+| `RightShoulder` | 512 |
+| `LeftTrigger` | 1024 |
+| `RightTrigger` | 2048 |
+| `SpecialLeft` | 4096 |
+| `SpecialRight` | 8192 |
+| `LeftThumbstick` | 16384 |
+| `RightThumbstick` | 32768 |
+
+## Constants
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `ModifierShift` | int | `16` |
+| `KeyTypeMask` | int | `65535` |
+| `ModifierMask` | int | `-65536` |
+| `Shift` | int | `65536` |
+| `Control_` | int | `131072` |
+| `Alt` | int | `262144` |
+| `Meta` | int | `524288` |
+| `AltGr` | int | `1048576` |
+| `ValidModifierMask` | int | `2031616` |
+
 ## Functions
 
 ### acknowledge_event_id
