@@ -1500,6 +1500,7 @@ func HLobby.get_current_member_attribute(key: String) -> Variant
 func HLobby.get_member_by_product_user_id(product_user_id: String) -> HLobbyMember
 func HLobby.get_owner() -> HLobbyMember
 func HLobby.init_from_id(p_lobby_id: String) -> bool
+func HLobby.invite_async(product_user_id: String) -> bool
 func HLobby.is_owner(product_user_id: Variant = null) -> bool
 func HLobby.is_valid() -> bool
 func HLobby.leave_async() -> bool

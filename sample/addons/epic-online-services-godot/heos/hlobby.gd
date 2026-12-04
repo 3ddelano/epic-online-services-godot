@@ -242,6 +242,29 @@ func can_invite(p_product_user_id: String) -> bool:
 	return true
 
 
+## Invite another player to this lobby. The lobby must allow invites (see [member allow_invites]).[br]
+## [param product_user_id] is the product user id of the player to invite. Their game gets [signal HLobbies.lobby_invite_received] and joins with [method HLobbies.join_by_invite_async].[br]
+## Returns [code]true[/code] if EOS sent the invite.
+func invite_async(product_user_id: String) -> bool:
+	if not is_valid() or not HAuth.is_logged_in():
+		return HUtil._report_result(self, "HLobby.invite_async", EOS.Result.InvalidState)
+
+	if product_user_id == "":
+		return HUtil._report_result(self, "HLobby.invite_async", EOS.Result.InvalidParameters)
+
+	_log.debug("Sending lobby invite: lobby_id=%s" % lobby_id)
+	var opts := EOS.Lobby.SendInviteOptions.new()
+	opts.lobby_id = lobby_id
+	opts.target_user_id = product_user_id
+	var ret: Dictionary = await EOS.Lobby.LobbyInterface.send_invite(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to send lobby invite: result_code=%s" % EOS.result_str(ret))
+		return HUtil._report_result(self, "HLobby.invite_async", ret.result_code)
+
+	_log.debug("Lobby invite sent: lobby_id=%s" % lobby_id)
+	return HUtil._report_result(self, "HLobby.invite_async", EOS.Result.Success)
+
+
 ## Send data as a Variant to all users in the lobby's RTC data channel.
 ## Note: max packet size is [const EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
 ## This does not encode objects by default. Use rtc_send_data_raw
