@@ -2051,7 +2051,8 @@ func heos/hsessions.gd.join_async(session: EOSGSessionDetails, session_name: Str
 func heos/hsessions.gd.search_async(session_search: EOSGSessionSearch) -> Variant
 func heos/hsessions.gd.search_by_attribute_async(attributes: Variant) -> Variant
 func heos/hsessions.gd.update_session_async(p_session: EOSGSessionModification) -> bool
-func heos/hstats.gd.get_stats_async() -> Array
+func heos/hstats.gd.get_stats_async(product_user_id: String = "", stat_names: Array = null) -> Array
+func heos/hstats.gd.ingest_async(stats: Dictionary) -> bool
 func heos/hstats.gd.ingest_stat_async(stat_name: String, _ingest_amount: int) -> bool
 func heos/hstorage.gd.copy_async(source_file_name: String, destination_file_name: String) -> bool
 func heos/hstorage.gd.delete_async(file_name: String) -> bool
