@@ -339,8 +339,8 @@ class SpecErrorTest(unittest.TestCase):
     def test_handle_options_classes_carry_the_handle_name(self):
         handle = self._load("SetLabel = {}", "SetLabel = {}").handles[0]
         self.assertEqual([f.options_class for f in handle.functions],
-                         ["WidgetDetailsAddPartsOptions", "WidgetDetailsGetPartCountOptions", "WidgetDetailsSetAttributeOptions",
-                          "WidgetDetailsSetLabelOptions"])
+                         ["WidgetDetailsAddPartsOptions", "WidgetDetailsGetAllPartOwnersOptions", "WidgetDetailsGetPartCountOptions",
+                          "WidgetDetailsGetPartOwnerByIndexOptions", "WidgetDetailsSetAttributeOptions", "WidgetDetailsSetLabelOptions"])
 
     def test_handle_value_unions_take_an_explicit_type(self):
         handle = self._load("SetLabel = {}", "SetLabel = {}").handles[0]
@@ -388,6 +388,45 @@ class SpecErrorTest(unittest.TestCase):
 
     def test_snapshot_copy_takes_only_an_index(self):
         self.assertSpecError('copy = "CopyPortByIndex"', 'copy = "CopyWidgetByIndex"', "must copy one struct by a uint32_t index")
+
+    def _copy_alls(self, old="GetWidgetCount = {}", new="GetWidgetCount = {}"):
+        iface = self._load(old, new)
+        functions = [*iface.functions, *(f for h in iface.handles for f in h.functions)]
+        return {f.short_name: f for f in functions if f.kind == "copy_all"}
+
+    def test_copy_all_pairs_a_count_with_its_copy_by_index(self):
+        copy_alls = self._copy_alls()
+        self.assertEqual(sorted(copy_alls), ["copy_all_widgets", "get_all_part_owners", "get_all_tags"])
+        widgets = copy_alls["copy_all_widgets"].copy_all
+        self.assertEqual((widgets.count, widgets.index, widgets.fields, widgets.item, widgets.count_out),
+                         ("EOS_Widgets_GetWidgetCount", "WidgetIndex", (("LocalUserId", "LocalUserId"),), "copy", False))
+        self.assertEqual([o.field for o in copy_alls["copy_all_widgets"].options], ["LocalUserId"])
+        self.assertEqual(copy_alls["copy_all_widgets"].options_class, "CopyAllWidgetsOptions")
+        tags = copy_alls["get_all_tags"].copy_all
+        self.assertEqual((tags.count_type, tags.count_out, tags.item), ("int32_t", True, "buffer"))
+        self.assertEqual(copy_alls["get_all_part_owners"].options_class, "WidgetDetailsGetAllPartOwnersOptions")
+
+    def test_copy_all_skips_snapshot_pairs(self):
+        self.assertNotIn("copy_all_ports", self._copy_alls())
+
+    def test_copy_all_can_be_turned_off(self):
+        self.assertNotIn("copy_all_widgets", self._copy_alls("CopyWidgetByIndex = {}", "CopyWidgetByIndex = { copy_all = false }"))
+
+    def test_copy_all_needs_matching_count_fields(self):
+        self.assertSpecError("GetTagByIndex = {}", 'GetTagByIndex = { copy_all = { count = "GetWidgetCount", fields = { LocalUserId = "TagIndex" } } }',
+                             "GetWidgetCountOptions.LocalUserId needs a field of the same type")
+
+    def test_copy_all_count_must_be_a_count(self):
+        self.assertSpecError("GetTagByIndex = {}", 'GetTagByIndex = { copy_all = { count = "GetWidgetName" } }',
+                             "is not a bound Get<Items>Count function")
+
+    def test_copy_all_only_applies_to_copies_by_index(self):
+        self.assertSpecError("GetWidgetName = {}", 'GetWidgetName = { copy_all = { count = "GetWidgetCount" } }',
+                             "copy_all only applies to Copy<Item>ByIndex")
+
+    def test_copy_all_items_are_plural(self):
+        self.assertEqual([model._items_name(n) for n in ("Stat", "Stats", "FileMetadata", "ExternalUserInfo", "AchievementDefinitionV2")],
+                         ["stats", "stats", "file_metadata", "external_user_info", "achievement_definitions_v2"])
 
 
 class FreeFunctionsTest(unittest.TestCase):

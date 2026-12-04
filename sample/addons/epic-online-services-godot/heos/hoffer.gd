@@ -61,7 +61,7 @@ func get_price_text() -> String:
 	return "%s %s" % [("%." + str(decimal_point) + "f") % get_price(), currency_code]
 
 
-## Creates an [HOffer] from an offer [Dictionary] returned by [code]EOS.Ecom.EcomInterface.copy_offer_by_index[/code]
+## Creates an [HOffer] from an offer [Dictionary] returned by [code]EOS.Ecom.EcomInterface.copy_all_offers[/code]
 static func from_offer(offer: Dictionary) -> HOffer:
 	var result := HOffer.new()
 	result.offer_id = offer.get("id", "")

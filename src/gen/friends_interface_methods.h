@@ -2,6 +2,8 @@
 Ref<EOSGRequest> friends_interface_accept_invite(Ref<RefCounted> options);
 int friends_interface_add_notify_blocked_users_update(Ref<RefCounted> options);
 int friends_interface_add_notify_friends_update(Ref<RefCounted> options);
+PackedStringArray friends_interface_get_all_blocked_users(Ref<RefCounted> options);
+PackedStringArray friends_interface_get_all_friends(Ref<RefCounted> options);
 String friends_interface_get_blocked_user_at_index(Ref<RefCounted> options);
 int friends_interface_get_blocked_users_count(Ref<RefCounted> options);
 String friends_interface_get_friend_at_index(Ref<RefCounted> options);

@@ -56,20 +56,11 @@ func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray
 		HUtil._report_result(self, operation, EOS.Result.Success)
 		return stats
 
-	var count_opts := EOS.Stats.GetStatsCountOptions.new()
-	count_opts.target_user_id = target_user_id
-	var stats_count: int = EOS.Stats.StatsInterface.get_stats_count(count_opts)
-	_log.debug("Got stats: count=%s" % stats_count)
-
-	for i: int in range(stats_count):
-		var copy_opts := EOS.Stats.CopyStatByIndexOptions.new()
-		copy_opts.target_user_id = target_user_id
-		copy_opts.stat_index = i
-		var copy_ret: Dictionary = EOS.Stats.StatsInterface.copy_stat_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy stat: result_code=%s" % EOS.result_str(copy_ret))
-		else:
-			stats.append(HStat.from_stat(target_user_id, copy_ret.stat))
+	var copy_opts := EOS.Stats.CopyAllStatsOptions.new()
+	copy_opts.target_user_id = target_user_id
+	for stat: Dictionary in EOS.Stats.StatsInterface.copy_all_stats(copy_opts):
+		stats.append(HStat.from_stat(target_user_id, stat))
+	_log.debug("Got stats: count=%s" % stats.size())
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return stats
 

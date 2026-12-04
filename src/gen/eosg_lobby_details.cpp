@@ -4,17 +4,75 @@
 using namespace godot;
 
 void EOSGLobbyDetails::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("copy_all_attributes", "options"), &EOSGLobbyDetails::copy_all_attributes, DEFVAL(Variant()));
+    ClassDB::bind_method(D_METHOD("copy_all_member_attributes", "options"), &EOSGLobbyDetails::copy_all_member_attributes);
     ClassDB::bind_method(D_METHOD("copy_attribute_by_index", "options"), &EOSGLobbyDetails::copy_attribute_by_index);
     ClassDB::bind_method(D_METHOD("copy_attribute_by_key", "options"), &EOSGLobbyDetails::copy_attribute_by_key);
     ClassDB::bind_method(D_METHOD("copy_info", "options"), &EOSGLobbyDetails::copy_info, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("copy_member_attribute_by_index", "options"), &EOSGLobbyDetails::copy_member_attribute_by_index);
     ClassDB::bind_method(D_METHOD("copy_member_attribute_by_key", "options"), &EOSGLobbyDetails::copy_member_attribute_by_key);
     ClassDB::bind_method(D_METHOD("copy_member_info", "options"), &EOSGLobbyDetails::copy_member_info);
+    ClassDB::bind_method(D_METHOD("get_all_members", "options"), &EOSGLobbyDetails::get_all_members, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("get_attribute_count", "options"), &EOSGLobbyDetails::get_attribute_count, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("get_lobby_owner", "options"), &EOSGLobbyDetails::get_lobby_owner, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("get_member_attribute_count", "options"), &EOSGLobbyDetails::get_member_attribute_count);
     ClassDB::bind_method(D_METHOD("get_member_by_index", "options"), &EOSGLobbyDetails::get_member_by_index);
     ClassDB::bind_method(D_METHOD("get_member_count", "options"), &EOSGLobbyDetails::get_member_count, DEFVAL(Variant()));
+}
+
+TypedArray<Dictionary> EOSGLobbyDetails::copy_all_attributes(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
+    EOS_LobbyDetails_CopyAttributeByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LOBBYDETAILS_COPYATTRIBUTEBYINDEX_API_LATEST;
+
+    EOS_LobbyDetails_GetAttributeCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_LOBBYDETAILS_GETATTRIBUTECOUNT_API_LATEST;
+    uint32_t count = EOS_LobbyDetails_GetAttributeCount(m_internal, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.AttrIndex = i;
+        EOS_Lobby_Attribute *item = nullptr;
+        EOS_EResult res = EOS_LobbyDetails_CopyAttributeByIndex(m_internal, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_lobby_attribute_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_LobbyDetails_CopyAttributeByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> EOSGLobbyDetails::copy_all_member_attributes(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
+    CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
+
+    EOS_LobbyDetails_CopyMemberAttributeByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LOBBYDETAILS_COPYMEMBERATTRIBUTEBYINDEX_API_LATEST;
+    options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
+
+    EOS_LobbyDetails_GetMemberAttributeCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERATTRIBUTECOUNT_API_LATEST;
+    count_options.TargetUserId = options.TargetUserId;
+    uint32_t count = EOS_LobbyDetails_GetMemberAttributeCount(m_internal, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.AttrIndex = i;
+        EOS_Lobby_Attribute *item = nullptr;
+        EOS_EResult res = EOS_LobbyDetails_CopyMemberAttributeByIndex(m_internal, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_lobby_attribute_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_LobbyDetails_CopyMemberAttributeByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
 }
 
 Dictionary EOSGLobbyDetails::copy_attribute_by_index(Ref<RefCounted> p_options) {
@@ -125,6 +183,25 @@ Dictionary EOSGLobbyDetails::copy_member_info(Ref<RefCounted> p_options) {
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
     ret["lobby_details_member_info"] = eosg_lobby_lobby_details_member_info_to_dict_and_release(outLobbyDetailsMemberInfo);
+    return ret;
+}
+
+PackedStringArray EOSGLobbyDetails::get_all_members(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, PackedStringArray());
+    EOS_LobbyDetails_GetMemberByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERBYINDEX_API_LATEST;
+
+    EOS_LobbyDetails_GetMemberCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERCOUNT_API_LATEST;
+    uint32_t count = EOS_LobbyDetails_GetMemberCount(m_internal, &count_options);
+
+    PackedStringArray ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.MemberIndex = i;
+        ret.append(eosg_product_user_id_to_string(EOS_LobbyDetails_GetMemberByIndex(m_internal, &options)));
+    }
     return ret;
 }
 

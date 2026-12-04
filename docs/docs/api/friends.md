@@ -66,6 +66,42 @@ C#: `Friends.FriendsInterface.AddNotifyFriendsUpdate` returns `long`.
 
 SDK: [EOS_Friends_AddNotifyFriendsUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update)
 
+### get_all_blocked_users
+
+```gdscript
+EOS.Friends.FriendsInterface.get_all_blocked_users(options: GetAllBlockedUsersOptions) -> PackedStringArray
+```
+
+C#: `Friends.FriendsInterface.GetAllBlockedUsers` returns `string[]`.
+
+SDK: [EOS_Friends_GetBlockedUserAtIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index)
+
+Calls `get_blocked_users_count`, then `get_blocked_user_at_index` for each index, and returns every item, each a String. An item the SDK fails to copy is left out with a warning.
+
+Options: `GetAllBlockedUsersOptions` ([EOS_Friends_GetBlockedUserAtIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### get_all_friends
+
+```gdscript
+EOS.Friends.FriendsInterface.get_all_friends(options: GetAllFriendsOptions) -> PackedStringArray
+```
+
+C#: `Friends.FriendsInterface.GetAllFriends` returns `string[]`.
+
+SDK: [EOS_Friends_GetFriendAtIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friend-at-index)
+
+Calls `get_friends_count`, then `get_friend_at_index` for each index, and returns every item, each a String. An item the SDK fails to copy is left out with a warning.
+
+Options: `GetAllFriendsOptions` ([EOS_Friends_GetFriendAtIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friend-at-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
 ### get_blocked_user_at_index
 
 ```gdscript

@@ -41,15 +41,8 @@ func get_offers_async() -> Array[HOffer]:
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.query_offers(EOS.Ecom.QueryOffersOptions.new()).completed
 	if not _report(operation, ret.result_code):
 		return offers
-	var count: int = EOS.Ecom.EcomInterface.get_offer_count(EOS.Ecom.GetOfferCountOptions.new())
-	for i: int in range(count):
-		var copy_opts := EOS.Ecom.CopyOfferByIndexOptions.new()
-		copy_opts.offer_index = i
-		var copy_ret: Dictionary = EOS.Ecom.EcomInterface.copy_offer_by_index(copy_opts)
-		if EOS.is_success(copy_ret):
-			offers.append(HOffer.from_offer(copy_ret.offer))
-		else:
-			_log.error("Failed to copy offer: result_code=%s" % EOS.result_str(copy_ret))
+	for offer: Dictionary in EOS.Ecom.EcomInterface.copy_all_offers(EOS.Ecom.CopyAllOffersOptions.new()):
+		offers.append(HOffer.from_offer(offer))
 	return offers
 
 
@@ -99,15 +92,8 @@ func get_entitlements_async(include_redeemed: bool = false, entitlement_names: P
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.query_entitlements(query_opts).completed
 	if not _report(operation, ret.result_code):
 		return entitlements
-	var count: int = EOS.Ecom.EcomInterface.get_entitlements_count(EOS.Ecom.GetEntitlementsCountOptions.new())
-	for i: int in range(count):
-		var copy_opts := EOS.Ecom.CopyEntitlementByIndexOptions.new()
-		copy_opts.entitlement_index = i
-		var copy_ret: Dictionary = EOS.Ecom.EcomInterface.copy_entitlement_by_index(copy_opts)
-		if EOS.is_success(copy_ret):
-			entitlements.append(HEntitlement.from_entitlement(copy_ret.entitlement))
-		else:
-			_log.error("Failed to copy entitlement: result_code=%s" % EOS.result_str(copy_ret))
+	for entitlement: Dictionary in EOS.Ecom.EcomInterface.copy_all_entitlements(EOS.Ecom.CopyAllEntitlementsOptions.new()):
+		entitlements.append(HEntitlement.from_entitlement(entitlement))
 	return entitlements
 
 

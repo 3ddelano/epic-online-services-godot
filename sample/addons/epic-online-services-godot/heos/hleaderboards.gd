@@ -46,29 +46,17 @@ func get_leaderboard_definitions_async() -> Array[HLeaderboard]:
 		HUtil._report_result(self, "HLeaderboards.get_leaderboard_definitions_async", ret.result_code)
 		return []
 	
-	var count_opts := EOS.Leaderboards.GetLeaderboardDefinitionCountOptions.new()
-	var count: int = EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_definition_count(count_opts)
-
-	_log.debug("Got leaderboards: count=%s" % count)
-
 	var leaderboards: Array[HLeaderboard] = []
-	for i: int in count:
-		var copy_opts := EOS.Leaderboards.CopyLeaderboardDefinitionByIndexOptions.new()
-		copy_opts.leaderboard_index = i
-
-		var copy_ret: Dictionary = EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy leaderboard: result_code=%s" % EOS.result_str(copy_ret))
-			continue
-		
-		leaderboards.append(HLeaderboard.from_definition(copy_ret.leaderboard_definition))
+	for definition: Dictionary in EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_definitions():
+		leaderboards.append(HLeaderboard.from_definition(definition))
+	_log.debug("Got leaderboards: count=%s" % leaderboards.size())
 
 	HUtil._report_result(self, "HLeaderboards.get_leaderboard_definitions_async", EOS.Result.Success)
 	return leaderboards
 
 
 ## Returns the top records of the leaderboard [param leaderboard_id] as an [Array] of [HLeaderboardRecord], best first, or an empty [Array] on failure.[br]
-## [param limit] caps the number of records returned; [code]0[/code] returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying.[br]
+## [param limit] caps the number of records returned; [code]0[/code] returns every record EOS sends. EOS has no limit on the query itself.[br]
 ## Calls made at the same time run one after another, because EOS keeps the records of one leaderboard at a time.
 func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array[HLeaderboardRecord]:
 	if not HUtil._check_ready(self, "HLeaderboards.get_leaderboard_records_async", HUtil._NEEDS_PLATFORM):
@@ -129,20 +117,13 @@ func _get_leaderboard_records(leaderboard_id: String, limit: int, result: EOS.Re
 		HUtil._report_result(self, "HLeaderboards.get_leaderboard_records_async", result)
 		return []
 
-	var count_opts := EOS.Leaderboards.GetLeaderboardRecordCountOptions.new()
-	var count: int = EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_record_count(count_opts)
+	var copied: Array[Dictionary] = EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_records()
 	if limit > 0:
-		count = mini(count, limit)
+		copied = copied.slice(0, limit)
 
 	var records: Array[HLeaderboardRecord] = []
-	for i: int in count:
-		var copy_opts := EOS.Leaderboards.CopyLeaderboardRecordByIndexOptions.new()
-		copy_opts.leaderboard_record_index = i
-		var copy_ret: Dictionary = EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_record_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy leaderboard record: result_code=%s" % EOS.result_str(copy_ret))
-			continue
-		records.append(HLeaderboardRecord.from_record(leaderboard_id, copy_ret.leaderboard_record))
+	for record: Dictionary in copied:
+		records.append(HLeaderboardRecord.from_record(leaderboard_id, record))
 
 	HUtil._report_result(self, "HLeaderboards.get_leaderboard_records_async", EOS.Result.Success)
 	return records
@@ -195,18 +176,10 @@ func _get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStri
 		HUtil._report_result(self, operation, ret.result_code)
 		return scores
 
-	var count_opts := EOS.Leaderboards.GetLeaderboardUserScoreCountOptions.new()
-	count_opts.stat_name = definition.stat_name
-	var count := EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_user_score_count(count_opts)
-	for i: int in count:
-		var copy_opts := EOS.Leaderboards.CopyLeaderboardUserScoreByIndexOptions.new()
-		copy_opts.leaderboard_user_score_index = i
-		copy_opts.stat_name = definition.stat_name
-		var copy_ret := EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_user_score_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy leaderboard user score: result_code=%s" % EOS.result_str(copy_ret))
-			continue
-		scores.append(HLeaderboardUserScore.from_user_score(leaderboard_id, definition.stat_name, copy_ret.leaderboard_user_score))
+	var copy_opts := EOS.Leaderboards.CopyAllLeaderboardUserScoresOptions.new()
+	copy_opts.stat_name = definition.stat_name
+	for user_score: Dictionary in EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_user_scores(copy_opts):
+		scores.append(HLeaderboardUserScore.from_user_score(leaderboard_id, definition.stat_name, user_score))
 
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return scores

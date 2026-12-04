@@ -318,6 +318,24 @@ Completes with:
 | --- | --- |
 | `result_code` | Result |
 
+### get_all_invite_ids
+
+```gdscript
+EOS.Sessions.SessionsInterface.get_all_invite_ids(options: GetAllInviteIdsOptions) -> PackedStringArray
+```
+
+C#: `Sessions.SessionsInterface.GetAllInviteIds` returns `string[]`.
+
+SDK: [EOS_Sessions_GetInviteIdByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index)
+
+Calls `get_invite_count`, then `get_invite_id_by_index` for each index, and returns every item, each a String. An item the SDK fails to copy is left out with a warning.
+
+Options: `GetAllInviteIdsOptions` ([EOS_Sessions_GetInviteIdByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-id-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
 ### get_invite_count
 
 ```gdscript
@@ -757,6 +775,18 @@ Returns:
 | `result_code` | Result |
 | `active_session_info` | Dictionary (EOS_ActiveSession_Info) |
 
+### EOSGActiveSession.get_all_registered_players
+
+```gdscript
+get_all_registered_players(options: EOS.Sessions.ActiveSessionGetAllRegisteredPlayersOptions = null) -> PackedStringArray
+```
+
+C#: `ActiveSession.GetAllRegisteredPlayers` returns `string[]`.
+
+SDK: [EOS_ActiveSession_GetRegisteredPlayerByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-get-registered-player-by-index)
+
+Calls `EOSGActiveSession.get_registered_player_count`, then `EOSGActiveSession.get_registered_player_by_index` for each index, and returns every item, each a String. An item the SDK fails to copy is left out with a warning.
+
 ### EOSGActiveSession.get_registered_player_by_index
 
 ```gdscript
@@ -786,6 +816,18 @@ SDK: [EOS_ActiveSession_GetRegisteredPlayerCount](https://dev.epicgames.com/docs
 ## EOSGSessionDetails
 
 C#: `SessionDetails`. Released with [EOS_SessionDetails_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-release).
+
+### EOSGSessionDetails.copy_all_session_attributes
+
+```gdscript
+copy_all_session_attributes(options: EOS.Sessions.SessionDetailsCopyAllSessionAttributesOptions = null) -> Array[Dictionary]
+```
+
+C#: `SessionDetails.CopyAllSessionAttributes` returns `SessionDetailsAttribute[]`.
+
+SDK: [EOS_SessionDetails_CopySessionAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-index)
+
+Calls `EOSGSessionDetails.get_session_attribute_count`, then `EOSGSessionDetails.copy_session_attribute_by_index` for each index, and returns every item, each a Dictionary (EOS_SessionDetails_Attribute). An item the SDK fails to copy is left out with a warning.
 
 ### EOSGSessionDetails.copy_info
 
@@ -1014,6 +1056,18 @@ Options: `SessionModificationSetPermissionLevelOptions` ([EOS_SessionModificatio
 ## EOSGSessionSearch
 
 C#: `SessionSearch`. Released with [EOS_SessionSearch_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-release).
+
+### EOSGSessionSearch.copy_all_search_results
+
+```gdscript
+copy_all_search_results(options: EOS.Sessions.SessionSearchCopyAllSearchResultsOptions = null) -> Array[EOSGSessionDetails]
+```
+
+C#: `SessionSearch.CopyAllSearchResults` returns `SessionDetails[]`.
+
+SDK: [EOS_SessionSearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-copy-search-result-by-index)
+
+Calls `EOSGSessionSearch.get_search_result_count`, then `EOSGSessionSearch.copy_search_result_by_index` for each index, and returns every item, each a EOSGSessionDetails. An item the SDK fails to copy is left out with a warning.
 
 ### EOSGSessionSearch.copy_search_result_by_index
 

@@ -30,6 +30,24 @@ C#: `KWS.KWSInterface.AddNotifyPermissionsUpdateReceived` returns `long`.
 
 SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
 
+### copy_all_permissions
+
+```gdscript
+EOS.KWS.KWSInterface.copy_all_permissions(options: CopyAllPermissionsOptions) -> Array[Dictionary]
+```
+
+C#: `KWS.KWSInterface.CopyAllPermissions` returns `PermissionStatus[]`.
+
+SDK: [EOS_KWS_CopyPermissionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index)
+
+Calls `get_permissions_count`, then `copy_permission_by_index` for each index, and returns every item, each a Dictionary (EOS_KWS_PermissionStatus). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllPermissionsOptions` ([EOS_KWS_CopyPermissionByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
 ### copy_permission_by_index
 
 ```gdscript

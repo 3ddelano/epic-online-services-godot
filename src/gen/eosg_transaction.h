@@ -16,6 +16,7 @@ protected:
     static void _bind_methods();
 
 public:
+    TypedArray<Dictionary> copy_all_entitlements(Ref<RefCounted> options);
     Dictionary copy_entitlement_by_index(Ref<RefCounted> options);
     int get_entitlements_count(Ref<RefCounted> options);
     String get_transaction_id();

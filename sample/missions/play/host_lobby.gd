@@ -109,12 +109,9 @@ func _search() -> void:
 	find_opts.local_user_id = local_user_id()
 	var ret: Dictionary = await track(search.find(find_opts), "lobby_search_find").completed
 	var found := false
-	var result_opts := EOS.Lobby.LobbySearchCopySearchResultByIndexOptions.new()
 	var map_opts := EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions.new()
 	map_opts.attr_key = MAP_KEY
-	for i in search.get_search_result_count():
-		result_opts.lobby_index = i
-		var details: EOSGLobbyDetails = search.copy_search_result_by_index(result_opts).lobby_details
+	for details in search.copy_all_search_results():
 		var info: Dictionary = details.copy_info().lobby_details_info
 		var map_attr: Dictionary = details.copy_attribute_by_key(map_opts)
 		var map_name = map_attr.attribute.data.value if ok(map_attr) else "-"

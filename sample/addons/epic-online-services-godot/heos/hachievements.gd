@@ -83,24 +83,13 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 		HUtil._report_result(self, "HAchievements.get_player_achievements_async", ret.result_code)
 		return []
 	
-	var get_count_opts := EOS.Achievements.GetPlayerAchievementCountOptions.new()
-	get_count_opts.user_id = HAuth.product_user_id
-	var achievements_count: int = EOS.Achievements.AchievementsInterface.get_player_achievement_count(get_count_opts)
-	_log.debug("Got player achievements: count=%s" % achievements_count)
+	var copy_opts := EOS.Achievements.CopyAllPlayerAchievementsOptions.new()
+	copy_opts.target_user_id = HAuth.product_user_id
+	var copied: Array[Dictionary] = EOS.Achievements.AchievementsInterface.copy_all_player_achievements(copy_opts)
+	_log.debug("Got player achievements: count=%s" % copied.size())
 
 	var achievements: Array[HAchievementData] = []
-	for i: int in achievements_count:
-		var copy_opts := EOS.Achievements.CopyPlayerAchievementByIndexOptions.new()
-		copy_opts.achievement_index = i
-		copy_opts.target_user_id = HAuth.product_user_id
-
-		var copy_ret: Dictionary = EOS.Achievements.AchievementsInterface.copy_player_achievement_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy player achievement: result_code=%s" % EOS.result_str(copy_ret))
-			continue
-		
-		var achievement_data: Dictionary = copy_ret.achievement
-
+	for achievement_data: Dictionary in copied:
 		var cached_achievement: HAchievementData = null
 		for achievement: HAchievementData in _achievements:
 			if achievement.achievement_id == achievement_data.achievement_id:
@@ -157,20 +146,11 @@ func _query_definitions_async() -> EOS.Result:
 		_log.error("Failed to query achievements: result_code=%s" % EOS.result_str(ret))
 		return ret.result_code
 
-	var get_count_opts := EOS.Achievements.GetAchievementDefinitionCountOptions.new()
-	var achievement_count: int = EOS.Achievements.AchievementsInterface.get_achievement_definition_count(get_count_opts)
-	_log.debug("Got all achievements: count=%s" % achievement_count)
+	var definitions: Array[Dictionary] = EOS.Achievements.AchievementsInterface.copy_all_achievement_definitions_v2()
+	_log.debug("Got all achievements: count=%s" % definitions.size())
 	
 	var achievements: Array[HAchievementData] = []
-	for i: int in achievement_count:
-		var copy_opts := EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions.new()
-		copy_opts.achievement_index = i
-
-		var copy_ret: Dictionary = EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy achievement: result_code=%s" % EOS.result_str(copy_ret))
-			continue
-		var definition: Dictionary = copy_ret.definition
+	for definition: Dictionary in definitions:
 		var data := HAchievementData.new()
 		var stat_thresholds: Array = definition.stat_thresholds
 		definition.erase("stat_thresholds")

@@ -310,6 +310,36 @@ Ref<EOSGRequest> IEOS::lobby_interface_destroy_lobby(Ref<RefCounted> p_options) 
     return request;
 }
 
+PackedStringArray IEOS::lobby_interface_get_all_invite_ids(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_lobbyInterface, PackedStringArray());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Lobby_GetInviteIdByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LOBBY_GETINVITEIDBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+
+    EOS_Lobby_GetInviteCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_LOBBY_GETINVITECOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    uint32_t count = EOS_Lobby_GetInviteCount(s_lobbyInterface, &count_options);
+
+    PackedStringArray ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.Index = i;
+        char item[EOS_LOBBY_INVITEID_MAX_LENGTH + 1] = {};
+        int32_t itemLength = sizeof(item);
+        EOS_EResult res = EOS_Lobby_GetInviteIdByIndex(s_lobbyInterface, &options, item, &itemLength);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(EOSG_GET_STRING(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Lobby_GetInviteIdByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::lobby_interface_get_connect_string(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

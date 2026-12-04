@@ -5,7 +5,9 @@ using namespace godot;
 
 void EOSGWidgetDetails::_bind_methods() {
     ClassDB::bind_method(D_METHOD("add_parts", "options"), &EOSGWidgetDetails::add_parts);
+    ClassDB::bind_method(D_METHOD("get_all_part_owners", "options"), &EOSGWidgetDetails::get_all_part_owners, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("get_part_count", "options"), &EOSGWidgetDetails::get_part_count, DEFVAL(Variant()));
+    ClassDB::bind_method(D_METHOD("get_part_owner_by_index", "options"), &EOSGWidgetDetails::get_part_owner_by_index);
     ClassDB::bind_method(D_METHOD("set_attribute", "options"), &EOSGWidgetDetails::set_attribute);
     ClassDB::bind_method(D_METHOD("set_label", "options"), &EOSGWidgetDetails::set_label);
 }
@@ -38,6 +40,25 @@ int EOSGWidgetDetails::add_parts(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_WidgetDetails_AddParts(m_internal, &options));
 }
 
+PackedStringArray EOSGWidgetDetails::get_all_part_owners(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, PackedStringArray());
+    EOS_WidgetDetails_GetPartOwnerByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETDETAILS_GETPARTOWNERBYINDEX_API_LATEST;
+
+    EOS_WidgetDetails_GetPartCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_WIDGETDETAILS_GETPARTCOUNT_API_LATEST;
+    uint32_t count = EOS_WidgetDetails_GetPartCount(m_internal, &count_options);
+
+    PackedStringArray ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.PartIndex = i;
+        ret.append(eosg_product_user_id_to_string(EOS_WidgetDetails_GetPartOwnerByIndex(m_internal, &options)));
+    }
+    return ret;
+}
+
 int EOSGWidgetDetails::get_part_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, 0);
     EOS_WidgetDetails_GetPartCountOptions options;
@@ -45,6 +66,17 @@ int EOSGWidgetDetails::get_part_count(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_WIDGETDETAILS_GETPARTCOUNT_API_LATEST;
 
     return static_cast<int>(EOS_WidgetDetails_GetPartCount(m_internal, &options));
+}
+
+String EOSGWidgetDetails::get_part_owner_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, "");
+    ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
+    EOS_WidgetDetails_GetPartOwnerByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETDETAILS_GETPARTOWNERBYINDEX_API_LATEST;
+    options.PartIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("part_index")));
+
+    return eosg_product_user_id_to_string(EOS_WidgetDetails_GetPartOwnerByIndex(m_internal, &options));
 }
 
 int EOSGWidgetDetails::set_attribute(Ref<RefCounted> p_options) {

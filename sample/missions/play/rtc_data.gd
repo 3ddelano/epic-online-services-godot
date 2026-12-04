@@ -64,10 +64,8 @@ func on_start() -> void:
 		waiting("join", "Waiting for Player 1's invite")
 		var ret: Dictionary = await EOS.Lobby.LobbyInterface.query_invites(EOS.Lobby.QueryInvitesOptions.new()).completed
 		if ok(ret):
-			for i in EOS.Lobby.LobbyInterface.get_invite_count(EOS.Lobby.GetInviteCountOptions.new()):
-				var opts := EOS.Lobby.GetInviteIdByIndexOptions.new()
-				opts.index = i
-				_on_invite_received({invite_id = EOS.Lobby.LobbyInterface.get_invite_id_by_index(opts).invite_id})
+			for invite_id in EOS.Lobby.LobbyInterface.get_all_invite_ids(EOS.Lobby.GetAllInviteIdsOptions.new()):
+				_on_invite_received({invite_id = invite_id})
 
 
 func _add_listen_step() -> void:

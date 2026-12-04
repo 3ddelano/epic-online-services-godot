@@ -55,7 +55,17 @@ def _indent(lines, depth=1):
     return [INDENT * depth + line if line else line for line in lines]
 
 
+def copy_all_type(function):
+    if function.copy_all.item == "copy":
+        return "TypedArray<Dictionary>"
+    if function.copy_all.item == "handle":
+        return f"TypedArray<{function.out.wrapper}>"
+    return "PackedStringArray"
+
+
 def _failure(function):
+    if function.kind == "copy_all":
+        return f"{copy_all_type(function)}()"
     if function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
         return "eosg_invalid_state_result()"
     if function.kind == "count" and function.null_result:

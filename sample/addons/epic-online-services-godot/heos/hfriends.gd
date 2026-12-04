@@ -56,17 +56,9 @@ func get_friends_async() -> Array[HUserInfo]:
 		HUtil._report_result(self, "HFriends.get_friends_async", ret.result_code)
 		return []
 	
-	var get_count_opts := EOS.Friends.GetFriendsCountOptions.new()
-	var friends_count: int = EOS.Friends.FriendsInterface.get_friends_count(get_count_opts)
-
-	var friend_ids: Array[String] = []
+	var friend_ids: PackedStringArray = EOS.Friends.FriendsInterface.get_all_friends(EOS.Friends.GetAllFriendsOptions.new())
 	var requests: Array[EOSGRequest] = []
-	for i: int in friends_count:
-		var opts := EOS.Friends.GetFriendAtIndexOptions.new()
-		opts.index = i
-
-		var friend_epic_account_id: String = EOS.Friends.FriendsInterface.get_friend_at_index(opts)
-		friend_ids.append(friend_epic_account_id)
+	for friend_epic_account_id: String in friend_ids:
 		requests.append(HAuth._query_user_info(friend_epic_account_id))
 
 	var user_infos: Array[HUserInfo] = []

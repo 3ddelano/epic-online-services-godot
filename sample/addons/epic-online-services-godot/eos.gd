@@ -73,6 +73,19 @@ class Achievements:
 
 		var achievement_index: int
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-index-options]EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions[/url].
+	class CopyAllAchievementDefinitionsV2Options extends BaseClass:
+		func _init():
+			super._init("CopyAllAchievementDefinitionsV2Options")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options]EOS_Achievements_CopyPlayerAchievementByIndexOptions[/url].
+	class CopyAllPlayerAchievementsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllPlayerAchievementsOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var target_user_id: String
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-achievement-id-options]EOS_Achievements_CopyPlayerAchievementByAchievementIdOptions[/url].
 	class CopyPlayerAchievementByAchievementIdOptions extends BaseClass:
 		func _init():
@@ -139,6 +152,16 @@ class Achievements:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index]EOS_Achievements_CopyAchievementDefinitionV2ByIndex[/url].
 		static func copy_achievement_definition_v2_by_index(options: CopyAchievementDefinitionV2ByIndexOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_achievement_definition_v2_by_index(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index]EOS_Achievements_CopyAchievementDefinitionV2ByIndex[/url].
+		## Calls [method get_achievement_definition_count], then [method copy_achievement_definition_v2_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_achievement_definitions_v2(options: CopyAllAchievementDefinitionsV2Options = CopyAllAchievementDefinitionsV2Options.new()) -> Array[Dictionary]:
+			return IEOS.achievements_interface_copy_all_achievement_definitions_v2(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index]EOS_Achievements_CopyPlayerAchievementByIndex[/url].
+		## Calls [method get_player_achievement_count], then [method copy_player_achievement_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_player_achievements(options: CopyAllPlayerAchievementsOptions) -> Array[Dictionary]:
+			return IEOS.achievements_interface_copy_all_player_achievements(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-achievement-id]EOS_Achievements_CopyPlayerAchievementByAchievementId[/url].
 		static func copy_player_achievement_by_achievement_id(options: CopyPlayerAchievementByAchievementIdOptions) -> Dictionary:
@@ -212,6 +235,13 @@ class Connect:
 	class AddNotifyLoginStatusChangedOptions extends BaseClass:
 		func _init():
 			super._init("AddNotifyLoginStatusChangedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options]EOS_Connect_CopyProductUserExternalAccountByIndexOptions[/url].
+	class CopyAllProductUserExternalAccountsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllProductUserExternalAccountsOptions")
+
+		var target_user_id = EOSGRuntime.local_product_user_id
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-id-token-options]EOS_Connect_CopyIdTokenOptions[/url].
 	class CopyIdTokenOptions extends BaseClass:
@@ -368,6 +398,11 @@ class Connect:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed]EOS_Connect_AddNotifyLoginStatusChanged[/url].
 		static func add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = AddNotifyLoginStatusChangedOptions.new()) -> int:
 			return IEOS.connect_interface_add_notify_login_status_changed(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index]EOS_Connect_CopyProductUserExternalAccountByIndex[/url].
+		## Calls [method get_product_user_external_account_count], then [method copy_product_user_external_account_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_product_user_external_accounts(options: CopyAllProductUserExternalAccountsOptions) -> Array[Dictionary]:
+			return IEOS.connect_interface_copy_all_product_user_external_accounts(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-id-token]EOS_Connect_CopyIdToken[/url].
 		static func copy_id_token(options: CopyIdTokenOptions) -> Dictionary:
@@ -903,6 +938,13 @@ class Stats:
 	const STATS_TIME_UNDEFINED: int = -1
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options]EOS_Stats_CopyStatByIndexOptions[/url].
+	class CopyAllStatsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllStatsOptions")
+
+		var target_user_id = EOSGRuntime.local_product_user_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options]EOS_Stats_CopyStatByIndexOptions[/url].
 	class CopyStatByIndexOptions extends BaseClass:
 		func _init():
 			super._init("CopyStatByIndexOptions")
@@ -948,6 +990,11 @@ class Stats:
 		var stat_names: Array
 
 	class StatsInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index]EOS_Stats_CopyStatByIndex[/url].
+		## Calls [method get_stats_count], then [method copy_stat_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_stats(options: CopyAllStatsOptions) -> Array[Dictionary]:
+			return IEOS.stats_interface_copy_all_stats(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index]EOS_Stats_CopyStatByIndex[/url].
 		static func copy_stat_by_index(options: CopyStatByIndexOptions) -> Dictionary:
 			return IEOS.stats_interface_copy_stat_by_index(options)
@@ -1172,6 +1219,74 @@ class Ecom:
 		var preferred_orientation: CheckoutOrientation
 		## Array[Dictionary] {offer_id: String}
 		var entries: Array
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options]EOS_Ecom_CopyEntitlementByIndexOptions[/url].
+	class CopyAllEntitlementsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllEntitlementsOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options]EOS_Ecom_CopyItemImageInfoByIndexOptions[/url].
+	class CopyAllItemImageInfoOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllItemImageInfoOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+		var item_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options]EOS_Ecom_CopyItemReleaseByIndexOptions[/url].
+	class CopyAllItemReleasesOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllItemReleasesOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+		var item_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions[/url].
+	class CopyAllLastRedeemEntitlementsResultsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllLastRedeemEntitlementsResultsOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+		var result_type: RedeemEntitlementsResultListType
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options]EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions[/url].
+	class CopyAllLastRedeemedEntitlementsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllLastRedeemedEntitlementsOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options]EOS_Ecom_CopyOfferImageInfoByIndexOptions[/url].
+	class CopyAllOfferImageInfoOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllOfferImageInfoOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+		var offer_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options]EOS_Ecom_CopyOfferItemByIndexOptions[/url].
+	class CopyAllOfferItemsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllOfferItemsOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+		var offer_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options]EOS_Ecom_CopyOfferByIndexOptions[/url].
+	class CopyAllOffersOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllOffersOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options]EOS_Ecom_CopyTransactionByIndexOptions[/url].
+	class CopyAllTransactionsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllTransactionsOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-id-options]EOS_Ecom_CopyEntitlementByIdOptions[/url].
 	class CopyEntitlementByIdOptions extends BaseClass:
@@ -1434,6 +1549,11 @@ class Ecom:
 		var entitlement_ids: Array
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options]EOS_Ecom_Transaction_CopyEntitlementByIndexOptions[/url].
+	class TransactionCopyAllEntitlementsOptions extends BaseClass:
+		func _init():
+			super._init("TransactionCopyAllEntitlementsOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options]EOS_Ecom_Transaction_CopyEntitlementByIndexOptions[/url].
 	class TransactionCopyEntitlementByIndexOptions extends BaseClass:
 		func _init():
 			super._init("TransactionCopyEntitlementByIndexOptions")
@@ -1449,6 +1569,51 @@ class Ecom:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-checkout]EOS_Ecom_Checkout[/url].
 		static func checkout(options: CheckoutOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_checkout(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index]EOS_Ecom_CopyEntitlementByIndex[/url].
+		## Calls [method get_entitlements_count], then [method copy_entitlement_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_entitlements(options: CopyAllEntitlementsOptions) -> Array[Dictionary]:
+			return IEOS.ecom_interface_copy_all_entitlements(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index]EOS_Ecom_CopyItemImageInfoByIndex[/url].
+		## Calls [method get_item_image_info_count], then [method copy_item_image_info_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_item_image_info(options: CopyAllItemImageInfoOptions) -> Array[Dictionary]:
+			return IEOS.ecom_interface_copy_all_item_image_info(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index]EOS_Ecom_CopyItemReleaseByIndex[/url].
+		## Calls [method get_item_release_count], then [method copy_item_release_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_item_releases(options: CopyAllItemReleasesOptions) -> Array[Dictionary]:
+			return IEOS.ecom_interface_copy_all_item_releases(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex[/url].
+		## Calls [method get_last_redeem_entitlements_result_count], then [method copy_last_redeem_entitlements_result_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_last_redeem_entitlements_results(options: CopyAllLastRedeemEntitlementsResultsOptions) -> PackedStringArray:
+			return IEOS.ecom_interface_copy_all_last_redeem_entitlements_results(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeemed-entitlement-by-index]EOS_Ecom_CopyLastRedeemedEntitlementByIndex[/url].
+		## Calls [method get_last_redeemed_entitlements_count], then [method copy_last_redeemed_entitlement_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_last_redeemed_entitlements(options: CopyAllLastRedeemedEntitlementsOptions) -> PackedStringArray:
+			return IEOS.ecom_interface_copy_all_last_redeemed_entitlements(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index]EOS_Ecom_CopyOfferImageInfoByIndex[/url].
+		## Calls [method get_offer_image_info_count], then [method copy_offer_image_info_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_offer_image_info(options: CopyAllOfferImageInfoOptions) -> Array[Dictionary]:
+			return IEOS.ecom_interface_copy_all_offer_image_info(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index]EOS_Ecom_CopyOfferItemByIndex[/url].
+		## Calls [method get_offer_item_count], then [method copy_offer_item_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_offer_items(options: CopyAllOfferItemsOptions) -> Array[Dictionary]:
+			return IEOS.ecom_interface_copy_all_offer_items(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index]EOS_Ecom_CopyOfferByIndex[/url].
+		## Calls [method get_offer_count], then [method copy_offer_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_offers(options: CopyAllOffersOptions) -> Array[Dictionary]:
+			return IEOS.ecom_interface_copy_all_offers(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index]EOS_Ecom_CopyTransactionByIndex[/url].
+		## Calls [method get_transaction_count], then [method copy_transaction_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_transactions(options: CopyAllTransactionsOptions) -> Array[EOSGTransaction]:
+			return IEOS.ecom_interface_copy_all_transactions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-id]EOS_Ecom_CopyEntitlementById[/url].
 		static func copy_entitlement_by_id(options: CopyEntitlementByIdOptions) -> Dictionary:
@@ -1606,6 +1771,20 @@ class Friends:
 			super._init("AddNotifyFriendsUpdateOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options]EOS_Friends_GetBlockedUserAtIndexOptions[/url].
+	class GetAllBlockedUsersOptions extends BaseClass:
+		func _init():
+			super._init("GetAllBlockedUsersOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friend-at-index-options]EOS_Friends_GetFriendAtIndexOptions[/url].
+	class GetAllFriendsOptions extends BaseClass:
+		func _init():
+			super._init("GetAllFriendsOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options]EOS_Friends_GetBlockedUserAtIndexOptions[/url].
 	class GetBlockedUserAtIndexOptions extends BaseClass:
 		func _init():
 			super._init("GetBlockedUserAtIndexOptions")
@@ -1680,6 +1859,16 @@ class Friends:
 			return IEOS.friends_interface_add_notify_friends_update(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index]EOS_Friends_GetBlockedUserAtIndex[/url].
+		## Calls [method get_blocked_users_count], then [method get_blocked_user_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func get_all_blocked_users(options: GetAllBlockedUsersOptions) -> PackedStringArray:
+			return IEOS.friends_interface_get_all_blocked_users(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friend-at-index]EOS_Friends_GetFriendAtIndex[/url].
+		## Calls [method get_friends_count], then [method get_friend_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func get_all_friends(options: GetAllFriendsOptions) -> PackedStringArray:
+			return IEOS.friends_interface_get_all_friends(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index]EOS_Friends_GetBlockedUserAtIndex[/url].
 		static func get_blocked_user_at_index(options: GetBlockedUserAtIndexOptions) -> String:
 			return IEOS.friends_interface_get_blocked_user_at_index(options)
 
@@ -1735,6 +1924,13 @@ class KWS:
 	class AddNotifyPermissionsUpdateReceivedOptions extends BaseClass:
 		func _init():
 			super._init("AddNotifyPermissionsUpdateReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options]EOS_KWS_CopyPermissionByIndexOptions[/url].
+	class CopyAllPermissionsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllPermissionsOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options]EOS_KWS_CopyPermissionByIndexOptions[/url].
 	class CopyPermissionByIndexOptions extends BaseClass:
@@ -1804,6 +2000,11 @@ class KWS:
 			return IEOS.kws_interface_add_notify_permissions_update_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index]EOS_KWS_CopyPermissionByIndex[/url].
+		## Calls [method get_permissions_count], then [method copy_permission_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_permissions(options: CopyAllPermissionsOptions) -> Array[Dictionary]:
+			return IEOS.kws_interface_copy_all_permissions(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index]EOS_KWS_CopyPermissionByIndex[/url].
 		static func copy_permission_by_index(options: CopyPermissionByIndexOptions) -> Dictionary:
 			return IEOS.kws_interface_copy_permission_by_index(options)
 
@@ -1853,6 +2054,23 @@ class Leaderboards:
 	}
 
 	const LEADERBOARD_TIME_UNDEFINED: int = -1
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-index-options]EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions[/url].
+	class CopyAllLeaderboardDefinitionsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllLeaderboardDefinitionsOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-index-options]EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions[/url].
+	class CopyAllLeaderboardRecordsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllLeaderboardRecordsOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-index-options]EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions[/url].
+	class CopyAllLeaderboardUserScoresOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllLeaderboardUserScoresOptions")
+
+		var stat_name: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-index-options]EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions[/url].
 	class CopyLeaderboardDefinitionByIndexOptions extends BaseClass:
@@ -1946,6 +2164,21 @@ class Leaderboards:
 		var stat_info: Array
 
 	class LeaderboardsInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].
+		## Calls [method get_leaderboard_definition_count], then [method copy_leaderboard_definition_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_leaderboard_definitions(options: CopyAllLeaderboardDefinitionsOptions = CopyAllLeaderboardDefinitionsOptions.new()) -> Array[Dictionary]:
+			return IEOS.leaderboards_interface_copy_all_leaderboard_definitions(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index]EOS_Leaderboards_CopyLeaderboardRecordByIndex[/url].
+		## Calls [method get_leaderboard_record_count], then [method copy_leaderboard_record_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_leaderboard_records(options: CopyAllLeaderboardRecordsOptions = CopyAllLeaderboardRecordsOptions.new()) -> Array[Dictionary]:
+			return IEOS.leaderboards_interface_copy_all_leaderboard_records(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-index]EOS_Leaderboards_CopyLeaderboardUserScoreByIndex[/url].
+		## Calls [method get_leaderboard_user_score_count], then [method copy_leaderboard_user_score_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_leaderboard_user_scores(options: CopyAllLeaderboardUserScoresOptions) -> Array[Dictionary]:
+			return IEOS.leaderboards_interface_copy_all_leaderboard_user_scores(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].
 		static func copy_leaderboard_definition_by_index(options: CopyLeaderboardDefinitionByIndexOptions) -> Dictionary:
 			return IEOS.leaderboards_interface_copy_leaderboard_definition_by_index(options)
@@ -2142,6 +2375,13 @@ class Lobby:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options]EOS_Lobby_GetInviteIdByIndexOptions[/url].
+	class GetAllInviteIdsOptions extends BaseClass:
+		func _init():
+			super._init("GetAllInviteIdsOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-connect-string-options]EOS_Lobby_GetConnectStringOptions[/url].
 	class GetConnectStringOptions extends BaseClass:
 		func _init():
@@ -2308,6 +2548,18 @@ class Lobby:
 		var lobby_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options]EOS_LobbyDetails_CopyAttributeByIndexOptions[/url].
+	class LobbyDetailsCopyAllAttributesOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsCopyAllAttributesOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options]EOS_LobbyDetails_CopyMemberAttributeByIndexOptions[/url].
+	class LobbyDetailsCopyAllMemberAttributesOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsCopyAllMemberAttributesOptions")
+
+		var target_user_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options]EOS_LobbyDetails_CopyAttributeByIndexOptions[/url].
 	class LobbyDetailsCopyAttributeByIndexOptions extends BaseClass:
 		func _init():
 			super._init("LobbyDetailsCopyAttributeByIndexOptions")
@@ -2348,6 +2600,11 @@ class Lobby:
 			super._init("LobbyDetailsCopyMemberInfoOptions")
 
 		var target_user_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options]EOS_LobbyDetails_GetMemberByIndexOptions[/url].
+	class LobbyDetailsGetAllMembersOptions extends BaseClass:
+		func _init():
+			super._init("LobbyDetailsGetAllMembersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-attribute-count-options]EOS_LobbyDetails_GetAttributeCountOptions[/url].
 	class LobbyDetailsGetAttributeCountOptions extends BaseClass:
@@ -2449,6 +2706,11 @@ class Lobby:
 			super._init("LobbyModificationSetPermissionLevelOptions")
 
 		var permission_level: LobbyPermissionLevel
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options]EOS_LobbySearch_CopySearchResultByIndexOptions[/url].
+	class LobbySearchCopyAllSearchResultsOptions extends BaseClass:
+		func _init():
+			super._init("LobbySearchCopyAllSearchResultsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options]EOS_LobbySearch_CopySearchResultByIndexOptions[/url].
 	class LobbySearchCopySearchResultByIndexOptions extends BaseClass:
@@ -2574,6 +2836,11 @@ class Lobby:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-destroy-lobby]EOS_Lobby_DestroyLobby[/url].
 		static func destroy_lobby(options: DestroyLobbyOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_destroy_lobby(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-id-by-index]EOS_Lobby_GetInviteIdByIndex[/url].
+		## Calls [method get_invite_count], then [method get_invite_id_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func get_all_invite_ids(options: GetAllInviteIdsOptions) -> PackedStringArray:
+			return IEOS.lobby_interface_get_all_invite_ids(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-connect-string]EOS_Lobby_GetConnectString[/url].
 		static func get_connect_string(options: GetConnectStringOptions) -> Dictionary:
@@ -3687,6 +3954,14 @@ class UI:
 
 #region UserInfo (GENERATED by scripts/gen, DO NOT EDIT)
 class UserInfo:
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-index-options]EOS_UserInfo_CopyExternalUserInfoByIndexOptions[/url].
+	class CopyAllExternalUserInfoOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllExternalUserInfoOptions")
+
+		var local_user_id = EOSGRuntime.local_epic_account_id
+		var target_user_id = EOSGRuntime.local_epic_account_id
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-best-display-name-options]EOS_UserInfo_CopyBestDisplayNameOptions[/url].
 	class CopyBestDisplayNameOptions extends BaseClass:
 		func _init():
@@ -3778,6 +4053,11 @@ class UserInfo:
 		var account_type: ExternalAccountType
 
 	class UserInfoInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index]EOS_UserInfo_CopyExternalUserInfoByIndex[/url].
+		## Calls [method get_external_user_info_count], then [method copy_external_user_info_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_external_user_info(options: CopyAllExternalUserInfoOptions) -> Array[Dictionary]:
+			return IEOS.user_info_interface_copy_all_external_user_info(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-best-display-name]EOS_UserInfo_CopyBestDisplayName[/url].
 		static func copy_best_display_name(options: CopyBestDisplayNameOptions) -> Dictionary:
 			return IEOS.user_info_interface_copy_best_display_name(options)
@@ -3887,6 +4167,13 @@ class Logging:
 #region TitleStorage (GENERATED by scripts/gen, DO NOT EDIT)
 class TitleStorage:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options]EOS_TitleStorage_CopyFileMetadataAtIndexOptions[/url].
+	class CopyAllFileMetadataOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllFileMetadataOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options]EOS_TitleStorage_CopyFileMetadataAtIndexOptions[/url].
 	class CopyFileMetadataAtIndexOptions extends BaseClass:
 		func _init():
 			super._init("CopyFileMetadataAtIndexOptions")
@@ -3944,6 +4231,11 @@ class TitleStorage:
 
 	class TitleStorageInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].
+		## Calls [method get_file_metadata_count], then [method copy_file_metadata_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_file_metadata(options: CopyAllFileMetadataOptions) -> Array[Dictionary]:
+			return IEOS.titlestorage_interface_copy_all_file_metadata(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].
 		static func copy_file_metadata_at_index(options: CopyFileMetadataAtIndexOptions) -> Dictionary:
 			return IEOS.titlestorage_interface_copy_file_metadata_at_index(options)
 
@@ -3977,6 +4269,13 @@ class TitleStorage:
 
 #region PlayerDataStorage (GENERATED by scripts/gen, DO NOT EDIT)
 class PlayerDataStorage:
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options]EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions[/url].
+	class CopyAllFileMetadataOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllFileMetadataOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options]EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions[/url].
 	class CopyFileMetadataAtIndexOptions extends BaseClass:
 		func _init():
@@ -4061,6 +4360,11 @@ class PlayerDataStorage:
 
 	class PlayerDataStorageInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index]EOS_PlayerDataStorage_CopyFileMetadataAtIndex[/url].
+		## Calls [method get_file_metadata_count], then [method copy_file_metadata_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_file_metadata(options: CopyAllFileMetadataOptions) -> Array[Dictionary]:
+			return IEOS.playerdatastorage_interface_copy_all_file_metadata(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index]EOS_PlayerDataStorage_CopyFileMetadataAtIndex[/url].
 		static func copy_file_metadata_at_index(options: CopyFileMetadataAtIndexOptions) -> Dictionary:
 			return IEOS.playerdatastorage_interface_copy_file_metadata_at_index(options)
 
@@ -4117,6 +4421,13 @@ class Sanctions:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options]EOS_Sanctions_CopyPlayerSanctionByIndexOptions[/url].
+	class CopyAllPlayerSanctionsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllPlayerSanctionsOptions")
+
+		var target_user_id = EOSGRuntime.local_product_user_id
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options]EOS_Sanctions_CopyPlayerSanctionByIndexOptions[/url].
 	class CopyPlayerSanctionByIndexOptions extends BaseClass:
 		func _init():
 			super._init("CopyPlayerSanctionByIndexOptions")
@@ -4149,6 +4460,11 @@ class Sanctions:
 		var target_user_id = EOSGRuntime.local_product_user_id
 
 	class SanctionsInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index]EOS_Sanctions_CopyPlayerSanctionByIndex[/url].
+		## Calls [method get_player_sanction_count], then [method copy_player_sanction_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_player_sanctions(options: CopyAllPlayerSanctionsOptions) -> Array[Dictionary]:
+			return IEOS.sanctions_interface_copy_all_player_sanctions(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index]EOS_Sanctions_CopyPlayerSanctionByIndex[/url].
 		static func copy_player_sanction_by_index(options: CopyPlayerSanctionByIndexOptions) -> Dictionary:
 			return IEOS.sanctions_interface_copy_player_sanction_by_index(options)
@@ -4301,6 +4617,13 @@ class Sessions:
 
 		var session_name: String
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-id-by-index-options]EOS_Sessions_GetInviteIdByIndexOptions[/url].
+	class GetAllInviteIdsOptions extends BaseClass:
+		func _init():
+			super._init("GetAllInviteIdsOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-count-options]EOS_Sessions_GetInviteCountOptions[/url].
 	class GetInviteCountOptions extends BaseClass:
 		func _init():
@@ -4403,6 +4726,11 @@ class Sessions:
 			super._init("ActiveSessionCopyInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options]EOS_ActiveSession_GetRegisteredPlayerByIndexOptions[/url].
+	class ActiveSessionGetAllRegisteredPlayersOptions extends BaseClass:
+		func _init():
+			super._init("ActiveSessionGetAllRegisteredPlayersOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options]EOS_ActiveSession_GetRegisteredPlayerByIndexOptions[/url].
 	class ActiveSessionGetRegisteredPlayerByIndexOptions extends BaseClass:
 		func _init():
 			super._init("ActiveSessionGetRegisteredPlayerByIndexOptions")
@@ -4413,6 +4741,11 @@ class Sessions:
 	class ActiveSessionGetRegisteredPlayerCountOptions extends BaseClass:
 		func _init():
 			super._init("ActiveSessionGetRegisteredPlayerCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options]EOS_SessionDetails_CopySessionAttributeByIndexOptions[/url].
+	class SessionDetailsCopyAllSessionAttributesOptions extends BaseClass:
+		func _init():
+			super._init("SessionDetailsCopyAllSessionAttributesOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-info-options]EOS_SessionDetails_CopyInfoOptions[/url].
 	class SessionDetailsCopyInfoOptions extends BaseClass:
@@ -4505,6 +4838,11 @@ class Sessions:
 			super._init("SessionModificationSetPermissionLevelOptions")
 
 		var permission_level: OnlineSessionPermissionLevel
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options]EOS_SessionSearch_CopySearchResultByIndexOptions[/url].
+	class SessionSearchCopyAllSearchResultsOptions extends BaseClass:
+		func _init():
+			super._init("SessionSearchCopyAllSearchResultsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options]EOS_SessionSearch_CopySearchResultByIndexOptions[/url].
 	class SessionSearchCopySearchResultByIndexOptions extends BaseClass:
@@ -4625,6 +4963,11 @@ class Sessions:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-end-session]EOS_Sessions_EndSession[/url].
 		static func end_session(options: EndSessionOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_end_session(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index]EOS_Sessions_GetInviteIdByIndex[/url].
+		## Calls [method get_invite_count], then [method get_invite_id_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func get_all_invite_ids(options: GetAllInviteIdsOptions) -> PackedStringArray:
+			return IEOS.sessions_interface_get_all_invite_ids(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-count]EOS_Sessions_GetInviteCount[/url].
 		static func get_invite_count(options: GetInviteCountOptions) -> int:

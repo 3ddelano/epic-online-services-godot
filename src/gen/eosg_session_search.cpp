@@ -4,6 +4,7 @@
 using namespace godot;
 
 void EOSGSessionSearch::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("copy_all_search_results", "options"), &EOSGSessionSearch::copy_all_search_results, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("copy_search_result_by_index", "options"), &EOSGSessionSearch::copy_search_result_by_index);
     ClassDB::bind_method(D_METHOD("find", "options"), &EOSGSessionSearch::find);
     ClassDB::bind_method(D_METHOD("get_search_result_count", "options"), &EOSGSessionSearch::get_search_result_count, DEFVAL(Variant()));
@@ -12,6 +13,31 @@ void EOSGSessionSearch::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_parameter", "options"), &EOSGSessionSearch::set_parameter);
     ClassDB::bind_method(D_METHOD("set_session_id", "options"), &EOSGSessionSearch::set_session_id);
     ClassDB::bind_method(D_METHOD("set_target_user_id", "options"), &EOSGSessionSearch::set_target_user_id);
+}
+
+TypedArray<EOSGSessionDetails> EOSGSessionSearch::copy_all_search_results(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, TypedArray<EOSGSessionDetails>());
+    EOS_SessionSearch_CopySearchResultByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_SESSIONSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
+
+    EOS_SessionSearch_GetSearchResultCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_SESSIONSEARCH_GETSEARCHRESULTCOUNT_API_LATEST;
+    uint32_t count = EOS_SessionSearch_GetSearchResultCount(m_internal, &count_options);
+
+    TypedArray<EOSGSessionDetails> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.SessionIndex = i;
+        EOS_HSessionDetails item = nullptr;
+        EOS_EResult res = EOS_SessionSearch_CopySearchResultByIndex(m_internal, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_sessions_session_details_to_wrapper(item));
+        } else {
+            WARN_PRINT(vformat("EOS_SessionSearch_CopySearchResultByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
 }
 
 Dictionary EOSGSessionSearch::copy_search_result_by_index(Ref<RefCounted> p_options) {

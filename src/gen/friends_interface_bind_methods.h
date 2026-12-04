@@ -2,6 +2,8 @@
 IEOS_BIND_METHOD(friends_interface_accept_invite);
 IEOS_BIND_METHOD(friends_interface_add_notify_blocked_users_update);
 IEOS_BIND_METHOD(friends_interface_add_notify_friends_update);
+IEOS_BIND_METHOD(friends_interface_get_all_blocked_users);
+IEOS_BIND_METHOD(friends_interface_get_all_friends);
 IEOS_BIND_METHOD(friends_interface_get_blocked_user_at_index);
 IEOS_BIND_METHOD(friends_interface_get_blocked_users_count);
 IEOS_BIND_METHOD(friends_interface_get_friend_at_index);

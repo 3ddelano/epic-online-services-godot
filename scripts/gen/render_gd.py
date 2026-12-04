@@ -20,7 +20,23 @@ def return_type(function):
         return function.return_enum.name
     if function.kind == "transfer":
         return function.out.wrapper
+    if function.kind == "copy_all":
+        return copy_all_type(function)
     return RETURN_TYPES[function.return_kind]
+
+
+def copy_all_type(function):
+    if function.copy_all.item == "copy":
+        return "Array[Dictionary]"
+    if function.copy_all.item == "handle":
+        return f"Array[{function.out.wrapper}]"
+    return "PackedStringArray"
+
+
+def copy_all_doc(function):
+    copy_all = function.copy_all
+    return (f"Calls [method {copy_all.count_short}], then [method {copy_all.item_short}] for each index, and returns every item. "
+            "An item the SDK fails to copy is left out with a warning.")
 
 
 def _signals(function):
@@ -136,6 +152,8 @@ def _interface_function(function):
     lines = [_reference(function.eos_function, "functions", "\t\t"), *_doc_lines((function.note,) if function.note else (), "\t\t")]
     if function.kind == "transfer":
         lines.append(f"\t\t## The returned request emits {_signals(function)} during the transfer, then [signal EOSGRequest.completed] once with the result.")
+    if function.copy_all:
+        lines.append(f"\t\t## {copy_all_doc(function)}")
     if function.snapshot:
         snapshot = function.snapshot
         lines.append(f"\t\t## The result lists the items in [code]{snapshot.key}[/code], copied while the callback runs: the SDK keeps the list only until then, "

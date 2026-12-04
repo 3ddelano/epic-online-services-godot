@@ -20,6 +20,35 @@ int IEOS::kws_interface_add_notify_permissions_update_received(Ref<RefCounted> p
     }));
 }
 
+TypedArray<Dictionary> IEOS::kws_interface_copy_all_permissions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_kwsInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_KWS_CopyPermissionByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_KWS_COPYPERMISSIONBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+
+    EOS_KWS_GetPermissionsCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_KWS_GETPERMISSIONSCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    int32_t count = EOS_KWS_GetPermissionsCount(s_kwsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (int32_t i = 0; i < count; i++) {
+        options.Index = i;
+        EOS_KWS_PermissionStatus *item = nullptr;
+        EOS_EResult res = EOS_KWS_CopyPermissionByIndex(s_kwsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_kws_permission_status_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_KWS_CopyPermissionByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_kwsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

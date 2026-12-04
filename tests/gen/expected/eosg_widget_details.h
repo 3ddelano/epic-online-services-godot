@@ -17,7 +17,9 @@ protected:
 
 public:
     int add_parts(Ref<RefCounted> options);
+    PackedStringArray get_all_part_owners(Ref<RefCounted> options);
     int get_part_count(Ref<RefCounted> options);
+    String get_part_owner_by_index(Ref<RefCounted> options);
     int set_attribute(Ref<RefCounted> options);
     int set_label(Ref<RefCounted> options);
 

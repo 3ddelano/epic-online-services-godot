@@ -49,6 +49,283 @@ Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
     return request;
 }
 
+TypedArray<Dictionary> IEOS::ecom_interface_copy_all_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Ecom_CopyEntitlementByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYENTITLEMENTBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+
+    EOS_Ecom_GetEntitlementsCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETENTITLEMENTSCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    uint32_t count = EOS_Ecom_GetEntitlementsCount(s_ecomInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.EntitlementIndex = i;
+        EOS_Ecom_Entitlement *item = nullptr;
+        EOS_EResult res = EOS_Ecom_CopyEntitlementByIndex(s_ecomInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_ecom_entitlement_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyEntitlementByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_image_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
+
+    EOS_Ecom_CopyItemImageInfoByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYITEMIMAGEINFOBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+    options.ItemId = item_id.get_data();
+
+    EOS_Ecom_GetItemImageInfoCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETITEMIMAGEINFOCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    count_options.ItemId = options.ItemId;
+    uint32_t count = EOS_Ecom_GetItemImageInfoCount(s_ecomInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.ImageInfoIndex = i;
+        EOS_Ecom_KeyImageInfo *item = nullptr;
+        EOS_EResult res = EOS_Ecom_CopyItemImageInfoByIndex(s_ecomInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_ecom_key_image_info_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyItemImageInfoByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_releases(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
+
+    EOS_Ecom_CopyItemReleaseByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYITEMRELEASEBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+    options.ItemId = item_id.get_data();
+
+    EOS_Ecom_GetItemReleaseCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETITEMRELEASECOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    count_options.ItemId = options.ItemId;
+    uint32_t count = EOS_Ecom_GetItemReleaseCount(s_ecomInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.ReleaseIndex = i;
+        EOS_Ecom_CatalogRelease *item = nullptr;
+        EOS_EResult res = EOS_Ecom_CopyItemReleaseByIndex(s_ecomInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_ecom_catalog_release_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyItemReleaseByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+PackedStringArray IEOS::ecom_interface_copy_all_last_redeem_entitlements_results(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, PackedStringArray());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYLASTREDEEMENTITLEMENTSRESULTBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+    options.ResultType = static_cast<EOS_ERedeemEntitlementsResultListType>(static_cast<int>(p_options->get("result_type")));
+
+    EOS_Ecom_GetLastRedeemEntitlementsResultCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETLASTREDEEMENTITLEMENTSRESULTCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    count_options.ResultType = options.ResultType;
+    uint32_t count = EOS_Ecom_GetLastRedeemEntitlementsResultCount(s_ecomInterface, &count_options);
+
+    PackedStringArray ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.EntitlementIndex = i;
+        char item[EOS_ECOM_ENTITLEMENTID_MAX_LENGTH + 1] = {};
+        int32_t itemLength = sizeof(item);
+        EOS_EResult res = EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex(s_ecomInterface, &options, item, &itemLength);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(EOSG_GET_STRING(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+PackedStringArray IEOS::ecom_interface_copy_all_last_redeemed_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, PackedStringArray());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYLASTREDEEMEDENTITLEMENTBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+
+    EOS_Ecom_GetLastRedeemedEntitlementsCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETLASTREDEEMEDENTITLEMENTSCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    uint32_t count = EOS_Ecom_GetLastRedeemedEntitlementsCount(s_ecomInterface, &count_options);
+
+    PackedStringArray ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.RedeemedEntitlementIndex = i;
+        char item[EOS_ECOM_ENTITLEMENTID_MAX_LENGTH + 1] = {};
+        int32_t itemLength = sizeof(item);
+        EOS_EResult res = EOS_Ecom_CopyLastRedeemedEntitlementByIndex(s_ecomInterface, &options, item, &itemLength);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(EOSG_GET_STRING(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyLastRedeemedEntitlementByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_image_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
+
+    EOS_Ecom_CopyOfferImageInfoByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYOFFERIMAGEINFOBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+    options.OfferId = offer_id.get_data();
+
+    EOS_Ecom_GetOfferImageInfoCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETOFFERIMAGEINFOCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    count_options.OfferId = options.OfferId;
+    uint32_t count = EOS_Ecom_GetOfferImageInfoCount(s_ecomInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.ImageInfoIndex = i;
+        EOS_Ecom_KeyImageInfo *item = nullptr;
+        EOS_EResult res = EOS_Ecom_CopyOfferImageInfoByIndex(s_ecomInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_ecom_key_image_info_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyOfferImageInfoByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_items(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
+
+    EOS_Ecom_CopyOfferItemByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYOFFERITEMBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+    options.OfferId = offer_id.get_data();
+
+    EOS_Ecom_GetOfferItemCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETOFFERITEMCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    count_options.OfferId = options.OfferId;
+    uint32_t count = EOS_Ecom_GetOfferItemCount(s_ecomInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.ItemIndex = i;
+        EOS_Ecom_CatalogItem *item = nullptr;
+        EOS_EResult res = EOS_Ecom_CopyOfferItemByIndex(s_ecomInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_ecom_catalog_item_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyOfferItemByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offers(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Ecom_CopyOfferByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYOFFERBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+
+    EOS_Ecom_GetOfferCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETOFFERCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    uint32_t count = EOS_Ecom_GetOfferCount(s_ecomInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.OfferIndex = i;
+        EOS_Ecom_CatalogOffer *item = nullptr;
+        EOS_EResult res = EOS_Ecom_CopyOfferByIndex(s_ecomInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_ecom_catalog_offer_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyOfferByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<EOSGTransaction> IEOS::ecom_interface_copy_all_transactions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<EOSGTransaction>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Ecom_CopyTransactionByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_COPYTRANSACTIONBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+
+    EOS_Ecom_GetTransactionCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_GETTRANSACTIONCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    uint32_t count = EOS_Ecom_GetTransactionCount(s_ecomInterface, &count_options);
+
+    TypedArray<EOSGTransaction> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.TransactionIndex = i;
+        EOS_Ecom_HTransaction item = nullptr;
+        EOS_EResult res = EOS_Ecom_CopyTransactionByIndex(s_ecomInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_ecom_transaction_to_wrapper(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_CopyTransactionByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::ecom_interface_copy_entitlement_by_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

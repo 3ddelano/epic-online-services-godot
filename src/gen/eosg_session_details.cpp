@@ -4,10 +4,36 @@
 using namespace godot;
 
 void EOSGSessionDetails::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("copy_all_session_attributes", "options"), &EOSGSessionDetails::copy_all_session_attributes, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("copy_info", "options"), &EOSGSessionDetails::copy_info, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("copy_session_attribute_by_index", "options"), &EOSGSessionDetails::copy_session_attribute_by_index);
     ClassDB::bind_method(D_METHOD("copy_session_attribute_by_key", "options"), &EOSGSessionDetails::copy_session_attribute_by_key);
     ClassDB::bind_method(D_METHOD("get_session_attribute_count", "options"), &EOSGSessionDetails::get_session_attribute_count, DEFVAL(Variant()));
+}
+
+TypedArray<Dictionary> EOSGSessionDetails::copy_all_session_attributes(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
+    EOS_SessionDetails_CopySessionAttributeByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_SESSIONDETAILS_COPYSESSIONATTRIBUTEBYINDEX_API_LATEST;
+
+    EOS_SessionDetails_GetSessionAttributeCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_SESSIONDETAILS_GETSESSIONATTRIBUTECOUNT_API_LATEST;
+    uint32_t count = EOS_SessionDetails_GetSessionAttributeCount(m_internal, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.AttrIndex = i;
+        EOS_SessionDetails_Attribute *item = nullptr;
+        EOS_EResult res = EOS_SessionDetails_CopySessionAttributeByIndex(m_internal, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_sessions_session_details_attribute_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_SessionDetails_CopySessionAttributeByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
 }
 
 Dictionary EOSGSessionDetails::copy_info(Ref<RefCounted> p_options) {

@@ -4,6 +4,7 @@
 using namespace godot;
 
 void EOSGLobbySearch::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("copy_all_search_results", "options"), &EOSGLobbySearch::copy_all_search_results, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("copy_search_result_by_index", "options"), &EOSGLobbySearch::copy_search_result_by_index);
     ClassDB::bind_method(D_METHOD("find", "options"), &EOSGLobbySearch::find);
     ClassDB::bind_method(D_METHOD("get_search_result_count", "options"), &EOSGLobbySearch::get_search_result_count, DEFVAL(Variant()));
@@ -12,6 +13,31 @@ void EOSGLobbySearch::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_max_results", "options"), &EOSGLobbySearch::set_max_results);
     ClassDB::bind_method(D_METHOD("set_parameter", "options"), &EOSGLobbySearch::set_parameter);
     ClassDB::bind_method(D_METHOD("set_target_user_id", "options"), &EOSGLobbySearch::set_target_user_id);
+}
+
+TypedArray<EOSGLobbyDetails> EOSGLobbySearch::copy_all_search_results(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, TypedArray<EOSGLobbyDetails>());
+    EOS_LobbySearch_CopySearchResultByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LOBBYSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
+
+    EOS_LobbySearch_GetSearchResultCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_LOBBYSEARCH_GETSEARCHRESULTCOUNT_API_LATEST;
+    uint32_t count = EOS_LobbySearch_GetSearchResultCount(m_internal, &count_options);
+
+    TypedArray<EOSGLobbyDetails> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.LobbyIndex = i;
+        EOS_HLobbyDetails item = nullptr;
+        EOS_EResult res = EOS_LobbySearch_CopySearchResultByIndex(m_internal, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_lobby_lobby_details_to_wrapper(item));
+        } else {
+            WARN_PRINT(vformat("EOS_LobbySearch_CopySearchResultByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
 }
 
 Dictionary EOSGLobbySearch::copy_search_result_by_index(Ref<RefCounted> p_options) {

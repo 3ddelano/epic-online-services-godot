@@ -46,7 +46,7 @@ CreateLobbySearch = { defaults = { MaxResults = 10 } }
 DestroyLobby = {}
 GetConnectString = {}
 GetInviteCount = {}
-GetInviteIdByIndex = {}
+GetInviteIdByIndex = { copy_all = { count = "GetInviteCount" } }
 GetRTCRoomName = { buffer_length = 256 }
 HardMuteMember = {}
 IsRTCRoomConnected = {}

@@ -34,6 +34,24 @@ C#: `Connect.ConnectInterface.AddNotifyLoginStatusChanged` returns `long`.
 
 SDK: [EOS_Connect_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed)
 
+### copy_all_product_user_external_accounts
+
+```gdscript
+EOS.Connect.ConnectInterface.copy_all_product_user_external_accounts(options: CopyAllProductUserExternalAccountsOptions) -> Array[Dictionary]
+```
+
+C#: `Connect.ConnectInterface.CopyAllProductUserExternalAccounts` returns `ExternalAccountInfo[]`.
+
+SDK: [EOS_Connect_CopyProductUserExternalAccountByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index)
+
+Calls `get_product_user_external_account_count`, then `copy_product_user_external_account_by_index` for each index, and returns every item, each a Dictionary (EOS_Connect_ExternalAccountInfo). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllProductUserExternalAccountsOptions` ([EOS_Connect_CopyProductUserExternalAccountByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+
 ### copy_id_token
 
 ```gdscript

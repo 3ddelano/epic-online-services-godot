@@ -16,6 +16,7 @@ protected:
     static void _bind_methods();
 
 public:
+    TypedArray<Dictionary> copy_all_session_attributes(Ref<RefCounted> options);
     Dictionary copy_info(Ref<RefCounted> options);
     Dictionary copy_session_attribute_by_index(Ref<RefCounted> options);
     Dictionary copy_session_attribute_by_key(Ref<RefCounted> options);

@@ -151,11 +151,7 @@ func _promote() -> void:
 func _query_invites() -> void:
 	#region receive
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.query_invites(EOS.Lobby.QueryInvitesOptions.new()), "query_invites").completed
-	var count := EOS.Lobby.LobbyInterface.get_invite_count(EOS.Lobby.GetInviteCountOptions.new())
-	for i in count:
-		var index_opts := EOS.Lobby.GetInviteIdByIndexOptions.new()
-		index_opts.index = i
-		var invite_id: String = EOS.Lobby.LobbyInterface.get_invite_id_by_index(index_opts).invite_id
+	for invite_id in EOS.Lobby.LobbyInterface.get_all_invite_ids(EOS.Lobby.GetAllInviteIdsOptions.new()):
 		_accept_if_ours(invite_id)
 	#endregion
 	if not ok(ret):
@@ -264,10 +260,7 @@ func _refresh_members() -> void:
 		return
 	var details: EOSGLobbyDetails = copy_ret.lobby_details
 	var owner_id := details.get_lobby_owner()
-	var member_opts := EOS.Lobby.LobbyDetailsGetMemberByIndexOptions.new()
-	for i in details.get_member_count():
-		member_opts.member_index = i
-		var member := details.get_member_by_index(member_opts)
+	for member in details.get_all_members():
 		_members.add_row([who(member), "Owner" if member == owner_id else "Member"])
 
 

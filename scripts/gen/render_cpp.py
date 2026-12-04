@@ -1,4 +1,4 @@
-from cpp import ARRAY_ITEMS, INDENT, MARKER, USER_ID_C_TYPES, Ctx, _fail_null, _id_value, _indent, _to_variant, explicit_tags
+from cpp import ARRAY_ITEMS, INDENT, MARKER, USER_ID_C_TYPES, Ctx, _fail_null, _id_value, _indent, _to_variant, copy_all_type, explicit_tags
 from kinds import kind as option_kind
 from naming import singular, snake
 
@@ -15,6 +15,8 @@ RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary",
 def _return_type(function):
     if function.kind == "transfer":
         return f"Ref<{function.out.wrapper}>"
+    if function.kind == "copy_all":
+        return copy_all_type(function)
     return RETURN_TYPES[function.return_kind]
 
 
@@ -99,6 +101,8 @@ def _call_and_return(ctx, function):
         ]
     if function.kind in ("count", "result"):
         return ["", f"return static_cast<int>({eos_function}({ctx.handle}, &options));"]
+    if function.kind == "copy_all":
+        return ["", *_copy_all_lines(ctx, function)]
     if function.kind == "id":
         return ["", f"return eosg_{function.out.c_type}_to_string({eos_function}({ctx.handle}, &options));"]
     if function.kind == "bool":
@@ -225,6 +229,51 @@ def _call_and_return(ctx, function):
         "}",
         "",
         "return request;",
+    ]
+
+
+def _copy_all_item(ctx, function):
+    out, item = function.out, function.copy_all.item
+    skipped = f'WARN_PRINT(vformat("{function.eos_function} skipped index %d: %s", i, EOS_EResult_ToString(res)));'
+    if item == "id":
+        return [f"ret.append(eosg_{out.c_type}_to_string({function.eos_function}({ctx.handle}, &options)));"]
+    if item == "buffer":
+        lines = [f"char item[{out.c_type} + 1] = {{}};", f"{out.length_type} itemLength = sizeof(item);",
+                 f"EOS_EResult res = {function.eos_function}({ctx.handle}, &options, item, &itemLength);"]
+        value = "EOSG_GET_STRING(item)"
+    else:
+        c_type = f"{out.struct} *" if item == "copy" else f"{out.c_type} "
+        lines = [f"{c_type}item = nullptr;", f"EOS_EResult res = {function.eos_function}({ctx.handle}, &options, &item);"]
+        value = f"{out.converter}(item)"
+    return [*lines, "if (res == EOS_EResult::EOS_Success) {", f"{INDENT}ret.append({value});", "} else {", f"{INDENT}{skipped}", "}"]
+
+
+def _copy_all_lines(ctx, function):
+    copy_all = function.copy_all
+    lines = [
+        f"{copy_all.count_options} count_options;",
+        "memset(&count_options, 0, sizeof(count_options));",
+        f"count_options.ApiVersion = {copy_all.count_api_version};",
+        *(f"count_options.{count} = options.{item};" for count, item in copy_all.fields),
+    ]
+    if copy_all.count_out:
+        lines += [
+            f"{copy_all.count_type} count = 0;",
+            f"if ({copy_all.count}({ctx.handle}, &count_options, &count) != EOS_EResult::EOS_Success) {{",
+            f"{INDENT}count = 0;",
+            "}",
+        ]
+    else:
+        lines.append(f"{copy_all.count_type} count = {copy_all.count}({ctx.handle}, &count_options);")
+    return [
+        *lines,
+        "",
+        f"{copy_all_type(function)} ret;",
+        f"for ({copy_all.count_type} i = 0; i < count; i++) {{",
+        f"{INDENT}options.{copy_all.index} = i;",
+        *_indent(_copy_all_item(ctx, function)),
+        "}",
+        "return ret;",
     ]
 
 
@@ -551,10 +600,12 @@ def _handle_header(handle):
         f"{INDENT}return m_internal;",
         "}",
     ]
+    wrappers = sorted({f'#include "gen/eosg_{snake_var(f.out.wrapper)}.h"' for f in handle.functions if f.kind == "copy_all" and f.copy_all.item == "handle"})
     return _file([
         "#pragma once",
         f'#include "{handle.header}"',
         '#include "eosg_platform_generation.h"',
+        *wrappers,
         '#include "godot_cpp/classes/ref_counted.hpp"',
         "",
         "namespace godot {",

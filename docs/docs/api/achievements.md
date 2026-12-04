@@ -70,6 +70,37 @@ Returns:
 | `result_code` | Result |
 | `definition` | Dictionary (EOS_Achievements_DefinitionV2) |
 
+### copy_all_achievement_definitions_v2
+
+```gdscript
+EOS.Achievements.AchievementsInterface.copy_all_achievement_definitions_v2(options: CopyAllAchievementDefinitionsV2Options = new()) -> Array[Dictionary]
+```
+
+C#: `Achievements.AchievementsInterface.CopyAllAchievementDefinitionsV2` returns `DefinitionV2[]`.
+
+SDK: [EOS_Achievements_CopyAchievementDefinitionV2ByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index)
+
+Calls `get_achievement_definition_count`, then `copy_achievement_definition_v2_by_index` for each index, and returns every item, each a Dictionary (EOS_Achievements_DefinitionV2). An item the SDK fails to copy is left out with a warning.
+
+### copy_all_player_achievements
+
+```gdscript
+EOS.Achievements.AchievementsInterface.copy_all_player_achievements(options: CopyAllPlayerAchievementsOptions) -> Array[Dictionary]
+```
+
+C#: `Achievements.AchievementsInterface.CopyAllPlayerAchievements` returns `PlayerAchievement[]`.
+
+SDK: [EOS_Achievements_CopyPlayerAchievementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index)
+
+Calls `get_player_achievement_count`, then `copy_player_achievement_by_index` for each index, and returns every item, each a Dictionary (EOS_Achievements_PlayerAchievement). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllPlayerAchievementsOptions` ([EOS_Achievements_CopyPlayerAchievementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String |  |
+
 ### copy_player_achievement_by_achievement_id
 
 ```gdscript

@@ -58,11 +58,8 @@ func _read_list() -> void:
 	_friends.clear()
 	_friend_ids.clear()
 	#region list
-	var count := EOS.Friends.FriendsInterface.get_friends_count(EOS.Friends.GetFriendsCountOptions.new())
-	for i in count:
-		var at := EOS.Friends.GetFriendAtIndexOptions.new()
-		at.index = i
-		var friend_id := EOS.Friends.FriendsInterface.get_friend_at_index(at)
+	var friend_ids := EOS.Friends.FriendsInterface.get_all_friends(EOS.Friends.GetAllFriendsOptions.new())
+	for friend_id in friend_ids:
 		var status_opts := EOS.Friends.GetStatusOptions.new()
 		status_opts.target_user_id = friend_id
 		var status := EOS.Friends.FriendsInterface.get_status(status_opts)
@@ -70,6 +67,7 @@ func _read_list() -> void:
 		var name := await _display_name(friend_id)
 		_friends.add_row([name, str(EOS.Friends.FriendsStatus.find_key(status))])
 	#endregion
+	var count := friend_ids.size()
 	done("list", "%d friend%s listed." % [count, "" if count == 1 else "s"] if count > 0 else "Your friends list is empty. Add friends in the Epic Games Launcher and query again.")
 
 

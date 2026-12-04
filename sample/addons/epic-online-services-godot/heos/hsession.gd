@@ -312,14 +312,7 @@ func _init_from_details(details: EOSGSessionDetails) -> EOS.Result:
 	_set_info(info_ret.session_info)
 
 	attributes.clear()
-	for attr_idx: int in details.get_session_attribute_count():
-		var attr_opts := EOS.Sessions.SessionDetailsCopySessionAttributeByIndexOptions.new()
-		attr_opts.attr_index = attr_idx
-		var attr_ret: Dictionary = details.copy_session_attribute_by_index(attr_opts)
-		if not EOS.is_success(attr_ret):
-			_log.error("Failed to copy session attribute: result_code=%s" % EOS.result_str(attr_ret))
-			continue
-		var attr: Dictionary = attr_ret.session_attribute
+	for attr: Dictionary in details.copy_all_session_attributes():
 		attributes.append(_make_attribute(attr.data.key, attr.data.value, attr.advertisement_type))
 	return EOS.Result.Success
 
@@ -352,10 +345,7 @@ func _refresh_active() -> EOS.Result:
 		_set_info(details)
 
 	registered_players.clear()
-	for player_idx: int in active.get_registered_player_count():
-		var player_opts := EOS.Sessions.ActiveSessionGetRegisteredPlayerByIndexOptions.new()
-		player_opts.player_index = player_idx
-		var product_user_id: String = active.get_registered_player_by_index(player_opts)
+	for product_user_id: String in active.get_all_registered_players():
 		if product_user_id != "":
 			registered_players.append(product_user_id)
 	return EOS.Result.Success

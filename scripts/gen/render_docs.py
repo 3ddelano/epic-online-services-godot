@@ -1,6 +1,6 @@
 from model import ElementField
 from naming import epic_slug, snake
-from render_cs import _notify_name, _result_name, pascal, wrapper_name
+from render_cs import Names, _notify_name, _result_name, pascal, wrapper_name
 from render_gd import GD_DEFAULTS, GD_TYPES, return_type
 
 DOCS_DIR = ("docs", "docs", "api")
@@ -102,8 +102,28 @@ def _gd_signature(iface, function):
     return f"{function.short_name}({', '.join(params)}) -> {result}"
 
 
-def _cs_return(function, result_cls):
+def _copy_all(function, method):
+    if not function.copy_all:
+        return []
+    copy_all = function.copy_all
+    item = {"copy": f"Dictionary ({function.out.struct})", "handle": function.out.wrapper}.get(copy_all.item, "String")
+    return [f"Calls {_code(method(copy_all.count_short))}, then {_code(method(copy_all.item_short))} for each index, and returns every item, "
+            f"each a {item}. An item the SDK fails to copy is left out with a warning.", ""]
+
+
+def _cs_copy_all(iface, function):
+    if function.copy_all.item == "copy":
+        names = Names(None, iface, {})
+        return f"{names.struct_class(names.structs[function.out.struct])}[]"
+    if function.copy_all.item == "handle":
+        return f"{wrapper_name(function.out.wrapper)}[]"
+    return "string[]"
+
+
+def _cs_return(iface, function, result_cls):
     kind = function.return_kind
+    if kind == "copy_all":
+        return _cs_copy_all(iface, function)
     if kind == "async":
         return f"Request<{result_cls}>"
     if kind == "transfer":
@@ -116,8 +136,8 @@ def _cs_return(function, result_cls):
 def _function(iface, function):
     lines = [f"### {function.short_name}", "", f"```gdscript\nEOS.{iface.name}.{iface.gd_interface_class}.{_gd_signature(iface, function)}\n```", ""]
     result_cls = _notify_name(function) if function.kind == "notify" else _result_name(function)
-    lines += [f"C#: {_code(f'{iface.name}.{iface.gd_interface_class}.{pascal(function.short_name)}')} returns {_code(_cs_return(function, result_cls))}.", ""]
-    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(function)]
+    lines += [f"C#: {_code(f'{iface.name}.{iface.gd_interface_class}.{pascal(function.short_name)}')} returns {_code(_cs_return(iface, function, result_cls))}.", ""]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(function), *_copy_all(function, lambda name: name)]
     if function.kind == "remove_notify" or function.args is not None:
         return lines
     rows = [[_code(o.name), _option_type(o), _option_note(o)] for o in function.options]
@@ -165,8 +185,8 @@ def _handle_method(iface, handle, function):
         params = f"options: EOS.{iface.name}.{function.options_class}" + ("" if function.options else " = null")
     lines = [f"### {handle.wrapper}.{function.godot_name}", "", f"```gdscript\n{function.godot_name}({params}) -> {result}\n```", ""]
     result_cls = _result_name(function, wrapper_name(handle.wrapper))
-    lines += [f"C#: {_code(f'{wrapper_name(handle.wrapper)}.{pascal(function.godot_name)}')} returns {_code(_cs_return(function, result_cls))}.", ""]
-    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", ""]
+    lines += [f"C#: {_code(f'{wrapper_name(handle.wrapper)}.{pascal(function.godot_name)}')} returns {_code(_cs_return(iface, function, result_cls))}.", ""]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_copy_all(function, lambda name: f"{handle.wrapper}.{name}")]
     if function.args is not None:
         return lines
     rows = [[_code(f.name), _field_type(f), _field_note(f)] for f in function.params]

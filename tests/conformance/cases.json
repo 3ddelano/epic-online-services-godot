@@ -14,6 +14,19 @@
    }
   },
   {
+   "binding": "EOSGActiveSession.get_all_registered_players",
+   "handle": "EOSGActiveSession",
+   "method": "get_all_registered_players",
+   "options": [
+    "Sessions",
+    "ActiveSessionGetAllRegisteredPlayersOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "PackedStringArray"
+   }
+  },
+  {
    "binding": "EOSGActiveSession.get_registered_player_by_index",
    "handle": "EOSGActiveSession",
    "method": "get_registered_player_by_index",
@@ -37,6 +50,32 @@
    "args": [],
    "expected": {
     "int": 0
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.copy_all_attributes",
+   "handle": "EOSGLobbyDetails",
+   "method": "copy_all_attributes",
+   "options": [
+    "Lobby",
+    "LobbyDetailsCopyAllAttributesOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "Array"
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.copy_all_member_attributes",
+   "handle": "EOSGLobbyDetails",
+   "method": "copy_all_member_attributes",
+   "options": [
+    "Lobby",
+    "LobbyDetailsCopyAllMemberAttributesOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "Array"
    }
   },
   {
@@ -115,6 +154,19 @@
    "args": [],
    "expected": {
     "dict": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbyDetails.get_all_members",
+   "handle": "EOSGLobbyDetails",
+   "method": "get_all_members",
+   "options": [
+    "Lobby",
+    "LobbyDetailsGetAllMembersOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "PackedStringArray"
    }
   },
   {
@@ -297,6 +349,19 @@
    "args": [],
    "expected": {
     "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGLobbySearch.copy_all_search_results",
+   "handle": "EOSGLobbySearch",
+   "method": "copy_all_search_results",
+   "options": [
+    "Lobby",
+    "LobbySearchCopyAllSearchResultsOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "Array"
    }
   },
   {
@@ -495,6 +560,19 @@
    }
   },
   {
+   "binding": "EOSGSessionDetails.copy_all_session_attributes",
+   "handle": "EOSGSessionDetails",
+   "method": "copy_all_session_attributes",
+   "options": [
+    "Sessions",
+    "SessionDetailsCopyAllSessionAttributesOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "Array"
+   }
+  },
+  {
    "binding": "EOSGSessionDetails.copy_info",
    "handle": "EOSGSessionDetails",
    "method": "copy_info",
@@ -664,6 +742,19 @@
    }
   },
   {
+   "binding": "EOSGSessionSearch.copy_all_search_results",
+   "handle": "EOSGSessionSearch",
+   "method": "copy_all_search_results",
+   "options": [
+    "Sessions",
+    "SessionSearchCopyAllSearchResultsOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "Array"
+   }
+  },
+  {
    "binding": "EOSGSessionSearch.copy_search_result_by_index",
    "handle": "EOSGSessionSearch",
    "method": "copy_search_result_by_index",
@@ -768,6 +859,19 @@
    }
   },
   {
+   "binding": "EOSGTransaction.copy_all_entitlements",
+   "handle": "EOSGTransaction",
+   "method": "copy_all_entitlements",
+   "options": [
+    "Ecom",
+    "TransactionCopyAllEntitlementsOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "Array"
+   }
+  },
+  {
    "binding": "EOSGTransaction.copy_entitlement_by_index",
    "handle": "EOSGTransaction",
    "method": "copy_entitlement_by_index",
@@ -847,6 +951,38 @@
    "options": [
     "Achievements",
     "CopyAchievementDefinitionV2ByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_copy_all_achievement_definitions_v2",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "copy_all_achievement_definitions_v2"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Achievements",
+    "CopyAllAchievementDefinitionsV2Options"
+   ],
+   "args": []
+  },
+  {
+   "binding": "achievements_interface_copy_all_player_achievements",
+   "path": [
+    "Achievements",
+    "AchievementsInterface",
+    "copy_all_player_achievements"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Achievements",
+    "CopyAllPlayerAchievementsOptions"
    ],
    "args": []
   },
@@ -2132,6 +2268,22 @@
    "args": []
   },
   {
+   "binding": "connect_interface_copy_all_product_user_external_accounts",
+   "path": [
+    "Connect",
+    "ConnectInterface",
+    "copy_all_product_user_external_accounts"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Connect",
+    "CopyAllProductUserExternalAccountsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "connect_interface_copy_id_token",
    "path": [
     "Connect",
@@ -2872,6 +3024,150 @@
    "args": []
   },
   {
+   "binding": "ecom_interface_copy_all_entitlements",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_entitlements"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllEntitlementsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_all_item_image_info",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_item_image_info"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllItemImageInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_all_item_releases",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_item_releases"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllItemReleasesOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_all_last_redeem_entitlements_results",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_last_redeem_entitlements_results"
+   ],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllLastRedeemEntitlementsResultsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_all_last_redeemed_entitlements",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_last_redeemed_entitlements"
+   ],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllLastRedeemedEntitlementsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_all_offer_image_info",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_offer_image_info"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllOfferImageInfoOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_all_offer_items",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_offer_items"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllOfferItemsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_all_offers",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_offers"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllOffersOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "ecom_interface_copy_all_transactions",
+   "path": [
+    "Ecom",
+    "EcomInterface",
+    "copy_all_transactions"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Ecom",
+    "CopyAllTransactionsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "ecom_interface_copy_entitlement_by_id",
    "path": [
     "Ecom",
@@ -3416,6 +3712,38 @@
    "args": []
   },
   {
+   "binding": "friends_interface_get_all_blocked_users",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "get_all_blocked_users"
+   ],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "options": [
+    "Friends",
+    "GetAllBlockedUsersOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "friends_interface_get_all_friends",
+   "path": [
+    "Friends",
+    "FriendsInterface",
+    "get_all_friends"
+   ],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "options": [
+    "Friends",
+    "GetAllFriendsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "friends_interface_get_blocked_user_at_index",
    "path": [
     "Friends",
@@ -3588,6 +3916,22 @@
    "args": []
   },
   {
+   "binding": "kws_interface_copy_all_permissions",
+   "path": [
+    "KWS",
+    "KWSInterface",
+    "copy_all_permissions"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "KWS",
+    "CopyAllPermissionsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "kws_interface_copy_permission_by_index",
    "path": [
     "KWS",
@@ -3726,6 +4070,54 @@
    "options": [
     "KWS",
     "UpdateParentEmailOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_all_leaderboard_definitions",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_all_leaderboard_definitions"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyAllLeaderboardDefinitionsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_all_leaderboard_records",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_all_leaderboard_records"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyAllLeaderboardRecordsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "leaderboards_interface_copy_all_leaderboard_user_scores",
+   "path": [
+    "Leaderboards",
+    "LeaderboardsInterface",
+    "copy_all_leaderboard_user_scores"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Leaderboards",
+    "CopyAllLeaderboardUserScoresOptions"
    ],
    "args": []
   },
@@ -4174,6 +4566,22 @@
    "options": [
     "Lobby",
     "DestroyLobbyOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "lobby_interface_get_all_invite_ids",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "get_all_invite_ids"
+   ],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "options": [
+    "Lobby",
+    "GetAllInviteIdsOptions"
    ],
    "args": []
   },
@@ -5065,6 +5473,22 @@
    "args": [
     "String"
    ]
+  },
+  {
+   "binding": "playerdatastorage_interface_copy_all_file_metadata",
+   "path": [
+    "PlayerDataStorage",
+    "PlayerDataStorageInterface",
+    "copy_all_file_metadata"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "PlayerDataStorage",
+    "CopyAllFileMetadataOptions"
+   ],
+   "args": []
   },
   {
    "binding": "playerdatastorage_interface_copy_file_metadata_at_index",
@@ -6319,6 +6743,22 @@
    "args": []
   },
   {
+   "binding": "sanctions_interface_copy_all_player_sanctions",
+   "path": [
+    "Sanctions",
+    "SanctionsInterface",
+    "copy_all_player_sanctions"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Sanctions",
+    "CopyAllPlayerSanctionsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "sanctions_interface_copy_player_sanction_by_index",
    "path": [
     "Sanctions",
@@ -6623,6 +7063,22 @@
    "args": []
   },
   {
+   "binding": "sessions_interface_get_all_invite_ids",
+   "path": [
+    "Sessions",
+    "SessionsInterface",
+    "get_all_invite_ids"
+   ],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "options": [
+    "Sessions",
+    "GetAllInviteIdsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "sessions_interface_get_invite_count",
    "path": [
     "Sessions",
@@ -6899,6 +7355,22 @@
    "args": []
   },
   {
+   "binding": "stats_interface_copy_all_stats",
+   "path": [
+    "Stats",
+    "StatsInterface",
+    "copy_all_stats"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Stats",
+    "CopyAllStatsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "stats_interface_copy_stat_by_index",
    "path": [
     "Stats",
@@ -6975,6 +7447,22 @@
    "options": [
     "Stats",
     "QueryStatsOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "titlestorage_interface_copy_all_file_metadata",
+   "path": [
+    "TitleStorage",
+    "TitleStorageInterface",
+    "copy_all_file_metadata"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "TitleStorage",
+    "CopyAllFileMetadataOptions"
    ],
    "args": []
   },
@@ -7505,6 +7993,22 @@
    "options": [
     "UI",
     "ShowReportPlayerOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "user_info_interface_copy_all_external_user_info",
+   "path": [
+    "UserInfo",
+    "UserInfoInterface",
+    "copy_all_external_user_info"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "UserInfo",
+    "CopyAllExternalUserInfoOptions"
    ],
    "args": []
   },

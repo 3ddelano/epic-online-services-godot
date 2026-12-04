@@ -58,6 +58,35 @@ int IEOS::widgets_interface_add_notify_widget_deleted(Ref<RefCounted> p_options)
     }));
 }
 
+TypedArray<Dictionary> IEOS::widgets_interface_copy_all_widgets(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Widgets_CopyWidgetByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_COPYWIDGETBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+
+    EOS_Widgets_GetWidgetCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_WIDGETS_COUNTWIDGETS_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    uint32_t count = EOS_Widgets_GetWidgetCount(s_widgetsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.WidgetIndex = i;
+        EOS_Widgets_Widget *item = nullptr;
+        EOS_EResult res = EOS_Widgets_CopyWidgetByIndex(s_widgetsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_widgets_widget_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Widgets_CopyWidgetByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::widgets_interface_copy_port_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     EOS_Widgets_CopyPortByIndexOptions options;
@@ -179,6 +208,39 @@ Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options
     return request;
 }
 
+PackedStringArray IEOS::widgets_interface_get_all_tags(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, PackedStringArray());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Widgets_GetTagByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_GETTAGBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+
+    EOS_Widgets_GetTagsCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_WIDGETS_GETTAGSCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    int32_t count = 0;
+    if (EOS_Widgets_GetTagsCount(s_widgetsInterface, &count_options, &count) != EOS_EResult::EOS_Success) {
+        count = 0;
+    }
+
+    PackedStringArray ret;
+    for (int32_t i = 0; i < count; i++) {
+        options.TagIndex = i;
+        char item[EOS_WIDGETS_TAG_MAX_LENGTH + 1] = {};
+        int32_t itemLength = sizeof(item);
+        EOS_EResult res = EOS_Widgets_GetTagByIndex(s_widgetsInterface, &options, item, &itemLength);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(EOSG_GET_STRING(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Widgets_GetTagByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 int IEOS::widgets_interface_get_ports_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, 0);
     EOS_Widgets_GetPortsCountOptions options;
@@ -252,6 +314,44 @@ Dictionary IEOS::widgets_interface_get_setting(Ref<RefCounted> p_options) {
         ret["value_type"] = Variant();
         ret["value"] = Variant();
     }
+    return ret;
+}
+
+Dictionary IEOS::widgets_interface_get_tag_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Widgets_GetTagByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_GETTAGBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.TagIndex = static_cast<int32_t>(static_cast<int>(p_options->get("tag_index")));
+
+    char outBuffer[EOS_WIDGETS_TAG_MAX_LENGTH + 1] = {};
+    int32_t outBufferLength = sizeof(outBuffer);
+    EOS_EResult res = EOS_Widgets_GetTagByIndex(s_widgetsInterface, &options, outBuffer, &outBufferLength);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["tag"] = EOSG_GET_STRING(outBuffer);
+    return ret;
+}
+
+Dictionary IEOS::widgets_interface_get_tags_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Widgets_GetTagsCountOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_GETTAGSCOUNT_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+
+    int32_t outTagsCount = {};
+    EOS_EResult res = EOS_Widgets_GetTagsCount(s_widgetsInterface, &options, &outTagsCount);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["tags_count"] = res == EOS_EResult::EOS_Success ? Variant(outTagsCount) : Variant();
     return ret;
 }
 

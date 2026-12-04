@@ -160,15 +160,7 @@ func query_invites_async() -> Array[String]:
 		return []
 
 	var invite_ids: Array[String] = []
-	var count: int = EOS.Lobby.LobbyInterface.get_invite_count(EOS.Lobby.GetInviteCountOptions.new())
-	for invite_idx: int in count:
-		var index_opts := EOS.Lobby.GetInviteIdByIndexOptions.new()
-		index_opts.index = invite_idx
-		var index_ret: Dictionary = EOS.Lobby.LobbyInterface.get_invite_id_by_index(index_opts)
-		if not EOS.is_success(index_ret):
-			_log.error("Failed to get lobby invite id by index: result_code=%s" % EOS.result_str(index_ret))
-			continue
-		invite_ids.append(index_ret.invite_id)
+	invite_ids.assign(Array(EOS.Lobby.LobbyInterface.get_all_invite_ids(EOS.Lobby.GetAllInviteIdsOptions.new())))
 
 	_log.debug("Found lobby invites: count=%s" % invite_ids.size())
 	HUtil._report_result(self, "HLobbies.query_invites_async", EOS.Result.Success)
@@ -427,21 +419,12 @@ func _try_search_async(lobby_search: EOSGLobbySearch) -> Dictionary:
 		_log.error("Failed to search for lobbies: result_code=%s" % EOS.result_str(search_ret))
 		return _no_lobbies(search_ret.result_code)
 
-	var count: int = lobby_search.get_search_result_count()
-	_log.debug("Found lobbies: count=%s" % count)
-
 	var lobbies: Array[HLobby] = []
-	for search_idx: int in count:
-		var copy_opts := EOS.Lobby.LobbySearchCopySearchResultByIndexOptions.new()
-		copy_opts.lobby_index = search_idx
-		var copy_ret: Dictionary = lobby_search.copy_search_result_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy lobby search result by index: result_code=%s" % EOS.result_str(copy_ret))
-			continue
-
+	for lobby_details: EOSGLobbyDetails in lobby_search.copy_all_search_results():
 		var lobby := HLobby.new()
-		lobby._init_from_details(copy_ret.lobby_details)
+		lobby._init_from_details(lobby_details)
 		lobbies.append(lobby)
+	_log.debug("Found lobbies: count=%s" % lobbies.size())
 
 	return {result_code = EOS.Result.Success, lobbies = lobbies}
 

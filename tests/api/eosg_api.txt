@@ -6,6 +6,8 @@ class EOS.Achievements.AchievementsInterface extends RefCounted
 class EOS.Achievements.AddNotifyAchievementsUnlockedV2Options extends BaseClass
 class EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions extends BaseClass
 class EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions extends BaseClass
+class EOS.Achievements.CopyAllAchievementDefinitionsV2Options extends BaseClass
+class EOS.Achievements.CopyAllPlayerAchievementsOptions extends BaseClass
 class EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions extends BaseClass
 class EOS.Achievements.CopyPlayerAchievementByIndexOptions extends BaseClass
 class EOS.Achievements.GetAchievementDefinitionCountOptions extends BaseClass
@@ -83,6 +85,7 @@ class EOS.Connect extends RefCounted
 class EOS.Connect.AddNotifyAuthExpirationOptions extends BaseClass
 class EOS.Connect.AddNotifyLoginStatusChangedOptions extends BaseClass
 class EOS.Connect.ConnectInterface extends RefCounted
+class EOS.Connect.CopyAllProductUserExternalAccountsOptions extends BaseClass
 class EOS.Connect.CopyIdTokenOptions extends BaseClass
 class EOS.Connect.CopyProductUserExternalAccountByAccountIdOptions extends BaseClass
 class EOS.Connect.CopyProductUserExternalAccountByAccountTypeOptions extends BaseClass
@@ -124,6 +127,15 @@ class EOS.CustomInvites.SendRequestToJoinOptions extends BaseClass
 class EOS.CustomInvites.SetCustomInviteOptions extends BaseClass
 class EOS.Ecom extends RefCounted
 class EOS.Ecom.CheckoutOptions extends BaseClass
+class EOS.Ecom.CopyAllEntitlementsOptions extends BaseClass
+class EOS.Ecom.CopyAllItemImageInfoOptions extends BaseClass
+class EOS.Ecom.CopyAllItemReleasesOptions extends BaseClass
+class EOS.Ecom.CopyAllLastRedeemEntitlementsResultsOptions extends BaseClass
+class EOS.Ecom.CopyAllLastRedeemedEntitlementsOptions extends BaseClass
+class EOS.Ecom.CopyAllOfferImageInfoOptions extends BaseClass
+class EOS.Ecom.CopyAllOfferItemsOptions extends BaseClass
+class EOS.Ecom.CopyAllOffersOptions extends BaseClass
+class EOS.Ecom.CopyAllTransactionsOptions extends BaseClass
 class EOS.Ecom.CopyEntitlementByIdOptions extends BaseClass
 class EOS.Ecom.CopyEntitlementByIndexOptions extends BaseClass
 class EOS.Ecom.CopyEntitlementByNameAndIndexOptions extends BaseClass
@@ -156,6 +168,7 @@ class EOS.Ecom.QueryOwnershipBySandboxIdsOptions extends BaseClass
 class EOS.Ecom.QueryOwnershipOptions extends BaseClass
 class EOS.Ecom.QueryOwnershipTokenOptions extends BaseClass
 class EOS.Ecom.RedeemEntitlementsOptions extends BaseClass
+class EOS.Ecom.TransactionCopyAllEntitlementsOptions extends BaseClass
 class EOS.Ecom.TransactionCopyEntitlementByIndexOptions extends BaseClass
 class EOS.Ecom.TransactionGetEntitlementsCountOptions extends BaseClass
 class EOS.Friends extends RefCounted
@@ -163,6 +176,8 @@ class EOS.Friends.AcceptInviteOptions extends BaseClass
 class EOS.Friends.AddNotifyBlockedUsersUpdateOptions extends BaseClass
 class EOS.Friends.AddNotifyFriendsUpdateOptions extends BaseClass
 class EOS.Friends.FriendsInterface extends RefCounted
+class EOS.Friends.GetAllBlockedUsersOptions extends BaseClass
+class EOS.Friends.GetAllFriendsOptions extends BaseClass
 class EOS.Friends.GetBlockedUserAtIndexOptions extends BaseClass
 class EOS.Friends.GetBlockedUsersCountOptions extends BaseClass
 class EOS.Friends.GetFriendAtIndexOptions extends BaseClass
@@ -173,6 +188,7 @@ class EOS.Friends.RejectInviteOptions extends BaseClass
 class EOS.Friends.SendInviteOptions extends BaseClass
 class EOS.KWS extends RefCounted
 class EOS.KWS.AddNotifyPermissionsUpdateReceivedOptions extends BaseClass
+class EOS.KWS.CopyAllPermissionsOptions extends BaseClass
 class EOS.KWS.CopyPermissionByIndexOptions extends BaseClass
 class EOS.KWS.CreateUserOptions extends BaseClass
 class EOS.KWS.GetPermissionByKeyOptions extends BaseClass
@@ -183,6 +199,9 @@ class EOS.KWS.QueryPermissionsOptions extends BaseClass
 class EOS.KWS.RequestPermissionsOptions extends BaseClass
 class EOS.KWS.UpdateParentEmailOptions extends BaseClass
 class EOS.Leaderboards extends RefCounted
+class EOS.Leaderboards.CopyAllLeaderboardDefinitionsOptions extends BaseClass
+class EOS.Leaderboards.CopyAllLeaderboardRecordsOptions extends BaseClass
+class EOS.Leaderboards.CopyAllLeaderboardUserScoresOptions extends BaseClass
 class EOS.Leaderboards.CopyLeaderboardDefinitionByIndexOptions extends BaseClass
 class EOS.Leaderboards.CopyLeaderboardDefinitionByLeaderboardIdOptions extends BaseClass
 class EOS.Leaderboards.CopyLeaderboardRecordByIndexOptions extends BaseClass
@@ -213,6 +232,7 @@ class EOS.Lobby.CopyLobbyDetailsHandleOptions extends BaseClass
 class EOS.Lobby.CreateLobbyOptions extends BaseClass
 class EOS.Lobby.CreateLobbySearchOptions extends BaseClass
 class EOS.Lobby.DestroyLobbyOptions extends BaseClass
+class EOS.Lobby.GetAllInviteIdsOptions extends BaseClass
 class EOS.Lobby.GetConnectStringOptions extends BaseClass
 class EOS.Lobby.GetInviteCountOptions extends BaseClass
 class EOS.Lobby.GetInviteIdByIndexOptions extends BaseClass
@@ -225,12 +245,15 @@ class EOS.Lobby.JoinRTCRoomOptions extends BaseClass
 class EOS.Lobby.KickMemberOptions extends BaseClass
 class EOS.Lobby.LeaveLobbyOptions extends BaseClass
 class EOS.Lobby.LeaveRTCRoomOptions extends BaseClass
+class EOS.Lobby.LobbyDetailsCopyAllAttributesOptions extends BaseClass
+class EOS.Lobby.LobbyDetailsCopyAllMemberAttributesOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsCopyInfoOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsCopyMemberAttributeByKeyOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsCopyMemberInfoOptions extends BaseClass
+class EOS.Lobby.LobbyDetailsGetAllMembersOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsGetAttributeCountOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsGetLobbyOwnerOptions extends BaseClass
 class EOS.Lobby.LobbyDetailsGetMemberAttributeCountOptions extends BaseClass
@@ -246,6 +269,7 @@ class EOS.Lobby.LobbyModificationSetBucketIdOptions extends BaseClass
 class EOS.Lobby.LobbyModificationSetInvitesAllowedOptions extends BaseClass
 class EOS.Lobby.LobbyModificationSetMaxMembersOptions extends BaseClass
 class EOS.Lobby.LobbyModificationSetPermissionLevelOptions extends BaseClass
+class EOS.Lobby.LobbySearchCopyAllSearchResultsOptions extends BaseClass
 class EOS.Lobby.LobbySearchCopySearchResultByIndexOptions extends BaseClass
 class EOS.Lobby.LobbySearchFindOptions extends BaseClass
 class EOS.Lobby.LobbySearchGetSearchResultCountOptions extends BaseClass
@@ -292,6 +316,7 @@ class EOS.Platform.InitializeOptions extends BaseClass
 class EOS.Platform.PlatformInterface extends RefCounted
 class EOS.Platform.RTCOptions extends BaseClass
 class EOS.PlayerDataStorage extends RefCounted
+class EOS.PlayerDataStorage.CopyAllFileMetadataOptions extends BaseClass
 class EOS.PlayerDataStorage.CopyFileMetadataAtIndexOptions extends BaseClass
 class EOS.PlayerDataStorage.CopyFileMetadataByFilenameOptions extends BaseClass
 class EOS.PlayerDataStorage.DeleteCacheOptions extends BaseClass
@@ -382,6 +407,7 @@ class EOS.Reports extends RefCounted
 class EOS.Reports.ReportsInterface extends RefCounted
 class EOS.Reports.SendPlayerBehaviorReportOptions extends BaseClass
 class EOS.Sanctions extends RefCounted
+class EOS.Sanctions.CopyAllPlayerSanctionsOptions extends BaseClass
 class EOS.Sanctions.CopyPlayerSanctionByIndexOptions extends BaseClass
 class EOS.Sanctions.CreatePlayerSanctionAppealOptions extends BaseClass
 class EOS.Sanctions.GetPlayerSanctionCountOptions extends BaseClass
@@ -389,6 +415,7 @@ class EOS.Sanctions.QueryActivePlayerSanctionsOptions extends BaseClass
 class EOS.Sanctions.SanctionsInterface extends RefCounted
 class EOS.Sessions extends RefCounted
 class EOS.Sessions.ActiveSessionCopyInfoOptions extends BaseClass
+class EOS.Sessions.ActiveSessionGetAllRegisteredPlayersOptions extends BaseClass
 class EOS.Sessions.ActiveSessionGetRegisteredPlayerByIndexOptions extends BaseClass
 class EOS.Sessions.ActiveSessionGetRegisteredPlayerCountOptions extends BaseClass
 class EOS.Sessions.AddNotifyJoinSessionAcceptedOptions extends BaseClass
@@ -406,6 +433,7 @@ class EOS.Sessions.CreateSessionSearchOptions extends BaseClass
 class EOS.Sessions.DestroySessionOptions extends BaseClass
 class EOS.Sessions.DumpSessionStateOptions extends BaseClass
 class EOS.Sessions.EndSessionOptions extends BaseClass
+class EOS.Sessions.GetAllInviteIdsOptions extends BaseClass
 class EOS.Sessions.GetInviteCountOptions extends BaseClass
 class EOS.Sessions.GetInviteIdByIndexOptions extends BaseClass
 class EOS.Sessions.IsUserInSessionOptions extends BaseClass
@@ -414,6 +442,7 @@ class EOS.Sessions.QueryInvitesOptions extends BaseClass
 class EOS.Sessions.RegisterPlayersOptions extends BaseClass
 class EOS.Sessions.RejectInviteOptions extends BaseClass
 class EOS.Sessions.SendInviteOptions extends BaseClass
+class EOS.Sessions.SessionDetailsCopyAllSessionAttributesOptions extends BaseClass
 class EOS.Sessions.SessionDetailsCopyInfoOptions extends BaseClass
 class EOS.Sessions.SessionDetailsCopySessionAttributeByIndexOptions extends BaseClass
 class EOS.Sessions.SessionDetailsCopySessionAttributeByKeyOptions extends BaseClass
@@ -427,6 +456,7 @@ class EOS.Sessions.SessionModificationSetInvitesAllowedOptions extends BaseClass
 class EOS.Sessions.SessionModificationSetJoinInProgressAllowedOptions extends BaseClass
 class EOS.Sessions.SessionModificationSetMaxPlayersOptions extends BaseClass
 class EOS.Sessions.SessionModificationSetPermissionLevelOptions extends BaseClass
+class EOS.Sessions.SessionSearchCopyAllSearchResultsOptions extends BaseClass
 class EOS.Sessions.SessionSearchCopySearchResultByIndexOptions extends BaseClass
 class EOS.Sessions.SessionSearchFindOptions extends BaseClass
 class EOS.Sessions.SessionSearchGetSearchResultCountOptions extends BaseClass
@@ -441,6 +471,7 @@ class EOS.Sessions.UnregisterPlayersOptions extends BaseClass
 class EOS.Sessions.UpdateSessionModificationOptions extends BaseClass
 class EOS.Sessions.UpdateSessionOptions extends BaseClass
 class EOS.Stats extends RefCounted
+class EOS.Stats.CopyAllStatsOptions extends BaseClass
 class EOS.Stats.CopyStatByIndexOptions extends BaseClass
 class EOS.Stats.CopyStatByNameOptions extends BaseClass
 class EOS.Stats.GetStatsCountOptions extends BaseClass
@@ -448,6 +479,7 @@ class EOS.Stats.IngestStatOptions extends BaseClass
 class EOS.Stats.QueryStatsOptions extends BaseClass
 class EOS.Stats.StatsInterface extends RefCounted
 class EOS.TitleStorage extends RefCounted
+class EOS.TitleStorage.CopyAllFileMetadataOptions extends BaseClass
 class EOS.TitleStorage.CopyFileMetadataAtIndexOptions extends BaseClass
 class EOS.TitleStorage.CopyFileMetadataByFilenameOptions extends BaseClass
 class EOS.TitleStorage.DeleteCacheOptions extends BaseClass
@@ -480,6 +512,7 @@ class EOS.UI.ShowNativeProfileOptions extends BaseClass
 class EOS.UI.ShowReportPlayerOptions extends BaseClass
 class EOS.UI.UIInterface extends RefCounted
 class EOS.UserInfo extends RefCounted
+class EOS.UserInfo.CopyAllExternalUserInfoOptions extends BaseClass
 class EOS.UserInfo.CopyBestDisplayNameOptions extends BaseClass
 class EOS.UserInfo.CopyBestDisplayNameWithPlatformOptions extends BaseClass
 class EOS.UserInfo.CopyExternalUserInfoByAccountIdOptions extends BaseClass
@@ -1430,14 +1463,18 @@ func Dataclass.from_dict(p_dict: Dictionary) -> Variant
 func Dataclass.get_class() -> String
 func Dataclass.to_dict() -> Dictionary
 func EOSGActiveSession.copy_info(options: RefCounted = null) -> Dictionary
+func EOSGActiveSession.get_all_registered_players(options: RefCounted = null) -> PackedStringArray
 func EOSGActiveSession.get_registered_player_by_index(options: RefCounted) -> String
 func EOSGActiveSession.get_registered_player_count(options: RefCounted = null) -> int
+func EOSGLobbyDetails.copy_all_attributes(options: RefCounted = null) -> Array
+func EOSGLobbyDetails.copy_all_member_attributes(options: RefCounted) -> Array
 func EOSGLobbyDetails.copy_attribute_by_index(options: RefCounted) -> Dictionary
 func EOSGLobbyDetails.copy_attribute_by_key(options: RefCounted) -> Dictionary
 func EOSGLobbyDetails.copy_info(options: RefCounted = null) -> Dictionary
 func EOSGLobbyDetails.copy_member_attribute_by_index(options: RefCounted) -> Dictionary
 func EOSGLobbyDetails.copy_member_attribute_by_key(options: RefCounted) -> Dictionary
 func EOSGLobbyDetails.copy_member_info(options: RefCounted) -> Dictionary
+func EOSGLobbyDetails.get_all_members(options: RefCounted = null) -> PackedStringArray
 func EOSGLobbyDetails.get_attribute_count(options: RefCounted = null) -> int
 func EOSGLobbyDetails.get_lobby_owner(options: RefCounted = null) -> String
 func EOSGLobbyDetails.get_member_attribute_count(options: RefCounted) -> int
@@ -1452,6 +1489,7 @@ func EOSGLobbyModification.set_bucket_id(options: RefCounted) -> int
 func EOSGLobbyModification.set_invites_allowed(options: RefCounted) -> int
 func EOSGLobbyModification.set_max_members(options: RefCounted) -> int
 func EOSGLobbyModification.set_permission_level(options: RefCounted) -> int
+func EOSGLobbySearch.copy_all_search_results(options: RefCounted = null) -> Array
 func EOSGLobbySearch.copy_search_result_by_index(options: RefCounted) -> Dictionary
 func EOSGLobbySearch.find(options: RefCounted) -> EOSGRequest
 func EOSGLobbySearch.get_search_result_count(options: RefCounted = null) -> int
@@ -1502,6 +1540,7 @@ func EOSGPresenceModification.set_template_data(options: RefCounted) -> int
 func EOSGPresenceModification.set_template_id(options: RefCounted) -> int
 func EOSGRequest.get_result() -> Dictionary
 func EOSGRequest.is_done() -> bool
+func EOSGSessionDetails.copy_all_session_attributes(options: RefCounted = null) -> Array
 func EOSGSessionDetails.copy_info(options: RefCounted = null) -> Dictionary
 func EOSGSessionDetails.copy_session_attribute_by_index(options: RefCounted) -> Dictionary
 func EOSGSessionDetails.copy_session_attribute_by_key(options: RefCounted) -> Dictionary
@@ -1515,6 +1554,7 @@ func EOSGSessionModification.set_invites_allowed(options: RefCounted) -> int
 func EOSGSessionModification.set_join_in_progress_allowed(options: RefCounted) -> int
 func EOSGSessionModification.set_max_players(options: RefCounted) -> int
 func EOSGSessionModification.set_permission_level(options: RefCounted) -> int
+func EOSGSessionSearch.copy_all_search_results(options: RefCounted = null) -> Array
 func EOSGSessionSearch.copy_search_result_by_index(options: RefCounted) -> Dictionary
 func EOSGSessionSearch.find(options: RefCounted) -> EOSGRequest
 func EOSGSessionSearch.get_search_result_count(options: RefCounted = null) -> int
@@ -1526,6 +1566,7 @@ func EOSGSessionSearch.set_target_user_id(options: RefCounted) -> int
 func EOSGTitleStorageFileTransferRequest.cancel_request() -> int
 func EOSGTitleStorageFileTransferRequest.get_file_request_state() -> int
 func EOSGTitleStorageFileTransferRequest.get_filename() -> Dictionary
+func EOSGTransaction.copy_all_entitlements(options: RefCounted = null) -> Array
 func EOSGTransaction.copy_entitlement_by_index(options: RefCounted) -> Dictionary
 func EOSGTransaction.get_entitlements_count(options: RefCounted = null) -> int
 func EOSGTransaction.get_transaction_id() -> String
@@ -1599,6 +1640,8 @@ func HUserInfo.is_friend() -> bool
 func IEOS.achievements_interface_add_notify_achievements_unlocked_v2(_unnamed_arg0: RefCounted) -> int
 func IEOS.achievements_interface_copy_achievement_definition_v2_by_achievement_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.achievements_interface_copy_achievement_definition_v2_by_index(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.achievements_interface_copy_all_achievement_definitions_v2(_unnamed_arg0: RefCounted) -> Array
+func IEOS.achievements_interface_copy_all_player_achievements(_unnamed_arg0: RefCounted) -> Array
 func IEOS.achievements_interface_copy_player_achievement_by_achievement_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.achievements_interface_copy_player_achievement_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.achievements_interface_get_achievement_definition_count(_unnamed_arg0: RefCounted) -> int
@@ -1681,6 +1724,7 @@ func IEOS.auth_interface_verify_id_token(_unnamed_arg0: RefCounted) -> EOSGReque
 func IEOS.auth_interface_verify_user_auth(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.connect_interface_add_notify_auth_expiration(_unnamed_arg0: RefCounted) -> int
 func IEOS.connect_interface_add_notify_login_status_changed(_unnamed_arg0: RefCounted) -> int
+func IEOS.connect_interface_copy_all_product_user_external_accounts(_unnamed_arg0: RefCounted) -> Array
 func IEOS.connect_interface_copy_id_token(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.connect_interface_copy_product_user_external_account_by_account_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.connect_interface_copy_product_user_external_account_by_account_type(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1729,6 +1773,15 @@ func IEOS.custom_invites_interface_send_custom_invite(_unnamed_arg0: RefCounted)
 func IEOS.custom_invites_interface_send_request_to_join(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.custom_invites_interface_set_custom_invite(_unnamed_arg0: RefCounted) -> int
 func IEOS.ecom_interface_checkout(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.ecom_interface_copy_all_entitlements(_unnamed_arg0: RefCounted) -> Array
+func IEOS.ecom_interface_copy_all_item_image_info(_unnamed_arg0: RefCounted) -> Array
+func IEOS.ecom_interface_copy_all_item_releases(_unnamed_arg0: RefCounted) -> Array
+func IEOS.ecom_interface_copy_all_last_redeem_entitlements_results(_unnamed_arg0: RefCounted) -> PackedStringArray
+func IEOS.ecom_interface_copy_all_last_redeemed_entitlements(_unnamed_arg0: RefCounted) -> PackedStringArray
+func IEOS.ecom_interface_copy_all_offer_image_info(_unnamed_arg0: RefCounted) -> Array
+func IEOS.ecom_interface_copy_all_offer_items(_unnamed_arg0: RefCounted) -> Array
+func IEOS.ecom_interface_copy_all_offers(_unnamed_arg0: RefCounted) -> Array
+func IEOS.ecom_interface_copy_all_transactions(_unnamed_arg0: RefCounted) -> Array
 func IEOS.ecom_interface_copy_entitlement_by_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.ecom_interface_copy_entitlement_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.ecom_interface_copy_entitlement_by_name_and_index(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1763,6 +1816,8 @@ func IEOS.ecom_interface_redeem_entitlements(_unnamed_arg0: RefCounted) -> EOSGR
 func IEOS.friends_interface_accept_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.friends_interface_add_notify_blocked_users_update(_unnamed_arg0: RefCounted) -> int
 func IEOS.friends_interface_add_notify_friends_update(_unnamed_arg0: RefCounted) -> int
+func IEOS.friends_interface_get_all_blocked_users(_unnamed_arg0: RefCounted) -> PackedStringArray
+func IEOS.friends_interface_get_all_friends(_unnamed_arg0: RefCounted) -> PackedStringArray
 func IEOS.friends_interface_get_blocked_user_at_index(_unnamed_arg0: RefCounted) -> String
 func IEOS.friends_interface_get_blocked_users_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.friends_interface_get_friend_at_index(_unnamed_arg0: RefCounted) -> String
@@ -1775,6 +1830,7 @@ func IEOS.friends_interface_remove_notify_friends_update(_unnamed_arg0: int) -> 
 func IEOS.friends_interface_send_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.is_operation_complete(_unnamed_arg0: int) -> bool
 func IEOS.kws_interface_add_notify_permissions_update_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.kws_interface_copy_all_permissions(_unnamed_arg0: RefCounted) -> Array
 func IEOS.kws_interface_copy_permission_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.kws_interface_create_user(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.kws_interface_get_permission_by_key(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1784,6 +1840,9 @@ func IEOS.kws_interface_query_permissions(_unnamed_arg0: RefCounted) -> EOSGRequ
 func IEOS.kws_interface_remove_notify_permissions_update_received(_unnamed_arg0: int) -> void
 func IEOS.kws_interface_request_permissions(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.kws_interface_update_parent_email(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.leaderboards_interface_copy_all_leaderboard_definitions(_unnamed_arg0: RefCounted) -> Array
+func IEOS.leaderboards_interface_copy_all_leaderboard_records(_unnamed_arg0: RefCounted) -> Array
+func IEOS.leaderboards_interface_copy_all_leaderboard_user_scores(_unnamed_arg0: RefCounted) -> Array
 func IEOS.leaderboards_interface_copy_leaderboard_definition_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.leaderboards_interface_copy_leaderboard_record_by_index(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1812,6 +1871,7 @@ func IEOS.lobby_interface_copy_lobby_details_handle_by_ui_event_id(_unnamed_arg0
 func IEOS.lobby_interface_create_lobby(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.lobby_interface_create_lobby_search(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.lobby_interface_destroy_lobby(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.lobby_interface_get_all_invite_ids(_unnamed_arg0: RefCounted) -> PackedStringArray
 func IEOS.lobby_interface_get_connect_string(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.lobby_interface_get_invite_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.lobby_interface_get_invite_id_by_index(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1876,6 +1936,7 @@ func IEOS.platform_interface_set_network_status(_unnamed_arg0: int) -> int
 func IEOS.platform_interface_set_override_country_code(_unnamed_arg0: String) -> int
 func IEOS.platform_interface_set_override_locale_code(_unnamed_arg0: String) -> int
 func IEOS.platform_interface_shutdown() -> int
+func IEOS.playerdatastorage_interface_copy_all_file_metadata(_unnamed_arg0: RefCounted) -> Array
 func IEOS.playerdatastorage_interface_copy_file_metadata_at_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.playerdatastorage_interface_copy_file_metadata_by_filename(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.playerdatastorage_interface_delete_cache(_unnamed_arg0: RefCounted) -> EOSGRequest
@@ -1956,6 +2017,7 @@ func IEOS.rtc_interface_remove_notify_room_before_join(_unnamed_arg0: int) -> vo
 func IEOS.rtc_interface_remove_notify_room_statistics_updated(_unnamed_arg0: int) -> void
 func IEOS.rtc_interface_set_room_setting(_unnamed_arg0: RefCounted) -> int
 func IEOS.rtc_interface_set_setting(_unnamed_arg0: RefCounted) -> int
+func IEOS.sanctions_interface_copy_all_player_sanctions(_unnamed_arg0: RefCounted) -> Array
 func IEOS.sanctions_interface_copy_player_sanction_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.sanctions_interface_create_player_sanction_appeal(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sanctions_interface_get_player_sanction_count(_unnamed_arg0: RefCounted) -> int
@@ -1975,6 +2037,7 @@ func IEOS.sessions_interface_create_session_search(_unnamed_arg0: RefCounted) ->
 func IEOS.sessions_interface_destroy_session(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sessions_interface_dump_session_state(_unnamed_arg0: RefCounted) -> int
 func IEOS.sessions_interface_end_session(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.sessions_interface_get_all_invite_ids(_unnamed_arg0: RefCounted) -> PackedStringArray
 func IEOS.sessions_interface_get_invite_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.sessions_interface_get_invite_id_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.sessions_interface_is_user_in_session(_unnamed_arg0: RefCounted) -> int
@@ -1993,11 +2056,13 @@ func IEOS.sessions_interface_start_session(_unnamed_arg0: RefCounted) -> EOSGReq
 func IEOS.sessions_interface_unregister_players(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sessions_interface_update_session(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sessions_interface_update_session_modification(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.stats_interface_copy_all_stats(_unnamed_arg0: RefCounted) -> Array
 func IEOS.stats_interface_copy_stat_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.stats_interface_copy_stat_by_name(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.stats_interface_get_stats_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.stats_interface_ingest_stat(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.stats_interface_query_stats(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.titlestorage_interface_copy_all_file_metadata(_unnamed_arg0: RefCounted) -> Array
 func IEOS.titlestorage_interface_copy_file_metadata_at_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.titlestorage_interface_copy_file_metadata_by_filename(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.titlestorage_interface_delete_cache(_unnamed_arg0: RefCounted) -> EOSGRequest
@@ -2032,6 +2097,7 @@ func IEOS.ui_interface_show_block_player(_unnamed_arg0: RefCounted) -> EOSGReque
 func IEOS.ui_interface_show_friends(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.ui_interface_show_native_profile(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.ui_interface_show_report_player(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.user_info_interface_copy_all_external_user_info(_unnamed_arg0: RefCounted) -> Array
 func IEOS.user_info_interface_copy_best_display_name(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.user_info_interface_copy_best_display_name_with_platform(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.user_info_interface_copy_external_user_info_by_account_id(_unnamed_arg0: RefCounted) -> Dictionary
@@ -2277,6 +2343,8 @@ signal heos/hui.gd.overlay_visibility_changed(visible: bool, exclusive_input: bo
 static func EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: RefCounted = null) -> int
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id(options: RefCounted) -> Dictionary
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(options: RefCounted) -> Dictionary
+static func EOS.Achievements.AchievementsInterface.copy_all_achievement_definitions_v2(options: RefCounted = null) -> Array
+static func EOS.Achievements.AchievementsInterface.copy_all_player_achievements(options: RefCounted) -> Array
 static func EOS.Achievements.AchievementsInterface.copy_player_achievement_by_achievement_id(options: RefCounted) -> Dictionary
 static func EOS.Achievements.AchievementsInterface.copy_player_achievement_by_index(options: RefCounted) -> Dictionary
 static func EOS.Achievements.AchievementsInterface.get_achievement_definition_count(options: RefCounted = null) -> int
@@ -2359,6 +2427,7 @@ static func EOS.Auth.AuthInterface.verify_id_token(options: RefCounted) -> EOSGR
 static func EOS.Auth.AuthInterface.verify_user_auth(options: RefCounted) -> EOSGRequest
 static func EOS.Connect.ConnectInterface.add_notify_auth_expiration(options: RefCounted = null) -> int
 static func EOS.Connect.ConnectInterface.add_notify_login_status_changed(options: RefCounted = null) -> int
+static func EOS.Connect.ConnectInterface.copy_all_product_user_external_accounts(options: RefCounted) -> Array
 static func EOS.Connect.ConnectInterface.copy_id_token(options: RefCounted) -> Dictionary
 static func EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_id(options: RefCounted) -> Dictionary
 static func EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_type(options: RefCounted) -> Dictionary
@@ -2407,6 +2476,15 @@ static func EOS.CustomInvites.CustomInvitesInterface.send_custom_invite(options:
 static func EOS.CustomInvites.CustomInvitesInterface.send_request_to_join(options: RefCounted) -> EOSGRequest
 static func EOS.CustomInvites.CustomInvitesInterface.set_custom_invite(options: RefCounted) -> EOS.Result
 static func EOS.Ecom.EcomInterface.checkout(options: RefCounted) -> EOSGRequest
+static func EOS.Ecom.EcomInterface.copy_all_entitlements(options: RefCounted) -> Array
+static func EOS.Ecom.EcomInterface.copy_all_item_image_info(options: RefCounted) -> Array
+static func EOS.Ecom.EcomInterface.copy_all_item_releases(options: RefCounted) -> Array
+static func EOS.Ecom.EcomInterface.copy_all_last_redeem_entitlements_results(options: RefCounted) -> PackedStringArray
+static func EOS.Ecom.EcomInterface.copy_all_last_redeemed_entitlements(options: RefCounted) -> PackedStringArray
+static func EOS.Ecom.EcomInterface.copy_all_offer_image_info(options: RefCounted) -> Array
+static func EOS.Ecom.EcomInterface.copy_all_offer_items(options: RefCounted) -> Array
+static func EOS.Ecom.EcomInterface.copy_all_offers(options: RefCounted) -> Array
+static func EOS.Ecom.EcomInterface.copy_all_transactions(options: RefCounted) -> Array
 static func EOS.Ecom.EcomInterface.copy_entitlement_by_id(options: RefCounted) -> Dictionary
 static func EOS.Ecom.EcomInterface.copy_entitlement_by_index(options: RefCounted) -> Dictionary
 static func EOS.Ecom.EcomInterface.copy_entitlement_by_name_and_index(options: RefCounted) -> Dictionary
@@ -2441,6 +2519,8 @@ static func EOS.Ecom.EcomInterface.redeem_entitlements(options: RefCounted) -> E
 static func EOS.Friends.FriendsInterface.accept_invite(options: RefCounted) -> EOSGRequest
 static func EOS.Friends.FriendsInterface.add_notify_blocked_users_update(options: RefCounted = null) -> int
 static func EOS.Friends.FriendsInterface.add_notify_friends_update(options: RefCounted = null) -> int
+static func EOS.Friends.FriendsInterface.get_all_blocked_users(options: RefCounted) -> PackedStringArray
+static func EOS.Friends.FriendsInterface.get_all_friends(options: RefCounted) -> PackedStringArray
 static func EOS.Friends.FriendsInterface.get_blocked_user_at_index(options: RefCounted) -> String
 static func EOS.Friends.FriendsInterface.get_blocked_users_count(options: RefCounted) -> int
 static func EOS.Friends.FriendsInterface.get_friend_at_index(options: RefCounted) -> String
@@ -2452,6 +2532,7 @@ static func EOS.Friends.FriendsInterface.remove_notify_blocked_users_update(noti
 static func EOS.Friends.FriendsInterface.remove_notify_friends_update(notification_id: int) -> void
 static func EOS.Friends.FriendsInterface.send_invite(options: RefCounted) -> EOSGRequest
 static func EOS.KWS.KWSInterface.add_notify_permissions_update_received(options: RefCounted = null) -> int
+static func EOS.KWS.KWSInterface.copy_all_permissions(options: RefCounted) -> Array
 static func EOS.KWS.KWSInterface.copy_permission_by_index(options: RefCounted) -> Dictionary
 static func EOS.KWS.KWSInterface.create_user(options: RefCounted) -> EOSGRequest
 static func EOS.KWS.KWSInterface.get_permission_by_key(options: RefCounted) -> Dictionary
@@ -2461,6 +2542,9 @@ static func EOS.KWS.KWSInterface.query_permissions(options: RefCounted) -> EOSGR
 static func EOS.KWS.KWSInterface.remove_notify_permissions_update_received(notification_id: int) -> void
 static func EOS.KWS.KWSInterface.request_permissions(options: RefCounted) -> EOSGRequest
 static func EOS.KWS.KWSInterface.update_parent_email(options: RefCounted) -> EOSGRequest
+static func EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_definitions(options: RefCounted = null) -> Array
+static func EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_records(options: RefCounted = null) -> Array
+static func EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_user_scores(options: RefCounted) -> Array
 static func EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_index(options: RefCounted) -> Dictionary
 static func EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_leaderboard_id(options: RefCounted) -> Dictionary
 static func EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_record_by_index(options: RefCounted) -> Dictionary
@@ -2489,6 +2573,7 @@ static func EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_ui_event_id(op
 static func EOS.Lobby.LobbyInterface.create_lobby(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.create_lobby_search(options: RefCounted) -> Dictionary
 static func EOS.Lobby.LobbyInterface.destroy_lobby(options: RefCounted) -> EOSGRequest
+static func EOS.Lobby.LobbyInterface.get_all_invite_ids(options: RefCounted) -> PackedStringArray
 static func EOS.Lobby.LobbyInterface.get_connect_string(options: RefCounted) -> Dictionary
 static func EOS.Lobby.LobbyInterface.get_invite_count(options: RefCounted) -> int
 static func EOS.Lobby.LobbyInterface.get_invite_id_by_index(options: RefCounted) -> Dictionary
@@ -2553,6 +2638,7 @@ static func EOS.Platform.PlatformInterface.set_network_status(new_status: EOS.Pl
 static func EOS.Platform.PlatformInterface.set_override_country_code(new_country_code: String) -> EOS.Result
 static func EOS.Platform.PlatformInterface.set_override_locale_code(new_locale_code: String) -> EOS.Result
 static func EOS.Platform.PlatformInterface.shutdown() -> EOS.Result
+static func EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_all_file_metadata(options: RefCounted) -> Array
 static func EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_file_metadata_at_index(options: RefCounted) -> Dictionary
 static func EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_file_metadata_by_filename(options: RefCounted) -> Dictionary
 static func EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_cache(options: RefCounted) -> EOSGRequest
@@ -2633,6 +2719,7 @@ static func EOS.RTCData.RTCDataInterface.send_data(options: RefCounted) -> EOS.R
 static func EOS.RTCData.RTCDataInterface.update_receiving(options: RefCounted) -> EOSGRequest
 static func EOS.RTCData.RTCDataInterface.update_sending(options: RefCounted) -> EOSGRequest
 static func EOS.Reports.ReportsInterface.send_player_behavior_report(options: RefCounted) -> EOSGRequest
+static func EOS.Sanctions.SanctionsInterface.copy_all_player_sanctions(options: RefCounted) -> Array
 static func EOS.Sanctions.SanctionsInterface.copy_player_sanction_by_index(options: RefCounted) -> Dictionary
 static func EOS.Sanctions.SanctionsInterface.create_player_sanction_appeal(options: RefCounted) -> EOSGRequest
 static func EOS.Sanctions.SanctionsInterface.get_player_sanction_count(options: RefCounted) -> int
@@ -2652,6 +2739,7 @@ static func EOS.Sessions.SessionsInterface.create_session_search(options: RefCou
 static func EOS.Sessions.SessionsInterface.destroy_session(options: RefCounted) -> EOSGRequest
 static func EOS.Sessions.SessionsInterface.dump_session_state(options: RefCounted) -> EOS.Result
 static func EOS.Sessions.SessionsInterface.end_session(options: RefCounted) -> EOSGRequest
+static func EOS.Sessions.SessionsInterface.get_all_invite_ids(options: RefCounted) -> PackedStringArray
 static func EOS.Sessions.SessionsInterface.get_invite_count(options: RefCounted) -> int
 static func EOS.Sessions.SessionsInterface.get_invite_id_by_index(options: RefCounted) -> Dictionary
 static func EOS.Sessions.SessionsInterface.is_user_in_session(options: RefCounted) -> EOS.Result
@@ -2670,11 +2758,13 @@ static func EOS.Sessions.SessionsInterface.start_session(options: RefCounted) ->
 static func EOS.Sessions.SessionsInterface.unregister_players(options: RefCounted) -> EOSGRequest
 static func EOS.Sessions.SessionsInterface.update_session(options: RefCounted) -> EOSGRequest
 static func EOS.Sessions.SessionsInterface.update_session_modification(options: RefCounted) -> Dictionary
+static func EOS.Stats.StatsInterface.copy_all_stats(options: RefCounted) -> Array
 static func EOS.Stats.StatsInterface.copy_stat_by_index(options: RefCounted) -> Dictionary
 static func EOS.Stats.StatsInterface.copy_stat_by_name(options: RefCounted) -> Dictionary
 static func EOS.Stats.StatsInterface.get_stats_count(options: RefCounted) -> int
 static func EOS.Stats.StatsInterface.ingest_stat(options: RefCounted) -> EOSGRequest
 static func EOS.Stats.StatsInterface.query_stats(options: RefCounted) -> EOSGRequest
+static func EOS.TitleStorage.TitleStorageInterface.copy_all_file_metadata(options: RefCounted) -> Array
 static func EOS.TitleStorage.TitleStorageInterface.copy_file_metadata_at_index(options: RefCounted) -> Dictionary
 static func EOS.TitleStorage.TitleStorageInterface.copy_file_metadata_by_filename(options: RefCounted) -> Dictionary
 static func EOS.TitleStorage.TitleStorageInterface.delete_cache(options: RefCounted) -> EOSGRequest
@@ -2709,6 +2799,7 @@ static func EOS.UI.UIInterface.show_block_player(options: RefCounted) -> EOSGReq
 static func EOS.UI.UIInterface.show_friends(options: RefCounted) -> EOSGRequest
 static func EOS.UI.UIInterface.show_native_profile(options: RefCounted) -> EOSGRequest
 static func EOS.UI.UIInterface.show_report_player(options: RefCounted) -> EOSGRequest
+static func EOS.UserInfo.UserInfoInterface.copy_all_external_user_info(options: RefCounted) -> Array
 static func EOS.UserInfo.UserInfoInterface.copy_best_display_name(options: RefCounted) -> Dictionary
 static func EOS.UserInfo.UserInfoInterface.copy_best_display_name_with_platform(options: RefCounted) -> Dictionary
 static func EOS.UserInfo.UserInfoInterface.copy_external_user_info_by_account_id(options: RefCounted) -> Dictionary
@@ -2744,6 +2835,8 @@ static func HUserInfo.from_user_info(user_info: Dictionary) -> HUserInfo
 static func IEOS.tick() -> void
 var EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions.achievement_id: String
 var EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions.achievement_index: int
+var EOS.Achievements.CopyAllPlayerAchievementsOptions.local_user_id: Variant
+var EOS.Achievements.CopyAllPlayerAchievementsOptions.target_user_id: String
 var EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions.achievement_id: String
 var EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions.local_user_id: Variant
 var EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions.target_user_id: Variant
@@ -2885,6 +2978,7 @@ var EOS.Auth.Token.refresh_expires_in: float
 var EOS.Auth.Token.refresh_token: String
 var EOS.Auth.VerifyIdTokenOptions.id_token: RefCounted
 var EOS.Auth.VerifyUserAuthOptions.auth_token: RefCounted
+var EOS.Connect.CopyAllProductUserExternalAccountsOptions.target_user_id: Variant
 var EOS.Connect.CopyIdTokenOptions.local_user_id: Variant
 var EOS.Connect.CopyProductUserExternalAccountByAccountIdOptions.account_id: String
 var EOS.Connect.CopyProductUserExternalAccountByAccountIdOptions.target_user_id: Variant
@@ -2941,6 +3035,20 @@ var EOS.Ecom.CheckoutOptions.entries: Array
 var EOS.Ecom.CheckoutOptions.local_user_id: Variant
 var EOS.Ecom.CheckoutOptions.override_catalog_namespace: String
 var EOS.Ecom.CheckoutOptions.preferred_orientation: EOS.Ecom.CheckoutOrientation
+var EOS.Ecom.CopyAllEntitlementsOptions.local_user_id: Variant
+var EOS.Ecom.CopyAllItemImageInfoOptions.item_id: String
+var EOS.Ecom.CopyAllItemImageInfoOptions.local_user_id: Variant
+var EOS.Ecom.CopyAllItemReleasesOptions.item_id: String
+var EOS.Ecom.CopyAllItemReleasesOptions.local_user_id: Variant
+var EOS.Ecom.CopyAllLastRedeemEntitlementsResultsOptions.local_user_id: Variant
+var EOS.Ecom.CopyAllLastRedeemEntitlementsResultsOptions.result_type: EOS.Ecom.RedeemEntitlementsResultListType
+var EOS.Ecom.CopyAllLastRedeemedEntitlementsOptions.local_user_id: Variant
+var EOS.Ecom.CopyAllOfferImageInfoOptions.local_user_id: Variant
+var EOS.Ecom.CopyAllOfferImageInfoOptions.offer_id: String
+var EOS.Ecom.CopyAllOfferItemsOptions.local_user_id: Variant
+var EOS.Ecom.CopyAllOfferItemsOptions.offer_id: String
+var EOS.Ecom.CopyAllOffersOptions.local_user_id: Variant
+var EOS.Ecom.CopyAllTransactionsOptions.local_user_id: Variant
 var EOS.Ecom.CopyEntitlementByIdOptions.entitlement_id: String
 var EOS.Ecom.CopyEntitlementByIdOptions.local_user_id: Variant
 var EOS.Ecom.CopyEntitlementByIndexOptions.entitlement_index: int
@@ -3012,6 +3120,8 @@ var EOS.Ecom.RedeemEntitlementsOptions.local_user_id: Variant
 var EOS.Ecom.TransactionCopyEntitlementByIndexOptions.entitlement_index: int
 var EOS.Friends.AcceptInviteOptions.local_user_id: Variant
 var EOS.Friends.AcceptInviteOptions.target_user_id: String
+var EOS.Friends.GetAllBlockedUsersOptions.local_user_id: Variant
+var EOS.Friends.GetAllFriendsOptions.local_user_id: Variant
 var EOS.Friends.GetBlockedUserAtIndexOptions.index: int
 var EOS.Friends.GetBlockedUserAtIndexOptions.local_user_id: Variant
 var EOS.Friends.GetBlockedUsersCountOptions.local_user_id: Variant
@@ -3025,6 +3135,7 @@ var EOS.Friends.RejectInviteOptions.local_user_id: Variant
 var EOS.Friends.RejectInviteOptions.target_user_id: String
 var EOS.Friends.SendInviteOptions.local_user_id: Variant
 var EOS.Friends.SendInviteOptions.target_user_id: String
+var EOS.KWS.CopyAllPermissionsOptions.local_user_id: Variant
 var EOS.KWS.CopyPermissionByIndexOptions.index: int
 var EOS.KWS.CopyPermissionByIndexOptions.local_user_id: Variant
 var EOS.KWS.CreateUserOptions.date_of_birth: String
@@ -3038,6 +3149,7 @@ var EOS.KWS.RequestPermissionsOptions.local_user_id: Variant
 var EOS.KWS.RequestPermissionsOptions.permission_keys: Array
 var EOS.KWS.UpdateParentEmailOptions.local_user_id: Variant
 var EOS.KWS.UpdateParentEmailOptions.parent_email: String
+var EOS.Leaderboards.CopyAllLeaderboardUserScoresOptions.stat_name: String
 var EOS.Leaderboards.CopyLeaderboardDefinitionByIndexOptions.leaderboard_index: int
 var EOS.Leaderboards.CopyLeaderboardDefinitionByLeaderboardIdOptions.leaderboard_id: String
 var EOS.Leaderboards.CopyLeaderboardRecordByIndexOptions.leaderboard_record_index: int
@@ -3079,6 +3191,7 @@ var EOS.Lobby.CreateLobbyOptions.rtc_room_join_action_type: EOS.Lobby.LobbyRTCRo
 var EOS.Lobby.CreateLobbySearchOptions.max_results: int
 var EOS.Lobby.DestroyLobbyOptions.lobby_id: String
 var EOS.Lobby.DestroyLobbyOptions.local_user_id: Variant
+var EOS.Lobby.GetAllInviteIdsOptions.local_user_id: Variant
 var EOS.Lobby.GetConnectStringOptions.lobby_id: String
 var EOS.Lobby.GetConnectStringOptions.local_user_id: Variant
 var EOS.Lobby.GetInviteCountOptions.local_user_id: Variant
@@ -3114,6 +3227,7 @@ var EOS.Lobby.LeaveLobbyOptions.lobby_id: String
 var EOS.Lobby.LeaveLobbyOptions.local_user_id: Variant
 var EOS.Lobby.LeaveRTCRoomOptions.lobby_id: String
 var EOS.Lobby.LeaveRTCRoomOptions.local_user_id: Variant
+var EOS.Lobby.LobbyDetailsCopyAllMemberAttributesOptions.target_user_id: String
 var EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions.attr_index: int
 var EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions.attr_key: String
 var EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions.attr_index: int
@@ -3205,6 +3319,7 @@ var EOS.Platform.InitializeOptions.android_internal_directory: String
 var EOS.Platform.InitializeOptions.product_name: String
 var EOS.Platform.InitializeOptions.product_version: String
 var EOS.Platform.RTCOptions.background_mode: Variant
+var EOS.PlayerDataStorage.CopyAllFileMetadataOptions.local_user_id: Variant
 var EOS.PlayerDataStorage.CopyFileMetadataAtIndexOptions.index: int
 var EOS.PlayerDataStorage.CopyFileMetadataAtIndexOptions.local_user_id: Variant
 var EOS.PlayerDataStorage.CopyFileMetadataByFilenameOptions.filename: String
@@ -3356,6 +3471,7 @@ var EOS.Reports.SendPlayerBehaviorReportOptions.context: String
 var EOS.Reports.SendPlayerBehaviorReportOptions.message: String
 var EOS.Reports.SendPlayerBehaviorReportOptions.reported_user_id: String
 var EOS.Reports.SendPlayerBehaviorReportOptions.reporter_user_id: Variant
+var EOS.Sanctions.CopyAllPlayerSanctionsOptions.target_user_id: Variant
 var EOS.Sanctions.CopyPlayerSanctionByIndexOptions.sanction_index: int
 var EOS.Sanctions.CopyPlayerSanctionByIndexOptions.target_user_id: Variant
 var EOS.Sanctions.CreatePlayerSanctionAppealOptions.local_user_id: Variant
@@ -3381,6 +3497,7 @@ var EOS.Sessions.CreateSessionSearchOptions.max_search_results: int
 var EOS.Sessions.DestroySessionOptions.session_name: String
 var EOS.Sessions.DumpSessionStateOptions.session_name: String
 var EOS.Sessions.EndSessionOptions.session_name: String
+var EOS.Sessions.GetAllInviteIdsOptions.local_user_id: Variant
 var EOS.Sessions.GetInviteCountOptions.local_user_id: Variant
 var EOS.Sessions.GetInviteIdByIndexOptions.index: int
 var EOS.Sessions.GetInviteIdByIndexOptions.local_user_id: Variant
@@ -3428,6 +3545,7 @@ var EOS.Sessions.UnregisterPlayersOptions.players_to_unregister: Array
 var EOS.Sessions.UnregisterPlayersOptions.session_name: String
 var EOS.Sessions.UpdateSessionModificationOptions.session_name: String
 var EOS.Sessions.UpdateSessionOptions.session_modification: EOSGSessionModification
+var EOS.Stats.CopyAllStatsOptions.target_user_id: Variant
 var EOS.Stats.CopyStatByIndexOptions.stat_index: int
 var EOS.Stats.CopyStatByIndexOptions.target_user_id: Variant
 var EOS.Stats.CopyStatByNameOptions.name: String
@@ -3441,6 +3559,7 @@ var EOS.Stats.QueryStatsOptions.local_user_id: Variant
 var EOS.Stats.QueryStatsOptions.start_time: Variant
 var EOS.Stats.QueryStatsOptions.stat_names: Array
 var EOS.Stats.QueryStatsOptions.target_user_id: Variant
+var EOS.TitleStorage.CopyAllFileMetadataOptions.local_user_id: Variant
 var EOS.TitleStorage.CopyFileMetadataAtIndexOptions.index: int
 var EOS.TitleStorage.CopyFileMetadataAtIndexOptions.local_user_id: Variant
 var EOS.TitleStorage.CopyFileMetadataByFilenameOptions.filename: String
@@ -3484,6 +3603,8 @@ var EOS.UI.ShowNativeProfileOptions.local_user_id: Variant
 var EOS.UI.ShowNativeProfileOptions.target_user_id: String
 var EOS.UI.ShowReportPlayerOptions.local_user_id: Variant
 var EOS.UI.ShowReportPlayerOptions.target_user_id: String
+var EOS.UserInfo.CopyAllExternalUserInfoOptions.local_user_id: Variant
+var EOS.UserInfo.CopyAllExternalUserInfoOptions.target_user_id: Variant
 var EOS.UserInfo.CopyBestDisplayNameOptions.local_user_id: Variant
 var EOS.UserInfo.CopyBestDisplayNameOptions.target_user_id: Variant
 var EOS.UserInfo.CopyBestDisplayNameWithPlatformOptions.local_user_id: Variant

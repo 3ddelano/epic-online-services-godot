@@ -3,6 +3,35 @@
 
 using namespace godot;
 
+TypedArray<Dictionary> IEOS::stats_interface_copy_all_stats(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_statsInterface, TypedArray<Dictionary>());
+    CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
+
+    EOS_Stats_CopyStatByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_STATS_COPYSTATBYINDEX_API_LATEST;
+    options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
+
+    EOS_Stats_GetStatCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_STATS_GETSTATSCOUNT_API_LATEST;
+    count_options.TargetUserId = options.TargetUserId;
+    uint32_t count = EOS_Stats_GetStatsCount(s_statsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.StatIndex = i;
+        EOS_Stats_Stat *item = nullptr;
+        EOS_EResult res = EOS_Stats_CopyStatByIndex(s_statsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_stats_stat_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Stats_CopyStatByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::stats_interface_copy_stat_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_statsInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));

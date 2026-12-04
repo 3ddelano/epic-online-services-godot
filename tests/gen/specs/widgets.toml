@@ -26,9 +26,12 @@ RemoveNotifySoundBeforePlay = {}
 QueryPorts = { snapshot = { count = "GetPortsCount", copy = "CopyPortByIndex" } }
 GetPortsCount = {}
 CopyPortByIndex = {}
+GetTagsCount = {}
+GetTagByIndex = {}
 
 [handles.EOS_HWidgetDetails.functions]
 AddParts = {}
 GetPartCount = {}
+GetPartOwnerByIndex = { copy_all = { count = "GetPartCount" } }
 SetAttribute = {}
 SetLabel = {}

@@ -71,6 +71,11 @@ STRING_LITERAL = re.compile(r'"[^"\\]*"')
 SAMPLE_TYPES = ("int16_t*", "const int16_t*")
 SAMPLE_CHANNELS = "Channels"
 SNAPSHOT_COUNT = re.compile(r"Get(\w+)Count")
+COPY_ALL_ITEM = re.compile(r"(Copy|Get)(\w+?)(?:By|At)Index")
+COPY_ALL_ITEM_KINDS = ("copy", "handle", "id", "buffer")
+COPY_ALL_COUNT_KINDS = ("string", "product_user_id", "epic_account_id", "int32", "uint32", "enum")
+COPY_ALL_VERSION = re.compile(r"V\d+$")
+UNCOUNTABLE_ITEMS = ("info", "data")
 MANUAL_CLASS = re.compile(r"class (\w+)\b")
 MANUAL_FUNCTION = re.compile(r"\tstatic func (\w+)\(")
 MANUAL_DOC = re.compile(r"\t##")
@@ -189,6 +194,20 @@ class Snapshot:
 
 
 @dataclass(frozen=True)
+class CopyAll:
+    count: str
+    count_short: str
+    item_short: str
+    count_options: str
+    count_api_version: str
+    count_type: str
+    count_out: bool
+    fields: tuple
+    index: str
+    item: str
+
+
+@dataclass(frozen=True)
 class Arg:
     name: str
     type: str
@@ -282,6 +301,7 @@ class Function:
     note: str | None = None
     string_buffer: Output | None = None
     flatten: tuple = ()
+    copy_all: CopyAll | None = None
 
     @property
     def return_kind(self):
@@ -969,7 +989,7 @@ class _Structs:
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "note", "key", "options_class", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
-                 "platform", "callback_skip", "snapshot", "flatten")
+                 "platform", "callback_skip", "snapshot", "flatten", "copy_all")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap", "note")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
                "enum", "result", "bool", "float", "variant", "vec3f", "quat", "string_array", "product_user_id_array", "uint32_array",
@@ -1216,6 +1236,95 @@ def _snapshot(sdk, owner, table, structs, where):
                     _api_version(sdk, iface_name, copy_options, "Options"), copy_fields[0].name, out[:-2], structs.use(out[:-2], release=True))
 
 
+def _items_key(name):
+    return singular(snake(COPY_ALL_VERSION.sub("", name)))
+
+
+def _items_name(name):
+    version = COPY_ALL_VERSION.search(name)
+    items = snake(name[:version.start()] if version else name)
+    if not items.endswith(UNCOUNTABLE_ITEMS) and singular(items) == items:
+        items = plural(items)
+    return f"{items}_{version.group(0).lower()}" if version else items
+
+
+def _is_count(function):
+    if function.args is not None or not SNAPSHOT_COUNT.fullmatch(function.name):
+        return False
+    if function.kind == "count":
+        return function.return_enum is None
+    return function.kind == "get" and len(function.outs) == 1 and function.out.c_type in COUNT_TYPES
+
+
+def _copy_alls(sdk, owner, iface_name, snake_name, tables, parsed, where, structs, enums, constants):
+    by_name = {f.name: f for f in parsed}
+    snapshots = {n for f in parsed if f.snapshot for n in (f.snapshot.count, f.snapshot.copy)}
+    taken = {f.short_name for f in parsed}
+    result = []
+    for item in parsed:
+        table = dict(tables.get(item.name) or {})
+        spec = table.pop("copy_all", None)
+        spec_where = f"{where}.functions.{item.name}.copy_all"
+        match = COPY_ALL_ITEM.fullmatch(item.name)
+        if spec is False:
+            continue
+        shaped = (match and item.args is None and item.kind in COPY_ALL_ITEM_KINDS and not item.extra_args
+                  and not (item.out and item.out.retry) and item.eos_function not in snapshots)
+        if not shaped:
+            if spec is not None:
+                raise SpecError(f"{spec_where}: copy_all only applies to Copy<Item>ByIndex, Get<Item>ByIndex and *AtIndex functions with an Options struct "
+                                "that copy a struct or handle or return a user id or string, and not to a snapshot's copy function")
+            continue
+        count_name, field_map = _take(spec if spec is not None else {}, spec_where, optional=("count", "fields"))
+        if count_name is None:
+            counts = [f for f in parsed if _is_count(f) and _items_key(SNAPSHOT_COUNT.fullmatch(f.name).group(1)) == _items_key(match.group(2))]
+            if len(counts) != 1:
+                if spec is not None:
+                    raise SpecError(f"{spec_where}: no Get<Items>Count function matches {item.name}, name it with count")
+                continue
+            count = counts[0]
+        else:
+            count = by_name.get(count_name)
+            if count is None or not _is_count(count):
+                raise SpecError(f"{spec_where}: count {count_name!r} is not a bound Get<Items>Count function of {owner.eos_prefix} that returns a count")
+        if count.eos_function in snapshots:
+            continue
+        indexes = [o.field for o in item.options if o.type in ("int32", "uint32") and o.field.endswith("Index")]
+        if len(indexes) != 1:
+            raise SpecError(f"{spec_where}: expected one integer *Index field in {item.options_struct}, found {indexes}")
+        index = indexes[0]
+        field_map = field_map or {}
+        if not isinstance(field_map, dict):
+            raise SpecError(f"{spec_where}: fields must map {count.options_struct} fields to {item.options_struct} fields")
+        unknown = sorted(set(field_map) - {o.field for o in count.options})
+        if unknown:
+            raise SpecError(f"{spec_where}: fields {unknown} are not fields of {count.options_struct}")
+        count_struct, item_struct = sdk.struct(count.options_struct), sdk.struct(item.options_struct)
+        fields = []
+        for option in count.options:
+            target = field_map.get(option.field, option.field)
+            source = item_struct.field(target) if target != index else None
+            if option.type not in COPY_ALL_COUNT_KINDS or source is None or source.type != count_struct.field(option.field).type:
+                raise SpecError(f"{spec_where}: {count.options_struct}.{option.field} needs a field of the same type in {item.options_struct}, "
+                                "map it with fields")
+            fields.append((option.field, target))
+        table["skip"] = [*(table.get("skip") or ()), index]
+        base = _function(sdk, owner, iface_name, snake_name, item.name, table, f"{where}.functions.{item.name}", structs, enums, constants)
+        verb, items = match.group(1), _items_name(match.group(2))
+        name = f"{verb}All{''.join(p[:1].upper() + p[1:] for p in items.split('_'))}"
+        short_name = f"{verb.lower()}_all_{items}"
+        if short_name in taken:
+            raise SpecError(f"{spec_where}: {short_name} is already the name of a binding")
+        taken.add(short_name)
+        result.append(replace(
+            base, name=name, kind="copy_all", short_name=short_name, godot_name=owner.godot_name(short_name), note=None,
+            options_class=f"{owner.wrapper.removeprefix('EOSG') if owner.is_handle else ''}{name}Options",
+            copy_all=CopyAll(count.eos_function, count.short_name, item.short_name, count.options_struct, count.api_version,
+                             count.out.c_type if count.kind == "get" else sdk.function(count.eos_function).result,
+                             count.kind == "get", tuple(fields), index, item.kind)))
+    return result
+
+
 def _param_options(options, where):
     result = []
     for option in options:
@@ -1365,6 +1474,7 @@ def _handle(sdk, iface_name, snake_name, c_type, table, where, structs, enums, c
     _check_coverage(sdk, prefix, c_type, _members(sdk, prefix, c_type, (release.name,)), functions, skip or {}, where)
     owner = Owner(prefix, c_type, wrapper=wrapper_class(sdk, c_type))
     parsed = [_function(sdk, owner, iface_name, snake_name, f, t, f"{where}.functions.{f}", structs, enums, constants) for f, t in functions.items()]
+    parsed += _copy_alls(sdk, owner, iface_name, snake_name, functions, parsed, where, structs, enums, constants)
     return Handle(c_type, prefix, owner.wrapper, release.header, release.name, tuple(sorted(parsed, key=lambda f: f.short_name)))
 
 
@@ -1533,6 +1643,7 @@ def load(path, sdk, hand_written="", wired=()):
     owner = Owner(eos_prefix, handle_type, godot_prefix)
     parsed = [_function(sdk, owner, name, snake_name, f, t, f"{where}.functions.{f}", structs, by_type, set(constants or {}))
               for f, t in functions.items()]
+    parsed += _copy_alls(sdk, owner, name, snake_name, functions, parsed, where, structs, by_type, set(constants or {}))
     parsed_handles = tuple(_handle(sdk, name, snake_name, c, t, f"{where}.handles.{c}", structs, by_type, set(constants or {}))
                            for c, t in sorted(handles.items()))
     handle_functions = [f for h in parsed_handles for f in h.functions]

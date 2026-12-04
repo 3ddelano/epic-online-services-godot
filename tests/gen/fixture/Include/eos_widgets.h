@@ -30,6 +30,10 @@
 #define EOS_WIDGETS_GETWIDGETSTATUS_API_LATEST 1
 #define EOS_WIDGETS_GETSETTING_API_LATEST 1
 #define EOS_WIDGETS_SETTING_MAX_VALUE_LENGTH 64
+#define EOS_WIDGETS_GETTAGSCOUNT_API_LATEST 1
+#define EOS_WIDGETS_GETTAGBYINDEX_API_LATEST 1
+#define EOS_WIDGETS_TAG_MAX_LENGTH 24
+#define EOS_WIDGETDETAILS_GETPARTOWNERBYINDEX_API_LATEST 1
 
 typedef struct EOS_PlatformHandle *EOS_HPlatform;
 typedef struct EOS_WidgetsHandle *EOS_HWidgets;
@@ -173,6 +177,12 @@ EOS_STRUCT(EOS_Widgets_OldThingOptions, (int32_t ApiVersion;));
 
 EOS_STRUCT(EOS_WidgetDetails_GetPartCountOptions, (int32_t ApiVersion;));
 
+EOS_STRUCT(EOS_WidgetDetails_GetPartOwnerByIndexOptions, (int32_t ApiVersion; uint32_t PartIndex;));
+
+EOS_STRUCT(EOS_Widgets_GetTagsCountOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId;));
+
+EOS_STRUCT(EOS_Widgets_GetTagByIndexOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId; int32_t TagIndex;));
+
 EOS_STRUCT(EOS_WidgetDetails_SetLabelOptions, (int32_t ApiVersion; const char *Label; EOS_Bool bPinned;));
 
 EOS_STRUCT(EOS_WidgetDetails_Part, (int32_t ApiVersion; const char *Key; const char *Value;));
@@ -220,6 +230,12 @@ EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_OldThing(EOS_HWidgets Handle, const EOS_Widgets_OldThingOptions *Options);
 EOS_DECLARE_FUNC(uint32_t)
 EOS_WidgetDetails_GetPartCount(EOS_HWidgetDetails Handle, const EOS_WidgetDetails_GetPartCountOptions *Options);
+EOS_DECLARE_FUNC(EOS_ProductUserId)
+EOS_WidgetDetails_GetPartOwnerByIndex(EOS_HWidgetDetails Handle, const EOS_WidgetDetails_GetPartOwnerByIndexOptions *Options);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_Widgets_GetTagsCount(EOS_HWidgets Handle, const EOS_Widgets_GetTagsCountOptions *Options, int32_t *OutTagsCount);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_Widgets_GetTagByIndex(EOS_HWidgets Handle, const EOS_Widgets_GetTagByIndexOptions *Options, char *OutBuffer, int32_t *InOutBufferLength);
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_WidgetDetails_SetLabel(EOS_HWidgetDetails Handle, const EOS_WidgetDetails_SetLabelOptions *Options);
 EOS_DECLARE_FUNC(EOS_EResult)

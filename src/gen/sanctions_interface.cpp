@@ -3,6 +3,35 @@
 
 using namespace godot;
 
+TypedArray<Dictionary> IEOS::sanctions_interface_copy_all_player_sanctions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_sanctionsInterface, TypedArray<Dictionary>());
+    CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
+
+    EOS_Sanctions_CopyPlayerSanctionByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_SANCTIONS_COPYPLAYERSANCTIONBYINDEX_API_LATEST;
+    options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
+
+    EOS_Sanctions_GetPlayerSanctionCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_SANCTIONS_GETPLAYERSANCTIONCOUNT_API_LATEST;
+    count_options.TargetUserId = options.TargetUserId;
+    uint32_t count = EOS_Sanctions_GetPlayerSanctionCount(s_sanctionsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.SanctionIndex = i;
+        EOS_Sanctions_PlayerSanction *item = nullptr;
+        EOS_EResult res = EOS_Sanctions_CopyPlayerSanctionByIndex(s_sanctionsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_sanctions_player_sanction_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Sanctions_CopyPlayerSanctionByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::sanctions_interface_copy_player_sanction_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_sanctionsInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));

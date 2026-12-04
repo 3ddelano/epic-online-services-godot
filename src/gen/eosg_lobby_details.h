@@ -16,12 +16,15 @@ protected:
     static void _bind_methods();
 
 public:
+    TypedArray<Dictionary> copy_all_attributes(Ref<RefCounted> options);
+    TypedArray<Dictionary> copy_all_member_attributes(Ref<RefCounted> options);
     Dictionary copy_attribute_by_index(Ref<RefCounted> options);
     Dictionary copy_attribute_by_key(Ref<RefCounted> options);
     Dictionary copy_info(Ref<RefCounted> options);
     Dictionary copy_member_attribute_by_index(Ref<RefCounted> options);
     Dictionary copy_member_attribute_by_key(Ref<RefCounted> options);
     Dictionary copy_member_info(Ref<RefCounted> options);
+    PackedStringArray get_all_members(Ref<RefCounted> options);
     int get_attribute_count(Ref<RefCounted> options);
     String get_lobby_owner(Ref<RefCounted> options);
     int get_member_attribute_count(Ref<RefCounted> options);

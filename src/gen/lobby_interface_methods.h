@@ -15,6 +15,7 @@ Dictionary lobby_interface_copy_lobby_details_handle_by_ui_event_id(Ref<RefCount
 Ref<EOSGRequest> lobby_interface_create_lobby(Ref<RefCounted> options);
 Dictionary lobby_interface_create_lobby_search(Ref<RefCounted> options);
 Ref<EOSGRequest> lobby_interface_destroy_lobby(Ref<RefCounted> options);
+PackedStringArray lobby_interface_get_all_invite_ids(Ref<RefCounted> options);
 Dictionary lobby_interface_get_connect_string(Ref<RefCounted> options);
 int lobby_interface_get_invite_count(Ref<RefCounted> options);
 Dictionary lobby_interface_get_invite_id_by_index(Ref<RefCounted> options);
