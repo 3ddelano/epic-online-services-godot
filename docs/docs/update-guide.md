@@ -6,6 +6,19 @@ Follow these steps to update to a newer version of the plugin:
 2. Delete the `res://addons/epic-online-services-godot` folder.
 3. Now you can install the newer version using any of the methods described in [Installation](/docs/installation) section
 4. After installing, enable the plugin and restart the Editor.
+## Deprecated names
+
+These names still work and forward to the new ones, so existing games keep running. Move to the new names; the old ones will be removed in a later major version.
+
+| Deprecated | Use instead |
+| --- | --- |
+| `HLobbyMember.toggle_mute_member_async()` | `HLobbyMember.set_muted_async(muted)` |
+| `HLobbyMember.toggle_hard_mute_member_async()` | `HLobbyMember.set_hard_muted_async(muted)` |
+| `HLobbyMember.kick_member_async()` | `HLobbyMember.kick_async()` |
+| `HLobbyMember.promote_member_async()` | `HLobbyMember.promote_async()` |
+| `HLobby.kicked_from_lobby` | `HLobby.left(reason)`. It is also emitted after `leave_async()` (`LeaveReason.LEFT`); check `reason` to tell a kick (`KICKED`), a closed or destroyed lobby (`DESTROYED`) and a lost connection (`DISCONNECTED`) apart. `kicked_from_lobby` keeps firing where it did |
+| `HAchievements.get_all_achievements_async()` | `HAchievements.get_achievement_definitions_async()` |
+
 ## Breaking changes
 
 ### heos queries return typed objects

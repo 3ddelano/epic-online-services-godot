@@ -36,21 +36,26 @@ func _ready() -> void:
 
 #region Public methods
 
-## Returns an [Array] of [HAchievementData] representing all the achievements in the game
-func get_all_achievements_async() -> Array[HAchievementData]:
+## Returns the definitions of all the achievements in the game as an [Array] of [HAchievementData], or an empty [Array] on failure
+func get_achievement_definitions_async() -> Array[HAchievementData]:
 	_log.debug("Getting all achievements...")
 
 	var res: EOS.Result = await _query_definitions_async()
 	if not EOS.is_success(res):
-		HUtil._report_result(self, "HAchievements.get_all_achievements_async", res)
+		HUtil._report_result(self, "HAchievements.get_achievement_definitions_async", res)
 		return []
 
-	HUtil._report_result(self, "HAchievements.get_all_achievements_async", EOS.Result.Success)
+	HUtil._report_result(self, "HAchievements.get_achievement_definitions_async", EOS.Result.Success)
 	return _achievements
 
 
+## Deprecated: use [method get_achievement_definitions_async] instead.
+func get_all_achievements_async() -> Array[HAchievementData]:
+	return await get_achievement_definitions_async()
+
+
 ## Returns an [Array] of [HAchievementData] representing all the player's achievements.
-## Queries the achievement definitions first when [method get_all_achievements_async] wasn't called yet, so each result has its locked and unlocked texts, [member HAchievementData.is_hidden] and the stat thresholds
+## Queries the achievement definitions first when [method get_achievement_definitions_async] wasn't called yet, so each result has its locked and unlocked texts, [member HAchievementData.is_hidden] and the stat thresholds
 func get_player_achievements_async() -> Array[HAchievementData]:
 	_log.debug("Getting player achievements...")
 	if _achievements.is_empty():

@@ -1396,6 +1396,14 @@ enum EOSGMultiplayerPeer.Mode.MODE_CLIENT = 2
 enum EOSGMultiplayerPeer.Mode.MODE_MESH = 3
 enum EOSGMultiplayerPeer.Mode.MODE_NONE = 0
 enum EOSGMultiplayerPeer.Mode.MODE_SERVER = 1
+enum HLobby.LeaveReason.DESTROYED = 2
+enum HLobby.LeaveReason.DISCONNECTED = 3
+enum HLobby.LeaveReason.KICKED = 1
+enum HLobby.LeaveReason.LEFT = 0
+enum HLobby._LEAVE_REASONS.1 = 0
+enum HLobby._LEAVE_REASONS.2 = 3
+enum HLobby._LEAVE_REASONS.3 = 1
+enum HLobby._LEAVE_REASONS.5 = 2
 enum HLog.LogLevel.DEBUG = 4
 enum HLog.LogLevel.ERROR = 1
 enum HLog.LogLevel.INFO = 3
@@ -1549,8 +1557,12 @@ func HLobbyMember.is_hard_muted() -> bool
 func HLobbyMember.is_muted() -> bool
 func HLobbyMember.is_owner() -> bool
 func HLobbyMember.is_self() -> bool
+func HLobbyMember.kick_async() -> bool
 func HLobbyMember.kick_member_async() -> bool
+func HLobbyMember.promote_async() -> bool
 func HLobbyMember.promote_member_async() -> bool
+func HLobbyMember.set_hard_muted_async(muted: bool) -> bool
+func HLobbyMember.set_muted_async(muted: bool) -> bool
 func HLobbyMember.toggle_hard_mute_member_async() -> bool
 func HLobbyMember.toggle_mute_member_async() -> bool
 func HLog.HEOSLogger.debug(msg: String) -> void
@@ -2006,6 +2018,7 @@ func IEOS.user_info_interface_query_user_info(_unnamed_arg0: RefCounted) -> EOSG
 func IEOS.user_info_interface_query_user_info_by_display_name(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.user_info_interface_query_user_info_by_external_account(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.version_interface_get_version() -> String
+func heos/hachievements.gd.get_achievement_definitions_async() -> Array
 func heos/hachievements.gd.get_all_achievements_async() -> Array
 func heos/hachievements.gd.get_player_achievements_async() -> Array
 func heos/hachievements.gd.unlock_achievement_async(achievement_id: String) -> bool
@@ -2108,6 +2121,7 @@ signal EOSGPacketPeerMediator.packet_queue_full()
 signal EOSGRequest.completed(result: Dictionary)
 signal EOSGRequest.progressed(result: Dictionary)
 signal HLobby.kicked_from_lobby()
+signal HLobby.left(reason: HLobby.LeaveReason)
 signal HLobby.lobby_owner_changed()
 signal HLobby.lobby_updated()
 signal HLobby.rtc_data_received(data: PackedByteArray, participant_id: String)

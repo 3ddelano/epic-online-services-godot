@@ -105,13 +105,45 @@ func is_owner() -> bool
 
 Returns true if this member is the lobby owner
 
+### set_muted_async {#set_muted_async}
+
+```gdscript
+func set_muted_async(muted: bool) -> bool
+```
+
+Mute or unmute this member, depending on `muted`. Needs the lobby's RTC room ([`HLobby.rtc_room_enabled`](./hlobby.md#rtc_room_enabled)).<br /> For the local member it stops or resumes sending its audio; for another member it stops or resumes playing their audio on this device only.<br /> Returns `true` when it worked
+
+### set_hard_muted_async {#set_hard_muted_async}
+
+```gdscript
+func set_hard_muted_async(muted: bool) -> bool
+```
+
+Hard mute or unhard mute this member for everyone in the lobby, depending on `muted`. A hard muted member can't speak but still hears the others. Only the lobby owner can do this.<br /> Returns `true` when it worked
+
+### kick_async {#kick_async}
+
+```gdscript
+func kick_async() -> bool
+```
+
+Kick this member from the lobby. Only the lobby owner can kick a member. Returns `true` when it worked
+
+### promote_async {#promote_async}
+
+```gdscript
+func promote_async() -> bool
+```
+
+Make this member the lobby owner. Only the lobby owner can promote a member. Returns `true` when it worked
+
 ### toggle_mute_member_async {#toggle_mute_member_async}
 
 ```gdscript
 func toggle_mute_member_async() -> bool
 ```
 
-Mute/Unmute this member. If the member is the current user, it will mute/unmute the audio output. If the member is a remote user, it will locally mute/unmute the remote user's audio.
+Deprecated: use [`set_muted_async()`](#set_muted_async) instead.
 
 ### toggle_hard_mute_member_async {#toggle_hard_mute_member_async}
 
@@ -119,7 +151,7 @@ Mute/Unmute this member. If the member is the current user, it will mute/unmute 
 func toggle_hard_mute_member_async() -> bool
 ```
 
-Hard mute this member in the lobby, can't speak but can hear other members of the lobby
+Deprecated: use [`set_hard_muted_async()`](#set_hard_muted_async) instead.
 
 ### kick_member_async {#kick_member_async}
 
@@ -127,7 +159,7 @@ Hard mute this member in the lobby, can't speak but can hear other members of th
 func kick_member_async() -> bool
 ```
 
-Kick this member from the lobby. Only lobby owner can kick a member.
+Deprecated: use [`kick_async()`](#kick_async) instead.
 
 ### promote_member_async {#promote_member_async}
 
@@ -135,7 +167,7 @@ Kick this member from the lobby. Only lobby owner can kick a member.
 func promote_member_async() -> bool
 ```
 
-Promote another member to the lobby owner. Only the lobby owner can promote a member.
+Deprecated: use [`promote_async()`](#promote_async) instead.
 
 ### is_self {#is_self}
 

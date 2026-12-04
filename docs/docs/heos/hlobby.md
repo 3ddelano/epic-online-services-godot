@@ -325,7 +325,15 @@ Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel N
 signal lobby_updated
 ```
 
-Emitted when anything about the lobby changes. Except when kicked or lobby is destroyed. Connect to kicked\_from\_lobby for the latter.
+Emitted when anything about the lobby changes, except when the local user stops being in it: see [`left`](#left) for that.
+
+### left {#left}
+
+```gdscript
+signal left(reason: LeaveReason)
+```
+
+Emitted once when the local user stops being in the lobby, with the [`LeaveReason`](#LeaveReason): after [`leave_async()`](#leave_async) or [`destroy_async()`](#destroy_async), when the owner kicks them, the lobby is closed, or the connection to it is lost. [`lobby_id`](#lobby_id) is already empty when it is emitted
 
 ### kicked_from_lobby {#kicked_from_lobby}
 
@@ -333,7 +341,7 @@ Emitted when anything about the lobby changes. Except when kicked or lobby is de
 signal kicked_from_lobby
 ```
 
-Emitted when the current user is kicked from lobby or the lobby was destroyed
+Deprecated: use [`left`](#left) instead. Emitted when the local user is kicked, the lobby is closed or destroyed, or the connection to it is lost
 
 ### lobby_owner_changed {#lobby_owner_changed}
 
@@ -350,3 +358,23 @@ signal rtc_data_received(data: PackedByteArray, participant_id: String)
 ```
 
 Emitted when the current user in the lobby receives data through the RTC data channel.<br /> `data` is the raw bytes sent with [`rtc_send_data_raw()`](#rtc_send_data_raw) (use `@GlobalScope.bytes_to_var()` for [`rtc_send_data()`](#rtc_send_data)), and `participant_id` is the product user id of the member who sent it.
+
+## Enumerations
+
+### LeaveReason {#LeaveReason}
+
+```gdscript
+enum LeaveReason {
+	LEFT,
+	KICKED,
+	DESTROYED,
+	DISCONNECTED,
+}
+```
+
+Why the local user stopped being in the lobby. See [`left`](#left).
+
+- `LEFT` = `0`: The local user left with [`leave_async()`](#leave_async), or from the social overlay.
+- `KICKED` = `1`: The lobby owner kicked the local user.
+- `DESTROYED` = `2`: The lobby was destroyed, by the local user with [`destroy_async()`](#destroy_async) or by its owner.
+- `DISCONNECTED` = `3`: The local user lost its connection to the lobby.
