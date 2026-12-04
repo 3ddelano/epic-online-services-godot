@@ -143,7 +143,7 @@ jobs:
           token: "${{secrets.EOS_SDK_MIRROR_PAT}}"
           repository: 3ddelano/eos-sdk-mirror
           path: thirdparty/eos-sdk
-          ref: "cff64a0f4454eb3ffd95e4bf50d3f859e12c818b"
+          ref: "7ba351c211405e68beaeb6ab132e638b030108c0"
           persist-credentials: false
 
       - name: (Android) Install dependencies
@@ -269,7 +269,7 @@ jobs:
           token: "${{secrets.EOS_SDK_MIRROR_PAT}}"
           repository: 3ddelano/eos-sdk-mirror
           path: thirdparty/eos-sdk
-          ref: "cff64a0f4454eb3ffd95e4bf50d3f859e12c818b"
+          ref: "7ba351c211405e68beaeb6ab132e638b030108c0"
           persist-credentials: false
 
       - name: Install generator dependencies
