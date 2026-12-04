@@ -8,6 +8,17 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Removed `eos.gd` members
+
+These members had no EOS SDK counterpart and are removed from `eos.gd` and the C# wrappers:
+
+| Before | After |
+| --- | --- |
+| `EOS.get_instance()` | Use the `IEOS` singleton directly |
+| `EOS.LogicalCombineOp` | Removed, no replacement. No EOS call takes it |
+| `EOS.P2P.ConnectionStatus` | `MultiplayerPeer.ConnectionStatus` (`MultiplayerPeer.CONNECTION_DISCONNECTED`, ...), returned by `EOSGMultiplayerPeer.get_connection_status()` |
+| `EOS.P2P.Mode` | Removed, no replacement. `EOSGMultiplayerPeer.get_active_mode()` still returns `0` (none), `1` (server), `2` (client) or `3` (mesh) |
+
 ### Android exports
 
 The plugin now sets up Android exports itself (see [Initialization on Android](/docs/topics/initialization#initialization-on-android)). If you added the EOS SDK to `res://android/build` by hand for an older version, delete the `res://android` folder, install the Android build template again, and set **Client ID** under **Epic Online Services** in your Android export preset.

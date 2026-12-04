@@ -59,21 +59,6 @@ public static partial class P2P
         ForceRelays = 2,
     }
 
-    public enum Mode : long
-    {
-        None = 0,
-        Server = 1,
-        Client = 2,
-        Mesh = 3,
-    }
-
-    public enum ConnectionStatus : long
-    {
-        Disconnected = 0,
-        Connecting = 1,
-        Connected = 2,
-    }
-
     public sealed class PacketQueueInfo : Data
     {
         public PacketQueueInfo(GDictionary raw) : base(raw) { }

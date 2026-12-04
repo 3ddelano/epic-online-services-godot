@@ -349,12 +349,6 @@ public enum ComparisonOp : long
     Size = 13,
 }
 
-public enum LogicalCombineOp : long
-{
-    And = 0,
-    Or = 1,
-}
-
 public enum AntiCheatCommonClientType : long
 {
     ProtectedClient = 0,

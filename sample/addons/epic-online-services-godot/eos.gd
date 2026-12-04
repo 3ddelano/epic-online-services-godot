@@ -6,10 +6,6 @@
 class_name EOS
 extends RefCounted
 
-static func get_instance():
-	return IEOS
-
-
 ## Pretty prints the [enum Result] code and its string representation.[br]
 ## [code]p_result[/code] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
 static func print_result(p_result) -> void:
@@ -2316,10 +2312,6 @@ class P2P:
 		AllowRelays = 1,
 		ForceRelays = 2,
 	}
-
-	enum Mode {None = 0, Server = 1, Client = 2, Mesh = 3}
-
-	enum ConnectionStatus {Disconnected = 0, Connecting = 1, Connected = 2}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-nat-type-options]EOS_P2P_GetNATTypeOptions[/url].
 	class GetNATTypeOptions extends BaseClass:
@@ -5267,11 +5259,6 @@ enum ComparisonOp {
 	Contains = 11,
 	RegexMatch = 12,
 	Size = 13
-}
-
-enum LogicalCombineOp {
-	And = 0,
-	Or = 1
 }
 
 enum AntiCheatCommonClientType {
