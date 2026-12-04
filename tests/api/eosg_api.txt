@@ -725,8 +725,6 @@ enum EOS.Logging.LogLevel.Off = 0
 enum EOS.Logging.LogLevel.Verbose = 500
 enum EOS.Logging.LogLevel.VeryVerbose = 600
 enum EOS.Logging.LogLevel.Warning = 300
-enum EOS.LogicalCombineOp.And = 0
-enum EOS.LogicalCombineOp.Or = 1
 enum EOS.LoginStatus.LoggedIn = 2
 enum EOS.LoginStatus.NotLoggedIn = 0
 enum EOS.LoginStatus.UsingLocalProfile = 1
@@ -758,13 +756,6 @@ enum EOS.P2P.ConnectionClosedReason.UnexpectedError = 10
 enum EOS.P2P.ConnectionClosedReason.Unknown = 0
 enum EOS.P2P.ConnectionEstablishedType.NewConnection = 0
 enum EOS.P2P.ConnectionEstablishedType.Reconnection = 1
-enum EOS.P2P.ConnectionStatus.Connected = 2
-enum EOS.P2P.ConnectionStatus.Connecting = 1
-enum EOS.P2P.ConnectionStatus.Disconnected = 0
-enum EOS.P2P.Mode.Client = 2
-enum EOS.P2P.Mode.Mesh = 3
-enum EOS.P2P.Mode.None = 0
-enum EOS.P2P.Mode.Server = 1
 enum EOS.P2P.NATType.Moderate = 2
 enum EOS.P2P.NATType.Open = 1
 enum EOS.P2P.NATType.Strict = 3
@@ -1302,7 +1293,7 @@ func EOSGMultiplayerPeer.create_mesh(socket_id: String) -> godot.Error
 func EOSGMultiplayerPeer.create_server(socket_id: String) -> godot.Error
 func EOSGMultiplayerPeer.deny_all_connection_requests() -> void
 func EOSGMultiplayerPeer.deny_connection_request(remote_user_id: String) -> void
-func EOSGMultiplayerPeer.get_active_mode() -> int
+func EOSGMultiplayerPeer.get_active_mode() -> EOSGMultiplayerPeer.Mode
 func EOSGMultiplayerPeer.get_all_connection_requests() -> Array
 func EOSGMultiplayerPeer.get_all_peers() -> Dictionary
 func EOSGMultiplayerPeer.get_peer_id(remote_user_id: String) -> int
@@ -2261,7 +2252,6 @@ static func EOS.UserInfo.UserInfoInterface.query_user_info_by_display_name(optio
 static func EOS.UserInfo.UserInfoInterface.query_user_info_by_external_account(options: RefCounted) -> EOSGRequest
 static func EOS.Version.VersionInterface.get_constants() -> Dictionary
 static func EOS.Version.VersionInterface.get_version() -> String
-static func EOS.get_instance() -> Variant
 static func EOS.is_operation_complete(p_result: Variant) -> bool
 static func EOS.is_success(p_result: Variant) -> bool
 static func EOS.print_result(p_result: Variant) -> void
