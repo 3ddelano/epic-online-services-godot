@@ -76,6 +76,9 @@ func _ready() -> void:
 	# Login without any credentials. The same Product User ID is reused on this device
 	# await HAuth.login_anonymous_async("DISPLAY_NAME_HERE")
 
+	# Or let HAuth pick: the stored Epic login, then the Epic Account Portal (anonymous on mobile)
+	# await HAuth.login_auto_async("DISPLAY_NAME_HERE")
+
 
 func _on_logged_in():
 	print("Logged in successfully: product_user_id=%s" % HAuth.product_user_id)
