@@ -16,10 +16,11 @@ SDK_INCLUDE = Path(os.environ.get("EOSG_SDK_INCLUDE", REPO / "thirdparty" / "eos
 CLANG_FORMAT_VERSION = "16.0.2"
 CLANG_FORMAT_FILES = re.compile(r"\.(c|h|cc|cpp|cxx|c\+\+|hh|hpp|hxx|h\+\+|inl|ipp|tcc|tpp|cu|cuh)$")
 DETAIL_LIMIT = 1200
-LINT = ["comments", "clang-format", "unit-tests", "gen", "csharp"]
+LINT = ["comments", "gdscript-types", "clang-format", "unit-tests", "gen", "csharp"]
 NATIVE = ["build", "api", "conformance"]
 CI_JOBS = {
     "comments": "Lint / No comments (ratchet)",
+    "gdscript-types": "Lint / Typed heos GDScript",
     "clang-format": "Lint / clang-format",
     "unit-tests": "Lint / Generator unit tests",
     "gen": "Builds / Generated bindings up to date",
@@ -164,6 +165,14 @@ def check_comments(opts):
     return result("comments", "pass", "no new comments, baseline did not grow", "", seconds + extra)
 
 
+def check_gdscript_types(opts):
+    code, output, seconds = run([sys.executable, "scripts/check_gdscript_types.py"])
+    if code == 0:
+        return result("gdscript-types", "pass", "all heos declarations are typed", "", seconds)
+    return result("gdscript-types", "fail", "untyped declarations in heos", tail(output), seconds,
+                  "add a static type to each listed declaration (`: Type`, `:=` or `-> Type`)")
+
+
 def clang_format_files():
     code, output, _ = run(["git", "ls-files"], timeout=60)
     return [f for f in output.splitlines() if CLANG_FORMAT_FILES.search(f) and not f.endswith(".cs") and (REPO / f).is_file()]
@@ -257,6 +266,7 @@ def check_conformance(opts):
 
 CHECKS = {
     "comments": check_comments,
+    "gdscript-types": check_gdscript_types,
     "clang-format": check_clang_format,
     "unit-tests": check_unit_tests,
     "gen": check_gen,

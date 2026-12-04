@@ -4,14 +4,14 @@
 @tool
 extends EditorPlugin
 
-var _export_plugin = preload("res://addons/epic-online-services-godot/export_plugin.gd").new()
-var _android_export_plugin = preload("res://addons/epic-online-services-godot/android_export_plugin.gd").new()
+var _export_plugin: EditorExportPlugin = preload("res://addons/epic-online-services-godot/export_plugin.gd").new()
+var _android_export_plugin: EditorExportPlugin = preload("res://addons/epic-online-services-godot/android_export_plugin.gd").new()
 
 const _CREDENTIAL_SETTINGS: Array[String] = ["product_name", "product_version", "product_id", "sandbox_id", "deployment_id", "client_id", "client_secret", "encryption_key"]
 const _SECRET_CREDENTIAL_SETTINGS: Array[String] = ["client_secret", "encryption_key"]
 
 
-func _enter_tree():
+func _enter_tree() -> void:
 	add_export_plugin(_export_plugin)
 	add_export_plugin(_android_export_plugin)
 	_add_credential_settings()
@@ -21,7 +21,7 @@ func _enter_tree():
 
 
 func _add_credential_settings() -> void:
-	for key in _CREDENTIAL_SETTINGS:
+	for key: String in _CREDENTIAL_SETTINGS:
 		var setting_name := "eosg/credentials/" + key
 		if not ProjectSettings.has_setting(setting_name):
 			ProjectSettings.set_setting(setting_name, "")
@@ -34,12 +34,12 @@ func _add_credential_settings() -> void:
 		})
 
 
-func _exit_tree():
+func _exit_tree() -> void:
 	remove_export_plugin(_export_plugin)
 	remove_export_plugin(_android_export_plugin)
 
 
-func _enable_plugin():
+func _enable_plugin() -> void:
 	add_autoload_singleton("EOSGRuntime", "res://addons/epic-online-services-godot/runtime.gd")
 	add_autoload_singleton("HPlatform", "res://addons/epic-online-services-godot/heos/hplatform.gd")
 	add_autoload_singleton("HAuth", "res://addons/epic-online-services-godot/heos/hauth.gd")
@@ -55,7 +55,7 @@ func _enable_plugin():
 	add_autoload_singleton("HMultiplayer", "res://addons/epic-online-services-godot/heos/hmultiplayer.gd")
 
 
-func _disable_plugin():
+func _disable_plugin() -> void:
 	remove_autoload_singleton("EOSGRuntime")
 	remove_autoload_singleton("HPlatform")
 	remove_autoload_singleton("HAuth")

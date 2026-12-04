@@ -102,7 +102,7 @@ Either `EOS.Achievements.UNLOCK_TIME_UNDEFINED` if not unlocked or the unix time
 ### stats {#stats}
 
 ```gdscript
-var stats = []
+var stats: Array[Dictionary] = []
 ```
 
 Array of `Dictionary` having keys: name:String, current\_value:int, threshold\_value:int.

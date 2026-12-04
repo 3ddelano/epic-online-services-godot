@@ -64,7 +64,7 @@ Set configuration options related to network ports. Returns true if it worked
 ### get_packet_queue_info {#get_packet_queue_info}
 
 ```gdscript
-func get_packet_queue_info()
+func get_packet_queue_info() -> Dictionary
 ```
 
 Gets the current cached information related to the incoming and outgoing packet queues Returns a `Dictionary` with the following keys: - result\_code: EOS.Result - incoming\_packet\_queue\_current\_packet\_count: int - incoming\_packet\_queue\_current\_size\_bytes: int - incoming\_packet\_queue\_max\_size\_bytes: int - outgoing\_packet\_queue\_current\_packet\_count: int - outgoing\_packet\_queue\_current\_size\_bytes: int - outgoing\_packet\_queue\_max\_size\_bytes: int

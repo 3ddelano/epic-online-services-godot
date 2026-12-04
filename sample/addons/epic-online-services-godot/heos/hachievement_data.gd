@@ -40,7 +40,7 @@ var progress: float = 0.0
 var unlock_time: int = EOS.Achievements.UNLOCK_TIME_UNDEFINED
 
 ## Array of [Dictionary] having keys: name:String, current_value:int, threshold_value:int.
-var stats = []
+var stats: Array[Dictionary] = []
 
 
 ## Whether this achievement is unlocked
@@ -70,9 +70,9 @@ func get_icon_url() -> String:
 
 
 func update_stat(p_stat: Dictionary) -> void:
-	var found = false
+	var found := false
 	for i: int in stats.size():
-		var stat = stats[i]
+		var stat: Dictionary = stats[i]
 		if stat.name == p_stat.name:
 			stats[i] = p_stat
 			found = true

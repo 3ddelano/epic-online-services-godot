@@ -24,7 +24,7 @@ Result of the last call on HLeaderboards that talked to EOS: `EOS.Result.Success
 ### get_leaderboard_definitions_async {#get_leaderboard_definitions_async}
 
 ```gdscript
-func get_leaderboard_definitions_async() -> Array
+func get_leaderboard_definitions_async() -> Array[Dictionary]
 ```
 
 Returns an `Array` of `Dictionary` of all the leaderboards. Each leaderboard has the following data:
@@ -40,7 +40,7 @@ end_time: int - unix timestamp for the end time or EOS.Leaderboards.LEADERBOARD_
 ### get_leaderboard_records_async {#get_leaderboard_records_async}
 
 ```gdscript
-func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array
+func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array[Dictionary]
 ```
 
 Returns an `Array` of `Dictionary` of top records in the leaderboard, best first. `limit` caps the number of records returned; `0` returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying. Each record has the following data: leaderboard\_id: String - unique id user\_id: String - product user id of user associated with this record rank: int - sorted position in the leaderboard score: int - leaderboard score user\_display\_name: String - latest display name for the user or empty string if the user doesn't have one

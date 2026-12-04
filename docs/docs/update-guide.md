@@ -8,6 +8,24 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### heos members have static types
+
+Every public member of the `H*` autoloads and objects now has a static type, so the editor autocompletes and checks them. Searches return an empty typed array on failure instead of `null`: `if lobbies:` and `for lobby in lobbies:` keep working, `lobbies == null` no longer catches a failure (check `is_empty()` and `HLobbies.last_result`). `HPlatform.task_network_timeout_seconds` is a `float` where `0` (the default) uses the SDK default, and `HPlatform.rtc_options_background_mode` defaults to `EOS.Platform.RTCBackgroundMode.LeaveRooms`, which is what the SDK used before.
+
+| Before | After |
+| --- | --- |
+| `HLobbies.search_by_product_user_id_async()`, `search_by_attribute_async()`, `search_by_lobby_id_async()`, `search_by_bucket_id_async()`, `search_async()` returned an `Array` or `null` | Return `Array[HLobby]`, empty on failure |
+| `HLobbies.query_invites_async()` returned an `Array` or `null` | Returns `Array[String]`, empty on failure |
+| `HSessions.search_by_attribute_async()`, `search_async()` returned an `Array` or `null` | Return `Array[EOSGSessionDetails]`, empty on failure |
+| `HLobbies.max_search_results`, `presence_enabled`, `local_rtc_options` were untyped | `int`, `bool`, `Dictionary` |
+| `HSessions.max_search_results` was untyped | `int` |
+| `HPlatform.task_network_timeout_seconds = null` | `HPlatform.task_network_timeout_seconds = 0.0` (the SDK default) |
+| `HPlatform.rtc_options_background_mode = null` | `HPlatform.rtc_options_background_mode = EOS.Platform.RTCBackgroundMode.LeaveRooms` |
+| `HLobby.attributes`, `HLobbyMember.attributes`, `HAchievementData.stats` were untyped arrays | `Array[Dictionary]` |
+| `HLobbyMember.rtc_state` was untyped | `Dictionary` |
+| `HLobby.is_owner(product_user_id)`, `HSessions.join_async(..., presence_enabled)` and the `visibility` argument of `HLobby.add_attribute()`, `add_current_member_attribute()` and `make_attribute()` were untyped | `String`, `bool` and `EOS.Lobby.LobbyAttributeVisibility` |
+| `HAuth.get_external_accounts_async()`, `HFriends.get_friends_async()`, `HStats.get_stats_async()` and `HLeaderboards.get_leaderboard_definitions_async()` / `get_leaderboard_records_async()` returned `Array` | Return `Array[Dictionary]` |
+
 ### heos actions return `bool` and report failures in one place
 
 `HAuth.logout_async()`, `HStats.ingest_stat_async()` and the `HP2P` setters returned an `EOS.Result`; they now return `true` when the call worked, like the other `H*` actions. The result code of the last call is in `last_result` on every `H*` autoload, `HLobby` and `HLobbyMember`, and every failed call also emits `HPlatform.operation_failed(operation, result_code)`. Code that only awaited these calls keeps working.

@@ -22,8 +22,10 @@ Result of the last call on HSessions that talked to EOS: `EOS.Result.Success` wh
 ### max_search_results {#max_search_results}
 
 ```gdscript
-var max_search_results = 25
+var max_search_results: int = 25
 ```
+
+The maximum number of sessions to return in [`search_by_attribute_async()`](#search_by_attribute_async)
 
 ## Methods
 
@@ -54,7 +56,7 @@ Returns the `EOSGActiveSession` for a session name, or `null`
 ### join_async {#join_async}
 
 ```gdscript
-func join_async(session: EOSGSessionDetails, session_name: String, presence_enabled = false) -> bool
+func join_async(session: EOSGSessionDetails, session_name: String, presence_enabled: bool = false) -> bool
 ```
 
 Join a session, e.g. one returned from a search, under a local session name. Returns true if it worked
@@ -62,10 +64,10 @@ Join a session, e.g. one returned from a search, under a local session name. Ret
 ### search_by_attribute_async {#search_by_attribute_async}
 
 ```gdscript
-func search_by_attribute_async(attributes)
+func search_by_attribute_async(attributes: Variant) -> Array[EOSGSessionDetails]
 ```
 
-Search for sessions based on attributes, like [`HLobbies.search_by_attribute_async()`](./hlobbies.md#search_by_attribute_async). Returns `Array` of `EOSGSessionDetails` or `null`
+Search for sessions based on attributes, like [`HLobbies.search_by_attribute_async()`](./hlobbies.md#search_by_attribute_async). Returns an `Array` of `EOSGSessionDetails`, empty on failure
 
 ### create_search {#create_search}
 
@@ -78,7 +80,7 @@ func create_search(opts: EOS.Sessions.CreateSessionSearchOptions) -> EOSGSession
 ### search_async {#search_async}
 
 ```gdscript
-func search_async(session_search: EOSGSessionSearch)
+func search_async(session_search: EOSGSessionSearch) -> Array[EOSGSessionDetails]
 ```
 
-(Advanced) Perform the session search. Returns `Array` of `EOSGSessionDetails` or `null`
+(Advanced) Perform the session search. Returns an `Array` of `EOSGSessionDetails`, empty on failure

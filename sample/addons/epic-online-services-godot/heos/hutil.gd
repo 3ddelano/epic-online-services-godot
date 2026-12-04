@@ -31,14 +31,14 @@ static func _check_attr_diff(orig_attrs: Array, new_attrs: Array, p_name: String
 		return
 
 	var orig_map: Dictionary = {}
-	for attr in orig_attrs:
+	for attr: Dictionary in orig_attrs:
 		orig_map[attr.key] = attr
 	
 	var new_map: Dictionary = {}
-	for attr in new_attrs:
+	for attr: Dictionary in new_attrs:
 		new_map[attr.key] = attr
 	
-	for id in orig_map.keys():
+	for id: Variant in orig_map.keys():
 		if not new_map.has(id):
 			print_rich("[color=yellow]CHANGED %s[/color]: attr removed: %s = (%s,%s)" % [p_name, id, orig_map[id].value, orig_map[id].visibility])
 		else:
@@ -47,7 +47,7 @@ static func _check_attr_diff(orig_attrs: Array, new_attrs: Array, p_name: String
 			if not (old_attr.value == new_attr.value and old_attr.visibility == new_attr.visibility):
 				print_rich("[color=yellow]CHANGED %s[/color]: attr updated: %s = (%s,%s) -> (%s,%s)" % [p_name, id, old_attr.value, old_attr.visibility, new_attr.value, new_attr.visibility])
 	
-	for id in new_map.keys():
+	for id: Variant in new_map.keys():
 		if not orig_map.has(id):
 			print_rich("[color=yellow]CHANGED %s[/color]: attr added: %s = (%s,%s)" % [p_name, id, new_map[id].value, new_map[id].visibility])
 

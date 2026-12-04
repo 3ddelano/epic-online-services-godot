@@ -18,19 +18,19 @@ func _ready() -> void:
 	IEOS.connect_interface_login_status_changed.connect(_on_connect_login_status_changed)
 
 
-func _on_auth_login_status_changed(data: Dictionary):
+func _on_auth_login_status_changed(data: Dictionary) -> void:
 	if data.current_status == EOS.LoginStatus.LoggedIn:
 		local_epic_account_id = data.local_user_id
 	elif data.local_user_id == local_epic_account_id:
 		local_epic_account_id = ""
 
 
-func _on_connect_login_status_changed(data: Dictionary):
+func _on_connect_login_status_changed(data: Dictionary) -> void:
 	if data.current_status == EOS.LoginStatus.LoggedIn:
 		local_product_user_id = data.local_user_id
 	elif data.local_user_id == local_product_user_id:
 		local_product_user_id = ""
 
 
-func _process(_delta: float):
+func _process(_delta: float) -> void:
 	IEOS.tick()

@@ -22,7 +22,7 @@ Result of the last call on HLobbies that talked to EOS: `EOS.Result.Success` whe
 ### max_search_results {#max_search_results}
 
 ```gdscript
-var max_search_results = 25
+var max_search_results: int = 25
 ```
 
 The maximum number of lobbies to return in search calls.<br /> Except for [`create_search()`](#create_search) and [`search_async()`](#search_async)
@@ -30,7 +30,7 @@ The maximum number of lobbies to return in search calls.<br /> Except for [`crea
 ### presence_enabled {#presence_enabled}
 
 ```gdscript
-var presence_enabled = true
+var presence_enabled: bool = true
 ```
 
 Whether to show the lobby in the user's presence
@@ -38,7 +38,7 @@ Whether to show the lobby in the user's presence
 ### local_rtc_options {#local_rtc_options}
 
 ```gdscript
-var local_rtc_options = {
+var local_rtc_options: Dictionary = {
 	flags = EOS.RTC.JoinRoomFlags.EnableDataChannel
 }
 ```
@@ -66,7 +66,7 @@ Join an existing lobby by id. It should only be used if the lobby has had Join-b
 ### join_async {#join_async}
 
 ```gdscript
-func join_async(lobby: HLobby)
+func join_async(lobby: HLobby) -> HLobby
 ```
 
 Join an existing lobby e.g. one returned from search. Returns [`HLobby`](./hlobby.md) or `null`
@@ -74,10 +74,10 @@ Join an existing lobby e.g. one returned from search. Returns [`HLobby`](./hlobb
 ### query_invites_async {#query_invites_async}
 
 ```gdscript
-func query_invites_async()
+func query_invites_async() -> Array[String]
 ```
 
-Query the lobby invites the local user has received.<br /> Call it after sign-in: an invite sent before sign-in or within about 0.25 s of it is stored without emitting [`lobby_invite_received`](#lobby_invite_received). Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.<br /> Returns `Array` of invite ids (`String`) or null
+Query the lobby invites the local user has received.<br /> Call it after sign-in: an invite sent before sign-in or within about 0.25 s of it is stored without emitting [`lobby_invite_received`](#lobby_invite_received). Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.<br /> Returns an `Array` of invite ids (`String`), empty on failure
 
 ### get_lobby_by_invite_id {#get_lobby_by_invite_id}
 
@@ -98,39 +98,39 @@ Join the lobby an invite is for, e.g. one from [`lobby_invite_received`](#lobby_
 ### search_by_product_user_id_async {#search_by_product_user_id_async}
 
 ```gdscript
-func search_by_product_user_id_async(product_user_id: String)
+func search_by_product_user_id_async(product_user_id: String) -> Array[HLobby]
 ```
 
-Search for public lobbies that a user is in. Returns `Array` of [`HLobby`](./hlobby.md) or null
+Search for public lobbies that a user is in. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
 
 ### search_by_attribute_async {#search_by_attribute_async}
 
 ```gdscript
-func search_by_attribute_async(attributes)
+func search_by_attribute_async(attributes: Variant) -> Array[HLobby]
 ```
 
-Search for public lobbies based on attributes.<br /> The input argument can either be a `Dictionary` or an `Array` of `Dictionary`.<br /> (Note there is an implicit AND operation if multiple search attributes are provided)<br /> Each search attribute is a Dictionary having the keys:<br /> - key: `String` - the key of the attribute<br /> - value: `String` - the value of the attribute<br /> - comparison: `EOS.ComparisonOp` - Type of comparison to make (default is EOS.ComparisonOp.Equal)<br /> Returns `Array` of [`HLobby`](./hlobby.md) or null
+Search for public lobbies based on attributes.<br /> The input argument can either be a `Dictionary` or an `Array` of `Dictionary`.<br /> (Note there is an implicit AND operation if multiple search attributes are provided)<br /> Each search attribute is a Dictionary having the keys:<br /> - key: `String` - the key of the attribute<br /> - value: `String` - the value of the attribute<br /> - comparison: `EOS.ComparisonOp` - Type of comparison to make (default is EOS.ComparisonOp.Equal)<br /> Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
 
 ### search_by_lobby_id_async {#search_by_lobby_id_async}
 
 ```gdscript
-func search_by_lobby_id_async(lobby_id: String)
+func search_by_lobby_id_async(lobby_id: String) -> Array[HLobby]
 ```
 
-Search for lobby by id. At most will return one lobby. Returns `Array` of [`HLobby`](./hlobby.md) or null
+Search for lobby by id. At most will return one lobby. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
 
 ### search_by_bucket_id_async {#search_by_bucket_id_async}
 
 ```gdscript
-func search_by_bucket_id_async(bucket_id: String)
+func search_by_bucket_id_async(bucket_id: String) -> Array[HLobby]
 ```
 
-Search for lobby by bucket id. Returns `Array` of [`HLobby`](./hlobby.md) or null
+Search for lobby by bucket id. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
 
 ### create_search {#create_search}
 
 ```gdscript
-func create_search(opts: EOS.Lobby.CreateLobbySearchOptions)
+func create_search(opts: EOS.Lobby.CreateLobbySearchOptions) -> EOSGLobbySearch
 ```
 
 (Advanced) Create a new lobby search. Returns `EOSGLobbySearch` or `null`. Use [`search_async()`](#search_async) to perform the search.
@@ -138,10 +138,10 @@ func create_search(opts: EOS.Lobby.CreateLobbySearchOptions)
 ### search_async {#search_async}
 
 ```gdscript
-func search_async(lobby_search: EOSGLobbySearch)
+func search_async(lobby_search: EOSGLobbySearch) -> Array[HLobby]
 ```
 
-(Advanced) Perform the lobby search. Returns `Array` of [`HLobby`](./hlobby.md) or null
+(Advanced) Perform the lobby search. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
 
 ## Signals
 

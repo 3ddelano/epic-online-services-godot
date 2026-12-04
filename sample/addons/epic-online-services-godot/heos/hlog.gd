@@ -33,7 +33,7 @@ static func logger(clazz_name: String) -> HEOSLogger:
 class HEOSLogger extends RefCounted:
 	var clazz_name: String
 
-	func _init(p_clazz_name) -> void:
+	func _init(p_clazz_name: String) -> void:
 		clazz_name = p_clazz_name
 
 	func verbose(msg: String) -> void:
@@ -53,6 +53,6 @@ class HEOSLogger extends RefCounted:
 	
 	func _log(level: LogLevel, msg: String) -> void:
 		if level <= Engine.get_meta(_LOG_LEVEL_META, _DEFAULT_LOG_LEVEL):
-			var timestamp = Time.get_datetime_string_from_system(true, true)
+			var timestamp: String = Time.get_datetime_string_from_system(true, true)
 			print("%s [%s] [%s] %s" % [timestamp, LogLevel.find_key(level), clazz_name, msg])
 	

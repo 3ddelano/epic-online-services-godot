@@ -82,7 +82,7 @@ var allow_host_migration: bool
 ### attributes {#attributes}
 
 ```gdscript
-var attributes = []
+var attributes: Array[Dictionary] = []
 ```
 
 `Array` of `Dictionary` having \{"key": String, "value": Variant, "visibility": `EOS.Lobby.LobbyAttributeVisibility` \}
@@ -136,7 +136,7 @@ Check whether the lobby is valid
 ### is_owner {#is_owner}
 
 ```gdscript
-func is_owner(product_user_id = HAuth.product_user_id) -> bool
+func is_owner(product_user_id: String = HAuth.product_user_id) -> bool
 ```
 
 Check whether a user is the lobby owner By default it will check the current logged in user
@@ -176,7 +176,7 @@ Intialize the lobby from a lobby\_id. Returns true if it worked
 ### get_attribute {#get_attribute}
 
 ```gdscript
-func get_attribute(key: String)
+func get_attribute(key: String) -> Dictionary
 ```
 
 Returns the lobby attribute `key` as a `Dictionary` with `key`, `value` and `visibility`, or an empty `Dictionary` if the lobby has none.<br /> Keys are case-insensitive: EOS sends them to other players in upper case, so `"map"` arrives as `"MAP"`.
@@ -208,7 +208,7 @@ Remove the lobby attribute `key`. Only the lobby owner can remove lobby attribut
 ### add_attribute {#add_attribute}
 
 ```gdscript
-func add_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
+func add_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
 ```
 
 Same as [`set_attribute()`](#set_attribute), kept for existing code
@@ -216,7 +216,7 @@ Same as [`set_attribute()`](#set_attribute), kept for existing code
 ### get_current_member_attribute {#get_current_member_attribute}
 
 ```gdscript
-func get_current_member_attribute(key: String)
+func get_current_member_attribute(key: String) -> Dictionary
 ```
 
 Returns the local member's attribute `key` as a `Dictionary`, or an empty `Dictionary` if not found
@@ -248,7 +248,7 @@ Remove the local member's attribute `key`. Call [`update_async()`](#update_async
 ### add_current_member_attribute {#add_current_member_attribute}
 
 ```gdscript
-func add_current_member_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
+func add_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
 ```
 
 Same as [`set_current_member_attribute()`](#set_current_member_attribute), kept for existing code
@@ -256,7 +256,7 @@ Same as [`set_current_member_attribute()`](#set_current_member_attribute), kept 
 ### make_attribute {#make_attribute}
 
 ```gdscript
-static func make_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> Dictionary
+static func make_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> Dictionary
 ```
 
 Helper function to create an attribute with key, value and visibility

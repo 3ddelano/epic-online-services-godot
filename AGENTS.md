@@ -10,6 +10,7 @@ Before pushing, run `python3 scripts/ci-axi`. It runs the Lint workflow's checks
 - iOS builds use `./build-ios.sh` instead.
 - CI builds macOS and iOS only for release tags and manual runs of the Builds workflow, since GitHub's hosted macOS runners are often unavailable. For Apple-specific C++ changes, start a manual run before merging.
 - `python3 scripts/check_comments.py` passes.
+- `python3 scripts/check_gdscript_types.py` passes: every variable, loop variable, parameter, signal argument and return in `heos/`, `runtime.gd` and `plugin.gd` has a static type.
 - `python3 scripts/gen --check` passes.
 - `dotnet build tests/csharp` passes (compiles the C# wrappers, needs the .NET 8 SDK). The generator and its unit tests need libclang: `python3 -m pip install -r scripts/gen/requirements.txt` (the pre-commit hook installs it on its own).
 - `python3 -m unittest discover -s tests -t .` passes. It needs no EOS SDK: the generator tests use the synthetic headers in `tests/gen/fixture/` and compare with `tests/gen/expected/` (refresh with `EOSG_UPDATE_GOLDEN=1` after an intended change).
