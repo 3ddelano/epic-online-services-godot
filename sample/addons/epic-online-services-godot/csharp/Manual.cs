@@ -85,6 +85,6 @@ public static partial class Lobby
     public static partial class LobbyInterface
     {
         public static GetRtcRoomNameResult GetRtcRoomName(string lobbyId, string? localUserId = null) =>
-            GetRtcRoomName(new GetRtcRoomNameOptions { LobbyId = lobbyId, LocalUserId = localUserId ?? Runtime.LocalProductUserId });
+            GetRtcRoomName(new GetRTCRoomNameOptions { LobbyId = lobbyId, LocalUserId = localUserId ?? Runtime.LocalProductUserId });
     }
 }

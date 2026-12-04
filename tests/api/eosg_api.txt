@@ -216,7 +216,7 @@ class EOS.Lobby.DestroyLobbyOptions extends BaseClass
 class EOS.Lobby.GetConnectStringOptions extends BaseClass
 class EOS.Lobby.GetInviteCountOptions extends BaseClass
 class EOS.Lobby.GetInviteIdByIndexOptions extends BaseClass
-class EOS.Lobby.GetRtcRoomNameOptions extends BaseClass
+class EOS.Lobby.GetRTCRoomNameOptions extends BaseClass
 class EOS.Lobby.HardMuteMemberOptions extends BaseClass
 class EOS.Lobby.IsRTCRoomConnectedOptions extends BaseClass
 class EOS.Lobby.JoinLobbyByIdOptions extends BaseClass
@@ -2899,8 +2899,8 @@ var EOS.Lobby.GetConnectStringOptions.local_user_id: Variant
 var EOS.Lobby.GetInviteCountOptions.local_user_id: Variant
 var EOS.Lobby.GetInviteIdByIndexOptions.index: int
 var EOS.Lobby.GetInviteIdByIndexOptions.local_user_id: Variant
-var EOS.Lobby.GetRtcRoomNameOptions.lobby_id: String
-var EOS.Lobby.GetRtcRoomNameOptions.local_user_id: Variant
+var EOS.Lobby.GetRTCRoomNameOptions.lobby_id: String
+var EOS.Lobby.GetRTCRoomNameOptions.local_user_id: Variant
 var EOS.Lobby.HardMuteMemberOptions.hard_mute: bool
 var EOS.Lobby.HardMuteMemberOptions.lobby_id: String
 var EOS.Lobby.HardMuteMemberOptions.local_user_id: Variant

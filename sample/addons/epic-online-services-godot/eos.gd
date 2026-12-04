@@ -2158,9 +2158,9 @@ class Lobby:
 		var index: int
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options]EOS_Lobby_GetRTCRoomNameOptions[/url].
-	class GetRtcRoomNameOptions extends BaseClass:
+	class GetRTCRoomNameOptions extends BaseClass:
 		func _init():
-			super._init("GetRtcRoomNameOptions")
+			super._init("GetRTCRoomNameOptions")
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
@@ -2579,7 +2579,7 @@ class Lobby:
 			return IEOS.lobby_interface_get_invite_id_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-rtc-room-name]EOS_Lobby_GetRTCRoomName[/url].
-		static func get_rtc_room_name(options: GetRtcRoomNameOptions) -> Dictionary:
+		static func get_rtc_room_name(options: GetRTCRoomNameOptions) -> Dictionary:
 			return IEOS.lobby_interface_get_rtc_room_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-hard-mute-member]EOS_Lobby_HardMuteMember[/url].

@@ -4205,7 +4205,7 @@
    },
    "options": [
     "Lobby",
-    "GetRtcRoomNameOptions"
+    "GetRTCRoomNameOptions"
    ],
    "args": []
   },

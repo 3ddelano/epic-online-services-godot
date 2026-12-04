@@ -362,14 +362,14 @@ Returns:
 ### get_rtc_room_name
 
 ```gdscript
-EOS.Lobby.LobbyInterface.get_rtc_room_name(options: GetRtcRoomNameOptions) -> Dictionary
+EOS.Lobby.LobbyInterface.get_rtc_room_name(options: GetRTCRoomNameOptions) -> Dictionary
 ```
 
 C#: `Lobby.LobbyInterface.GetRtcRoomName` returns `GetRtcRoomNameResult`.
 
 SDK: [EOS_Lobby_GetRTCRoomName](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-rtc-room-name)
 
-Options: `GetRtcRoomNameOptions` ([EOS_Lobby_GetRTCRoomNameOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options))
+Options: `GetRTCRoomNameOptions` ([EOS_Lobby_GetRTCRoomNameOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |

@@ -42,7 +42,7 @@ DestroyLobby = {}
 GetConnectString = {}
 GetInviteCount = {}
 GetInviteIdByIndex = {}
-GetRTCRoomName = { buffer_length = 256, options_class = "GetRtcRoomNameOptions" }
+GetRTCRoomName = { buffer_length = 256 }
 HardMuteMember = {}
 IsRTCRoomConnected = {}
 JoinLobby = { optional = ["LocalRTCOptions"] }
