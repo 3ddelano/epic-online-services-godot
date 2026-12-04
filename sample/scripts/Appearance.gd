@@ -7,6 +7,7 @@ enum Mode { SYSTEM, LIGHT, DARK }
 const SETTINGS := "user://playground/settings.cfg"
 const THEMES := {false: "res://ui/theme/playground_light.tres", true: "res://ui/theme/playground_dark.tres"}
 const MODE_NAMES := ["System", "Light", "Dark"]
+const LAYER_GROUP := &"theme_layer"
 
 var mode := Mode.SYSTEM
 var dark := false
@@ -45,6 +46,11 @@ func set_mode(new_mode: Mode) -> void:
 	apply()
 
 
+func follow_theme(control: Control) -> void:
+	control.add_to_group(LAYER_GROUP)
+	control.theme = get_tree().root.theme
+
+
 func mode_name() -> String:
 	return MODE_NAMES[mode]
 
@@ -57,7 +63,10 @@ func apply() -> void:
 	_applied = true
 	dark = want
 	Palette.use(dark)
-	get_tree().root.theme = load(THEMES[dark])
+	var theme: Theme = load(THEMES[dark])
+	get_tree().root.theme = theme
+	for control in get_tree().get_nodes_in_group(LAYER_GROUP):
+		control.theme = theme
 	get_tree().call_group("themed", "apply_palette")
 	changed.emit()
 

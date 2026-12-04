@@ -34,6 +34,8 @@ func _ready() -> void:
 	_player_spawner.spawn_function = _spawn_player
 	_mc.show()
 	_canvas_layer.hide()
+	for control in _canvas_layer.get_children():
+		Appearance.follow_theme(control)
 	get_viewport().size_changed.connect(_fit_arena)
 
 

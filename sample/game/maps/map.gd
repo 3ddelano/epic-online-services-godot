@@ -1,7 +1,7 @@
 class_name ArenaMap
 extends Node2D
 
-const FLOOR_TEXTURE := preload("res://game/art/floor_concrete.jpg")
+const FLOOR_TEXTURE := "res://game/art/floor_concrete.jpg"
 const FLOOR_SCALE := 0.5
 
 @export var display_name := ""
@@ -35,7 +35,7 @@ func _add_floor() -> void:
 	var rect := arena_rect()
 	var floor_sprite := Sprite2D.new()
 	floor_sprite.name = "Floor"
-	floor_sprite.texture = FLOOR_TEXTURE
+	floor_sprite.texture = load(FLOOR_TEXTURE)
 	floor_sprite.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	floor_sprite.centered = false
 	floor_sprite.region_enabled = true

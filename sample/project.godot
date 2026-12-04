@@ -67,10 +67,6 @@ enabled=PackedStringArray("res://addons/epic-online-services-godot/plugin.cfg")
 GRP_MAP=""
 GRP_PLAYER=""
 
-[gui]
-
-theme/custom="res://ui/theme/playground_light.tres"
-
 [input]
 
 move_up={
