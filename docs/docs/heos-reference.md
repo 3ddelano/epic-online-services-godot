@@ -18,7 +18,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | [HLeaderboards](./heos/hleaderboards.md) | Autoload that queries leaderboard definitions and records. |
 | [HLobbies](./heos/hlobbies.md) | Autoload that creates, searches and joins lobbies, which it returns as [`HLobby`](./heos/hlobby.md) objects, and handles lobby invites. |
 | [HP2P](./heos/hp2p.md) | Autoload for the P2P interface settings: NAT type, relay control, port range and packet queue size. |
-| [HSessions](./heos/hsessions.md) | Autoload that creates, updates, searches and joins sessions. |
+| [HSessions](./heos/hsessions.md) | Autoload that creates, searches and joins sessions, which it returns as [`HSession`](./heos/hsession.md) objects, and handles session invites. |
 | [HPresence](./heos/hpresence.md) | Autoload that sets the local user's presence (status, rich text and custom data) and reads the presence of their friends. Needs an Epic account login. |
 | [HStorage](./heos/hstorage.md) | Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files. |
 | [HMultiplayer](./heos/hmultiplayer.md) | Autoload that hosts, joins and leaves multiplayer games with the same calls over Godot's ENet or over EOS P2P (an EOS lobby and `EOSGMultiplayerPeer`), picked by the `eosg/multiplayer/transport` Project Setting. |
@@ -40,6 +40,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | [HP2PPacketQueueInfo](./heos/hp2ppacketqueueinfo.md) | The P2P packet queue sizes, returned by `HP2P.get_packet_queue_info` |
 | [HP2PPortRange](./heos/hp2pportrange.md) | The P2P port range, returned by `HP2P.get_port_range` |
 | [HPresenceInfo](./heos/hpresenceinfo.md) | A user's presence, returned by `HPresence.get_presence_async` |
+| [HSession](./heos/hsession.md) | A session from HSessions: one the local player is in, which it can update, start, end and leave, or a search result to join with [`HSessions.join_async()`](./heos/hsessions.md#join_async). |
 | [HStat](./heos/hstat.md) | A player's stat, returned by `HStats.get_stats_async` |
 | [HStorageFile](./heos/hstoragefile.md) | A file in Player Data Storage or Title Storage, returned by `HStorage` |
 | [HUserInfo](./heos/huserinfo.md) | An Epic account's user info, returned by `HAuth.get_user_info_async` and `HFriends` |

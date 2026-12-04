@@ -46,40 +46,16 @@ func _ready() -> void:
 		_log("Failed to setup EOS. See logs for error details")
 		return
 	
-	var opts = EOS.Sessions.CreateSessionModificationOptions.new()
-	opts.bucket_id = "party-bucket"
-	opts.max_players = 4
-	opts.session_name = "Party"
-	
-	var session := HSessions.create_session(opts)
+	var session := await HSessions.create_session_async("Party", {
+		max_players = 4,
+		bucket_id = "party-bucket",
+		host_address = "localhost:" + str(PORT),
+		attributes = {level = "margao"},
+	})
 	if not session:
 		return
 	
-	_log("Created session")
-	
-	var attr_opts := EOS.Sessions.SessionModificationAddAttributeOptions.new()
-	attr_opts.key = "level"
-	attr_opts.value = "margao"
-	attr_opts.value_type = EOS.AttributeType.String
-	attr_opts.advertisement_type = EOS.Sessions.SessionAttributeAdvertisementType.Advertise
-	session.add_attribute(attr_opts)
-	var permission_opts := EOS.Sessions.SessionModificationSetPermissionLevelOptions.new()
-	permission_opts.permission_level = EOS.Sessions.OnlineSessionPermissionLevel.PublicAdvertised
-	session.set_permission_level(permission_opts)
-	var host_opts := EOS.Sessions.SessionModificationSetHostAddressOptions.new()
-	host_opts.host_address = "localhost:" + str(PORT)
-	session.set_host_address(host_opts)
-	var update_success := await HSessions.update_session_async(session)
-	if not update_success:
-		return
-	
-	_log("Updated session")
-	
-	var active_sess := HSessions.get_active_session("Party")
-	if not active_sess:
-		return
-	
-	_log("sess is %s" % active_sess.copy_info())
+	_log("Created session: %s" % session)
 
 
 
@@ -99,12 +75,9 @@ func c_s_register_player(product_user_id: String, json_web_token: String):
 		return
 
 	var puid: String = verify_ret.product_user_id
-	var opts = EOS.Sessions.RegisterPlayersOptions.new()
-	opts.session_name = "Party"
-	opts.players_to_register = [puid]
-	var ret: Dictionary = await EOS.Sessions.SessionsInterface.register_players(opts).completed
-	if not EOS.is_success(ret):
-		_log("Failed to register player: puid=%s, result_code=%s" % [puid, EOS.result_str(ret)])
+	var session := HSessions.get_session("Party")
+	if not session or not await session.register_players_async([puid]):
+		_log("Failed to register player: puid=%s, result_code=%s" % [puid, EOS.result_str(HSessions.last_result if not session else session.last_result)])
 		s_c_register_player_completed.rpc_id(peerid, false)
 		return
 	

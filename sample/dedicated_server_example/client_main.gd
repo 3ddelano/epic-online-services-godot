@@ -49,20 +49,19 @@ func _login_as_client(devusername: String):
 	
 	_log("Client logged in")
 	
-	var session_details = await _find_session()
-	if not session_details:
+	var found: HSession = await _find_session()
+	if not found:
 		_log("No session found within %s seconds" % SESSION_SEARCH_TIMEOUT_SEC)
 		return
 	
-	var session_info = session_details.copy_info().session_info
-	_log("Joining session: %s" % session_info)
+	_log("Joining session: %s" % found)
 	
-	var join_success := await HSessions.join_async(session_details, "Party")
-	if not join_success:
+	var session := await HSessions.join_async(found, "Party")
+	if not session:
 		return
 
 	var peer = ENetMultiplayerPeer.new()
-	var addr_parts = session_info.host_address.split(":")
+	var addr_parts = session.host_address.split(":")
 	var ip = addr_parts[0]
 	var port = int(addr_parts[1])
 	peer.create_client(ip, port)
@@ -80,7 +79,7 @@ func _find_session():
 	var deadline := Time.get_ticks_msec() + SESSION_SEARCH_TIMEOUT_SEC * 1000
 	var delay := 1.0
 	while true:
-		var sessions = await HSessions.search_by_attribute_async({key = "level", value = "margao"})
+		var sessions := await HSessions.search_by_attribute_async({key = "level", value = "margao"})
 		if sessions:
 			return sessions[-1]
 		if Time.get_ticks_msec() + delay * 1000 > deadline:
