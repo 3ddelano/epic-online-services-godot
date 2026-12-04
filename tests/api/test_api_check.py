@@ -34,6 +34,12 @@ class BreakingChangesTest(unittest.TestCase):
     def test_renamed_argument_is_compatible(self):
         self.assertEqual(self._changes("rename(name: String)", "rename(label: String)"), [])
 
+    def test_argument_widened_to_variant_is_compatible(self):
+        self.assertEqual(self._changes("rename(name: String)", "rename(name: Variant)"), [])
+
+    def test_argument_narrowed_from_variant_is_breaking(self):
+        self.assertEqual(breaking_changes(BASE.replace("rename(name: String)", "rename(name: Variant)"), BASE), ["changed arguments: func EOSGThing.rename"])
+
     def test_removed_member_is_breaking(self):
         self.assertEqual(self._changes("func EOSGThing.count() -> int\n", ""), ["removed: func EOSGThing.count"])
 
