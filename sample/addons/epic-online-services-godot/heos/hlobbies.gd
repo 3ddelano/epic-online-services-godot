@@ -41,6 +41,7 @@ var local_rtc_options = {
 #region Private vars 
 
 const _MEMBER_INFO_BATCH_SIZE = 128
+const _LOBBY_SETTING_KEYS: Array[String] = ["max_members", "bucket_id", "permission_level", "allow_invites", "presence_enabled", "allow_join_by_id", "rtc_room_enabled", "allow_host_migration", "rejoin_after_kick_requires_invite", "allowed_platform_ids", "attributes", "member_attributes"]
 
 var _log = HLog.logger("HLobbies")
 
@@ -64,22 +65,24 @@ func _ready() -> void:
 
 #region Public methods
 
-## Create a new lobby. Returns [HLobby] or [null][br]
-## [param opts] is passed to the SDK as is: set [code]presence_enabled[/code], [code]allow_invites[/code] and [code]enable_join_by_id[/code] to [code]true[/code] to turn them on.
-func create_lobby_async(opts: EOS.Lobby.CreateLobbyOptions) -> HLobby:
-	_log.debug("Creating lobby...")
-	var ret = await EOS.Lobby.LobbyInterface.create_lobby(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to create lobby: %s" % EOS.result_str(ret))
-		HUtil._report_result(self, "HLobbies.create_lobby_async", ret.result_code)
-		return null
-	
-	_log.debug("Lobby created: lobby_id=%s" % ret.lobby_id)
-
-	var lobby = HLobby.new()
-	lobby._init_from_id(ret.lobby_id)
-	HUtil._report_result(self, "HLobbies.create_lobby_async", EOS.Result.Success)
-	return lobby
+## Create a new lobby and join it. Returns [HLobby] or [code]null[/code].[br]
+## [param settings] is a [Dictionary] with any of these keys, or an [code]EOS.Lobby.CreateLobbyOptions[/code] passed to the SDK as is:[br]
+## - max_members: [int] (default [code]4[/code])[br]
+## - bucket_id: [String], used to find the lobby with [method search_by_bucket_id_async] (default [code]"default"[/code])[br]
+## - permission_level: [enum EOS.Lobby.LobbyPermissionLevel] (default [code]PublicAdvertised[/code])[br]
+## - allow_invites: [bool] (default [code]true[/code])[br]
+## - presence_enabled: [bool], show the lobby in the player's Epic presence (default [member presence_enabled] when the player has an Epic account, else [code]false[/code])[br]
+## - allow_join_by_id: [bool], let [method join_by_id_async] join it (default [code]false[/code])[br]
+## - rtc_room_enabled: [bool], create a voice and data room for the lobby, joined with [member local_rtc_options] (default [code]false[/code])[br]
+## - allow_host_migration: [bool] (default [code]true[/code])[br]
+## - rejoin_after_kick_requires_invite: [bool] (default [code]false[/code])[br]
+## - allowed_platform_ids: [Array] of [int] (default empty, every platform)[br]
+## - attributes: [Dictionary] of public lobby attributes, key to value ([bool], [int], [float] or [String])[br]
+## - member_attributes: [Dictionary] of public attributes for the local member, key to value[br]
+## The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and [code]null[/code] is returned.[br]
+## Example: [code]await HLobbies.create_lobby_async({max_members = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})[/code]
+func create_lobby_async(settings: Variant = {}) -> HLobby:
+	return await _create_lobby_async(settings, "HLobbies.create_lobby_async")
 
 
 ## Join an existing lobby by id. It should only be used if the lobby has had Join-by-ID enabled.
@@ -228,6 +231,84 @@ func search_async(lobby_search: EOSGLobbySearch):
 
 
 #region Private methods
+
+func _create_lobby_async(settings: Variant, operation: String) -> HLobby:
+	var opts: EOS.Lobby.CreateLobbyOptions
+	var attributes: Dictionary = {}
+	var member_attributes: Dictionary = {}
+	if settings is EOS.Lobby.CreateLobbyOptions:
+		opts = settings
+	elif settings is Dictionary:
+		opts = _lobby_options_from_settings(settings)
+		if opts == null:
+			HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+			return null
+		attributes = settings.get("attributes", {})
+		member_attributes = settings.get("member_attributes", {})
+	else:
+		_log.error("Failed to create lobby: settings must be a Dictionary or EOS.Lobby.CreateLobbyOptions")
+		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+		return null
+
+	_log.debug("Creating lobby...")
+	var ret = await EOS.Lobby.LobbyInterface.create_lobby(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to create lobby: %s" % EOS.result_str(ret))
+		HUtil._report_result(self, operation, ret.result_code)
+		return null
+
+	_log.debug("Lobby created: lobby_id=%s" % ret.lobby_id)
+
+	var lobby = HLobby.new()
+	lobby._init_from_id(ret.lobby_id)
+	if attributes.is_empty() and member_attributes.is_empty():
+		HUtil._report_result(self, operation, EOS.Result.Success)
+		return lobby
+
+	for key in attributes:
+		lobby.set_attribute(key, attributes[key])
+	for key in member_attributes:
+		lobby.set_current_member_attribute(key, member_attributes[key])
+	var update_result: EOS.Result = await lobby._update_async()
+	if update_result != EOS.Result.Success:
+		_log.error("Failed to set the attributes of the new lobby, destroying it: result_code=%s" % EOS.result_str(update_result))
+		var destroy_opts = EOS.Lobby.DestroyLobbyOptions.new()
+		destroy_opts.lobby_id = lobby.lobby_id
+		await EOS.Lobby.LobbyInterface.destroy_lobby(destroy_opts).completed
+		lobby.lobby_id = ""
+		lobby._disconnect_from_signals()
+		HUtil._report_result(self, operation, update_result)
+		return null
+
+	HUtil._report_result(self, operation, EOS.Result.Success)
+	return lobby
+
+
+func _lobby_options_from_settings(settings: Dictionary) -> EOS.Lobby.CreateLobbyOptions:
+	for key in settings:
+		if not str(key) in _LOBBY_SETTING_KEYS:
+			_log.error("Failed to create lobby: unknown setting %s" % str(key))
+			return null
+	for key in ["attributes", "member_attributes"]:
+		if not settings.get(key, {}) is Dictionary:
+			_log.error("Failed to create lobby: %s must be a Dictionary" % key)
+			return null
+
+	var opts := EOS.Lobby.CreateLobbyOptions.new()
+	opts.max_lobby_members = settings.get("max_members", 4)
+	opts.bucket_id = settings.get("bucket_id", "default")
+	opts.permission_level = settings.get("permission_level", EOS.Lobby.LobbyPermissionLevel.PublicAdvertised)
+	opts.allow_invites = settings.get("allow_invites", true)
+	opts.presence_enabled = settings.get("presence_enabled", presence_enabled and HAuth.has_epic_account())
+	opts.enable_join_by_id = settings.get("allow_join_by_id", false)
+	opts.enable_rtc_room = settings.get("rtc_room_enabled", false)
+	if opts.enable_rtc_room:
+		opts.local_rtc_options = local_rtc_options
+	opts.disable_host_migration = not settings.get("allow_host_migration", true)
+	opts.rejoin_after_kick_requires_invite = settings.get("rejoin_after_kick_requires_invite", false)
+	opts.allowed_platform_ids = settings.get("allowed_platform_ids", [])
+	return opts
+
 
 func _search_by_attribute_async(attributes, operation: String):
 	if typeof(attributes) == TYPE_DICTIONARY:

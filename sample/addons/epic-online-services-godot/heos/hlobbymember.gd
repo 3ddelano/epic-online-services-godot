@@ -44,7 +44,8 @@ var rtc_state = {
 
 #region Private vars
 
-var _attributes_to_add = []
+var _attributes_to_add: Dictionary = {}
+var _attributes_to_remove: Array[String] = []
 
 var _lobby_ref: WeakRef
 
@@ -65,12 +66,18 @@ func _init(p_lobby: BaseClass) -> void:
 
 #region Public methods
 
-## Returns the member's attribute as [Dictionary] or empty [Dictionary] if not found
+## Returns the member's attribute [param key] as a [Dictionary] with [code]key[/code], [code]value[/code] and [code]visibility[/code], or an empty [Dictionary] if not found. Keys are case-insensitive
 func get_attribute(key: String):
 	for attr in attributes:
-		if attr.key == key:
+		if attr.key.nocasecmp_to(key) == 0:
 			return attr
 	return {}
+
+
+## Returns the value of the member's attribute [param key], or [param default] if the member has none
+func get_attribute_value(key: String, default: Variant = null) -> Variant:
+	var attr: Dictionary = get_attribute(key)
+	return attr.value if attr else default
 
 
 ## Returns true if this member is muted
