@@ -387,7 +387,12 @@ func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
 	if init_result == EOS.Result.Success and (joined_lobby.owner_product_user_id == "" or joined_lobby.is_owner()):
 		init_result = EOS.Result.InvalidState
 	if init_result != EOS.Result.Success:
-		await joined_lobby._leave_async()
+		if joined_lobby.is_valid():
+			await joined_lobby._leave_async()
+		else:
+			var leave_opts: EOS.Lobby.LeaveLobbyOptions = EOS.Lobby.LeaveLobbyOptions.new()
+			leave_opts.lobby_id = ret.lobby_id
+			await EOS.Lobby.LobbyInterface.leave_lobby(leave_opts).completed
 		return _fail(operation, init_result, report)
 
 	var peer: EOSGMultiplayerPeer = EOSGMultiplayerPeer.new()

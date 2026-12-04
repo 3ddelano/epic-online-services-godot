@@ -120,10 +120,9 @@ func is_valid() -> bool:
 	return lobby_id != ""
 
 
-## Check whether a user is the lobby owner
-## By default it will check the current logged in user
+## Returns [code]true[/code] if [param product_user_id] owns the lobby. By default it checks the local player, so it is [code]false[/code] when nobody is logged in.
 func is_owner(product_user_id: String = HAuth.product_user_id) -> bool:
-	return owner_product_user_id == product_user_id
+	return product_user_id != "" and owner_product_user_id == product_user_id
 
 
 ## Returns a [HLobbyMember] based on product user id or null
@@ -150,7 +149,7 @@ func get_owner() -> HLobbyMember:
 	return null
 
 
-## Intialize the lobby from a lobby_id. Returns true if it worked
+## Fill the lobby from [param p_lobby_id], a lobby the local player is in. Returns [code]true[/code] if it worked; on failure the lobby is left as it was.
 func init_from_id(p_lobby_id: String) -> bool:
 	return HUtil._report_result(self, "HLobby.init_from_id", _init_from_id(p_lobby_id))
 
@@ -335,9 +334,7 @@ func rtc_send_data_raw(data: PackedByteArray) -> bool:
 
 func _init_from_id(p_lobby_id: String) -> EOS.Result:
 	_log.debug("Initializing from lobby id: %s" % p_lobby_id)
-	lobby_id = p_lobby_id
-
-	var res: EOS.Result = _copy_lobby_data()
+	var res: EOS.Result = _copy_lobby_data(p_lobby_id)
 
 	if is_valid() and get_current_member() and not _connected_to_lobby_events:
 		_connected_to_lobby_events = true
@@ -482,7 +479,7 @@ func _update_async() -> EOS.Result:
 	if member:
 		_clear_sent_attribute_changes(member._attributes_to_add, member._attributes_to_remove, sent_member_attributes, sent_member_removals)
 
-	_copy_lobby_data()
+	_copy_lobby_data(lobby_id)
 	lobby_updated.emit()
 
 	return EOS.Result.Success
@@ -551,9 +548,9 @@ func _rtc_send_data_raw(data: PackedByteArray) -> EOS.Result:
 	return EOS.RTCData.RTCDataInterface.send_data(opts)
 
 
-func _copy_lobby_data() -> EOS.Result:
+func _copy_lobby_data(p_lobby_id: String) -> EOS.Result:
 	var copy_opts := EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
-	copy_opts.lobby_id = lobby_id
+	copy_opts.lobby_id = p_lobby_id
 	var copy_ret: Dictionary = EOS.Lobby.LobbyInterface.copy_lobby_details_handle(copy_opts)
 
 	if not EOS.is_success(copy_ret):
@@ -655,7 +652,7 @@ func _on_lobby_update_received(data: Dictionary) -> void:
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	_log.verbose("Got lobby update: lobby_id=%s" % lobby_id)
-	_copy_lobby_data()
+	_copy_lobby_data(lobby_id)
 	lobby_updated.emit()
 
 
@@ -663,7 +660,7 @@ func _on_lobby_interface_lobby_member_update_received(data: Dictionary) -> void:
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	_log.verbose("Got lobby member update: lobby_id=%s" % lobby_id)
-	_copy_lobby_data()
+	_copy_lobby_data(lobby_id)
 	lobby_updated.emit()
 
 
@@ -684,7 +681,7 @@ func _on_lobby_member_status_received(data: Dictionary) -> void:
 		left.emit(_LEAVE_REASONS[status])
 		return
 
-	_copy_lobby_data()
+	_copy_lobby_data(lobby_id)
 	lobby_updated.emit()
 
 	if status == EOS.Lobby.LobbyMemberStatus.Promoted:
