@@ -243,7 +243,7 @@ last_login_time: int - unix timestamp when the user last logged in or -1
 ### get_external_accounts_async {#get_external_accounts_async}
 
 ```gdscript
-func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array
+func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array[Dictionary]
 ```
 
 Get all external accounts linked with Epic Games Services<br /> Returns a `Dictionary` with same keys as [`get_external_account_by_type_async()`](#get_external_account_by_type_async)<br />
@@ -251,7 +251,7 @@ Get all external accounts linked with Epic Games Services<br /> Returns a `Dicti
 ### get_product_user_info_async {#get_product_user_info_async}
 
 ```gdscript
-func get_product_user_info_async(p_product_user_id: String = product_user_id)
+func get_product_user_info_async(p_product_user_id: String = product_user_id) -> Dictionary
 ```
 
 Get the external account linked with Epic Game Services that the user most recently logged in with.<br /> Returns a `Dictionary` with same keys as [`get_external_account_by_type_async()`](#get_external_account_by_type_async)

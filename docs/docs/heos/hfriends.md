@@ -32,7 +32,7 @@ The local user's friend list as user info `Dictionary`s, the same entries [`get_
 ### get_friends_async {#get_friends_async}
 
 ```gdscript
-func get_friends_async() -> Array
+func get_friends_async() -> Array[Dictionary]
 ```
 
 Returns an `Array` of user info `Dictionary` representing all the user's friends, in the SDK's friend order, and stores it in [`friends`](#friends). The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out. See [`HAuth.get_user_info_async()`](./hauth.md#get_user_info_async) for the return type of user info

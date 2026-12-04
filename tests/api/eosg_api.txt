@@ -1513,20 +1513,20 @@ func HAchievementData.get_display_name() -> String
 func HAchievementData.get_icon_url() -> String
 func HAchievementData.is_unlocked() -> bool
 func HAchievementData.update_stat(p_stat: Dictionary) -> void
-func HLobby.add_attribute(key: String, value: Variant, visibility: Variant = 0) -> bool
-func HLobby.add_current_member_attribute(key: String, value: Variant, visibility: Variant = 0) -> bool
+func HLobby.add_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = 0) -> bool
+func HLobby.add_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = 0) -> bool
 func HLobby.can_invite(p_product_user_id: String) -> bool
 func HLobby.destroy_async() -> bool
-func HLobby.get_attribute(key: String) -> Variant
+func HLobby.get_attribute(key: String) -> Dictionary
 func HLobby.get_attribute_value(key: String, default: Variant = null) -> Variant
 func HLobby.get_current_member() -> HLobbyMember
-func HLobby.get_current_member_attribute(key: String) -> Variant
+func HLobby.get_current_member_attribute(key: String) -> Dictionary
 func HLobby.get_current_member_attribute_value(key: String, default: Variant = null) -> Variant
 func HLobby.get_member_by_product_user_id(product_user_id: String) -> HLobbyMember
 func HLobby.get_owner() -> HLobbyMember
 func HLobby.init_from_id(p_lobby_id: String) -> bool
 func HLobby.invite_async(product_user_id: String) -> bool
-func HLobby.is_owner(product_user_id: Variant = null) -> bool
+func HLobby.is_owner(product_user_id: String = null) -> bool
 func HLobby.is_valid() -> bool
 func HLobby.leave_async() -> bool
 func HLobby.remove_attribute(key: String) -> bool
@@ -1536,7 +1536,7 @@ func HLobby.rtc_send_data_raw(data: PackedByteArray) -> bool
 func HLobby.set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = 0) -> bool
 func HLobby.set_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = 0) -> bool
 func HLobby.update_async() -> bool
-func HLobbyMember.get_attribute(key: String) -> Variant
+func HLobbyMember.get_attribute(key: String) -> Dictionary
 func HLobbyMember.get_attribute_value(key: String, default: Variant = null) -> Variant
 func HLobbyMember.get_lobby() -> HLobby
 func HLobbyMember.is_hard_muted() -> bool
@@ -2008,7 +2008,7 @@ func heos/hauth.gd.delete_device_id_async() -> bool
 func heos/hauth.gd.delete_persistent_auth_async(refresh_token: String = "") -> bool
 func heos/hauth.gd.get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = null) -> Dictionary
 func heos/hauth.gd.get_external_accounts_async(p_product_user_id: String = null) -> Array
-func heos/hauth.gd.get_product_user_info_async(p_product_user_id: String = null) -> Variant
+func heos/hauth.gd.get_product_user_info_async(p_product_user_id: String = null) -> Dictionary
 func heos/hauth.gd.get_user_info_async(p_epic_account_id: String = null) -> Dictionary
 func heos/hauth.gd.has_epic_account() -> bool
 func heos/hauth.gd.is_logged_in() -> bool
@@ -2030,17 +2030,17 @@ func heos/hleaderboards.gd.get_leaderboard_records_async(leaderboard_id: String,
 func heos/hleaderboards.gd.get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -> HLeaderboardRecord
 func heos/hleaderboards.gd.get_user_scores_async(leaderboard_id: String, product_user_ids: Array = null) -> Array
 func heos/hlobbies.gd.create_lobby_async(settings: Variant = null) -> HLobby
-func heos/hlobbies.gd.create_search(opts: RefCounted) -> Variant
+func heos/hlobbies.gd.create_search(opts: RefCounted) -> EOSGLobbySearch
 func heos/hlobbies.gd.get_lobby_by_invite_id(invite_id: String) -> HLobby
-func heos/hlobbies.gd.join_async(lobby: HLobby) -> Variant
+func heos/hlobbies.gd.join_async(lobby: HLobby) -> HLobby
 func heos/hlobbies.gd.join_by_id_async(lobby_id: String) -> HLobby
 func heos/hlobbies.gd.join_by_invite_async(invite_id: String) -> HLobby
-func heos/hlobbies.gd.query_invites_async() -> Variant
-func heos/hlobbies.gd.search_async(lobby_search: EOSGLobbySearch) -> Variant
-func heos/hlobbies.gd.search_by_attribute_async(attributes: Variant) -> Variant
-func heos/hlobbies.gd.search_by_bucket_id_async(bucket_id: String) -> Variant
-func heos/hlobbies.gd.search_by_lobby_id_async(lobby_id: String) -> Variant
-func heos/hlobbies.gd.search_by_product_user_id_async(product_user_id: String) -> Variant
+func heos/hlobbies.gd.query_invites_async() -> Array
+func heos/hlobbies.gd.search_async(lobby_search: EOSGLobbySearch) -> Array
+func heos/hlobbies.gd.search_by_attribute_async(attributes: Variant) -> Array
+func heos/hlobbies.gd.search_by_bucket_id_async(bucket_id: String) -> Array
+func heos/hlobbies.gd.search_by_lobby_id_async(lobby_id: String) -> Array
+func heos/hlobbies.gd.search_by_product_user_id_async(product_user_id: String) -> Array
 func heos/hmultiplayer.gd.get_peer_display_name(peer_id: int) -> String
 func heos/hmultiplayer.gd.get_peer_ids() -> Array
 func heos/hmultiplayer.gd.get_peer_user_id(peer_id: int) -> String
@@ -2051,7 +2051,7 @@ func heos/hmultiplayer.gd.join_async(target: Variant = null) -> bool
 func heos/hmultiplayer.gd.leave_async() -> bool
 func heos/hmultiplayer.gd.quick_join_async(settings: Dictionary = null) -> bool
 func heos/hp2p.gd.get_nat_type_async() -> EOS.P2P.NATType
-func heos/hp2p.gd.get_packet_queue_info() -> Variant
+func heos/hp2p.gd.get_packet_queue_info() -> Dictionary
 func heos/hp2p.gd.get_port_range() -> Dictionary
 func heos/hp2p.gd.get_relay_control() -> EOS.P2P.RelayControl
 func heos/hp2p.gd.set_packet_queue_size(incoming_packet_queue_max_size_bytes: int, outgoing_packet_queue_max_size_bytes: int) -> bool
@@ -2071,13 +2071,13 @@ func heos/hpresence.gd.set_status_async(status: EOS.Presence.Status) -> bool
 func heos/hsessions.gd.create_search(opts: RefCounted) -> EOSGSessionSearch
 func heos/hsessions.gd.create_session(opts: RefCounted) -> EOSGSessionModification
 func heos/hsessions.gd.get_active_session(p_session_name: String) -> EOSGActiveSession
-func heos/hsessions.gd.join_async(session: EOSGSessionDetails, session_name: String, presence_enabled: Variant = false) -> bool
-func heos/hsessions.gd.search_async(session_search: EOSGSessionSearch) -> Variant
-func heos/hsessions.gd.search_by_attribute_async(attributes: Variant) -> Variant
+func heos/hsessions.gd.join_async(session: EOSGSessionDetails, session_name: String, presence_enabled: bool = false) -> bool
+func heos/hsessions.gd.search_async(session_search: EOSGSessionSearch) -> Array
+func heos/hsessions.gd.search_by_attribute_async(attributes: Variant) -> Array
 func heos/hsessions.gd.update_session_async(p_session: EOSGSessionModification) -> bool
 func heos/hstats.gd.get_stats_async(product_user_id: String = "", stat_names: Array = null) -> Array
 func heos/hstats.gd.ingest_async(stats: Dictionary) -> bool
-func heos/hstats.gd.ingest_stat_async(stat_name: String, _ingest_amount: int) -> bool
+func heos/hstats.gd.ingest_stat_async(stat_name: String, ingest_amount: int) -> bool
 func heos/hstorage.gd.copy_async(source_file_name: String, destination_file_name: String) -> bool
 func heos/hstorage.gd.delete_async(file_name: String) -> bool
 func heos/hstorage.gd.exists_async(file_name: String) -> bool
@@ -2648,7 +2648,7 @@ static func EOSGMultiplayerPeer.get_local_user_id() -> String
 static func HCredentials.from_project_settings() -> HCredentials
 static func HLeaderboardRecord.from_record(p_leaderboard_id: String, record: Dictionary) -> HLeaderboardRecord
 static func HLeaderboardUserScore.from_user_score(p_leaderboard_id: String, p_stat_name: String, user_score: Dictionary) -> HLeaderboardUserScore
-static func HLobby.make_attribute(key: String, value: Variant, visibility: Variant = 0) -> Dictionary
+static func HLobby.make_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = 0) -> Dictionary
 static func HLog.logger(clazz_name: String) -> RefCounted
 static func HPresenceInfo.from_presence(presence: Dictionary) -> HPresenceInfo
 static func HStorageFile.from_metadata(metadata: Dictionary) -> HStorageFile
@@ -3429,7 +3429,7 @@ var HAchievementData.locked_description: String
 var HAchievementData.locked_display_name: String
 var HAchievementData.locked_icon_url: String
 var HAchievementData.progress: float
-var HAchievementData.stats: Variant
+var HAchievementData.stats: Array
 var HAchievementData.unlock_time: int
 var HAchievementData.unlocked_description: String
 var HAchievementData.unlocked_display_name: String
@@ -3455,7 +3455,7 @@ var HLobby.allow_host_migration: bool
 var HLobby.allow_invites: bool
 var HLobby.allow_join_by_id: bool
 var HLobby.allowed_platform_ids: Array
-var HLobby.attributes: Variant
+var HLobby.attributes: Array
 var HLobby.available_slots: int
 var HLobby.bucket_id: String
 var HLobby.last_result: EOS.Result
@@ -3469,12 +3469,12 @@ var HLobby.rejoin_after_kick_requires_invite: bool
 var HLobby.rtc_room_connected: bool
 var HLobby.rtc_room_enabled: bool
 var HLobby.rtc_room_name: String
-var HLobbyMember.attributes: Variant
+var HLobbyMember.attributes: Array
 var HLobbyMember.display_name: String
 var HLobbyMember.epic_account_id: String
 var HLobbyMember.last_result: EOS.Result
 var HLobbyMember.product_user_id: String
-var HLobbyMember.rtc_state: Variant
+var HLobbyMember.rtc_state: Dictionary
 var HLog.HEOSLogger.clazz_name: String
 var HLogMessage.category: String
 var HLogMessage.level: EOS.Logging.LogLevel
@@ -3507,9 +3507,9 @@ var heos/hfriends.gd.friends: Array
 var heos/hfriends.gd.last_result: EOS.Result
 var heos/hleaderboards.gd.last_result: EOS.Result
 var heos/hlobbies.gd.last_result: EOS.Result
-var heos/hlobbies.gd.local_rtc_options: Variant
-var heos/hlobbies.gd.max_search_results: Variant
-var heos/hlobbies.gd.presence_enabled: Variant
+var heos/hlobbies.gd.local_rtc_options: Dictionary
+var heos/hlobbies.gd.max_search_results: int
+var heos/hlobbies.gd.presence_enabled: bool
 var heos/hmultiplayer.gd.display_name: String
 var heos/hmultiplayer.gd.enet_port: int
 var heos/hmultiplayer.gd.eos_socket_name: String
@@ -3524,12 +3524,12 @@ var heos/hplatform.gd.is_server: bool
 var heos/hplatform.gd.last_result: EOS.Result
 var heos/hplatform.gd.override_country_code: String
 var heos/hplatform.gd.override_locale_code: String
-var heos/hplatform.gd.rtc_options_background_mode: Variant
-var heos/hplatform.gd.task_network_timeout_seconds: Variant
+var heos/hplatform.gd.rtc_options_background_mode: EOS.Platform.RTCBackgroundMode
+var heos/hplatform.gd.task_network_timeout_seconds: float
 var heos/hplatform.gd.tick_budget_in_milliseconds: int
 var heos/hpresence.gd.last_result: EOS.Result
 var heos/hsessions.gd.last_result: EOS.Result
-var heos/hsessions.gd.max_search_results: Variant
+var heos/hsessions.gd.max_search_results: int
 var heos/hstats.gd.last_result: EOS.Result
 var heos/hstorage.gd.chunk_length_bytes: int
 var heos/hstorage.gd.last_result: EOS.Result

@@ -23,7 +23,7 @@ var chunk_length_bytes: int = 64 * 1024
 
 #region Private vars
 
-var _log = HLog.logger("HStorage")
+var _log := HLog.logger("HStorage")
 
 #endregion
 

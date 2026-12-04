@@ -41,7 +41,7 @@ var presence_enabled: bool
 var allow_host_migration: bool
 
 ## [Array] of [Dictionary] having {"key": String, "value": Variant, "visibility": [enum EOS.Lobby.LobbyAttributeVisibility] }
-var attributes = []
+var attributes: Array[Dictionary] = []
 
 var rtc_room_enabled: bool
 var rtc_room_name: String
@@ -56,19 +56,19 @@ var allowed_platform_ids: Array
 
 #region Private vars
 
-var _log = HLog.logger("HLobby")
+var _log := HLog.logger("HLobby")
 
 var _attributes_to_add: Dictionary = {}
 var _attributes_to_remove: Array[String] = []
 var _lobby_details: EOSGLobbyDetails
 
-var _connected_to_lobby_events = false
-var _connected_to_rtc_events = false
-var _notif_rtc_parti_status_changed = EOS.NotificationIdInvalid
-var _notif_rtc_audio_parti_updated = EOS.NotificationIdInvalid
-var _notif_rtc_data_parti_updated = EOS.NotificationIdInvalid
-var _notif_rtc_data_data_received = EOS.NotificationIdInvalid
-var _rtc_states_before_member_join = {}
+var _connected_to_lobby_events := false
+var _connected_to_rtc_events := false
+var _notif_rtc_parti_status_changed: int = EOS.NotificationIdInvalid
+var _notif_rtc_audio_parti_updated: int = EOS.NotificationIdInvalid
+var _notif_rtc_data_parti_updated: int = EOS.NotificationIdInvalid
+var _notif_rtc_data_data_received: int = EOS.NotificationIdInvalid
+var _rtc_states_before_member_join: Dictionary = {}
 
 #endregion
 
@@ -95,7 +95,7 @@ func is_valid() -> bool:
 
 ## Check whether a user is the lobby owner
 ## By default it will check the current logged in user
-func is_owner(product_user_id = HAuth.product_user_id) -> bool:
+func is_owner(product_user_id: String = HAuth.product_user_id) -> bool:
 	return owner_product_user_id == product_user_id
 
 
@@ -130,8 +130,8 @@ func init_from_id(p_lobby_id: String) -> bool:
 
 ## Returns the lobby attribute [param key] as a [Dictionary] with [code]key[/code], [code]value[/code] and [code]visibility[/code], or an empty [Dictionary] if the lobby has none.[br]
 ## Keys are case-insensitive: EOS sends them to other players in upper case, so [code]"map"[/code] arrives as [code]"MAP"[/code].
-func get_attribute(key: String):
-	for attr in attributes:
+func get_attribute(key: String) -> Dictionary:
+	for attr: Dictionary in attributes:
 		if attr.key.nocasecmp_to(key) == 0:
 			return attr
 	return {}
@@ -168,13 +168,13 @@ func remove_attribute(key: String) -> bool:
 
 
 ## Same as [method set_attribute], kept for existing code
-func add_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
+func add_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
 	return set_attribute(key, value, visibility)
 
 
 ## Returns the local member's attribute [param key] as a [Dictionary], or an empty [Dictionary] if not found
-func get_current_member_attribute(key: String):
-	var member = get_current_member()
+func get_current_member_attribute(key: String) -> Dictionary:
+	var member: HLobbyMember = get_current_member()
 	if not member:
 		return {}
 	return member.get_attribute(key)
@@ -183,7 +183,7 @@ func get_current_member_attribute(key: String):
 ## Returns the value of the local member's attribute [param key], or [param default] if it has none.[br]
 ## A change made with [method set_current_member_attribute] or [method remove_current_member_attribute] shows here after [method update_async].
 func get_current_member_attribute_value(key: String, default: Variant = null) -> Variant:
-	var member = get_current_member()
+	var member: HLobbyMember = get_current_member()
 	if not member:
 		return default
 	return member.get_attribute_value(key, default)
@@ -193,7 +193,7 @@ func get_current_member_attribute_value(key: String, default: Variant = null) ->
 ## [param value] is a [bool], [int], [float] or [String]. Call [method update_async] to send the change.[br]
 ## Returns [code]false[/code] if the local user is not in the lobby, [param key] is empty or [param value] has another type
 func set_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
-	var member = get_current_member()
+	var member: HLobbyMember = get_current_member()
 	if not member:
 		return false
 	var attr := _checked_attribute(key, value, visibility)
@@ -207,7 +207,7 @@ func set_current_member_attribute(key: String, value: Variant, visibility: EOS.L
 ## Remove the local member's attribute [param key]. Call [method update_async] to send the change.[br]
 ## Returns [code]false[/code] if the local user is not in the lobby or [param key] is empty
 func remove_current_member_attribute(key: String) -> bool:
-	var member = get_current_member()
+	var member: HLobbyMember = get_current_member()
 	if not member or key.is_empty():
 		return false
 	member._attributes_to_add.erase(key.to_upper())
@@ -217,12 +217,12 @@ func remove_current_member_attribute(key: String) -> bool:
 
 
 ## Same as [method set_current_member_attribute], kept for existing code
-func add_current_member_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
+func add_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
 	return set_current_member_attribute(key, value, visibility)
 
 
 ## Helper function to create an attribute with key, value and visibility
-static func make_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> Dictionary:
+static func make_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> Dictionary:
 	return {
 		key = key,
 		value = value,
@@ -259,8 +259,7 @@ func can_invite(p_product_user_id: String) -> bool:
 	if (not allow_invites) or (not available_slots) or (members.size() >= max_members):
 		return false
 	
-	var mem = get_member_by_product_user_id(p_product_user_id)
-	if mem:
+	if get_member_by_product_user_id(p_product_user_id):
 		return false
 	
 	return true
@@ -334,9 +333,9 @@ func _leave_async() -> EOS.Result:
 		return EOS.Result.InvalidState
 
 	_log.debug("Leaving lobby: lobby_id=%s" % lobby_id)
-	var opts = EOS.Lobby.LeaveLobbyOptions.new()
+	var opts := EOS.Lobby.LeaveLobbyOptions.new()
 	opts.lobby_id = lobby_id
-	var ret = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
+	var ret: Dictionary = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
 		return ret.result_code
@@ -355,9 +354,9 @@ func _destroy_async() -> EOS.Result:
 		return EOS.Result.LobbyNotOwner
 
 	_log.debug("Destroying lobby: lobby_id=%s" % lobby_id)
-	var opts = EOS.Lobby.DestroyLobbyOptions.new()
+	var opts := EOS.Lobby.DestroyLobbyOptions.new()
 	opts.lobby_id = lobby_id
-	var ret = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
+	var ret: Dictionary = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
 		return ret.result_code
@@ -376,10 +375,10 @@ func _update_async() -> EOS.Result:
 		_log.error("Cannot update invalid lobby")
 		return EOS.Result.InvalidState
 
-	var opts = EOS.Lobby.UpdateLobbyModificationOptions.new()
+	var opts := EOS.Lobby.UpdateLobbyModificationOptions.new()
 	opts.lobby_id = lobby_id
 
-	var lobby_mod_ret = EOS.Lobby.LobbyInterface.update_lobby_modification(opts)
+	var lobby_mod_ret: Dictionary = EOS.Lobby.LobbyInterface.update_lobby_modification(opts)
 	if not EOS.is_success(lobby_mod_ret):
 		_log.error("Failed to create lobby modification: result_code=%s" % EOS.result_str(lobby_mod_ret))
 		return lobby_mod_ret.result_code
@@ -397,35 +396,35 @@ func _update_async() -> EOS.Result:
 		if allowed_platform_ids.size() > 0:
 			var platform_ids_opts := EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions.new()
 			platform_ids_opts.allowed_platform_ids = allowed_platform_ids
-			var set_allowed_platform_ids_ret = lobby_mod.set_allowed_platform_ids(platform_ids_opts)
+			var set_allowed_platform_ids_ret: EOS.Result = lobby_mod.set_allowed_platform_ids(platform_ids_opts)
 			if not EOS.is_success(set_allowed_platform_ids_ret):
 				_log.error("Failed to set allowed platform ids on lobby modification: result_code=%s" % EOS.result_str(set_allowed_platform_ids_ret))
 				return set_allowed_platform_ids_ret
 
 		var bucket_opts := EOS.Lobby.LobbyModificationSetBucketIdOptions.new()
 		bucket_opts.bucket_id = bucket_id
-		var set_bucket_ret = lobby_mod.set_bucket_id(bucket_opts)
+		var set_bucket_ret: EOS.Result = lobby_mod.set_bucket_id(bucket_opts)
 		if not EOS.is_success(set_bucket_ret):
 			_log.error("Failed to set bucket id on lobby modification: result_code=%s" % EOS.result_str(set_bucket_ret))
 			return set_bucket_ret
 
 		var invites_opts := EOS.Lobby.LobbyModificationSetInvitesAllowedOptions.new()
 		invites_opts.invites_allowed = allow_invites
-		var set_invites_allowed_ret = lobby_mod.set_invites_allowed(invites_opts)
+		var set_invites_allowed_ret: EOS.Result = lobby_mod.set_invites_allowed(invites_opts)
 		if not EOS.is_success(set_invites_allowed_ret):
 			_log.error("Failed to set invites allowed on lobby modification: result_code=%s" % EOS.result_str(set_invites_allowed_ret))
 			return set_invites_allowed_ret
 
 		var max_members_opts := EOS.Lobby.LobbyModificationSetMaxMembersOptions.new()
 		max_members_opts.max_members = max_members
-		var set_max_members_ret = lobby_mod.set_max_members(max_members_opts)
+		var set_max_members_ret: EOS.Result = lobby_mod.set_max_members(max_members_opts)
 		if not EOS.is_success(set_max_members_ret):
 			_log.error("Failed to set max members on lobby modification: result_code=%s" % EOS.result_str(set_max_members_ret))
 			return set_max_members_ret
 		
 		var perm_opts := EOS.Lobby.LobbyModificationSetPermissionLevelOptions.new()
 		perm_opts.permission_level = permission_level
-		var set_perm_ret = lobby_mod.set_permission_level(perm_opts)
+		var set_perm_ret: EOS.Result = lobby_mod.set_permission_level(perm_opts)
 		if not EOS.is_success(set_perm_ret):
 			_log.error("Failed to set permission level on lobby modification: result_code=%s" % EOS.result_str(set_perm_ret))
 			return set_perm_ret
@@ -441,9 +440,9 @@ func _update_async() -> EOS.Result:
 		sent_member_removals = member._attributes_to_remove.duplicate()
 		_apply_attribute_changes(lobby_mod, member.attributes, sent_member_attributes, sent_member_removals, true)
 
-	var update_opts = EOS.Lobby.UpdateLobbyOptions.new()
+	var update_opts := EOS.Lobby.UpdateLobbyOptions.new()
 	update_opts.lobby_modification = lobby_mod
-	var update_ret = await EOS.Lobby.LobbyInterface.update_lobby(update_opts).completed
+	var update_ret: Dictionary = await EOS.Lobby.LobbyInterface.update_lobby(update_opts).completed
 	if not EOS.is_success(update_ret):
 		_log.error("Failed to update lobby: result_code=%s. lobby_id=%s" % [EOS.result_str(update_ret), lobby_id])
 		return update_ret.result_code
@@ -470,18 +469,18 @@ static func _checked_attribute(key: String, value: Variant, visibility: EOS.Lobb
 	return make_attribute(key, value, visibility)
 
 
-func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array, to_add: Dictionary, to_remove: Array[String], for_member: bool) -> void:
+func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array[Dictionary], to_add: Dictionary, to_remove: Array[String], for_member: bool) -> void:
 	var changes: Array = []
 	var current_keys: Array[String] = []
-	for attr in current:
+	for attr: Dictionary in current:
 		var upper_key: String = attr.key.to_upper()
 		current_keys.append(upper_key)
 		if not to_add.has(upper_key) and not upper_key in to_remove:
 			changes.append(attr)
 	changes.append_array(to_add.values())
 
-	for attr in changes:
-		var add_opts
+	for attr: Dictionary in changes:
+		var add_opts: Variant
 		if for_member:
 			add_opts = EOS.Lobby.LobbyModificationAddMemberAttributeOptions.new()
 		else:
@@ -490,43 +489,43 @@ func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array, 
 		add_opts.value = attr.value
 		add_opts.value_type = HUtil._attribute_type(attr.value)
 		add_opts.visibility = attr.visibility
-		var add_ret = lobby_mod.add_member_attribute(add_opts) if for_member else lobby_mod.add_attribute(add_opts)
+		var add_ret: EOS.Result = lobby_mod.add_member_attribute(add_opts) if for_member else lobby_mod.add_attribute(add_opts)
 		if not EOS.is_success(add_ret):
 			_log.error("Failed to add attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s, member=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility, for_member])
 
-	for key in to_remove:
+	for key: String in to_remove:
 		if not key in current_keys:
 			continue
-		var remove_opts
+		var remove_opts: Variant
 		if for_member:
 			remove_opts = EOS.Lobby.LobbyModificationRemoveMemberAttributeOptions.new()
 		else:
 			remove_opts = EOS.Lobby.LobbyModificationRemoveAttributeOptions.new()
 		remove_opts.key = key
-		var remove_ret = lobby_mod.remove_member_attribute(remove_opts) if for_member else lobby_mod.remove_attribute(remove_opts)
+		var remove_ret: EOS.Result = lobby_mod.remove_member_attribute(remove_opts) if for_member else lobby_mod.remove_attribute(remove_opts)
 		if not EOS.is_success(remove_ret):
 			_log.error("Failed to remove attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, member=%s" % [EOS.result_str(remove_ret), key, for_member])
 
 
 static func _clear_sent_attribute_changes(to_add: Dictionary, to_remove: Array[String], sent: Dictionary, sent_removals: Array[String]) -> void:
-	for key in sent:
+	for key: String in sent:
 		if to_add.get(key) == sent[key]:
 			to_add.erase(key)
-	for key in sent_removals:
+	for key: String in sent_removals:
 		to_remove.erase(key)
 
 
 func _rtc_send_data_raw(data: PackedByteArray) -> EOS.Result:
-	var opts = EOS.RTCData.SendDataOptions.new()
+	var opts := EOS.RTCData.SendDataOptions.new()
 	opts.room_name = rtc_room_name
 	opts.data = data
 	return EOS.RTCData.RTCDataInterface.send_data(opts)
 
 
 func _copy_lobby_data() -> EOS.Result:
-	var copy_opts = EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
+	var copy_opts := EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
 	copy_opts.lobby_id = lobby_id
-	var copy_ret = EOS.Lobby.LobbyInterface.copy_lobby_details_handle(copy_opts)
+	var copy_ret: Dictionary = EOS.Lobby.LobbyInterface.copy_lobby_details_handle(copy_opts)
 
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy lobby details: result_code=%s" % EOS.result_str(copy_ret))
@@ -539,7 +538,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 	_log.debug("Initializing from EOSGLobbyDetails")
 
 	_lobby_details = lobby_details
-	var copy_ret = lobby_details.copy_info()
+	var copy_ret: Dictionary = lobby_details.copy_info()
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy lobby info: result_code=%s" % EOS.result_str(copy_ret))
 		return copy_ret.result_code
@@ -560,35 +559,37 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 	HUtil._check_diff_and_set(self, "presence_enabled", details.presence_enabled)
 	HUtil._check_diff_and_set(self, "allowed_platform_ids", details.allowed_platform_ids)
 
-	var attr_count = lobby_details.get_attribute_count()
-	var orig_attributes = attributes.duplicate(true)
+	var attr_count: int = lobby_details.get_attribute_count()
+	var orig_attributes: Array[Dictionary] = attributes.duplicate(true)
 	attributes = []
-	for attr_idx in attr_count:
+	for attr_idx: int in attr_count:
 		var copy_attr_opts := EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions.new()
 		copy_attr_opts.attr_index = attr_idx
-		var copy_attr_ret = lobby_details.copy_attribute_by_index(copy_attr_opts)
+		var copy_attr_ret: Dictionary = lobby_details.copy_attribute_by_index(copy_attr_opts)
 		if not EOS.is_success(copy_attr_ret):
 			_log.error("Failed to copy EOSGLobbyDetails attribute by index: result_code=%s" % EOS.result_str(copy_attr_ret))
 			continue
-		var attr = copy_attr_ret.attribute
-		attr = make_attribute(attr.data.key, attr.data.value, attr.visibility)
-		attributes.append(attr)
+		var attr: Dictionary = copy_attr_ret.attribute
+		attributes.append(make_attribute(attr.data.key, attr.data.value, attr.visibility))
 	
 	HUtil._check_attr_diff(orig_attributes, attributes, "lobby")
 
-	var members_count = lobby_details.get_member_count()
-	var old_members = members.duplicate()
+	var members_count: int = lobby_details.get_member_count()
+	var old_members: Array[HLobbyMember] = members.duplicate()
 	
 	members = []
-	for member_idx in members_count:
+	for member_idx: int in members_count:
 		var member_opts := EOS.Lobby.LobbyDetailsGetMemberByIndexOptions.new()
 		member_opts.member_index = member_idx
-		var member_product_user_id = lobby_details.get_member_by_index(member_opts)
+		var member_product_user_id: String = lobby_details.get_member_by_index(member_opts)
 		
-		var member = old_members.filter(func(m): return m.product_user_id == member_product_user_id)
-		if member.size() > 0:
+		var member: HLobbyMember = null
+		for old_member: HLobbyMember in old_members:
+			if old_member.product_user_id == member_product_user_id:
+				member = old_member
+				break
+		if member:
 			_log.verbose("Updating existing lobby member")
-			member = member[0]
 		else:
 			_log.verbose("Creating new lobby member")
 			member = HLobbyMember.new(self)
@@ -600,19 +601,19 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 
 		var mem_attr_count_opts := EOS.Lobby.LobbyDetailsGetMemberAttributeCountOptions.new()
 		mem_attr_count_opts.target_user_id = member_product_user_id
-		var mem_attr_count = lobby_details.get_member_attribute_count(mem_attr_count_opts)
+		var mem_attr_count: int = lobby_details.get_member_attribute_count(mem_attr_count_opts)
 
-		var orig_mem_attr = member.attributes.duplicate(true)
+		var orig_mem_attr: Array[Dictionary] = member.attributes.duplicate(true)
 		member.attributes = []
-		for mem_attr_idx in mem_attr_count:
+		for mem_attr_idx: int in mem_attr_count:
 			var copy_mem_attr_opts := EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions.new()
 			copy_mem_attr_opts.target_user_id = member_product_user_id
 			copy_mem_attr_opts.attr_index = mem_attr_idx
-			var copy_mem_attr_ret = lobby_details.copy_member_attribute_by_index(copy_mem_attr_opts)
+			var copy_mem_attr_ret: Dictionary = lobby_details.copy_member_attribute_by_index(copy_mem_attr_opts)
 			if not EOS.is_success(copy_mem_attr_ret):
 				_log.error("Failed to copy EOSGLobbyDetails member attribute by index: result_code=%s" % EOS.result_str(copy_mem_attr_ret))
 				continue
-			var attr = copy_mem_attr_ret.attribute
+			var attr: Dictionary = copy_mem_attr_ret.attribute
 			member.attributes.append(make_attribute(attr.data.key, attr.data.value, attr.visibility))
 		HUtil._check_attr_diff(orig_mem_attr, member.attributes, "member:%s" % member.product_user_id)
 	
@@ -621,7 +622,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 	return EOS.Result.Success
 
 
-func _on_lobby_update_received(data: Dictionary):
+func _on_lobby_update_received(data: Dictionary) -> void:
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	_log.verbose("Got lobby update: lobby_id=%s" % lobby_id)
@@ -629,7 +630,7 @@ func _on_lobby_update_received(data: Dictionary):
 	lobby_updated.emit()
 
 
-func _on_lobby_interface_lobby_member_update_received(data: Dictionary):
+func _on_lobby_interface_lobby_member_update_received(data: Dictionary) -> void:
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	_log.verbose("Got lobby member update: lobby_id=%s" % lobby_id)
@@ -637,15 +638,15 @@ func _on_lobby_interface_lobby_member_update_received(data: Dictionary):
 	lobby_updated.emit()
 
 
-func _on_lobby_member_status_received(data: Dictionary):
+func _on_lobby_member_status_received(data: Dictionary) -> void:
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
-	var member_id = data.target_user_id
-	var status = data.current_status
+	var member_id: String = data.target_user_id
+	var status: EOS.Lobby.LobbyMemberStatus = data.current_status
 
 	_log.verbose("Got lobby member status: member_id=%s, status=%s" % [member_id, EOS.Lobby.LobbyMemberStatus.find_key(status)])
 
-	var update_lobby = true
+	var update_lobby := true
 	if HAuth.product_user_id == data.target_user_id:
 		if status == EOS.Lobby.LobbyMemberStatus.Closed or status == EOS.Lobby.LobbyMemberStatus.Kicked or status == EOS.Lobby.LobbyMemberStatus.Disconnected:
 			_log.debug("Kicked from lobby: lobby_id=%s" % lobby_id)
@@ -663,22 +664,22 @@ func _on_lobby_member_status_received(data: Dictionary):
 		lobby_owner_changed.emit()
 
 
-func _on_lobby_interface_rtc_room_connection_changed(data: Dictionary):
+func _on_lobby_interface_rtc_room_connection_changed(data: Dictionary) -> void:
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 	
 	if data.local_user_id != HAuth.product_user_id:
 		return
 
-	var new_rtc_room_connected = data.is_connected
-	var disconnect_reason = data.disconnect_reason
+	var new_rtc_room_connected: bool = data.is_connected
+	var disconnect_reason: EOS.Result = data.disconnect_reason
 	_log.debug("Lobby rtc room connection changed: lobby_id=%s, is_connected=%s, disconnect_reason=%s" % [lobby_id, new_rtc_room_connected, EOS.result_str(disconnect_reason)])
 
 	HUtil._check_diff_and_set(self, "rtc_room_connected", new_rtc_room_connected)
 
-	var mem = get_current_member()
+	var mem: HLobbyMember = get_current_member()
 	if mem:
-		var did_update = HUtil._check_diff_and_set_dict(mem.rtc_state, "is_in_rtc_room", new_rtc_room_connected, "member:" + mem.product_user_id)
+		var did_update: bool = HUtil._check_diff_and_set_dict(mem.rtc_state, "is_in_rtc_room", new_rtc_room_connected, "member:" + mem.product_user_id)
 		if not new_rtc_room_connected:
 			did_update = HUtil._check_diff_and_set_dict(mem.rtc_state, "is_talking", false, "member:" + mem.product_user_id) or did_update
 		if did_update:
@@ -687,7 +688,7 @@ func _on_lobby_interface_rtc_room_connection_changed(data: Dictionary):
 	lobby_updated.emit()
 
 
-func _on_lobby_interface_leave_lobby_requested(data: Dictionary):
+func _on_lobby_interface_leave_lobby_requested(data: Dictionary) -> void:
 	if not is_valid() or data.lobby_id != lobby_id:
 		return
 
@@ -695,30 +696,29 @@ func _on_lobby_interface_leave_lobby_requested(data: Dictionary):
 	leave_async()
 
 
-func _subscribe_rtc_events():
+func _subscribe_rtc_events() -> void:
 	if not is_valid() or not rtc_room_enabled:
 		return
 	
-	var mem = get_member_by_product_user_id(HAuth.product_user_id)
-	if mem == null:
+	if get_member_by_product_user_id(HAuth.product_user_id) == null:
 		return
 	
 	_log.verbose("Subscribing to rtc events")
 	
 	
-	var did_update = false
+	var did_update := false
 
-	var opts = EOS.Lobby.GetRTCRoomNameOptions.new()
+	var opts := EOS.Lobby.GetRTCRoomNameOptions.new()
 	opts.lobby_id = lobby_id
-	var ret = EOS.Lobby.LobbyInterface.get_rtc_room_name(opts)
+	var ret: Dictionary = EOS.Lobby.LobbyInterface.get_rtc_room_name(opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to get rtc room name: result_code=%s" % EOS.result_str(ret))
 	else:
 		did_update = HUtil._check_diff_and_set(self, "rtc_room_name", ret.rtc_room_name) or did_update
 	
-	var is_conn_opts = EOS.Lobby.IsRTCRoomConnectedOptions.new()
+	var is_conn_opts := EOS.Lobby.IsRTCRoomConnectedOptions.new()
 	is_conn_opts.lobby_id = lobby_id
-	var is_conn_ret = EOS.Lobby.LobbyInterface.is_rtc_room_connected(is_conn_opts)
+	var is_conn_ret: Dictionary = EOS.Lobby.LobbyInterface.is_rtc_room_connected(is_conn_opts)
 	if not EOS.is_success(is_conn_ret):
 		_log.error("Failed to get rtc room connection status: result_code=%s" % EOS.result_str(is_conn_ret))
 	else:
@@ -728,20 +728,20 @@ func _subscribe_rtc_events():
 	if rtc_room_name and not _connected_to_rtc_events:
 		_connected_to_rtc_events = true
 	
-		var notify_parti_status_opts = EOS.RTC.AddNotifyParticipantStatusChangedOptions.new()
+		var notify_parti_status_opts := EOS.RTC.AddNotifyParticipantStatusChangedOptions.new()
 		notify_parti_status_opts.room_name = rtc_room_name
 		_notif_rtc_parti_status_changed = EOS.RTC.RTCInterface.add_notify_participant_status_changed(notify_parti_status_opts)
 		
-		var notify_audio_parti_updated = EOS.RTCAudio.AddNotifyParticipantUpdatedOptions.new()
+		var notify_audio_parti_updated := EOS.RTCAudio.AddNotifyParticipantUpdatedOptions.new()
 		notify_audio_parti_updated.room_name = rtc_room_name
 		_notif_rtc_audio_parti_updated = EOS.RTCAudio.RTCAudioInterface.add_notify_participant_updated(notify_audio_parti_updated)
 
 
-		var notify_rtc_data_parti_updated = EOS.RTCData.AddNotifyParticipantUpdatedOptions.new()
+		var notify_rtc_data_parti_updated := EOS.RTCData.AddNotifyParticipantUpdatedOptions.new()
 		notify_rtc_data_parti_updated.room_name = rtc_room_name
 		_notif_rtc_data_parti_updated = EOS.RTCData.RTCDataInterface.add_notify_participant_updated(notify_rtc_data_parti_updated)
 
-		var notify_data_received_opts = EOS.RTCData.AddNotifyDataReceivedOptions.new()
+		var notify_data_received_opts := EOS.RTCData.AddNotifyDataReceivedOptions.new()
 		notify_data_received_opts.room_name = rtc_room_name
 		_notif_rtc_data_data_received = EOS.RTCData.RTCDataInterface.add_notify_data_received(notify_data_received_opts)
 		
@@ -749,16 +749,16 @@ func _subscribe_rtc_events():
 		lobby_updated.emit()
 
 
-func _on_rtc_interface_participant_status_changed(data: Dictionary):
+func _on_rtc_interface_participant_status_changed(data: Dictionary) -> void:
 	if not is_valid() or data.room_name != rtc_room_name:
 		return
 	
-	var participant_id = data.participant_id
-	var participant_status = data.participant_status
+	var participant_id: String = data.participant_id
+	var participant_status: EOS.RTC.RTCParticipantStatus = data.participant_status
 
-	var is_in_rtc_room = participant_status == EOS.RTC.RTCParticipantStatus.Joined
+	var is_in_rtc_room: bool = participant_status == EOS.RTC.RTCParticipantStatus.Joined
 
-	var mem = get_member_by_product_user_id(participant_id)
+	var mem: HLobbyMember = get_member_by_product_user_id(participant_id)
 	if not mem:
 		if is_in_rtc_room:
 			_log.verbose("Got rtc participant joined before lobby member joined: participant_id=%s" % participant_id)
@@ -773,18 +773,18 @@ func _on_rtc_interface_participant_status_changed(data: Dictionary):
 	lobby_updated.emit()
 
 
-func _on_rtc_audio_interface_participant_updated(data: Dictionary):
+func _on_rtc_audio_interface_participant_updated(data: Dictionary) -> void:
 	if not is_valid() or data.room_name != rtc_room_name:
 		return
 	
-	var participant_puid = data.participant_id
-	var audio_state = {is_talking = data.speaking}
+	var participant_puid: String = data.participant_id
+	var audio_state: Dictionary = {is_talking = data.speaking}
 	if participant_puid != HAuth.product_user_id:
 		audio_state.is_audio_output_disabled = data.audio_status != EOS.RTCAudio.RTCAudioStatus.Enabled
 	else:
 		audio_state.is_hard_muted = data.audio_status == EOS.RTCAudio.RTCAudioStatus.AdminDisabled
 
-	var mem = get_member_by_product_user_id(participant_puid)
+	var mem: HLobbyMember = get_member_by_product_user_id(participant_puid)
 	if mem == null:
 		if _rtc_states_before_member_join.has(participant_puid):
 			_log.verbose("Got rtc audio participant update before lobby member joined: participant_id=%s" % participant_puid)
@@ -793,8 +793,8 @@ func _on_rtc_audio_interface_participant_updated(data: Dictionary):
 			_log.verbose("Got rtc audio participant update for participant not in the rtc room: participant_id=%s" % participant_puid)
 		return
 
-	var did_change = false
-	for key in audio_state:
+	var did_change := false
+	for key: String in audio_state:
 		did_change = HUtil._check_diff_and_set_dict(mem.rtc_state, key, audio_state[key], "member:" + mem.product_user_id) or did_change
 
 	if did_change:
@@ -802,17 +802,17 @@ func _on_rtc_audio_interface_participant_updated(data: Dictionary):
 		lobby_updated.emit()
 
 
-func _on_rtc_data_interface_participant_updated(data: Dictionary):
+func _on_rtc_data_interface_participant_updated(data: Dictionary) -> void:
 	if not is_valid() or data.room_name != rtc_room_name:
 		return
 	
-	var participant_puid = data.participant_id
-	var data_status = data.data_status
+	var participant_puid: String = data.participant_id
+	var data_status: EOS.RTCData.RTCDataStatus = data.data_status
 
 	_log.debug("Got rtc data participant update: participant_id=%s, data_status=%s" % [participant_puid, EOS.RTCData.RTCDataStatus.find_key(data_status)])
 
 
-func _on_rtc_data_interface_data_received(p_data: Dictionary):
+func _on_rtc_data_interface_data_received(p_data: Dictionary) -> void:
 	if not is_valid() or p_data.room_name != rtc_room_name:
 		return
 	
@@ -843,7 +843,7 @@ func _disconnect_from_signals() -> void:
 	_rtc_states_before_member_join.clear()
 
 
-func _disconnect_signal_if_connected(p_obj, p_signal_name, p_callback):
+func _disconnect_signal_if_connected(p_obj: Object, p_signal_name: StringName, p_callback: Callable) -> void:
 	if p_obj.is_connected(p_signal_name, p_callback):
 		p_obj.disconnect(p_signal_name, p_callback)
 

@@ -24,7 +24,7 @@ Result of the last call on HStats that talked to EOS: `EOS.Result.Success` when 
 ### get_stats_async {#get_stats_async}
 
 ```gdscript
-func get_stats_async(product_user_id: String = "", stat_names: Array[String] = []) -> Array
+func get_stats_async(product_user_id: String = "", stat_names: Array[String] = []) -> Array[Dictionary]
 ```
 
 Returns an `Array` of stats for a player, or an empty `Array` on failure.<br /> `product_user_id` is the player to read; empty means the local player. Whether a game client can read another player's stats depends on the client policy in the Developer Portal.<br /> `stat_names` limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with `EOS.Result.NotFound`.<br /> Each stat has:
@@ -47,7 +47,7 @@ Ingest several stats for the local player in one request. Returns true if it wor
 ### ingest_stat_async {#ingest_stat_async}
 
 ```gdscript
-func ingest_stat_async(stat_name: String, _ingest_amount: int) -> bool
+func ingest_stat_async(stat_name: String, ingest_amount: int) -> bool
 ```
 
 Ingest a stat by the specified amount. Returns true if it worked

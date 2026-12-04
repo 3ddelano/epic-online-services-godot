@@ -25,7 +25,7 @@ var friends: Array[Dictionary] = []
 
 #region Private vars 
 
-var _log = HLog.logger("HFriends")
+var _log := HLog.logger("HFriends")
 
 #endregion
 
@@ -44,24 +44,24 @@ func _ready() -> void:
 ## Returns an [Array] of user info [Dictionary] representing all the user's friends, in the SDK's friend order, and stores it in [member friends].
 ## The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
 ## See [method HAuth.get_user_info_async] for the return type of user info
-func get_friends_async() -> Array:
+func get_friends_async() -> Array[Dictionary]:
 	_log.debug("Getting friends...")
 
-	var query_opts = EOS.Friends.QueryFriendsOptions.new()
-	var ret = await EOS.Friends.FriendsInterface.query_friends(query_opts).completed
+	var query_opts := EOS.Friends.QueryFriendsOptions.new()
+	var ret: Dictionary = await EOS.Friends.FriendsInterface.query_friends(query_opts).completed
 
 	if not EOS.is_success(ret):
 		_log.error("Failed to query friends: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HFriends.get_friends_async", ret.result_code)
 		return []
 	
-	var get_count_opts = EOS.Friends.GetFriendsCountOptions.new()
+	var get_count_opts := EOS.Friends.GetFriendsCountOptions.new()
 	var friends_count: int = EOS.Friends.FriendsInterface.get_friends_count(get_count_opts)
 
 	var friend_ids: Array[String] = []
 	var requests: Array[EOSGRequest] = []
 	for i: int in friends_count:
-		var opts = EOS.Friends.GetFriendAtIndexOptions.new()
+		var opts := EOS.Friends.GetFriendAtIndexOptions.new()
 		opts.index = i
 
 		var friend_epic_account_id: String = EOS.Friends.FriendsInterface.get_friend_at_index(opts)

@@ -19,9 +19,6 @@
     "# MIT License",
     "# https://github.com/3ddelano/epic-online-services-godot/"
   ],
-  "sample/addons/epic-online-services-godot/heos/hplatform.gd": [
-    "# float"
-  ],
   "sample/addons/epic-online-services-godot/plugin.gd": [
     "# Copyright (c) 2023-present Delano Lourenco",
     "# MIT License",
@@ -68,9 +65,5 @@
   "src/eosg_packet_peer_mediator.cpp": [
     "*************************************** * EOSGPacketPeerMediator * Author: Dallin Lovin aka LowFire ***************************************",
     "*************************************** * get_packet_count_from_remote_user * Parameters: * remote_user - The user to count packets for. * socket_id - The socket to count packets for. * Description: Counts the number of packets from the given remote user and for * the given socket. Returns the packet count. ***************************************"
-  ],
-  "tests/check_inferred_declarations.py": [
-    "# Godot 4.2 initially compiles autoloads before discovering global script",
-    "# classes. Let the editor build its class cache before checking diagnostics."
   ]
 }

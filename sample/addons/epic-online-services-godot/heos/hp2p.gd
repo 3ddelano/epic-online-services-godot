@@ -13,7 +13,7 @@ var last_result: EOS.Result = EOS.Result.Success
 
 #region Private vars 
 
-var _log = HLog.logger("HP2P")
+var _log := HLog.logger("HP2P")
 
 #endregion
 
@@ -24,8 +24,8 @@ var _log = HLog.logger("HP2P")
 ## Returns the current user's NAT type
 func get_nat_type_async() -> EOS.P2P.NATType:
 	_log.debug("Getting nat type...")
-	var opts = EOS.P2P.QueryNATTypeOptions.new()
-	var ret = await EOS.P2P.P2PInterface.query_nat_type(opts).completed
+	var opts := EOS.P2P.QueryNATTypeOptions.new()
+	var ret: Dictionary = await EOS.P2P.P2PInterface.query_nat_type(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to get nat type: %s" % EOS.result_str(ret))
 	else:
@@ -37,7 +37,7 @@ func get_nat_type_async() -> EOS.P2P.NATType:
 
 ## Get the current relay control setting
 func get_relay_control() -> EOS.P2P.RelayControl:
-	var ret = EOS.P2P.P2PInterface.get_relay_control()
+	var ret: Dictionary = EOS.P2P.P2PInterface.get_relay_control()
 	if not EOS.is_success(ret):
 		_log.error("Failed to get relay control: %s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HP2P.get_relay_control", ret.result_code)
@@ -49,7 +49,7 @@ func get_relay_control() -> EOS.P2P.RelayControl:
 
 ## Set how relay servers are to be used. Returns true if it worked
 func set_relay_control(relay_control: EOS.P2P.RelayControl) -> bool:
-	var opts = EOS.P2P.SetRelayControlOptions.new()
+	var opts := EOS.P2P.SetRelayControlOptions.new()
 	opts.relay_control = relay_control
 	return HUtil._report_result(self, "HP2P.set_relay_control", EOS.P2P.P2PInterface.set_relay_control(opts))
 
@@ -60,7 +60,7 @@ func set_relay_control(relay_control: EOS.P2P.RelayControl) -> bool:
 ##   - port: int
 ##   - max_additional_ports_to_try: int
 func get_port_range() -> Dictionary:
-	var ret = EOS.P2P.P2PInterface.get_port_range()
+	var ret: Dictionary = EOS.P2P.P2PInterface.get_port_range()
 	HUtil._report_result(self, "HP2P.get_port_range", ret.result_code)
 	return {
 		result_code = ret.result_code,
@@ -71,7 +71,7 @@ func get_port_range() -> Dictionary:
 
 ## Set configuration options related to network ports. Returns true if it worked
 func set_port_range(port: int, max_additional_ports_to_try: int) -> bool:
-	var opts = EOS.P2P.SetPortRangeOptions.new()
+	var opts := EOS.P2P.SetPortRangeOptions.new()
 	opts.port = port
 	opts.max_additional_ports_to_try = max_additional_ports_to_try
 	return HUtil._report_result(self, "HP2P.set_port_range", EOS.P2P.P2PInterface.set_port_range(opts))
@@ -86,8 +86,8 @@ func set_port_range(port: int, max_additional_ports_to_try: int) -> bool:
 ##   - outgoing_packet_queue_current_packet_count: int
 ##   - outgoing_packet_queue_current_size_bytes: int
 ##   - outgoing_packet_queue_max_size_bytes: int
-func get_packet_queue_info():
-	var ret = EOS.P2P.P2PInterface.get_packet_queue_info()
+func get_packet_queue_info() -> Dictionary:
+	var ret: Dictionary = EOS.P2P.P2PInterface.get_packet_queue_info()
 	HUtil._report_result(self, "HP2P.get_packet_queue_info", ret.result_code)
 	var info: Dictionary = ret.packet_queue_info if ret.packet_queue_info != null else {}
 	return {
@@ -103,7 +103,7 @@ func get_packet_queue_info():
 
 ## Sets the maximum packet queue sizes that packets waiting to be sent or received can use. Returns true if it worked
 func set_packet_queue_size(incoming_packet_queue_max_size_bytes: int, outgoing_packet_queue_max_size_bytes: int) -> bool:
-	var opts = EOS.P2P.SetPacketQueueSizeOptions.new()
+	var opts := EOS.P2P.SetPacketQueueSizeOptions.new()
 	opts.incoming_packet_queue_max_size_bytes = incoming_packet_queue_max_size_bytes
 	opts.outgoing_packet_queue_max_size_bytes = outgoing_packet_queue_max_size_bytes
 	return HUtil._report_result(self, "HP2P.set_packet_queue_size", EOS.P2P.P2PInterface.set_packet_queue_size(opts))

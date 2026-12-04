@@ -18,7 +18,7 @@ var last_result: EOS.Result = EOS.Result.Success
 
 const _MAX_INGEST_STATS := 3000
 
-var _log = HLog.logger("HStats")
+var _log := HLog.logger("HStats")
 
 #endregion
 
@@ -42,7 +42,7 @@ func _ready() -> void:
 ## start_time: int - unix timestamp or EOS.Stats.STATS_TIME_UNDEFINED
 ## end_time: int - unix timestamp or EOS.Stats.STATS_TIME_UNDEFINED
 ## [/codeblock]
-func get_stats_async(product_user_id: String = "", stat_names: Array[String] = []) -> Array:
+func get_stats_async(product_user_id: String = "", stat_names: Array[String] = []) -> Array[Dictionary]:
 	var operation := "HStats.get_stats_async"
 	if not HAuth.is_logged_in():
 		HUtil._report_result(self, operation, EOS.Result.InvalidUser)
@@ -59,7 +59,7 @@ func get_stats_async(product_user_id: String = "", stat_names: Array[String] = [
 		HUtil._report_result(self, operation, ret.result_code)
 		return []
 
-	var stats = []
+	var stats: Array[Dictionary] = []
 	if not stat_names.is_empty():
 		for stat_name: String in stat_names:
 			var name_opts := EOS.Stats.CopyStatByNameOptions.new()
@@ -98,8 +98,8 @@ func ingest_async(stats: Dictionary) -> bool:
 
 
 ## Ingest a stat by the specified amount. Returns true if it worked
-func ingest_stat_async(stat_name: String, _ingest_amount: int) -> bool:
-	return HUtil._report_result(self, "HStats.ingest_stat_async", await _ingest_async({stat_name: _ingest_amount}))
+func ingest_stat_async(stat_name: String, ingest_amount: int) -> bool:
+	return HUtil._report_result(self, "HStats.ingest_stat_async", await _ingest_async({stat_name: ingest_amount}))
 
 
 #endregion

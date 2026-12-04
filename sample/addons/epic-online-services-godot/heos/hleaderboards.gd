@@ -16,7 +16,7 @@ var last_result: EOS.Result = EOS.Result.Success
 
 #region Private vars 
 
-var _log = HLog.logger("HLeaderboards")
+var _log := HLog.logger("HLeaderboards")
 
 #endregion
 
@@ -39,26 +39,26 @@ func _ready() -> void:
 ## start_time: int - unix timestamp for the start time or EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED
 ## end_time: int - unix timestamp for the end time or EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED
 ## [/codeblock]
-func get_leaderboard_definitions_async() -> Array:
+func get_leaderboard_definitions_async() -> Array[Dictionary]:
 	_log.debug("Getting leaderboards...")
-	var query_opts = EOS.Leaderboards.QueryLeaderboardDefinitionsOptions.new()
+	var query_opts := EOS.Leaderboards.QueryLeaderboardDefinitionsOptions.new()
 	var ret: Dictionary = await EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(query_opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query leaderboards: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HLeaderboards.get_leaderboard_definitions_async", ret.result_code)
 		return []
 	
-	var count_opts = EOS.Leaderboards.GetLeaderboardDefinitionCountOptions.new()
+	var count_opts := EOS.Leaderboards.GetLeaderboardDefinitionCountOptions.new()
 	var count: int = EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_definition_count(count_opts)
 
 	_log.debug("Got leaderboards: count=%s" % count)
 
-	var leaderboards = []
+	var leaderboards: Array[Dictionary] = []
 	for i: int in count:
-		var copy_opts = EOS.Leaderboards.CopyLeaderboardDefinitionByIndexOptions.new()
+		var copy_opts := EOS.Leaderboards.CopyLeaderboardDefinitionByIndexOptions.new()
 		copy_opts.leaderboard_index = i
 
-		var copy_ret = EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_index(copy_opts)
+		var copy_ret: Dictionary = EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_index(copy_opts)
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy leaderboard: result_code=%s" % EOS.result_str(copy_ret))
 			continue
@@ -77,22 +77,22 @@ func get_leaderboard_definitions_async() -> Array:
 ##   rank: int - sorted position in the leaderboard
 ##   score: int - leaderboard score
 ##   user_display_name: String - latest display name for the user or empty string if the user doesn't have one
-func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array:
+func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array[Dictionary]:
 	var result: EOS.Result = await _query_ranks_async(leaderboard_id)
 	if result != EOS.Result.Success:
 		HUtil._report_result(self, "HLeaderboards.get_leaderboard_records_async", result)
 		return []
 
-	var count_opts = EOS.Leaderboards.GetLeaderboardRecordCountOptions.new()
-	var count = EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_record_count(count_opts)
+	var count_opts := EOS.Leaderboards.GetLeaderboardRecordCountOptions.new()
+	var count: int = EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_record_count(count_opts)
 	if limit > 0:
 		count = mini(count, limit)
 
-	var records = []
-	for i in count:
-		var copy_opts = EOS.Leaderboards.CopyLeaderboardRecordByIndexOptions.new()
+	var records: Array[Dictionary] = []
+	for i: int in count:
+		var copy_opts := EOS.Leaderboards.CopyLeaderboardRecordByIndexOptions.new()
 		copy_opts.leaderboard_record_index = i
-		var copy_ret = EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_record_by_index(copy_opts)
+		var copy_ret: Dictionary = EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_record_by_index(copy_opts)
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy leaderboard record: result_code=%s" % EOS.result_str(copy_ret))
 			continue
@@ -168,7 +168,7 @@ func get_user_scores_async(leaderboard_id: String, product_user_ids: Array[Strin
 	var count_opts := EOS.Leaderboards.GetLeaderboardUserScoreCountOptions.new()
 	count_opts.stat_name = definition.stat_name
 	var count := EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_user_score_count(count_opts)
-	for i in count:
+	for i: int in count:
 		var copy_opts := EOS.Leaderboards.CopyLeaderboardUserScoreByIndexOptions.new()
 		copy_opts.leaderboard_user_score_index = i
 		copy_opts.stat_name = definition.stat_name

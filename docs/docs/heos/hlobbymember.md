@@ -44,7 +44,7 @@ The member's display name, or empty if they have none.<br /> Filled in asynchron
 ### attributes {#attributes}
 
 ```gdscript
-var attributes = []
+var attributes: Array[Dictionary] = []
 ```
 
 `Array` of `Dictionary` having \{"key": String, "value": Variant, "visibility": `EOS.Lobby.LobbyAttributeVisibility` \}
@@ -52,7 +52,7 @@ var attributes = []
 ### rtc_state {#rtc_state}
 
 ```gdscript
-var rtc_state = {
+var rtc_state: Dictionary = {
 	is_in_rtc_room = false,
 	is_talking = false,
 	is_locally_muted = false,
@@ -61,12 +61,14 @@ var rtc_state = {
 }
 ```
 
+The member's voice state: `is_in_rtc_room`, `is_talking`, `is_locally_muted`, `is_hard_muted` and `is_audio_output_disabled` (`bool` each)
+
 ## Methods
 
 ### get_attribute {#get_attribute}
 
 ```gdscript
-func get_attribute(key: String)
+func get_attribute(key: String) -> Dictionary
 ```
 
 Returns the member's attribute `key` as a `Dictionary` with `key`, `value` and `visibility`, or an empty `Dictionary` if not found. Keys are case-insensitive

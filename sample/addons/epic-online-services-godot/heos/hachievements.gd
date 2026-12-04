@@ -20,7 +20,7 @@ var last_result: EOS.Result = EOS.Result.Success
 
 #region Private vars 
 
-var _log = HLog.logger("HAchievements")
+var _log := HLog.logger("HAchievements")
 var _achievements: Array[HAchievementData]= [] 
 
 #endregion
@@ -59,34 +59,34 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 			HUtil._report_result(self, "HAchievements.get_player_achievements_async", defs_res)
 			return []
 
-	var opts = EOS.Achievements.QueryPlayerAchievementsOptions.new()
+	var opts := EOS.Achievements.QueryPlayerAchievementsOptions.new()
 
-	var ret = await EOS.Achievements.AchievementsInterface.query_player_achievements(opts).completed
+	var ret: Dictionary = await EOS.Achievements.AchievementsInterface.query_player_achievements(opts).completed
 
 	if not EOS.is_success(ret):
 		_log.error("Failed to query player achievements: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HAchievements.get_player_achievements_async", ret.result_code)
 		return []
 	
-	var get_count_opts = EOS.Achievements.GetPlayerAchievementCountOptions.new()
+	var get_count_opts := EOS.Achievements.GetPlayerAchievementCountOptions.new()
 	get_count_opts.user_id = HAuth.product_user_id
-	var achievements_count = EOS.Achievements.AchievementsInterface.get_player_achievement_count(get_count_opts)
+	var achievements_count: int = EOS.Achievements.AchievementsInterface.get_player_achievement_count(get_count_opts)
 	_log.debug("Got player achievements: count=%s" % achievements_count)
 
 	var achievements: Array[HAchievementData] = []
-	for i in achievements_count:
-		var copy_opts = EOS.Achievements.CopyPlayerAchievementByIndexOptions.new()
+	for i: int in achievements_count:
+		var copy_opts := EOS.Achievements.CopyPlayerAchievementByIndexOptions.new()
 		copy_opts.achievement_index = i
 		copy_opts.target_user_id = HAuth.product_user_id
 
-		var copy_ret = EOS.Achievements.AchievementsInterface.copy_player_achievement_by_index(copy_opts)
+		var copy_ret: Dictionary = EOS.Achievements.AchievementsInterface.copy_player_achievement_by_index(copy_opts)
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy player achievement: result_code=%s" % EOS.result_str(copy_ret))
 			continue
 		
-		var achievement_data = copy_ret.achievement
+		var achievement_data: Dictionary = copy_ret.achievement
 
-		var cached_achievement = null
+		var cached_achievement: HAchievementData = null
 		for achievement: HAchievementData in _achievements:
 			if achievement.achievement_id == achievement_data.achievement_id:
 				cached_achievement = achievement
@@ -94,7 +94,7 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 		
 		data.progress = achievement_data.progress
 		data.unlock_time = achievement_data.unlock_time
-		for stat in achievement_data.stat_infos:
+		for stat: Dictionary in achievement_data.stat_infos:
 			data.update_stat(stat)
 		
 		if cached_achievement == null:
@@ -122,7 +122,7 @@ func unlock_achievement_async(achievement_id: String) -> bool:
 
 
 ## Unlock several achievements for the logged in user. Returns true if it worked
-func unlock_achievements_async(achievement_ids: Array) -> bool:
+func unlock_achievements_async(achievement_ids: Array[String]) -> bool:
 	return HUtil._report_result(self, "HAchievements.unlock_achievements_async", await _unlock_achievements_async(achievement_ids))
 
 #endregion
@@ -131,32 +131,32 @@ func unlock_achievements_async(achievement_ids: Array) -> bool:
 #region Private methods
 
 func _query_definitions_async() -> EOS.Result:
-	var opts = EOS.Achievements.QueryDefinitionsOptions.new()
-	var ret = await EOS.Achievements.AchievementsInterface.query_definitions(opts).completed
+	var opts := EOS.Achievements.QueryDefinitionsOptions.new()
+	var ret: Dictionary = await EOS.Achievements.AchievementsInterface.query_definitions(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query achievements: result_code=%s" % EOS.result_str(ret))
 		return ret.result_code
 
-	var get_count_opts = EOS.Achievements.GetAchievementDefinitionCountOptions.new()
+	var get_count_opts := EOS.Achievements.GetAchievementDefinitionCountOptions.new()
 	var achievement_count: int = EOS.Achievements.AchievementsInterface.get_achievement_definition_count(get_count_opts)
 	_log.debug("Got all achievements: count=%s" % achievement_count)
 	
 	var achievements: Array[HAchievementData] = []
 	for i: int in achievement_count:
-		var copy_opts = EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions.new()
+		var copy_opts := EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions.new()
 		copy_opts.achievement_index = i
 
-		var copy_ret = EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(copy_opts)
+		var copy_ret: Dictionary = EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(copy_opts)
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy achievement: result_code=%s" % EOS.result_str(copy_ret))
 			continue
 		var definition: Dictionary = copy_ret.definition
-		var data = HAchievementData.new()
-		var stat_thresholds = definition.stat_thresholds
+		var data := HAchievementData.new()
+		var stat_thresholds: Array = definition.stat_thresholds
 		definition.erase("stat_thresholds")
 		data.from_dict(definition)
-		for threshold_data in stat_thresholds:
-			var stat = {name = threshold_data.name, current_value = 0, threshold_value = threshold_data.threshold}
+		for threshold_data: Dictionary in stat_thresholds:
+			var stat: Dictionary = {name = threshold_data.name, current_value = 0, threshold_value = threshold_data.threshold}
 			data.update_stat(stat)
 
 		achievements.append(data)
@@ -168,7 +168,7 @@ func _query_definitions_async() -> EOS.Result:
 func _unlock_achievements_async(achievement_ids: Array) -> EOS.Result:
 	_log.debug("Unlocking multiple achievement(s): achievement_ids=%s" % str(achievement_ids))
 	
-	var opts = EOS.Achievements.UnlockAchievementsOptions.new()
+	var opts := EOS.Achievements.UnlockAchievementsOptions.new()
 	opts.user_id = HAuth.product_user_id
 	opts.achievement_ids = achievement_ids
 
@@ -183,7 +183,7 @@ func _unlock_achievements_async(achievement_ids: Array) -> EOS.Result:
 	return EOS.Result.Success
 
 
-func _on_achievements_interface_achievements_unlocked_v2(data: Dictionary):
+func _on_achievements_interface_achievements_unlocked_v2(data: Dictionary) -> void:
 	_log.verbose("Got Achievement unlocked v2 callback")
 	achievement_unlocked.emit(data)
 

@@ -72,18 +72,18 @@ Budget, measured in milliseconds, for EOS\_Platform\_Tick to do its work. Set it
 ### task_network_timeout_seconds {#task_network_timeout_seconds}
 
 ```gdscript
-var task_network_timeout_seconds = null
+var task_network_timeout_seconds: float = 0.0
 ```
 
-Number of seconds for a task to wait for the network to become available before timing out with an EOS\_TimedOut error
+Number of seconds for a task to wait for the network to become available before timing out with an EOS\_TimedOut error. `0` uses the SDK default
 
 ### rtc_options_background_mode {#rtc_options_background_mode}
 
 ```gdscript
-var rtc_options_background_mode = null
+var rtc_options_background_mode: EOS.Platform.RTCBackgroundMode = EOS.Platform.RTCBackgroundMode.LeaveRooms
 ```
 
-Configures RTC behavior upon entering to any background application statuses See `EOS.Platform.RTCBackgroundMode`
+Configures RTC behavior upon entering to any background application statuses. See `EOS.Platform.RTCBackgroundMode`
 
 ## Methods
 

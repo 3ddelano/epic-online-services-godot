@@ -366,8 +366,8 @@ func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
 	if target is HLobby:
 		found = target
 	elif target is String and target != "":
-		var results = await HLobbies._search_by_lobby_id_async(target, operation)
-		if results == null:
+		var results: Array[HLobby] = await HLobbies._search_by_lobby_id_async(target, operation)
+		if HLobbies.last_result != EOS.Result.Success:
 			last_result = HLobbies.last_result
 			return false
 		if results.is_empty():
@@ -407,10 +407,8 @@ func _find_lobbies_eos(settings: Dictionary, operation: String) -> Array[HLobby]
 	var attributes: Dictionary = settings.get("attributes", {})
 	for key: String in attributes:
 		filters.append({key = key, value = attributes[key]})
-	var results = await HLobbies._search_by_attribute_async(filters, operation)
+	var results: Array[HLobby] = await HLobbies._search_by_attribute_async(filters, operation)
 	last_result = HLobbies.last_result
-	if results == null:
-		return ret
 	for found: HLobby in results:
 		if found.available_slots > 0 and not found.is_owner():
 			ret.append(found)

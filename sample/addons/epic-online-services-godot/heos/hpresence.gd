@@ -19,7 +19,7 @@ var last_result: EOS.Result = EOS.Result.Success
 
 #region Private vars
 
-var _log = HLog.logger("HPresence")
+var _log := HLog.logger("HPresence")
 
 #endregion
 
