@@ -8,7 +8,7 @@ extends Node
 ## Emitted when the user logs in to Epic Game Services. If [member auto_connect_account] is false, this will also be emitted when the user logs in to Epic Account Services. Not emitted when HAuth refreshes the login, see [signal login_refreshed]
 signal logged_in
 
-## Emitted when the user logs out of Epic Game Services
+## Emitted when the user logs out of Epic Game Services: after [method logout_async], and when the SDK logs the user out, for example when a login refresh fails or the game logs out through [code]EOS.Connect[/code] directly
 signal logged_out
 
 ## Emitted when an error occurs while loggin in
@@ -132,6 +132,9 @@ var auto_login_mode: AutoLoginMode = AutoLoginMode.EPIC_ACCOUNT_IF_STORED if OS.
 
 var _log := HLog.logger("HAuth")
 var _last_connect_login_opts: EOS.Connect.LoginOptions
+var _connect_user_id: String
+var _auth_user_id: String
+var _logging_out := false
 #endregion
 
 
@@ -139,6 +142,8 @@ var _last_connect_login_opts: EOS.Connect.LoginOptions
 
 func _ready() -> void:
 	IEOS.connect_interface_auth_expiration.connect(_on_connect_interface_auth_expiration)
+	IEOS.connect_interface_login_status_changed.connect(_on_connect_login_status_changed)
+	IEOS.auth_interface_login_status_changed.connect(_on_auth_login_status_changed)
 
 #endregion
 
@@ -443,6 +448,7 @@ func _login_async(opts: EOS.Auth.LoginOptions, p_emit_errors: bool = true) -> EO
 		epic_account_id = auth_login_ret.local_user_id
 	
 	if epic_account_id:
+		_auth_user_id = epic_account_id
 		_log.info("Logged into Epic Account Services with Epic Account ID: %s" % epic_account_id)
 
 	logged_in_auth.emit()
@@ -456,49 +462,89 @@ func _login_async(opts: EOS.Auth.LoginOptions, p_emit_errors: bool = true) -> EO
 
 func _logout_async() -> EOS.Result:
 	_log.verbose("Logging out from EOS...")
+	_logging_out = true
+	var ret: EOS.Result = await _logout_connect_and_auth_async()
+	_logging_out = false
+	return ret
+
+
+func _logout_connect_and_auth_async() -> EOS.Result:
 	var ret: EOS.Result = EOS.Result.InvalidAuth
-	var _logged_out := false
+	var logged_out_any := false
 
 	if product_user_id:
 		_log.debug("Logging out from EOS Connect")
-		var logout_connect_opts := EOS.Connect.LogoutOptions.new()
-		var logout_connect_ret: Dictionary = await EOS.Connect.ConnectInterface.logout(logout_connect_opts).completed
+		_connect_user_id = product_user_id
+		var logout_connect_ret: Dictionary = await EOS.Connect.ConnectInterface.logout(EOS.Connect.LogoutOptions.new()).completed
 		ret = logout_connect_ret.result_code
-
 		if not EOS.is_success(ret):
 			_log.error("Failed to logout of EOS Connect. result_code=%s" % EOS.result_str(ret))
 			return ret
-		else:
-			_log.debug("Logged out from EOS connect: product_user_id=%s" % product_user_id)
-			product_user_id = ""
-			_last_connect_login_opts = null
-			_logged_out = true
-			logged_out_connect.emit()
-
+		_log.debug("Logged out from EOS connect")
+		_on_connect_logged_out(_connect_user_id)
+		logged_out_any = true
 
 	if epic_account_id:
 		_log.debug("Logging out from EOS Auth")
-		var logout_auth_opts := EOS.Auth.LogoutOptions.new()
-		var logout_auth_ret: Dictionary = await EOS.Auth.AuthInterface.logout(logout_auth_opts).completed
+		_auth_user_id = epic_account_id
+		var logout_auth_ret: Dictionary = await EOS.Auth.AuthInterface.logout(EOS.Auth.LogoutOptions.new()).completed
 		ret = logout_auth_ret.result_code
-	
 		if not EOS.is_success(ret):
 			_log.error("Failed to logout of EOS Auth. result_code=%s" % EOS.result_str(ret))
 		else:
-			_log.debug("Logged out from EOS Auth: epic_account_id=%s" % epic_account_id)
-			epic_account_id = ""
-			_logged_out = true
-			logged_out_auth.emit()
+			_log.debug("Logged out from EOS Auth")
+			_on_auth_logged_out(_auth_user_id)
+			logged_out_any = true
 
-
-	if _logged_out:
-		display_name = ""
-		external_account_info = null
-		display_name_changed.emit()
-		external_account_info_changed.emit()
-		logged_out.emit()
+	if logged_out_any:
+		_clear_login()
 
 	return ret
+
+
+func _on_connect_logged_out(p_product_user_id: String) -> bool:
+	if not _connect_user_id or p_product_user_id != _connect_user_id:
+		return false
+	_connect_user_id = ""
+	_last_connect_login_opts = null
+	if product_user_id == p_product_user_id:
+		product_user_id = ""
+	logged_out_connect.emit()
+	return true
+
+
+func _on_auth_logged_out(p_epic_account_id: String) -> bool:
+	if not _auth_user_id or p_epic_account_id != _auth_user_id:
+		return false
+	_auth_user_id = ""
+	if epic_account_id == p_epic_account_id:
+		epic_account_id = ""
+	logged_out_auth.emit()
+	return true
+
+
+func _clear_login() -> void:
+	display_name = ""
+	external_account_info = null
+	display_name_changed.emit()
+	external_account_info_changed.emit()
+	logged_out.emit()
+
+
+func _on_connect_login_status_changed(data: Dictionary) -> void:
+	if data.current_status != EOS.LoginStatus.NotLoggedIn or not _on_connect_logged_out(data.local_user_id):
+		return
+	_log.debug("Logged out of Epic Game Services by the SDK")
+	if not _logging_out:
+		_clear_login()
+
+
+func _on_auth_login_status_changed(data: Dictionary) -> void:
+	if data.current_status != EOS.LoginStatus.NotLoggedIn or not _on_auth_logged_out(data.local_user_id):
+		return
+	_log.debug("Logged out of Epic Account Services by the SDK")
+	if not _logging_out and not is_logged_in():
+		_clear_login()
 
 
 func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: String = "", p_refresh: bool = false) -> EOS.Result:
@@ -520,6 +566,7 @@ func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: 
 
 	if login_ret.local_user_id:
 		product_user_id = login_ret.local_user_id
+	_connect_user_id = product_user_id
 
 	if p_refresh:
 		login_refreshed.emit()
