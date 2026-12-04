@@ -21,17 +21,18 @@ var _log := HLog.logger("HP2P")
 #region Public methods
 
 
-## Returns the current user's NAT type
+## Returns the current user's NAT type, or [constant EOS.P2P.NATType.Unknown] on failure
 func get_nat_type_async() -> EOS.P2P.NATType:
 	_log.debug("Getting nat type...")
 	var opts := EOS.P2P.QueryNATTypeOptions.new()
 	var ret: Dictionary = await EOS.P2P.P2PInterface.query_nat_type(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to get nat type: %s" % EOS.result_str(ret))
-	else:
-		_log.debug("Got nat type: %s" % ret.nat_type)
+		HUtil._report_result(self, "HP2P.get_nat_type_async", ret.result_code)
+		return EOS.P2P.NATType.Unknown
 
-	HUtil._report_result(self, "HP2P.get_nat_type_async", ret.result_code)
+	_log.debug("Got nat type: %s" % ret.nat_type)
+	HUtil._report_result(self, "HP2P.get_nat_type_async", EOS.Result.Success)
 	return ret.nat_type
 
 
