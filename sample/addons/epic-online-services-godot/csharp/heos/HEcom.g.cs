@@ -16,6 +16,7 @@ public static partial class HEcom
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    public static async Task<IReadOnlyList<HOffer>> GetOffersAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_offers_async")), o => new HOffer(o));
     public static async Task<IReadOnlyList<string>> OwnsAsync(IEnumerable<string> itemIds) => Heos.List(await Heos.Await(Node, Node.Call("owns_async", Heos.Strings(itemIds))), e => e.AsString());
     public static async Task<bool> OwnsItemAsync(string itemId) => (await Heos.Await(Node, Node.Call("owns_item_async", itemId))).AsBool();
     public static async Task<IReadOnlyList<HEntitlement>> GetEntitlementsAsync(bool includeRedeemed = false, IEnumerable<string>? entitlementNames = null) => Heos.Objects(await Heos.Await(Node, Node.Call("get_entitlements_async", includeRedeemed, Heos.Strings(entitlementNames ?? Array.Empty<string>()))), o => new HEntitlement(o));

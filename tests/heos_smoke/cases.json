@@ -332,6 +332,14 @@
    "autoload": true
   },
   {
+   "case": "HEcom.get_offers_async",
+   "class": "HEcom",
+   "method": "get_offers_async",
+   "args": [],
+   "returns": "Array[HOffer]",
+   "autoload": true
+  },
+  {
    "case": "HEcom.owns_async",
    "class": "HEcom",
    "method": "owns_async",
@@ -1124,6 +1132,41 @@
    "args": [],
    "returns": "bool",
    "autoload": true
+  },
+  {
+   "case": "HOffer.from_offer",
+   "class": "HOffer",
+   "method": "from_offer",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HOffer",
+   "script": "res://addons/epic-online-services-godot/heos/hoffer.gd",
+   "static": true
+  },
+  {
+   "case": "HOffer.get_original_price",
+   "class": "HOffer",
+   "method": "get_original_price",
+   "args": [],
+   "returns": "float",
+   "script": "res://addons/epic-online-services-godot/heos/hoffer.gd"
+  },
+  {
+   "case": "HOffer.get_price",
+   "class": "HOffer",
+   "method": "get_price",
+   "args": [],
+   "returns": "float",
+   "script": "res://addons/epic-online-services-godot/heos/hoffer.gd"
+  },
+  {
+   "case": "HOffer.get_price_text",
+   "class": "HOffer",
+   "method": "get_price_text",
+   "args": [],
+   "returns": "String",
+   "script": "res://addons/epic-online-services-godot/heos/hoffer.gd"
   },
   {
    "case": "HP2P.get_nat_type_async",

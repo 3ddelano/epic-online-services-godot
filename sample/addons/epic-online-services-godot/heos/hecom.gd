@@ -1,4 +1,4 @@
-## Autoload that checks what the local user owns in the Epic Games Store, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login.
+## Autoload that lists the offers of the Epic Games Store, checks what the local user owns, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login.
 extends Node
 
 #region Signals
@@ -30,6 +30,29 @@ func _ready() -> void:
 
 
 #region Public methods
+
+## Returns the offers of the game in the Epic Games Store as [HOffer] objects, with their titles, prices, discounts and purchase limits, or an empty [Array] on failure. Pass an offer's [member HOffer.offer_id] to [method checkout_async] to buy it.[br]
+## Ecom needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+func get_offers_async() -> Array[HOffer]:
+	var operation := "HEcom.get_offers_async"
+	var offers: Array[HOffer] = []
+	if not HAuth.has_epic_account():
+		_report(operation, EOS.Result.InvalidUser)
+		return offers
+	var ret: Dictionary = await EOS.Ecom.EcomInterface.query_offers(EOS.Ecom.QueryOffersOptions.new()).completed
+	if not _report(operation, ret.result_code):
+		return offers
+	var count: int = EOS.Ecom.EcomInterface.get_offer_count(EOS.Ecom.GetOfferCountOptions.new())
+	for i: int in range(count):
+		var copy_opts := EOS.Ecom.CopyOfferByIndexOptions.new()
+		copy_opts.offer_index = i
+		var copy_ret: Dictionary = EOS.Ecom.EcomInterface.copy_offer_by_index(copy_opts)
+		if EOS.is_success(copy_ret):
+			offers.append(HOffer.from_offer(copy_ret.offer))
+		else:
+			_log.error("Failed to copy offer: result_code=%s" % EOS.result_str(copy_ret))
+	return offers
+
 
 ## Returns the ids in [param item_ids] that the local user owns, or an empty [Array] on failure. [param item_ids] are catalog item ids from the Developer Portal.[br]
 ## Ecom needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]

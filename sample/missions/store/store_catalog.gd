@@ -11,7 +11,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "An [b]offer[/b] is what a player buys: it has a title, a price and one or more [b]items[/b]. Owning an item gives the player an [b]entitlement[/b], which is what your game checks.\n\nEcom calls act for an Epic account, not a product user, so the player must sign in with an Epic account. [b]query_offers[/b] downloads the catalog into the SDK's cache; [b]get_offer_count[/b] and [b]copy_offer_by_index[/b] then read it without another request."
+	return "An [b]offer[/b] is what a player buys: it has a title, a price and one or more [b]items[/b]. Owning an item gives the player an [b]entitlement[/b], which is what your game checks.\n\nEcom calls act for an Epic account, not a product user, so the player must sign in with an Epic account. [b]query_offers[/b] downloads the catalog into the SDK's cache; [b]get_offer_count[/b] and [b]copy_offer_by_index[/b] then read it without another request.\n\nThis mission shows the SDK calls. In a game, the plugin's [b]HEcom.get_offers_async[/b] does all three and returns each offer with its title, price, discount and purchase limit."
 
 
 func docs() -> Array:
