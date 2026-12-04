@@ -51,6 +51,14 @@ var ratio := 0.5
 
 Inferred from its value
 
+### parent {#parent}
+
+```gdscript
+var parent: HGadget
+```
+
+Read-only. The gadget it was made from, or `null`
+
 ## Methods
 
 ### spin {#spin}

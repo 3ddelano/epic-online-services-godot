@@ -31,19 +31,19 @@ enum LeaveReason {
 
 #region Public vars
 
-## Result of the last call on this session that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on this session that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
-## The local name of the session, given to [method HSessions.create_session_async] or [method HSessions.join_async]. Empty for a search result.
+## Read-only. The local name of the session, given to [method HSessions.create_session_async] or [method HSessions.join_async]. Empty for a search result.
 var session_name: String = ""
 
-## The id EOS gave the session
+## Read-only. The id EOS gave the session
 var session_id: String = ""
 
-## The product user id of the player who owns the session. Empty when a dedicated server owns it.
+## Read-only. The product user id of the player who owns the session. Empty when a dedicated server owns it.
 var owner_product_user_id: String = ""
 
-## The client id of the dedicated server that owns the session, or empty
+## Read-only. The client id of the dedicated server that owns the session, or empty
 var owner_server_client_id: String = ""
 
 ## The address players connect to, set with the [code]host_address[/code] setting. Empty if none was set.
@@ -55,7 +55,7 @@ var bucket_id: String = ""
 ## The number of players the session allows
 var max_players: int = 0
 
-## The number of free player slots
+## Read-only. The number of free player slots
 var open_slots: int = 0
 
 ## Who can find and join the session
@@ -67,13 +67,13 @@ var allow_join_in_progress: bool = true
 ## Whether players in the session can invite others
 var allow_invites: bool = true
 
-## Whether players sanctioned by Epic are kept out of the session
+## Read-only. Whether players sanctioned by Epic are kept out of the session
 var sanctions_enabled: bool = false
 
 ## The platforms that can join, or empty for every platform
 var allowed_platform_ids: Array = []
 
-## The state of the session for the local player. [code]NoSession[/code] for a search result.
+## Read-only. The state of the session for the local player. [code]NoSession[/code] for a search result.
 var state: EOS.Sessions.OnlineSessionState = EOS.Sessions.OnlineSessionState.NoSession
 
 ## The product user ids of the players registered with [method register_players_async]. Only known for a session the local player is in.

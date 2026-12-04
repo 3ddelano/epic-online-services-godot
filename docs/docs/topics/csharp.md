@@ -62,7 +62,7 @@ public partial class Game : Node
 
 `HCredentials.FromProjectSettings()` reads the credentials from the Project Settings instead.
 
-Objects such as `HLobby`, `HLobbyMember`, `HSession`, `HStat` and `HStorageFile` are typed classes over the GDScript object, which stays available as `Native`. Two wrappers of the same object are equal. Queries return the typed object or `null`, and lists return an empty `IReadOnlyList<T>` on failure, with the reason in the autoload's or object's `LastResult`:
+Objects such as `HLobby`, `HLobbyMember`, `HSession`, `HStat` and `HStorageFile` are typed classes over the GDScript object, which stays available as `Native`. Two wrappers of the same object are equal, with `==` as well as `Equals`. Properties that heos keeps up to date, such as `LastResult`, `HAuth.ProductUserId` and `HLobby.LobbyId`, have no setter; their docs start with "Read-only.". Queries return the typed object or `null`, and lists return an empty `IReadOnlyList<T>` on failure, with the reason in the autoload's or object's `LastResult`:
 
 ```csharp
 foreach (var stat in await HStats.GetStatsAsync())
@@ -84,6 +84,8 @@ if (!await HMultiplayer.HostAsync())
     GD.Print(HMultiplayer.LastResult);
 }
 ```
+
+An event handler that is a method of a `GodotObject`, such as a `Node`, stops being called when that object is freed. Remove other handlers with `-=`. An `...Async` call whose autoload or object is freed while it waits completes with its failure value (`false`, `null` or an empty list).
 
 Optional parameters keep their GDScript defaults. A parameter that defaults to a value of the game, such as the logged-in user in `HLobby.IsOwner(productUserId)`, is `null` in C# and uses the GDScript default when left out.
 

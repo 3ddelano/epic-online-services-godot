@@ -44,6 +44,14 @@ var inline_doc: String = "#not a comment"
 
 Inline doc
 
+### made {#made}
+
+```gdscript
+var made: int
+```
+
+Read-only. How many gadgets [`make_async()`](#make_async) made
+
 ### counter {#counter}
 
 ```gdscript

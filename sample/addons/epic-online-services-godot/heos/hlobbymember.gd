@@ -13,17 +13,18 @@ signal rtc_state_updated
 
 #region Public vars
 
-## Result of the last call on this member that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on this member that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
+## Read-only. The member's product user id
 var product_user_id: String
 
-## The member's Epic account id, or empty if they have no linked Epic account.[br]
+## Read-only. The member's Epic account id, or empty if they have no linked Epic account.[br]
 ## Filled in asynchronously after the member is first seen. [signal HLobby.lobby_updated] is emitted when it arrives.[br]
 ## Stays empty in lobbies returned by a search, which carry no member ids.
 var epic_account_id: String
 
-## The member's display name, or empty if they have none.[br]
+## Read-only. The member's display name, or empty if they have none.[br]
 ## Filled in asynchronously after the member is first seen. [signal HLobby.lobby_updated] is emitted when it arrives.[br]
 ## Stays empty in lobbies returned by a search, which carry no member ids.
 var display_name: String
@@ -31,7 +32,7 @@ var display_name: String
 ## [Array] of [Dictionary] having {"key": String, "value": Variant, "visibility": [enum EOS.Lobby.LobbyAttributeVisibility] }
 var attributes: Array[Dictionary] = []
 
-## The member's voice state: [code]is_in_rtc_room[/code], [code]is_talking[/code], [code]is_locally_muted[/code], [code]is_hard_muted[/code] and [code]is_audio_output_disabled[/code] ([bool] each)
+## Read-only. The member's voice state: [code]is_in_rtc_room[/code], [code]is_talking[/code], [code]is_locally_muted[/code], [code]is_hard_muted[/code] and [code]is_audio_output_disabled[/code] ([bool] each)
 var rtc_state: Dictionary = {
 	is_in_rtc_room = false,
 	is_talking = false,

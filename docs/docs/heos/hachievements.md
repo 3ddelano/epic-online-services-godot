@@ -17,7 +17,7 @@ Autoload that queries the achievement definitions and the local user's achieveme
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HAchievements that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HAchievements that talked to EOS: `EOS.Result.Success` when it worked
 
 ## Methods
 

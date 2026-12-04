@@ -17,7 +17,7 @@ Autoload that sets the local user's presence (status, rich text and custom data)
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HPresence that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HPresence that talked to EOS: `EOS.Result.Success` when it worked
 
 ## Methods
 

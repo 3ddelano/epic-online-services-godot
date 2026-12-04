@@ -152,6 +152,26 @@ class HeosCSharpTest(unittest.TestCase):
     def test_array_of_objects_cannot_be_an_argument(self):
         self.assertCsError("hgadget.gd", "func spin(times: int = 1)", "func spin(times: Array[HGadget])", "cannot be passed from C#")
 
+    def test_read_only_vars_have_no_setter(self):
+        files = self._render("hgadget.gd", "## Read-only. The gadget", "## Read-only. The gadget")
+        self.assertIn('public HGadget? Parent => Heos.Object(Native.Get("parent"), o => new HGadget(o));', files["HGadget.g.cs"])
+        self.assertIn('public static long Made => Node.Get("made").AsInt64();', files["HWidgets.g.cs"])
+        files = self._render("hgadget.gd", "## Read-only. The gadget", "## The gadget")
+        self.assertIn("public HGadget? Parent { get =>", files["HGadget.g.cs"])
+
+    def test_read_only_marker_must_start_the_doc(self):
+        files = self._render("hgadget.gd", "## Read-only. The gadget", "## The gadget, read-only.")
+        self.assertIn("public HGadget? Parent { get =>", files["HGadget.g.cs"])
+
+    def test_events_skip_freed_subscribers(self):
+        files = self._render("hgadget.gd", "func spin(", "func spin(")
+        self.assertIn('Heos.Connect(Native, "spun", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(', files["HGadget.g.cs"])
+
+    def test_async_calls_watch_their_object(self):
+        files = self._render("hgadget.gd", "func spin(", "func spin(")
+        self.assertIn('await Heos.Await(Native, Heos.Call(Native, "find_async"', files["HGadget.g.cs"])
+        self.assertIn('await Heos.Await(Node, Node.Call("make_async"', files["HWidgets.g.cs"])
+
     def test_init_with_required_arguments_has_no_default_constructor(self):
         files = self._render("hgadget.gd", "func _init(p_label: String)", "func _init(p_label: String = \"\")")
         self.assertIn("public HGadget() : base(Heos.New(ScriptPath)) { }", files["HGadget.g.cs"])

@@ -269,15 +269,40 @@ public static class Heos
 
     public static GodotObject New(string path) => Script(path).New().AsGodotObject();
 
-    public static async Task<Variant> Await(Variant value)
+    public static async Task<Variant> Await(GodotObject target, Variant value)
     {
         var state = value.VariantType == Variant.Type.Object ? value.AsGodotObject() : null;
         if (state is null || state.GetClass() != "GDScriptFunctionState")
         {
             return value;
         }
-        var result = await state.ToSignal(state, "completed");
-        return result.Length > 0 ? result[0] : default;
+        var done = new TaskCompletionSource<Variant>();
+        var completed = Callable.From((Variant result) => { done.TrySetResult(result); });
+        var tree = Engine.GetMainLoop() as SceneTree;
+        var watch = Callable.From(() =>
+        {
+            if (!GodotObject.IsInstanceValid(target))
+            {
+                done.TrySetResult(default);
+            }
+        });
+        state.Connect("completed", completed);
+        tree?.Connect(SceneTree.SignalName.ProcessFrame, watch);
+        try
+        {
+            return await done.Task;
+        }
+        finally
+        {
+            if (GodotObject.IsInstanceValid(tree) && tree!.IsConnected(SceneTree.SignalName.ProcessFrame, watch))
+            {
+                tree.Disconnect(SceneTree.SignalName.ProcessFrame, watch);
+            }
+            if (GodotObject.IsInstanceValid(state) && state.IsConnected("completed", completed))
+            {
+                state.Disconnect("completed", completed);
+            }
+        }
     }
 
     public static Variant Call(GodotObject target, string method, params Variant?[] args)
@@ -320,11 +345,29 @@ public static class Heos
 
     public static Variant From(GodotObject? value) => value is null ? default : Variant.From(value);
 
-    public static void Connect(GodotObject source, string signal, Delegate handler, Callable callable)
+    public static void Connect(GodotObject source, string signal, Delegate handler, Func<Func<bool>, Callable> make)
     {
+        foreach (var key in Connections.Keys.Where(key => GodotObject.InstanceFromId(key.Item1) is null).ToArray())
+        {
+            Connections.Remove(key);
+        }
         Disconnect(source, signal, handler);
+        var callable = make(() => Live(source, signal, handler));
         Connections[(source.GetInstanceId(), signal, handler)] = callable;
         source.Connect(signal, callable);
+    }
+
+    private static bool Live(GodotObject source, string signal, Delegate handler)
+    {
+        if (handler.Target is not GodotObject subscriber || GodotObject.IsInstanceValid(subscriber))
+        {
+            return true;
+        }
+        if (GodotObject.IsInstanceValid(source))
+        {
+            Disconnect(source, signal, handler);
+        }
+        return false;
     }
 
     public static void Disconnect(GodotObject source, string signal, Delegate handler)
@@ -338,18 +381,25 @@ public static class Heos
 
 public abstract class HObject : IEquatable<HObject>
 {
+    private readonly ulong _instanceId;
+
     protected HObject(GodotObject native)
     {
         Native = native;
+        _instanceId = native.GetInstanceId();
     }
 
     public GodotObject Native { get; }
 
-    public bool Equals(HObject? other) => other is not null && other.Native.GetInstanceId() == Native.GetInstanceId();
+    public bool Equals(HObject? other) => other is not null && other._instanceId == _instanceId;
 
     public override bool Equals(object? obj) => obj is HObject other && Equals(other);
 
-    public override int GetHashCode() => Native.GetInstanceId().GetHashCode();
+    public override int GetHashCode() => _instanceId.GetHashCode();
+
+    public static bool operator ==(HObject? left, HObject? right) => left is null ? right is null : left.Equals(right);
+
+    public static bool operator !=(HObject? left, HObject? right) => !(left == right);
 
     public override string ToString() => Native.ToString();
 }

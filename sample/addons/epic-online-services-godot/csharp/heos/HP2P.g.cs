@@ -14,9 +14,9 @@ public static partial class HP2P
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hp2p.gd";
     public static Godot.Node Node => Heos.Autoload("HP2P");
 
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
-    public static async Task<EOSG.P2P.NATType> GetNatTypeAsync() => (EOSG.P2P.NATType)(await Heos.Await(Node.Call("get_nat_type_async"))).AsInt64();
+    public static async Task<EOSG.P2P.NATType> GetNatTypeAsync() => (EOSG.P2P.NATType)(await Heos.Await(Node, Node.Call("get_nat_type_async"))).AsInt64();
     public static EOSG.P2P.RelayControl GetRelayControl() => (EOSG.P2P.RelayControl)Node.Call("get_relay_control").AsInt64();
     public static bool SetRelayControl(EOSG.P2P.RelayControl relayControl) => Node.Call("set_relay_control", (long)relayControl).AsBool();
     public static HP2PPortRange? GetPortRange() => Heos.Object(Node.Call("get_port_range"), o => new HP2PPortRange(o));

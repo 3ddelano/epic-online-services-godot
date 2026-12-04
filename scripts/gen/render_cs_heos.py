@@ -95,6 +95,10 @@ def _deprecated(member):
     return member.doc.deprecated is not None or member.doc.text().startswith("Deprecated")
 
 
+def _read_only(member):
+    return member.doc.text().startswith("Read-only.")
+
+
 class Names:
     def __init__(self, pages, eos):
         self.pages = pages
@@ -314,6 +318,8 @@ class Page:
         get = type_.reads(f'{target}.Get("{member.name}")')
         if type_.param:
             return [f"public {self.modifier(bool(static))}{type_.cs} {name} => {get};"]
+        if _read_only(member):
+            return [f"public {self.modifier(bool(static))}{type_.cs}{nullable} {name} => {get};"]
         set_ = f'{target}.Set("{member.name}", {type_.writes("value")})'
         return [f"public {self.modifier(bool(static))}{type_.cs}{nullable} {name} {{ get => {get}; set => {set_}; }}"]
 
@@ -323,15 +329,16 @@ class Page:
         params = _params(self.names, self.page, member, args)
         type_ = self.names.type(ret or "Variant", self.page, self.where(member))
         name = self.claim(member_name(member.name), member)
-        call = _call(self.target(bool(static)), member.name, params)
+        target = self.target(bool(static))
+        call = _call(target, member.name, params)
         nullable = "?" if type_.nullable else ""
         decl = ", ".join(p.decl for p in params)
         prefix = f"public {self.modifier(bool(static))}"
         if member.name.endswith("_async"):
-            awaited = f"await Heos.Await({call})"
+            awaited = f"await Heos.Await({target}, {call})"
             awaited = f"({awaited})" if "{}." in type_.read else awaited
             if type_.cs == "void":
-                return [f"{prefix}async Task {name}({decl}) => await Heos.Await({call});"]
+                return [f"{prefix}async Task {name}({decl}) => {awaited};"]
             return [f"{prefix}async Task<{type_.cs}{nullable}> {name}({decl}) => {type_.reads(awaited)};"]
         if type_.cs == "void":
             return [f"{prefix}void {name}({decl}) => {call};"]
@@ -348,7 +355,7 @@ class Page:
         variants = ", ".join(f"Variant a{i}" for i in range(len(types)))
         values = ", ".join(t.reads(f"a{i}") for i, t in enumerate(types))
         source = "Node" if self.autoload else "Native"
-        add = f'Heos.Connect({source}, "{member.name}", value, Callable.From(({variants}) => value({values})))'
+        add = f'Heos.Connect({source}, "{member.name}", value, live => Callable.From(({variants}) => {{ if (live()) value({values}); }}))'
         remove = f'Heos.Disconnect({source}, "{member.name}", value)'
         return [f"public {self.modifier(False)}event {handler} {name} {{ add => {add}; remove => {remove}; }}"]
 

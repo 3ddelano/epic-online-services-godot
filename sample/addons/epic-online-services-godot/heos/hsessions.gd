@@ -15,7 +15,7 @@ signal session_invite_received(invite_id: String, target_user_id: String)
 
 #region Public vars
 
-## Result of the last call on HSessions that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on HSessions that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
 ## The maximum number of sessions to return in search calls, except [method create_search] and [method search_async]

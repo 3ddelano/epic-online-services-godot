@@ -57,6 +57,9 @@ var options = {
 }
 var inline_doc: String = "#not a comment" ## Inline doc
 
+## Read-only. How many gadgets [method make_async] made
+var made: int
+
 static var counter: int
 
 @export var exported: bool

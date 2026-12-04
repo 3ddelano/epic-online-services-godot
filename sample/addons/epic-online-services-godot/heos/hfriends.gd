@@ -13,7 +13,7 @@ signal friends_updated(epic_account_id: String, previous_status: EOS.Friends.Fri
 
 #region Public vars
 
-## Result of the last call on HFriends that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on HFriends that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
 ## The local user's friend list as [HUserInfo], the same entries [method get_friends_async] returns. Filled by [method get_friends_async], then kept up to date as [signal friends_updated] is emitted, and cleared on logout

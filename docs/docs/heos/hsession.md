@@ -17,7 +17,7 @@ A session from HSessions: one the local player is in, which it can update, start
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on this session that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on this session that talked to EOS: `EOS.Result.Success` when it worked
 
 ### session_name {#session_name}
 
@@ -25,7 +25,7 @@ Result of the last call on this session that talked to EOS: `EOS.Result.Success`
 var session_name: String = ""
 ```
 
-The local name of the session, given to [`HSessions.create_session_async()`](./hsessions.md#create_session_async) or [`HSessions.join_async()`](./hsessions.md#join_async). Empty for a search result.
+Read-only. The local name of the session, given to [`HSessions.create_session_async()`](./hsessions.md#create_session_async) or [`HSessions.join_async()`](./hsessions.md#join_async). Empty for a search result.
 
 ### session_id {#session_id}
 
@@ -33,7 +33,7 @@ The local name of the session, given to [`HSessions.create_session_async()`](./h
 var session_id: String = ""
 ```
 
-The id EOS gave the session
+Read-only. The id EOS gave the session
 
 ### owner_product_user_id {#owner_product_user_id}
 
@@ -41,7 +41,7 @@ The id EOS gave the session
 var owner_product_user_id: String = ""
 ```
 
-The product user id of the player who owns the session. Empty when a dedicated server owns it.
+Read-only. The product user id of the player who owns the session. Empty when a dedicated server owns it.
 
 ### owner_server_client_id {#owner_server_client_id}
 
@@ -49,7 +49,7 @@ The product user id of the player who owns the session. Empty when a dedicated s
 var owner_server_client_id: String = ""
 ```
 
-The client id of the dedicated server that owns the session, or empty
+Read-only. The client id of the dedicated server that owns the session, or empty
 
 ### host_address {#host_address}
 
@@ -81,7 +81,7 @@ The number of players the session allows
 var open_slots: int = 0
 ```
 
-The number of free player slots
+Read-only. The number of free player slots
 
 ### permission_level {#permission_level}
 
@@ -113,7 +113,7 @@ Whether players in the session can invite others
 var sanctions_enabled: bool = false
 ```
 
-Whether players sanctioned by Epic are kept out of the session
+Read-only. Whether players sanctioned by Epic are kept out of the session
 
 ### allowed_platform_ids {#allowed_platform_ids}
 
@@ -129,7 +129,7 @@ The platforms that can join, or empty for every platform
 var state: EOS.Sessions.OnlineSessionState = EOS.Sessions.OnlineSessionState.NoSession
 ```
 
-The state of the session for the local player. `NoSession` for a search result.
+Read-only. The state of the session for the local player. `NoSession` for a search result.
 
 ### registered_players {#registered_players}
 

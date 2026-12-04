@@ -17,7 +17,7 @@ Autoload for cloud saves: saves, loads, lists, copies and deletes the local play
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call that talked to EOS. `EOS.Result.Success` when it worked
+Read-only. Result of the last call that talked to EOS. `EOS.Result.Success` when it worked
 
 ### chunk_length_bytes {#chunk_length_bytes}
 

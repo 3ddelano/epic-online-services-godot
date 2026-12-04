@@ -4,7 +4,7 @@ extends Node
 
 #region Public vars
 
-## Result of the last call on HP2P that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on HP2P that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
 

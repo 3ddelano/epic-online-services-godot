@@ -14,13 +14,13 @@ public static partial class HFriends
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hfriends.gd";
     public static Godot.Node Node => Heos.Autoload("HFriends");
 
-    public static event Action<string, EOSG.Friends.FriendsStatus, EOSG.Friends.FriendsStatus> FriendsUpdated { add => Heos.Connect(Node, "friends_updated", value, Callable.From((Variant a0, Variant a1, Variant a2) => value(a0.AsString(), (EOSG.Friends.FriendsStatus)a1.AsInt64(), (EOSG.Friends.FriendsStatus)a2.AsInt64()))); remove => Heos.Disconnect(Node, "friends_updated", value); }
+    public static event Action<string, EOSG.Friends.FriendsStatus, EOSG.Friends.FriendsStatus> FriendsUpdated { add => Heos.Connect(Node, "friends_updated", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), (EOSG.Friends.FriendsStatus)a1.AsInt64(), (EOSG.Friends.FriendsStatus)a2.AsInt64()); })); remove => Heos.Disconnect(Node, "friends_updated", value); }
 
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
     public static IReadOnlyList<HUserInfo> Friends => Heos.Objects(Node.Get("friends"), o => new HUserInfo(o));
 
-    public static async Task<IReadOnlyList<HUserInfo>> GetFriendsAsync() => Heos.Objects(await Heos.Await(Node.Call("get_friends_async")), o => new HUserInfo(o));
-    public static async Task<bool> SendInviteAsync(string epicAccountId) => (await Heos.Await(Node.Call("send_invite_async", epicAccountId))).AsBool();
-    public static async Task<bool> AcceptInviteAsync(string epicAccountId) => (await Heos.Await(Node.Call("accept_invite_async", epicAccountId))).AsBool();
-    public static async Task<bool> RejectInviteAsync(string epicAccountId) => (await Heos.Await(Node.Call("reject_invite_async", epicAccountId))).AsBool();
+    public static async Task<IReadOnlyList<HUserInfo>> GetFriendsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_friends_async")), o => new HUserInfo(o));
+    public static async Task<bool> SendInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("send_invite_async", epicAccountId))).AsBool();
+    public static async Task<bool> AcceptInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("accept_invite_async", epicAccountId))).AsBool();
+    public static async Task<bool> RejectInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("reject_invite_async", epicAccountId))).AsBool();
 }

@@ -13,7 +13,7 @@ signal transfer_progressed(file_name: String, bytes_transferred: int, total_byte
 
 #region Public vars
 
-## Result of the last call that talked to EOS. [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call that talked to EOS. [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
 ## Largest number of bytes sent or received per chunk. Files bigger than this are transferred in several chunks

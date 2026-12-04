@@ -11,7 +11,7 @@ signal overlay_visibility_changed(visible: bool, exclusive_input: bool)
 
 #region Public vars
 
-## Result of the last call on HUI that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on HUI that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
 #endregion

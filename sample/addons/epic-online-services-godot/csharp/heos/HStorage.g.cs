@@ -14,20 +14,20 @@ public static partial class HStorage
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hstorage.gd";
     public static Godot.Node Node => Heos.Autoload("HStorage");
 
-    public static event Action<string, long, long> TransferProgressed { add => Heos.Connect(Node, "transfer_progressed", value, Callable.From((Variant a0, Variant a1, Variant a2) => value(a0.AsString(), a1.AsInt64(), a2.AsInt64()))); remove => Heos.Disconnect(Node, "transfer_progressed", value); }
+    public static event Action<string, long, long> TransferProgressed { add => Heos.Connect(Node, "transfer_progressed", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), a1.AsInt64(), a2.AsInt64()); })); remove => Heos.Disconnect(Node, "transfer_progressed", value); }
 
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
     public static long ChunkLengthBytes { get => Node.Get("chunk_length_bytes").AsInt64(); set => Node.Set("chunk_length_bytes", value); }
 
-    public static async Task<bool> SaveAsync(string fileName, Variant data) => (await Heos.Await(Node.Call("save_async", fileName, data))).AsBool();
-    public static async Task<bool> SaveBytesAsync(string fileName, byte[] bytes) => (await Heos.Await(Node.Call("save_bytes_async", fileName, bytes))).AsBool();
-    public static async Task<Variant> LoadAsync(string fileName) => await Heos.Await(Node.Call("load_async", fileName));
-    public static async Task<byte[]> LoadBytesAsync(string fileName) => (await Heos.Await(Node.Call("load_bytes_async", fileName))).AsByteArray();
-    public static async Task<HStorageFile?> GetFileAsync(string fileName) => Heos.Object(await Heos.Await(Node.Call("get_file_async", fileName)), o => new HStorageFile(o));
-    public static async Task<bool> ExistsAsync(string fileName) => (await Heos.Await(Node.Call("exists_async", fileName))).AsBool();
-    public static async Task<IReadOnlyList<HStorageFile>> ListAsync() => Heos.Objects(await Heos.Await(Node.Call("list_async")), o => new HStorageFile(o));
-    public static async Task<bool> CopyAsync(string sourceFileName, string destinationFileName) => (await Heos.Await(Node.Call("copy_async", sourceFileName, destinationFileName))).AsBool();
-    public static async Task<bool> DeleteAsync(string fileName) => (await Heos.Await(Node.Call("delete_async", fileName))).AsBool();
-    public static async Task<IReadOnlyList<HStorageFile>> ListTitleFilesAsync(string[] tags) => Heos.Objects(await Heos.Await(Node.Call("list_title_files_async", tags)), o => new HStorageFile(o));
-    public static async Task<byte[]> LoadTitleFileAsync(string fileName) => (await Heos.Await(Node.Call("load_title_file_async", fileName))).AsByteArray();
+    public static async Task<bool> SaveAsync(string fileName, Variant data) => (await Heos.Await(Node, Node.Call("save_async", fileName, data))).AsBool();
+    public static async Task<bool> SaveBytesAsync(string fileName, byte[] bytes) => (await Heos.Await(Node, Node.Call("save_bytes_async", fileName, bytes))).AsBool();
+    public static async Task<Variant> LoadAsync(string fileName) => await Heos.Await(Node, Node.Call("load_async", fileName));
+    public static async Task<byte[]> LoadBytesAsync(string fileName) => (await Heos.Await(Node, Node.Call("load_bytes_async", fileName))).AsByteArray();
+    public static async Task<HStorageFile?> GetFileAsync(string fileName) => Heos.Object(await Heos.Await(Node, Node.Call("get_file_async", fileName)), o => new HStorageFile(o));
+    public static async Task<bool> ExistsAsync(string fileName) => (await Heos.Await(Node, Node.Call("exists_async", fileName))).AsBool();
+    public static async Task<IReadOnlyList<HStorageFile>> ListAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("list_async")), o => new HStorageFile(o));
+    public static async Task<bool> CopyAsync(string sourceFileName, string destinationFileName) => (await Heos.Await(Node, Node.Call("copy_async", sourceFileName, destinationFileName))).AsBool();
+    public static async Task<bool> DeleteAsync(string fileName) => (await Heos.Await(Node, Node.Call("delete_async", fileName))).AsBool();
+    public static async Task<IReadOnlyList<HStorageFile>> ListTitleFilesAsync(string[] tags) => Heos.Objects(await Heos.Await(Node, Node.Call("list_title_files_async", tags)), o => new HStorageFile(o));
+    public static async Task<byte[]> LoadTitleFileAsync(string fileName) => (await Heos.Await(Node, Node.Call("load_title_file_async", fileName))).AsByteArray();
 }

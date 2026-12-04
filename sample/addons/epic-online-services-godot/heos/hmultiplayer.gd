@@ -93,10 +93,10 @@ var join_timeout: float = 10.0
 ## The local player's name shown to other players by [method get_peer_display_name]. When empty, it is [member HAuth.display_name] on EOS and [code]Player <peer id>[/code] otherwise.
 var display_name: String = ""
 
-## The EOS lobby of the current game, or [code]null[/code] on ENet or when no game is running.
+## Read-only. The EOS lobby of the current game, or [code]null[/code] on ENet or when no game is running.
 var lobby: HLobby
 
-## The result of the last public call, [constant EOS.Result.Success] when it worked. Failures are also reported through [signal HPlatform.operation_failed]. On ENet, [constant EOS.Result.NoConnection] means the port was busy or the host could not be reached, and [constant EOS.Result.InvalidUser] on EOS means no user is logged in.
+## Read-only. The result of the last public call, [constant EOS.Result.Success] when it worked. Failures are also reported through [signal HPlatform.operation_failed]. On ENet, [constant EOS.Result.NoConnection] means the port was busy or the host could not be reached, and [constant EOS.Result.InvalidUser] on EOS means no user is logged in.
 var last_result: EOS.Result = EOS.Result.Success
 
 #endregion
