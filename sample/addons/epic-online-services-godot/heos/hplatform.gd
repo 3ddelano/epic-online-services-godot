@@ -175,6 +175,14 @@ func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
 	
 	return true
 
+
+## Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an [code]EOS.AntiCheatClient[/code] function, this logs no error when the interface is missing. It reads the anti-cheat client subscriptions in [method EOS.Platform.PlatformInterface.get_notification_ids], so it returns [code]false[/code] after the game removes all of them.
+func is_anticheat_client_available() -> bool:
+	for signal_name: String in EOS.Platform.PlatformInterface.get_notification_ids():
+		if signal_name.begins_with("anticheat_client_interface_"):
+			return true
+	return false
+
 #endregion
 
 
