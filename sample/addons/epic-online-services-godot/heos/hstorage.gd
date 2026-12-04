@@ -1,4 +1,5 @@
-## Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files.
+## Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files.[br]
+## It needs a platform created with an encryption key ([member HCredentials.encryption_key]). Without one the SDK provides no storage, and every call fails with [code]EOS.Result.NotConfigured[/code].
 extends Node
 
 #region Signals
@@ -34,6 +35,8 @@ var _log := HLog.logger("HStorage")
 ## [param data] is stored with [method @GlobalScope.var_to_bytes], so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an [Object] fails with [code]EOS.Result.InvalidParameters[/code]. [method load_async] reads it back without allowing objects, so a file can never run code.
 func save_async(file_name: String, data: Variant) -> bool:
 	var operation := "HStorage.save_async"
+	if not _is_configured(operation):
+		return false
 	if typeof(data) == TYPE_OBJECT:
 		return _report(operation, EOS.Result.InvalidParameters)
 	return _report(operation, await _write_async(file_name, var_to_bytes(data)))
@@ -41,6 +44,8 @@ func save_async(file_name: String, data: Variant) -> bool:
 
 ## Saves [param bytes] to the local player's cloud file [param file_name] as they are, replacing it if it exists. Returns [code]true[/code] when it worked
 func save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool:
+	if not _is_configured("HStorage.save_bytes_async"):
+		return false
 	return _report("HStorage.save_bytes_async", await _write_async(file_name, bytes))
 
 
@@ -50,6 +55,8 @@ func save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool:
 ## Objects are never decoded.
 func load_async(file_name: String) -> Variant:
 	var operation := "HStorage.load_async"
+	if not _is_configured(operation):
+		return null
 	var ret: Dictionary = await _read_async(file_name)
 	if not _report_read(operation, file_name, ret.result_code):
 		return null
@@ -66,6 +73,8 @@ func load_async(file_name: String) -> Variant:
 ## Loads the local player's cloud file [param file_name] as raw bytes. Returns an empty [PackedByteArray] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist.[br]
 ## A missing file is expected, so it does not emit [signal HPlatform.operation_failed] and is not logged as an error
 func load_bytes_async(file_name: String) -> PackedByteArray:
+	if not _is_configured("HStorage.load_bytes_async"):
+		return PackedByteArray()
 	var ret: Dictionary = await _read_async(file_name)
 	if not _report_read("HStorage.load_bytes_async", file_name, ret.result_code):
 		return PackedByteArray()
@@ -76,6 +85,8 @@ func load_bytes_async(file_name: String) -> PackedByteArray:
 ## A missing file is expected, so it does not emit [signal HPlatform.operation_failed] and is not logged as an error
 func get_file_async(file_name: String) -> HStorageFile:
 	var operation := "HStorage.get_file_async"
+	if not _is_configured(operation):
+		return null
 	if not _report_read(operation, file_name, await _query_file_async(file_name)):
 		return null
 	var copy_opts := EOS.PlayerDataStorage.CopyFileMetadataByFilenameOptions.new()
@@ -88,6 +99,8 @@ func get_file_async(file_name: String) -> HStorageFile:
 
 ## Returns whether the local player has a cloud file named [param file_name]. [member last_result] is [code]EOS.Result.Success[/code] when the check worked, whether or not the file exists
 func exists_async(file_name: String) -> bool:
+	if not _is_configured("HStorage.exists_async"):
+		return false
 	var result: EOS.Result = await _query_file_async(file_name)
 	if result == EOS.Result.NotFound:
 		last_result = EOS.Result.Success
@@ -99,6 +112,8 @@ func exists_async(file_name: String) -> bool:
 func list_async() -> Array[HStorageFile]:
 	var operation := "HStorage.list_async"
 	var files: Array[HStorageFile] = []
+	if not _is_configured(operation):
+		return files
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(EOS.PlayerDataStorage.QueryFileListOptions.new()).completed
 	if not _report(operation, ret.result_code):
 		return files
@@ -118,6 +133,8 @@ func list_async() -> Array[HStorageFile]:
 
 ## Copies the local player's cloud file [param source_file_name] to [param destination_file_name], replacing it if it exists. Returns [code]true[/code] when it worked
 func copy_async(source_file_name: String, destination_file_name: String) -> bool:
+	if not _is_configured("HStorage.copy_async"):
+		return false
 	var opts := EOS.PlayerDataStorage.DuplicateFileOptions.new()
 	opts.source_filename = source_file_name
 	opts.destination_filename = destination_file_name
@@ -127,6 +144,8 @@ func copy_async(source_file_name: String, destination_file_name: String) -> bool
 
 ## Deletes the local player's cloud file [param file_name]. Returns [code]true[/code] when it worked, including when the file did not exist
 func delete_async(file_name: String) -> bool:
+	if not _is_configured("HStorage.delete_async"):
+		return false
 	var opts := EOS.PlayerDataStorage.DeleteFileOptions.new()
 	opts.filename = file_name
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_file(opts).completed
@@ -137,6 +156,8 @@ func delete_async(file_name: String) -> bool:
 func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 	var operation := "HStorage.list_title_files_async"
 	var files: Array[HStorageFile] = []
+	if not _is_configured(operation):
+		return files
 	var opts := EOS.TitleStorage.QueryFileListOptions.new()
 	opts.list_of_tags = Array(tags)
 	var ret: Dictionary = await EOS.TitleStorage.TitleStorageInterface.query_file_list(opts).completed
@@ -157,6 +178,8 @@ func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 ## Downloads the Title Storage file [param file_name] as raw bytes. Returns an empty [PackedByteArray] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist.[br]
 ## Use [method PackedByteArray.get_string_from_utf8] for a text file
 func load_title_file_async(file_name: String) -> PackedByteArray:
+	if not _is_configured("HStorage.load_title_file_async"):
+		return PackedByteArray()
 	var opts := EOS.TitleStorage.ReadFileOptions.new()
 	opts.filename = file_name
 	opts.read_chunk_length_bytes = chunk_length_bytes
@@ -205,6 +228,14 @@ func _query_file_async(file_name: String) -> EOS.Result:
 	opts.filename = file_name
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file(opts).completed
 	return ret.result_code
+
+
+func _is_configured(operation: String) -> bool:
+	if not HPlatform.is_ready() or HPlatform._has_encryption_key:
+		return true
+	_log.error("%s failed: the platform was created without an encryption key, so EOS provides no cloud storage. Set HCredentials.encryption_key" % operation)
+	HUtil._report_result(self, operation, EOS.Result.NotConfigured)
+	return false
 
 
 func _report(operation: String, result_code: EOS.Result) -> bool:

@@ -70,6 +70,7 @@ var rtc_options_background_mode: EOS.Platform.RTCBackgroundMode = EOS.Platform.R
 
 var _log := HLog.logger("HPlatform")
 var _platform_created := false
+var _has_encryption_key := false
 
 #endregion
 
@@ -219,6 +220,7 @@ func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 		return EOS.Result.UnexpectedError
 	
 	_platform_created = true
+	_has_encryption_key = not opts.encryption_key.is_empty()
 	platform_created.emit()
 	
 	return EOS.Result.Success

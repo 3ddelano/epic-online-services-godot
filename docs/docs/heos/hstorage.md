@@ -7,7 +7,7 @@ sidebar_position: 11
 
 Autoload, defined in `heos/hstorage.gd`, extends `Node`. Generated from the script's `##` comments.
 
-Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files.
+Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files.<br /> It needs a platform created with an encryption key ([`HCredentials.encryption_key`](./hcredentials.md#encryption_key)). Without one the SDK provides no storage, and every call fails with `EOS.Result.NotConfigured`.
 
 ## Properties
 

@@ -33,7 +33,7 @@ var client_id: String
 ## Client Secret to use for the game, provided by Epic Games
 var client_secret: String
 
-## (Optional) 256-bit Encryption Key for file encryption in hexadecimal format (64 hex characters)
+## 256-bit encryption key in hexadecimal format (64 hex characters). EOS encrypts cloud saves with it, so keep it the same for every release. Optional, but without it the SDK provides no Player Data Storage or Title Storage, and every [HStorage] call fails with [code]EOS.Result.NotConfigured[/code]
 var encryption_key: String
 
 

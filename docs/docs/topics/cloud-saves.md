@@ -1,6 +1,6 @@
 # Cloud saves
 
-Cloud saves keep each player's save files online, so they follow the player to another device. The `HStorage` autoload stores files per player in Player Data Storage and reads the files you publish for every player in Title Storage. It works with any login, also an anonymous one (see [Which login a feature needs](../getting-started.md#which-login-a-feature-needs)). Create the platform with an `encryption_key`: EOS encrypts every file with it, so keep the key the same for every release.
+Cloud saves keep each player's save files online, so they follow the player to another device. The `HStorage` autoload stores files per player in Player Data Storage and reads the files you publish for every player in Title Storage. It works with any login, also an anonymous one (see [Which login a feature needs](../getting-started.md#which-login-a-feature-needs)). Cloud saves need an encryption key: set `encryption_key` in `HCredentials` (or `eosg/credentials/encryption_key`). EOS encrypts every file with it, so keep the key the same for every release. Without a key EOS provides no storage, and every `HStorage` call fails with `EOS.Result.NotConfigured`.
 
 ## Quick start
 

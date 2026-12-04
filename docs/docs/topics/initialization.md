@@ -35,7 +35,7 @@ The plugin adds these settings under **Project > Project Settings > General > Eo
 | `eosg/credentials/deployment_id` | `DEPLOYMENT_ID` |
 | `eosg/credentials/client_id` | `CLIENT_ID` |
 | `eosg/credentials/client_secret` | `CLIENT_SECRET` |
-| `eosg/credentials/encryption_key` | `ENCRYPTION_KEY` |
+| `eosg/credentials/encryption_key` | `ENCRYPTION_KEY`. Needed for cloud saves (`HStorage`) |
 
 Fill them in, then call `HPlatform.setup_eos_async()` without arguments. It initializes the SDK and creates the platform with those values:
 
