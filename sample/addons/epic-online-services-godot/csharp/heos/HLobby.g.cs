@@ -57,12 +57,10 @@ public sealed partial class HLobby : HObject
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
     public bool SetAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Native.Call("set_attribute", key, value, (long)visibility).AsBool();
     public bool RemoveAttribute(string key) => Native.Call("remove_attribute", key).AsBool();
-    public bool AddAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Native.Call("add_attribute", key, value, (long)visibility).AsBool();
     public GDictionary GetCurrentMemberAttribute(string key) => Native.Call("get_current_member_attribute", key).AsGodotDictionary();
     public Variant GetCurrentMemberAttributeValue(string key, Variant @default = default) => Native.Call("get_current_member_attribute_value", key, @default);
     public bool SetCurrentMemberAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Native.Call("set_current_member_attribute", key, value, (long)visibility).AsBool();
     public bool RemoveCurrentMemberAttribute(string key) => Native.Call("remove_current_member_attribute", key).AsBool();
-    public bool AddCurrentMemberAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Native.Call("add_current_member_attribute", key, value, (long)visibility).AsBool();
     public static GDictionary MakeAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Heos.Script(ScriptPath).Call("make_attribute", key, value, (long)visibility).AsGodotDictionary();
     public async Task<bool> UpdateAsync() => (await Heos.Await(Native, Native.Call("update_async"))).AsBool();
     public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();

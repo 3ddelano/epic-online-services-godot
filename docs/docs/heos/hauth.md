@@ -165,7 +165,7 @@ Login using EOS Auth by either using an Identity provider or Epic games Account.
 func logout_async() -> bool
 ```
 
-Logout from EOS Auth and or EOS Connect. Returns true when it logged out. Returns false with [`last_result`](#last_result) `EOS.Result.InvalidAuth` when no user is logged in
+Logout from EOS Auth and or EOS Connect. It first leaves every session [`HSessions`](./hsessions.md) tracks, which destroys the ones the user owns. Returns true when it logged out. Returns false with [`last_result`](#last_result) `EOS.Result.InvalidUser` when no user is logged in
 
 ### login_game_services_async {#login_game_services_async}
 
@@ -263,7 +263,7 @@ Emitted when the user logs out of Epic Game Services: after [`logout_async()`](#
 signal login_error(result_code: EOS.Result)
 ```
 
-Emitted with `result_code` when the SDK rejected a login or a step of it, right after [`login_auth_error`](#login_auth_error) or [`login_connect_error`](#login_connect_error).<br /> Checks HAuth makes before calling the SDK, like an empty display name or a missing `-AUTH_PASSWORD`, and a failed device id creation in [`login_anonymous_async()`](#login_anonymous_async) don't emit it, and neither does the attempt at the stored login in [`login_auto_async()`](#login_auto_async). The login call's return value and [`HPlatform.operation_failed`](./hplatform.md#operation_failed) report every failure
+Emitted once with `result_code` when a login call fails, whatever the step: a check HAuth makes before calling the SDK (like an empty display name, a missing `-AUTH_PASSWORD` or a platform that isn't set up), a failed device id creation in [`login_anonymous_async()`](#login_anonymous_async), or the SDK rejecting the login. It comes after [`login_auth_error`](#login_auth_error) or [`login_connect_error`](#login_connect_error) when the SDK rejected a step, with the same `result_code` as [`last_result`](#last_result) and [`HPlatform.operation_failed`](./hplatform.md#operation_failed).<br /> Also emitted when HAuth fails to refresh the login before it expires. Not emitted for the attempt at the stored login in [`login_auto_async()`](#login_auto_async), which is expected to fail when there is none
 
 ### logged_in_auth {#logged_in_auth}
 
@@ -287,7 +287,7 @@ Emitted when the Epic account logged out of Epic Account Services, after [`logou
 signal login_auth_error(result_code: EOS.Result)
 ```
 
-Emitted with `result_code` when the Epic Account Services part of a login failed: the SDK rejected the Epic account login, linking an external account to an Epic account failed, or the Epic account had no token for the Epic Game Services login. [`login_error`](#login_error) follows
+Emitted with `result_code` when the Epic Account Services part of a login failed: the SDK rejected the Epic account login, linking an external account to an Epic account failed, or the Epic account had no token for the Epic Game Services login. [`login_error`](#login_error) follows when the login call returns
 
 ### logged_in_connect {#logged_in_connect}
 
@@ -311,7 +311,7 @@ Emitted when the user logged out of Epic Game Services, after [`logout_async()`]
 signal login_connect_error(result_code: EOS.Result)
 ```
 
-Emitted with `result_code` when the SDK rejected the Epic Game Services login, or could not create the product user on a first login. [`login_error`](#login_error) follows
+Emitted with `result_code` when the SDK rejected the Epic Game Services login, or could not create the product user on a first login. [`login_error`](#login_error) follows when the login call returns
 
 ### login_refreshed {#login_refreshed}
 

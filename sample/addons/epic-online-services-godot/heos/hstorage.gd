@@ -156,7 +156,7 @@ func delete_async(file_name: String) -> bool:
 func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 	var operation := "HStorage.list_title_files_async"
 	var files: Array[HStorageFile] = []
-	if not _is_configured(operation):
+	if not _is_configured(operation, HUtil._NEEDS_PLATFORM):
 		return files
 	var opts := EOS.TitleStorage.QueryFileListOptions.new()
 	opts.list_of_tags = Array(tags)
@@ -178,7 +178,7 @@ func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 ## Downloads the Title Storage file [param file_name] as raw bytes. Returns an empty [PackedByteArray] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist.[br]
 ## Use [method PackedByteArray.get_string_from_utf8] for a text file
 func load_title_file_async(file_name: String) -> PackedByteArray:
-	if not _is_configured("HStorage.load_title_file_async"):
+	if not _is_configured("HStorage.load_title_file_async", HUtil._NEEDS_PLATFORM):
 		return PackedByteArray()
 	var opts := EOS.TitleStorage.ReadFileOptions.new()
 	opts.filename = file_name
@@ -230,8 +230,10 @@ func _query_file_async(file_name: String) -> EOS.Result:
 	return ret.result_code
 
 
-func _is_configured(operation: String) -> bool:
-	if not HPlatform.is_ready() or HPlatform._has_encryption_key:
+func _is_configured(operation: String, needs: int = HUtil._NEEDS_LOGIN) -> bool:
+	if not HUtil._check_ready(self, operation, needs):
+		return false
+	if HPlatform._has_encryption_key:
 		return true
 	_log.error("%s failed: the platform was created without an encryption key, so EOS provides no cloud storage. Set HCredentials.encryption_key" % operation)
 	HUtil._report_result(self, operation, EOS.Result.NotConfigured)

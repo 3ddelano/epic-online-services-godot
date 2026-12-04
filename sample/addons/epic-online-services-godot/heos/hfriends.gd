@@ -44,6 +44,8 @@ func _ready() -> void:
 ## The list also has the friend requests the user sent or received: [member HUserInfo.friend_status] is [code]Friends[/code] for a friend, and [code]InviteSent[/code] or [code]InviteReceived[/code] for a request. [method HUserInfo.is_friend] checks for a friend.[br]
 ## The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
 func get_friends_async() -> Array[HUserInfo]:
+	if not HUtil._check_ready(self, "HFriends.get_friends_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return []
 	_log.debug("Getting friends...")
 
 	var query_opts := EOS.Friends.QueryFriendsOptions.new()
@@ -83,6 +85,8 @@ func get_friends_async() -> Array[HUserInfo]:
 
 ## Sends a friend request to the user with [param epic_account_id]. Returns [code]true[/code] when EOS sent it, not when the user accepted it: [signal friends_updated] is emitted when they do
 func send_invite_async(epic_account_id: String) -> bool:
+	if not HUtil._check_ready(self, "HFriends.send_invite_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var opts := EOS.Friends.SendInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.send_invite(opts).completed
@@ -91,6 +95,8 @@ func send_invite_async(epic_account_id: String) -> bool:
 
 ## Accepts the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked
 func accept_invite_async(epic_account_id: String) -> bool:
+	if not HUtil._check_ready(self, "HFriends.accept_invite_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var opts := EOS.Friends.AcceptInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.accept_invite(opts).completed
@@ -99,6 +105,8 @@ func accept_invite_async(epic_account_id: String) -> bool:
 
 ## Rejects the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked
 func reject_invite_async(epic_account_id: String) -> bool:
+	if not HUtil._check_ready(self, "HFriends.reject_invite_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var opts := EOS.Friends.RejectInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.reject_invite(opts).completed

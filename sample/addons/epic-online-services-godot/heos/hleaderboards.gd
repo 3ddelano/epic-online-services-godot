@@ -36,6 +36,8 @@ func _ready() -> void:
 
 ## Returns all the leaderboards of the game as an [Array] of [HLeaderboard], or an empty [Array] on failure
 func get_leaderboard_definitions_async() -> Array[HLeaderboard]:
+	if not HUtil._check_ready(self, "HLeaderboards.get_leaderboard_definitions_async", HUtil._NEEDS_PLATFORM):
+		return []
 	_log.debug("Getting leaderboards...")
 	var query_opts := EOS.Leaderboards.QueryLeaderboardDefinitionsOptions.new()
 	var ret: Dictionary = await EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(query_opts).completed
@@ -69,6 +71,8 @@ func get_leaderboard_definitions_async() -> Array[HLeaderboard]:
 ## [param limit] caps the number of records returned; [code]0[/code] returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying.[br]
 ## Calls made at the same time run one after another, because EOS keeps the records of one leaderboard at a time.
 func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array[HLeaderboardRecord]:
+	if not HUtil._check_ready(self, "HLeaderboards.get_leaderboard_records_async", HUtil._NEEDS_PLATFORM):
+		return []
 	await _begin_query_async()
 	var result: EOS.Result = await _query_ranks_async(leaderboard_id)
 	var records: Array[HLeaderboardRecord] = _get_leaderboard_records(leaderboard_id, limit, result)
@@ -81,10 +85,9 @@ func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Ar
 ## Returns [code]null[/code] with [member last_result] [code]EOS.Result.NotFound[/code] when the player is not in the ranked records EOS returns: they have no score yet, or rank below the top records. That is expected, so it does not emit [signal HPlatform.operation_failed]. Use [method get_user_scores_async] for the score of such a player.[br]
 ## Leaderboards are recalculated by EOS in the background, so a stat ingested a moment ago may not show up yet.
 func get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -> HLeaderboardRecord:
-	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
-	if user_id == "":
-		HUtil._report_result(self, "HLeaderboards.get_user_rank_async", EOS.Result.InvalidUser)
+	if not HUtil._check_ready(self, "HLeaderboards.get_user_rank_async", HUtil._NEEDS_PLATFORM if product_user_id != "" else HUtil._NEEDS_LOGIN):
 		return null
+	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
 
 	await _begin_query_async()
 	var result: EOS.Result = await _query_ranks_async(leaderboard_id)
@@ -97,6 +100,8 @@ func get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -
 ## [param product_user_ids] are the players to look up; empty means the local player. A player with no score is left out.[br]
 ## The score is computed from the leaderboard's stat, aggregation and time window. Returns an empty [Array] on failure.
 func get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStringArray = PackedStringArray()) -> Array[HLeaderboardUserScore]:
+	if not HUtil._check_ready(self, "HLeaderboards.get_user_scores_async", HUtil._NEEDS_PLATFORM if not product_user_ids.is_empty() else HUtil._NEEDS_LOGIN):
+		return []
 	await _begin_query_async()
 	var scores: Array[HLeaderboardUserScore] = await _get_user_scores_async(leaderboard_id, product_user_ids)
 	_end_query()
@@ -169,11 +174,8 @@ func _get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStri
 	var operation := "HLeaderboards.get_user_scores_async"
 	var scores: Array[HLeaderboardUserScore] = []
 	var user_ids := Array(product_user_ids)
-	if user_ids.is_empty() and HAuth.is_logged_in():
-		user_ids.append(HAuth.product_user_id)
 	if user_ids.is_empty():
-		HUtil._report_result(self, operation, EOS.Result.InvalidUser)
-		return scores
+		user_ids.append(HAuth.product_user_id)
 
 	var def_ret: Dictionary = await _get_definition_async(leaderboard_id)
 	if def_ret.result_code != EOS.Result.Success:

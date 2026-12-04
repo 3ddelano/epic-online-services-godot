@@ -243,7 +243,7 @@ Remove the lobby attribute `key`. Call [`update_async()`](#update_async) to send
 func add_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
 ```
 
-Same as [`set_attribute()`](#set_attribute), kept for existing code
+Deprecated: use [`set_attribute()`](#set_attribute) instead.
 
 ### get_current_member_attribute {#get_current_member_attribute}
 
@@ -283,7 +283,7 @@ Remove the local member's attribute `key`. Call [`update_async()`](#update_async
 func add_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
 ```
 
-Same as [`set_current_member_attribute()`](#set_current_member_attribute), kept for existing code
+Deprecated: use [`set_current_member_attribute()`](#set_current_member_attribute) instead.
 
 ### make_attribute {#make_attribute}
 

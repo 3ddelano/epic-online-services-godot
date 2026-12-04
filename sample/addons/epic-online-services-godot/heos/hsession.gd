@@ -9,7 +9,7 @@ extends BaseClass
 ## EOS doesn't tell other players when the owner changes a session, so call [method refresh_async] to see the owner's changes.
 signal updated
 
-## Emitted once when the local player is no longer in the session, with the [enum LeaveReason]: after [method leave_async] or [method destroy_async], or when the social overlay asks to leave it.[br]
+## Emitted once when the local player is no longer in the session, with the [enum LeaveReason]: after [method leave_async] or [method destroy_async], when the social overlay asks to leave it, or when the local player logs out, which leaves every session [HSessions] tracks.[br]
 ## EOS doesn't tell other players when the owner destroys the session: for them [method refresh_async] returns [code]false[/code].
 signal left(reason: LeaveReason)
 
@@ -164,12 +164,16 @@ func remove_attribute(key: String) -> bool:
 ## Send the pending attribute changes and the current [member bucket_id], [member max_players], [member permission_level], [member allow_join_in_progress], [member allow_invites], [member host_address] and [member allowed_platform_ids]. Only the owner can update a session.[br]
 ## Returns [code]true[/code] if it worked
 func update_async() -> bool:
+	if not HUtil._check_ready(self, "HSession.update_async", HUtil._NEEDS_PLATFORM):
+		return false
 	return HUtil._report_result(self, "HSession.update_async", await _update_async())
 
 
 ## Start the session, e.g. when the match begins. Players can still join if [member allow_join_in_progress] is [code]true[/code].[br]
 ## Returns [code]true[/code] if it worked
 func start_async() -> bool:
+	if not HUtil._check_ready(self, "HSession.start_async", HUtil._NEEDS_PLATFORM):
+		return false
 	if not is_active():
 		return HUtil._report_result(self, "HSession.start_async", EOS.Result.InvalidState)
 	_log.debug("Starting session: session_name=%s" % session_name)
@@ -187,6 +191,8 @@ func start_async() -> bool:
 ## End the session, e.g. when the match is over. It can be started again with [method start_async].[br]
 ## Returns [code]true[/code] if it worked
 func end_async() -> bool:
+	if not HUtil._check_ready(self, "HSession.end_async", HUtil._NEEDS_PLATFORM):
+		return false
 	if not is_active():
 		return HUtil._report_result(self, "HSession.end_async", EOS.Result.InvalidState)
 	_log.debug("Ending session: session_name=%s" % session_name)
@@ -204,6 +210,8 @@ func end_async() -> bool:
 ## Register players with the session, e.g. when they connect to the game server. Registered players count towards [member max_players].[br]
 ## Returns [code]true[/code] if it worked. Players sanctioned by Epic are not registered when [member sanctions_enabled] is [code]true[/code].
 func register_players_async(product_user_ids: PackedStringArray) -> bool:
+	if not HUtil._check_ready(self, "HSession.register_players_async", HUtil._NEEDS_PLATFORM):
+		return false
 	if not is_active():
 		return HUtil._report_result(self, "HSession.register_players_async", EOS.Result.InvalidState)
 	if product_user_ids.is_empty():
@@ -224,6 +232,8 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool:
 ## Unregister players from the session, e.g. when they leave the game server.[br]
 ## Returns [code]true[/code] if it worked
 func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
+	if not HUtil._check_ready(self, "HSession.unregister_players_async", HUtil._NEEDS_PLATFORM):
+		return false
 	if not is_active():
 		return HUtil._report_result(self, "HSession.unregister_players_async", EOS.Result.InvalidState)
 	if product_user_ids.is_empty():
@@ -245,7 +255,9 @@ func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 ## Their game gets [signal HSessions.session_invite_received] and joins with [method HSessions.join_by_invite_async].[br]
 ## Returns [code]true[/code] if EOS sent the invite
 func invite_async(product_user_id: String) -> bool:
-	if not is_active() or not HAuth.is_logged_in():
+	if not HUtil._check_ready(self, "HSession.invite_async"):
+		return false
+	if not is_active():
 		return HUtil._report_result(self, "HSession.invite_async", EOS.Result.InvalidState)
 	if product_user_id == "":
 		return HUtil._report_result(self, "HSession.invite_async", EOS.Result.InvalidParameters)
@@ -263,12 +275,16 @@ func invite_async(product_user_id: String) -> bool:
 ## Read the session again from EOS, including its attributes, and emit [signal updated] if it worked. Use it to see changes the owner made.[br]
 ## Returns [code]true[/code] if it worked, [code]false[/code] if the session can't be found (e.g. it was destroyed)
 func refresh_async() -> bool:
+	if not HUtil._check_ready(self, "HSession.refresh_async", HUtil._NEEDS_PLATFORM):
+		return false
 	return HUtil._report_result(self, "HSession.refresh_async", await _refresh_async())
 
 
 ## Leave the session. For the owner this destroys it, the same as [method destroy_async].[br]
 ## Returns [code]true[/code] if it worked
 func leave_async() -> bool:
+	if not HUtil._check_ready(self, "HSession.leave_async", HUtil._NEEDS_PLATFORM):
+		return false
 	var reason := LeaveReason.DESTROYED if is_owner() else LeaveReason.LEFT
 	return HUtil._report_result(self, "HSession.leave_async", await _destroy_async(reason))
 
@@ -276,6 +292,8 @@ func leave_async() -> bool:
 ## Destroy the session for every player. Only the owner can destroy it; other players use [method leave_async].[br]
 ## Returns [code]true[/code] if it worked
 func destroy_async() -> bool:
+	if not HUtil._check_ready(self, "HSession.destroy_async", HUtil._NEEDS_PLATFORM):
+		return false
 	if is_active() and not is_owner():
 		return HUtil._report_result(self, "HSession.destroy_async", EOS.Result.SessionsNoPermission)
 	return HUtil._report_result(self, "HSession.destroy_async", await _destroy_async(LeaveReason.DESTROYED))
@@ -443,14 +461,14 @@ func _update_async() -> EOS.Result:
 	return EOS.Result.Success
 
 
-func _destroy_async(reason: LeaveReason) -> EOS.Result:
+func _destroy_async(reason: LeaveReason, p_always_leave: bool = false) -> EOS.Result:
 	if not is_active():
 		return EOS.Result.InvalidState
 	_log.debug("Destroying session: session_name=%s" % session_name)
 	var opts := EOS.Sessions.DestroySessionOptions.new()
 	opts.session_name = session_name
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.destroy_session(opts).completed
-	if not EOS.is_success(ret):
+	if not EOS.is_success(ret) and not p_always_leave:
 		_log.error("Failed to destroy session: result_code=%s" % EOS.result_str(ret))
 		return ret.result_code
 	session_name = ""

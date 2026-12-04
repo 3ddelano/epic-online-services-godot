@@ -284,9 +284,7 @@ func _transport_from_settings() -> Transport:
 func _can_start(operation: String) -> bool:
 	if is_active() or _starting:
 		return _fail(operation, EOS.Result.AlreadyPending)
-	if transport == Transport.EOS and not HAuth.is_logged_in():
-		return _fail(operation, EOS.Result.InvalidUser)
-	return true
+	return transport != Transport.EOS or HUtil._check_ready(self, operation)
 
 
 func _finish_start(success: bool, is_join: bool) -> void:

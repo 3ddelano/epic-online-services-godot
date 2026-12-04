@@ -1,0 +1,23 @@
+# 30. One guard for calls before setup and before login
+
+Status: Accepted
+
+## Context
+
+An `H*` call made before `HPlatform.setup_eos_async` reached the SDK with no platform: it printed an engine error (`Parameter "s_lobbyInterface" is null`) and failed with `InvalidState`. A call made without a login failed with whatever the SDK or the heos script returned: `InvalidUser` for most, `InvalidAuth` for `HStorage` and `HAuth.logout_async`, `InvalidParameters` for `HSessions.query_invites_async`, `InvalidState` for `HLobby.invite_async` and `HFriends` without an Epic account. A game could not handle "set up first" and "log in first" in one place.
+
+## Decision
+
+- `HUtil._check_ready(source, operation, needs)` runs first in every public heos call that talks to EOS. It finds `HPlatform` and `HAuth` at runtime, like `HUtil._report_result` (ADR 0025), so `hutil.gd` forms no script reference loop (ADR 0024).
+- Before the platform exists it fails with `NotConfigured` and logs one line saying to call `HPlatform.setup_eos_async()` first. A call that needs a login fails with `InvalidUser` when nobody is logged in, and one that needs an Epic account fails with `InvalidUser` without one. The failure is reported through `_report_result` under the call's own name.
+- `needs` is the least the call needs:
+  - `_NEEDS_EPIC_ACCOUNT` for friends, presence, ecom, user info and the overlay's friends list.
+  - `_NEEDS_LOGIN` for calls that act as the local player in every case: lobbies, invites, achievements unlocks and the player's achievements, stats, cloud saves, `HMultiplayer` on EOS.
+  - `_NEEDS_PLATFORM` for calls a dedicated server makes without a login (sessions) and calls where the SDK takes the local user as optional (achievement and leaderboard definitions and records, title storage, external account lookups, P2P settings, logins). The SDK still answers for those, and it answers `InvalidUser` when the client policy needs a user.
+- `HAuth` login calls check the platform the same way and emit `login_error` once for every failed login call, from the public call, so checks before the SDK, a failed device id creation and SDK failures all emit it. The stored-login attempt of `login_auto_async` emits neither `login_error` nor `login_auth_error`. A failed automatic refresh emits `login_error` too.
+- `HAuth.logout_async` leaves every session `HSessions` tracks before logging out, and `HSessions` leaves the rest when the SDK logs the user out, so a session doesn't outlive the login it was made with.
+
+## Consequences
+
+- A new public heos call that talks to EOS starts with `HUtil._check_ready`. The heos smoke test (ADR 0028) fails on a call made before setup that prints an engine error.
+- Objects like `HLobby` check readiness before their own state, so a call on an invalid lobby before setup fails with `NotConfigured`, not `InvalidState`.

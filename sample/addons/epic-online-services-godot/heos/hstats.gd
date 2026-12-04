@@ -101,11 +101,15 @@ func get_stat_async(stat_name: String, product_user_id: String = "") -> HStat:
 ## Ingest several stats for the local player in one request. Returns true if it worked.[br]
 ## [param stats] maps each stat name ([String]) to the amount to ingest ([int]), e.g. [code]{"kills": 1, "wins": 1}[/code]. EOS applies each stat's aggregation to the amount.
 func ingest_async(stats: Dictionary) -> bool:
+	if not HUtil._check_ready(self, "HStats.ingest_async"):
+		return false
 	return HUtil._report_result(self, "HStats.ingest_async", await _ingest_async(stats))
 
 
 ## Ingest a stat by the specified amount. Returns true if it worked
 func ingest_stat_async(stat_name: String, ingest_amount: int) -> bool:
+	if not HUtil._check_ready(self, "HStats.ingest_stat_async"):
+		return false
 	return HUtil._report_result(self, "HStats.ingest_stat_async", await _ingest_async({stat_name: ingest_amount}))
 
 
@@ -115,8 +119,7 @@ func ingest_stat_async(stat_name: String, ingest_amount: int) -> bool:
 #region Private methods
 
 func _query_stats_async(operation: String, target_user_id: String, stat_names: PackedStringArray) -> bool:
-	if not HAuth.is_logged_in():
-		HUtil._report_result(self, operation, EOS.Result.InvalidUser)
+	if not HUtil._check_ready(self, operation):
 		return false
 	_log.debug("Getting stats for user...")
 	var query_opts := EOS.Stats.QueryStatsOptions.new()
@@ -131,8 +134,6 @@ func _query_stats_async(operation: String, target_user_id: String, stat_names: P
 
 
 func _ingest_async(stats: Dictionary) -> EOS.Result:
-	if not HAuth.is_logged_in():
-		return EOS.Result.InvalidUser
 	if stats.is_empty() or stats.size() > _MAX_INGEST_STATS:
 		return EOS.Result.InvalidParameters
 
