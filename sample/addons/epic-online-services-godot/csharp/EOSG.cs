@@ -239,3 +239,111 @@ public static class Signals
         }
     }
 }
+
+public static class Heos
+{
+    public const string UtilScriptPath = "res://addons/epic-online-services-godot/heos/hutil.gd";
+
+    private static readonly Dictionary<string, GDScript> Scripts = new();
+    private static readonly Dictionary<(ulong, string, Delegate), Callable> Connections = new();
+
+    public static Node Autoload(string name) =>
+        (Engine.GetMainLoop() as SceneTree)?.Root.GetNodeOrNull(name)
+        ?? throw new InvalidOperationException($"The {name} autoload is missing, enable the Epic Online Services Godot plugin");
+
+    public static GDScript Script(string path)
+    {
+        if (!Scripts.TryGetValue(path, out var script) || !GodotObject.IsInstanceValid(script))
+        {
+            script = GD.Load<GDScript>(path);
+            Scripts[path] = script;
+        }
+        return script;
+    }
+
+    public static GodotObject New(string path) => Script(path).New().AsGodotObject();
+
+    public static async Task<Variant> Await(Variant value)
+    {
+        var state = value.VariantType == Variant.Type.Object ? value.AsGodotObject() : null;
+        if (state is null || state.GetClass() != "GDScriptFunctionState")
+        {
+            return value;
+        }
+        var result = await state.ToSignal(state, "completed");
+        return result.Length > 0 ? result[0] : default;
+    }
+
+    public static Variant Call(GodotObject target, string method, params Variant?[] args)
+    {
+        var count = args.Length;
+        while (count > 0 && args[count - 1] is null)
+        {
+            count--;
+        }
+        var values = new Variant[count];
+        for (var i = 0; i < count; i++)
+        {
+            values[i] = args[i] ?? throw new ArgumentException($"{method}: pass every argument before the last one you pass");
+        }
+        return target.Call(method, values);
+    }
+
+    public static Variant Typed<T>(Variant.Type type, IEnumerable<T> values, Func<T, Variant> convert) =>
+        Script(UtilScriptPath).Call("_typed_array", new GArray(values.Select(convert)), (long)type);
+
+    public static T? Object<T>(Variant value, Func<GodotObject, T> make) where T : class
+    {
+        var native = value.VariantType == Variant.Type.Object ? value.AsGodotObject() : null;
+        return native is null ? null : make(native);
+    }
+
+    public static IReadOnlyList<T> List<T>(Variant value, Func<Variant, T> make) =>
+        value.VariantType == Variant.Type.Array ? value.AsGodotArray().Select(make).ToArray() : Array.Empty<T>();
+
+    public static IReadOnlyList<T> Objects<T>(Variant value, Func<GodotObject, T> make) =>
+        value.VariantType == Variant.Type.Array
+            ? value.AsGodotArray().Select(v => v.AsGodotObject()).OfType<GodotObject>().Select(make).ToArray()
+            : Array.Empty<T>();
+
+    public static Variant From(HObject? value) => value is null ? default : Variant.From(value.Native);
+
+    public static Variant From(Handle? value) => value is null ? default : Variant.From(value.Native);
+
+    public static Variant From(Options? value) => value is null ? default : Variant.From(value.Native);
+
+    public static Variant From(GodotObject? value) => value is null ? default : Variant.From(value);
+
+    public static void Connect(GodotObject source, string signal, Delegate handler, Callable callable)
+    {
+        Disconnect(source, signal, handler);
+        Connections[(source.GetInstanceId(), signal, handler)] = callable;
+        source.Connect(signal, callable);
+    }
+
+    public static void Disconnect(GodotObject source, string signal, Delegate handler)
+    {
+        if (Connections.Remove((source.GetInstanceId(), signal, handler), out var callable) && source.IsConnected(signal, callable))
+        {
+            source.Disconnect(signal, callable);
+        }
+    }
+}
+
+public abstract class HObject : IEquatable<HObject>
+{
+    protected HObject(GodotObject native)
+    {
+        Native = native;
+    }
+
+    public GodotObject Native { get; }
+
+    public bool Equals(HObject? other) => other is not null && other.Native.GetInstanceId() == Native.GetInstanceId();
+
+    public override bool Equals(object? obj) => obj is HObject other && Equals(other);
+
+    public override int GetHashCode() => Native.GetInstanceId().GetHashCode();
+
+    public override string ToString() => Native.ToString();
+}

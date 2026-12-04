@@ -10,5 +10,6 @@
   <ItemGroup>
     <Compile Include="../../sample/addons/epic-online-services-godot/csharp/**/*.cs" />
     <Compile Include="../gen/expected/Widgets.g.cs" />
+    <Compile Include="../gen/expected/H*.g.cs" />
   </ItemGroup>
 </Project>
