@@ -14,7 +14,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | [HAuth](./heos/hauth.md) | Autoload that logs the local user in and out: anonymously with a device id, with an Epic account, or with an external identity provider. |
 | [HAchievements](./heos/hachievements.md) | Autoload that queries the achievement definitions and the local user's achievements, and unlocks achievements. |
 | [HFriends](./heos/hfriends.md) | Autoload that gets the friends list of the logged in Epic account. |
-| [HStats](./heos/hstats.md) | Autoload that queries and ingests the local user's stats. |
+| [HStats](./heos/hstats.md) | Autoload that ingests the local user's stats and reads any player's stats. |
 | [HLeaderboards](./heos/hleaderboards.md) | Autoload that queries leaderboard definitions and records. |
 | [HLobbies](./heos/hlobbies.md) | Autoload that creates, searches and joins lobbies, which it returns as [`HLobby`](./heos/hlobby.md) objects, and handles lobby invites. |
 | [HP2P](./heos/hp2p.md) | Autoload for the P2P interface settings: NAT type, relay control, port range and packet queue size. |

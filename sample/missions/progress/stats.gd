@@ -10,7 +10,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "You never set a stat directly. You [b]ingest[/b] an amount, and the backend applies the stat's aggregation (sum, max, min or latest) to the stored value. Stats also feed achievements and leaderboards, so one ingest can unlock an achievement and move you up a ranking.\n\nReading works in two steps, like most EOS data: [b]query_stats[/b] fetches the values into the SDK's cache, then [b]copy_stat_by_index[/b] or [b]copy_stat_by_name[/b] reads them from the cache without another round trip."
+	return "You never set a stat directly. You [b]ingest[/b] an amount, and the backend applies the stat's aggregation (sum, max, min or latest) to the stored value. Stats also feed achievements and leaderboards, so one ingest can unlock an achievement and move you up a ranking.\n\nReading works in two steps, like most EOS data: [b]query_stats[/b] fetches the values into the SDK's cache, then [b]copy_stat_by_index[/b] or [b]copy_stat_by_name[/b] reads them from the cache without another round trip. [b]ingest_stat[/b] takes several stats at once, and [b]query_stats[/b] can read another player's stats when the client policy allows it.\n\nThe high-level [code]HStats[/code] wraps these as [code]ingest_async({\"kills\": 1, \"wins\": 1})[/code] and [code]get_stats_async(product_user_id, stat_names)[/code]."
 
 
 func docs() -> Array:
