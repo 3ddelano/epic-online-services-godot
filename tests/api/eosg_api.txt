@@ -518,6 +518,7 @@ class HLobbyMember extends BaseClass
 class HLog extends RefCounted
 class HLog.HEOSLogger extends RefCounted
 class HLogMessage extends BaseClass
+class HUtil extends RefCounted
 class IEOS extends Object
 class android_export_plugin.gd extends EditorExportPlugin
 class export_plugin.gd extends EditorExportPlugin
