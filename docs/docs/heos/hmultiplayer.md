@@ -91,7 +91,7 @@ Join a hosted game.<br /> On ENet `target` is an address `String`, optionally wi
 func quick_join_async(settings: Dictionary = {}) -> bool
 ```
 
-Join any game with free slots, or host one when there is none.<br /> On ENet it hosts when the port is free and otherwise joins `127.0.0.1`, so two local instances find each other.<br /> On EOS it searches the bucket for lobbies with free slots whose attributes equal `settings.attributes`, joins the first that works, and hosts when none does. Two players that call it at the same moment can both end up hosting.<br /> `settings` takes the same keys as [`host_async()`](#host_async). Returns `true` when hosting or connected.
+Join any game with free slots, or host one when there is none.<br /> On ENet it hosts when the port is free and otherwise joins `127.0.0.1`, so two local instances find each other.<br /> On EOS it searches the bucket for lobbies with free slots whose attributes equal `settings.attributes`, joins the first that works, and hosts when none does. Two players that call it at the same moment can both end up hosting.<br /> `settings` takes the same keys as [`host_async()`](#host_async). Returns `true` and emits [`hosted`](#hosted) or [`joined`](#joined) when hosting or connected, otherwise emits [`join_failed`](#join_failed).
 
 ### leave_async {#leave_async}
 
@@ -99,7 +99,7 @@ Join any game with free slots, or host one when there is none.<br /> On ENet it 
 func leave_async() -> bool
 ```
 
-Leave the game. Closes the connection and emits [`ended`](#ended) with [`EndReason.LEFT`](#EndReason), then destroys the host's lobby or leaves a client's.<br /> Returns `true` when there was a game and its lobby call (if any) worked.
+Leave the game. Closes the connection and emits [`ended`](#ended) with [`EndReason.LEFT`](#EndReason), then destroys the host's lobby or leaves a client's.<br /> Called while [`host_async()`](#host_async), [`join_async()`](#join_async) or [`quick_join_async()`](#quick_join_async) runs, it cancels that call, which returns `false` with `EOS.Result.Canceled` in [`last_result`](#last_result) (and emits [`join_failed`](#join_failed) for a join), and [`ended`](#ended) is not emitted.<br /> Returns `true` when there was a game or call to stop and its lobby call (if any) worked.
 
 ### is_active {#is_active}
 
@@ -165,7 +165,7 @@ Emitted when [`join_async()`](#join_async) or [`quick_join_async()`](#quick_join
 signal join_failed
 ```
 
-Emitted when [`join_async()`](#join_async) or [`quick_join_async()`](#quick_join_async) could not connect to a host. [`last_result`](#last_result) tells why.
+Emitted when [`join_async()`](#join_async) or [`quick_join_async()`](#quick_join_async) returns `false`: it could not connect to a host or host a game, was called while a game runs, or was cancelled by [`leave_async()`](#leave_async). [`last_result`](#last_result) tells why.
 
 ### peer_joined {#peer_joined}
 
@@ -189,7 +189,7 @@ Emitted when a player that emitted [`peer_joined`](#peer_joined) disconnects, an
 signal ended(reason: EndReason)
 ```
 
-Emitted once when the game ends, with the [`EndReason`](#EndReason), right after the connection closes and before the lobby is left.
+Emitted once when a game that emitted [`hosted`](#hosted) or [`joined`](#joined) ends, with the [`EndReason`](#EndReason), right after the connection closes and before the lobby is left.
 
 ## Enumerations
 

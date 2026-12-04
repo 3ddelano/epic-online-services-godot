@@ -57,7 +57,7 @@ func greet(text: String) -> void:
 - `quick_join_async(settings)` joins a game with free slots or hosts one. On ENet it hosts when the port is free and otherwise joins `127.0.0.1`. On EOS it searches the lobby bucket.
 - `host_async(settings)` hosts. `settings` takes `max_players`, `port` (ENet), `bucket` and `attributes` (EOS lobby).
 - `join_async(target)` joins: an address such as `"192.168.1.5:7777"` on ENet (empty joins `127.0.0.1`), an `HLobby` or a lobby id on EOS.
-- `leave_async()` leaves. The host's lobby is destroyed.
+- `leave_async()` leaves. The host's lobby is destroyed. Called while `host_async`, `join_async` or `quick_join_async` is still running, it cancels that call, which returns `false` with `EOS.Result.Canceled`.
 - `get_peer_display_name(peer_id)` works on both networks. Set `HMultiplayer.display_name` to choose the local player's name; on EOS it defaults to the logged in user's display name.
 - `get_peer_user_id(peer_id)` returns the product user id on EOS and an empty string on ENet.
 - `lobby` is the `HLobby` on EOS and `null` on ENet.
@@ -81,11 +81,13 @@ HP2P.set_port_range(7777, 10)
 
 ## When a call fails
 
-A failed call returns `false`, `HMultiplayer.last_result` (or `HP2P.last_result`) holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HMultiplayer.join_async"`). `join_failed` is also emitted when joining fails. Common results:
+A failed call returns `false`, `HMultiplayer.last_result` (or `HP2P.last_result`) holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HMultiplayer.join_async"`). `join_failed` is also emitted whenever `join_async` or `quick_join_async` returns `false`, also when it was called during a game or cancelled. `ended` is only emitted for a game that emitted `hosted` or `joined`. Common results:
 
 - `EOS.Result.NoConnection` on ENet: the port was busy, or the host could not be reached.
 - `EOS.Result.InvalidUser` on EOS: no player is logged in.
 - `EOS.Result.TimedOut`: the host didn't answer within `HMultiplayer.join_timeout` seconds.
+- `EOS.Result.Canceled`: `leave_async` was called before the call finished.
+- `EOS.Result.AlreadyPending`: a game is running or another call is still starting one.
 
 ## Reference
 

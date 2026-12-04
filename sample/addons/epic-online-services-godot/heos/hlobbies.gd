@@ -237,6 +237,12 @@ func search_async(lobby_search: EOSGLobbySearch) -> Array[HLobby]:
 #region Private methods
 
 func _create_lobby_async(settings: Variant, operation: String) -> HLobby:
+	var ret: Dictionary = await _try_create_lobby_async(settings)
+	HUtil._report_result(self, operation, ret.result_code)
+	return ret.lobby
+
+
+func _try_create_lobby_async(settings: Variant) -> Dictionary:
 	var opts: EOS.Lobby.CreateLobbyOptions
 	var attributes: Dictionary = {}
 	var member_attributes: Dictionary = {}
@@ -245,21 +251,18 @@ func _create_lobby_async(settings: Variant, operation: String) -> HLobby:
 	elif settings is Dictionary:
 		opts = _lobby_options_from_settings(settings)
 		if opts == null:
-			HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
-			return null
+			return {result_code = EOS.Result.InvalidParameters, lobby = null}
 		attributes = settings.get("attributes", {})
 		member_attributes = settings.get("member_attributes", {})
 	else:
 		_log.error("Failed to create lobby: settings must be a Dictionary or EOS.Lobby.CreateLobbyOptions")
-		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
-		return null
+		return {result_code = EOS.Result.InvalidParameters, lobby = null}
 
 	_log.debug("Creating lobby...")
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.create_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to create lobby: %s" % EOS.result_str(ret))
-		HUtil._report_result(self, operation, ret.result_code)
-		return null
+		return {result_code = ret.result_code, lobby = null}
 
 	_log.debug("Lobby created: lobby_id=%s" % ret.lobby_id)
 
@@ -267,8 +270,7 @@ func _create_lobby_async(settings: Variant, operation: String) -> HLobby:
 	lobby._init_from_id(ret.lobby_id)
 	if attributes.is_empty() and member_attributes.is_empty():
 		_track(lobby)
-		HUtil._report_result(self, operation, EOS.Result.Success)
-		return lobby
+		return {result_code = EOS.Result.Success, lobby = lobby}
 
 	for key: String in attributes:
 		lobby.set_attribute(key, attributes[key])
@@ -282,12 +284,10 @@ func _create_lobby_async(settings: Variant, operation: String) -> HLobby:
 		await EOS.Lobby.LobbyInterface.destroy_lobby(destroy_opts).completed
 		lobby.lobby_id = ""
 		lobby._disconnect_from_signals()
-		HUtil._report_result(self, operation, update_result)
-		return null
+		return {result_code = update_result, lobby = null}
 
 	_track(lobby)
-	HUtil._report_result(self, operation, EOS.Result.Success)
-	return lobby
+	return {result_code = EOS.Result.Success, lobby = lobby}
 
 
 func _lobby_options_from_settings(settings: Dictionary) -> EOS.Lobby.CreateLobbyOptions:
@@ -317,31 +317,41 @@ func _lobby_options_from_settings(settings: Dictionary) -> EOS.Lobby.CreateLobby
 
 
 func _search_by_lobby_id_async(lobby_id: String, operation: String) -> Array[HLobby]:
+	return _reported_lobbies(await _try_search_by_lobby_id_async(lobby_id), operation)
+
+
+func _try_search_by_lobby_id_async(lobby_id: String) -> Dictionary:
 	_log.debug("Searching for lobbies by lobby id: lobby_id=%s" % lobby_id)
 	var opts := EOS.Lobby.CreateLobbySearchOptions.new()
 	opts.max_results = max_search_results
-	
-	var search: EOSGLobbySearch = _create_search(opts, operation)
-	if not search:
-		return []
-	
+
+	var create_ret: Dictionary = _try_create_search(opts)
+	if not EOS.is_success(create_ret):
+		return _no_lobbies(create_ret.result_code)
+	var search: EOSGLobbySearch = create_ret.lobby_search
+
 	var lobby_id_opts := EOS.Lobby.LobbySearchSetLobbyIdOptions.new()
 	lobby_id_opts.lobby_id = lobby_id
 	search.set_lobby_id(lobby_id_opts)
 
-	return await _search_async(search, operation)
+	return await _try_search_async(search)
 
 
 func _search_by_attribute_async(attributes: Variant, operation: String) -> Array[HLobby]:
+	return _reported_lobbies(await _try_search_by_attribute_async(attributes), operation)
+
+
+func _try_search_by_attribute_async(attributes: Variant) -> Dictionary:
 	var filters: Array = [attributes] if attributes is Dictionary else attributes
 	_log.debug("Searching for lobbies by attributes: attributes=%s" % str(filters))
 	var opts := EOS.Lobby.CreateLobbySearchOptions.new()
 	opts.max_results = max_search_results
-	
-	var search: EOSGLobbySearch = _create_search(opts, operation)
-	if not search:
-		return []
-	
+
+	var create_ret: Dictionary = _try_create_search(opts)
+	if not EOS.is_success(create_ret):
+		return _no_lobbies(create_ret.result_code)
+	var search: EOSGLobbySearch = create_ret.lobby_search
+
 	for attr: Dictionary in filters:
 		var param_opts := EOS.Lobby.LobbySearchSetParameterOptions.new()
 		param_opts.key = attr.key
@@ -350,23 +360,28 @@ func _search_by_attribute_async(attributes: Variant, operation: String) -> Array
 		param_opts.comparison_op = attr.get("comparison", EOS.ComparisonOp.Equal)
 		search.set_parameter(param_opts)
 
-	return await _search_async(search, operation)
+	return await _try_search_async(search)
 
 
 func _create_search(opts: EOS.Lobby.CreateLobbySearchOptions, operation: String) -> EOSGLobbySearch:
+	var create_ret: Dictionary = _try_create_search(opts)
+	HUtil._report_result(self, operation, create_ret.result_code)
+	return create_ret.get("lobby_search")
+
+
+func _try_create_search(opts: EOS.Lobby.CreateLobbySearchOptions) -> Dictionary:
 	_log.debug("Creating lobby search...")
-	
 	var create_ret: Dictionary = EOS.Lobby.LobbyInterface.create_lobby_search(opts)
 	if not EOS.is_success(create_ret):
 		_log.error("Failed to create lobby search: result_code=%s" % EOS.result_str(create_ret))
-		HUtil._report_result(self, operation, create_ret.result_code)
-		return null
-	
-	HUtil._report_result(self, operation, EOS.Result.Success)
-	return create_ret.lobby_search
+	return create_ret
 
 
 func _search_async(lobby_search: EOSGLobbySearch, operation: String) -> Array[HLobby]:
+	return _reported_lobbies(await _try_search_async(lobby_search), operation)
+
+
+func _try_search_async(lobby_search: EOSGLobbySearch) -> Dictionary:
 	_log.debug("Searching for lobbies...")
 
 	var find_opts := EOS.Lobby.LobbySearchFindOptions.new()
@@ -374,12 +389,11 @@ func _search_async(lobby_search: EOSGLobbySearch, operation: String) -> Array[HL
 	var search_ret: Dictionary = await lobby_search.find(find_opts).completed
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for lobbies: result_code=%s" % EOS.result_str(search_ret))
-		HUtil._report_result(self, operation, search_ret.result_code)
-		return []
-	
+		return _no_lobbies(search_ret.result_code)
+
 	var count: int = lobby_search.get_search_result_count()
 	_log.debug("Found lobbies: count=%s" % count)
-	
+
 	var lobbies: Array[HLobby] = []
 	for search_idx: int in count:
 		var copy_opts := EOS.Lobby.LobbySearchCopySearchResultByIndexOptions.new()
@@ -388,13 +402,22 @@ func _search_async(lobby_search: EOSGLobbySearch, operation: String) -> Array[HL
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy lobby search result by index: result_code=%s" % EOS.result_str(copy_ret))
 			continue
-	
+
 		var lobby := HLobby.new()
 		lobby._init_from_details(copy_ret.lobby_details)
 		lobbies.append(lobby)
-	
-	HUtil._report_result(self, operation, EOS.Result.Success)
-	return lobbies
+
+	return {result_code = EOS.Result.Success, lobbies = lobbies}
+
+
+func _no_lobbies(result_code: EOS.Result) -> Dictionary:
+	var lobbies: Array[HLobby] = []
+	return {result_code = result_code, lobbies = lobbies}
+
+
+func _reported_lobbies(ret: Dictionary, operation: String) -> Array[HLobby]:
+	HUtil._report_result(self, operation, ret.result_code)
+	return ret.lobbies
 
 
 func _join_async(lobby: HLobby, operation: String) -> HLobby:
