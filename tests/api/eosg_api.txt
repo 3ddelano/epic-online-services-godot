@@ -1414,6 +1414,8 @@ enum HLog.LogLevel.INFO = 3
 enum HLog.LogLevel.OFF = 0
 enum HLog.LogLevel.VERBOSE = 5
 enum HLog.LogLevel.WARN = 2
+enum HSession.LeaveReason.DESTROYED = 1
+enum HSession.LeaveReason.LEFT = 0
 enum heos/hauth.gd.AutoLoginMode.ANONYMOUS = 2
 enum heos/hauth.gd.AutoLoginMode.EPIC_ACCOUNT = 0
 enum heos/hauth.gd.AutoLoginMode.EPIC_ACCOUNT_IF_STORED = 1
@@ -2164,7 +2166,7 @@ signal HLobby.lobby_owner_changed()
 signal HLobby.lobby_updated()
 signal HLobby.rtc_data_received(data: PackedByteArray, participant_id: String)
 signal HLobbyMember.rtc_state_updated()
-signal HSession.left()
+signal HSession.left(reason: HSession.LeaveReason)
 signal HSession.updated()
 signal IEOS.achievements_interface_achievements_unlocked_v2(callback_data: Dictionary)
 signal IEOS.anticheat_client_interface_client_integrity_violated(callback_data: Dictionary)
