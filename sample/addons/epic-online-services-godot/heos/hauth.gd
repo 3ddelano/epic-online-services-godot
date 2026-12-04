@@ -57,6 +57,21 @@ signal external_account_info_changed
 #endregion
 
 
+#region Enums
+
+## How [method login_auto_async] logs in when no Epic login is stored on the device
+enum AutoLoginMode {
+	## Log in with the stored Epic login, else open the Epic Account Portal in the browser. The default on desktop
+	EPIC_ACCOUNT,
+	## Log in with the stored Epic login, else log in anonymously with the device id. The default on mobile
+	EPIC_ACCOUNT_IF_STORED,
+	## Always log in anonymously with the device id, for games that don't use Epic accounts
+	ANONYMOUS,
+}
+
+#endregion
+
+
 #region Public vars
 
 ## The epic account id of the logged in user (Used for Epic Account Services). Stored in [code]EOSGRuntime.local_epic_account_id[/code], so it also follows logins and logouts made through [code]EOS.Auth[/code] directly
@@ -102,6 +117,9 @@ var auth_login_scope_flags: int = EOS.Auth.AuthScopeFlags.BasicProfile | EOS.Aut
 ## Flags from [enum EOS.Auth.LoginFlags]
 var auth_login_flags: int = EOS.Auth.LoginFlags.None
 
+## How [method login_auto_async] logs in when no Epic login is stored: [constant AutoLoginMode.EPIC_ACCOUNT] on desktop, [constant AutoLoginMode.EPIC_ACCOUNT_IF_STORED] on mobile
+var auto_login_mode: AutoLoginMode = AutoLoginMode.EPIC_ACCOUNT_IF_STORED if OS.has_feature("mobile") else AutoLoginMode.EPIC_ACCOUNT
+
 #endregion
 
 
@@ -132,6 +150,13 @@ func has_epic_account() -> bool:
 	return epic_account_id != ""
 
 
+## Log in the way that fits the platform, without picking a login function. Returns [code]true[/code] when the user is logged in, also when they already were.[br]
+## It tries the Epic login stored by an earlier Epic Account Portal login first (see [method login_persistent_auth_async]). Without one it follows [member auto_login_mode]: the Epic Account Portal on desktop, or an anonymous device id login on mobile or for games without Epic accounts.[br]
+## [param p_display_name] is the name for an anonymous login, [code]"Player"[/code] when empty. A failed attempt at the stored login is expected and is not reported through [signal login_error] or [signal HPlatform.operation_failed]; a stored login the SDK rejects is deleted.
+func login_auto_async(p_display_name: String = "") -> bool:
+	return HUtil._report_result(self, "HAuth.login_auto_async", await _login_auto_async(p_display_name))
+
+
 ## Login using the Epic Dev Auth tool
 func login_devtool_async(server_url: String, credential_name: String) -> bool:
 	_log.debug("Logging in using Epic Dev Auth tool...")
@@ -148,14 +173,7 @@ func login_devtool_async(server_url: String, credential_name: String) -> bool:
 
 ## Login using Epic Account Portal
 func login_account_portal_async() -> bool:
-	_log.debug("Logging in using Epic Account Portal...")
-	var opts = EOS.Auth.LoginOptions.new()
-	opts.credentials = EOS.Auth.Credentials.new()
-	opts.credentials.type = EOS.Auth.LoginCredentialType.AccountPortal
-	opts.scope_flags = auth_login_scope_flags
-	opts.login_flags = auth_login_flags
-
-	return HUtil._report_result(self, "HAuth.login_account_portal_async", await _login_async(opts))
+	return HUtil._report_result(self, "HAuth.login_account_portal_async", await _login_account_portal_async())
 
 
 ## Login using credentials provided by the Epic Games Launcher[br]
@@ -199,14 +217,7 @@ func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool:
 
 ## Login automatically if an Epic refresh token is stored by a previous login with Epic Account Portal
 func login_persistent_auth_async() -> bool:
-	_log.debug("Logging in with persistent auth...")
-	var opts = EOS.Auth.LoginOptions.new()
-	opts.credentials = EOS.Auth.Credentials.new()
-	opts.credentials.type = EOS.Auth.LoginCredentialType.PersistentAuth
-	opts.scope_flags = auth_login_scope_flags
-	opts.login_flags = auth_login_flags
-
-	return HUtil._report_result(self, "HAuth.login_persistent_auth_async", await _login_async(opts))
+	return HUtil._report_result(self, "HAuth.login_persistent_auth_async", await _login_persistent_auth_async())
 
 
 ## Delete the internally stored Epic refresh token
@@ -224,29 +235,7 @@ func delete_persistent_auth_async(refresh_token: String = "") -> bool:
 ## You must provide a user display name.[br]
 ## The same Product User ID is used on every login from this device, until the device id is deleted with [method delete_device_id_async].
 func login_anonymous_async(p_user_display_name: String) -> bool:
-	var user_display_name: String = p_user_display_name.strip_edges()
-	if not user_display_name:
-		_log.error("User display name is empty")
-		return HUtil._report_result(self, "HAuth.login_anonymous_async", EOS.Result.InvalidParameters)
-	_log.debug("Logging in anonymously...")
-
-	var opts = EOS.Connect.CreateDeviceIdOptions.new()
-	opts.device_model = " ".join(PackedStringArray([OS.get_name(), OS.get_model_name()]))
-	var create_ret: Dictionary = await EOS.Connect.ConnectInterface.create_device_id(opts).completed
-	if create_ret.result_code == EOS.Result.DuplicateNotAllowed:
-		_log.debug("Device id already exists. Using existing device id")
-	elif not EOS.is_success(create_ret):
-		_log.error("Failed to create device id: result_code=%s" % EOS.result_str(create_ret))
-		return HUtil._report_result(self, "HAuth.login_anonymous_async", create_ret.result_code)
-	
-	var login_opts = EOS.Connect.LoginOptions.new()
-	login_opts.credentials = EOS.Connect.Credentials.new()
-	login_opts.credentials.type = EOS.ExternalCredentialType.DeviceidAccessToken
-	login_opts.credentials.token = null
-	login_opts.user_login_info = EOS.Connect.UserLoginInfo.new()
-	login_opts.user_login_info.display_name = user_display_name
-	
-	return HUtil._report_result(self, "HAuth.login_anonymous_async", await _login_game_services_async(login_opts, user_display_name))
+	return HUtil._report_result(self, "HAuth.login_anonymous_async", await _login_anonymous_async(p_user_display_name))
 
 
 ## Delete the device id stored on this device.
@@ -363,7 +352,71 @@ func get_product_user_info_async(p_product_user_id: String = product_user_id):
 
 #region Private methods
 
-func _login_async(opts: EOS.Auth.LoginOptions) -> EOS.Result:
+func _login_auto_async(p_display_name: String) -> EOS.Result:
+	if is_logged_in():
+		_log.debug("Already logged in")
+		return EOS.Result.Success
+
+	if auto_login_mode != AutoLoginMode.ANONYMOUS:
+		var persistent_res: EOS.Result = await _login_persistent_auth_async(false)
+		if persistent_res == EOS.Result.Success or has_epic_account():
+			return persistent_res
+		if not persistent_res in [EOS.Result.NotFound, EOS.Result.NoConnection, EOS.Result.TimedOut, EOS.Result.ServiceFailure, EOS.Result.TooManyRequests]:
+			_log.debug("Deleting the stored Epic login the SDK rejected")
+			await EOS.Auth.AuthInterface.delete_persistent_auth(EOS.Auth.DeletePersistentAuthOptions.new()).completed
+		if auto_login_mode == AutoLoginMode.EPIC_ACCOUNT:
+			return await _login_account_portal_async()
+
+	return await _login_anonymous_async(p_display_name if p_display_name.strip_edges() else "Player")
+
+
+func _login_account_portal_async() -> EOS.Result:
+	_log.debug("Logging in using Epic Account Portal...")
+	var opts = EOS.Auth.LoginOptions.new()
+	opts.credentials = EOS.Auth.Credentials.new()
+	opts.credentials.type = EOS.Auth.LoginCredentialType.AccountPortal
+	opts.scope_flags = auth_login_scope_flags
+	opts.login_flags = auth_login_flags
+	return await _login_async(opts)
+
+
+func _login_persistent_auth_async(p_emit_errors: bool = true) -> EOS.Result:
+	_log.debug("Logging in with persistent auth...")
+	var opts = EOS.Auth.LoginOptions.new()
+	opts.credentials = EOS.Auth.Credentials.new()
+	opts.credentials.type = EOS.Auth.LoginCredentialType.PersistentAuth
+	opts.scope_flags = auth_login_scope_flags
+	opts.login_flags = auth_login_flags
+	return await _login_async(opts, p_emit_errors)
+
+
+func _login_anonymous_async(p_user_display_name: String) -> EOS.Result:
+	var user_display_name: String = p_user_display_name.strip_edges()
+	if not user_display_name:
+		_log.error("User display name is empty")
+		return EOS.Result.InvalidParameters
+	_log.debug("Logging in anonymously...")
+
+	var opts = EOS.Connect.CreateDeviceIdOptions.new()
+	opts.device_model = " ".join(PackedStringArray([OS.get_name(), OS.get_model_name()]))
+	var create_ret: Dictionary = await EOS.Connect.ConnectInterface.create_device_id(opts).completed
+	if create_ret.result_code == EOS.Result.DuplicateNotAllowed:
+		_log.debug("Device id already exists. Using existing device id")
+	elif not EOS.is_success(create_ret):
+		_log.error("Failed to create device id: result_code=%s" % EOS.result_str(create_ret))
+		return create_ret.result_code
+	
+	var login_opts = EOS.Connect.LoginOptions.new()
+	login_opts.credentials = EOS.Connect.Credentials.new()
+	login_opts.credentials.type = EOS.ExternalCredentialType.DeviceidAccessToken
+	login_opts.credentials.token = null
+	login_opts.user_login_info = EOS.Connect.UserLoginInfo.new()
+	login_opts.user_login_info.display_name = user_display_name
+	
+	return await _login_game_services_async(login_opts, user_display_name)
+
+
+func _login_async(opts: EOS.Auth.LoginOptions, p_emit_errors: bool = true) -> EOS.Result:
 	_log.debug("Logging into Epic Account Services (AuthInterface)...")
 	var auth_login_request := EOS.Auth.AuthInterface.login(opts)
 	auth_login_request.progressed.connect(_on_auth_login_pending)
@@ -392,8 +445,11 @@ func _login_async(opts: EOS.Auth.LoginOptions) -> EOS.Result:
 			return continue_res
 	
 	elif not EOS.is_success(auth_res):
-		_log.error("Failed to login with EOS Auth: result_code=%s" % EOS.result_str(auth_res))
-		_emit_login_auth_error(auth_res)
+		if p_emit_errors:
+			_log.error("Failed to login with EOS Auth: result_code=%s" % EOS.result_str(auth_res))
+			_emit_login_auth_error(auth_res)
+		else:
+			_log.debug("Login with EOS Auth did not work: result_code=%s" % EOS.result_str(auth_res))
 		return auth_res
 	
 	if auth_login_ret.local_user_id:

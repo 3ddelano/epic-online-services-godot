@@ -1384,6 +1384,9 @@ enum HLog.LogLevel.INFO = 3
 enum HLog.LogLevel.OFF = 0
 enum HLog.LogLevel.VERBOSE = 5
 enum HLog.LogLevel.WARN = 2
+enum heos/hauth.gd.AutoLoginMode.ANONYMOUS = 2
+enum heos/hauth.gd.AutoLoginMode.EPIC_ACCOUNT = 0
+enum heos/hauth.gd.AutoLoginMode.EPIC_ACCOUNT_IF_STORED = 1
 func Dataclass.from_dict(p_dict: Dictionary) -> Variant
 func Dataclass.get_class() -> String
 func Dataclass.to_dict() -> Dictionary
@@ -1994,6 +1997,7 @@ func heos/hauth.gd.is_logged_in() -> bool
 func heos/hauth.gd.login_account_portal_async() -> bool
 func heos/hauth.gd.login_anonymous_async(p_user_display_name: String) -> bool
 func heos/hauth.gd.login_async(opts: RefCounted) -> bool
+func heos/hauth.gd.login_auto_async(p_display_name: String = "") -> bool
 func heos/hauth.gd.login_devtool_async(server_url: String, credential_name: String) -> bool
 func heos/hauth.gd.login_game_services_async(opts: RefCounted) -> bool
 func heos/hauth.gd.login_launcher_async() -> bool
@@ -3445,6 +3449,7 @@ var heos/hauth.gd.auth_login_scope_flags: int
 var heos/hauth.gd.auto_connect_account: bool
 var heos/hauth.gd.auto_fetch_external_account: bool
 var heos/hauth.gd.auto_link_account: bool
+var heos/hauth.gd.auto_login_mode: res://addons/epic-online-services-godot/heos/hauth.gd.AutoLoginMode
 var heos/hauth.gd.display_name: String
 var heos/hauth.gd.epic_account_id: String
 var heos/hauth.gd.external_account_info: Dictionary
