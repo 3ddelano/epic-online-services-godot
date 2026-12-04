@@ -12,6 +12,10 @@ signal platform_created
 ## Use this signal to handle the log however you want
 signal log_msg(msg: HLogMessage)
 
+## Emitted once whenever an HEOS call that talks to EOS fails, so a game can show errors in one place.[br]
+## [param operation] names the failed call, like [code]"HLobbies.search_by_lobby_id_async"[/code], and [param result_code] is why it failed. The object that made the call also stores [param result_code] in its [code]last_result[/code].
+signal operation_failed(operation: String, result_code: EOS.Result)
+
 #endregion
 
 
@@ -31,6 +35,9 @@ const CREATE_RETRY_DElAY_SEC: float = 0.2
 
 
 #region Public vars
+
+## Result of the last call on HPlatform that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
 
 ## Absolute path to the folder that is going to be used for caching temporary data
 var cache_directory: String = ProjectSettings.globalize_path("user://eosg-cache")
@@ -72,19 +79,58 @@ func _ready() -> void:
 
 ## Easy setup for EOS. Returns true if EOS setup is success.
 func setup_eos_async(p_creds: HCredentials) -> bool:
+	return HUtil._report_result(self, "HPlatform.setup_eos_async", await _setup_eos_async(p_creds))
+
+
+## Initialize the EOS SDK. Returns [code]EOS.Result.AlreadyConfigured[/code] when it was already initialized, which [member last_result] counts as [code]EOS.Result.Success[/code]
+func initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
+	var res: EOS.Result = await _initialize_async(opts)
+	HUtil._report_result(self, "HPlatform.initialize_async", EOS.Result.Success if res == EOS.Result.AlreadyConfigured else res)
+	return res
+
+
+## Set the logging level for the EOS SDK
+func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result:
+	var log_cat_str = EOS.Logging.LogCategory.find_key(log_category)
+	_log.verbose("Setting log level: log_category=%s, log_level=%s" % [log_cat_str, log_level])
+	var res: EOS.Result = EOS.Logging.LoggingInterface.set_log_level(log_category, log_level)
+	if not EOS.is_success(res):
+		_log.error("Failed to set log level: %s" % EOS.result_str(res))
+	HUtil._report_result(self, "HPlatform.set_eos_log_level", res)
+	return res
+
+
+## Create the EOS Platform. On failure [member last_result] is [code]EOS.Result.UnexpectedError[/code], as the SDK gives no reason
+func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
+	return HUtil._report_result(self, "HPlatform.create_platform_async", await _create_platform_async(opts))
+
+
+## Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an [code]EOS.AntiCheatClient[/code] function, this logs no error when the interface is missing. It reads the anti-cheat client subscriptions in [method EOS.Platform.PlatformInterface.get_notification_ids], so it returns [code]false[/code] after the game removes all of them.
+func is_anticheat_client_available() -> bool:
+	for signal_name: String in EOS.Platform.PlatformInterface.get_notification_ids():
+		if signal_name.begins_with("anticheat_client_interface_"):
+			return true
+	return false
+
+#endregion
+
+
+#region Private methods
+
+func _setup_eos_async(p_creds: HCredentials) -> EOS.Result:
 	_log.debug("Setting up EOS")
 	
 	if not p_creds.product_name:
 		_log.error("HCredentials.product_name cannot be empty")
-		return false
+		return EOS.Result.InvalidParameters
 	
 	var init_opts = EOS.Platform.InitializeOptions.new()
 	init_opts.product_name = p_creds.product_name
 	init_opts.product_version = p_creds.product_version
 	
-	var init_ret: EOS.Result = await initialize_async(init_opts)
+	var init_ret: EOS.Result = await _initialize_async(init_opts)
 	if not (EOS.is_success(init_ret) or init_ret == EOS.Result.AlreadyConfigured):
-		return false
+		return init_ret
 
 	var create_opts = EOS.Platform.CreateOptions.new()
 	create_opts.product_id = p_creds.product_id
@@ -115,11 +161,10 @@ func setup_eos_async(p_creds: HCredentials) -> bool:
 	create_opts.task_network_timeout_seconds = task_network_timeout_seconds
 	create_opts.rtc_options.background_mode = rtc_options_background_mode
 	
-	return await create_platform_async(create_opts)
+	return await _create_platform_async(create_opts)
 
 
-## Initialize the EOS SDK
-func initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
+func _initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 	_log.debug("Initializing EOS SDK")
 	var res: EOS.Result = EOS.Platform.PlatformInterface.initialize(opts)
 	
@@ -144,19 +189,7 @@ func initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 	return res
 
 
-## Set the logging level for the EOS SDK
-func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result:
-	var log_cat_str = EOS.Logging.LogCategory.find_key(log_category)
-	_log.verbose("Setting log level: log_category=%s, log_level=%s" % [log_cat_str, log_level])
-	var res: EOS.Result = EOS.Logging.LoggingInterface.set_log_level(log_category, log_level)
-	if not EOS.is_success(res):
-		_log.error("Failed to set log level: %s" % EOS.result_str(res))
-	
-	return res
-
-
-## Create the EOS Platform
-func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
+func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 	_log.debug("Creating EOS Platform")
 	var created: bool = EOS.Platform.PlatformInterface.create(opts)
 	
@@ -169,24 +202,12 @@ func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
 	
 	if not created:
 		_log.error("Failed to create EOS Platform")
-		return false
+		return EOS.Result.UnexpectedError
 	
 	platform_created.emit()
 	
-	return true
+	return EOS.Result.Success
 
-
-## Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an [code]EOS.AntiCheatClient[/code] function, this logs no error when the interface is missing. It reads the anti-cheat client subscriptions in [method EOS.Platform.PlatformInterface.get_notification_ids], so it returns [code]false[/code] after the game removes all of them.
-func is_anticheat_client_available() -> bool:
-	for signal_name: String in EOS.Platform.PlatformInterface.get_notification_ids():
-		if signal_name.begins_with("anticheat_client_interface_"):
-			return true
-	return false
-
-#endregion
-
-
-#region Private methods
 
 func _on_logging_callback(p_msg: Dictionary):
 	log_msg.emit(HLogMessage.new().from_dict(p_msg))

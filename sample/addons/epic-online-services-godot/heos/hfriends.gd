@@ -7,6 +7,9 @@ extends Node
 
 #region Public vars
 
+## Result of the last call on HFriends that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
 #endregion
 
 
@@ -37,6 +40,7 @@ func get_friends_async() -> Array:
 
 	if not EOS.is_success(ret):
 		_log.error("Failed to query friends: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HFriends.get_friends_async", ret.result_code)
 		return []
 	
 	var get_count_opts = EOS.Friends.GetFriendsCountOptions.new()
@@ -48,9 +52,10 @@ func get_friends_async() -> Array:
 		opts.index = i
 
 		var friend_epic_account_id = EOS.Friends.FriendsInterface.get_friend_at_index(opts)
-		var user_info = await HAuth.get_user_info_async(friend_epic_account_id)
-		if user_info:
-			user_infos.append(user_info)
+		var user_info_ret: Dictionary = await HAuth._get_user_info_async(friend_epic_account_id)
+		if user_info_ret.user_info:
+			user_infos.append(user_info_ret.user_info)
+	HUtil._report_result(self, "HFriends.get_friends_async", EOS.Result.Success)
 	return user_infos
 
 #endregion

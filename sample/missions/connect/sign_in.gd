@@ -159,14 +159,14 @@ func _sign_out() -> void:
 	_signing_out = true
 	waiting("sign_out", "Signing out…")
 	#region sign_out
-	var result := await HAuth.logout_async()
+	var signed_out := await HAuth.logout_async()
 	#endregion
-	record("logout", result)
+	record("logout", HAuth.last_result)
 	_signing_out = false
-	if ok(result):
+	if signed_out:
 		done("sign_out", "Signed out of both services. Sign in again to keep going.")
 	else:
-		failed("sign_out", result)
+		failed("sign_out", HAuth.last_result)
 
 
 func _on_logged_out() -> void:

@@ -7,6 +7,9 @@ extends Node
 
 #region Public vars
 
+## Result of the last call on HStats that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
 #endregion
 
 
@@ -39,6 +42,7 @@ func get_stats_async() -> Array:
 	var ret = await EOS.Stats.StatsInterface.query_stats(query_opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query stats: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HStats.get_stats_async", ret.result_code)
 		return []
 
 	var stats_count: int = EOS.Stats.StatsInterface.get_stats_count(EOS.Stats.GetStatsCountOptions.new())
@@ -53,11 +57,12 @@ func get_stats_async() -> Array:
 			_log.error("Failed to copy stat: result_code=%s" % EOS.result_str(copy_ret))
 		else:
 			stats.append(copy_ret.stat)
+	HUtil._report_result(self, "HStats.get_stats_async", EOS.Result.Success)
 	return stats
 
 
-## Ingest a stat by the specified amount
-func ingest_stat_async(stat_name: String, _ingest_amount: int) -> EOS.Result:
+## Ingest a stat by the specified amount. Returns true if it worked
+func ingest_stat_async(stat_name: String, _ingest_amount: int) -> bool:
 	_log.debug("Ingesting stat: name=%s, amount=%s" % [stat_name, _ingest_amount])
 	var opts = EOS.Stats.IngestStatOptions.new()
 	opts.local_user_id = HAuth.product_user_id
@@ -68,7 +73,7 @@ func ingest_stat_async(stat_name: String, _ingest_amount: int) -> EOS.Result:
 	var ret = await EOS.Stats.StatsInterface.ingest_stat(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to ingest stat: result_code=%s" % EOS.result_str(ret))
-	return ret.result_code
+	return HUtil._report_result(self, "HStats.ingest_stat_async", ret.result_code)
 	
 
 #endregion

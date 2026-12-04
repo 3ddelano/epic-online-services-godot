@@ -85,6 +85,24 @@ func _on_eos_log_msg(msg: HLogMessage) -> void:
 	print("SDK %s | %s" % [msg.category, msg.message])
 ```
 
+## Handling failures
+
+The `H*` autoloads return `false`, `null` or an empty array when a call fails. To see why, read `last_result` on the autoload (or on the `HLobby` or `HLobbyMember`) right after the call, or connect to `HPlatform.operation_failed`, which is emitted once for every failed call:
+
+```gdscript
+func _ready() -> void:
+	HPlatform.operation_failed.connect(_on_operation_failed)
+
+
+func _on_operation_failed(operation: String, result_code: EOS.Result) -> void:
+	printerr("%s failed: %s" % [operation, EOS.result_str(result_code)])
+
+
+func _leave(lobby: HLobby) -> void:
+	if not await lobby.leave_async():
+		print("Could not leave: ", EOS.result_str(lobby.last_result))
+```
+
 ## Initialization on Windows
 
 To use the `Account Portal` login option on Windows, you need to bootstrap Godot with EOS. See the steps below.

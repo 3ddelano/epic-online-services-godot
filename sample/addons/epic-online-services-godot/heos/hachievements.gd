@@ -11,6 +11,9 @@ signal achievement_unlocked(data: Dictionary)
 
 #region Public vars
 
+## Result of the last call on HAchievements that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
 #endregion
 
 
@@ -40,6 +43,7 @@ func get_all_achievements_async() -> Array[HAchievementData]:
 	var ret = await EOS.Achievements.AchievementsInterface.query_definitions(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query achievements: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HAchievements.get_all_achievements_async", ret.result_code)
 		return []
 	
 
@@ -68,6 +72,7 @@ func get_all_achievements_async() -> Array[HAchievementData]:
 		achievements.append(data)
 
 	_achievements = achievements
+	HUtil._report_result(self, "HAchievements.get_all_achievements_async", EOS.Result.Success)
 	return achievements
 
 
@@ -80,6 +85,7 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 
 	if not EOS.is_success(ret):
 		_log.error("Failed to query player achievements: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HAchievements.get_player_achievements_async", ret.result_code)
 		return []
 	
 	var get_count_opts = EOS.Achievements.GetPlayerAchievementCountOptions.new()
@@ -125,15 +131,26 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 			
 		achievements.append(data)
 
+	HUtil._report_result(self, "HAchievements.get_player_achievements_async", EOS.Result.Success)
 	return achievements
 	
 
+## Unlock one achievement for the logged in user. Returns true if it worked
 func unlock_achievement_async(achievement_id: String) -> bool:
 	_log.debug("Unlocking single achievement: achievement_id=%s" % achievement_id)
-	return await unlock_achievements_async([achievement_id])
+	return HUtil._report_result(self, "HAchievements.unlock_achievement_async", await _unlock_achievements_async([achievement_id]))
 
 
+## Unlock several achievements for the logged in user. Returns true if it worked
 func unlock_achievements_async(achievement_ids: Array) -> bool:
+	return HUtil._report_result(self, "HAchievements.unlock_achievements_async", await _unlock_achievements_async(achievement_ids))
+
+#endregion
+
+
+#region Private methods
+
+func _unlock_achievements_async(achievement_ids: Array) -> EOS.Result:
 	_log.debug("Unlocking multiple achievement(s): achievement_ids=%s" % str(achievement_ids))
 	
 	var opts = EOS.Achievements.UnlockAchievementsOptions.new()
@@ -144,16 +161,12 @@ func unlock_achievements_async(achievement_ids: Array) -> bool:
 
 	if not EOS.is_success(res):
 		_log.error("Failed to unlock achievement(s): result_code=%s" % EOS.result_str(res))
-		return false
+		return res.result_code
 
 	_log.debug("Unlocked %s achievement(s)" % res.achievements_count)
 
-	return true
+	return EOS.Result.Success
 
-#endregion
-
-
-#region Private methods
 
 func _on_achievements_interface_achievements_unlocked_v2(data: Dictionary):
 	_log.verbose("Got Achievement unlocked v2 callback")

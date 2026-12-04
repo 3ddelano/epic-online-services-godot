@@ -24,6 +24,9 @@ signal rtc_data_received(data: PackedByteArray, participant_id: String)
 
 #region Public vars
 
+## Result of the last call on this lobby that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
 var lobby_id: String
 var owner_product_user_id: String
 var bucket_id: String
@@ -119,26 +122,9 @@ func get_owner() -> HLobbyMember:
 	return null
 
 
-## Intialize the lobby from a lobby_id
-func init_from_id(p_lobby_id: String):
-	_log.debug("Initializing from lobby id: %s" % p_lobby_id)
-	lobby_id = p_lobby_id
-
-	_copy_lobby_data()
-
-	if is_valid() and get_current_member() and not _connected_to_lobby_events:
-		_connected_to_lobby_events = true
-		IEOS.lobby_interface_lobby_update_received.connect(_on_lobby_update_received)
-		IEOS.lobby_interface_lobby_member_update_received.connect(_on_lobby_interface_lobby_member_update_received)
-		IEOS.lobby_interface_lobby_member_status_received.connect(_on_lobby_member_status_received)
-		IEOS.lobby_interface_rtc_room_connection_changed.connect(_on_lobby_interface_rtc_room_connection_changed)
-		IEOS.lobby_interface_leave_lobby_requested.connect(_on_lobby_interface_leave_lobby_requested)
-
-		IEOS.rtc_interface_participant_status_changed.connect(_on_rtc_interface_participant_status_changed)
-		IEOS.rtc_audio_interface_participant_updated.connect(_on_rtc_audio_interface_participant_updated)
-		IEOS.rtc_data_interface_participant_updated.connect(_on_rtc_data_interface_participant_updated)
-		IEOS.rtc_data_interface_data_received.connect(_on_rtc_data_interface_data_received)
-
+## Intialize the lobby from a lobby_id. Returns true if it worked
+func init_from_id(p_lobby_id: String) -> bool:
+	return HUtil._report_result(self, "HLobby.init_from_id", _init_from_id(p_lobby_id))
 
 
 ## Returns [Dictionary] or empty [Dictionary] if not found.
@@ -187,12 +173,120 @@ static func make_attribute(key: String, value: Variant, visibility = EOS.Lobby.L
 	}
 
 
-## Update the lobby, if any changes are pending
+## Update the lobby, if any changes are pending. Returns true if it worked
 func update_async() -> bool:
+	return HUtil._report_result(self, "HLobby.update_async", await _update_async())
+
+
+## Leave the lobby
+## Returns true if the leave was successful
+func leave_async() -> bool:
+	if not is_valid():
+		return HUtil._report_result(self, "HLobby.leave_async", EOS.Result.InvalidState)
+
+	_log.debug("Leaving lobby: lobby_id=%s" % lobby_id)
+	var opts = EOS.Lobby.LeaveLobbyOptions.new()
+	opts.lobby_id = lobby_id
+	var ret = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
+		return HUtil._report_result(self, "HLobby.leave_async", ret.result_code)
+	
+	_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
+	lobby_id = ""
+	_disconnect_from_signals()
+	return HUtil._report_result(self, "HLobby.leave_async", EOS.Result.Success)
+
+
+## Destroy the lobby. Only the owner can call this.
+## Returns true if the destroy was successful
+func destroy_async() -> bool:
+	if not is_valid():
+		return HUtil._report_result(self, "HLobby.destroy_async", EOS.Result.InvalidState)
+	
+	if not is_owner():
+		return HUtil._report_result(self, "HLobby.destroy_async", EOS.Result.LobbyNotOwner)
+
+	_log.debug("Destroying lobby: lobby_id=%s" % lobby_id)
+	var opts = EOS.Lobby.DestroyLobbyOptions.new()
+	opts.lobby_id = lobby_id
+	var ret = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
+		return HUtil._report_result(self, "HLobby.destroy_async", ret.result_code)
+	
+	_log.debug("Destroy lobby successful: lobby_id=%s" % lobby_id)
+
+	lobby_id = ""
+	_disconnect_from_signals()
+	kicked_from_lobby.emit()
+	return HUtil._report_result(self, "HLobby.destroy_async", EOS.Result.Success)
+
+
+## Returns true if the current user can invite another user
+## p_product_user_id: The product user id of the user to invite
+func can_invite(p_product_user_id: String) -> bool:
+	if not is_valid():
+		return false
+	
+	if not get_current_member():
+		return false
+	
+	if (not allow_invites) or (not available_slots) or (members.size() >= max_members):
+		return false
+	
+	var mem = get_member_by_product_user_id(p_product_user_id)
+	if mem:
+		return false
+	
+	return true
+
+
+## Send data as a Variant to all users in the lobby's RTC data channel.
+## Note: max packet size is [const EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
+## This does not encode objects by default. Use rtc_send_data_raw
+## to encode arbitary data.
+func rtc_send_data(data: Variant) -> bool:
+	return HUtil._report_result(self, "HLobby.rtc_send_data", _rtc_send_data_raw(var_to_bytes(data)))
+
+
+## Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel
+## Note: max packet size is [const EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
+func rtc_send_data_raw(data: PackedByteArray) -> bool:
+	return HUtil._report_result(self, "HLobby.rtc_send_data_raw", _rtc_send_data_raw(data))
+
+#endregion
+
+
+#region Private methods
+
+func _init_from_id(p_lobby_id: String) -> EOS.Result:
+	_log.debug("Initializing from lobby id: %s" % p_lobby_id)
+	lobby_id = p_lobby_id
+
+	var res: EOS.Result = _copy_lobby_data()
+
+	if is_valid() and get_current_member() and not _connected_to_lobby_events:
+		_connected_to_lobby_events = true
+		IEOS.lobby_interface_lobby_update_received.connect(_on_lobby_update_received)
+		IEOS.lobby_interface_lobby_member_update_received.connect(_on_lobby_interface_lobby_member_update_received)
+		IEOS.lobby_interface_lobby_member_status_received.connect(_on_lobby_member_status_received)
+		IEOS.lobby_interface_rtc_room_connection_changed.connect(_on_lobby_interface_rtc_room_connection_changed)
+		IEOS.lobby_interface_leave_lobby_requested.connect(_on_lobby_interface_leave_lobby_requested)
+
+		IEOS.rtc_interface_participant_status_changed.connect(_on_rtc_interface_participant_status_changed)
+		IEOS.rtc_audio_interface_participant_updated.connect(_on_rtc_audio_interface_participant_updated)
+		IEOS.rtc_data_interface_participant_updated.connect(_on_rtc_data_interface_participant_updated)
+		IEOS.rtc_data_interface_data_received.connect(_on_rtc_data_interface_data_received)
+
+	return res
+
+
+func _update_async() -> EOS.Result:
 	_log.debug("Updating lobby: lobby_id=%s" % lobby_id)
 	if not is_valid():
 		_log.error("Cannot update invalid lobby")
-		return false
+		return EOS.Result.InvalidState
 
 	var opts = EOS.Lobby.UpdateLobbyModificationOptions.new()
 	opts.lobby_id = lobby_id
@@ -200,7 +294,7 @@ func update_async() -> bool:
 	var lobby_mod_ret = EOS.Lobby.LobbyInterface.update_lobby_modification(opts)
 	if not EOS.is_success(lobby_mod_ret):
 		_log.error("Failed to create lobby modification: result_code=%s" % EOS.result_str(lobby_mod_ret))
-		return false
+		return lobby_mod_ret.result_code
 	
 	var lobby_mod: EOSGLobbyModification = lobby_mod_ret.lobby_modification
 	var sent_attribute_count := 0
@@ -214,35 +308,35 @@ func update_async() -> bool:
 			var set_allowed_platform_ids_ret = lobby_mod.set_allowed_platform_ids(platform_ids_opts)
 			if not EOS.is_success(set_allowed_platform_ids_ret):
 				_log.error("Failed to set allowed platform ids on lobby modification: result_code=%s" % EOS.result_str(set_allowed_platform_ids_ret))
-				return false
+				return set_allowed_platform_ids_ret
 
 		var bucket_opts := EOS.Lobby.LobbyModificationSetBucketIdOptions.new()
 		bucket_opts.bucket_id = bucket_id
 		var set_bucket_ret = lobby_mod.set_bucket_id(bucket_opts)
 		if not EOS.is_success(set_bucket_ret):
 			_log.error("Failed to set bucket id on lobby modification: result_code=%s" % EOS.result_str(set_bucket_ret))
-			return false
+			return set_bucket_ret
 
 		var invites_opts := EOS.Lobby.LobbyModificationSetInvitesAllowedOptions.new()
 		invites_opts.invites_allowed = allow_invites
 		var set_invites_allowed_ret = lobby_mod.set_invites_allowed(invites_opts)
 		if not EOS.is_success(set_invites_allowed_ret):
 			_log.error("Failed to set invites allowed on lobby modification: result_code=%s" % EOS.result_str(set_invites_allowed_ret))
-			return false
+			return set_invites_allowed_ret
 
 		var max_members_opts := EOS.Lobby.LobbyModificationSetMaxMembersOptions.new()
 		max_members_opts.max_members = max_members
 		var set_max_members_ret = lobby_mod.set_max_members(max_members_opts)
 		if not EOS.is_success(set_max_members_ret):
 			_log.error("Failed to set max members on lobby modification: result_code=%s" % EOS.result_str(set_max_members_ret))
-			return false
+			return set_max_members_ret
 		
 		var perm_opts := EOS.Lobby.LobbyModificationSetPermissionLevelOptions.new()
 		perm_opts.permission_level = permission_level
 		var set_perm_ret = lobby_mod.set_permission_level(perm_opts)
 		if not EOS.is_success(set_perm_ret):
 			_log.error("Failed to set permission level on lobby modification: result_code=%s" % EOS.result_str(set_perm_ret))
-			return false
+			return set_perm_ret
 
 		var new_attrs = attributes.duplicate(true)
 		new_attrs.append_array(_attributes_to_add)
@@ -280,7 +374,7 @@ func update_async() -> bool:
 	var update_ret = await EOS.Lobby.LobbyInterface.update_lobby(update_opts).completed
 	if not EOS.is_success(update_ret):
 		_log.error("Failed to update lobby: result_code=%s. lobby_id=%s" % [EOS.result_str(update_ret), lobby_id])
-		return false
+		return update_ret.result_code
 	
 	_log.debug("Lobby updated successfully: lobby_id=%s" % lobby_id)
 
@@ -291,115 +385,36 @@ func update_async() -> bool:
 	_copy_lobby_data()
 	lobby_updated.emit()
 
-	return true
-	
-
-## Leave the lobby
-## Returns true if the leave was successful
-func leave_async() -> bool:
-	if not is_valid():
-		return false
-
-	_log.debug("Leaving lobby: lobby_id=%s" % lobby_id)
-	var opts = EOS.Lobby.LeaveLobbyOptions.new()
-	opts.lobby_id = lobby_id
-	var ret = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
-		return false
-	
-	_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
-	lobby_id = ""
-	_disconnect_from_signals()
-	return true
+	return EOS.Result.Success
 
 
-## Destroy the lobby. Only the owner can call this.
-## Returns true if the destroy was successful
-func destroy_async() -> bool:
-	if not is_valid():
-		return false
-	
-	if not is_owner():
-		return false
-
-	_log.debug("Destroying lobby: lobby_id=%s" % lobby_id)
-	var opts = EOS.Lobby.DestroyLobbyOptions.new()
-	opts.lobby_id = lobby_id
-	var ret = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
-		return false
-	
-	_log.debug("Destroy lobby successful: lobby_id=%s" % lobby_id)
-
-	lobby_id = ""
-	_disconnect_from_signals()
-	kicked_from_lobby.emit()
-	return true
-
-
-## Returns true if the current user can invite another user
-## p_product_user_id: The product user id of the user to invite
-func can_invite(p_product_user_id: String) -> bool:
-	if not is_valid():
-		return false
-	
-	if not get_current_member():
-		return false
-	
-	if (not allow_invites) or (not available_slots) or (members.size() >= max_members):
-		return false
-	
-	var mem = get_member_by_product_user_id(p_product_user_id)
-	if mem:
-		return false
-	
-	return true
-
-
-## Send data as a Variant to all users in the lobby's RTC data channel.
-## Note: max packet size is [const EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
-## This does not encode objects by default. Use rtc_send_data_raw
-## to encode arbitary data.
-func rtc_send_data(data: Variant) -> bool: 
-	return rtc_send_data_raw(var_to_bytes(data))
-
-
-## Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel
-## Note: max packet size is [const EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
-func rtc_send_data_raw(data: PackedByteArray) -> bool:
+func _rtc_send_data_raw(data: PackedByteArray) -> EOS.Result:
 	var opts = EOS.RTCData.SendDataOptions.new()
 	opts.room_name = rtc_room_name
 	opts.data = data
-	var res = EOS.RTCData.RTCDataInterface.send_data(opts)
-	return EOS.is_success(res)
-
-#endregion
+	return EOS.RTCData.RTCDataInterface.send_data(opts)
 
 
-#region Private methods
-
-func _copy_lobby_data():
+func _copy_lobby_data() -> EOS.Result:
 	var copy_opts = EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
 	copy_opts.lobby_id = lobby_id
 	var copy_ret = EOS.Lobby.LobbyInterface.copy_lobby_details_handle(copy_opts)
 
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy lobby details: result_code=%s" % EOS.result_str(copy_ret))
-		return
+		return copy_ret.result_code
 
-	_init_from_details(copy_ret.lobby_details)
+	return _init_from_details(copy_ret.lobby_details)
 
 
-func _init_from_details(lobby_details: EOSGLobbyDetails):
+func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 	_log.debug("Initializing from EOSGLobbyDetails")
 
 	_lobby_details = lobby_details
 	var copy_ret = lobby_details.copy_info()
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy lobby info: result_code=%s" % EOS.result_str(copy_ret))
-		return
+		return copy_ret.result_code
 
 	var details: Dictionary = copy_ret.lobby_details_info
 
@@ -475,6 +490,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 	
 	HLobbies._fill_member_info(self)
 	_subscribe_rtc_events()
+	return EOS.Result.Success
 
 
 func _on_lobby_update_received(data: Dictionary):

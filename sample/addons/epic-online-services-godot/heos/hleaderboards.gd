@@ -7,6 +7,9 @@ extends Node
 
 #region Public vars
 
+## Result of the last call on HLeaderboards that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
 #endregion
 
 
@@ -40,6 +43,7 @@ func get_leaderboard_definitions_async() -> Array:
 	var ret: Dictionary = await EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(query_opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query leaderboards: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HLeaderboards.get_leaderboard_definitions_async", ret.result_code)
 		return []
 	
 	var count_opts = EOS.Leaderboards.GetLeaderboardDefinitionCountOptions.new()
@@ -59,6 +63,7 @@ func get_leaderboard_definitions_async() -> Array:
 		
 		leaderboards.append(copy_ret.leaderboard_definition)
 
+	HUtil._report_result(self, "HLeaderboards.get_leaderboard_definitions_async", EOS.Result.Success)
 	return leaderboards
 
 
@@ -76,6 +81,7 @@ func get_leaderboard_records_async(leaderboard_id: String) -> Array:
 	var ret = await EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_ranks(query_opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query leaderboard ranks: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HLeaderboards.get_leaderboard_records_async", ret.result_code)
 		return []
 	
 	var count_opts = EOS.Leaderboards.GetLeaderboardRecordCountOptions.new()
@@ -91,6 +97,7 @@ func get_leaderboard_records_async(leaderboard_id: String) -> Array:
 			continue
 		records.append(copy_ret.leaderboard_record)
 
+	HUtil._report_result(self, "HLeaderboards.get_leaderboard_records_async", EOS.Result.Success)
 	return records
 
 

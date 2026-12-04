@@ -1495,7 +1495,7 @@ func HLobby.get_current_member() -> HLobbyMember
 func HLobby.get_current_member_attribute(key: String) -> Variant
 func HLobby.get_member_by_product_user_id(product_user_id: String) -> HLobbyMember
 func HLobby.get_owner() -> HLobbyMember
-func HLobby.init_from_id(p_lobby_id: String) -> Variant
+func HLobby.init_from_id(p_lobby_id: String) -> bool
 func HLobby.is_owner(product_user_id: Variant = null) -> bool
 func HLobby.is_valid() -> bool
 func HLobby.leave_async() -> bool
@@ -1982,7 +1982,7 @@ func heos/hauth.gd.login_devtool_async(server_url: String, credential_name: Stri
 func heos/hauth.gd.login_game_services_async(opts: RefCounted) -> bool
 func heos/hauth.gd.login_launcher_async() -> bool
 func heos/hauth.gd.login_persistent_auth_async() -> bool
-func heos/hauth.gd.logout_async() -> EOS.Result
+func heos/hauth.gd.logout_async() -> bool
 func heos/hfriends.gd.get_friends_async() -> Array
 func heos/hleaderboards.gd.get_leaderboard_definitions_async() -> Array
 func heos/hleaderboards.gd.get_leaderboard_records_async(leaderboard_id: String) -> Array
@@ -2002,9 +2002,9 @@ func heos/hp2p.gd.get_nat_type_async() -> EOS.P2P.NATType
 func heos/hp2p.gd.get_packet_queue_info() -> Variant
 func heos/hp2p.gd.get_port_range() -> Dictionary
 func heos/hp2p.gd.get_relay_control() -> EOS.P2P.RelayControl
-func heos/hp2p.gd.set_packet_queue_size(incoming_packet_queue_max_size_bytes: int, outgoing_packet_queue_max_size_bytes: int) -> EOS.Result
-func heos/hp2p.gd.set_port_range(port: int, max_additional_ports_to_try: int) -> EOS.Result
-func heos/hp2p.gd.set_relay_control(relay_control: EOS.P2P.RelayControl) -> EOS.Result
+func heos/hp2p.gd.set_packet_queue_size(incoming_packet_queue_max_size_bytes: int, outgoing_packet_queue_max_size_bytes: int) -> bool
+func heos/hp2p.gd.set_port_range(port: int, max_additional_ports_to_try: int) -> bool
+func heos/hp2p.gd.set_relay_control(relay_control: EOS.P2P.RelayControl) -> bool
 func heos/hplatform.gd.create_platform_async(opts: RefCounted) -> bool
 func heos/hplatform.gd.initialize_async(opts: RefCounted) -> EOS.Result
 func heos/hplatform.gd.is_anticheat_client_available() -> bool
@@ -2018,7 +2018,7 @@ func heos/hsessions.gd.search_async(session_search: EOSGSessionSearch) -> Varian
 func heos/hsessions.gd.search_by_attribute_async(attributes: Variant) -> Variant
 func heos/hsessions.gd.update_session_async(p_session: EOSGSessionModification) -> bool
 func heos/hstats.gd.get_stats_async() -> Array
-func heos/hstats.gd.ingest_stat_async(stat_name: String, _ingest_amount: int) -> EOS.Result
+func heos/hstats.gd.ingest_stat_async(stat_name: String, _ingest_amount: int) -> bool
 signal EOSGFileTransferRequest.file_transfer_progress(data: Dictionary)
 signal EOSGFileTransferRequest.read_file_data(data: Dictionary)
 signal EOSGFileTransferRequest.write_file_data(data: Dictionary)
@@ -2110,6 +2110,7 @@ signal heos/hauth.gd.login_error(result_code: EOS.Result)
 signal heos/hauth.gd.pin_grant_requested(pin_grant_info: Dictionary)
 signal heos/hlobbies.gd.lobby_invite_received(invite_id: String, target_user_id: String)
 signal heos/hplatform.gd.log_msg(msg: HLogMessage)
+signal heos/hplatform.gd.operation_failed(operation: String, result_code: EOS.Result)
 signal heos/hplatform.gd.platform_created()
 signal heos/hplatform.gd.platform_initialized()
 static func EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: RefCounted = null) -> int
@@ -3364,6 +3365,7 @@ var HLobby.allowed_platform_ids: Array
 var HLobby.attributes: Variant
 var HLobby.available_slots: int
 var HLobby.bucket_id: String
+var HLobby.last_result: EOS.Result
 var HLobby.lobby_id: String
 var HLobby.max_members: int
 var HLobby.members: Array
@@ -3377,12 +3379,14 @@ var HLobby.rtc_room_name: String
 var HLobbyMember.attributes: Variant
 var HLobbyMember.display_name: String
 var HLobbyMember.epic_account_id: String
+var HLobbyMember.last_result: EOS.Result
 var HLobbyMember.product_user_id: String
 var HLobbyMember.rtc_state: Variant
 var HLog.HEOSLogger.clazz_name: String
 var HLogMessage.category: String
 var HLogMessage.level: EOS.Logging.LogLevel
 var HLogMessage.message: String
+var heos/hachievements.gd.last_result: EOS.Result
 var heos/hauth.gd.auth_login_flags: int
 var heos/hauth.gd.auth_login_scope_flags: int
 var heos/hauth.gd.auto_connect_account: bool
@@ -3391,16 +3395,24 @@ var heos/hauth.gd.auto_link_account: bool
 var heos/hauth.gd.display_name: String
 var heos/hauth.gd.epic_account_id: String
 var heos/hauth.gd.external_account_info: Dictionary
+var heos/hauth.gd.last_result: EOS.Result
 var heos/hauth.gd.product_user_id: String
+var heos/hfriends.gd.last_result: EOS.Result
+var heos/hleaderboards.gd.last_result: EOS.Result
+var heos/hlobbies.gd.last_result: EOS.Result
 var heos/hlobbies.gd.local_rtc_options: Variant
 var heos/hlobbies.gd.max_search_results: Variant
 var heos/hlobbies.gd.presence_enabled: Variant
+var heos/hp2p.gd.last_result: EOS.Result
 var heos/hplatform.gd.cache_directory: String
 var heos/hplatform.gd.flags: int
 var heos/hplatform.gd.is_server: bool
+var heos/hplatform.gd.last_result: EOS.Result
 var heos/hplatform.gd.override_country_code: String
 var heos/hplatform.gd.override_locale_code: String
 var heos/hplatform.gd.rtc_options_background_mode: Variant
 var heos/hplatform.gd.task_network_timeout_seconds: Variant
 var heos/hplatform.gd.tick_budget_in_milliseconds: int
+var heos/hsessions.gd.last_result: EOS.Result
 var heos/hsessions.gd.max_search_results: Variant
+var heos/hstats.gd.last_result: EOS.Result

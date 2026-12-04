@@ -13,6 +13,9 @@ signal rtc_state_updated
 
 #region Public vars
 
+## Result of the last call on this member that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
 var product_user_id: String
 
 ## The member's Epic account id, or empty if they have no linked Epic account.[br]
@@ -98,7 +101,7 @@ func toggle_mute_member_async() -> bool:
 
 	var lobby = get_lobby()
 	if not lobby or not lobby.rtc_room_name:
-		return false
+		return HUtil._report_result(self, "HLobbyMember.toggle_mute_member_async", EOS.Result.InvalidState)
 	
 	if HAuth.product_user_id == product_user_id:
 		_log.debug("%s ourself" % action)
@@ -110,14 +113,14 @@ func toggle_mute_member_async() -> bool:
 		var ret = await EOS.RTCAudio.RTCAudioInterface.update_sending(opts).completed
 		if not EOS.is_success(ret):
 			_log.error("Failed to update audio sending: result_code=%s" % EOS.result_str(ret))
-			return false
+			return HUtil._report_result(self, "HLobbyMember.toggle_mute_member_async", ret.result_code)
 		
 		var did_update = HUtil._check_diff_and_set_dict(rtc_state, "is_audio_output_disabled", ret.audio_status == EOS.RTCAudio.RTCAudioStatus.Disabled, "member:" + product_user_id)
 		if did_update:
 			rtc_state_updated.emit()
 			lobby.lobby_updated.emit()
 
-		return true
+		return HUtil._report_result(self, "HLobbyMember.toggle_mute_member_async", EOS.Result.Success)
 	else:
 		_log.debug("%s member: product_user_id=%s" % [action, product_user_id])
 		var opts: EOS.RTCAudio.UpdateReceivingOptions = EOS.RTCAudio.UpdateReceivingOptions.new()
@@ -128,21 +131,23 @@ func toggle_mute_member_async() -> bool:
 		var ret = await EOS.RTCAudio.RTCAudioInterface.update_receiving(opts).completed
 		if not EOS.is_success(ret):
 			_log.error("Failed to update audio receiving: result_code=%s" % EOS.result_str(ret))
-			return false
+			return HUtil._report_result(self, "HLobbyMember.toggle_mute_member_async", ret.result_code)
 		
 		var did_update = HUtil._check_diff_and_set_dict(rtc_state, "is_locally_muted", ret.audio_enabled == false, "member:" + product_user_id)
 		if did_update:
 			rtc_state_updated.emit()
 			lobby.lobby_updated.emit()
 	
-	return true
+	return HUtil._report_result(self, "HLobbyMember.toggle_mute_member_async", EOS.Result.Success)
 
 
 ## Hard mute this member in the lobby, can't speak but can hear other members of the lobby
 func toggle_hard_mute_member_async() -> bool:
 	var lobby = get_lobby()
-	if not lobby or not lobby.is_owner():
-		return false
+	if not lobby:
+		return HUtil._report_result(self, "HLobbyMember.toggle_hard_mute_member_async", EOS.Result.InvalidState)
+	if not lobby.is_owner():
+		return HUtil._report_result(self, "HLobbyMember.toggle_hard_mute_member_async", EOS.Result.LobbyNotOwner)
 	var _is_hard_muted = is_hard_muted()
 	var action = "Un hard-muting" if _is_hard_muted else "Hard-muting"
 	_log.debug("%s member: product_user_id=%s" % [action, product_user_id])
@@ -154,20 +159,22 @@ func toggle_hard_mute_member_async() -> bool:
 	var ret = await EOS.Lobby.LobbyInterface.hard_mute_member(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to %s member: result_code=%s" % [action, EOS.result_str(ret)])
-		return false
+		return HUtil._report_result(self, "HLobbyMember.toggle_hard_mute_member_async", ret.result_code)
 	
 	rtc_state.is_hard_muted = not _is_hard_muted
 	rtc_state_updated.emit()
 	lobby.lobby_updated.emit()
 	
-	return true
+	return HUtil._report_result(self, "HLobbyMember.toggle_hard_mute_member_async", EOS.Result.Success)
 
 
 ## Kick this member from the lobby. Only lobby owner can kick a member.
 func kick_member_async() -> bool:
 	var lobby = get_lobby()
-	if not lobby or not lobby.is_owner():
-		return false
+	if not lobby:
+		return HUtil._report_result(self, "HLobbyMember.kick_member_async", EOS.Result.InvalidState)
+	if not lobby.is_owner():
+		return HUtil._report_result(self, "HLobbyMember.kick_member_async", EOS.Result.LobbyNotOwner)
 	
 	_log.debug("Kicking member: product_user_id=%s" % product_user_id)
 
@@ -178,18 +185,20 @@ func kick_member_async() -> bool:
 	var ret = await EOS.Lobby.LobbyInterface.kick_member(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to kick member: result_code=%s" % EOS.result_str(ret))
-		return false
+		return HUtil._report_result(self, "HLobbyMember.kick_member_async", ret.result_code)
 	
 	_log.debug("Kick member was successful: product_user_id=%s" % product_user_id)
 
-	return true
+	return HUtil._report_result(self, "HLobbyMember.kick_member_async", EOS.Result.Success)
 
 
 ## Promote another member to the lobby owner. Only the lobby owner can promote a member.
 func promote_member_async() -> bool:
 	var lobby = get_lobby()
-	if not lobby or not lobby.is_owner():
-		return false
+	if not lobby:
+		return HUtil._report_result(self, "HLobbyMember.promote_member_async", EOS.Result.InvalidState)
+	if not lobby.is_owner():
+		return HUtil._report_result(self, "HLobbyMember.promote_member_async", EOS.Result.LobbyNotOwner)
 	
 	_log.debug("Promoting member: product_user_id=%s" % product_user_id)
 
@@ -199,11 +208,11 @@ func promote_member_async() -> bool:
 	var ret = await EOS.Lobby.LobbyInterface.promote_member(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to promote member: result_code=%s" % EOS.result_str(ret))
-		return false
+		return HUtil._report_result(self, "HLobbyMember.promote_member_async", ret.result_code)
 	
 	_log.debug("Promote member was successful: product_user_id=%s" % product_user_id)
 	
-	return true
+	return HUtil._report_result(self, "HLobbyMember.promote_member_async", EOS.Result.Success)
 
 
 ## Returns true if the member is the current logged in user
