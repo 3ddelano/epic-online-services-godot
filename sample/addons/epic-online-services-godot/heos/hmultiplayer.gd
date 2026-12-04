@@ -1,0 +1,607 @@
+## Autoload that hosts, joins and leaves multiplayer games with the same calls over Godot's ENet or over EOS P2P (an EOS lobby and [EOSGMultiplayerPeer]), picked by the [code]eosg/multiplayer/transport[/code] Project Setting.
+extends Node
+
+#region Signals
+
+## Emitted when [method host_async] or [method quick_join_async] started hosting a game.
+signal hosted
+
+## Emitted when [method join_async] or [method quick_join_async] connected to a host.
+signal joined
+
+## Emitted when [method join_async] or [method quick_join_async] could not connect to a host. [member last_result] tells why.
+signal join_failed
+
+## Emitted when another player is connected and has introduced itself, so [method get_peer_display_name] and [method get_peer_user_id] already work for [param peer_id].
+signal peer_joined(peer_id: int)
+
+## Emitted when a player that emitted [signal peer_joined] disconnects, and for every remaining player when the game ends. [method get_peer_display_name] and [method get_peer_user_id] still work for [param peer_id] while it is emitted.
+signal peer_left(peer_id: int)
+
+## Emitted once when the game ends, with the [enum EndReason], right after the connection closes and before the lobby is left.
+signal ended(reason: EndReason)
+
+signal _connection_settled(success: bool)
+
+#endregion
+
+
+#region Enums
+
+## The network a game runs on.
+enum Transport {
+	## Godot's [ENetMultiplayerPeer] over an address and port. Needs no EOS platform or login, for local testing.
+	ENET,
+	## [EOSGMultiplayerPeer] over EOS P2P, with players gathered in an EOS lobby. Needs a logged in user.
+	EOS,
+}
+
+## Why a game ended. See [signal ended].
+enum EndReason {
+	## The local player called [method leave_async].
+	LEFT,
+	## The host left the game, closed its lobby, or the connection to it was lost.
+	HOST_LEFT,
+	## EOS only: the host kicked the local player from the lobby.
+	KICKED,
+	## EOS only: the local player lost its connection to the lobby.
+	DISCONNECTED,
+}
+
+#endregion
+
+
+#region Constants
+
+## Project Setting that picks the default [member transport]: [code]0[/code] for ENet, [code]1[/code] for EOS.
+const SETTING_TRANSPORT: String = "eosg/multiplayer/transport"
+## Project Setting with the default ENet port.
+const SETTING_ENET_PORT: String = "eosg/multiplayer/enet_port"
+## Project Setting with the default EOS P2P socket name.
+const SETTING_EOS_SOCKET_NAME: String = "eosg/multiplayer/eos_socket_name"
+## Command line flag that overrides the transport Project Setting, as [code]--eosg-transport=enet[/code] or [code]--eosg-transport=eos[/code].
+const TRANSPORT_FLAG: String = "--eosg-transport="
+
+## Default ENet port.
+const DEFAULT_ENET_PORT: int = 7777
+## Default EOS P2P socket name.
+const DEFAULT_EOS_SOCKET_NAME: String = "EOSGGame"
+## Default EOS lobby bucket id.
+const DEFAULT_BUCKET: String = "eosg:game"
+## Default maximum number of players, the host included.
+const DEFAULT_MAX_PLAYERS: int = 4
+
+const _MAX_NAME_LENGTH: int = 64
+
+#endregion
+
+
+#region Public vars
+
+## The network [method host_async], [method join_async] and [method quick_join_async] use. Defaults to the [code]eosg/multiplayer/transport[/code] Project Setting, overridden by the [code]--eosg-transport=enet|eos[/code] command line flag. Change it only while no game is running.
+var transport: Transport = Transport.ENET
+
+## The ENet port, from the [code]eosg/multiplayer/enet_port[/code] Project Setting.
+var enet_port: int = DEFAULT_ENET_PORT
+
+## The EOS P2P socket name, from the [code]eosg/multiplayer/eos_socket_name[/code] Project Setting. Every player must use the same one.
+var eos_socket_name: String = DEFAULT_EOS_SOCKET_NAME
+
+## Seconds [method join_async] waits for the host to answer before it fails with [constant EOS.Result.TimedOut].
+var join_timeout: float = 10.0
+
+## The local player's name shown to other players by [method get_peer_display_name]. When empty, it is [member HAuth.display_name] on EOS and [code]Player <peer id>[/code] otherwise.
+var display_name: String = ""
+
+## The EOS lobby of the current game, or [code]null[/code] on ENet or when no game is running.
+var lobby: HLobby
+
+## The result of the last public call, [constant EOS.Result.Success] when it worked. Failures are also reported through [signal HPlatform.operation_failed]. On ENet, [constant EOS.Result.NoConnection] means the port was busy or the host could not be reached, and [constant EOS.Result.InvalidUser] on EOS means no user is logged in.
+var last_result: EOS.Result = EOS.Result.Success
+
+#endregion
+
+
+#region Private vars
+
+var _log: HLog.HEOSLogger = HLog.logger("HMultiplayer")
+
+var _api: MultiplayerAPI
+var _peer: MultiplayerPeer
+var _peers: Dictionary = {}
+var _lobby_id: String = ""
+var _hosting: bool = false
+var _local_id: int = 0
+var _connecting: bool = false
+var _starting: bool = false
+var _ending: bool = false
+
+#endregion
+
+
+#region Built-in methods
+
+func _ready() -> void:
+	enet_port = int(ProjectSettings.get_setting(SETTING_ENET_PORT, DEFAULT_ENET_PORT))
+	eos_socket_name = str(ProjectSettings.get_setting(SETTING_EOS_SOCKET_NAME, DEFAULT_EOS_SOCKET_NAME))
+	transport = _transport_from_settings()
+
+#endregion
+
+
+#region Public methods
+
+## Host a game. On ENet it listens on [member enet_port]. On EOS it creates a public lobby and listens for P2P connections from its members.[br]
+## [param settings] keys, all optional:[br]
+## - [code]max_players[/code]: [int], the host included (default [constant DEFAULT_MAX_PLAYERS])[br]
+## - [code]port[/code]: [int], ENet only (default [member enet_port])[br]
+## - [code]bucket[/code]: [String], EOS only, the lobby bucket id (default [constant DEFAULT_BUCKET])[br]
+## - [code]attributes[/code]: [Dictionary] of lobby attributes, EOS only[br]
+## Returns [code]true[/code] and emits [signal hosted] when the game is hosted.
+func host_async(settings: Dictionary = {}) -> bool:
+	if not _can_start("HMultiplayer.host_async"):
+		return false
+	_starting = true
+	var success: bool = await _host(settings, "HMultiplayer.host_async")
+	_starting = false
+	return success
+
+
+## Join a hosted game.[br]
+## On ENet [param target] is an address [String], optionally with a port ([code]"192.168.1.5:7777"[/code]); empty or [code]null[/code] joins [code]127.0.0.1[/code] on [member enet_port].[br]
+## On EOS [param target] is an [HLobby] (e.g. from [method HLobbies.search_by_bucket_id_async]) or a lobby id [String]. It joins the lobby and connects to its owner over P2P.[br]
+## Returns [code]true[/code] and emits [signal joined] when connected, otherwise emits [signal join_failed].
+func join_async(target: Variant = null) -> bool:
+	if not _can_start("HMultiplayer.join_async"):
+		return false
+	_starting = true
+	var success: bool = await _join(target, "HMultiplayer.join_async")
+	_starting = false
+	return success
+
+
+## Join any game with free slots, or host one when there is none.[br]
+## On ENet it hosts when the port is free and otherwise joins [code]127.0.0.1[/code], so two local instances find each other.[br]
+## On EOS it searches the bucket for lobbies with free slots whose attributes equal [code]settings.attributes[/code], joins the first that works, and hosts when none does. Two players that call it at the same moment can both end up hosting.[br]
+## [param settings] takes the same keys as [method host_async]. Returns [code]true[/code] when hosting or connected.
+func quick_join_async(settings: Dictionary = {}) -> bool:
+	if not _can_start("HMultiplayer.quick_join_async"):
+		return false
+	_starting = true
+	var success: bool = await _quick_join(settings)
+	_starting = false
+	return success
+
+
+## Leave the game. Closes the connection and emits [signal ended] with [constant EndReason.LEFT], then destroys the host's lobby or leaves a client's.[br]
+## Returns [code]true[/code] when there was a game and its lobby call (if any) worked.
+func leave_async() -> bool:
+	if not is_active() or _ending:
+		return _fail("HMultiplayer.leave_async", EOS.Result.InvalidState)
+	var was_host: bool = is_host()
+	var left_lobby: HLobby = _stop(EndReason.LEFT)
+	return HUtil._report_result(self, "HMultiplayer.leave_async", await _close_lobby_async(left_lobby, was_host))
+
+
+## Returns whether a game is hosted or joined.
+func is_active() -> bool:
+	return _peer != null
+
+
+## Returns whether the local player hosts the current game.
+func is_host() -> bool:
+	return _peer != null and _hosting
+
+
+## Returns the product user id of [param peer_id] on EOS, or an empty [String] on ENet or for an unknown peer.
+func get_peer_user_id(peer_id: int) -> String:
+	if transport != Transport.EOS or _peer == null:
+		return ""
+	if peer_id == _local_id:
+		return HAuth.product_user_id
+	if _peer is EOSGMultiplayerPeer:
+		var user_id: String = (_peer as EOSGMultiplayerPeer).get_peer_user_id(peer_id)
+		if user_id != "":
+			return user_id
+	return _peers.get(peer_id, {}).get("user_id", "")
+
+
+## Returns the display name of [param peer_id] on both transports, or an empty [String] for an unknown peer. It is the [member display_name] that player set, else its EOS display name (on EOS, from the lobby member when the player has not introduced itself yet).
+func get_peer_display_name(peer_id: int) -> String:
+	if _peer == null:
+		return ""
+	if peer_id == _local_id:
+		return _local_display_name()
+	var introduced: String = _peers.get(peer_id, {}).get("display_name", "")
+	if introduced != "" or lobby == null:
+		return introduced
+	var member: HLobbyMember = lobby.get_member_by_product_user_id(get_peer_user_id(peer_id))
+	return member.display_name if member else ""
+
+
+## Returns the peer ids of the other players that emitted [signal peer_joined].
+func get_peer_ids() -> Array[int]:
+	var ret: Array[int] = []
+	for peer_id: int in _peers:
+		if _peers[peer_id].joined:
+			ret.append(peer_id)
+	return ret
+
+#endregion
+
+
+#region Private methods
+
+func _transport_from_settings() -> Transport:
+	var ret: Transport = Transport.EOS if int(ProjectSettings.get_setting(SETTING_TRANSPORT, Transport.ENET)) == Transport.EOS else Transport.ENET
+	for arg: String in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if not arg.begins_with(TRANSPORT_FLAG):
+			continue
+		var value: String = arg.trim_prefix(TRANSPORT_FLAG).to_lower()
+		if value == "enet":
+			ret = Transport.ENET
+		elif value == "eos":
+			ret = Transport.EOS
+		else:
+			_log.warn("Unknown %s value: %s (use enet or eos)" % [TRANSPORT_FLAG, value])
+	return ret
+
+
+func _can_start(operation: String) -> bool:
+	if is_active() or _starting:
+		return _fail(operation, EOS.Result.AlreadyPending)
+	if transport == Transport.EOS and not HAuth.is_logged_in():
+		return _fail(operation, EOS.Result.InvalidUser)
+	return true
+
+
+func _host(settings: Dictionary, operation: String) -> bool:
+	var success: bool
+	if transport == Transport.ENET:
+		success = _host_enet(settings, operation)
+	else:
+		success = await _host_eos(settings, operation)
+	if success:
+		hosted.emit()
+	return success
+
+
+func _join(target: Variant, operation: String) -> bool:
+	var success: bool
+	if transport == Transport.ENET:
+		success = await _join_enet(target, operation)
+	else:
+		success = await _join_eos(target, operation)
+	if success:
+		joined.emit()
+	else:
+		join_failed.emit()
+	return success
+
+
+func _quick_join(settings: Dictionary) -> bool:
+	var operation: String = "HMultiplayer.quick_join_async"
+	if transport == Transport.ENET:
+		var port: int = int(settings.get("port", enet_port))
+		if _is_port_free(port) and _host_enet(settings, operation, false):
+			hosted.emit()
+			return true
+		return await _join("127.0.0.1:%d" % port, operation)
+
+	var lobbies: Array[HLobby] = await _find_lobbies_eos(settings, operation)
+	if last_result != EOS.Result.Success:
+		return false
+	for found: HLobby in lobbies:
+		if await _join_eos(found, operation, false):
+			joined.emit()
+			return true
+	return await _host(settings, operation)
+
+
+func _host_enet(settings: Dictionary, operation: String, report: bool = true) -> bool:
+	var port: int = int(settings.get("port", enet_port))
+	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
+	var err: Error = peer.create_server(port, maxi(1, int(settings.get("max_players", DEFAULT_MAX_PLAYERS)) - 1))
+	if err != OK:
+		_log.error("Failed to host on ENet port %d: %s" % [port, error_string(err)])
+		return _fail(operation, EOS.Result.NoConnection, report)
+	_start_peer(peer, true)
+	_log.debug("Hosting on ENet port %d" % port)
+	return HUtil._report_result(self, operation, EOS.Result.Success)
+
+
+func _join_enet(target: Variant, operation: String) -> bool:
+	var address: String = "127.0.0.1"
+	var port: int = enet_port
+	if target is String and target != "":
+		address = target
+		if address.count(":") == 1:
+			port = address.get_slice(":", 1).to_int()
+			address = address.get_slice(":", 0)
+	elif target != null and not (target is String):
+		return _fail(operation, EOS.Result.InvalidParameters)
+	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
+	var err: Error = peer.create_client(address, port)
+	if err != OK:
+		_log.error("Failed to join %s:%d over ENet: %s" % [address, port, error_string(err)])
+		return _fail(operation, EOS.Result.NoConnection)
+	_start_peer(peer, false)
+	return await _await_connection(operation, EOS.Result.NoConnection, true)
+
+
+func _is_port_free(port: int) -> bool:
+	var probe: PacketPeerUDP = PacketPeerUDP.new()
+	var free: bool = probe.bind(port, "*") == OK
+	probe.close()
+	return free
+
+
+func _host_eos(settings: Dictionary, operation: String) -> bool:
+	var new_lobby: HLobby = await HLobbies._create_lobby_async({
+		bucket_id = str(settings.get("bucket", DEFAULT_BUCKET)),
+		max_members = int(settings.get("max_players", DEFAULT_MAX_PLAYERS)),
+		permission_level = EOS.Lobby.LobbyPermissionLevel.PublicAdvertised,
+		presence_enabled = false,
+		allow_host_migration = false,
+		attributes = settings.get("attributes", {}),
+	}, operation)
+	if new_lobby == null:
+		last_result = HLobbies.last_result
+		return false
+
+	var peer: EOSGMultiplayerPeer = EOSGMultiplayerPeer.new()
+	var err: int = peer.create_server(eos_socket_name)
+	if err != OK:
+		_log.error("Failed to start the EOS P2P server: %s" % error_string(err))
+		await new_lobby._destroy_async()
+		return _fail(operation, EOS.Result.InvalidParameters)
+	_use_lobby(new_lobby)
+	_start_peer(peer, true)
+	_log.debug("Hosting lobby %s" % new_lobby.lobby_id)
+	return HUtil._report_result(self, operation, EOS.Result.Success)
+
+
+func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
+	var found: HLobby = null
+	if target is HLobby:
+		found = target
+	elif target is String and target != "":
+		var results = await HLobbies._search_by_lobby_id_async(target, operation)
+		if results == null:
+			last_result = HLobbies.last_result
+			return false
+		if results.is_empty():
+			return _fail(operation, EOS.Result.NotFound, report)
+		found = results[0]
+	if found == null or found._lobby_details == null:
+		return _fail(operation, EOS.Result.InvalidParameters, report)
+
+	var join_opts: EOS.Lobby.JoinLobbyOptions = EOS.Lobby.JoinLobbyOptions.new()
+	join_opts.lobby_details = found._lobby_details
+	join_opts.presence_enabled = false
+	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(join_opts).completed
+	if not EOS.is_success(ret):
+		return _fail(operation, ret.result_code, report)
+	var joined_lobby: HLobby = HLobby.new()
+	var init_result: EOS.Result = joined_lobby._init_from_id(ret.lobby_id)
+	if init_result == EOS.Result.Success and (joined_lobby.owner_product_user_id == "" or joined_lobby.is_owner()):
+		init_result = EOS.Result.InvalidState
+	if init_result != EOS.Result.Success:
+		await joined_lobby._leave_async()
+		return _fail(operation, init_result, report)
+
+	var peer: EOSGMultiplayerPeer = EOSGMultiplayerPeer.new()
+	var err: int = peer.create_client(eos_socket_name, joined_lobby.owner_product_user_id)
+	if err != OK:
+		_log.error("Failed to start the EOS P2P client: %s" % error_string(err))
+		await joined_lobby._leave_async()
+		return _fail(operation, EOS.Result.InvalidParameters, report)
+	_use_lobby(joined_lobby)
+	_start_peer(peer, false)
+	return await _await_connection(operation, EOS.Result.TimedOut, report)
+
+
+func _find_lobbies_eos(settings: Dictionary, operation: String) -> Array[HLobby]:
+	var ret: Array[HLobby] = []
+	var filters: Array = [{key = EOS.Lobby.SEARCH_BUCKET_ID, value = str(settings.get("bucket", DEFAULT_BUCKET))}]
+	var attributes: Dictionary = settings.get("attributes", {})
+	for key: String in attributes:
+		filters.append({key = key, value = attributes[key]})
+	var results = await HLobbies._search_by_attribute_async(filters, operation)
+	last_result = HLobbies.last_result
+	if results == null:
+		return ret
+	for found: HLobby in results:
+		if found.available_slots > 0 and not found.is_owner():
+			ret.append(found)
+	return ret
+
+
+func _await_connection(operation: String, timeout_result: EOS.Result, report: bool) -> bool:
+	_connecting = true
+	var timer: SceneTreeTimer = get_tree().create_timer(join_timeout)
+	timer.timeout.connect(_on_connect_timeout)
+	var success: bool = await _connection_settled
+	if timer.timeout.is_connected(_on_connect_timeout):
+		timer.timeout.disconnect(_on_connect_timeout)
+	if success:
+		return HUtil._report_result(self, operation, EOS.Result.Success)
+	if _peer != null:
+		var failed_lobby: HLobby = lobby
+		_close_peer()
+		lobby = null
+		if failed_lobby:
+			await failed_lobby._leave_async()
+	return _fail(operation, timeout_result, report)
+
+
+func _start_peer(peer: MultiplayerPeer, hosting: bool) -> void:
+	_peer = peer
+	_hosting = hosting
+	_peers.clear()
+	_api = get_tree().get_multiplayer()
+	_api.peer_connected.connect(_on_peer_connected)
+	_api.peer_disconnected.connect(_on_peer_disconnected)
+	_api.connected_to_server.connect(_on_connected_to_server)
+	_api.connection_failed.connect(_on_connection_failed)
+	_api.server_disconnected.connect(_on_server_disconnected)
+	_api.multiplayer_peer = peer
+	_local_id = peer.get_unique_id()
+
+
+func _close_peer() -> void:
+	for peer_id: int in get_peer_ids():
+		peer_left.emit(peer_id)
+	if _api:
+		_api.peer_connected.disconnect(_on_peer_connected)
+		_api.peer_disconnected.disconnect(_on_peer_disconnected)
+		_api.connected_to_server.disconnect(_on_connected_to_server)
+		_api.connection_failed.disconnect(_on_connection_failed)
+		_api.server_disconnected.disconnect(_on_server_disconnected)
+		if _api.multiplayer_peer == _peer:
+			_api.multiplayer_peer = null
+	if _peer:
+		_peer.close()
+	if IEOS.lobby_interface_lobby_member_status_received.is_connected(_on_lobby_member_status_received):
+		IEOS.lobby_interface_lobby_member_status_received.disconnect(_on_lobby_member_status_received)
+	_lobby_id = ""
+	_peers.clear()
+	_peer = null
+	_hosting = false
+	_local_id = 0
+	_api = null
+	if _connecting:
+		_connecting = false
+		_connection_settled.emit(false)
+
+
+func _use_lobby(p_lobby: HLobby) -> void:
+	lobby = p_lobby
+	_lobby_id = p_lobby.lobby_id
+	IEOS.lobby_interface_lobby_member_status_received.connect(_on_lobby_member_status_received)
+
+
+func _end(reason: EndReason) -> void:
+	if _ending or not is_active():
+		return
+	var was_host: bool = is_host()
+	var left_lobby: HLobby = _stop(reason)
+	await _close_lobby_async(left_lobby, was_host)
+
+
+func _stop(reason: EndReason) -> HLobby:
+	_ending = true
+	var left_lobby: HLobby = lobby
+	_close_peer()
+	lobby = null
+	_log.debug("Game ended: %s" % EndReason.find_key(reason))
+	ended.emit(reason)
+	_ending = false
+	return left_lobby
+
+
+func _close_lobby_async(left_lobby: HLobby, was_host: bool) -> EOS.Result:
+	if left_lobby == null or not left_lobby.is_valid():
+		return EOS.Result.Success
+	if was_host:
+		return await left_lobby._destroy_async()
+	return await left_lobby._leave_async()
+
+
+func _local_display_name() -> String:
+	if display_name != "":
+		return display_name
+	if transport == Transport.EOS and HAuth.display_name != "":
+		return HAuth.display_name
+	return "Player %d" % _local_id
+
+
+func _fail(operation: String, result_code: EOS.Result, report: bool = true) -> bool:
+	_log.error("%s failed: %s" % [operation, EOS.result_str(result_code)])
+	if report:
+		return HUtil._report_result(self, operation, result_code)
+	last_result = result_code
+	return false
+
+#endregion
+
+
+#region RPCs
+
+@rpc("any_peer", "call_remote", "reliable")
+func _introduce(p_display_name: String, p_user_id: String) -> void:
+	if _api == null:
+		return
+	var peer_id: int = _api.get_remote_sender_id()
+	if peer_id == 0:
+		return
+	var info: Dictionary = _peers.get(peer_id, {joined = false})
+	info.display_name = p_display_name.strip_edges().left(_MAX_NAME_LENGTH)
+	info.user_id = p_user_id.left(_MAX_NAME_LENGTH)
+	_peers[peer_id] = info
+	if not info.joined:
+		info.joined = true
+		_log.debug("Peer joined: %d" % peer_id)
+		peer_joined.emit(peer_id)
+
+#endregion
+
+
+#region Signal callbacks
+
+func _on_peer_connected(peer_id: int) -> void:
+	if not _peers.has(peer_id):
+		_peers[peer_id] = {joined = false}
+	var user_id: String = HAuth.product_user_id if transport == Transport.EOS else ""
+	_introduce.rpc_id(peer_id, _local_display_name(), user_id)
+
+
+func _on_peer_disconnected(peer_id: int) -> void:
+	if _peers.get(peer_id, {}).get("joined", false):
+		_log.debug("Peer left: %d" % peer_id)
+		peer_left.emit(peer_id)
+	_peers.erase(peer_id)
+
+
+func _on_connected_to_server() -> void:
+	if _connecting:
+		_connecting = false
+		_connection_settled.emit(true)
+
+
+func _on_connection_failed() -> void:
+	if _connecting:
+		_connecting = false
+		_connection_settled.emit(false)
+
+
+func _on_connect_timeout() -> void:
+	if _connecting:
+		_log.error("Timed out waiting for the host")
+		_connecting = false
+		_connection_settled.emit(false)
+
+
+func _on_server_disconnected() -> void:
+	_end(EndReason.HOST_LEFT)
+
+
+func _on_lobby_member_status_received(data: Dictionary) -> void:
+	if data.lobby_id != _lobby_id or data.target_user_id != HAuth.product_user_id:
+		return
+	var reason: EndReason
+	match data.current_status:
+		EOS.Lobby.LobbyMemberStatus.Closed:
+			reason = EndReason.DISCONNECTED if is_host() else EndReason.HOST_LEFT
+		EOS.Lobby.LobbyMemberStatus.Kicked:
+			reason = EndReason.KICKED
+		EOS.Lobby.LobbyMemberStatus.Disconnected:
+			reason = EndReason.DISCONNECTED
+		_:
+			return
+	if _connecting:
+		_on_connection_failed.call_deferred()
+	else:
+		_end.call_deferred(reason)
+
+#endregion

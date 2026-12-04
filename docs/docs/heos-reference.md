@@ -21,6 +21,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | [HSessions](./heos/hsessions.md) | Autoload that creates, updates, searches and joins sessions. |
 | [HPresence](./heos/hpresence.md) | Autoload that sets the local user's presence (status, rich text and custom data) and reads the presence of their friends. Needs an Epic account login. |
 | [HStorage](./heos/hstorage.md) | Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files. |
+| [HMultiplayer](./heos/hmultiplayer.md) | Autoload that hosts, joins and leaves multiplayer games with the same calls over Godot's ENet or over EOS P2P (an EOS lobby and `EOSGMultiplayerPeer`), picked by the `eosg/multiplayer/transport` Project Setting. |
 
 ## Classes
 

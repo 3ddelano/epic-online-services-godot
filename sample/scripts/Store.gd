@@ -5,7 +5,6 @@ extends Node
 signal player_score_changed
 
 
-const GAME_SOCKET_NAME = "EOSGSAMPLE"
 const GROUP_PLAYER = "GRP_PLAYER"
 const GROUP_MAP = "GRP_MAP"
 
@@ -13,7 +12,6 @@ var display_name = ""
 
 var _main_node: Control
 var network: MyNetwork
-var current_lobby: HLobby
 var shoot_joystick: TouchScreenJoystick
 
 

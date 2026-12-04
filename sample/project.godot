@@ -41,6 +41,7 @@ HP2P="*res://addons/epic-online-services-godot/heos/hp2p.gd"
 HSessions="*res://addons/epic-online-services-godot/heos/hsessions.gd"
 HPresence="*res://addons/epic-online-services-godot/heos/hpresence.gd"
 HStorage="*res://addons/epic-online-services-godot/heos/hstorage.gd"
+HMultiplayer="*res://addons/epic-online-services-godot/heos/hmultiplayer.gd"
 PlayerLink="*res://scripts/PlayerLink.gd"
 Appearance="*res://scripts/Appearance.gd"
 Activity="*res://scripts/Activity.gd"
@@ -63,6 +64,11 @@ project/assembly_name="Epic Online Services Godot 4.2+ (EOSG)"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/epic-online-services-godot/plugin.cfg")
+
+[eosg]
+
+multiplayer/transport=1
+multiplayer/eos_socket_name="EOSGSAMPLE"
 
 [global_group]
 
