@@ -17,7 +17,7 @@ These members had no EOS SDK counterpart and are removed from `eos.gd` and the C
 | `EOS.get_instance()` | Use the `IEOS` singleton directly |
 | `EOS.LogicalCombineOp` | Removed, no replacement. No EOS call takes it |
 | `EOS.P2P.ConnectionStatus` | `MultiplayerPeer.ConnectionStatus` (`MultiplayerPeer.CONNECTION_DISCONNECTED`, ...), returned by `EOSGMultiplayerPeer.get_connection_status()` |
-| `EOS.P2P.Mode` | Removed, no replacement. `EOSGMultiplayerPeer.get_active_mode()` still returns `0` (none), `1` (server), `2` (client) or `3` (mesh) |
+| `EOS.P2P.Mode` | `EOSGMultiplayerPeer.Mode` (`EOSGMultiplayerPeer.MODE_SERVER`, ...), returned by `EOSGMultiplayerPeer.get_active_mode()` |
 
 ### Android exports
 

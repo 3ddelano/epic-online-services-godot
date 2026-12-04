@@ -1293,7 +1293,7 @@ func EOSGMultiplayerPeer.create_mesh(socket_id: String) -> godot.Error
 func EOSGMultiplayerPeer.create_server(socket_id: String) -> godot.Error
 func EOSGMultiplayerPeer.deny_all_connection_requests() -> void
 func EOSGMultiplayerPeer.deny_connection_request(remote_user_id: String) -> void
-func EOSGMultiplayerPeer.get_active_mode() -> int
+func EOSGMultiplayerPeer.get_active_mode() -> EOSGMultiplayerPeer.Mode
 func EOSGMultiplayerPeer.get_all_connection_requests() -> Array
 func EOSGMultiplayerPeer.get_all_peers() -> Dictionary
 func EOSGMultiplayerPeer.get_peer_id(remote_user_id: String) -> int

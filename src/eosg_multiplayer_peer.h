@@ -17,6 +17,14 @@ struct ConnectionRequestData {
 class EOSGMultiplayerPeer : public MultiplayerPeerExtension {
     GDCLASS(EOSGMultiplayerPeer, MultiplayerPeerExtension)
 
+public:
+    enum Mode {
+        MODE_NONE,
+        MODE_SERVER,
+        MODE_CLIENT,
+        MODE_MESH,
+    };
+
 private:
     enum Event {
         EVENT_STORE_PACKET,
@@ -35,13 +43,6 @@ private:
         CH_RELIABLE = 0,
         CH_UNRELIABLE = 1,
         CH_MAX = 2,
-    };
-
-    enum Mode {
-        MODE_NONE,
-        MODE_SERVER,
-        MODE_CLIENT,
-        MODE_MESH,
     };
 
     class EOSGPacket {
@@ -255,7 +256,7 @@ public:
     void deny_connection_request(const String &remote_user);
     void accept_all_connection_requests();
     void deny_all_connection_requests();
-    int get_active_mode();
+    Mode get_active_mode();
 
     bool is_polling() {
         return polling;
@@ -291,3 +292,5 @@ public:
     ~EOSGMultiplayerPeer();
 };
 }
+
+VARIANT_ENUM_CAST(EOSGMultiplayerPeer::Mode);

@@ -52,6 +52,11 @@ void EOSGMultiplayerPeer::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_auto_accept_connection_requests", "enable"), &EOSGMultiplayerPeer::set_auto_accept_connection_requests);
     ClassDB::bind_method(D_METHOD("set_is_polling", "polling"), &EOSGMultiplayerPeer::set_is_polling);
 
+    BIND_ENUM_CONSTANT(MODE_NONE);
+    BIND_ENUM_CONSTANT(MODE_SERVER);
+    BIND_ENUM_CONSTANT(MODE_CLIENT);
+    BIND_ENUM_CONSTANT(MODE_MESH);
+
     ADD_SIGNAL(MethodInfo("peer_connection_established", PropertyInfo(Variant::DICTIONARY, "callback_data")));
     ADD_SIGNAL(MethodInfo("peer_connection_interrupted", PropertyInfo(Variant::DICTIONARY, "callback_data")));
     ADD_SIGNAL(MethodInfo("peer_connection_closed", PropertyInfo(Variant::DICTIONARY, "callback_data")));
@@ -441,8 +446,8 @@ void EOSGMultiplayerPeer::deny_all_connection_requests() {
  * MODE_SERVER, MODE_MESH, or MODE_NONE. MODE_NONE is returned if the multiplayer instance is not
  * currently active.
  ****************************************/
-int EOSGMultiplayerPeer::get_active_mode() {
-    return static_cast<int>(active_mode);
+EOSGMultiplayerPeer::Mode EOSGMultiplayerPeer::get_active_mode() {
+    return active_mode;
 }
 
 Error EOSGMultiplayerPeer::_get_packet(const uint8_t **r_buffer, int32_t *r_buffer_size) {
