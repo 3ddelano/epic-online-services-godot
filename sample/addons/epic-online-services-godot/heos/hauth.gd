@@ -228,10 +228,8 @@ func login_anonymous_async(p_user_display_name: String) -> bool:
 	login_opts.credentials.token = null
 	login_opts.user_login_info = EOS.Connect.UserLoginInfo.new()
 	login_opts.user_login_info.display_name = user_display_name
-	display_name = user_display_name
-	display_name_changed.emit()
 	
-	return HUtil._report_result(self, "HAuth.login_anonymous_async", await _login_game_services_async(login_opts))
+	return HUtil._report_result(self, "HAuth.login_anonymous_async", await _login_game_services_async(login_opts, user_display_name))
 
 
 ## Delete the device id stored on this device.
@@ -443,7 +441,7 @@ func _logout_async() -> EOS.Result:
 	return ret
 
 
-func _login_game_services_async(opts: EOS.Connect.LoginOptions) -> EOS.Result:
+func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: String = "") -> EOS.Result:
 	_log.debug("Logging into Epic Game Services (ConnectInterface)...")
 	_last_connect_login_opts = opts
 	var login_ret: Dictionary = await EOS.Connect.ConnectInterface.login(opts).completed
@@ -462,6 +460,10 @@ func _login_game_services_async(opts: EOS.Connect.LoginOptions) -> EOS.Result:
 
 	if login_ret.local_user_id:
 		product_user_id = login_ret.local_user_id
+
+	if p_display_name:
+		display_name = p_display_name
+		display_name_changed.emit()
 	
 	if product_user_id:
 		_log.info("Logged into Epic Games Services with Product User ID: %s" % product_user_id)
