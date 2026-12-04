@@ -251,7 +251,7 @@ func update_async() -> bool:
 			var add_opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
 			add_opts.key = attr.key
 			add_opts.value = attr.value
-			add_opts.value_type = HLog._attribute_type(attr.value)
+			add_opts.value_type = HUtil._attribute_type(attr.value)
 			add_opts.visibility = attr.visibility
 			var add_ret = lobby_mod.add_attribute(add_opts)
 			if not EOS.is_success(add_ret):
@@ -269,7 +269,7 @@ func update_async() -> bool:
 			var add_opts := EOS.Lobby.LobbyModificationAddMemberAttributeOptions.new()
 			add_opts.key = attr.key
 			add_opts.value = attr.value
-			add_opts.value_type = HLog._attribute_type(attr.value)
+			add_opts.value_type = HUtil._attribute_type(attr.value)
 			add_opts.visibility = attr.visibility
 			var add_ret = lobby_mod.add_member_attribute(add_opts)
 			if not EOS.is_success(add_ret):
@@ -403,19 +403,19 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 
 	var details: Dictionary = copy_ret.lobby_details_info
 
-	HLog._check_diff_and_set(self, "lobby_id", details.lobby_id)
-	HLog._check_diff_and_set(self, "owner_product_user_id", details.lobby_owner_user_id)
-	HLog._check_diff_and_set(self, "permission_level", details.permission_level)
-	HLog._check_diff_and_set(self, "available_slots", details.available_slots)
-	HLog._check_diff_and_set(self, "max_members", details.max_members)
-	HLog._check_diff_and_set(self, "allow_invites", details.allow_invites)
-	HLog._check_diff_and_set(self, "bucket_id", details.bucket_id)
-	HLog._check_diff_and_set(self, "allow_host_migration", details.allow_host_migration)
-	HLog._check_diff_and_set(self, "rtc_room_enabled", details.rtc_room_enabled)
-	HLog._check_diff_and_set(self, "allow_join_by_id", details.allow_join_by_id)
-	HLog._check_diff_and_set(self, "rejoin_after_kick_requires_invite", details.rejoin_after_kick_requires_invite)
-	HLog._check_diff_and_set(self, "presence_enabled", details.presence_enabled)
-	HLog._check_diff_and_set(self, "allowed_platform_ids", details.allowed_platform_ids)
+	HUtil._check_diff_and_set(self, "lobby_id", details.lobby_id)
+	HUtil._check_diff_and_set(self, "owner_product_user_id", details.lobby_owner_user_id)
+	HUtil._check_diff_and_set(self, "permission_level", details.permission_level)
+	HUtil._check_diff_and_set(self, "available_slots", details.available_slots)
+	HUtil._check_diff_and_set(self, "max_members", details.max_members)
+	HUtil._check_diff_and_set(self, "allow_invites", details.allow_invites)
+	HUtil._check_diff_and_set(self, "bucket_id", details.bucket_id)
+	HUtil._check_diff_and_set(self, "allow_host_migration", details.allow_host_migration)
+	HUtil._check_diff_and_set(self, "rtc_room_enabled", details.rtc_room_enabled)
+	HUtil._check_diff_and_set(self, "allow_join_by_id", details.allow_join_by_id)
+	HUtil._check_diff_and_set(self, "rejoin_after_kick_requires_invite", details.rejoin_after_kick_requires_invite)
+	HUtil._check_diff_and_set(self, "presence_enabled", details.presence_enabled)
+	HUtil._check_diff_and_set(self, "allowed_platform_ids", details.allowed_platform_ids)
 
 	var attr_count = lobby_details.get_attribute_count()
 	var orig_attributes = attributes.duplicate(true)
@@ -431,7 +431,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 		attr = make_attribute(attr.data.key, attr.data.value, attr.visibility)
 		attributes.append(attr)
 	
-	HLog._check_attr_diff(orig_attributes, attributes, "lobby")
+	HUtil._check_attr_diff(orig_attributes, attributes, "lobby")
 
 	var members_count = lobby_details.get_member_count()
 	var old_members = members.duplicate()
@@ -471,7 +471,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 				continue
 			var attr = copy_mem_attr_ret.attribute
 			member.attributes.append(make_attribute(attr.data.key, attr.data.value, attr.visibility))
-		HLog._check_attr_diff(orig_mem_attr, member.attributes, "member:%s" % member.product_user_id)
+		HUtil._check_attr_diff(orig_mem_attr, member.attributes, "member:%s" % member.product_user_id)
 	
 	HLobbies._fill_member_info(self)
 	_subscribe_rtc_events()
@@ -530,13 +530,13 @@ func _on_lobby_interface_rtc_room_connection_changed(data: Dictionary):
 	var disconnect_reason = data.disconnect_reason
 	_log.debug("Lobby rtc room connection changed: lobby_id=%s, is_connected=%s, disconnect_reason=%s" % [lobby_id, new_rtc_room_connected, EOS.result_str(disconnect_reason)])
 
-	HLog._check_diff_and_set(self, "rtc_room_connected", new_rtc_room_connected)
+	HUtil._check_diff_and_set(self, "rtc_room_connected", new_rtc_room_connected)
 
 	var mem = get_current_member()
 	if mem:
-		var did_update = HLog._check_diff_and_set_dict(mem.rtc_state, "is_in_rtc_room", new_rtc_room_connected, "member:" + mem.product_user_id)
+		var did_update = HUtil._check_diff_and_set_dict(mem.rtc_state, "is_in_rtc_room", new_rtc_room_connected, "member:" + mem.product_user_id)
 		if not new_rtc_room_connected:
-			did_update = HLog._check_diff_and_set_dict(mem.rtc_state, "is_talking", false, "member:" + mem.product_user_id) or did_update
+			did_update = HUtil._check_diff_and_set_dict(mem.rtc_state, "is_talking", false, "member:" + mem.product_user_id) or did_update
 		if did_update:
 			mem.rtc_state_updated.emit()
 		
@@ -570,7 +570,7 @@ func _subscribe_rtc_events():
 	if not EOS.is_success(ret):
 		_log.error("Failed to get rtc room name: result_code=%s" % EOS.result_str(ret))
 	else:
-		did_update = HLog._check_diff_and_set(self, "rtc_room_name", ret.rtc_room_name) or did_update
+		did_update = HUtil._check_diff_and_set(self, "rtc_room_name", ret.rtc_room_name) or did_update
 	
 	var is_conn_opts = EOS.Lobby.IsRTCRoomConnectedOptions.new()
 	is_conn_opts.lobby_id = lobby_id
@@ -578,7 +578,7 @@ func _subscribe_rtc_events():
 	if not EOS.is_success(is_conn_ret):
 		_log.error("Failed to get rtc room connection status: result_code=%s" % EOS.result_str(is_conn_ret))
 	else:
-		did_update = HLog._check_diff_and_set(self, "rtc_room_connected", is_conn_ret.is_connected) or did_update
+		did_update = HUtil._check_diff_and_set(self, "rtc_room_connected", is_conn_ret.is_connected) or did_update
 	
 
 	if rtc_room_name and not _connected_to_rtc_events:
@@ -651,7 +651,7 @@ func _on_rtc_audio_interface_participant_updated(data: Dictionary):
 
 	var did_change = false
 	for key in audio_state:
-		did_change = HLog._check_diff_and_set_dict(mem.rtc_state, key, audio_state[key], "member:" + mem.product_user_id) or did_change
+		did_change = HUtil._check_diff_and_set_dict(mem.rtc_state, key, audio_state[key], "member:" + mem.product_user_id) or did_change
 
 	if did_change:
 		mem.rtc_state_updated.emit()
