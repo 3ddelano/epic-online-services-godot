@@ -50,7 +50,7 @@ if await HAuth.login_auto_async("Player 1"):
 | `login_launcher_async()` | Yes | A game started from the Epic Games Launcher or the Epic Games Store |
 | `login_devtool_async(server_url, credential_name)` | Yes | Development: logs in with a credential of the Dev Auth Tool |
 | `login_async(opts)` | Yes | Any Epic Account Services login, with an `EOS.Auth.LoginOptions` |
-| `login_game_services_async(opts)` | No | Any login with external credentials (Steam, PlayStation, Apple, OpenID, ...), with an `EOS.Connect.LoginOptions` |
+| `login_game_services_async(opts)` | No | Any login with external credentials (Steam, PlayStation, Apple, OpenID, ...), with an `EOS.Connect.LoginOptions`. See [External logins](./external-logins.md) |
 
 After an Epic account login, `HAuth` also logs the player in to Epic Game Services, so they get a product user id too. `logout_async()` logs out of both.
 
@@ -72,7 +72,7 @@ To test networked gameplay without any login, use the ENet transport of [Multipl
 ## Login state and signals
 
 - `logged_in` is emitted when the player has logged in to Epic Game Services, and `logged_out` when they logged out: after `logout_async()`, and also when the SDK logs them out, for example when a login refresh fails. `login_error(result_code)` is emitted when a login failed.
-- The Epic Game Services login expires about once an hour. After a device id or Epic account login, `HAuth` logs in again before it expires and emits `login_refreshed`, not `logged_in`. After a login with other external credentials (Steam, OpenID, ...) it emits `connect_auth_expiring`: get fresh credentials and call `login_game_services_async()` again.
+- The Epic Game Services login expires about once an hour. After a device id or Epic account login, `HAuth` logs in again before it expires and emits `login_refreshed`, not `logged_in`. After a login with other external credentials (Steam, OpenID, ...) it emits `connect_auth_expiring`: get fresh credentials and call `login_game_services_async()` again (see [Keep the login alive](./external-logins.md#keep-the-login-alive)).
 - `display_name_changed` is emitted when `HAuth.display_name` arrives after a login, and when it is cleared on logout.
 - `HAuth.product_user_id` and `HAuth.epic_account_id` are empty while nobody is logged in. They follow logins made with `EOS.Connect` and `EOS.Auth` directly too.
 - `get_user_info_async(epic_account_id)` returns an Epic account's `HUserInfo` (display name, nickname, country, preferred language). It needs an Epic account login.

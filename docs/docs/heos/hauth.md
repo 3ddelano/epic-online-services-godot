@@ -247,7 +247,7 @@ Returns the external account the product user `p_product_user_id` most recently 
 signal logged_in
 ```
 
-Emitted when the user logs in to Epic Game Services. If [`auto_connect_account`](#auto_connect_account) is false, this will also be emitted when the user logs in to Epic Account Services. Not emitted when HAuth refreshes the login, see [`login_refreshed`](#login_refreshed)
+Emitted when the user is logged in: after the Epic Game Services login (so [`product_user_id`](#product_user_id) is set), which every login method ends with, also after an Epic account login. With [`auto_connect_account`](#auto_connect_account) off, an Epic account login emits it right after [`logged_in_auth`](#logged_in_auth) instead, without a product user id.<br /> Not emitted when HAuth refreshes the login, see [`login_refreshed`](#login_refreshed). A new [`login_game_services_async()`](#login_game_services_async) call after [`connect_auth_expiring`](#connect_auth_expiring) emits it again
 
 ### logged_out {#logged_out}
 
@@ -263,7 +263,7 @@ Emitted when the user logs out of Epic Game Services: after [`logout_async()`](#
 signal login_error(result_code: EOS.Result)
 ```
 
-Emitted when an error occurs while loggin in
+Emitted with `result_code` when the SDK rejected a login or a step of it, right after [`login_auth_error`](#login_auth_error) or [`login_connect_error`](#login_connect_error).<br /> Checks HAuth makes before calling the SDK, like an empty display name or a missing `-AUTH_PASSWORD`, and a failed device id creation in [`login_anonymous_async()`](#login_anonymous_async) don't emit it, and neither does the attempt at the stored login in [`login_auto_async()`](#login_auto_async). The login call's return value and [`HPlatform.operation_failed`](./hplatform.md#operation_failed) report every failure
 
 ### logged_in_auth {#logged_in_auth}
 
@@ -271,7 +271,7 @@ Emitted when an error occurs while loggin in
 signal logged_in_auth
 ```
 
-Related to Epic Account Services
+Emitted when the user logged in to Epic Account Services with an Epic account, so [`epic_account_id`](#epic_account_id) is set. It comes before the Epic Game Services login, and before [`logged_in`](#logged_in)
 
 ### logged_out_auth {#logged_out_auth}
 
@@ -279,7 +279,7 @@ Related to Epic Account Services
 signal logged_out_auth
 ```
 
-Related to Epic Account Services
+Emitted when the Epic account logged out of Epic Account Services, after [`logout_async()`](#logout_async) or when the SDK logged it out. [`epic_account_id`](#epic_account_id) is empty again
 
 ### login_auth_error {#login_auth_error}
 
@@ -287,7 +287,7 @@ Related to Epic Account Services
 signal login_auth_error(result_code: EOS.Result)
 ```
 
-Related to Epic Account Services
+Emitted with `result_code` when the Epic Account Services part of a login failed: the SDK rejected the Epic account login, linking an external account to an Epic account failed, or the Epic account had no token for the Epic Game Services login. [`login_error`](#login_error) follows
 
 ### logged_in_connect {#logged_in_connect}
 
@@ -295,7 +295,7 @@ Related to Epic Account Services
 signal logged_in_connect
 ```
 
-Related to Epic Game Services
+Emitted when the user logged in to Epic Game Services, so [`product_user_id`](#product_user_id) is set, right before [`logged_in`](#logged_in). Not emitted when HAuth refreshes the login
 
 ### logged_out_connect {#logged_out_connect}
 
@@ -303,7 +303,7 @@ Related to Epic Game Services
 signal logged_out_connect
 ```
 
-Related to Epic Game Services
+Emitted when the user logged out of Epic Game Services, after [`logout_async()`](#logout_async) or when the SDK logged them out. [`product_user_id`](#product_user_id) is empty again. [`logged_out`](#logged_out) follows
 
 ### login_connect_error {#login_connect_error}
 
@@ -311,7 +311,7 @@ Related to Epic Game Services
 signal login_connect_error(result_code: EOS.Result)
 ```
 
-Related to Epic Game Services
+Emitted with `result_code` when the SDK rejected the Epic Game Services login, or could not create the product user on a first login. [`login_error`](#login_error) follows
 
 ### login_refreshed {#login_refreshed}
 
@@ -350,7 +350,7 @@ expires_in: int - seconds the user has to complete the login
 signal display_name_changed
 ```
 
-Emitted when the display name is changed. Get the display name using HAuth.display\_name. When user logs in, this event will be emitted when we receive the user's display name. When user logs out, this event will be emitted as display name will be empty string.
+Emitted when [`display_name`](#display_name) changed: after an anonymous login, when the account's name arrives after a login with an Epic account or external credentials (with [`auto_fetch_external_account`](#auto_fetch_external_account) on), and when it is cleared on logout
 
 ### external_account_info_changed {#external_account_info_changed}
 
@@ -358,7 +358,7 @@ Emitted when the display name is changed. Get the display name using HAuth.displ
 signal external_account_info_changed
 ```
 
-Emitted when the external account info is changed. When user logs in, this event will be emitted when we receive the user's external account info. When user logs out, this event will be emitted as external account info will be empty.
+Emitted when [`external_account_info`](#external_account_info) changed: when it arrives after a login with an Epic account or external credentials (with [`auto_fetch_external_account`](#auto_fetch_external_account) on), and when it is cleared on logout
 
 ## Enumerations
 

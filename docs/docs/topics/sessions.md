@@ -2,7 +2,7 @@
 
 A session advertises a game, often one on a dedicated server, so players can find and join it. The `HSessions` autoload creates, searches and joins sessions, and returns each one as an `HSession`. Use a lobby (`HLobbies`) instead when players gather and chat before a match; use a session when players find a game by its attributes and connect to its `host_address`.
 
-Sessions work with any login, also an anonymous one (see [Which login a feature needs](../getting-started.md#which-login-a-feature-needs)). A dedicated server sets `HPlatform.is_server` and doesn't log in.
+Sessions work with any login, also an anonymous one (see [Which login a feature needs](../getting-started.md#which-login-a-feature-needs)). A dedicated server sets `HPlatform.is_server` and doesn't log in; see [Dedicated servers](./dedicated-servers.md).
 
 ## Create a session
 

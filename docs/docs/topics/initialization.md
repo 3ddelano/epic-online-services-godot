@@ -2,7 +2,7 @@ import ReactPlayer from 'react-player'
 
 # Initialization
 
-The `HPlatform` autoload sets up EOS: it initializes the SDK and creates the platform, which every other call needs. This page covers the credentials, the options, the SDK log and the setup for each platform. For the shortest path from a new project to a logged in player, see [Getting started](../getting-started.md).
+The `HPlatform` autoload sets up EOS: it initializes the SDK and creates the platform, which every other call needs. This page covers the credentials, the options and the setup for each platform. For the shortest path from a new project to a logged in player, see [Getting started](../getting-started.md).
 
 Check out the below video for a quick walkthrough.
 
@@ -51,7 +51,7 @@ func _ready() -> void:
 
 Called without arguments, `setup_eos_async()` fails with `EOS.Result.InvalidParameters` when the product, sandbox, deployment or client id or the client secret setting is empty. To read the credentials from somewhere else (an `.env` file, like the sample project, or your own config), build an `HCredentials` and pass it: `await HPlatform.setup_eos_async(credentials)`. `HCredentials.from_project_settings()` returns the values of the settings above. With `HCredentials`, only an empty `product_name` fails with `InvalidParameters`; an empty id makes the platform creation fail with `EOS.Result.UnexpectedError`.
 
-The editor hides the client secret and encryption key in the Project Settings dialog, but they are stored as plain text in `project.godot` and are exported with the game, like any value set in a script. Every EOS game ships its client credentials; set up the client policy in the Developer Portal to allow only what the game needs.
+The editor hides the client secret and encryption key in the Project Settings dialog, but they are stored as plain text in `project.godot` and are exported with the game, like any value set in a script. Every EOS game ships its client credentials; set up the client policy in the Developer Portal to allow only what the game needs. A [dedicated server](./dedicated-servers.md) uses a client of its own, which is never shipped. The [Glossary](../glossary.md) explains the product, sandbox, deployment and client.
 
 ## Initialization with options
 
@@ -126,23 +126,9 @@ func _on_eos_log_msg(msg: HLogMessage) -> void:
 
 `HAuth.product_user_id` and `HAuth.epic_account_id` are the same values as `EOSGRuntime.local_product_user_id` and `EOSGRuntime.local_epic_account_id`, so they also follow logins and logouts made with `EOS.Connect` or `EOS.Auth` directly.
 
-## Handling failures
+## Handling failures and logs
 
-The `H*` autoloads return `false`, `null` or an empty array when a call fails. To see why, read `last_result` on the autoload (or on the `HLobby` or `HLobbyMember`) right after the call, or connect to `HPlatform.operation_failed`, which is emitted once for every failed call:
-
-```gdscript
-func _ready() -> void:
-	HPlatform.operation_failed.connect(_on_operation_failed)
-
-
-func _on_operation_failed(operation: String, result_code: EOS.Result) -> void:
-	printerr("%s failed: %s" % [operation, EOS.result_str(result_code)])
-
-
-func _leave(lobby: HLobby) -> void:
-	if not await lobby.leave_async():
-		print("Could not leave: ", EOS.result_str(lobby.last_result))
-```
+The `H*` autoloads return `false`, `null` or an empty array when a call fails, store the reason in `last_result`, and emit `HPlatform.operation_failed`. See [Error handling](./error-handling.md). [Logging](./logging.md) covers `HLog.log_level` for the plugin's log and `HPlatform.set_eos_log_level()` and `HPlatform.log_msg` for the SDK's.
 
 ## Application and network status
 
