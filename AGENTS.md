@@ -4,6 +4,8 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
 
 ## Task completion
 
+Before pushing, run `python3 scripts/ci-axi`. It runs the Lint workflow's checks and the generated-bindings check in a few seconds, with the same commands as CI, and prints what failed and how to fix it. `python3 scripts/ci-axi all` also builds the plugin and runs the public API and conformance checks. Run `python3 scripts/ci-axi setup` once to install libclang and clang-format 16, and `python3 scripts/ci-axi fix` to apply clang-format and regenerate the bindings. A check that can't run here is listed under `not_verified`, and CI still runs it. The checks it covers:
+
 - `scons dev_build=yes` passes (run from repo root). Output goes to `sample/addons/epic-online-services-godot/bin/<platform>/`.
 - iOS builds use `./build-ios.sh` instead.
 - CI builds macOS and iOS only for release tags and manual runs of the Builds workflow, since GitHub's hosted macOS runners are often unavailable. For Apple-specific C++ changes, start a manual run before merging.
