@@ -264,7 +264,7 @@ SDK: [EOS_Connect_GetLoginStatus](https://dev.epicgames.com/docs/api-ref/functio
 ### get_product_user_external_account_count
 
 ```gdscript
-EOS.Connect.ConnectInterface.get_product_user_external_account_count(options: GetProductUserExternalAccountCountOptions = new()) -> int
+EOS.Connect.ConnectInterface.get_product_user_external_account_count(options: GetProductUserExternalAccountCountOptions) -> int
 ```
 
 C#: `Connect.ConnectInterface.GetProductUserExternalAccountCount` returns `long`.
@@ -457,8 +457,8 @@ Options: `TransferDeviceIdAccountOptions` ([EOS_Connect_TransferDeviceIdAccountO
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `primary_local_user_id` | String | defaults to the local user |
-| `local_device_user_id` | String | defaults to the local user |
+| `primary_local_user_id` | String |  |
+| `local_device_user_id` | String |  |
 | `product_user_id_to_preserve` | String |  |
 
 Completes with:

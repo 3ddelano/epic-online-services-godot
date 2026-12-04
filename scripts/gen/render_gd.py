@@ -31,8 +31,6 @@ def _var(option):
         return f"var {option.name} = null"
     if option.default:
         return f"var {option.name} = {GD_DEFAULTS[option.type]}"
-    if isinstance(option.default_constant, bool):
-        return f"var {option.name}: bool = {str(option.default_constant).lower()}"
     if option.enum and isinstance(option.default_constant, int):
         return f"var {option.name}: {option.enum.name} = {option.default_constant}"
     if isinstance(option.default_constant, int):
@@ -124,7 +122,7 @@ def _function_body(function):
         ]
     call = f"IEOS.{function.godot_name}({', '.join(['options', *(a.name for a in function.extra_args)])})"
     options_class = function.options_class
-    default = (function.default_options or not function.options) and all(a.default for a in function.extra_args)
+    default = not function.options and all(a.default for a in function.extra_args)
     params = [f"options: {options_class}" + (f" = {options_class}.new()" if default else "")]
     params += [f"{a.name}: {GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.extra_args]
     result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]

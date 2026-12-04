@@ -342,8 +342,8 @@ class Connect:
 		func _init():
 			super._init("TransferDeviceIdAccountOptions")
 
-		var primary_local_user_id = EOSGRuntime.local_product_user_id
-		var local_device_user_id = EOSGRuntime.local_product_user_id
+		var primary_local_user_id: String
+		var local_device_user_id: String
 		var product_user_id_to_preserve: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-unlink-account-options]EOS_Connect_UnlinkAccountOptions[/url].
@@ -418,7 +418,7 @@ class Connect:
 			return IEOS.connect_interface_get_login_status(local_user_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-product-user-external-account-count]EOS_Connect_GetProductUserExternalAccountCount[/url].
-		static func get_product_user_external_account_count(options: GetProductUserExternalAccountCountOptions = GetProductUserExternalAccountCountOptions.new()) -> int:
+		static func get_product_user_external_account_count(options: GetProductUserExternalAccountCountOptions) -> int:
 			return IEOS.connect_interface_get_product_user_external_account_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-product-user-id-mapping]EOS_Connect_GetProductUserIdMapping[/url].
@@ -1572,7 +1572,7 @@ class Friends:
 			super._init("AcceptInviteOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var target_user_id = EOSGRuntime.local_epic_account_id
+		var target_user_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-add-notify-blocked-users-update-options]EOS_Friends_AddNotifyBlockedUsersUpdateOptions[/url].
 	class AddNotifyBlockedUsersUpdateOptions extends BaseClass:
@@ -1620,7 +1620,7 @@ class Friends:
 			super._init("GetStatusOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var target_user_id = EOSGRuntime.local_epic_account_id
+		var target_user_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-query-friends-options]EOS_Friends_QueryFriendsOptions[/url].
 	class QueryFriendsOptions extends BaseClass:
@@ -1635,7 +1635,7 @@ class Friends:
 			super._init("RejectInviteOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var target_user_id = EOSGRuntime.local_epic_account_id
+		var target_user_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-send-invite-options]EOS_Friends_SendInviteOptions[/url].
 	class SendInviteOptions extends BaseClass:
@@ -1643,7 +1643,7 @@ class Friends:
 			super._init("SendInviteOptions")
 
 		var local_user_id = EOSGRuntime.local_epic_account_id
-		var target_user_id = EOSGRuntime.local_epic_account_id
+		var target_user_id: String
 
 	class FriendsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-accept-invite]EOS_Friends_AcceptInvite[/url].
@@ -2093,15 +2093,15 @@ class Lobby:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var max_lobby_members: int
 		var permission_level: LobbyPermissionLevel
-		var presence_enabled: bool = true
-		var allow_invites: bool = true
+		var presence_enabled: bool
+		var allow_invites: bool
 		var bucket_id: String
 		var disable_host_migration: bool
 		var enable_rtc_room: bool
 		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or empty when not available
 		var local_rtc_options: Dictionary
 		var lobby_id: String
-		var enable_join_by_id: bool = true
+		var enable_join_by_id: bool
 		var rejoin_after_kick_requires_invite: bool
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType

@@ -88,7 +88,7 @@ def _gd_signature(iface, function):
     if function.args is not None:
         params = [f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.args]
     else:
-        default = (function.default_options or not function.options) and all(a.default for a in function.extra_args)
+        default = not function.options and all(a.default for a in function.extra_args)
         params = [f"options: {function.options_class}" + (" = new()" if default else "")]
         params += [f"{a.name}: {GD_TYPES[a.type]}" for a in function.extra_args]
     return f"{function.short_name}({', '.join(params)}) -> {result}"

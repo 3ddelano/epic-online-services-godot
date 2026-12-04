@@ -228,14 +228,14 @@ Options: `CreateLobbyOptions` ([EOS_Lobby_CreateLobbyOptions](https://dev.epicga
 | `local_user_id` | String | defaults to the local user |
 | `max_lobby_members` | int |  |
 | `permission_level` | LobbyPermissionLevel |  |
-| `presence_enabled` | bool | defaults to True |
-| `allow_invites` | bool | defaults to True |
+| `presence_enabled` | bool |  |
+| `allow_invites` | bool |  |
 | `bucket_id` | String |  |
 | `disable_host_migration` | bool |  |
 | `enable_rtc_room` | bool |  |
 | `local_rtc_options` | Dictionary | optional |
 | `lobby_id` | String | optional |
-| `enable_join_by_id` | bool | defaults to True |
+| `enable_join_by_id` | bool |  |
 | `rejoin_after_kick_requires_invite` | bool |  |
 | `crossplay_opt_out` | bool |  |
 | `rtc_room_join_action_type` | LobbyRTCRoomJoinActionType |  |

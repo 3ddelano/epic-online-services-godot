@@ -2134,7 +2134,7 @@ static func EOS.Connect.ConnectInterface.get_external_account_mapping(options: R
 static func EOS.Connect.ConnectInterface.get_logged_in_user_by_index(index: int) -> String
 static func EOS.Connect.ConnectInterface.get_logged_in_users_count() -> int
 static func EOS.Connect.ConnectInterface.get_login_status(local_user_id: String = null) -> EOS.LoginStatus
-static func EOS.Connect.ConnectInterface.get_product_user_external_account_count(options: RefCounted = null) -> int
+static func EOS.Connect.ConnectInterface.get_product_user_external_account_count(options: RefCounted) -> int
 static func EOS.Connect.ConnectInterface.get_product_user_id_mapping(options: RefCounted) -> Dictionary
 static func EOS.Connect.ConnectInterface.link_account(options: RefCounted) -> EOSGRequest
 static func EOS.Connect.ConnectInterface.login(options: RefCounted) -> EOSGRequest
@@ -2667,8 +2667,8 @@ var EOS.Connect.QueryExternalAccountMappingsOptions.external_account_ids: Array
 var EOS.Connect.QueryExternalAccountMappingsOptions.local_user_id: Variant
 var EOS.Connect.QueryProductUserIdMappingsOptions.local_user_id: Variant
 var EOS.Connect.QueryProductUserIdMappingsOptions.product_user_ids: Array
-var EOS.Connect.TransferDeviceIdAccountOptions.local_device_user_id: Variant
-var EOS.Connect.TransferDeviceIdAccountOptions.primary_local_user_id: Variant
+var EOS.Connect.TransferDeviceIdAccountOptions.local_device_user_id: String
+var EOS.Connect.TransferDeviceIdAccountOptions.primary_local_user_id: String
 var EOS.Connect.TransferDeviceIdAccountOptions.product_user_id_to_preserve: String
 var EOS.Connect.UnlinkAccountOptions.local_user_id: Variant
 var EOS.Connect.UserLoginInfo.display_name: String
@@ -2761,7 +2761,7 @@ var EOS.Ecom.QueryOwnershipTokenOptions.local_user_id: Variant
 var EOS.Ecom.RedeemEntitlementsOptions.entitlement_ids: Array
 var EOS.Ecom.RedeemEntitlementsOptions.local_user_id: Variant
 var EOS.Friends.AcceptInviteOptions.local_user_id: Variant
-var EOS.Friends.AcceptInviteOptions.target_user_id: Variant
+var EOS.Friends.AcceptInviteOptions.target_user_id: String
 var EOS.Friends.GetBlockedUserAtIndexOptions.index: int
 var EOS.Friends.GetBlockedUserAtIndexOptions.local_user_id: Variant
 var EOS.Friends.GetBlockedUsersCountOptions.local_user_id: Variant
@@ -2769,12 +2769,12 @@ var EOS.Friends.GetFriendAtIndexOptions.index: int
 var EOS.Friends.GetFriendAtIndexOptions.local_user_id: Variant
 var EOS.Friends.GetFriendsCountOptions.local_user_id: Variant
 var EOS.Friends.GetStatusOptions.local_user_id: Variant
-var EOS.Friends.GetStatusOptions.target_user_id: Variant
+var EOS.Friends.GetStatusOptions.target_user_id: String
 var EOS.Friends.QueryFriendsOptions.local_user_id: Variant
 var EOS.Friends.RejectInviteOptions.local_user_id: Variant
-var EOS.Friends.RejectInviteOptions.target_user_id: Variant
+var EOS.Friends.RejectInviteOptions.target_user_id: String
 var EOS.Friends.SendInviteOptions.local_user_id: Variant
-var EOS.Friends.SendInviteOptions.target_user_id: Variant
+var EOS.Friends.SendInviteOptions.target_user_id: String
 var EOS.KWS.CopyPermissionByIndexOptions.index: int
 var EOS.KWS.CopyPermissionByIndexOptions.local_user_id: Variant
 var EOS.KWS.CreateUserOptions.date_of_birth: String

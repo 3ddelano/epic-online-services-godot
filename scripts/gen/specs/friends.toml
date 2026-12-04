@@ -6,12 +6,12 @@ AddNotifyFriendsUpdate = { platform = true }
 AddNotifyBlockedUsersUpdate = { platform = true }
 RemoveNotifyFriendsUpdate = {}
 RemoveNotifyBlockedUsersUpdate = {}
-AcceptInvite = { local_user_defaults = ["TargetUserId"] }
+AcceptInvite = {}
 GetBlockedUserAtIndex = {}
 GetBlockedUsersCount = {}
 GetFriendAtIndex = {}
 GetFriendsCount = {}
-GetStatus = { local_user_defaults = ["TargetUserId"] }
+GetStatus = {}
 QueryFriends = {}
-RejectInvite = { local_user_defaults = ["TargetUserId"] }
-SendInvite = { local_user_defaults = ["TargetUserId"] }
+RejectInvite = {}
+SendInvite = {}

@@ -19,13 +19,13 @@ GetExternalAccountMapping = { options_class = "GetExternalAccountMappingsOptions
 GetLoggedInUserByIndex = {}
 GetLoggedInUsersCount = {}
 GetLoginStatus = {}
-GetProductUserExternalAccountCount = { local_user_defaults = ["TargetUserId"], default_options = true }
+GetProductUserExternalAccountCount = { local_user_defaults = ["TargetUserId"] }
 GetProductUserIdMapping = { local_user_defaults = ["TargetProductUserId"], key = "account_id" }
 LinkAccount = {}
 Login = { classes = { Credentials = "Credentials", UserLoginInfo = "UserLoginInfo" }, nullable = ["Credentials.Token"], optional = ["Credentials.Token", "UserLoginInfo", "UserLoginInfo.DisplayName", "UserLoginInfo.NsaIdToken"] }
 Logout = {}
 QueryExternalAccountMappings = {}
 QueryProductUserIdMappings = {}
-TransferDeviceIdAccount = { local_user_defaults = ["PrimaryLocalUserId", "LocalDeviceUserId"] }
+TransferDeviceIdAccount = {}
 UnlinkAccount = {}
 VerifyIdToken = { classes = { IdToken = "IdToken" } }
