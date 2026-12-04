@@ -258,7 +258,8 @@ static func make_attribute(key: String, value: Variant, visibility: EOS.Lobby.Lo
 	}
 
 
-## Update the lobby, if any changes are pending. Returns true if it worked
+## Send the pending changes to the lobby. Returns [code]true[/code] if it worked.[br]
+## If any change fails, e.g. an attribute key longer than 64 characters, nothing is sent, [member last_result] holds the first failing result and the changes stay pending.
 func update_async() -> bool:
 	return HUtil._report_result(self, "HLobby.update_async", await _update_async())
 
@@ -457,7 +458,9 @@ func _update_async() -> EOS.Result:
 			_log.error("Failed to set permission level on lobby modification: result_code=%s" % EOS.result_str(set_perm_ret))
 			return set_perm_ret
 
-		_apply_attribute_changes(lobby_mod, attributes, sent_attributes, sent_removals, false)
+		var attr_ret: EOS.Result = _apply_attribute_changes(lobby_mod, attributes, sent_attributes, sent_removals, false)
+		if not EOS.is_success(attr_ret):
+			return attr_ret
 
 	else:
 		_log.debug("Updating lobby as user...")
@@ -466,7 +469,9 @@ func _update_async() -> EOS.Result:
 	if member:
 		sent_member_attributes = member._attributes_to_add.duplicate()
 		sent_member_removals = member._attributes_to_remove.duplicate()
-		_apply_attribute_changes(lobby_mod, member.attributes, sent_member_attributes, sent_member_removals, true)
+		var member_attr_ret: EOS.Result = _apply_attribute_changes(lobby_mod, member.attributes, sent_member_attributes, sent_member_removals, true)
+		if not EOS.is_success(member_attr_ret):
+			return member_attr_ret
 
 	var update_opts := EOS.Lobby.UpdateLobbyOptions.new()
 	update_opts.lobby_modification = lobby_mod
@@ -497,7 +502,7 @@ static func _checked_attribute(key: String, value: Variant, visibility: EOS.Lobb
 	return make_attribute(key, value, visibility)
 
 
-func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array[Dictionary], to_add: Dictionary, to_remove: Array[String], for_member: bool) -> void:
+func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array[Dictionary], to_add: Dictionary, to_remove: Array[String], for_member: bool) -> EOS.Result:
 	var changes: Array = []
 	var current_keys: Array[String] = []
 	for attr: Dictionary in current:
@@ -519,7 +524,8 @@ func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array[D
 		add_opts.visibility = attr.visibility
 		var add_ret: EOS.Result = lobby_mod.add_member_attribute(add_opts) if for_member else lobby_mod.add_attribute(add_opts)
 		if not EOS.is_success(add_ret):
-			_log.error("Failed to add attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s, member=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility, for_member])
+			_log.error("Failed to add attribute on lobby modification: result_code=%s, key=%s, member=%s" % [EOS.result_str(add_ret), attr.key, for_member])
+			return add_ret
 
 	for key: String in to_remove:
 		if not key in current_keys:
@@ -532,7 +538,9 @@ func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array[D
 		remove_opts.key = key
 		var remove_ret: EOS.Result = lobby_mod.remove_member_attribute(remove_opts) if for_member else lobby_mod.remove_attribute(remove_opts)
 		if not EOS.is_success(remove_ret):
-			_log.error("Failed to remove attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, member=%s" % [EOS.result_str(remove_ret), key, for_member])
+			_log.error("Failed to remove attribute on lobby modification: result_code=%s, key=%s, member=%s" % [EOS.result_str(remove_ret), key, for_member])
+			return remove_ret
+	return EOS.Result.Success
 
 
 static func _clear_sent_attribute_changes(to_add: Dictionary, to_remove: Array[String], sent: Dictionary, sent_removals: Array[String]) -> void:
