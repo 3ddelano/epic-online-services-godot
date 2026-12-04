@@ -42,7 +42,7 @@ func build() -> void:
 
 
 func on_start() -> void:
-	if HAuth.epic_account_id == "":
+	if not HAuth.has_epic_account():
 		for id in ["set", "read", "partner"]:
 			skip(id, "Signed in without an Epic account. Presence needs an Epic account (Dev Auth Tool or Account Portal).")
 

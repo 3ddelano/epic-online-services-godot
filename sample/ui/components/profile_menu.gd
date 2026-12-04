@@ -17,7 +17,7 @@ func open_above(anchor: Control) -> void:
 	_avatar.fill = PlayerLink.color()
 	_avatar.letter = PlayerLink.initial()
 	_name.text = PlayerLink.display_name()
-	var how := "Epic account" if HAuth.epic_account_id != "" else "Device ID, no Epic account"
+	var how := "Epic account" if HAuth.has_epic_account() else "Device ID, no Epic account"
 	_sub.text = how if PlayerLink.display_name() == PlayerLink.player_title() else "%s · %s" % [PlayerLink.player_title(), how]
 	reset_size()
 	var rect := anchor.get_global_rect()

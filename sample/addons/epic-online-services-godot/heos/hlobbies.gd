@@ -336,7 +336,7 @@ func _get_lobby_by_invite_id(invite_id: String, operation: String) -> HLobby:
 
 
 func _fill_member_info(lobby: HLobby) -> void:
-	if not HAuth.product_user_id:
+	if not HAuth.is_logged_in():
 		return
 
 	var waiting = false

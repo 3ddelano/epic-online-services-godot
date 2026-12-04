@@ -43,7 +43,7 @@ func on_start() -> void:
 		var reason := "The Epic overlay only runs on Windows, so there is nothing to open on %s. The code still shows how it works." % OS.get_name()
 		skip("show_friends", reason)
 		skip("visibility", reason)
-	elif HAuth.epic_account_id == "":
+	elif not HAuth.has_epic_account():
 		skip("show_friends", "The friends overlay needs an Epic account. Sign in with the Dev Auth Tool or Account Portal.")
 		skip("visibility", "The friends overlay needs an Epic account.")
 

@@ -48,8 +48,8 @@ func _refresh() -> void:
 	_unpair.visible = false
 	_entry.visible = true
 	_show_code.visible = true
-	_show_code.disabled = HAuth.product_user_id == ""
-	_join.disabled = HAuth.product_user_id == ""
+	_show_code.disabled = not HAuth.is_logged_in()
+	_join.disabled = not HAuth.is_logged_in()
 	match Pairing.state:
 		Pairing.State.HOSTING:
 			_code_label.text = "%s %s" % [Pairing.code.substr(0, 3), Pairing.code.substr(3)]
@@ -72,7 +72,7 @@ func _refresh() -> void:
 		Pairing.State.FAILED:
 			_status.text = Pairing.error
 		_:
-			_status.text = "Sign in first." if HAuth.product_user_id == "" else "One device shows a code, the other enters it."
+			_status.text = "Sign in first." if not HAuth.is_logged_in() else "One device shows a code, the other enters it."
 	reset_size()
 
 

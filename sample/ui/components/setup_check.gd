@@ -38,8 +38,8 @@ func _refresh() -> void:
 	_add(env_ok, "Credentials file", "sample/.env is loaded." if env_ok else "Copy sample/.env.example to sample/.env and fill in your Developer Portal ids.")
 	var platform_ok := Playground.platform_ready
 	_add(platform_ok, "EOS platform", "The SDK started and created a platform." if platform_ok else "The platform was not created. Check the Activity panel for the error.")
-	var signed_in := HAuth.product_user_id != ""
-	_add(signed_in, "Signed in", ("Epic account and game services." if HAuth.epic_account_id != "" else "Game services only (no Epic account).") if signed_in else "Open Get connected › Sign in.")
+	var signed_in := HAuth.is_logged_in()
+	_add(signed_in, "Signed in", ("Epic account and game services." if HAuth.has_epic_account() else "Game services only (no Epic account).") if signed_in else "Open Get connected › Sign in.")
 	var devauth := _devauth_running()
 	_add(devauth, "Dev Auth Tool", "Listening on localhost:4545." if devauth else "Not running. Dev Auth sign-in and Add Player 2 with a credential need it.", "warn")
 	var partner := PlayerLink.is_partner_online()

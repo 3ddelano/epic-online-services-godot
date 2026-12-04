@@ -41,7 +41,7 @@ func _list_available() -> void:
 
 
 func _list(step_id: String, type: EOS.Mods.ModEnumerationType, target: DataTable) -> void:
-	if HAuth.epic_account_id == "":
+	if not HAuth.has_epic_account():
 		failed(step_id, "This player has no Epic account. Sign in with Dev Auth, Account Portal or Persistent Auth. %s" % EGS_HINT)
 		return
 	#region list
