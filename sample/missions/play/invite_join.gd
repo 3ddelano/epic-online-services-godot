@@ -19,7 +19,7 @@ func guest_lead() -> String:
 
 
 func how_it_works() -> String:
-	return "[b]send_invite[/b] asks EOS to deliver an invite to another product user. Their game hears about it through [code]lobby_invite_received[/code], copies the lobby with [code]copy_lobby_details_handle_by_invite_id[/code] and joins with [code]join_lobby[/code]. Invites that arrived while the game was not listening can be fetched with [code]query_invites[/code].\n\nOnce both players are members, EOS pushes changes to everyone: [code]lobby_member_status_received[/code] when someone joins, leaves or is promoted, and [code]lobby_update_received[/code] when the owner changes the lobby. Each window re-reads what it needs with [code]copy_lobby_details_handle[/code]."
+	return "[b]send_invite[/b] asks EOS to deliver an invite to another product user. Their game hears about it through [code]lobby_invite_received[/code], copies the lobby with [code]copy_lobby_details_handle_by_invite_id[/code] and joins with [code]join_lobby[/code]. Invites that arrived while the game was not listening, or within a moment of sign-in, can be fetched with [code]query_invites[/code]. The high-level [code]HLobbies[/code] wraps these as its [code]lobby_invite_received[/code] signal, [code]query_invites_async()[/code] and [code]join_by_invite_async()[/code].\n\nOnce both players are members, EOS pushes changes to everyone: [code]lobby_member_status_received[/code] when someone joins, leaves or is promoted, and [code]lobby_update_received[/code] when the owner changes the lobby. Each window re-reads what it needs with [code]copy_lobby_details_handle[/code]."
 
 
 func docs() -> Array:

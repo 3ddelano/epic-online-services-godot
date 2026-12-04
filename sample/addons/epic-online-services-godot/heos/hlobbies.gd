@@ -1,6 +1,17 @@
 extends Node
 
 
+#region Signals
+
+## Emitted when the local user receives a lobby invite.[br]
+## [param invite_id] is passed to [method join_by_invite_async] or [method get_lobby_by_invite_id].[br]
+## [param target_user_id] is the product user id of the player who sent the invite.[br]
+## An invite sent within about 0.25 s of sign-in is stored without emitting this signal, so also call [method query_invites_async] after sign-in.
+signal lobby_invite_received(invite_id: String, target_user_id: String)
+
+#endregion
+
+
 #region Public vars
 
 ## The maximum number of lobbies to return in search calls.[br]
@@ -43,6 +54,7 @@ var _member_info_flush_queued = false
 
 func _ready() -> void:
 	HAuth.logged_out.connect(_on_logged_out)
+	IEOS.lobby_interface_lobby_invite_received.connect(_on_lobby_invite_received)
 
 #endregion
 
@@ -108,6 +120,53 @@ func join_async(lobby: HLobby):
 	var new_lobby = HLobby.new()
 	new_lobby.init_from_id(ret.lobby_id)
 	return new_lobby
+
+
+## Query the lobby invites the local user has received.[br]
+## Call it after sign-in: an invite sent before sign-in or within about 0.25 s of it is stored without emitting [signal lobby_invite_received]. Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.[br]
+## Returns [Array] of invite ids ([String]) or null
+func query_invites_async():
+	_log.debug("Querying lobby invites...")
+	var ret = await EOS.Lobby.LobbyInterface.query_invites(EOS.Lobby.QueryInvitesOptions.new()).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to query lobby invites: result_code=%s" % EOS.result_str(ret))
+		return null
+
+	var invite_ids: Array[String] = []
+	var count = EOS.Lobby.LobbyInterface.get_invite_count(EOS.Lobby.GetInviteCountOptions.new())
+	for invite_idx in count:
+		var index_opts := EOS.Lobby.GetInviteIdByIndexOptions.new()
+		index_opts.index = invite_idx
+		var index_ret = EOS.Lobby.LobbyInterface.get_invite_id_by_index(index_opts)
+		if not EOS.is_success(index_ret):
+			_log.error("Failed to get lobby invite id by index: result_code=%s" % EOS.result_str(index_ret))
+			continue
+		invite_ids.append(index_ret.invite_id)
+
+	_log.debug("Found lobby invites: count=%s" % invite_ids.size())
+	return invite_ids
+
+
+## Get the lobby an invite is for, without joining it, like a search result. Use [method join_async] or [method join_by_invite_async] to join it.[br]
+## Returns [HLobby] or [null]
+func get_lobby_by_invite_id(invite_id: String) -> HLobby:
+	var opts = EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions.new()
+	opts.invite_id = invite_id
+	var ret = EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(opts)
+	if not EOS.is_success(ret):
+		_log.error("Failed to copy lobby details by invite id: result_code=%s" % EOS.result_str(ret))
+		return null
+
+	var lobby = HLobby.new()
+	lobby._init_from_details(ret.lobby_details)
+	return lobby
+
+
+## Join the lobby an invite is for, e.g. one from [signal lobby_invite_received] or [method query_invites_async].[br]
+## Returns [HLobby] or [null]
+func join_by_invite_async(invite_id: String) -> HLobby:
+	_log.debug("Joining lobby by invite: invite_id=%s" % invite_id)
+	return await join_async(get_lobby_by_invite_id(invite_id))
 
 
 ## Search for public lobbies that a user is in.
@@ -341,6 +400,11 @@ func _update_member_info_lobbies() -> void:
 			lobby.lobby_updated.emit()
 
 	_member_info_lobbies = still_waiting
+
+
+func _on_lobby_invite_received(data: Dictionary) -> void:
+	_log.debug("Lobby invite received: invite_id=%s" % data.invite_id)
+	lobby_invite_received.emit(data.invite_id, data.target_user_id)
 
 
 func _on_logged_out() -> void:
