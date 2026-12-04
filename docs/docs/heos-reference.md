@@ -23,6 +23,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | [HStorage](./heos/hstorage.md) | Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files. |
 | [HMultiplayer](./heos/hmultiplayer.md) | Autoload that hosts, joins and leaves multiplayer games with the same calls over Godot's ENet or over EOS P2P (an EOS lobby and `EOSGMultiplayerPeer`), picked by the `eosg/multiplayer/transport` Project Setting. |
 | [HEcom](./heos/hecom.md) | Autoload that checks what the local user owns in the Epic Games Store, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login. |
+| [HUI](./heos/hui.md) | Autoload for the Epic social overlay: opens and hides the friends list, reports when the overlay opens or closes, and sets the key that toggles it and where its notifications appear. The overlay runs on Windows with the Epic Games Launcher; opening the friends list needs an Epic account login. |
 
 ## Classes
 
