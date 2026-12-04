@@ -22,7 +22,7 @@ var last_result: EOS.Result = EOS.Result.Success
 ## Except for [method create_search] and [method search_async]
 var max_search_results: int = 25
 
-## Whether to show the lobby in the user's presence
+## Whether lobbies the player creates or joins show in their Epic presence. Used only when the player has an Epic account (see [method HAuth.has_epic_account]): a player without one is never in a presence lobby, so they can be in several lobbies at once. A player with one can be in only one presence lobby at a time.
 var presence_enabled: bool = true
 
 ## Local RTC options for the lobby[br]
@@ -94,7 +94,7 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 
 	var opts := EOS.Lobby.JoinLobbyByIdOptions.new()
 	opts.lobby_id = lobby_id
-	opts.presence_enabled = presence_enabled
+	opts.presence_enabled = presence_enabled and HAuth.has_epic_account()
 	opts.local_rtc_options = local_rtc_options
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby_by_id(opts).completed
 	if not EOS.is_success(ret):
@@ -388,7 +388,7 @@ func _join_async(lobby: HLobby, operation: String) -> HLobby:
 
 	var opts := EOS.Lobby.JoinLobbyOptions.new()
 	opts.lobby_details = lobby._lobby_details
-	opts.presence_enabled = presence_enabled
+	opts.presence_enabled = presence_enabled and HAuth.has_epic_account()
 	opts.local_rtc_options = local_rtc_options
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(opts).completed
 	if not EOS.is_success(ret):

@@ -33,7 +33,7 @@ The maximum number of lobbies to return in search calls.<br /> Except for [`crea
 var presence_enabled: bool = true
 ```
 
-Whether to show the lobby in the user's presence
+Whether lobbies the player creates or joins show in their Epic presence. Used only when the player has an Epic account (see [`HAuth.has_epic_account()`](./hauth.md#has_epic_account)): a player without one is never in a presence lobby, so they can be in several lobbies at once. A player with one can be in only one presence lobby at a time.
 
 ### local_rtc_options {#local_rtc_options}
 
