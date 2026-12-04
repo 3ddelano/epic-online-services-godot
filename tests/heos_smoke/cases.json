@@ -1869,6 +1869,14 @@
    "returns": "HUserInfo",
    "script": "res://addons/epic-online-services-godot/heos/huser_info.gd",
    "static": true
+  },
+  {
+   "case": "HUserInfo.is_friend",
+   "class": "HUserInfo",
+   "method": "is_friend",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/huser_info.gd"
   }
  ]
 }

@@ -25,7 +25,7 @@ Read-only. Result of the last call on HFriends that talked to EOS: `EOS.Result.S
 var friends: Array[HUserInfo] = []
 ```
 
-The local user's friend list as [`HUserInfo`](./huserinfo.md), the same entries [`get_friends_async()`](#get_friends_async) returns. Filled by [`get_friends_async()`](#get_friends_async), then kept up to date as [`friends_updated`](#friends_updated) is emitted, and cleared on logout
+The local user's friend list as [`HUserInfo`](./huserinfo.md), the same entries [`get_friends_async()`](#get_friends_async) returns: friends and pending friend requests, told apart by [`HUserInfo.friend_status`](./huserinfo.md#friend_status). Filled by [`get_friends_async()`](#get_friends_async), then kept up to date as [`friends_updated`](#friends_updated) is emitted, and cleared on logout
 
 ## Methods
 
@@ -35,7 +35,7 @@ The local user's friend list as [`HUserInfo`](./huserinfo.md), the same entries 
 func get_friends_async() -> Array[HUserInfo]
 ```
 
-Returns the user's friends as an `Array` of [`HUserInfo`](./huserinfo.md), in the SDK's friend order, and stores it in [`friends`](#friends). Returns an empty `Array` on failure.<br /> The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
+Returns the user's friends as an `Array` of [`HUserInfo`](./huserinfo.md), in the SDK's friend order, and stores it in [`friends`](#friends). Returns an empty `Array` on failure.<br /> The list also has the friend requests the user sent or received: [`HUserInfo.friend_status`](./huserinfo.md#friend_status) is `Friends` for a friend, and `InviteSent` or `InviteReceived` for a request. [`HUserInfo.is_friend()`](./huserinfo.md#is_friend) checks for a friend.<br /> The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
 
 ### send_invite_async {#send_invite_async}
 

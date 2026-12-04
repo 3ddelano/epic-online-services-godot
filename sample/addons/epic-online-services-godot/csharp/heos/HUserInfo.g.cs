@@ -21,6 +21,8 @@ public sealed partial class HUserInfo : HObject
     public string DisplayNameSanitized { get => Native.Get("display_name_sanitized").AsString(); set => Native.Set("display_name_sanitized", value); }
     public string PreferredLanguage { get => Native.Get("preferred_language").AsString(); set => Native.Set("preferred_language", value); }
     public string Nickname { get => Native.Get("nickname").AsString(); set => Native.Set("nickname", value); }
+    public EOSG.Friends.FriendsStatus FriendStatus { get => (EOSG.Friends.FriendsStatus)Native.Get("friend_status").AsInt64(); set => Native.Set("friend_status", (long)value); }
 
+    public bool IsFriend() => Native.Call("is_friend").AsBool();
     public static HUserInfo? FromUserInfo(GDictionary userInfo) => Heos.Object(Heos.Script(ScriptPath).Call("from_user_info", userInfo), o => new HUserInfo(o));
 }

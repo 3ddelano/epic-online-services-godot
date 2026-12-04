@@ -16,7 +16,7 @@ signal friends_updated(epic_account_id: String, previous_status: EOS.Friends.Fri
 ## Read-only. Result of the last call on HFriends that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
-## The local user's friend list as [HUserInfo], the same entries [method get_friends_async] returns. Filled by [method get_friends_async], then kept up to date as [signal friends_updated] is emitted, and cleared on logout
+## The local user's friend list as [HUserInfo], the same entries [method get_friends_async] returns: friends and pending friend requests, told apart by [member HUserInfo.friend_status]. Filled by [method get_friends_async], then kept up to date as [signal friends_updated] is emitted, and cleared on logout
 var friends: Array[HUserInfo] = []
 
 #endregion
@@ -41,6 +41,7 @@ func _ready() -> void:
 #region Public methods
 
 ## Returns the user's friends as an [Array] of [HUserInfo], in the SDK's friend order, and stores it in [member friends]. Returns an empty [Array] on failure.[br]
+## The list also has the friend requests the user sent or received: [member HUserInfo.friend_status] is [code]Friends[/code] for a friend, and [code]InviteSent[/code] or [code]InviteReceived[/code] for a request. [method HUserInfo.is_friend] checks for a friend.[br]
 ## The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
 func get_friends_async() -> Array[HUserInfo]:
 	_log.debug("Getting friends...")
@@ -72,7 +73,9 @@ func get_friends_async() -> Array[HUserInfo]:
 		var query_ret: Dictionary = request.get_result() if request.is_done() else await request.completed
 		var user_info_ret: Dictionary = HAuth._copy_user_info(query_ret, friend_ids[i])
 		if user_info_ret.user_info:
-			user_infos.append(user_info_ret.user_info)
+			var user_info: HUserInfo = user_info_ret.user_info
+			user_info.friend_status = _get_status(friend_ids[i])
+			user_infos.append(user_info)
 	friends = user_infos
 	HUtil._report_result(self, "HFriends.get_friends_async", EOS.Result.Success)
 	return user_infos.duplicate()
@@ -112,6 +115,12 @@ func _report(operation: String, result_code: EOS.Result) -> bool:
 	return HUtil._report_result(self, operation, result_code)
 
 
+func _get_status(epic_account_id: String) -> EOS.Friends.FriendsStatus:
+	var opts := EOS.Friends.GetStatusOptions.new()
+	opts.target_user_id = epic_account_id
+	return EOS.Friends.FriendsInterface.get_status(opts)
+
+
 func _find_friend(epic_account_id: String) -> int:
 	for i: int in friends.size():
 		if friends[i].user_id == epic_account_id:
@@ -127,10 +136,17 @@ func _on_friends_interface_friends_update(data: Dictionary) -> void:
 	if current_status == EOS.Friends.FriendsStatus.NotFriends:
 		if index != -1:
 			friends.remove_at(index)
-	elif index == -1:
+	elif index != -1:
+		friends[index].friend_status = current_status
+	else:
 		var user_info_ret: Dictionary = await HAuth._get_user_info_async(epic_account_id)
-		if user_info_ret.user_info and _find_friend(epic_account_id) == -1:
-			friends.append(user_info_ret.user_info)
+		var found := _find_friend(epic_account_id)
+		if found != -1:
+			friends[found].friend_status = current_status
+		elif user_info_ret.user_info:
+			var user_info: HUserInfo = user_info_ret.user_info
+			user_info.friend_status = current_status
+			friends.append(user_info)
 	friends_updated.emit(epic_account_id, previous_status, current_status)
 
 

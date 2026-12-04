@@ -24,6 +24,13 @@ var preferred_language: String
 ## Nickname the local user gave this user, empty when none
 var nickname: String
 
+## The local user's friend status with this user in [member HFriends.friends] and [method HFriends.get_friends_async]: [code]Friends[/code], or [code]InviteSent[/code] or [code]InviteReceived[/code] for a pending friend request. Always [code]NotFriends[/code] in [method HAuth.get_user_info_async]
+var friend_status: EOS.Friends.FriendsStatus = EOS.Friends.FriendsStatus.NotFriends
+
+## Whether the local user and this user are friends, not just a pending friend request. Only set in [HFriends] results, like [member friend_status]
+func is_friend() -> bool:
+	return friend_status == EOS.Friends.FriendsStatus.Friends
+
 
 ## Creates an [HUserInfo] from a user info [Dictionary] of the low-level API
 static func from_user_info(user_info: Dictionary) -> HUserInfo:

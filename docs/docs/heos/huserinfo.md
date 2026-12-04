@@ -59,7 +59,23 @@ var nickname: String
 
 Nickname the local user gave this user, empty when none
 
+### friend_status {#friend_status}
+
+```gdscript
+var friend_status: EOS.Friends.FriendsStatus = EOS.Friends.FriendsStatus.NotFriends
+```
+
+The local user's friend status with this user in [`HFriends.friends`](./hfriends.md#friends) and [`HFriends.get_friends_async()`](./hfriends.md#get_friends_async): `Friends`, or `InviteSent` or `InviteReceived` for a pending friend request. Always `NotFriends` in [`HAuth.get_user_info_async()`](./hauth.md#get_user_info_async)
+
 ## Methods
+
+### is_friend {#is_friend}
+
+```gdscript
+func is_friend() -> bool
+```
+
+Whether the local user and this user are friends, not just a pending friend request. Only set in [`HFriends`](./hfriends.md) results, like [`friend_status`](#friend_status)
 
 ### from_user_info {#from_user_info}
 
