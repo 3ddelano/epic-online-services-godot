@@ -3,6 +3,35 @@
 
 using namespace godot;
 
+TypedArray<Dictionary> IEOS::titlestorage_interface_copy_all_file_metadata(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_titleStorageInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_TitleStorage_CopyFileMetadataAtIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_TITLESTORAGE_COPYFILEMETADATAATINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+
+    EOS_TitleStorage_GetFileMetadataCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_TITLESTORAGE_GETFILEMETADATACOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    uint32_t count = EOS_TitleStorage_GetFileMetadataCount(s_titleStorageInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.Index = i;
+        EOS_TitleStorage_FileMetadata *item = nullptr;
+        EOS_EResult res = EOS_TitleStorage_CopyFileMetadataAtIndex(s_titleStorageInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_titlestorage_file_metadata_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_TitleStorage_CopyFileMetadataAtIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::titlestorage_interface_copy_file_metadata_at_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_titleStorageInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

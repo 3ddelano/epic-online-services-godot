@@ -71,10 +71,8 @@ func _set_status() -> void:
 		label.text = "In %s." % SESSION_NAME
 		return
 	var players: PackedStringArray = []
-	var player_opts := EOS.Sessions.ActiveSessionGetRegisteredPlayerByIndexOptions.new()
-	for i in active.get_registered_player_count():
-		player_opts.player_index = i
-		players.append(who(active.get_registered_player_by_index(player_opts)))
+	for player in active.get_all_registered_players():
+		players.append(who(player))
 	label.text = "%s is %s, %d of %d slots open. Registered players: %s." % [SESSION_NAME, EOS.Sessions.OnlineSessionState.find_key(info.state), info.session_details.num_open_public_connections, info.session_details.settings.num_public_connections, ", ".join(players) if players.size() > 0 else "none"]
 
 

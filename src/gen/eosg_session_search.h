@@ -2,6 +2,7 @@
 #pragma once
 #include "eos_sessions_types.h"
 #include "eosg_platform_generation.h"
+#include "gen/eosg_session_details.h"
 #include "godot_cpp/classes/ref_counted.hpp"
 
 namespace godot {
@@ -16,6 +17,7 @@ protected:
     static void _bind_methods();
 
 public:
+    TypedArray<EOSGSessionDetails> copy_all_search_results(Ref<RefCounted> options);
     Dictionary copy_search_result_by_index(Ref<RefCounted> options);
     Ref<EOSGRequest> find(Ref<RefCounted> options);
     int get_search_result_count(Ref<RefCounted> options);

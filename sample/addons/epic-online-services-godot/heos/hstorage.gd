@@ -117,17 +117,8 @@ func list_async() -> Array[HStorageFile]:
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(EOS.PlayerDataStorage.QueryFileListOptions.new()).completed
 	if not _report(operation, ret.result_code):
 		return files
-	var count_ret := EOS.PlayerDataStorage.PlayerDataStorageInterface.get_file_metadata_count(EOS.PlayerDataStorage.GetFileMetadataCountOptions.new())
-	if not _report(operation, count_ret.result_code):
-		return files
-	for i: int in count_ret.file_metadata_count:
-		var copy_opts := EOS.PlayerDataStorage.CopyFileMetadataAtIndexOptions.new()
-		copy_opts.index = i
-		var copy_ret := EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_file_metadata_at_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Skipped a file in %s: result_code=%s" % [operation, EOS.result_str(copy_ret)])
-			continue
-		files.append(HStorageFile.from_metadata(copy_ret.metadata))
+	for metadata: Dictionary in EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_all_file_metadata(EOS.PlayerDataStorage.CopyAllFileMetadataOptions.new()):
+		files.append(HStorageFile.from_metadata(metadata))
 	return files
 
 
@@ -163,15 +154,8 @@ func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 	var ret: Dictionary = await EOS.TitleStorage.TitleStorageInterface.query_file_list(opts).completed
 	if not _report(operation, ret.result_code):
 		return files
-	var count := EOS.TitleStorage.TitleStorageInterface.get_file_metadata_count(EOS.TitleStorage.GetFileMetadataCountOptions.new())
-	for i: int in count:
-		var copy_opts := EOS.TitleStorage.CopyFileMetadataAtIndexOptions.new()
-		copy_opts.index = i
-		var copy_ret := EOS.TitleStorage.TitleStorageInterface.copy_file_metadata_at_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Skipped a file in %s: result_code=%s" % [operation, EOS.result_str(copy_ret)])
-			continue
-		files.append(HStorageFile.from_metadata(copy_ret.metadata))
+	for metadata: Dictionary in EOS.TitleStorage.TitleStorageInterface.copy_all_file_metadata(EOS.TitleStorage.CopyAllFileMetadataOptions.new()):
+		files.append(HStorageFile.from_metadata(metadata))
 	return files
 
 

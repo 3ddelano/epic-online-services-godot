@@ -14,6 +14,19 @@
    }
   },
   {
+   "binding": "EOSGWidgetDetails.get_all_part_owners",
+   "handle": "EOSGWidgetDetails",
+   "method": "get_all_part_owners",
+   "options": [
+    "Widgets",
+    "WidgetDetailsGetAllPartOwnersOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "PackedStringArray"
+   }
+  },
+  {
    "binding": "EOSGWidgetDetails.get_part_count",
    "handle": "EOSGWidgetDetails",
    "method": "get_part_count",
@@ -24,6 +37,19 @@
    "args": [],
    "expected": {
     "int": 0
+   }
+  },
+  {
+   "binding": "EOSGWidgetDetails.get_part_owner_by_index",
+   "handle": "EOSGWidgetDetails",
+   "method": "get_part_owner_by_index",
+   "options": [
+    "Widgets",
+    "WidgetDetailsGetPartOwnerByIndexOptions"
+   ],
+   "args": [],
+   "expected": {
+    "string": ""
    }
   },
   {
@@ -127,6 +153,22 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_copy_all_widgets",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "copy_all_widgets"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Widgets",
+    "CopyAllWidgetsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_copy_port_by_index",
    "path": [
     "Widgets",
@@ -191,6 +233,22 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_all_tags",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_all_tags"
+   ],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "options": [
+    "Widgets",
+    "GetAllTagsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_get_ports_count",
    "path": [
     "Widgets",
@@ -251,6 +309,38 @@
    "options": [
     "Widgets",
     "GetSettingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_get_tag_by_index",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_tag_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "GetTagByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_get_tags_count",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_tags_count"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "GetTagsCountOptions"
    ],
    "args": []
   },

@@ -2,6 +2,8 @@
 int achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCounted> options);
 Dictionary achievements_interface_copy_achievement_definition_v2_by_achievement_id(Ref<RefCounted> options);
 Dictionary achievements_interface_copy_achievement_definition_v2_by_index(Ref<RefCounted> options);
+TypedArray<Dictionary> achievements_interface_copy_all_achievement_definitions_v2(Ref<RefCounted> options);
+TypedArray<Dictionary> achievements_interface_copy_all_player_achievements(Ref<RefCounted> options);
 Dictionary achievements_interface_copy_player_achievement_by_achievement_id(Ref<RefCounted> options);
 Dictionary achievements_interface_copy_player_achievement_by_index(Ref<RefCounted> options);
 int achievements_interface_get_achievement_definition_count(Ref<RefCounted> options);

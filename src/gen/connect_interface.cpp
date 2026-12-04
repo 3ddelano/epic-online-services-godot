@@ -31,6 +31,35 @@ int IEOS::connect_interface_add_notify_login_status_changed(Ref<RefCounted> p_op
     }));
 }
 
+TypedArray<Dictionary> IEOS::connect_interface_copy_all_product_user_external_accounts(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_connectInterface, TypedArray<Dictionary>());
+    CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
+
+    EOS_Connect_CopyProductUserExternalAccountByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_CONNECT_COPYPRODUCTUSEREXTERNALACCOUNTBYINDEX_API_LATEST;
+    options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
+
+    EOS_Connect_GetProductUserExternalAccountCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_CONNECT_GETPRODUCTUSEREXTERNALACCOUNTCOUNT_API_LATEST;
+    count_options.TargetUserId = options.TargetUserId;
+    uint32_t count = EOS_Connect_GetProductUserExternalAccountCount(s_connectInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.ExternalAccountInfoIndex = i;
+        EOS_Connect_ExternalAccountInfo *item = nullptr;
+        EOS_EResult res = EOS_Connect_CopyProductUserExternalAccountByIndex(s_connectInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_connect_external_account_info_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Connect_CopyProductUserExternalAccountByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

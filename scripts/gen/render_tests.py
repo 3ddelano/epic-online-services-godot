@@ -8,6 +8,8 @@ def expected(function):
     kind = function.return_kind
     if function.free:
         return {"type": FREE_TYPES[kind]}
+    if kind == "copy_all":
+        return {"empty": "PackedStringArray" if function.copy_all.item in ("id", "buffer") else "Array"}
     if kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
         return {"dict": "InvalidState"}
     if function.kind == "count" and function.null_result:

@@ -147,4 +147,4 @@ Returns the price to show, like `"4.99 USD"`
 static func from_offer(offer: Dictionary) -> HOffer
 ```
 
-Creates an [`HOffer`](./hoffer.md) from an offer `Dictionary` returned by `EOS.Ecom.EcomInterface.copy_offer_by_index`
+Creates an [`HOffer`](./hoffer.md) from an offer `Dictionary` returned by `EOS.Ecom.EcomInterface.copy_all_offers`

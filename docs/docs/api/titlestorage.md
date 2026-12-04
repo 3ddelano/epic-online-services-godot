@@ -8,6 +8,24 @@ GDScript: `EOS.TitleStorage`. C#: `EOSG.TitleStorage`. Generated from `scripts/g
 
 ## Functions
 
+### copy_all_file_metadata
+
+```gdscript
+EOS.TitleStorage.TitleStorageInterface.copy_all_file_metadata(options: CopyAllFileMetadataOptions) -> Array[Dictionary]
+```
+
+C#: `TitleStorage.TitleStorageInterface.CopyAllFileMetadata` returns `FileMetadata[]`.
+
+SDK: [EOS_TitleStorage_CopyFileMetadataAtIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index)
+
+Calls `get_file_metadata_count`, then `copy_file_metadata_at_index` for each index, and returns every item, each a Dictionary (EOS_TitleStorage_FileMetadata). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllFileMetadataOptions` ([EOS_TitleStorage_CopyFileMetadataAtIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
 ### copy_file_metadata_at_index
 
 ```gdscript

@@ -660,29 +660,17 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 	HUtil._check_diff_and_set(self, "presence_enabled", details.presence_enabled)
 	HUtil._check_diff_and_set(self, "allowed_platform_ids", details.allowed_platform_ids)
 
-	var attr_count: int = lobby_details.get_attribute_count()
 	var orig_attributes: Array[Dictionary] = attributes.duplicate(true)
 	attributes = []
-	for attr_idx: int in attr_count:
-		var copy_attr_opts := EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions.new()
-		copy_attr_opts.attr_index = attr_idx
-		var copy_attr_ret: Dictionary = lobby_details.copy_attribute_by_index(copy_attr_opts)
-		if not EOS.is_success(copy_attr_ret):
-			_log.error("Failed to copy EOSGLobbyDetails attribute by index: result_code=%s" % EOS.result_str(copy_attr_ret))
-			continue
-		var attr: Dictionary = copy_attr_ret.attribute
+	for attr: Dictionary in lobby_details.copy_all_attributes():
 		attributes.append(make_attribute(attr.data.key, attr.data.value, attr.visibility))
 	
 	HUtil._check_attr_diff(orig_attributes, attributes, "lobby")
 
-	var members_count: int = lobby_details.get_member_count()
 	var old_members: Array[HLobbyMember] = members.duplicate()
 	
 	members = []
-	for member_idx: int in members_count:
-		var member_opts := EOS.Lobby.LobbyDetailsGetMemberByIndexOptions.new()
-		member_opts.member_index = member_idx
-		var member_product_user_id: String = lobby_details.get_member_by_index(member_opts)
+	for member_product_user_id: String in lobby_details.get_all_members():
 		
 		var member: HLobbyMember = null
 		for old_member: HLobbyMember in old_members:
@@ -700,21 +688,11 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 		members.append(member)
 		_rtc_states_before_member_join.erase(member_product_user_id)
 
-		var mem_attr_count_opts := EOS.Lobby.LobbyDetailsGetMemberAttributeCountOptions.new()
-		mem_attr_count_opts.target_user_id = member_product_user_id
-		var mem_attr_count: int = lobby_details.get_member_attribute_count(mem_attr_count_opts)
-
+		var mem_attr_opts := EOS.Lobby.LobbyDetailsCopyAllMemberAttributesOptions.new()
+		mem_attr_opts.target_user_id = member_product_user_id
 		var orig_mem_attr: Array[Dictionary] = member.attributes.duplicate(true)
 		member.attributes = []
-		for mem_attr_idx: int in mem_attr_count:
-			var copy_mem_attr_opts := EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions.new()
-			copy_mem_attr_opts.target_user_id = member_product_user_id
-			copy_mem_attr_opts.attr_index = mem_attr_idx
-			var copy_mem_attr_ret: Dictionary = lobby_details.copy_member_attribute_by_index(copy_mem_attr_opts)
-			if not EOS.is_success(copy_mem_attr_ret):
-				_log.error("Failed to copy EOSGLobbyDetails member attribute by index: result_code=%s" % EOS.result_str(copy_mem_attr_ret))
-				continue
-			var attr: Dictionary = copy_mem_attr_ret.attribute
+		for attr: Dictionary in lobby_details.copy_all_member_attributes(mem_attr_opts):
 			member.attributes.append(make_attribute(attr.data.key, attr.data.value, attr.visibility))
 		HUtil._check_attr_diff(orig_mem_attr, member.attributes, "member:%s" % member.product_user_id)
 	

@@ -17,6 +17,7 @@ protected:
 
 public:
     Dictionary copy_info(Ref<RefCounted> options);
+    PackedStringArray get_all_registered_players(Ref<RefCounted> options);
     String get_registered_player_by_index(Ref<RefCounted> options);
     int get_registered_player_count(Ref<RefCounted> options);
 

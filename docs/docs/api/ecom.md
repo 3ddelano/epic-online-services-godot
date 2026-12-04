@@ -79,6 +79,173 @@ Completes with:
 | `ctc_token_type` | String |
 | `catalog_region` | String |
 
+### copy_all_entitlements
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_entitlements(options: CopyAllEntitlementsOptions) -> Array[Dictionary]
+```
+
+C#: `Ecom.EcomInterface.CopyAllEntitlements` returns `Entitlement[]`.
+
+SDK: [EOS_Ecom_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index)
+
+Calls `get_entitlements_count`, then `copy_entitlement_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_Entitlement). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllEntitlementsOptions` ([EOS_Ecom_CopyEntitlementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### copy_all_item_image_info
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_item_image_info(options: CopyAllItemImageInfoOptions) -> Array[Dictionary]
+```
+
+C#: `Ecom.EcomInterface.CopyAllItemImageInfo` returns `KeyImageInfo[]`.
+
+SDK: [EOS_Ecom_CopyItemImageInfoByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index)
+
+Calls `get_item_image_info_count`, then `copy_item_image_info_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_KeyImageInfo). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllItemImageInfoOptions` ([EOS_Ecom_CopyItemImageInfoByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `item_id` | String |  |
+
+### copy_all_item_releases
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_item_releases(options: CopyAllItemReleasesOptions) -> Array[Dictionary]
+```
+
+C#: `Ecom.EcomInterface.CopyAllItemReleases` returns `CatalogRelease[]`.
+
+SDK: [EOS_Ecom_CopyItemReleaseByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index)
+
+Calls `get_item_release_count`, then `copy_item_release_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_CatalogRelease). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllItemReleasesOptions` ([EOS_Ecom_CopyItemReleaseByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `item_id` | String |  |
+
+### copy_all_last_redeem_entitlements_results
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_last_redeem_entitlements_results(options: CopyAllLastRedeemEntitlementsResultsOptions) -> PackedStringArray
+```
+
+C#: `Ecom.EcomInterface.CopyAllLastRedeemEntitlementsResults` returns `string[]`.
+
+SDK: [EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index)
+
+Calls `get_last_redeem_entitlements_result_count`, then `copy_last_redeem_entitlements_result_by_index` for each index, and returns every item, each a String. An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllLastRedeemEntitlementsResultsOptions` ([EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `result_type` | RedeemEntitlementsResultListType |  |
+
+### copy_all_last_redeemed_entitlements
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_last_redeemed_entitlements(options: CopyAllLastRedeemedEntitlementsOptions) -> PackedStringArray
+```
+
+C#: `Ecom.EcomInterface.CopyAllLastRedeemedEntitlements` returns `string[]`.
+
+SDK: [EOS_Ecom_CopyLastRedeemedEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeemed-entitlement-by-index)
+
+Calls `get_last_redeemed_entitlements_count`, then `copy_last_redeemed_entitlement_by_index` for each index, and returns every item, each a String. An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllLastRedeemedEntitlementsOptions` ([EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### copy_all_offer_image_info
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_offer_image_info(options: CopyAllOfferImageInfoOptions) -> Array[Dictionary]
+```
+
+C#: `Ecom.EcomInterface.CopyAllOfferImageInfo` returns `KeyImageInfo[]`.
+
+SDK: [EOS_Ecom_CopyOfferImageInfoByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index)
+
+Calls `get_offer_image_info_count`, then `copy_offer_image_info_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_KeyImageInfo). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllOfferImageInfoOptions` ([EOS_Ecom_CopyOfferImageInfoByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `offer_id` | String |  |
+
+### copy_all_offer_items
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_offer_items(options: CopyAllOfferItemsOptions) -> Array[Dictionary]
+```
+
+C#: `Ecom.EcomInterface.CopyAllOfferItems` returns `CatalogItem[]`.
+
+SDK: [EOS_Ecom_CopyOfferItemByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index)
+
+Calls `get_offer_item_count`, then `copy_offer_item_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_CatalogItem). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllOfferItemsOptions` ([EOS_Ecom_CopyOfferItemByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `offer_id` | String |  |
+
+### copy_all_offers
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_offers(options: CopyAllOffersOptions) -> Array[Dictionary]
+```
+
+C#: `Ecom.EcomInterface.CopyAllOffers` returns `CatalogOffer[]`.
+
+SDK: [EOS_Ecom_CopyOfferByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index)
+
+Calls `get_offer_count`, then `copy_offer_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_CatalogOffer). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllOffersOptions` ([EOS_Ecom_CopyOfferByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+### copy_all_transactions
+
+```gdscript
+EOS.Ecom.EcomInterface.copy_all_transactions(options: CopyAllTransactionsOptions) -> Array[EOSGTransaction]
+```
+
+C#: `Ecom.EcomInterface.CopyAllTransactions` returns `Transaction[]`.
+
+SDK: [EOS_Ecom_CopyTransactionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index)
+
+Calls `get_transaction_count`, then `copy_transaction_by_index` for each index, and returns every item, each a EOSGTransaction. An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllTransactionsOptions` ([EOS_Ecom_CopyTransactionByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
 ### copy_entitlement_by_id
 
 ```gdscript
@@ -769,6 +936,18 @@ Completes with:
 ## EOSGTransaction
 
 C#: `Transaction`. Released with [EOS_Ecom_Transaction_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-release).
+
+### EOSGTransaction.copy_all_entitlements
+
+```gdscript
+copy_all_entitlements(options: EOS.Ecom.TransactionCopyAllEntitlementsOptions = null) -> Array[Dictionary]
+```
+
+C#: `Transaction.CopyAllEntitlements` returns `Entitlement[]`.
+
+SDK: [EOS_Ecom_Transaction_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-copy-entitlement-by-index)
+
+Calls `EOSGTransaction.get_entitlements_count`, then `EOSGTransaction.copy_entitlement_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_Entitlement). An item the SDK fails to copy is left out with a warning.
 
 ### EOSGTransaction.copy_entitlement_by_index
 

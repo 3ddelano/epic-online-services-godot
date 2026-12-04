@@ -172,14 +172,7 @@ func query_invites_async() -> Array[String]:
 		HUtil._report_result(self, "HSessions.query_invites_async", ret.result_code)
 		return invite_ids
 
-	for invite_idx: int in EOS.Sessions.SessionsInterface.get_invite_count(EOS.Sessions.GetInviteCountOptions.new()):
-		var index_opts := EOS.Sessions.GetInviteIdByIndexOptions.new()
-		index_opts.index = invite_idx
-		var index_ret: Dictionary = EOS.Sessions.SessionsInterface.get_invite_id_by_index(index_opts)
-		if not EOS.is_success(index_ret):
-			_log.error("Failed to get session invite id by index: result_code=%s" % EOS.result_str(index_ret))
-			continue
-		invite_ids.append(index_ret.invite_id)
+	invite_ids.assign(Array(EOS.Sessions.SessionsInterface.get_all_invite_ids(EOS.Sessions.GetAllInviteIdsOptions.new())))
 	HUtil._report_result(self, "HSessions.query_invites_async", EOS.Result.Success)
 	return invite_ids
 
@@ -365,15 +358,9 @@ func _search_async(session_search: EOSGSessionSearch, operation: String) -> Arra
 		HUtil._report_result(self, operation, ret.result_code)
 		return sessions
 
-	for search_idx: int in session_search.get_search_result_count():
-		var copy_opts := EOS.Sessions.SessionSearchCopySearchResultByIndexOptions.new()
-		copy_opts.session_index = search_idx
-		var copy_ret: Dictionary = session_search.copy_search_result_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy session search result: result_code=%s" % EOS.result_str(copy_ret))
-			continue
+	for session_details: EOSGSessionDetails in session_search.copy_all_search_results():
 		var session := HSession.new()
-		if session._init_from_details(copy_ret.session_details) == EOS.Result.Success:
+		if session._init_from_details(session_details) == EOS.Result.Success:
 			sessions.append(session)
 	_log.debug("Found sessions: count=%d" % sessions.size())
 	HUtil._report_result(self, operation, EOS.Result.Success)

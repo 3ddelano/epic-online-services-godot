@@ -52,6 +52,62 @@ Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_index(
     return ret;
 }
 
+TypedArray<Dictionary> IEOS::achievements_interface_copy_all_achievement_definitions_v2(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_achievementsInterface, TypedArray<Dictionary>());
+    EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ACHIEVEMENTS_COPYACHIEVEMENTDEFINITIONV2BYINDEX_API_LATEST;
+
+    EOS_Achievements_GetAchievementDefinitionCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ACHIEVEMENTS_GETACHIEVEMENTDEFINITIONCOUNT_API_LATEST;
+    uint32_t count = EOS_Achievements_GetAchievementDefinitionCount(s_achievementsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.AchievementIndex = i;
+        EOS_Achievements_DefinitionV2 *item = nullptr;
+        EOS_EResult res = EOS_Achievements_CopyAchievementDefinitionV2ByIndex(s_achievementsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_achievements_definition_v2_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Achievements_CopyAchievementDefinitionV2ByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> IEOS::achievements_interface_copy_all_player_achievements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_achievementsInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
+
+    EOS_Achievements_CopyPlayerAchievementByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ACHIEVEMENTS_COPYPLAYERACHIEVEMENTBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
+
+    EOS_Achievements_GetPlayerAchievementCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ACHIEVEMENTS_GETPLAYERACHIEVEMENTCOUNT_API_LATEST;
+    count_options.UserId = options.TargetUserId;
+    uint32_t count = EOS_Achievements_GetPlayerAchievementCount(s_achievementsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.AchievementIndex = i;
+        EOS_Achievements_PlayerAchievement *item = nullptr;
+        EOS_EResult res = EOS_Achievements_CopyPlayerAchievementByIndex(s_achievementsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_achievements_player_achievement_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Achievements_CopyPlayerAchievementByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::achievements_interface_copy_player_achievement_by_achievement_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

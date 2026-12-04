@@ -22,6 +22,24 @@ SDK: [EOS_ESanctionAppealReason](https://dev.epicgames.com/docs/api-ref/enums/eo
 
 ## Functions
 
+### copy_all_player_sanctions
+
+```gdscript
+EOS.Sanctions.SanctionsInterface.copy_all_player_sanctions(options: CopyAllPlayerSanctionsOptions) -> Array[Dictionary]
+```
+
+C#: `Sanctions.SanctionsInterface.CopyAllPlayerSanctions` returns `PlayerSanction[]`.
+
+SDK: [EOS_Sanctions_CopyPlayerSanctionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index)
+
+Calls `get_player_sanction_count`, then `copy_player_sanction_by_index` for each index, and returns every item, each a Dictionary (EOS_Sanctions_PlayerSanction). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllPlayerSanctionsOptions` ([EOS_Sanctions_CopyPlayerSanctionByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+
 ### copy_player_sanction_by_index
 
 ```gdscript

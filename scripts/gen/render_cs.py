@@ -284,6 +284,15 @@ def _return(names, function, result_cls, call):
         return f"Request<{result_cls}>", f"new Request<{result_cls}>({call}, d => new {result_cls}(d))"
     if kind == "transfer":
         return f"FileTransferRequest<{result_cls}>", f"new FileTransferRequest<{result_cls}>({call}, d => new {result_cls}(d))"
+    if kind == "copy_all":
+        item = function.copy_all.item
+        if item == "copy":
+            cls = names.struct_class(names.structs[function.out.struct])
+            return f"{cls}[]", f"{call}.AsGodotArray().Select(v => new {cls}(v.AsGodotDictionary())).ToArray()"
+        if item == "handle":
+            cls = wrapper_name(function.out.wrapper)
+            return f"{cls}[]", f"{call}.AsGodotArray().Select(v => new {cls}(v.AsGodotObject())).ToArray()"
+        return "string[]", f"{call}.AsStringArray()"
     if kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
         return result_cls, f"new {result_cls}({call}.AsGodotDictionary())"
     if kind == "result":
@@ -406,7 +415,8 @@ def render(sdk, iface, shared):
                 body += [*_data_class(result_cls, _output_members(names, function)), ""]
         methods = [INDENT + line for f in handle.functions for line in _handle_method(names, handle, f)]
         body += [f"public sealed class {cls} : Handle", "{", f"{INDENT}public {cls}(GodotObject native) : base(native) {{ }}", *methods, "}", ""]
-    lines = [*HEADER, f"public static partial class {iface.name}", "{", *(INDENT + line if line else "" for line in body[:-1]), "}"]
+    header = [*HEADER[:3], "using System.Linq;", *HEADER[3:]] if any(f.kind == "copy_all" for f in iface.all_functions) else HEADER
+    lines = [*header, f"public static partial class {iface.name}", "{", *(INDENT + line if line else "" for line in body[:-1]), "}"]
     return "\n".join(lines) + "\n"
 
 

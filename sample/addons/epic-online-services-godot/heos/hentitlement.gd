@@ -25,7 +25,7 @@ var redeemed: bool
 var end_timestamp: int = -1
 
 
-## Creates an [HEntitlement] from an entitlement [Dictionary] returned by [code]EOS.Ecom.EcomInterface.copy_entitlement_by_index[/code]
+## Creates an [HEntitlement] from an entitlement [Dictionary] returned by [code]EOS.Ecom.EcomInterface.copy_all_entitlements[/code]
 static func from_entitlement(entitlement: Dictionary) -> HEntitlement:
 	var result := HEntitlement.new()
 	result.entitlement_id = entitlement.get("entitlement_id", "")

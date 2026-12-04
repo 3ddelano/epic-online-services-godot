@@ -14,6 +14,24 @@ GDScript: `EOS.Stats`. C#: `EOSG.Stats`. Generated from `scripts/gen/specs`. Eac
 
 ## Functions
 
+### copy_all_stats
+
+```gdscript
+EOS.Stats.StatsInterface.copy_all_stats(options: CopyAllStatsOptions) -> Array[Dictionary]
+```
+
+C#: `Stats.StatsInterface.CopyAllStats` returns `Stat[]`.
+
+SDK: [EOS_Stats_CopyStatByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index)
+
+Calls `get_stats_count`, then `copy_stat_by_index` for each index, and returns every item, each a Dictionary (EOS_Stats_Stat). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllStatsOptions` ([EOS_Stats_CopyStatByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String | defaults to the local user |
+
 ### copy_stat_by_index
 
 ```gdscript

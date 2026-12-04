@@ -27,6 +27,48 @@ SDK: [EOS_ELeaderboardAggregation](https://dev.epicgames.com/docs/api-ref/enums/
 
 ## Functions
 
+### copy_all_leaderboard_definitions
+
+```gdscript
+EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_definitions(options: CopyAllLeaderboardDefinitionsOptions = new()) -> Array[Dictionary]
+```
+
+C#: `Leaderboards.LeaderboardsInterface.CopyAllLeaderboardDefinitions` returns `Definition[]`.
+
+SDK: [EOS_Leaderboards_CopyLeaderboardDefinitionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index)
+
+Calls `get_leaderboard_definition_count`, then `copy_leaderboard_definition_by_index` for each index, and returns every item, each a Dictionary (EOS_Leaderboards_Definition). An item the SDK fails to copy is left out with a warning.
+
+### copy_all_leaderboard_records
+
+```gdscript
+EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_records(options: CopyAllLeaderboardRecordsOptions = new()) -> Array[Dictionary]
+```
+
+C#: `Leaderboards.LeaderboardsInterface.CopyAllLeaderboardRecords` returns `LeaderboardRecord[]`.
+
+SDK: [EOS_Leaderboards_CopyLeaderboardRecordByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index)
+
+Calls `get_leaderboard_record_count`, then `copy_leaderboard_record_by_index` for each index, and returns every item, each a Dictionary (EOS_Leaderboards_LeaderboardRecord). An item the SDK fails to copy is left out with a warning.
+
+### copy_all_leaderboard_user_scores
+
+```gdscript
+EOS.Leaderboards.LeaderboardsInterface.copy_all_leaderboard_user_scores(options: CopyAllLeaderboardUserScoresOptions) -> Array[Dictionary]
+```
+
+C#: `Leaderboards.LeaderboardsInterface.CopyAllLeaderboardUserScores` returns `LeaderboardUserScore[]`.
+
+SDK: [EOS_Leaderboards_CopyLeaderboardUserScoreByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-index)
+
+Calls `get_leaderboard_user_score_count`, then `copy_leaderboard_user_score_by_index` for each index, and returns every item, each a Dictionary (EOS_Leaderboards_LeaderboardUserScore). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllLeaderboardUserScoresOptions` ([EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `stat_name` | String |  |
+
 ### copy_leaderboard_definition_by_index
 
 ```gdscript

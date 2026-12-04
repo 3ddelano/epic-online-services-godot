@@ -14,6 +14,7 @@ Dictionary sessions_interface_create_session_search(Ref<RefCounted> options);
 Ref<EOSGRequest> sessions_interface_destroy_session(Ref<RefCounted> options);
 int sessions_interface_dump_session_state(Ref<RefCounted> options);
 Ref<EOSGRequest> sessions_interface_end_session(Ref<RefCounted> options);
+PackedStringArray sessions_interface_get_all_invite_ids(Ref<RefCounted> options);
 int sessions_interface_get_invite_count(Ref<RefCounted> options);
 Dictionary sessions_interface_get_invite_id_by_index(Ref<RefCounted> options);
 int sessions_interface_is_user_in_session(Ref<RefCounted> options);

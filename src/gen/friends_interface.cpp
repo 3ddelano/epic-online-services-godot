@@ -60,6 +60,52 @@ int IEOS::friends_interface_add_notify_friends_update(Ref<RefCounted> p_options)
     }));
 }
 
+PackedStringArray IEOS::friends_interface_get_all_blocked_users(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_friendsInterface, PackedStringArray());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Friends_GetBlockedUserAtIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_FRIENDS_GETBLOCKEDUSERATINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+
+    EOS_Friends_GetBlockedUsersCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_FRIENDS_GETBLOCKEDUSERSCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    int32_t count = EOS_Friends_GetBlockedUsersCount(s_friendsInterface, &count_options);
+
+    PackedStringArray ret;
+    for (int32_t i = 0; i < count; i++) {
+        options.Index = i;
+        ret.append(eosg_epic_account_id_to_string(EOS_Friends_GetBlockedUserAtIndex(s_friendsInterface, &options)));
+    }
+    return ret;
+}
+
+PackedStringArray IEOS::friends_interface_get_all_friends(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_friendsInterface, PackedStringArray());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+
+    EOS_Friends_GetFriendAtIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_FRIENDS_GETFRIENDATINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+
+    EOS_Friends_GetFriendsCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_FRIENDS_GETFRIENDSCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    int32_t count = EOS_Friends_GetFriendsCount(s_friendsInterface, &count_options);
+
+    PackedStringArray ret;
+    for (int32_t i = 0; i < count; i++) {
+        options.Index = i;
+        ret.append(eosg_epic_account_id_to_string(EOS_Friends_GetFriendAtIndex(s_friendsInterface, &options)));
+    }
+    return ret;
+}
+
 String IEOS::friends_interface_get_blocked_user_at_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_friendsInterface, "");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

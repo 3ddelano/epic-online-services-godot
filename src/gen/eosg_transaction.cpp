@@ -4,9 +4,35 @@
 using namespace godot;
 
 void EOSGTransaction::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("copy_all_entitlements", "options"), &EOSGTransaction::copy_all_entitlements, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("copy_entitlement_by_index", "options"), &EOSGTransaction::copy_entitlement_by_index);
     ClassDB::bind_method(D_METHOD("get_entitlements_count", "options"), &EOSGTransaction::get_entitlements_count, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("get_transaction_id"), &EOSGTransaction::get_transaction_id);
+}
+
+TypedArray<Dictionary> EOSGTransaction::copy_all_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
+    EOS_Ecom_Transaction_CopyEntitlementByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ECOM_TRANSACTION_COPYENTITLEMENTBYINDEX_API_LATEST;
+
+    EOS_Ecom_Transaction_GetEntitlementsCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ECOM_TRANSACTION_GETENTITLEMENTSCOUNT_API_LATEST;
+    uint32_t count = EOS_Ecom_Transaction_GetEntitlementsCount(m_internal, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.EntitlementIndex = i;
+        EOS_Ecom_Entitlement *item = nullptr;
+        EOS_EResult res = EOS_Ecom_Transaction_CopyEntitlementByIndex(m_internal, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_ecom_entitlement_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Ecom_Transaction_CopyEntitlementByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
 }
 
 Dictionary EOSGTransaction::copy_entitlement_by_index(Ref<RefCounted> p_options) {

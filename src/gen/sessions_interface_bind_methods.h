@@ -14,6 +14,7 @@ IEOS_BIND_METHOD(sessions_interface_create_session_search);
 IEOS_BIND_METHOD(sessions_interface_destroy_session);
 IEOS_BIND_METHOD(sessions_interface_dump_session_state);
 IEOS_BIND_METHOD(sessions_interface_end_session);
+IEOS_BIND_METHOD(sessions_interface_get_all_invite_ids);
 IEOS_BIND_METHOD(sessions_interface_get_invite_count);
 IEOS_BIND_METHOD(sessions_interface_get_invite_id_by_index);
 IEOS_BIND_METHOD(sessions_interface_is_user_in_session);

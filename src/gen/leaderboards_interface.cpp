@@ -3,6 +3,85 @@
 
 using namespace godot;
 
+TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_definitions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, TypedArray<Dictionary>());
+    EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDDEFINITIONBYINDEX_API_LATEST;
+
+    EOS_Leaderboards_GetLeaderboardDefinitionCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_LEADERBOARDS_GETLEADERBOARDDEFINITIONCOUNT_API_LATEST;
+    uint32_t count = EOS_Leaderboards_GetLeaderboardDefinitionCount(s_leaderboardsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.LeaderboardIndex = i;
+        EOS_Leaderboards_Definition *item = nullptr;
+        EOS_EResult res = EOS_Leaderboards_CopyLeaderboardDefinitionByIndex(s_leaderboardsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_leaderboards_definition_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Leaderboards_CopyLeaderboardDefinitionByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_records(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, TypedArray<Dictionary>());
+    EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDRECORDBYINDEX_API_LATEST;
+
+    EOS_Leaderboards_GetLeaderboardRecordCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_LEADERBOARDS_GETLEADERBOARDRECORDCOUNT_API_LATEST;
+    uint32_t count = EOS_Leaderboards_GetLeaderboardRecordCount(s_leaderboardsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.LeaderboardRecordIndex = i;
+        EOS_Leaderboards_LeaderboardRecord *item = nullptr;
+        EOS_EResult res = EOS_Leaderboards_CopyLeaderboardRecordByIndex(s_leaderboardsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_leaderboards_leaderboard_record_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Leaderboards_CopyLeaderboardRecordByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
+TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_user_scores(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_leaderboardsInterface, TypedArray<Dictionary>());
+    CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
+
+    EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDUSERSCOREBYINDEX_API_LATEST;
+    options.StatName = stat_name.get_data();
+
+    EOS_Leaderboards_GetLeaderboardUserScoreCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_LEADERBOARDS_GETLEADERBOARDUSERSCORECOUNT_API_LATEST;
+    count_options.StatName = options.StatName;
+    uint32_t count = EOS_Leaderboards_GetLeaderboardUserScoreCount(s_leaderboardsInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.LeaderboardUserScoreIndex = i;
+        EOS_Leaderboards_LeaderboardUserScore *item = nullptr;
+        EOS_EResult res = EOS_Leaderboards_CopyLeaderboardUserScoreByIndex(s_leaderboardsInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_leaderboards_leaderboard_user_score_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_Leaderboards_CopyLeaderboardUserScoreByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions options;

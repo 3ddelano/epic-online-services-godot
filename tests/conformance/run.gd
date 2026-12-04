@@ -89,6 +89,9 @@ func _problem(expected: Dictionary, result, eos: GDScript) -> String:
 		"type":
 			if type_string(typeof(result)) != want:
 				return "expected a %s, got %s" % [want, type_string(typeof(result))]
+		"empty":
+			if type_string(typeof(result)) != want or not result.is_empty():
+				return "expected an empty %s, got %s" % [want, var_to_str(result)]
 		"request":
 			var code = eos.Result[want]
 			if not result is EOSGRequest or not result.is_done() or result.get_result().get("result_code") != code:

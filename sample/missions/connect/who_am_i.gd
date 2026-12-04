@@ -71,28 +71,20 @@ func _list_accounts() -> void:
 	var query := EOS.Connect.QueryProductUserIdMappingsOptions.new()
 	query.product_user_ids = [HAuth.product_user_id]
 	var ret: Dictionary = await track(EOS.Connect.ConnectInterface.query_product_user_id_mappings(query), "query_product_user_id_mappings").completed
-	var count_opts := EOS.Connect.GetProductUserExternalAccountCountOptions.new()
-	count_opts.target_user_id = HAuth.product_user_id
-	var count := EOS.Connect.ConnectInterface.get_product_user_external_account_count(count_opts)
-	var linked: Array = []
-	for i in count:
-		var copy := EOS.Connect.CopyProductUserExternalAccountByIndexOptions.new()
-		copy.target_user_id = HAuth.product_user_id
-		copy.external_account_info_index = i
-		linked.append(EOS.Connect.ConnectInterface.copy_product_user_external_account_by_index(copy).get("external_account_info", {}))
+	var copy := EOS.Connect.CopyAllProductUserExternalAccountsOptions.new()
+	copy.target_user_id = HAuth.product_user_id
+	var linked := EOS.Connect.ConnectInterface.copy_all_product_user_external_accounts(copy)
 	#endregion
 	if not ok(ret):
 		failed("accounts", ret)
 		return
 	_accounts.clear()
 	for account in linked:
-		if account == null or not account is Dictionary or account.is_empty():
-			continue
 		var type_name = EOS.ExternalAccountType.find_key(int(account.get("account_id_type", -1)))
 		var last_login: int = int(account.get("last_login_time", -1))
 		var when := Time.get_datetime_string_from_unix_time(last_login, true) if last_login > 0 else "–"
 		_accounts.add_row([str(type_name) if type_name != null else "Unknown", _masked(account.get("display_name", "")), when])
-	done("accounts", "%d linked account%s." % [count, "" if count == 1 else "s"])
+	done("accounts", "%d linked account%s." % [linked.size(), "" if linked.size() == 1 else "s"])
 
 
 func _lookup() -> void:

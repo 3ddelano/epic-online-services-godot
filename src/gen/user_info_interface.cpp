@@ -3,6 +3,38 @@
 
 using namespace godot;
 
+TypedArray<Dictionary> IEOS::user_info_interface_copy_all_external_user_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_userInfoInterface, TypedArray<Dictionary>());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
+
+    EOS_UserInfo_CopyExternalUserInfoByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_USERINFO_COPYEXTERNALUSERINFOBYINDEX_API_LATEST;
+    options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
+    options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
+
+    EOS_UserInfo_GetExternalUserInfoCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_USERINFO_GETEXTERNALUSERINFOCOUNT_API_LATEST;
+    count_options.LocalUserId = options.LocalUserId;
+    count_options.TargetUserId = options.TargetUserId;
+    uint32_t count = EOS_UserInfo_GetExternalUserInfoCount(s_userInfoInterface, &count_options);
+
+    TypedArray<Dictionary> ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.Index = i;
+        EOS_UserInfo_ExternalUserInfo *item = nullptr;
+        EOS_EResult res = EOS_UserInfo_CopyExternalUserInfoByIndex(s_userInfoInterface, &options, &item);
+        if (res == EOS_EResult::EOS_Success) {
+            ret.append(eosg_user_info_external_user_info_to_dict_and_release(item));
+        } else {
+            WARN_PRINT(vformat("EOS_UserInfo_CopyExternalUserInfoByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
+        }
+    }
+    return ret;
+}
+
 Dictionary IEOS::user_info_interface_copy_best_display_name(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

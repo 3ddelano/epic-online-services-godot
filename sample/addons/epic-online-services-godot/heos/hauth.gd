@@ -338,22 +338,11 @@ func get_external_accounts_async(p_product_user_id: String = product_user_id) ->
 		return []
 
 
-	var count_opts := EOS.Connect.GetProductUserExternalAccountCountOptions.new()
-	count_opts.target_user_id = p_product_user_id
-	var count: int = EOS.Connect.ConnectInterface.get_product_user_external_account_count(count_opts)
-
+	var copy_opts := EOS.Connect.CopyAllProductUserExternalAccountsOptions.new()
+	copy_opts.target_user_id = p_product_user_id
 	var ext_accs: Array[HExternalAccount] = []
-	for i: int in range(count):
-		var copy_opts := EOS.Connect.CopyProductUserExternalAccountByIndexOptions.new()
-		copy_opts.target_user_id = p_product_user_id
-		copy_opts.external_account_info_index = i
-
-		var copy_ret: Dictionary = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy external account: result_code=%s, index=%s" % [EOS.result_str(copy_ret), i])
-			continue
-		if copy_ret.external_account_info:
-			ext_accs.append(HExternalAccount.from_external_account_info(copy_ret.external_account_info))
+	for external_account_info: Dictionary in EOS.Connect.ConnectInterface.copy_all_product_user_external_accounts(copy_opts):
+		ext_accs.append(HExternalAccount.from_external_account_info(external_account_info))
 
 	HUtil._report_result(self, "HAuth.get_external_accounts_async", EOS.Result.Success)
 	return ext_accs

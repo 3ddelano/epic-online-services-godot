@@ -315,6 +315,24 @@ Completes with:
 | `result_code` | Result |
 | `lobby_id` | String |
 
+### get_all_invite_ids
+
+```gdscript
+EOS.Lobby.LobbyInterface.get_all_invite_ids(options: GetAllInviteIdsOptions) -> PackedStringArray
+```
+
+C#: `Lobby.LobbyInterface.GetAllInviteIds` returns `string[]`.
+
+SDK: [EOS_Lobby_GetInviteIdByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-id-by-index)
+
+Calls `get_invite_count`, then `get_invite_id_by_index` for each index, and returns every item, each a String. An item the SDK fails to copy is left out with a warning.
+
+Options: `GetAllInviteIdsOptions` ([EOS_Lobby_GetInviteIdByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
 ### get_connect_string
 
 ```gdscript
@@ -1025,6 +1043,36 @@ Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterfa
 
 C#: `LobbyDetails`. Released with [EOS_LobbyDetails_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-release).
 
+### EOSGLobbyDetails.copy_all_attributes
+
+```gdscript
+copy_all_attributes(options: EOS.Lobby.LobbyDetailsCopyAllAttributesOptions = null) -> Array[Dictionary]
+```
+
+C#: `LobbyDetails.CopyAllAttributes` returns `Attribute[]`.
+
+SDK: [EOS_LobbyDetails_CopyAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-index)
+
+Calls `EOSGLobbyDetails.get_attribute_count`, then `EOSGLobbyDetails.copy_attribute_by_index` for each index, and returns every item, each a Dictionary (EOS_Lobby_Attribute). An item the SDK fails to copy is left out with a warning.
+
+### EOSGLobbyDetails.copy_all_member_attributes
+
+```gdscript
+copy_all_member_attributes(options: EOS.Lobby.LobbyDetailsCopyAllMemberAttributesOptions) -> Array[Dictionary]
+```
+
+C#: `LobbyDetails.CopyAllMemberAttributes` returns `Attribute[]`.
+
+SDK: [EOS_LobbyDetails_CopyMemberAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-index)
+
+Calls `EOSGLobbyDetails.get_member_attribute_count`, then `EOSGLobbyDetails.copy_member_attribute_by_index` for each index, and returns every item, each a Dictionary (EOS_Lobby_Attribute). An item the SDK fails to copy is left out with a warning.
+
+Options: `LobbyDetailsCopyAllMemberAttributesOptions` ([EOS_LobbyDetails_CopyMemberAttributeByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String |  |
+
 ### EOSGLobbyDetails.copy_attribute_by_index
 
 ```gdscript
@@ -1158,6 +1206,18 @@ Returns:
 | --- | --- |
 | `result_code` | Result |
 | `lobby_details_member_info` | Dictionary (EOS_LobbyDetails_MemberInfo) |
+
+### EOSGLobbyDetails.get_all_members
+
+```gdscript
+get_all_members(options: EOS.Lobby.LobbyDetailsGetAllMembersOptions = null) -> PackedStringArray
+```
+
+C#: `LobbyDetails.GetAllMembers` returns `string[]`.
+
+SDK: [EOS_LobbyDetails_GetMemberByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-by-index)
+
+Calls `EOSGLobbyDetails.get_member_count`, then `EOSGLobbyDetails.get_member_by_index` for each index, and returns every item, each a String. An item the SDK fails to copy is left out with a warning.
 
 ### EOSGLobbyDetails.get_attribute_count
 
@@ -1378,6 +1438,18 @@ Options: `LobbyModificationSetPermissionLevelOptions` ([EOS_LobbyModification_Se
 ## EOSGLobbySearch
 
 C#: `LobbySearch`. Released with [EOS_LobbySearch_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-release).
+
+### EOSGLobbySearch.copy_all_search_results
+
+```gdscript
+copy_all_search_results(options: EOS.Lobby.LobbySearchCopyAllSearchResultsOptions = null) -> Array[EOSGLobbyDetails]
+```
+
+C#: `LobbySearch.CopyAllSearchResults` returns `LobbyDetails[]`.
+
+SDK: [EOS_LobbySearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index)
+
+Calls `EOSGLobbySearch.get_search_result_count`, then `EOSGLobbySearch.copy_search_result_by_index` for each index, and returns every item, each a EOSGLobbyDetails. An item the SDK fails to copy is left out with a warning.
 
 ### EOSGLobbySearch.copy_search_result_by_index
 

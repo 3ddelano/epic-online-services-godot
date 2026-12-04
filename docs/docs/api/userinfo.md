@@ -8,6 +8,25 @@ GDScript: `EOS.UserInfo`. C#: `EOSG.UserInfo`. Generated from `scripts/gen/specs
 
 ## Functions
 
+### copy_all_external_user_info
+
+```gdscript
+EOS.UserInfo.UserInfoInterface.copy_all_external_user_info(options: CopyAllExternalUserInfoOptions) -> Array[Dictionary]
+```
+
+C#: `UserInfo.UserInfoInterface.CopyAllExternalUserInfo` returns `ExternalUserInfo[]`.
+
+SDK: [EOS_UserInfo_CopyExternalUserInfoByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index)
+
+Calls `get_external_user_info_count`, then `copy_external_user_info_by_index` for each index, and returns every item, each a Dictionary (EOS_UserInfo_ExternalUserInfo). An item the SDK fails to copy is left out with a warning.
+
+Options: `CopyAllExternalUserInfoOptions` ([EOS_UserInfo_CopyExternalUserInfoByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `target_user_id` | String | defaults to the local user |
+
 ### copy_best_display_name
 
 ```gdscript

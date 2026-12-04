@@ -32,6 +32,13 @@ class Widgets:
 		func _init():
 			super._init("AddNotifyWidgetDeletedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options]EOS_Widgets_CopyWidgetByIndexOptions[/url].
+	class CopyAllWidgetsOptions extends BaseClass:
+		func _init():
+			super._init("CopyAllWidgetsOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-port-by-index-options]EOS_Widgets_CopyPortByIndexOptions[/url].
 	class CopyPortByIndexOptions extends BaseClass:
 		func _init():
@@ -68,6 +75,13 @@ class Widgets:
 		## Array of String
 		var shared_with: Array
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options]EOS_Widgets_GetTagByIndexOptions[/url].
+	class GetAllTagsOptions extends BaseClass:
+		func _init():
+			super._init("GetAllTagsOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-ports-count-options]EOS_Widgets_GetPortsCountOptions[/url].
 	class GetPortsCountOptions extends BaseClass:
 		func _init():
@@ -92,6 +106,21 @@ class Widgets:
 			super._init("GetSettingOptions")
 
 		var shape: WidgetShape
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options]EOS_Widgets_GetTagByIndexOptions[/url].
+	class GetTagByIndexOptions extends BaseClass:
+		func _init():
+			super._init("GetTagByIndexOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var tag_index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tags-count-options]EOS_Widgets_GetTagsCountOptions[/url].
+	class GetTagsCountOptions extends BaseClass:
+		func _init():
+			super._init("GetTagsCountOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-count-options]EOS_Widgets_GetWidgetCountOptions[/url].
 	class GetWidgetCountOptions extends BaseClass:
@@ -155,10 +184,22 @@ class Widgets:
 		## Dictionary of String keys to String values
 		var parts: Dictionary
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-owner-by-index-options]EOS_WidgetDetails_GetPartOwnerByIndexOptions[/url].
+	class WidgetDetailsGetAllPartOwnersOptions extends BaseClass:
+		func _init():
+			super._init("WidgetDetailsGetAllPartOwnersOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-count-options]EOS_WidgetDetails_GetPartCountOptions[/url].
 	class WidgetDetailsGetPartCountOptions extends BaseClass:
 		func _init():
 			super._init("WidgetDetailsGetPartCountOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-owner-by-index-options]EOS_WidgetDetails_GetPartOwnerByIndexOptions[/url].
+	class WidgetDetailsGetPartOwnerByIndexOptions extends BaseClass:
+		func _init():
+			super._init("WidgetDetailsGetPartOwnerByIndexOptions")
+
+		var part_index: int
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-attribute-options]EOS_WidgetDetails_SetAttributeOptions[/url].
 	class WidgetDetailsSetAttributeOptions extends BaseClass:
@@ -193,6 +234,11 @@ class Widgets:
 		static func add_notify_widget_deleted(options: AddNotifyWidgetDeletedOptions = AddNotifyWidgetDeletedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_deleted(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-by-index]EOS_Widgets_CopyWidgetByIndex[/url].
+		## Calls [method get_widget_count], then [method copy_widget_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func copy_all_widgets(options: CopyAllWidgetsOptions) -> Array[Dictionary]:
+			return IEOS.widgets_interface_copy_all_widgets(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-port-by-index]EOS_Widgets_CopyPortByIndex[/url].
 		static func copy_port_by_index(options: CopyPortByIndexOptions) -> Dictionary:
 			return IEOS.widgets_interface_copy_port_by_index(options)
@@ -209,6 +255,11 @@ class Widgets:
 		static func create_widget(options: CreateWidgetOptions) -> EOSGRequest:
 			return IEOS.widgets_interface_create_widget(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tag-by-index]EOS_Widgets_GetTagByIndex[/url].
+		## Calls [method get_tags_count], then [method get_tag_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		static func get_all_tags(options: GetAllTagsOptions) -> PackedStringArray:
+			return IEOS.widgets_interface_get_all_tags(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-ports-count]EOS_Widgets_GetPortsCount[/url].
 		static func get_ports_count(options: GetPortsCountOptions = GetPortsCountOptions.new()) -> int:
 			return IEOS.widgets_interface_get_ports_count(options)
@@ -224,6 +275,14 @@ class Widgets:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-setting]EOS_Widgets_GetSetting[/url].
 		static func get_setting(options: GetSettingOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_setting(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tag-by-index]EOS_Widgets_GetTagByIndex[/url].
+		static func get_tag_by_index(options: GetTagByIndexOptions) -> Dictionary:
+			return IEOS.widgets_interface_get_tag_by_index(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tags-count]EOS_Widgets_GetTagsCount[/url].
+		static func get_tags_count(options: GetTagsCountOptions) -> Dictionary:
+			return IEOS.widgets_interface_get_tags_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-count]EOS_Widgets_GetWidgetCount[/url].
 		static func get_widget_count(options: GetWidgetCountOptions) -> int:

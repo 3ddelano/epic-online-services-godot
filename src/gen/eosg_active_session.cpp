@@ -5,6 +5,7 @@ using namespace godot;
 
 void EOSGActiveSession::_bind_methods() {
     ClassDB::bind_method(D_METHOD("copy_info", "options"), &EOSGActiveSession::copy_info, DEFVAL(Variant()));
+    ClassDB::bind_method(D_METHOD("get_all_registered_players", "options"), &EOSGActiveSession::get_all_registered_players, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("get_registered_player_by_index", "options"), &EOSGActiveSession::get_registered_player_by_index);
     ClassDB::bind_method(D_METHOD("get_registered_player_count", "options"), &EOSGActiveSession::get_registered_player_count, DEFVAL(Variant()));
 }
@@ -21,6 +22,25 @@ Dictionary EOSGActiveSession::copy_info(Ref<RefCounted> p_options) {
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
     ret["active_session_info"] = eosg_sessions_active_session_info_to_dict_and_release(outActiveSessionInfo);
+    return ret;
+}
+
+PackedStringArray EOSGActiveSession::get_all_registered_players(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(m_internal, PackedStringArray());
+    EOS_ActiveSession_GetRegisteredPlayerByIndexOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ACTIVESESSION_GETREGISTEREDPLAYERBYINDEX_API_LATEST;
+
+    EOS_ActiveSession_GetRegisteredPlayerCountOptions count_options;
+    memset(&count_options, 0, sizeof(count_options));
+    count_options.ApiVersion = EOS_ACTIVESESSION_GETREGISTEREDPLAYERCOUNT_API_LATEST;
+    uint32_t count = EOS_ActiveSession_GetRegisteredPlayerCount(m_internal, &count_options);
+
+    PackedStringArray ret;
+    for (uint32_t i = 0; i < count; i++) {
+        options.PlayerIndex = i;
+        ret.append(eosg_product_user_id_to_string(EOS_ActiveSession_GetRegisteredPlayerByIndex(m_internal, &options)));
+    }
     return ret;
 }
 

@@ -40,7 +40,7 @@ DestroySession = {}
 DumpSessionState = {}
 EndSession = {}
 GetInviteCount = {}
-GetInviteIdByIndex = {}
+GetInviteIdByIndex = { copy_all = { count = "GetInviteCount" } }
 IsUserInSession = { local_user_defaults = ["TargetUserId"] }
 JoinSession = {}
 QueryInvites = {}

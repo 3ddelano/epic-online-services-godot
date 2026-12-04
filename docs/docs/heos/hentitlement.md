@@ -67,4 +67,4 @@ Unix timestamp when the entitlement expires, or `-1` when it never expires
 static func from_entitlement(entitlement: Dictionary) -> HEntitlement
 ```
 
-Creates an [`HEntitlement`](./hentitlement.md) from an entitlement `Dictionary` returned by `EOS.Ecom.EcomInterface.copy_entitlement_by_index`
+Creates an [`HEntitlement`](./hentitlement.md) from an entitlement `Dictionary` returned by `EOS.Ecom.EcomInterface.copy_all_entitlements`

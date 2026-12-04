@@ -15,6 +15,7 @@ IEOS_BIND_METHOD(lobby_interface_copy_lobby_details_handle_by_ui_event_id);
 IEOS_BIND_METHOD(lobby_interface_create_lobby);
 IEOS_BIND_METHOD(lobby_interface_create_lobby_search);
 IEOS_BIND_METHOD(lobby_interface_destroy_lobby);
+IEOS_BIND_METHOD(lobby_interface_get_all_invite_ids);
 IEOS_BIND_METHOD(lobby_interface_get_connect_string);
 IEOS_BIND_METHOD(lobby_interface_get_invite_count);
 IEOS_BIND_METHOD(lobby_interface_get_invite_id_by_index);
