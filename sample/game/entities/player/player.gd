@@ -11,8 +11,8 @@ const SHOOT_COOLDOWN = 0.3
 const BULLET = preload("res://game/entities/bullet/bullet.tscn")
 const HULL_TURN_SPEED = 12.0
 const TEAM_TEXTURES = {
-	true: [preload("res://game/art/tank_hull_blue.png"), preload("res://game/art/tank_turret_blue.png")],
-	false: [preload("res://game/art/tank_hull_red.png"), preload("res://game/art/tank_turret_red.png")],
+	true: ["res://game/art/tank_hull_blue.png", "res://game/art/tank_turret_blue.png"],
+	false: ["res://game/art/tank_hull_red.png", "res://game/art/tank_turret_red.png"],
 }
 
 
@@ -38,10 +38,11 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	Store.player_score_changed.emit()
-	var textures: Array = TEAM_TEXTURES[is_host()]
-	_hull.texture = textures[0]
-	_shadow.texture = textures[0]
-	_turret.texture = textures[1]
+	var paths: Array = TEAM_TEXTURES[is_host()]
+	var hull: Texture2D = load(paths[0])
+	_hull.texture = hull
+	_shadow.texture = hull
+	_turret.texture = load(paths[1])
 	_tag.text = "P1" if is_host() else "P2"
 
 

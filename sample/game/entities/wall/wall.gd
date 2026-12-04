@@ -1,7 +1,7 @@
 extends StaticBody2D
 
-const BORDER_TEXTURE := preload("res://game/art/wall_steel.png")
-const BLOCK_TEXTURE := preload("res://game/art/wall_crate.png")
+const BORDER_TEXTURE := "res://game/art/wall_steel.png"
+const BLOCK_TEXTURE := "res://game/art/wall_crate.png"
 
 @onready var _sprite: Sprite2D = $Sprite2D
 
@@ -9,7 +9,7 @@ const BLOCK_TEXTURE := preload("res://game/art/wall_crate.png")
 #region Built-in methods
 
 func _ready() -> void:
-	_sprite.texture = BORDER_TEXTURE if _is_on_border() else BLOCK_TEXTURE
+	_sprite.texture = load(BORDER_TEXTURE if _is_on_border() else BLOCK_TEXTURE)
 
 #endregion
 

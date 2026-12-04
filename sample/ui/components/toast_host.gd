@@ -6,6 +6,7 @@ extends CanvasLayer
 
 func _ready() -> void:
 	add_to_group("toast_host")
+	Appearance.follow_theme($Anchor)
 
 
 func show_toast(text: String, seconds := 4.0) -> void:

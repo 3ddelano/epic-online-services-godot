@@ -246,6 +246,7 @@ func _build_overlay() -> void:
 	b.pressed.connect(_end)
 	anchor.add_child(b)
 	_overlay.add_child(anchor)
+	Appearance.follow_theme(anchor)
 	add_child(_overlay)
 
 

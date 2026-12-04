@@ -23,4 +23,5 @@ The playground (`adr/0020-sample-playground.md`) was laid out for a 1280×800 de
 - One set of component scenes serves desktop, tablet and phone.
 - The pairing lobby counts towards the player's lobbies while it is open, and the Activity panel shows its calls. Activity is not shared between paired devices, only between windows on one machine.
 - Every component that draws with palette colours must join the `themed` group, or it keeps the old theme's colours until it redraws.
+- There is no project theme (`gui/theme/custom`): Godot loads it before a fresh checkout's fonts are imported, which fails. Controls under a `CanvasLayer` do not inherit the window's theme, so their top control calls `Appearance.follow_theme()`.
 - Real-device checks (touch, the on-screen keyboard, safe areas, DPI) need an Android or iOS build. The verification harness covers the layouts with a phone-sized virtual display.
