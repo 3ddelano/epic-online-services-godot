@@ -493,16 +493,16 @@ class Auth:
 		Country = 32,
 	}
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-e-login-credential-type]EOS_ELoginCredentialType[/url].
 	enum LoginCredentialType {
-		None = -1,
-		Password = 0,
+		Password_DEPRECATED = 0,
 		ExchangeCode = 1,
 		PersistentAuth = 2,
 		DeviceCode = 3,
 		Developer = 4,
 		RefreshToken = 5,
 		AccountPortal = 6,
-		ExternalAuth = 7
+		ExternalAuth = 7,
 	}
 
 	enum LoginFlags {
@@ -518,7 +518,7 @@ class Auth:
 
 		var id: String
 		var token: String
-		var type: LoginCredentialType = -1
+		var type: LoginCredentialType
 		var external_type: ExternalCredentialType
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-id-token]EOS_Auth_IdToken[/url].
