@@ -255,7 +255,7 @@ Emitted when the user logs in to Epic Game Services. If [`auto_connect_account`]
 signal logged_out
 ```
 
-Emitted when the user logs out of Epic Game Services
+Emitted when the user logs out of Epic Game Services: after [`logout_async()`](#logout_async), and when the SDK logs the user out, for example when a login refresh fails or the game logs out through `EOS.Connect` directly
 
 ### login_error {#login_error}
 
