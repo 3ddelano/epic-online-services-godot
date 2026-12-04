@@ -29,7 +29,7 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_IN and mode == Mode.SYSTEM:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and mode == Mode.SYSTEM and is_node_ready():
 		apply()
 
 

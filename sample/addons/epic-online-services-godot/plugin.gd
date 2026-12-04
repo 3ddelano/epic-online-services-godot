@@ -5,6 +5,17 @@
 extends EditorPlugin
 
 var _export_plugin = preload("res://addons/epic-online-services-godot/export_plugin.gd").new()
+var _android_export_plugin = preload("res://addons/epic-online-services-godot/android_export_plugin.gd").new()
+
+
+func _enter_tree():
+	add_export_plugin(_export_plugin)
+	add_export_plugin(_android_export_plugin)
+
+
+func _exit_tree():
+	remove_export_plugin(_export_plugin)
+	remove_export_plugin(_android_export_plugin)
 
 
 func _enable_plugin():
@@ -18,12 +29,10 @@ func _enable_plugin():
 	add_autoload_singleton("HLobbies", "res://addons/epic-online-services-godot/heos/hlobbies.gd")
 	add_autoload_singleton("HP2P", "res://addons/epic-online-services-godot/heos/hp2p.gd")
 	add_autoload_singleton("HSessions", "res://addons/epic-online-services-godot/heos/hsessions.gd")
-	add_export_plugin(_export_plugin)
 
 
 func _disable_plugin():
 	remove_autoload_singleton("EOSGRuntime")
-	remove_export_plugin(_export_plugin)
 	remove_autoload_singleton("HPlatform")
 	remove_autoload_singleton("HAuth")
 	remove_autoload_singleton("HAchievements")

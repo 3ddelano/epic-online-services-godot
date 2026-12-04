@@ -105,131 +105,22 @@ In the above `.ini` file, the `APPLICATION_PATH_HERE` can either be the path to 
 
 ## Initialization on Android
 
-The plugin supports the Android platform on Godot 4.5 or newer, but needs a few one-time steps to initialize and configure android exports.
+The plugin supports Android on Godot 4.5 or newer. To export for Android:
 
-### Pre-requisites
+1. In Godot, use **Project > Install Android Build Template**. This creates the Gradle project in `res://android/build`.
+2. In **Project > Export**, add an Android preset. Under **Epic Online Services**, set **Client ID** to your product's Client ID from the [EOS Developer Portal](https://dev.epicgames.com/portal).
+3. Export the project.
 
-1. Setup the `Android Build Template` in your Godot project by following the tutorial [Gradle builds for Andriod](https://docs.godotengine.org/en/stable/tutorials/export/android_gradle_build.html). This will create an android project in `res://android/build`.
+The plugin's export plugin sets up the Gradle build for the EOS SDK on every Android export:
 
-2. Now with reference to the tutorial [Add the EOS SDK to Your Android Studio Project](https://dev.epicgames.com/docs/epic-online-services/platforms/android#4-add-the-eos-sdk-to-your-android-studio-project), perform the following steps.
+- It turns on **Use Gradle Build**, which the EOS SDK needs.
+- It adds the EOS SDK library (`bin/android/eossdk-StaticSTDC-release.aar`) and the AndroidX libraries it depends on.
+- It turns on core library desugaring in `res://android/build/build.gradle`, which the EOS SDK requires.
+- It adds the `eos_login_protocol_scheme` string (`eos.<client id>`), so Account Portal sign-in can return to your game.
+- It adds a small Godot Android plugin, `EOSGAndroidPlugin.java`, that loads the EOS SDK library and calls `EOSSDK.init` when the app starts.
+- It adds the `INTERNET`, `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` permissions.
 
-3. In the `res://android/build/build.gradle` file, add the following lines after the implementations in the `dependencies` section.
-
-    ```gradle
-    dependencies {
-        implementation libraries.kotlinStdLib
-        implementation libraries.androidxFragment
-        
-        // highlight-start
-        // Add these lines
-        // EOS SDK dependencies
-        implementation 'androidx.appcompat:appcompat:1.5.1'
-        implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-        implementation 'androidx.security:security-crypto:1.0.0'
-        implementation 'androidx.browser:browser:1.4.0'
-        // Update the path so that it points to eossdk-StaticSTDC-release.aar provided in addons/epic-online-services-godot/bin/android/
-        implementation files('../../addons/epic-online-services-godot/bin/android/eossdk-StaticSTDC-release.aar')
-        // highlight-end
-
-        ...other code
-    ```
-
-4. In the `res://android/build/build.gradle` file, add the following lines after the `defaultConfig` in the `android` section.
-
-    ```gradle
-    android {
-
-        ... other code
-
-        defaultConfig {
-            ... other code
-        
-            // Feel free to modify the application id to your own.
-            applicationId getExportPackageName()
-            versionCode getExportVersionCode()
-            versionName getExportVersionName()
-            minSdkVersion getExportMinSdkVersion()
-            targetSdkVersion getExportTargetSdkVersion()
-
-            missingDimensionStrategy 'products', 'template'
-
-            // highlight-start
-            // Add these lines
-            // This is needed by EOS Android SDK
-            String ClientId = "PUT YOUR EOS CLIENT_ID HERE"
-            resValue("string", "eos_login_protocol_scheme", "eos." + ClientId.toLowerCase())
-            // highlight-end
-        }
-
-        ... other code
-    ```
-
-5. In the `res://android/build/build.gradle` file, turn on core library desugaring, which the EOS Android SDK requires. Add one line to `compileOptions` in the `android` section and one line to the `dependencies` section.
-
-    ```gradle
-    android {
-        compileOptions {
-            sourceCompatibility versions.javaVersion
-            targetCompatibility versions.javaVersion
-            // highlight-next-line
-            coreLibraryDesugaringEnabled true
-        }
-        ... other code
-    }
-
-    dependencies {
-        // highlight-next-line
-        coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
-        ... other code
-    }
-    ```
-
-6. In the `res://android/build/config.gradle` file, update the `minSdk` to `23` to match with the requirements of the `EOS Android SDK`.
-
-    Before
-    ```gradle
-    minSdk             : 21,
-    ```
-    After
-    ```gradle
-    minSdk             : 23,
-    ```
-
-7. In the `res://android/build/src/com/godot/game/GodotGame.java` file, update it as follows.
-    ```java
-    package com.godot.game;
-
-    // highlight-next-line
-    import com.epicgames.mobile.eossdk.EOSSDK;     // added
-    import org.godotengine.godot.GodotActivity;
-
-    import android.os.Bundle;
-
-    public class GodotApp extends GodotActivity {
-        // highlight-next-line
-        static {                                   // added
-            // highlight-next-line
-            System.loadLibrary("EOSSDK");          // added
-        // highlight-next-line
-        }                                          // added
-        
-        @Override
-        public void onCreate(Bundle savedInstanceState) {
-            EOSSDK.init(getActivity());  // added
-            
-            setTheme(R.style.GodotAppMainTheme);
-            super.onCreate(savedInstanceState);
-
-        }
-    }
-
-    ```
-
-8. Now open your project in the Godot Editor, and goto `Project -> Export` and create a new Android export profile.
-
-9. In the `Gradle Build` section, enable `Use Gradle Build`. In the `Architectures` section enable `arm64-v8a`. In the `Permissions` section ensure that `ACESSS_NETWORK_STATE`, `ACCESS_WIFI_STATE` and `INTERNET` are enabled. These permissions are needed for the EOS SDK to work. Fill in the other details such as package name, etc as needed.
-
-10. You can now export the Android APK by clicking the `Export Project` button.
+If your Android build template still has the manual EOS setup from an older version of the plugin, the export stops with an error. Delete the `res://android` folder and install the Android build template again.
 
 ### Storage directories
 
