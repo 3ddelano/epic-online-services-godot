@@ -5,8 +5,8 @@ using namespace godot;
 
 void EOSGTransaction::_bind_methods() {
     ClassDB::bind_method(D_METHOD("copy_entitlement_by_index", "entitlement_index"), &EOSGTransaction::copy_entitlement_by_index);
-    ClassDB::bind_method(D_METHOD("get_entitlement_count"), &EOSGTransaction::get_entitlement_count);
-    ClassDB::bind_method(D_METHOD("get_id"), &EOSGTransaction::get_id);
+    ClassDB::bind_method(D_METHOD("get_entitlements_count"), &EOSGTransaction::get_entitlements_count);
+    ClassDB::bind_method(D_METHOD("get_transaction_id"), &EOSGTransaction::get_transaction_id);
 }
 
 Dictionary EOSGTransaction::copy_entitlement_by_index(int p_entitlement_index) {
@@ -25,7 +25,7 @@ Dictionary EOSGTransaction::copy_entitlement_by_index(int p_entitlement_index) {
     return ret;
 }
 
-int EOSGTransaction::get_entitlement_count() {
+int EOSGTransaction::get_entitlements_count() {
     ERR_FAIL_NULL_V(m_internal, 0);
     EOS_Ecom_Transaction_GetEntitlementsCountOptions options;
     memset(&options, 0, sizeof(options));
@@ -34,7 +34,7 @@ int EOSGTransaction::get_entitlement_count() {
     return static_cast<int>(EOS_Ecom_Transaction_GetEntitlementsCount(m_internal, &options));
 }
 
-String EOSGTransaction::get_id() {
+String EOSGTransaction::get_transaction_id() {
     ERR_FAIL_NULL_V(m_internal, "");
     char outBuffer[EOS_ECOM_TRANSACTIONID_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);

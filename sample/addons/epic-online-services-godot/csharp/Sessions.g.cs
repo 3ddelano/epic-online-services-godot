@@ -129,55 +129,55 @@ public static partial class Sessions
         public string SessionId => GetString("session_id");
     }
 
-    public sealed class CopyActiveSessionDetailsOptions : Options
+    public sealed class CopyActiveSessionHandleOptions : Options
     {
-        public CopyActiveSessionDetailsOptions() : base("Sessions", "CopyActiveSessionDetailsOptions") { }
-        internal CopyActiveSessionDetailsOptions(GodotObject native) : base(native) { }
+        public CopyActiveSessionHandleOptions() : base("Sessions", "CopyActiveSessionHandleOptions") { }
+        internal CopyActiveSessionHandleOptions(GodotObject native) : base(native) { }
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
     }
 
-    public sealed class CopyActiveSessionDetailsResult : Data
+    public sealed class CopyActiveSessionHandleResult : Data
     {
-        public CopyActiveSessionDetailsResult(GDictionary raw) : base(raw) { }
+        public CopyActiveSessionHandleResult(GDictionary raw) : base(raw) { }
         public ActiveSession? ActiveSession => GetHandle("active_session", o => new ActiveSession(o));
     }
 
-    public sealed class CopySessionDetailsByInviteIdOptions : Options
+    public sealed class CopySessionHandleByInviteIdOptions : Options
     {
-        public CopySessionDetailsByInviteIdOptions() : base("Sessions", "CopySessionDetailsByInviteIdOptions") { }
-        internal CopySessionDetailsByInviteIdOptions(GodotObject native) : base(native) { }
+        public CopySessionHandleByInviteIdOptions() : base("Sessions", "CopySessionHandleByInviteIdOptions") { }
+        internal CopySessionHandleByInviteIdOptions(GodotObject native) : base(native) { }
         public string InviteId { get => GetString("invite_id"); set => Set("invite_id", value); }
     }
 
-    public sealed class CopySessionDetailsByInviteIdResult : Data
+    public sealed class CopySessionHandleByInviteIdResult : Data
     {
-        public CopySessionDetailsByInviteIdResult(GDictionary raw) : base(raw) { }
+        public CopySessionHandleByInviteIdResult(GDictionary raw) : base(raw) { }
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
     }
 
-    public sealed class CopySessionDetailsByUiEventIdOptions : Options
+    public sealed class CopySessionHandleByUiEventIdOptions : Options
     {
-        public CopySessionDetailsByUiEventIdOptions() : base("Sessions", "CopySessionDetailsByUiEventIdOptions") { }
-        internal CopySessionDetailsByUiEventIdOptions(GodotObject native) : base(native) { }
+        public CopySessionHandleByUiEventIdOptions() : base("Sessions", "CopySessionHandleByUiEventIdOptions") { }
+        internal CopySessionHandleByUiEventIdOptions(GodotObject native) : base(native) { }
         public long UiEventId { get => GetLong("ui_event_id"); set => Set("ui_event_id", value); }
     }
 
-    public sealed class CopySessionDetailsByUiEventIdResult : Data
+    public sealed class CopySessionHandleByUiEventIdResult : Data
     {
-        public CopySessionDetailsByUiEventIdResult(GDictionary raw) : base(raw) { }
+        public CopySessionHandleByUiEventIdResult(GDictionary raw) : base(raw) { }
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
     }
 
-    public sealed class CopySessionDetailsForPresenceOptions : Options
+    public sealed class CopySessionHandleForPresenceOptions : Options
     {
-        public CopySessionDetailsForPresenceOptions() : base("Sessions", "CopySessionDetailsForPresenceOptions") { }
-        internal CopySessionDetailsForPresenceOptions(GodotObject native) : base(native) { }
+        public CopySessionHandleForPresenceOptions() : base("Sessions", "CopySessionHandleForPresenceOptions") { }
+        internal CopySessionHandleForPresenceOptions(GodotObject native) : base(native) { }
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class CopySessionDetailsForPresenceResult : Data
+    public sealed class CopySessionHandleForPresenceResult : Data
     {
-        public CopySessionDetailsForPresenceResult(GDictionary raw) : base(raw) { }
+        public CopySessionHandleForPresenceResult(GDictionary raw) : base(raw) { }
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
     }
 
@@ -405,10 +405,10 @@ public static partial class Sessions
         public static event Action<SessionInviteAcceptedInfo> SessionInviteAccepted { add => Signals.Add("sessions_interface_session_invite_accepted_callback", value, d => new SessionInviteAcceptedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_accepted_callback", value); }
         public static event Action<SessionInviteReceivedInfo> SessionInviteReceived { add => Signals.Add("sessions_interface_session_invite_received_callback", value, d => new SessionInviteReceivedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_received_callback", value); }
         public static event Action<SessionInviteRejectedInfo> SessionInviteRejected { add => Signals.Add("sessions_interface_session_invite_rejected_callback", value, d => new SessionInviteRejectedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_rejected_callback", value); }
-        public static CopyActiveSessionDetailsResult CopyActiveSessionDetails(CopyActiveSessionDetailsOptions options) => new CopyActiveSessionDetailsResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_active_session_details", options.Native).AsGodotDictionary());
-        public static CopySessionDetailsByInviteIdResult CopySessionDetailsByInviteId(CopySessionDetailsByInviteIdOptions options) => new CopySessionDetailsByInviteIdResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_details_by_invite_id", options.Native).AsGodotDictionary());
-        public static CopySessionDetailsByUiEventIdResult CopySessionDetailsByUiEventId(CopySessionDetailsByUiEventIdOptions options) => new CopySessionDetailsByUiEventIdResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_details_by_ui_event_id", options.Native).AsGodotDictionary());
-        public static CopySessionDetailsForPresenceResult CopySessionDetailsForPresence(CopySessionDetailsForPresenceOptions options) => new CopySessionDetailsForPresenceResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_details_for_presence", options.Native).AsGodotDictionary());
+        public static CopyActiveSessionHandleResult CopyActiveSessionHandle(CopyActiveSessionHandleOptions options) => new CopyActiveSessionHandleResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_active_session_handle", options.Native).AsGodotDictionary());
+        public static CopySessionHandleByInviteIdResult CopySessionHandleByInviteId(CopySessionHandleByInviteIdOptions options) => new CopySessionHandleByInviteIdResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_handle_by_invite_id", options.Native).AsGodotDictionary());
+        public static CopySessionHandleByUiEventIdResult CopySessionHandleByUiEventId(CopySessionHandleByUiEventIdOptions options) => new CopySessionHandleByUiEventIdResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_handle_by_ui_event_id", options.Native).AsGodotDictionary());
+        public static CopySessionHandleForPresenceResult CopySessionHandleForPresence(CopySessionHandleForPresenceOptions options) => new CopySessionHandleForPresenceResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_handle_for_presence", options.Native).AsGodotDictionary());
         public static CreateSessionModificationResult CreateSessionModification(CreateSessionModificationOptions options) => new CreateSessionModificationResult(Native.CallStatic("Sessions", "SessionsInterface", "create_session_modification", options.Native).AsGodotDictionary());
         public static CreateSessionSearchResult CreateSessionSearch(CreateSessionSearchOptions options) => new CreateSessionSearchResult(Native.CallStatic("Sessions", "SessionsInterface", "create_session_search", options.Native).AsGodotDictionary());
         public static Request<DestroySessionResult> DestroySession(DestroySessionOptions options) => new Request<DestroySessionResult>(Native.CallStatic("Sessions", "SessionsInterface", "destroy_session", options.Native), d => new DestroySessionResult(d));

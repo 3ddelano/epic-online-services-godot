@@ -147,9 +147,9 @@ func _modification() -> EOSGLobbyModification:
 
 
 func _details() -> EOSGLobbyDetails:
-	var opts := EOS.Lobby.CopyLobbyDetailsOptions.new()
+	var opts := EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
 	opts.lobby_id = lobby_id
-	var ret := EOS.Lobby.LobbyInterface.copy_lobby_details(opts)
+	var ret := EOS.Lobby.LobbyInterface.copy_lobby_details_handle(opts)
 	if not EOS.is_success(ret.result_code):
 		return null
 	return ret.lobby_details

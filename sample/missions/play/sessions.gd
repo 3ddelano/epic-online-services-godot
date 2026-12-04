@@ -62,9 +62,9 @@ func _set_status() -> void:
 	if not _in_session:
 		label.text = "Not in a session."
 		return
-	var opts := EOS.Sessions.CopyActiveSessionDetailsOptions.new()
+	var opts := EOS.Sessions.CopyActiveSessionHandleOptions.new()
 	opts.session_name = SESSION_NAME
-	var ret := EOS.Sessions.SessionsInterface.copy_active_session_details(opts)
+	var ret := EOS.Sessions.SessionsInterface.copy_active_session_handle(opts)
 	var active: EOSGActiveSession = ret.get("active_session")
 	var info: Dictionary = active.copy_info().info if active else {}
 	if info.is_empty():

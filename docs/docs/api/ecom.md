@@ -773,5 +773,5 @@ C#: `Transaction`. Released with [EOS_Ecom_Transaction_Release](https://dev.epic
 | Method | SDK |
 | --- | --- |
 | `copy_entitlement_by_index(entitlement_index: int) -> Dictionary` | [EOS_Ecom_Transaction_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-copy-entitlement-by-index) |
-| `get_entitlement_count() -> int` | [EOS_Ecom_Transaction_GetEntitlementsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-entitlements-count) |
-| `get_id() -> String` | [EOS_Ecom_Transaction_GetTransactionId](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-transaction-id) |
+| `get_entitlements_count() -> int` | [EOS_Ecom_Transaction_GetEntitlementsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-entitlements-count) |
+| `get_transaction_id() -> String` | [EOS_Ecom_Transaction_GetTransactionId](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-transaction-id) |

@@ -44,17 +44,17 @@ SDK: [EOS_ESessionAttributeAdvertisementType](https://dev.epicgames.com/docs/api
 
 ## Functions
 
-### copy_active_session_details
+### copy_active_session_handle
 
 ```gdscript
-EOS.Sessions.SessionsInterface.copy_active_session_details(options: CopyActiveSessionDetailsOptions) -> Dictionary
+EOS.Sessions.SessionsInterface.copy_active_session_handle(options: CopyActiveSessionHandleOptions) -> Dictionary
 ```
 
-C#: `Sessions.SessionsInterface.CopyActiveSessionDetails` returns `CopyActiveSessionDetailsResult`.
+C#: `Sessions.SessionsInterface.CopyActiveSessionHandle` returns `CopyActiveSessionHandleResult`.
 
 SDK: [EOS_Sessions_CopyActiveSessionHandle](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-active-session-handle)
 
-Options: `CopyActiveSessionDetailsOptions` ([EOS_Sessions_CopyActiveSessionHandleOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-active-session-handle-options))
+Options: `CopyActiveSessionHandleOptions` ([EOS_Sessions_CopyActiveSessionHandleOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-active-session-handle-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -67,17 +67,17 @@ Returns:
 | `result_code` | Result |
 | `active_session` | EOSGActiveSession |
 
-### copy_session_details_by_invite_id
+### copy_session_handle_by_invite_id
 
 ```gdscript
-EOS.Sessions.SessionsInterface.copy_session_details_by_invite_id(options: CopySessionDetailsByInviteIdOptions) -> Dictionary
+EOS.Sessions.SessionsInterface.copy_session_handle_by_invite_id(options: CopySessionHandleByInviteIdOptions) -> Dictionary
 ```
 
-C#: `Sessions.SessionsInterface.CopySessionDetailsByInviteId` returns `CopySessionDetailsByInviteIdResult`.
+C#: `Sessions.SessionsInterface.CopySessionHandleByInviteId` returns `CopySessionHandleByInviteIdResult`.
 
 SDK: [EOS_Sessions_CopySessionHandleByInviteId](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-by-invite-id)
 
-Options: `CopySessionDetailsByInviteIdOptions` ([EOS_Sessions_CopySessionHandleByInviteIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-invite-id-options))
+Options: `CopySessionHandleByInviteIdOptions` ([EOS_Sessions_CopySessionHandleByInviteIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-invite-id-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -90,17 +90,17 @@ Returns:
 | `result_code` | Result |
 | `session_details` | EOSGSessionDetails |
 
-### copy_session_details_by_ui_event_id
+### copy_session_handle_by_ui_event_id
 
 ```gdscript
-EOS.Sessions.SessionsInterface.copy_session_details_by_ui_event_id(options: CopySessionDetailsByUiEventIdOptions) -> Dictionary
+EOS.Sessions.SessionsInterface.copy_session_handle_by_ui_event_id(options: CopySessionHandleByUiEventIdOptions) -> Dictionary
 ```
 
-C#: `Sessions.SessionsInterface.CopySessionDetailsByUiEventId` returns `CopySessionDetailsByUiEventIdResult`.
+C#: `Sessions.SessionsInterface.CopySessionHandleByUiEventId` returns `CopySessionHandleByUiEventIdResult`.
 
 SDK: [EOS_Sessions_CopySessionHandleByUiEventId](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-by-ui-event-id)
 
-Options: `CopySessionDetailsByUiEventIdOptions` ([EOS_Sessions_CopySessionHandleByUiEventIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-ui-event-id-options))
+Options: `CopySessionHandleByUiEventIdOptions` ([EOS_Sessions_CopySessionHandleByUiEventIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-ui-event-id-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -113,17 +113,17 @@ Returns:
 | `result_code` | Result |
 | `session_details` | EOSGSessionDetails |
 
-### copy_session_details_for_presence
+### copy_session_handle_for_presence
 
 ```gdscript
-EOS.Sessions.SessionsInterface.copy_session_details_for_presence(options: CopySessionDetailsForPresenceOptions) -> Dictionary
+EOS.Sessions.SessionsInterface.copy_session_handle_for_presence(options: CopySessionHandleForPresenceOptions) -> Dictionary
 ```
 
-C#: `Sessions.SessionsInterface.CopySessionDetailsForPresence` returns `CopySessionDetailsForPresenceResult`.
+C#: `Sessions.SessionsInterface.CopySessionHandleForPresence` returns `CopySessionHandleForPresenceResult`.
 
 SDK: [EOS_Sessions_CopySessionHandleForPresence](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-for-presence)
 
-Options: `CopySessionDetailsForPresenceOptions` ([EOS_Sessions_CopySessionHandleForPresenceOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-for-presence-options))
+Options: `CopySessionHandleForPresenceOptions` ([EOS_Sessions_CopySessionHandleForPresenceOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-for-presence-options))
 
 | Field | Type | Notes |
 | --- | --- | --- |

@@ -3,7 +3,7 @@
 
 using namespace godot;
 
-Dictionary IEOS::lobby_interface_copy_lobby_details(Ref<RefCounted> p_options) {
+Dictionary IEOS::lobby_interface_copy_lobby_details_handle(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -23,7 +23,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details(Ref<RefCounted> p_options) {
     return ret;
 }
 
-Dictionary IEOS::lobby_interface_copy_lobby_details_by_invite_id(Ref<RefCounted> p_options) {
+Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_invite_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
@@ -41,7 +41,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details_by_invite_id(Ref<RefCounted>
     return ret;
 }
 
-Dictionary IEOS::lobby_interface_copy_lobby_details_by_ui_event_id(Ref<RefCounted> p_options) {
+Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_ui_event_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions options;
     memset(&options, 0, sizeof(options));

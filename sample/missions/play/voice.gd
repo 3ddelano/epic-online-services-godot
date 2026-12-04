@@ -187,9 +187,9 @@ func _on_member_status(data: Dictionary) -> void:
 func _on_invite_received(data: Dictionary) -> void:
 	if _lobby_id != "":
 		return
-	var copy_opts := EOS.Lobby.CopyLobbyDetailsByInviteIdOptions.new()
+	var copy_opts := EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions.new()
 	copy_opts.invite_id = data.invite_id
-	var copy_ret := EOS.Lobby.LobbyInterface.copy_lobby_details_by_invite_id(copy_opts)
+	var copy_ret := EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(copy_opts)
 	if not ok(copy_ret) or copy_ret.lobby_details.copy_info().lobby_details.bucket_id != BUCKET:
 		return
 	_invite_id = data.invite_id
@@ -204,10 +204,10 @@ func _join() -> void:
 		return
 	waiting("join", "Joining")
 	#region join
-	var copy_opts := EOS.Lobby.CopyLobbyDetailsByInviteIdOptions.new()
+	var copy_opts := EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions.new()
 	copy_opts.invite_id = _invite_id
 	var opts := EOS.Lobby.JoinLobbyOptions.new()
-	opts.lobby_details = EOS.Lobby.LobbyInterface.copy_lobby_details_by_invite_id(copy_opts).lobby_details
+	opts.lobby_details = EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(copy_opts).lobby_details
 	opts.presence_enabled = false
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.join_lobby(opts), "join_lobby").completed
 	var room_opts := EOS.Lobby.GetRtcRoomNameOptions.new()
