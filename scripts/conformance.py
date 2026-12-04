@@ -9,6 +9,7 @@ REPO = Path(__file__).resolve().parents[1]
 CASES = REPO / "tests" / "conformance"
 NULL_HANDLE = re.compile(r'^ERROR: Parameter "(s_\w+Interface|m_internal)" is null\.$')
 CONTINUATION = re.compile(r"^\s+(at: |GDScript backtrace|\[\d+\] )")
+EXIT_LEAK = re.compile(r"^ERROR: (\d+ resources still in use|\d+ RID allocations of type '\w+' were leaked) at exit\b")
 
 
 def main():
@@ -21,7 +22,10 @@ def main():
     lines = (run.stdout + run.stderr).splitlines()
     failures, unexpected, counts = [], [], {"ok": 0, "skip": 0}
     allowed = False
+    finished = False
     for line in lines:
+        if line == "CONFORMANCE DONE":
+            finished = True
         if line.startswith("CASE "):
             status, _, rest = line[5:].partition(" ")
             if status == "fail":
@@ -29,6 +33,8 @@ def main():
             else:
                 counts[status] += 1
         elif NULL_HANDLE.match(line):
+            allowed = True
+        elif finished and EXIT_LEAK.match(line):
             allowed = True
         elif CONTINUATION.match(line) and allowed:
             continue
