@@ -8,6 +8,10 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Android exports
+
+The plugin now sets up Android exports itself (see [Initialization on Android](/docs/topics/initialization#initialization-on-android)). If you added the EOS SDK to `res://android/build` by hand for an older version, delete the `res://android` folder, install the Android build template again, and set **Client ID** under **Epic Online Services** in your Android export preset.
+
 ### EOS SDK 1.20.1.2
 
 The plugin now ships EOS SDK 1.20.1.2. Changes to existing APIs:

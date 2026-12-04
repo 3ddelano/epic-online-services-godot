@@ -18,6 +18,8 @@ To run the sample project which showcases most of the EOS features, follow these
 
 5. Finally open the `./sample` folder in Godot.
 
+To run the sample on a phone, add `.env` to the export preset's include filter (in the **Resources** tab), so the credentials are packed into the app. For Android, also install the Android build template and set the **Client ID**, as described in [Initialization on Android](/docs/topics/initialization#initialization-on-android). Only do this for development builds; anyone with the app can read the packed `.env`.
+
 ## Using the sample
 
 The sample is a playground of short missions, grouped into chapters in the sidebar: Get connected, Friends, Play together, Progress, Save & content, Store, Keep it safe and Run your game. Each mission is a few steps that call the plugin for real. A step is marked done when the SDK's result or notification arrives, and the code panel under the steps shows the GDScript that ran.
