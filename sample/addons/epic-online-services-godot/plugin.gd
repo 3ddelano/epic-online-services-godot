@@ -7,10 +7,28 @@ extends EditorPlugin
 var _export_plugin = preload("res://addons/epic-online-services-godot/export_plugin.gd").new()
 var _android_export_plugin = preload("res://addons/epic-online-services-godot/android_export_plugin.gd").new()
 
+const _CREDENTIAL_SETTINGS: Array[String] = ["product_name", "product_version", "product_id", "sandbox_id", "deployment_id", "client_id", "client_secret", "encryption_key"]
+const _SECRET_CREDENTIAL_SETTINGS: Array[String] = ["client_secret", "encryption_key"]
+
 
 func _enter_tree():
 	add_export_plugin(_export_plugin)
 	add_export_plugin(_android_export_plugin)
+	_add_credential_settings()
+
+
+func _add_credential_settings() -> void:
+	for key in _CREDENTIAL_SETTINGS:
+		var setting_name := "eosg/credentials/" + key
+		if not ProjectSettings.has_setting(setting_name):
+			ProjectSettings.set_setting(setting_name, "")
+		ProjectSettings.set_initial_value(setting_name, "")
+		ProjectSettings.set_as_basic(setting_name, true)
+		ProjectSettings.add_property_info({
+			name = setting_name,
+			type = TYPE_STRING,
+			hint = PROPERTY_HINT_PASSWORD if key in _SECRET_CREDENTIAL_SETTINGS else PROPERTY_HINT_NONE,
+		})
 
 
 func _exit_tree():

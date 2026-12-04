@@ -568,6 +568,7 @@ const EOS.Version.MINOR_VERSION: int = 20
 const EOS.Version.PATCH_VERSION: int = 1
 const EOS.Version.PRODUCT_IDENTIFIER: String = "Epic Online Services SDK"
 const EOS.Version.PRODUCT_NAME: String = "Epic Online Services SDK"
+const HCredentials.PROJECT_SETTINGS_PREFIX: String = "eosg/credentials/"
 const android_export_plugin.gd.CLIENT_ID_OPTION: String = "epic_online_services/client_id"
 const android_export_plugin.gd.DEPENDENCIES: PackedStringArray = PackedStringArray("androidx.appcompat:appcompat:1.5.1", "androidx.constraintlayout:constraintlayout:2.1.4", "androidx.security:security-crypto:1.0.0", "androidx.browser:browser:1.4.0", "androidx.webkit:webkit:1.7.0")
 const android_export_plugin.gd.DESUGAR_LIBRARY: String = "com.android.tools:desugar_jdk_libs:2.0.3"
@@ -2037,7 +2038,7 @@ func heos/hplatform.gd.initialize_async(opts: RefCounted) -> EOS.Result
 func heos/hplatform.gd.is_anticheat_client_available() -> bool
 func heos/hplatform.gd.is_ready() -> bool
 func heos/hplatform.gd.set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
-func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials) -> bool
+func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials = null) -> bool
 func heos/hpresence.gd.get_presence_async(epic_account_id: String) -> HPresenceInfo
 func heos/hpresence.gd.remove_data_async(keys: PackedStringArray) -> bool
 func heos/hpresence.gd.set_data_async(data: Dictionary) -> bool
@@ -2613,6 +2614,7 @@ static func EOS.print_result(p_result: Variant) -> void
 static func EOS.result_str(p_result: Variant) -> String
 static func EOS.wait(request: EOSGRequest) -> Dictionary
 static func EOSGMultiplayerPeer.get_local_user_id() -> String
+static func HCredentials.from_project_settings() -> HCredentials
 static func HLeaderboardRecord.from_record(p_leaderboard_id: String, record: Dictionary) -> HLeaderboardRecord
 static func HLeaderboardUserScore.from_user_score(p_leaderboard_id: String, p_stat_name: String, user_score: Dictionary) -> HLeaderboardUserScore
 static func HLobby.make_attribute(key: String, value: Variant, visibility: Variant = 0) -> Dictionary

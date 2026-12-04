@@ -1,6 +1,11 @@
-## Credentials required by Epic Online Services. Get these values from the [url=https://dev.epicgames.com/portal/en-US/]Dev Portal[/url]
+## Credentials required by Epic Online Services. Get these values from the [url=https://dev.epicgames.com/portal/en-US/]Dev Portal[/url].[br]
+## [method HPlatform.setup_eos_async] reads them from the [code]eosg/credentials/*[/code] Project Settings when no [HCredentials] is passed. See [method from_project_settings]
 class_name HCredentials
 extends BaseClass
+
+
+## The Project Settings section the plugin adds the credentials to, one setting per member, like [code]eosg/credentials/product_id[/code]
+const PROJECT_SETTINGS_PREFIX := "eosg/credentials/"
 
 
 func _init() -> void:
@@ -30,3 +35,19 @@ var client_secret: String
 
 ## (Optional) 256-bit Encryption Key for file encryption in hexadecimal format (64 hex characters)
 var encryption_key: String
+
+
+## Returns the credentials stored in the [code]eosg/credentials/*[/code] Project Settings.[br]
+## An empty product name uses [code]application/config/name[/code], and an empty product version uses [code]application/config/version[/code], or [code]"1.0"[/code] when that is empty too.[br]
+## Project Settings are exported with the game, so the client secret and encryption key end up in the exported game, as they do when set in a script.
+static func from_project_settings() -> HCredentials:
+	var creds := HCredentials.new()
+	for key: String in ["product_name", "product_version", "product_id", "sandbox_id", "deployment_id", "client_id", "client_secret", "encryption_key"]:
+		creds.set(key, str(ProjectSettings.get_setting(PROJECT_SETTINGS_PREFIX + key, "")).strip_edges())
+	if not creds.product_name:
+		creds.product_name = str(ProjectSettings.get_setting("application/config/name", ""))
+	if not creds.product_version:
+		creds.product_version = str(ProjectSettings.get_setting("application/config/version", ""))
+	if not creds.product_version:
+		creds.product_version = "1.0"
+	return creds
