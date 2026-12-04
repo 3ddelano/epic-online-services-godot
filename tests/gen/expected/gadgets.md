@@ -45,3 +45,5 @@ EOS.Gadgets.GadgetsInterface.set_level(level: GadgetLevel) -> Result
 C#: `Gadgets.GadgetsInterface.SetLevel` returns `Result`.
 
 SDK: [EOS_Gadgets_SetLevel](https://dev.epicgames.com/docs/api-ref/functions/eos-gadgets-set-level)
+
+Takes effect on the next frame.

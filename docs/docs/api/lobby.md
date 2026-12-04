@@ -81,6 +81,8 @@ C#: `Lobby.LobbyInterface.AddNotifyLobbyInviteReceived` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received)
 
+An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call query_invites after sign-in.
+
 ### add_notify_lobby_invite_rejected
 
 ```gdscript
@@ -646,6 +648,8 @@ C#: `Lobby.LobbyInterface.QueryInvites` returns `Request<QueryInvitesResult>`.
 
 SDK: [EOS_Lobby_QueryInvites](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-query-invites)
 
+Call after sign-in: invites sent before it or within about 0.25 s of it are stored without emitting lobby_interface_lobby_invite_received.
+
 Options: `QueryInvitesOptions` ([EOS_Lobby_QueryInvitesOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-query-invites-options))
 
 | Field | Type | Notes |
@@ -903,6 +907,8 @@ Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterfa
 Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received)
+
+An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call query_invites after sign-in.
 
 Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_received"]`.
 

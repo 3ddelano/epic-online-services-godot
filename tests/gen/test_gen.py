@@ -96,6 +96,16 @@ class SpecErrorTest(unittest.TestCase):
     def test_unknown_key(self):
         self.assertSpecError("GetWidgetCount = {}", "GetWidgetCount = { colour = 1 }", "unknown keys ['colour']")
 
+    def test_note_must_be_one_line(self):
+        self.assertSpecError("GetWidgetCount = {}", 'GetWidgetCount = { note = "" }', "note must be one non-empty line")
+        self.assertSpecError("GetWidgetCount = {}", 'GetWidgetCount = { note = "a\\nb" }', "note must be one non-empty line")
+
+    def test_note_only_applies_to_interface_functions(self):
+        self.assertSpecError("GetPartCount = {}", 'GetPartCount = { note = "Counts parts." }', "note only applies to interface functions")
+
+    def test_docs_must_name_fields(self):
+        self.assertSpecError('CreateWidget = { optional = ["Name"] }', 'CreateWidget = { docs = "Makes a widget." }', "use note for the function")
+
     def test_optional_must_be_a_string_or_id(self):
         self.assertSpecError('CreateWidget = { optional = ["Name"] }', 'CreateWidget = { optional = ["Shape"] }', "optional 'Shape' is not")
 

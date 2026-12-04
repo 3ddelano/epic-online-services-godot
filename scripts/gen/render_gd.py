@@ -133,7 +133,7 @@ def _reference(c_name, kind, indent):
 
 
 def _interface_function(function):
-    lines = [_reference(function.eos_function, "functions", "\t\t")]
+    lines = [_reference(function.eos_function, "functions", "\t\t"), *_doc_lines((function.note,) if function.note else (), "\t\t")]
     if function.kind == "transfer":
         lines.append(f"\t\t## The returned request emits {_signals(function)} during the transfer, then [signal EOSGRequest.completed] once with the result.")
     if function.snapshot:

@@ -2515,6 +2515,7 @@ class Lobby:
 			return IEOS.lobby_interface_add_notify_lobby_invite_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received]EOS_Lobby_AddNotifyLobbyInviteReceived[/url].
+		## An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call query_invites after sign-in.
 		static func add_notify_lobby_invite_received(options: AddNotifyLobbyInviteReceivedOptions = AddNotifyLobbyInviteReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_invite_received(options)
 
@@ -2623,6 +2624,7 @@ class Lobby:
 			return IEOS.lobby_interface_promote_member(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-query-invites]EOS_Lobby_QueryInvites[/url].
+		## Call after sign-in: invites sent before it or within about 0.25 s of it are stored without emitting lobby_interface_lobby_invite_received.
 		static func query_invites(options: QueryInvitesOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_query_invites(options)
 
@@ -5050,6 +5052,7 @@ class RTCAudio:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_render(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send]EOS_RTCAudio_AddNotifyAudioBeforeSend[/url].
+		## Fires only for audio captured from an input device while someone else is in the room. Audio passed to send_audio does not trigger it.
 		static func add_notify_audio_before_send(options: AddNotifyAudioBeforeSendOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_send(options)
 

@@ -5,7 +5,7 @@ enums = ["EOS_EWidgetShape"]
 AttributeType = "EOS_EWidgetAttributeType"
 
 [functions]
-AddNotifyWidgetChanged = {}
+AddNotifyWidgetChanged = { note = "Fires only for widgets that change shape." }
 AddNotifyWidgetDeleted = { platform = true, callback_skip = ["Report"] }
 CopyWidgetByIndex = {}
 CopyWidgetDetailsHandle = {}

@@ -8,4 +8,4 @@ MAJOR = "EOS_GADGETS_MAJOR"
 
 [functions]
 GetVendor = {}
-SetLevel = {}
+SetLevel = { note = "Takes effect on the next frame." }
