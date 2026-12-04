@@ -30,8 +30,9 @@ func _ready() -> void:
 
 #region Public methods
 
-## Returns an [Array] of user info [Dictionary] representing all the user's friends
-## See [HAuth.get_user_info_async] for the return type of user info
+## Returns an [Array] of user info [Dictionary] representing all the user's friends, in the SDK's friend order.
+## The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
+## See [method HAuth.get_user_info_async] for the return type of user info
 func get_friends_async() -> Array:
 	_log.debug("Getting friends...")
 
@@ -46,13 +47,21 @@ func get_friends_async() -> Array:
 	var get_count_opts = EOS.Friends.GetFriendsCountOptions.new()
 	var friends_count: int = EOS.Friends.FriendsInterface.get_friends_count(get_count_opts)
 
-	var user_infos = []
+	var friend_ids: Array[String] = []
+	var requests: Array[EOSGRequest] = []
 	for i: int in friends_count:
 		var opts = EOS.Friends.GetFriendAtIndexOptions.new()
 		opts.index = i
 
-		var friend_epic_account_id = EOS.Friends.FriendsInterface.get_friend_at_index(opts)
-		var user_info_ret: Dictionary = await HAuth._get_user_info_async(friend_epic_account_id)
+		var friend_epic_account_id: String = EOS.Friends.FriendsInterface.get_friend_at_index(opts)
+		friend_ids.append(friend_epic_account_id)
+		requests.append(HAuth._query_user_info(friend_epic_account_id))
+
+	var user_infos = []
+	for i: int in requests.size():
+		var request: EOSGRequest = requests[i]
+		var query_ret: Dictionary = request.get_result() if request.is_done() else await request.completed
+		var user_info_ret: Dictionary = HAuth._copy_user_info(query_ret, friend_ids[i])
 		if user_info_ret.user_info:
 			user_infos.append(user_info_ret.user_info)
 	HUtil._report_result(self, "HFriends.get_friends_async", EOS.Result.Success)

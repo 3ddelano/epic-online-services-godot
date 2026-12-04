@@ -476,14 +476,22 @@ func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: 
 
 
 func _get_user_info_async(p_epic_account_id: String) -> Dictionary:
+	var ret: Dictionary = await _query_user_info(p_epic_account_id).completed
+	return _copy_user_info(ret, p_epic_account_id)
+
+
+func _query_user_info(p_epic_account_id: String) -> EOSGRequest:
 	_log.verbose("Querying user info: epic_account_id=%s" % p_epic_account_id)
 	var query_opts = EOS.UserInfo.QueryUserInfoOptions.new()
 	query_opts.local_user_id = epic_account_id
 	query_opts.target_user_id = p_epic_account_id
-	var ret: Dictionary = await EOS.UserInfo.UserInfoInterface.query_user_info(query_opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to query user info: result_code=%s" % EOS.result_str(ret))
-		return {result_code = ret.result_code, user_info = {}}
+	return EOS.UserInfo.UserInfoInterface.query_user_info(query_opts)
+
+
+func _copy_user_info(query_ret: Dictionary, p_epic_account_id: String) -> Dictionary:
+	if not EOS.is_success(query_ret):
+		_log.error("Failed to query user info: result_code=%s" % EOS.result_str(query_ret))
+		return {result_code = query_ret.result_code, user_info = {}}
 	
 	var copy_opts = EOS.UserInfo.CopyUserInfoOptions.new()
 	copy_opts.local_user_id = epic_account_id
