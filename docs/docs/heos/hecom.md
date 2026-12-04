@@ -7,7 +7,7 @@ sidebar_position: 13
 
 Autoload, defined in `heos/hecom.gd`, extends `Node`. Generated from the script's `##` comments.
 
-Autoload that checks what the local user owns in the Epic Games Store, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login.
+Autoload that lists the offers of the Epic Games Store, checks what the local user owns, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login.
 
 ## Properties
 
@@ -20,6 +20,14 @@ var last_result: EOS.Result = EOS.Result.Success
 Read-only. Result of the last call on HEcom that talked to EOS: `EOS.Result.Success` when it worked
 
 ## Methods
+
+### get_offers_async {#get_offers_async}
+
+```gdscript
+func get_offers_async() -> Array[HOffer]
+```
+
+Returns the offers of the game in the Epic Games Store as [`HOffer`](./hoffer.md) objects, with their titles, prices, discounts and purchase limits, or an empty `Array` on failure. Pass an offer's [`HOffer.offer_id`](./hoffer.md#offer_id) to [`checkout_async()`](#checkout_async) to buy it.<br /> Ecom needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
 
 ### owns_async {#owns_async}
 

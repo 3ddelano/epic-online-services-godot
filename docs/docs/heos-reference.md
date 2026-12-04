@@ -22,7 +22,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | [HPresence](./heos/hpresence.md) | Autoload that sets the local user's presence (status, rich text and custom data) and reads the presence of their friends. Needs an Epic account login. |
 | [HStorage](./heos/hstorage.md) | Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files.<br /> It needs a platform created with an encryption key ([`HCredentials.encryption_key`](./heos/hcredentials.md#encryption_key)). Without one the SDK provides no storage, and every call fails with `EOS.Result.NotConfigured`. |
 | [HMultiplayer](./heos/hmultiplayer.md) | Autoload that hosts, joins and leaves multiplayer games with the same calls over Godot's ENet or over EOS P2P (an EOS lobby and `EOSGMultiplayerPeer`), picked by the `eosg/multiplayer/transport` Project Setting. |
-| [HEcom](./heos/hecom.md) | Autoload that checks what the local user owns in the Epic Games Store, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login. |
+| [HEcom](./heos/hecom.md) | Autoload that lists the offers of the Epic Games Store, checks what the local user owns, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login. |
 | [HUI](./heos/hui.md) | Autoload for the Epic social overlay: opens and hides the friends list, reports when the overlay opens or closes, and sets the key that toggles it and where its notifications appear. The overlay runs on Windows with the Epic Games Launcher; opening the friends list needs an Epic account login. |
 
 ## Classes
@@ -41,6 +41,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | [HLobbyMember](./heos/hlobbymember.md) | A high-level lobby member wrapper for EOSG |
 | [HLog](./heos/hlog.md) | Used for logging by HEOS classes |
 | [HLogMessage](./heos/hlogmessage.md) | A log message from the EOS SDK, emitted by [`HPlatform.log_msg`](./heos/hplatform.md#log_msg) |
+| [HOffer](./heos/hoffer.md) | An offer in the Epic Games Store that the local user can buy, returned by [`HEcom.get_offers_async()`](./heos/hecom.md#get_offers_async) |
 | [HP2PPacketQueueInfo](./heos/hp2ppacketqueueinfo.md) | The P2P packet queue sizes, returned by `HP2P.get_packet_queue_info` |
 | [HP2PPortRange](./heos/hp2pportrange.md) | The P2P port range, returned by `HP2P.get_port_range` |
 | [HPresenceInfo](./heos/hpresenceinfo.md) | A user's presence, returned by `HPresence.get_presence_async` |

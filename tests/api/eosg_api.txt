@@ -523,6 +523,7 @@ class HLobbyMember extends BaseClass
 class HLog extends RefCounted
 class HLog.HEOSLogger extends RefCounted
 class HLogMessage extends BaseClass
+class HOffer extends BaseClass
 class HP2PPacketQueueInfo extends BaseClass
 class HP2PPortRange extends BaseClass
 class HPresenceInfo extends BaseClass
@@ -1576,6 +1577,9 @@ func HLog.HEOSLogger.error(msg: String) -> void
 func HLog.HEOSLogger.info(msg: String) -> void
 func HLog.HEOSLogger.verbose(msg: String) -> void
 func HLog.HEOSLogger.warn(msg: String) -> void
+func HOffer.get_original_price() -> float
+func HOffer.get_price() -> float
+func HOffer.get_price_text() -> String
 func HSession.destroy_async() -> bool
 func HSession.end_async() -> bool
 func HSession.get_attribute(key: String) -> Dictionary
@@ -2064,6 +2068,7 @@ func heos/hauth.gd.login_persistent_auth_async() -> bool
 func heos/hauth.gd.logout_async() -> bool
 func heos/hecom.gd.checkout_async(offer_ids: PackedStringArray) -> bool
 func heos/hecom.gd.get_entitlements_async(include_redeemed: bool = false, entitlement_names: PackedStringArray = null) -> Array
+func heos/hecom.gd.get_offers_async() -> Array
 func heos/hecom.gd.owns_async(item_ids: PackedStringArray) -> Array
 func heos/hecom.gd.owns_item_async(item_id: String) -> bool
 func heos/hecom.gd.redeem_entitlements_async(entitlement_ids: PackedStringArray) -> bool
@@ -2730,6 +2735,7 @@ static func HLeaderboardRecord.from_record(p_leaderboard_id: String, record: Dic
 static func HLeaderboardUserScore.from_user_score(p_leaderboard_id: String, p_stat_name: String, user_score: Dictionary) -> HLeaderboardUserScore
 static func HLobby.make_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = 0) -> Dictionary
 static func HLog.logger(clazz_name: String) -> RefCounted
+static func HOffer.from_offer(offer: Dictionary) -> HOffer
 static func HP2PPacketQueueInfo.from_packet_queue_info(info: Dictionary) -> HP2PPacketQueueInfo
 static func HPresenceInfo.from_presence(presence: Dictionary) -> HPresenceInfo
 static func HStat.from_stat(p_product_user_id: String, stat: Dictionary) -> HStat
@@ -3579,6 +3585,19 @@ var HLog.HEOSLogger.clazz_name: String
 var HLogMessage.category: String
 var HLogMessage.level: EOS.Logging.LogLevel
 var HLogMessage.message: String
+var HOffer.available_for_purchase: bool
+var HOffer.currency_code: String
+var HOffer.decimal_point: int
+var HOffer.description: String
+var HOffer.discount_percentage: int
+var HOffer.expiration_timestamp: int
+var HOffer.long_description: String
+var HOffer.offer_id: String
+var HOffer.original_price: int
+var HOffer.price: int
+var HOffer.price_result: EOS.Result
+var HOffer.purchase_limit: int
+var HOffer.title: String
 var HP2PPacketQueueInfo.incoming_packet_queue_current_packet_count: int
 var HP2PPacketQueueInfo.incoming_packet_queue_current_size_bytes: int
 var HP2PPacketQueueInfo.incoming_packet_queue_max_size_bytes: int
