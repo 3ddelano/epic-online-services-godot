@@ -20,7 +20,7 @@ ARG_KINDS = ("int32", "uint32", "product_user_id", "epic_account_id")
 VARIANT_KINDS = {"EOS_AntiCheatCommon_Vec3f": "vec3f", "EOS_AntiCheatCommon_Quat": "quat"}
 GODOT_TYPES = {"string": "String", "bool": "bool", "result": "Result", "product_user_id": "String", "epic_account_id": "String",
                "anticheat_handle": "String", "union": "String", "vec3f": "Vector3", "quat": "Quaternion", "float": "float", "double": "float",
-               **{k: "int" for k in NUMBERS if k not in ("float", "double")}, "bytes": "PackedByteArray", "struct": "Dictionary",
+               **{k: "int" for k in NUMBERS if k not in ("float", "double")}, "bytes": "PackedByteArray", "struct": "Dictionary", "samples": "PackedInt32Array",
                "variant": "Variant", "upload": "PackedByteArray", **{k: "Array" for k in ("string_array", "struct_array", "product_user_id_array", "uint32_array")}}
 
 
@@ -68,6 +68,9 @@ DEPRECATED = re.compile(r"^DEPRECATED!|\bThis API is deprecated\b")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
 STRING_LITERAL = re.compile(r'"[^"\\]*"')
+SAMPLE_TYPES = ("int16_t*", "const int16_t*")
+SAMPLE_CHANNELS = "Channels"
+SNAPSHOT_COUNT = re.compile(r"Get(\w+)Count")
 MANUAL_CLASS = re.compile(r"class (\w+)\b")
 MANUAL_FUNCTION = re.compile(r"\tstatic func (\w+)\(")
 MANUAL_DOC = re.compile(r"\t##")
@@ -133,6 +136,8 @@ class ElementField:
     default_constant: int | None = None
     nullable: bool = False
     variant: VariantUnion | None = None
+    count: str | None = None
+    channels: str | None = None
 
 
 @dataclass(frozen=True)
@@ -163,6 +168,24 @@ class StructField:
     fields: tuple = ()
     variant: VariantUnion | None = None
     converter: str | None = None
+    channels: str | None = None
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    key: str
+    count: str
+    count_short: str
+    count_type: str
+    count_options: str
+    count_api_version: str
+    copy: str
+    copy_short: str
+    copy_options: str
+    copy_api_version: str
+    index: str
+    struct: str
+    converter: str
 
 
 @dataclass(frozen=True)
@@ -253,6 +276,7 @@ class Function:
     platform: bool = False
     free: bool = False
     chunks: tuple = ()
+    snapshot: Snapshot | None = None
 
     @property
     def return_kind(self):
@@ -500,6 +524,19 @@ def _counted_structs(sdk, fields):
     return {f.name for i, f in enumerate(fields) if _struct_pointer(sdk, f.type) and counted(i)}
 
 
+def _sample_buffers(fields, where):
+    by_name = {f.name: f for f in fields}
+    found = {}
+    for field in fields:
+        if field.type not in SAMPLE_TYPES:
+            continue
+        count, channels = by_name.get(f"{field.name}Count"), by_name.get(SAMPLE_CHANNELS)
+        if not count or not channels or count.type != "uint32_t" or channels.type != "uint32_t":
+            raise SpecError(f"{where}.{field.name}: expected int16_t samples next to a uint32_t {field.name}Count and a uint32_t {SAMPLE_CHANNELS} field")
+        found[field.name] = (count.name, channels.name)
+    return found
+
+
 def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where="", explicit=False):
     optional, defaults, nullable, skip = nested or ((), {}, (), ())
     fields = []
@@ -508,8 +545,16 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where="", e
     if unknown:
         raise SpecError(f"{where}: skip {unknown} are not fields of {struct_name}")
     unions = _variant_unions(sdk, struct.fields, struct_name, explicit)
+    samples = _sample_buffers(struct.fields, struct_name)
+    counted = {count for count, _ in samples.values()}
     for field in _without_tags(struct.fields, unions):
         if field.name in SKIPPED_OPTION_FIELDS or field.name in skip or (field.name.startswith("Reserved") and field.type == "void*"):
+            continue
+        if field.name in counted:
+            continue
+        if field.name in samples:
+            count, channels = samples[field.name]
+            fields.append(ElementField(field.name, "samples", snake(field.name), count=count, channels=channels))
             continue
         if field.name in unions:
             fields.append(ElementField(field.name, "variant", snake(field.name), variant=unions[field.name]))
@@ -537,7 +582,7 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where="", e
     for name in nullable:
         if name not in optional or by_name[name].type != "string":
             raise SpecError(f"{where}: nullable {name!r} is not an optional string field of {struct_name}")
-    fields = [ElementField(f.field, f.type, f.name, f.enum, f.field in optional, defaults.get(f.field), f.field in nullable, f.variant) for f in fields]
+    fields = [replace(f, optional=f.field in optional, default_constant=defaults.get(f.field), nullable=f.field in nullable) for f in fields]
     versioned = any(f.name == "ApiVersion" for f in struct.fields)
     return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields))
 
@@ -694,7 +739,7 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None, skip=(
     fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS and not f.name.endswith("_DEPRECATED") and f.name not in skip]
     paired, lengths = _pair_bytes(fields, info_name)
     fields = fields if lengths_kept else paired
-    element = lambda f: _struct_pointer(sdk, f.type)
+    element = lambda f: _struct_pointer(sdk, f.type, const=False)
     struct_arrays = _counted_structs(sdk, fields)
     is_array = lambda f: _kind(sdk, f.type, OUTPUT_ARRAY_KINDS, ARRAYS) or f.name in struct_arrays
     fields, counts = _pair_arrays(fields, is_array, info_name)
@@ -825,11 +870,16 @@ def _variant_field(field, unions):
 def _element_fields(sdk, struct_name, enums):
     struct = sdk.struct(struct_name)
     unions = _variant_unions(sdk, struct.fields, struct_name)
+    samples = _sample_buffers(struct.fields, struct_name)
     fields = [f for f in _without_tags(struct.fields, unions) if f.name not in SKIPPED_OPTION_FIELDS and not f.name.endswith("_DEPRECATED")]
     is_array = lambda f: _kind(sdk, f.type, OUTPUT_ARRAY_KINDS, ARRAYS) is not None
     fields, counts = _pair_arrays(fields, is_array, struct_name)
     result = []
-    for field in _ordered(fields, is_array):
+    for field in _ordered(fields, lambda f: is_array(f) or f.name in samples):
+        if field.name in samples:
+            count, channels = samples[field.name]
+            result.append(StructField(field.name, "samples", snake(field.name), count, channels=channels))
+            continue
         if is_array(field):
             result.append(StructField(field.name, _kind(sdk, field.type, OUTPUT_ARRAY_KINDS, ARRAYS), snake(field.name), counts[field.name].name))
             continue
@@ -912,7 +962,7 @@ class _Structs:
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
-                 "platform", "callback_skip")
+                 "platform", "callback_skip", "snapshot")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
                "enum", "result", "bool", "float", "variant", "vec3f", "quat", "string_array", "product_user_id_array", "uint32_array",
@@ -1030,6 +1080,11 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{where}: platform must be true or false, and only applies to AddNotify functions of an interface")
     if spec["callback_skip"] is not None and kind not in ("async", "notify", "transfer"):
         raise SpecError(f"{where}: callback_skip only applies to functions with a callback")
+    snapshot = None
+    if spec["snapshot"] is not None:
+        if kind != "async" or owner.is_handle:
+            raise SpecError(f"{where}: snapshot only applies to async functions of an interface")
+        snapshot = _snapshot(sdk, owner, spec["snapshot"], structs, f"{where}.snapshot")
     if kind == "notify" and (owner.is_handle or not name.startswith("AddNotify")):
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify* and to belong to an interface")
     options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
@@ -1083,6 +1138,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         extra_args=tuple(extra_args),
         platform=bool(spec["platform"]),
         chunks=chunks,
+        snapshot=snapshot,
     )
     if owner.is_handle:
         names = [p.name for p in function.params]
@@ -1090,6 +1146,35 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         if duplicates:
             raise SpecError(f"{where}: parameters {duplicates} appear more than once once nested structs are flattened")
     return function
+
+
+def _options_fields(sdk, declaration, where):
+    params = declaration.params
+    if len(params) < 2 or not OPTIONS_PARAM.fullmatch(params[1].type):
+        raise SpecError(f"{where}: {declaration.name} takes no Options struct")
+    struct_name = params[1].type[len("const "):-1]
+    return struct_name, [f for f in sdk.struct(struct_name).fields if f.name not in SKIPPED_OPTION_FIELDS]
+
+
+def _snapshot(sdk, owner, table, structs, where):
+    count_name, copy_name = _take(table, where, ("count", "copy"))
+    match = SNAPSHOT_COUNT.fullmatch(str(count_name))
+    if not match:
+        raise SpecError(f"{where}: count must name a Get<Items>Count function, whose <Items> names the result key")
+    iface_name = owner.eos_prefix.removeprefix("EOS_")
+    count = sdk.function(f"{owner.eos_prefix}_{count_name}")
+    count_options, count_fields = _options_fields(sdk, count, where)
+    if count.result not in COUNT_RESULTS or len(count.params) != 2 or count_fields:
+        raise SpecError(f"{where}: {count.name} must return a count and take an Options struct with no fields")
+    copy = sdk.function(f"{owner.eos_prefix}_{copy_name}")
+    copy_options, copy_fields = _options_fields(sdk, copy, where)
+    out = copy.params[-1].type
+    if (copy.result != "EOS_EResult" or len(copy.params) != 3 or not out.endswith("**") or out[:-2] not in sdk.structs
+            or len(copy_fields) != 1 or copy_fields[0].type != "uint32_t"):
+        raise SpecError(f"{where}: {copy.name} must copy one struct by a uint32_t index, its Options struct's only field")
+    return Snapshot(snake(match.group(1)), count.name, snake(count_name), count.result, count_options,
+                    _api_version(sdk, iface_name, count_options, "Options"), copy.name, snake(copy_name), copy_options,
+                    _api_version(sdk, iface_name, copy_options, "Options"), copy_fields[0].name, out[:-2], structs.use(out[:-2], release=True))
 
 
 def _param_options(options, where):

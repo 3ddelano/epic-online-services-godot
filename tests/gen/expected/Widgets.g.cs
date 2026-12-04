@@ -15,6 +15,12 @@ public static partial class Widgets
         Star = 16,
     }
 
+    public sealed class Port : Data
+    {
+        public Port(GDictionary raw) : base(raw) { }
+        public string PortName => GetString("port_name");
+    }
+
     public sealed class Settings : Data
     {
         public Settings(GDictionary raw) : base(raw) { }
@@ -32,6 +38,27 @@ public static partial class Widgets
         public Settings? Settings => GetStruct("settings", d => new Settings(d));
         public Variant Value => GetVariant("value");
         public string[] Tags => GetStrings("tags");
+    }
+
+    public sealed class SoundBuffer : Options
+    {
+        public SoundBuffer() : base("Widgets", "SoundBuffer") { }
+        internal SoundBuffer(GodotObject native) : base(native) { }
+        public int[] Frames { get => GetInts("frames"); set => Set("frames", value); }
+        public long SampleRate { get => GetLong("sample_rate"); set => Set("sample_rate", value); }
+        public long Channels { get => GetLong("channels"); set => Set("channels", value); }
+    }
+
+    public sealed class SoundBeforePlayInfo : Data
+    {
+        public SoundBeforePlayInfo(GDictionary raw) : base(raw) { }
+        public GDictionary Buffer => GetDictionary("buffer");
+    }
+
+    public sealed class AddNotifySoundBeforePlayOptions : Options
+    {
+        public AddNotifySoundBeforePlayOptions() : base("Widgets", "AddNotifySoundBeforePlayOptions") { }
+        internal AddNotifySoundBeforePlayOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class WidgetChangedInfo : Data
@@ -57,6 +84,19 @@ public static partial class Widgets
     {
         public AddNotifyWidgetDeletedOptions() : base("Widgets", "AddNotifyWidgetDeletedOptions") { }
         internal AddNotifyWidgetDeletedOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class CopyPortByIndexOptions : Options
+    {
+        public CopyPortByIndexOptions() : base("Widgets", "CopyPortByIndexOptions") { }
+        internal CopyPortByIndexOptions(GodotObject native) : base(native) { }
+        public long PortIndex { get => GetLong("port_index"); set => Set("port_index", value); }
+    }
+
+    public sealed class CopyPortByIndexResult : Data
+    {
+        public CopyPortByIndexResult(GDictionary raw) : base(raw) { }
+        public Port? Port => GetStruct("port", d => new Port(d));
     }
 
     public sealed class CopyWidgetByIndexOptions : Options
@@ -106,6 +146,12 @@ public static partial class Widgets
         public long RevisionCount => GetLong("revision_count");
     }
 
+    public sealed class GetPortsCountOptions : Options
+    {
+        public GetPortsCountOptions() : base("Widgets", "GetPortsCountOptions") { }
+        internal GetPortsCountOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class GetRoomNameOptions : Options
     {
         public GetRoomNameOptions() : base("Widgets", "GetRoomNameOptions") { }
@@ -152,6 +198,26 @@ public static partial class Widgets
         public string WidgetName => GetString("widget_name");
     }
 
+    public sealed class PlaySoundOptions : Options
+    {
+        public PlaySoundOptions() : base("Widgets", "PlaySoundOptions") { }
+        internal PlaySoundOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public SoundBuffer? Buffer { get => GetObject("buffer", o => new SoundBuffer(o)); set => SetObject("buffer", value); }
+    }
+
+    public sealed class QueryPortsOptions : Options
+    {
+        public QueryPortsOptions() : base("Widgets", "QueryPortsOptions") { }
+        internal QueryPortsOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class QueryPortsResult : Data
+    {
+        public QueryPortsResult(GDictionary raw) : base(raw) { }
+        public Port[] Ports => GetStructs("ports", d => new Port(d));
+    }
+
     public sealed class ReadWidgetOptions : Options
     {
         public ReadWidgetOptions() : base("Widgets", "ReadWidgetOptions") { }
@@ -187,18 +253,25 @@ public static partial class Widgets
 
     public static partial class WidgetsInterface
     {
+        public static event Action<SoundBeforePlayInfo> SoundBeforePlay { add => Signals.Add("widgets_interface_sound_before_play", value, d => new SoundBeforePlayInfo(d)); remove => Signals.Remove("widgets_interface_sound_before_play", value); }
+        public static long AddNotifySoundBeforePlay(AddNotifySoundBeforePlayOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "add_notify_sound_before_play", (options ?? new AddNotifySoundBeforePlayOptions()).Native).AsInt64();
         public static event Action<WidgetChangedInfo> WidgetChanged { add => Signals.Add("widgets_interface_widget_changed", value, d => new WidgetChangedInfo(d)); remove => Signals.Remove("widgets_interface_widget_changed", value); }
         public static long AddNotifyWidgetChanged(AddNotifyWidgetChangedOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "add_notify_widget_changed", (options ?? new AddNotifyWidgetChangedOptions()).Native).AsInt64();
         public static event Action<WidgetDeletedInfo> WidgetDeleted { add => Signals.Add("widgets_interface_widget_deleted", value, d => new WidgetDeletedInfo(d)); remove => Signals.Remove("widgets_interface_widget_deleted", value); }
         public static long AddNotifyWidgetDeleted(AddNotifyWidgetDeletedOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "add_notify_widget_deleted", (options ?? new AddNotifyWidgetDeletedOptions()).Native).AsInt64();
+        public static CopyPortByIndexResult CopyPortByIndex(CopyPortByIndexOptions options) => new CopyPortByIndexResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_port_by_index", options.Native).AsGodotDictionary());
         public static CopyWidgetByIndexResult CopyWidgetByIndex(CopyWidgetByIndexOptions options) => new CopyWidgetByIndexResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_widget_by_index", options.Native).AsGodotDictionary());
         public static CopyWidgetDetailsHandleResult CopyWidgetDetailsHandle(CopyWidgetDetailsHandleOptions options) => new CopyWidgetDetailsHandleResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_widget_details_handle", options.Native).AsGodotDictionary());
         public static Request<CreateWidgetResult> CreateWidget(CreateWidgetOptions options) => new Request<CreateWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "create_widget", options.Native), d => new CreateWidgetResult(d));
+        public static long GetPortsCount(GetPortsCountOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "get_ports_count", (options ?? new GetPortsCountOptions()).Native).AsInt64();
         public static GetRoomNameResult GetRoomName(GetRoomNameOptions options) => new GetRoomNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_room_name", options.Native).AsGodotDictionary());
         public static GetSecretResult GetSecret(GetSecretOptions? options = null) => new GetSecretResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_secret", (options ?? new GetSecretOptions()).Native).AsGodotDictionary());
         public static long GetWidgetCount(GetWidgetCountOptions options) => Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_count", options.Native).AsInt64();
         public static GetWidgetNameResult GetWidgetName(GetWidgetNameOptions options) => new GetWidgetNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_name", options.Native).AsGodotDictionary());
+        public static Result PlaySound(PlaySoundOptions options) => (Result)Native.CallStatic("Widgets", "WidgetsInterface", "play_sound", options.Native).AsInt64();
+        public static Request<QueryPortsResult> QueryPorts(QueryPortsOptions? options = null) => new Request<QueryPortsResult>(Native.CallStatic("Widgets", "WidgetsInterface", "query_ports", (options ?? new QueryPortsOptions()).Native), d => new QueryPortsResult(d));
         public static FileTransferRequest<ReadWidgetResult> ReadWidget(ReadWidgetOptions options) => new FileTransferRequest<ReadWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "read_widget", options.Native), d => new ReadWidgetResult(d));
+        public static void RemoveNotifySoundBeforePlay(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_sound_before_play", notificationId);
         public static void RemoveNotifyWidgetChanged(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_widget_changed", notificationId);
         public static void RemoveNotifyWidgetDeleted(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_widget_deleted", notificationId);
         public static FileTransferRequest<WriteWidgetResult> WriteWidget(WriteWidgetOptions options) => new FileTransferRequest<WriteWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "write_widget", options.Native), d => new WriteWidgetResult(d));

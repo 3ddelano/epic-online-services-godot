@@ -79,6 +79,22 @@
    ]
   },
   {
+   "binding": "widgets_interface_add_notify_sound_before_play",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "add_notify_sound_before_play"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "AddNotifySoundBeforePlayOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_add_notify_widget_changed",
    "path": [
     "Widgets",
@@ -107,6 +123,22 @@
    "options": [
     "Widgets",
     "AddNotifyWidgetDeletedOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_copy_port_by_index",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "copy_port_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "CopyPortByIndexOptions"
    ],
    "args": []
   },
@@ -155,6 +187,22 @@
    "options": [
     "Widgets",
     "CreateWidgetOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_get_ports_count",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_ports_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "GetPortsCountOptions"
    ],
    "args": []
   },
@@ -223,6 +271,38 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_play_sound",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "play_sound"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "PlaySoundOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "widgets_interface_query_ports",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "query_ports"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "QueryPortsOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_read_widget",
    "path": [
     "Widgets",
@@ -237,6 +317,20 @@
     "ReadWidgetOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_remove_notify_sound_before_play",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "remove_notify_sound_before_play"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
   },
   {
    "binding": "widgets_interface_remove_notify_widget_changed",

@@ -107,12 +107,6 @@ public:
     void _p2p_remove_notify_peer_connection_request(EOS_NotificationId callback_id);
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
 
-    int rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> options);
-    int rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> options);
-    Ref<EOSGRequest> rtc_audio_interface_query_input_devices_information(Ref<RefCounted> options);
-    Ref<EOSGRequest> rtc_audio_interface_query_output_devices_information(Ref<RefCounted> options);
-    int rtc_audio_interface_send_audio(const Ref<RefCounted> &options);
-
     Dictionary anticheat_client_interface_get_persistent_setting(Ref<RefCounted> options);
     Dictionary anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> options);
 

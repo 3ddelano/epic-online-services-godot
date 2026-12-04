@@ -82,6 +82,7 @@ public abstract class Values
 
     protected string[] GetStrings(string key) => Has(key) ? Read(key).AsGodotArray().Select(v => v.AsString()).ToArray() : Array.Empty<string>();
     protected long[] GetLongs(string key) => Has(key) ? Read(key).AsGodotArray().Select(v => v.AsInt64()).ToArray() : Array.Empty<long>();
+    protected int[] GetInts(string key) => Has(key) ? Read(key).AsInt32Array() : Array.Empty<int>();
 
     protected GDictionary[] GetDictionaries(string key) =>
         Has(key) ? Read(key).AsGodotArray().Select(v => v.AsGodotDictionary()).ToArray() : Array.Empty<GDictionary>();

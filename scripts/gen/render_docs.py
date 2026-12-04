@@ -61,7 +61,8 @@ def _table(headers, rows):
 def _result_rows(function):
     if function.kind in ("async", "notify", "transfer"):
         rows = [[_code("result_code"), "Result"]] if function.callback_result else []
-        return rows + [[_code(f.name), _callback_type(f)] for f in function.callback]
+        rows += [[_code(f.name), _callback_type(f)] for f in function.callback]
+        return rows + ([[_code(function.snapshot.key), f"Array of Dictionary ({function.snapshot.struct})"]] if function.snapshot else [])
     outs = function.outs or ((function.out,) if function.out else ())
     rows = [[_code("result_code"), "Result"]]
     for out in outs:

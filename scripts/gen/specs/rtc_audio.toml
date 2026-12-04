@@ -1,9 +1,10 @@
 name = "RTCAudio"
 handle = "s_rtcAudioInterface"
 enums = ["EOS_ERTCAudioStatus", "EOS_ERTCAudioInputStatus", "EOS_ERTCAudioOutputStatus"]
-manual = ["AddNotifyAudioBeforeRender", "AddNotifyAudioBeforeSend", "QueryInputDevicesInformation", "QueryOutputDevicesInformation", "SendAudio"]
 
 [functions]
+AddNotifyAudioBeforeRender = {}
+AddNotifyAudioBeforeSend = {}
 AddNotifyAudioDevicesChanged = { platform = true }
 RemoveNotifyAudioDevicesChanged = {}
 AddNotifyAudioInputState = {}
@@ -13,12 +14,15 @@ CopyInputDeviceInformationByIndex = {}
 CopyOutputDeviceInformationByIndex = {}
 GetInputDevicesCount = {}
 GetOutputDevicesCount = {}
+QueryInputDevicesInformation = { snapshot = { count = "GetInputDevicesCount", copy = "CopyInputDeviceInformationByIndex" } }
+QueryOutputDevicesInformation = { snapshot = { count = "GetOutputDevicesCount", copy = "CopyOutputDeviceInformationByIndex" } }
 RegisterPlatformUser = {}
 RemoveNotifyAudioBeforeRender = {}
 RemoveNotifyAudioBeforeSend = {}
 RemoveNotifyAudioInputState = {}
 RemoveNotifyAudioOutputState = {}
 RemoveNotifyParticipantUpdated = {}
+SendAudio = { classes = { Buffer = "AudioBuffer" }, defaults = { "Buffer.SampleRate" = 48000, "Buffer.Channels" = 1 } }
 SetInputDeviceSettings = {}
 SetOutputDeviceSettings = {}
 UnregisterPlatformUser = {}

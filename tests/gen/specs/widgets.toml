@@ -18,6 +18,12 @@ ReadWidget = { defaults = { ReadChunkLengthBytes = 4096 } }
 RemoveNotifyWidgetChanged = {}
 RemoveNotifyWidgetDeleted = {}
 WriteWidget = {}
+PlaySound = { classes = { Buffer = "SoundBuffer" }, defaults = { "Buffer.Channels" = 1 } }
+AddNotifySoundBeforePlay = {}
+RemoveNotifySoundBeforePlay = {}
+QueryPorts = { snapshot = { count = "GetPortsCount", copy = "CopyPortByIndex" } }
+GetPortsCount = {}
+CopyPortByIndex = {}
 
 [handles.EOS_HWidgetDetails.functions]
 AddParts = {}

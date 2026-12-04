@@ -353,6 +353,7 @@ class EOS.RTCAudio.AddNotifyAudioDevicesChangedOptions extends BaseClass
 class EOS.RTCAudio.AddNotifyAudioInputStateOptions extends BaseClass
 class EOS.RTCAudio.AddNotifyAudioOutputStateOptions extends BaseClass
 class EOS.RTCAudio.AddNotifyParticipantUpdatedOptions extends BaseClass
+class EOS.RTCAudio.AudioBuffer extends BaseClass
 class EOS.RTCAudio.CopyInputDeviceInformationByIndexOptions extends BaseClass
 class EOS.RTCAudio.CopyOutputDeviceInformationByIndexOptions extends BaseClass
 class EOS.RTCAudio.GetInputDevicesCountOptions extends BaseClass
@@ -2443,7 +2444,7 @@ static func EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_devices_changed(n
 static func EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_input_state(notification_id: int) -> void
 static func EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_output_state(notification_id: int) -> void
 static func EOS.RTCAudio.RTCAudioInterface.remove_notify_participant_updated(notification_id: int) -> void
-static func EOS.RTCAudio.RTCAudioInterface.send_audio(options: RefCounted) -> int
+static func EOS.RTCAudio.RTCAudioInterface.send_audio(options: RefCounted) -> EOS.Result
 static func EOS.RTCAudio.RTCAudioInterface.set_input_device_settings(options: RefCounted) -> EOSGRequest
 static func EOS.RTCAudio.RTCAudioInterface.set_output_device_settings(options: RefCounted) -> EOSGRequest
 static func EOS.RTCAudio.RTCAudioInterface.unregister_platform_user(options: RefCounted) -> EOSGRequest
@@ -3120,14 +3121,15 @@ var EOS.RTCAudio.AddNotifyAudioOutputStateOptions.local_user_id: Variant
 var EOS.RTCAudio.AddNotifyAudioOutputStateOptions.room_name: String
 var EOS.RTCAudio.AddNotifyParticipantUpdatedOptions.local_user_id: Variant
 var EOS.RTCAudio.AddNotifyParticipantUpdatedOptions.room_name: String
+var EOS.RTCAudio.AudioBuffer.channels: int
+var EOS.RTCAudio.AudioBuffer.frames: PackedInt32Array
+var EOS.RTCAudio.AudioBuffer.sample_rate: int
 var EOS.RTCAudio.CopyInputDeviceInformationByIndexOptions.device_index: int
 var EOS.RTCAudio.CopyOutputDeviceInformationByIndexOptions.device_index: int
 var EOS.RTCAudio.RegisterPlatformUserOptions.platform_user_id: String
-var EOS.RTCAudio.SendAudioOptions.channels: Variant
-var EOS.RTCAudio.SendAudioOptions.frames: PackedInt32Array
-var EOS.RTCAudio.SendAudioOptions.local_user_id: String
+var EOS.RTCAudio.SendAudioOptions.buffer: RefCounted
+var EOS.RTCAudio.SendAudioOptions.local_user_id: Variant
 var EOS.RTCAudio.SendAudioOptions.room_name: String
-var EOS.RTCAudio.SendAudioOptions.sample_rate: Variant
 var EOS.RTCAudio.SetInputDeviceSettingsOptions.local_user_id: Variant
 var EOS.RTCAudio.SetInputDeviceSettingsOptions.platform_aec: bool
 var EOS.RTCAudio.SetInputDeviceSettingsOptions.real_device_id: String

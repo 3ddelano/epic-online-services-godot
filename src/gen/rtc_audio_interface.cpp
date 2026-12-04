@@ -3,6 +3,78 @@
 
 using namespace godot;
 
+int IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
+
+    EOS_RTCAudio_AddNotifyAudioBeforeRenderOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_RTCAUDIO_ADDNOTIFYAUDIOBEFORERENDER_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.RoomName = room_name.get_data();
+    options.bUnmixedAudio = static_cast<bool>(p_options->get("unmixed_audio")) ? EOS_TRUE : EOS_FALSE;
+
+    return static_cast<int>(EOS_RTCAudio_AddNotifyAudioBeforeRender(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioBeforeRenderCallbackInfo *data) {
+        Dictionary ret;
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+
+        if (data->Buffer != nullptr) {
+            Dictionary buffer_dict;
+            buffer_dict["frames_count"] = data->Buffer->FramesCount;
+            buffer_dict["sample_rate"] = data->Buffer->SampleRate;
+            buffer_dict["channels"] = data->Buffer->Channels;
+
+            Array frames = Array();
+            for (uint32_t i = 0; i < data->Buffer->FramesCount * data->Buffer->Channels; i++) {
+                frames.append(data->Buffer->Frames[i]);
+            }
+            buffer_dict["frames"] = frames;
+            ret["buffer"] = buffer_dict;
+        } else {
+            ret["buffer"] = Variant();
+        }
+        ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_audio_before_render", ret);
+    }));
+}
+
+int IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
+
+    EOS_RTCAudio_AddNotifyAudioBeforeSendOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_RTCAUDIO_ADDNOTIFYAUDIOBEFORESEND_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.RoomName = room_name.get_data();
+
+    return static_cast<int>(EOS_RTCAudio_AddNotifyAudioBeforeSend(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioBeforeSendCallbackInfo *data) {
+        Dictionary ret;
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+
+        if (data->Buffer != nullptr) {
+            Dictionary buffer_dict;
+            buffer_dict["frames_count"] = data->Buffer->FramesCount;
+            buffer_dict["sample_rate"] = data->Buffer->SampleRate;
+            buffer_dict["channels"] = data->Buffer->Channels;
+
+            Array frames = Array();
+            for (uint32_t i = 0; i < data->Buffer->FramesCount * data->Buffer->Channels; i++) {
+                frames.append(data->Buffer->Frames[i]);
+            }
+            buffer_dict["frames"] = frames;
+            ret["buffer"] = buffer_dict;
+        } else {
+            ret["buffer"] = Variant();
+        }
+        IEOS::get_singleton()->emit_signal_deferred("rtc_audio_interface_audio_before_send", ret);
+    }));
+}
+
 int IEOS::rtc_audio_interface_add_notify_audio_devices_changed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions options;
@@ -127,6 +199,82 @@ int IEOS::rtc_audio_interface_get_output_devices_count(Ref<RefCounted> p_options
     return static_cast<int>(EOS_RTCAudio_GetOutputDevicesCount(s_rtcAudioInterface, &options));
 }
 
+Ref<EOSGRequest> IEOS::rtc_audio_interface_query_input_devices_information(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    EOS_RTCAudio_QueryInputDevicesInformationOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_RTCAUDIO_QUERYINPUTDEVICESINFORMATION_API_LATEST;
+
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_QueryInputDevicesInformation(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_OnQueryInputDevicesInformationCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+
+        Array input_devices;
+        if (data->ResultCode == EOS_EResult::EOS_Success) {
+            EOS_RTCAudio_GetInputDevicesCountOptions count_options;
+            memset(&count_options, 0, sizeof(count_options));
+            count_options.ApiVersion = EOS_RTCAUDIO_GETINPUTDEVICESCOUNT_API_LATEST;
+            uint32_t count = EOS_RTCAudio_GetInputDevicesCount(IEOS::get_singleton()->s_rtcAudioInterface, &count_options);
+            for (uint32_t i = 0; i < count; i++) {
+                EOS_RTCAudio_CopyInputDeviceInformationByIndexOptions copy_options;
+                memset(&copy_options, 0, sizeof(copy_options));
+                copy_options.ApiVersion = EOS_RTCAUDIO_COPYINPUTDEVICEINFORMATIONBYINDEX_API_LATEST;
+                copy_options.DeviceIndex = i;
+                EOS_RTCAudio_InputDeviceInformation *item = nullptr;
+                if (EOS_RTCAudio_CopyInputDeviceInformationByIndex(IEOS::get_singleton()->s_rtcAudioInterface, &copy_options, &item) == EOS_EResult::EOS_Success) {
+                    input_devices.append(eosg_rtc_audio_input_device_information_to_dict_and_release(item));
+                }
+            }
+        }
+        ret["input_devices"] = input_devices;
+        pending.request->complete(ret);
+    });
+
+    return request;
+}
+
+Ref<EOSGRequest> IEOS::rtc_audio_interface_query_output_devices_information(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    EOS_RTCAudio_QueryOutputDevicesInformationOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_RTCAUDIO_QUERYOUTPUTDEVICESINFORMATION_API_LATEST;
+
+    Ref<EOSGRequest> request;
+    request.instantiate();
+    EOS_RTCAudio_QueryOutputDevicesInformation(s_rtcAudioInterface, &options, begin_request(p_options, request), [](const EOS_RTCAudio_OnQueryOutputDevicesInformationCallbackInfo *data) {
+        Dictionary ret;
+        ret["result_code"] = static_cast<int>(data->ResultCode);
+        IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
+        ERR_FAIL_NULL(pending.request);
+
+        Array output_devices;
+        if (data->ResultCode == EOS_EResult::EOS_Success) {
+            EOS_RTCAudio_GetOutputDevicesCountOptions count_options;
+            memset(&count_options, 0, sizeof(count_options));
+            count_options.ApiVersion = EOS_RTCAUDIO_GETOUTPUTDEVICESCOUNT_API_LATEST;
+            uint32_t count = EOS_RTCAudio_GetOutputDevicesCount(IEOS::get_singleton()->s_rtcAudioInterface, &count_options);
+            for (uint32_t i = 0; i < count; i++) {
+                EOS_RTCAudio_CopyOutputDeviceInformationByIndexOptions copy_options;
+                memset(&copy_options, 0, sizeof(copy_options));
+                copy_options.ApiVersion = EOS_RTCAUDIO_COPYOUTPUTDEVICEINFORMATIONBYINDEX_API_LATEST;
+                copy_options.DeviceIndex = i;
+                EOS_RTCAudio_OutputDeviceInformation *item = nullptr;
+                if (EOS_RTCAudio_CopyOutputDeviceInformationByIndex(IEOS::get_singleton()->s_rtcAudioInterface, &copy_options, &item) == EOS_EResult::EOS_Success) {
+                    output_devices.append(eosg_rtc_audio_output_device_information_to_dict_and_release(item));
+                }
+            }
+        }
+        ret["output_devices"] = output_devices;
+        pending.request->complete(ret);
+    });
+
+    return request;
+}
+
 Ref<EOSGRequest> IEOS::rtc_audio_interface_register_platform_user(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString platform_user_id = VARIANT_TO_CHARSTRING(p_options->get("platform_user_id"));
@@ -178,6 +326,44 @@ void IEOS::rtc_audio_interface_remove_notify_audio_output_state(int p_notificati
 void IEOS::rtc_audio_interface_remove_notify_participant_updated(int p_notification_id) {
     ERR_FAIL_NULL(s_rtcAudioInterface);
     EOS_RTCAudio_RemoveNotifyParticipantUpdated(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
+int IEOS::rtc_audio_interface_send_audio(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
+    Variant p_buffer = p_options->get("buffer");
+    PackedInt32Array buffer_frames = p_buffer.get("frames");
+
+    int buffer_channels = static_cast<int>(p_buffer.get("channels"));
+    if (buffer_channels <= 0) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "buffer.channels must be at least 1.");
+    }
+    if (buffer_frames.size() % buffer_channels != 0) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "buffer.frames must hold the same number of samples for every channel.");
+    }
+    LocalVector<int16_t> buffer_frames_samples;
+    buffer_frames_samples.resize(buffer_frames.size());
+    for (int i = 0; i < buffer_frames.size(); i++) {
+        buffer_frames_samples[i] = static_cast<int16_t>(buffer_frames[i]);
+    }
+
+    EOS_RTCAudio_AudioBuffer buffer;
+    memset(&buffer, 0, sizeof(buffer));
+    buffer.ApiVersion = EOS_RTCAUDIO_AUDIOBUFFER_API_LATEST;
+    buffer.Frames = buffer_frames_samples.ptr();
+    buffer.FramesCount = static_cast<uint32_t>(buffer_frames.size() / buffer_channels);
+    buffer.SampleRate = static_cast<uint32_t>(static_cast<int>(p_buffer.get("sample_rate")));
+    buffer.Channels = static_cast<uint32_t>(static_cast<int>(p_buffer.get("channels")));
+
+    EOS_RTCAudio_SendAudioOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_RTCAUDIO_SENDAUDIO_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.RoomName = room_name.get_data();
+    options.Buffer = &buffer;
+
+    return static_cast<int>(EOS_RTCAudio_SendAudio(s_rtcAudioInterface, &options));
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCounted> p_options) {

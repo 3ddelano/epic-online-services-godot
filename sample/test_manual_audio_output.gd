@@ -215,9 +215,12 @@ func process_audio_chunk(audio_data: PackedVector2Array):
 	
 	var frames_16bit = convert_to_16bit(mono_samples)
 		
+	var buffer := EOS.RTCAudio.AudioBuffer.new()
+	buffer.frames = PackedInt32Array(frames_16bit)
+
 	var send_opts = EOS.RTCAudio.SendAudioOptions.new()
 	send_opts.room_name = _rtc_room_name
-	send_opts.frames = PackedInt32Array(frames_16bit)
+	send_opts.buffer = buffer
 	
 	var send_res = EOS.RTCAudio.RTCAudioInterface.send_audio(send_opts)
 	if not EOS.is_success(send_res):

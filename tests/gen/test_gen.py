@@ -170,6 +170,34 @@ class SpecErrorTest(unittest.TestCase):
     def test_spec_enum_required_for_sdk_enum_fields(self):
         self.assertSpecError('enums = ["EOS_EWidgetShape"]\n', "", "add EOS_EWidgetShape to the enums list")
 
+    def test_sample_buffers_hide_their_count_in_options_only(self):
+        functions = {f.name: f for f in self._load("GetWidgetCount = {}", "GetWidgetCount = {}").functions}
+        buffer = next(o for o in functions["PlaySound"].options if o.name == "buffer")
+        self.assertEqual([(f.name, f.type) for f in buffer.element.fields], [("frames", "samples"), ("sample_rate", "uint32"), ("channels", "uint32")])
+        self.assertEqual((buffer.element.fields[0].count, buffer.element.fields[0].channels), ("FramesCount", "Channels"))
+        callback = functions["AddNotifySoundBeforePlay"].callback[0]
+        self.assertEqual([(f.key, f.type) for f in callback.fields], [("frames_count", "uint32"), ("sample_rate", "uint32"), ("channels", "uint32"),
+                                                                      ("frames", "samples")])
+
+    def test_snapshot_copies_the_list_in_the_callback(self):
+        function = next(f for f in self._load("GetWidgetCount = {}", "GetWidgetCount = {}").functions if f.name == "QueryPorts")
+        snapshot = function.snapshot
+        self.assertEqual((snapshot.key, snapshot.count, snapshot.copy, snapshot.index, snapshot.converter),
+                         ("ports", "EOS_Widgets_GetPortsCount", "EOS_Widgets_CopyPortByIndex", "PortIndex", "eosg_widgets_port_to_dict_and_release"))
+
+    def test_snapshot_only_applies_to_async_functions(self):
+        self.assertSpecError("GetPortsCount = {}", 'GetPortsCount = { snapshot = { count = "GetPortsCount", copy = "CopyPortByIndex" } }',
+                             "snapshot only applies to async functions")
+
+    def test_snapshot_count_names_the_key(self):
+        self.assertSpecError('count = "GetPortsCount"', 'count = "GetWidgetName"', "count must name a Get<Items>Count function")
+
+    def test_snapshot_count_takes_no_options(self):
+        self.assertSpecError('count = "GetPortsCount"', 'count = "GetWidgetCount"', "must return a count and take an Options struct with no fields")
+
+    def test_snapshot_copy_takes_only_an_index(self):
+        self.assertSpecError('copy = "CopyPortByIndex"', 'copy = "CopyWidgetByIndex"', "must copy one struct by a uint32_t index")
+
 
 class FreeFunctionsTest(unittest.TestCase):
     @classmethod

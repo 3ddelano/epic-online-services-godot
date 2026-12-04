@@ -118,6 +118,8 @@ def _struct_class(name, element):
     if element.fields:
         lines.append("")
     for field in element.fields:
+        if field.type == "samples":
+            lines.append(f"\t\t## Interleaved signed 16-bit samples, [member {snake(field.channels)}] values per frame")
         lines.append(f"\t\t{_element_var(field)}")
     return lines
 
@@ -134,6 +136,10 @@ def _interface_function(function):
     lines = [_reference(function.eos_function, "functions", "\t\t")]
     if function.kind == "transfer":
         lines.append(f"\t\t## The returned request emits {_signals(function)} during the transfer, then [signal EOSGRequest.completed] once with the result.")
+    if function.snapshot:
+        snapshot = function.snapshot
+        lines.append(f"\t\t## The result lists the items in [code]{snapshot.key}[/code], copied while the callback runs: the SDK keeps the list only until then, "
+                     f"so [method {snapshot.count_short}] and [method {snapshot.copy_short}] return nothing once the request completes.")
     return [*lines, *_function_body(function)]
 
 

@@ -44,6 +44,41 @@ SDK: [EOS_ERTCAudioOutputStatus](https://dev.epicgames.com/docs/api-ref/enums/eo
 
 ## Functions
 
+### add_notify_audio_before_render
+
+```gdscript
+EOS.RTCAudio.RTCAudioInterface.add_notify_audio_before_render(options: AddNotifyAudioBeforeRenderOptions) -> int
+```
+
+C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioBeforeRender` returns `long`.
+
+SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render)
+
+Options: `AddNotifyAudioBeforeRenderOptions` ([EOS_RTCAudio_AddNotifyAudioBeforeRenderOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-render-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+| `unmixed_audio` | bool |  |
+
+### add_notify_audio_before_send
+
+```gdscript
+EOS.RTCAudio.RTCAudioInterface.add_notify_audio_before_send(options: AddNotifyAudioBeforeSendOptions) -> int
+```
+
+C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioBeforeSend` returns `long`.
+
+SDK: [EOS_RTCAudio_AddNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send)
+
+Options: `AddNotifyAudioBeforeSendOptions` ([EOS_RTCAudio_AddNotifyAudioBeforeSendOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-send-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+
 ### add_notify_audio_devices_changed
 
 ```gdscript
@@ -171,6 +206,40 @@ C#: `RTCAudio.RTCAudioInterface.GetOutputDevicesCount` returns `long`.
 
 SDK: [EOS_RTCAudio_GetOutputDevicesCount](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-get-output-devices-count)
 
+### query_input_devices_information
+
+```gdscript
+EOS.RTCAudio.RTCAudioInterface.query_input_devices_information(options: QueryInputDevicesInformationOptions = new()) -> EOSGRequest
+```
+
+C#: `RTCAudio.RTCAudioInterface.QueryInputDevicesInformation` returns `Request<QueryInputDevicesInformationResult>`.
+
+SDK: [EOS_RTCAudio_QueryInputDevicesInformation](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-input-devices-information)
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `input_devices` | Array of Dictionary (EOS_RTCAudio_InputDeviceInformation) |
+
+### query_output_devices_information
+
+```gdscript
+EOS.RTCAudio.RTCAudioInterface.query_output_devices_information(options: QueryOutputDevicesInformationOptions = new()) -> EOSGRequest
+```
+
+C#: `RTCAudio.RTCAudioInterface.QueryOutputDevicesInformation` returns `Request<QueryOutputDevicesInformationResult>`.
+
+SDK: [EOS_RTCAudio_QueryOutputDevicesInformation](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-output-devices-information)
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `output_devices` | Array of Dictionary (EOS_RTCAudio_OutputDeviceInformation) |
+
 ### register_platform_user
 
 ```gdscript
@@ -253,6 +322,24 @@ EOS.RTCAudio.RTCAudioInterface.remove_notify_participant_updated(notification_id
 C#: `RTCAudio.RTCAudioInterface.RemoveNotifyParticipantUpdated` returns `void`.
 
 SDK: [EOS_RTCAudio_RemoveNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-participant-updated)
+
+### send_audio
+
+```gdscript
+EOS.RTCAudio.RTCAudioInterface.send_audio(options: SendAudioOptions) -> Result
+```
+
+C#: `RTCAudio.RTCAudioInterface.SendAudio` returns `Result`.
+
+SDK: [EOS_RTCAudio_SendAudio](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-send-audio)
+
+Options: `SendAudioOptions` ([EOS_RTCAudio_SendAudioOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-send-audio-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `room_name` | String |  |
+| `buffer` | AudioBuffer |  |
 
 ### set_input_device_settings
 
@@ -466,6 +553,31 @@ Completes with:
 | `volume` | float |
 
 ## Notifications
+
+### rtc_audio_interface_audio_before_render
+
+Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioBeforeRender`.
+
+SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render)
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `room_name` | String |
+| `buffer` | Dictionary |
+| `participant_id` | String |
+
+### rtc_audio_interface_audio_before_send
+
+Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioBeforeSend`.
+
+SDK: [EOS_RTCAudio_AddNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send)
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `room_name` | String |
+| `buffer` | Dictionary |
 
 ### rtc_audio_interface_audio_devices_changed
 
