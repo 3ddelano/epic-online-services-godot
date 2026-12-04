@@ -24,6 +24,8 @@ def _case(page, member):
         case["autoload"] = True
     else:
         case["script"] = f"res://addons/epic-online-services-godot/heos/{page.file}"
+        if page.script.owner:
+            case["inner"] = page.name
         init = next((m for m in page.script.members if m.kind == "func" and m.name == "_init"), None)
         if init and not static and _required(FUNC.match(init.declaration).group(3)):
             case["init"] = _required(FUNC.match(init.declaration).group(3))

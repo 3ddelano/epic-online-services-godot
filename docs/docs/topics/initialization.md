@@ -64,11 +64,11 @@ func _ready() -> void:
 	# This will control which logs you get from EOSG
 	HLog.log_level = HLog.LogLevel.INFO
 
-	var init_opts = EOS.Platform.InitializeOptions.new()
+	var init_opts := EOS.Platform.InitializeOptions.new()
 	init_opts.product_name = "PRODUCT_NAME_HERE" # Change this
 	init_opts.product_version = "PRODUCT_VERSION_HERE" # Change this
 
-	var create_opts = EOS.Platform.CreateOptions.new()
+	var create_opts := EOS.Platform.CreateOptions.new()
 	create_opts.product_id = "PRODUCT_ID_HERE" # Change this
 	create_opts.sandbox_id = "SANDBOX_ID_HERE" # Change this
 	create_opts.deployment_id = "DEPLOYMENT_ID_HERE" # Change this

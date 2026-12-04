@@ -127,6 +127,40 @@ class HeosDocTest(unittest.TestCase):
     def test_script_without_public_members_gets_no_page(self):
         self.assertNotIn("heos_hinternal.md", _heos_outputs())
 
+    def test_dash_lines_render_as_a_list(self):
+        files = self._render("hgadget.gd", "## Label shown", "## Label keys:[br]\n## - name: [String][br]\n## - [code]size[/code]: [int]\n## Label shown")
+        self.assertIn("Label keys:\n\n- `name`: `String`\n- `size`: `int`\n\nLabel shown", files["heos/hgadget.md"])
+
+    def test_documented_inner_class_gets_a_page(self):
+        files = self._render("hwidgets.gd", "class Inner extends RefCounted:", "## A helper inside [HWidgets]\nclass Inner extends RefCounted:")
+        self.assertIn("Class, defined in `heos/hwidgets.gd` inside [`HWidgets`](./hwidgets.md), extends `RefCounted`", files["heos/inner.md"])
+        self.assertIn("### hidden {#hidden}", files["heos/inner.md"])
+        self.assertNotIn("hidden", files["heos/hwidgets.md"])
+
+    def test_strict_render_needs_every_public_member_documented(self):
+        with self.assertRaises(gdscript.GdScriptError) as raised:
+            render_heos.render(_heos_sources(), {"hwidgets.gd": "HWidgets"}, strict=True)
+        self.assertIn("heos/hwidgets.gd:53: add a ## description to the public property HWidgets.untyped", str(raised.exception))
+        self.assertIn("heos/hwidgets.gd:102: add a ## class description above class Inner", str(raised.exception))
+
+    def _operation_error(self, body):
+        sources = _heos_sources()
+        sources["hwidgets.gd"] = sources["hwidgets.gd"].replace("func undocumented():\n\tpass", f"func undocumented():\n\t{body}", 1)
+        pages = render_heos.load(sources, {"hwidgets.gd": "HWidgets"})
+        with self.assertRaises(gdscript.GdScriptError) as raised:
+            render_heos.check_operations(pages)
+        return str(raised.exception)
+
+    def test_operation_names_must_match_the_public_method(self):
+        self.assertIn('HWidgets.undocumented reports its failures as "HWidgets.make_async", use "HWidgets.undocumented"',
+                      self._operation_error('HUtil._report_result(self, "HWidgets.make_async", 1)'))
+        self.assertIn('"HGadget.spin" does not name a public method of HWidgets',
+                      self._operation_error('_helper("HGadget.spin")'))
+        self.assertIn('"HWidgets.missing" does not name a public method of HWidgets',
+                      self._operation_error('_helper("HWidgets.missing")'))
+        self.assertIn('_report_result operation "widgets make" is not <Class>.<method>',
+                      self._operation_error('HUtil._report_result(self, "widgets make", 1)'))
+
 
 class HeosCSharpTest(unittest.TestCase):
     EOS = {"EOS.Result": ("enum", "Result"), "EOS.Widgets.WidgetShape": ("enum", "Widgets.WidgetShape")}

@@ -14,8 +14,14 @@ CLASS_REF = re.compile(r"@?[A-Za-z_]\w*(\.[A-Za-z_]\w*)*")
 CONSTANT_NAME = re.compile(r"[A-Z0-9]+(_[A-Z0-9]+)+")
 LOWERCASE_TYPES = ("bool", "int", "float")
 REF_KINDS = ("method", "signal", "member", "constant", "enum", "param")
+KIND_NAMES = {"var": "property", "func": "method", "signal": "signal", "enum": "enum", "const": "constant"}
 SECTIONS = (("var", "Properties"), ("func", "Methods"), ("signal", "Signals"), ("enum", "Enumerations"), ("const", "Constants"))
 STYLE = {"b": "**", "i": "*"}
+LIST_ITEM = re.compile(r"^\s*- (.*)$")
+LIST_KEY = re.compile(r"^(\w+):\s")
+OPERATION = re.compile(r'"(H\w*)\.(\w+)"')
+REPORT = re.compile(r'_report_result\(\s*[^,()]+,\s*"([^"]*)"')
+TOP_FUNC = re.compile(r"^(?:static\s+)?func\s+(\w+)")
 TEXT_ESCAPES = {c: "\\" + c for c in "\\{}*_`[]~|"} | {"<": "&lt;", ">": "&gt;"}
 
 
@@ -26,6 +32,7 @@ class Page:
     script: gdscript.Script
     autoload: bool
     position: int = 0
+    source: str = ""
 
     @property
     def slug(self):
@@ -172,8 +179,49 @@ def markdown(ctx, doc):
 
 
 def _paragraphs(ctx, text):
-    paragraphs = re.split(r"\n\s*\n", text)
-    return [_inline(ctx, " ".join(line.strip() for line in p.splitlines())).strip() for p in paragraphs if p.strip()]
+    blocks = []
+    for paragraph in re.split(r"\n\s*\n", text):
+        run = []
+        items = []
+        for line in paragraph.splitlines():
+            item = LIST_ITEM.match(line)
+            if item:
+                if run:
+                    blocks.append(_text_block(ctx, run))
+                    run = []
+                items.append(item.group(1))
+            else:
+                if items:
+                    blocks.append(_list_block(ctx, items))
+                    items = []
+                run.append(line)
+        if run:
+            blocks.append(_text_block(ctx, run))
+        if items:
+            blocks.append(_list_block(ctx, items))
+    return [b for b in blocks if b]
+
+
+def _strip_break(text):
+    text = text.strip()
+    return text[:-len("[br]")].rstrip() if text.endswith("[br]") else text
+
+
+def _text_block(ctx, lines):
+    text = " ".join(line.strip() for line in lines)
+    return _inline(ctx, _strip_break(text)).strip()
+
+
+def _list_block(ctx, items):
+    lines = []
+    for item in items:
+        item = _strip_break(item)
+        key = LIST_KEY.match(item)
+        if key:
+            lines.append(f"- {_code(key.group(1))}: {_inline(ctx, item[key.end():]).strip()}")
+        else:
+            lines.append(f"- {_inline(ctx, item).strip()}")
+    return "\n".join(lines)
 
 
 def brief(ctx, doc):
@@ -196,6 +244,42 @@ def _member(ctx, member):
     return lines
 
 
+def check_documented(pages):
+    missing = [f"{inner.path}:{inner.doc.line}: add a ## class description above class {inner.class_name}"
+               for page in pages.values() for inner in page.script.inner
+               if inner.public() and not inner.doc.text() and not inner.class_name.startswith("_")]
+    missing += [f"{page.script.path}:{member.line}: add a ## description to the public {KIND_NAMES[member.kind]} {page.name}.{member.name}"
+               for page in pages.values() for member in page.script.public()
+               if not member.doc.text() and member.doc.deprecated is None]
+    if missing:
+        raise GdScriptError("\n".join(missing))
+
+
+def check_operations(pages):
+    by_file = {page.file: page for page in pages.values() if not page.script.owner}
+    for page in by_file.values():
+        current = None
+        for number, line in enumerate(page.source.splitlines(), 1):
+            function = TOP_FUNC.match(line)
+            if function:
+                current = function.group(1)
+            elif line[:1] not in ("", "\t", " ", "#", "@"):
+                current = None
+            code = line.split("##")[0] if line.lstrip().startswith("##") else line
+            if code.lstrip().startswith("#"):
+                continue
+            where = f"{page.script.path}:{number}"
+            for operation in REPORT.findall(code):
+                if not OPERATION.fullmatch(f'"{operation}"'):
+                    raise GdScriptError(f"{where}: _report_result operation \"{operation}\" is not <Class>.<method>")
+            for owner, name in OPERATION.findall(code):
+                if owner != page.name or not page.script.has("method", name):
+                    raise GdScriptError(f"{where}: \"{owner}.{name}\" does not name a public method of {page.name}")
+                if current and not current.startswith("_") and name != current:
+                    raise GdScriptError(f"{where}: {page.name}.{current} reports its failures as \"{owner}.{name}\", "
+                                        f"use \"{page.name}.{current}\"")
+
+
 def _check_unique(page):
     seen = {}
     for member in page.script.public():
@@ -210,7 +294,8 @@ def render_page(pages, page):
     kind = "Autoload" if page.autoload else "Class"
     lines = ["---", f"title: {page.name}", f"sidebar_position: {page.position}", "---", "", f"# {page.name}", ""]
     source = f"heos/{page.file}"
-    origin = f"{kind}, defined in {_code(source)}" + (f", extends {_code(script.extends)}" if script.extends else "")
+    origin = f"{kind}, defined in {_code(source)}" + (f" inside [{_code(script.owner)}](./{script.owner.lower()}.md)" if script.owner else "")
+    origin += f", extends {_code(script.extends)}" if script.extends else ""
     lines += [origin + ". Generated from the script's `##` comments.", ""]
     for block in markdown(ctx, script.doc):
         lines += [block, ""]
@@ -261,7 +346,11 @@ def load(sources, autoloads):
             continue
         if not script.doc.text():
             raise GdScriptError(f"heos/{file}: add a ## class description above its class_name or extends line")
-        pages[name] = Page(name, file, script, file in autoloads)
+        pages[name] = Page(name, file, script, file in autoloads, source=text)
+        for inner in script.inner:
+            inner.owner = name
+            if inner.public() and inner.doc.text():
+                pages[inner.class_name] = Page(inner.class_name, file, inner, False)
     order = list(autoloads.values())
     ranked = sorted(pages.values(), key=lambda p: (not p.autoload, order.index(p.name) if p.autoload else 0, p.name))
     for position, page in enumerate(ranked, 1):
@@ -269,8 +358,11 @@ def load(sources, autoloads):
     return pages
 
 
-def render(sources, autoloads):
+def render(sources, autoloads, strict=False):
     pages = load(sources, autoloads)
+    if strict:
+        check_documented(pages)
+        check_operations(pages)
     files = {INDEX: render_index(pages)}
     for page in pages.values():
         files[f"{PAGES_DIR}/{page.slug}.md"] = render_page(pages, page)
@@ -286,4 +378,4 @@ def emit(sdk, ifaces, repo, shared):
     sources = {p.name: p.read_text(encoding="utf-8") for p in sorted((addon / "heos").glob("*.gd"))}
     autoloads = read_autoloads((addon / "plugin.gd").read_text(encoding="utf-8"))
     docs = repo.joinpath(*DOCS)
-    return {docs / path: text for path, text in render(sources, autoloads).items()}
+    return {docs / path: text for path, text in render(sources, autoloads, strict=True).items()}

@@ -69,6 +69,7 @@ func get_icon_url() -> String:
 	return locked_icon_url
 
 
+## Replaces the stat threshold in [member stats] that has the same [code]name[/code] as [param p_stat], or adds [param p_stat]. [HAchievements] calls it when it reads the player's progress
 func update_stat(p_stat: Dictionary) -> void:
 	var found := false
 	for i: int in stats.size():

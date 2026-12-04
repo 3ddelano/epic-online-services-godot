@@ -43,7 +43,12 @@ var local_rtc_options: Dictionary = {
 }
 ```
 
-Local RTC options for the lobby<br /> (Optional) You can override any of the below keys.<br /> A `Dictionary` with keys:<br /> - flags: A bitwise-or union of `EOS.RTC.JoinRoomFlags`<br /> - use\_manual\_audio\_input: `bool`<br /> - use\_manual\_audio\_output: `bool`<br /> - local\_audio\_device\_input\_starts\_muted: `bool`
+Local RTC options for the lobby<br /> (Optional) You can override any of the below keys.<br /> A `Dictionary` with keys:
+
+- `flags`: A bitwise-or union of `EOS.RTC.JoinRoomFlags`
+- `use_manual_audio_input`: `bool`
+- `use_manual_audio_output`: `bool`
+- `local_audio_device_input_starts_muted`: `bool`
 
 ## Methods
 
@@ -53,7 +58,22 @@ Local RTC options for the lobby<br /> (Optional) You can override any of the bel
 func create_lobby_async(settings: Variant = {}) -> HLobby
 ```
 
-Create a new lobby and join it. Returns [`HLobby`](./hlobby.md) or `null`.<br /> `settings` is a `Dictionary` with any of these keys, or an `EOS.Lobby.CreateLobbyOptions` passed to the SDK as is:<br /> - max\_members: `int` (default `4`)<br /> - bucket\_id: `String`, used to find the lobby with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)<br /> - permission\_level: `EOS.Lobby.LobbyPermissionLevel` (default `PublicAdvertised`)<br /> - allow\_invites: `bool` (default `true`)<br /> - presence\_enabled: `bool`, show the lobby in the player's Epic presence (default [`presence_enabled`](#presence_enabled) when the player has an Epic account, else `false`)<br /> - allow\_join\_by\_id: `bool`, let [`join_by_id_async()`](#join_by_id_async) join an `InviteOnly` lobby, e.g. to support a platform's own invites (default `false`). It doesn't keep players out of other lobbies: EOS lets anyone with the id join a lobby that isn't `InviteOnly`.<br /> - rtc\_room\_enabled: `bool`, create a voice and data room for the lobby, joined with [`local_rtc_options`](#local_rtc_options) (default `false`)<br /> - allow\_host\_migration: `bool` (default `true`)<br /> - rejoin\_after\_kick\_requires\_invite: `bool` (default `false`)<br /> - allowed\_platform\_ids: `Array` of `int` (default empty, every platform)<br /> - attributes: `Dictionary` of public lobby attributes, key to value (`bool`, `int`, `float` or `String`)<br /> - member\_attributes: `Dictionary` of public attributes for the local member, key to value<br /> The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and `null` is returned.<br /> Example: `await HLobbies.create_lobby_async({max_members = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})`
+Create a new lobby and join it. Returns [`HLobby`](./hlobby.md) or `null`.<br /> `settings` is a `Dictionary` with any of these keys, or an `EOS.Lobby.CreateLobbyOptions` passed to the SDK as is:
+
+- `max_members`: `int` (default `4`)
+- `bucket_id`: `String`, used to find the lobby with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)
+- `permission_level`: `EOS.Lobby.LobbyPermissionLevel` (default `PublicAdvertised`)
+- `allow_invites`: `bool` (default `true`)
+- `presence_enabled`: `bool`, show the lobby in the player's Epic presence (default [`presence_enabled`](#presence_enabled) when the player has an Epic account, else `false`)
+- `allow_join_by_id`: `bool`, let [`join_by_id_async()`](#join_by_id_async) join an `InviteOnly` lobby, e.g. to support a platform's own invites (default `false`). It doesn't keep players out of other lobbies: EOS lets anyone with the id join a lobby that isn't `InviteOnly`.
+- `rtc_room_enabled`: `bool`, create a voice and data room for the lobby, joined with [`local_rtc_options`](#local_rtc_options) (default `false`)
+- `allow_host_migration`: `bool` (default `true`)
+- `rejoin_after_kick_requires_invite`: `bool` (default `false`)
+- `allowed_platform_ids`: `Array` of `int` (default empty, every platform)
+- `attributes`: `Dictionary` of public lobby attributes, key to value (`bool`, `int`, `float` or `String`)
+- `member_attributes`: `Dictionary` of public attributes for the local member, key to value
+
+The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and `null` is returned.<br /> Example: `await HLobbies.create_lobby_async({max_members = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})`
 
 ### get_joined_lobbies {#get_joined_lobbies}
 
@@ -125,7 +145,13 @@ Search for public lobbies that a user is in. Returns an `Array` of [`HLobby`](./
 func search_by_attribute_async(attributes: Variant) -> Array[HLobby]
 ```
 
-Search for public lobbies based on attributes.<br /> The input argument can either be a `Dictionary` or an `Array` of `Dictionary`.<br /> (Note there is an implicit AND operation if multiple search attributes are provided)<br /> Each search attribute is a Dictionary having the keys:<br /> - key: `String` - the key of the attribute<br /> - value: `String` - the value of the attribute<br /> - comparison: `EOS.ComparisonOp` - Type of comparison to make (default is EOS.ComparisonOp.Equal)<br /> Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
+Search for public lobbies based on attributes.<br /> The input argument can either be a `Dictionary` or an `Array` of `Dictionary`.<br /> (Note there is an implicit AND operation if multiple search attributes are provided)<br /> Each search attribute is a Dictionary having the keys:
+
+- `key`: `String` - the key of the attribute
+- `value`: `String` - the value of the attribute
+- `comparison`: `EOS.ComparisonOp` - Type of comparison to make (default is EOS.ComparisonOp.Equal)
+
+Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
 
 ### search_by_lobby_id_async {#search_by_lobby_id_async}
 

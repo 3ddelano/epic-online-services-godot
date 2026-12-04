@@ -35,7 +35,21 @@ The maximum number of sessions to return in search calls, except [`create_search
 func create_session_async(session_name: String, settings: Dictionary = {}) -> HSession
 ```
 
-Create a session and join it. Returns [`HSession`](./hsession.md) or `null`.<br /> `session_name` is the local name of the session, unique among the sessions the local player is in. [`get_session()`](#get_session) finds it by this name.<br /> `settings` is a `Dictionary` with any of these keys:<br /> - max\_players: `int` (default `4`)<br /> - bucket\_id: `String`, used to find the session with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)<br /> - permission\_level: `EOS.Sessions.OnlineSessionPermissionLevel` (default `PublicAdvertised`)<br /> - allow\_join\_in\_progress: `bool`, let players join after [`HSession.start_async()`](./hsession.md#start_async) (default `true`)<br /> - allow\_invites: `bool` (default `true`)<br /> - presence\_enabled: `bool`, show the session in the player's Epic presence. Only one session can have it (default `false`)<br /> - sanctions\_enabled: `bool`, keep out players sanctioned by Epic (default `false`)<br /> - allowed\_platform\_ids: `Array` of `int` (default empty, every platform)<br /> - host\_address: `String`, the address players connect to, e.g. a dedicated server's `"ip:port"` (default none)<br /> - session\_id: `String`, a globally unique id to use instead of the one EOS makes (default none)<br /> - attributes: `Dictionary` of advertised session attributes, key to value (`bool`, `int`, `float` or `String`)<br /> Example: `await HSessions.create_session_async("Match", {max_players = 8, bucket_id = "deathmatch", attributes = {map = "desert"}})`
+Create a session and join it. Returns [`HSession`](./hsession.md) or `null`.<br /> `session_name` is the local name of the session, unique among the sessions the local player is in. [`get_session()`](#get_session) finds it by this name.<br /> `settings` is a `Dictionary` with any of these keys:
+
+- `max_players`: `int` (default `4`)
+- `bucket_id`: `String`, used to find the session with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)
+- `permission_level`: `EOS.Sessions.OnlineSessionPermissionLevel` (default `PublicAdvertised`)
+- `allow_join_in_progress`: `bool`, let players join after [`HSession.start_async()`](./hsession.md#start_async) (default `true`)
+- `allow_invites`: `bool` (default `true`)
+- `presence_enabled`: `bool`, show the session in the player's Epic presence. Only one session can have it (default `false`)
+- `sanctions_enabled`: `bool`, keep out players sanctioned by Epic (default `false`)
+- `allowed_platform_ids`: `Array` of `int` (default empty, every platform)
+- `host_address`: `String`, the address players connect to, e.g. a dedicated server's `"ip:port"` (default none)
+- `session_id`: `String`, a globally unique id to use instead of the one EOS makes (default none)
+- `attributes`: `Dictionary` of advertised session attributes, key to value (`bool`, `int`, `float` or `String`)
+
+Example: `await HSessions.create_session_async("Match", {max_players = 8, bucket_id = "deathmatch", attributes = {map = "desert"}})`
 
 ### get_session {#get_session}
 
@@ -59,7 +73,13 @@ Join a session, e.g. one from a search, under the local name `session_name`.<br 
 func search_by_attribute_async(attributes: Variant) -> Array[HSession]
 ```
 
-Search for sessions with the given attributes.<br /> `attributes` is a `Dictionary` or an `Array` of `Dictionary`, all of which must match, each with the keys:<br /> - key: `String`, the attribute key<br /> - value: the attribute value (`bool`, `int`, `float` or `String`)<br /> - comparison: `EOS.ComparisonOp` (default `Equal`)<br /> Returns an `Array` of [`HSession`](./hsession.md), empty if none match or the search failed
+Search for sessions with the given attributes.<br /> `attributes` is a `Dictionary` or an `Array` of `Dictionary`, all of which must match, each with the keys:
+
+- `key`: `String`, the attribute key
+- `value`: the attribute value (`bool`, `int`, `float` or `String`)
+- `comparison`: `EOS.ComparisonOp` (default `Equal`)
+
+Returns an `Array` of [`HSession`](./hsession.md), empty if none match or the search failed
 
 ### search_by_bucket_id_async {#search_by_bucket_id_async}
 
