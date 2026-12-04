@@ -72,6 +72,8 @@ C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioBeforeSend` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send)
 
+Fires only for audio captured from an input device while someone else is in the room. Audio passed to send_audio does not trigger it.
+
 Options: `AddNotifyAudioBeforeSendOptions` ([EOS_RTCAudio_AddNotifyAudioBeforeSendOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-send-options))
 
 | Field | Type | Notes |
@@ -572,6 +574,8 @@ SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/ap
 Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioBeforeSend`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send)
+
+Fires only for audio captured from an input device while someone else is in the room. Audio passed to send_audio does not trigger it.
 
 | Key | Type |
 | --- | --- |

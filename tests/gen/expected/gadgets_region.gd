@@ -15,6 +15,7 @@ class Gadgets:
 			return IEOS.gadgets_interface_get_vendor()
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-gadgets-set-level]EOS_Gadgets_SetLevel[/url].
+		## Takes effect on the next frame.
 		static func set_level(level: GadgetLevel) -> Result:
 			return IEOS.gadgets_interface_set_level(level)
 #endregion

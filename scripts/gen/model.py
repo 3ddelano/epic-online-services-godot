@@ -277,6 +277,7 @@ class Function:
     free: bool = False
     chunks: tuple = ()
     snapshot: Snapshot | None = None
+    note: str | None = None
 
     @property
     def return_kind(self):
@@ -634,6 +635,8 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         field_type = sdk.resolve(by_name[name].type) if name in by_name else None
         if name not in by_name or _kind(sdk, field_type, OPTIONAL_KINDS) is None and not _struct_pointer(sdk, field_type, const=False):
             raise SpecError(f"{where}: optional {name!r} is not a string, user id, vector, quaternion or struct field of {struct_name}")
+    if not isinstance(docs, dict):
+        raise SpecError(f"{where}: docs must map Options fields to their doc line, use note for the function")
     for name in docs:
         if name not in by_name:
             raise SpecError(f"{where}: docs {name!r} is not a field of {struct_name}")
@@ -960,10 +963,10 @@ class _Structs:
         return tuple(sorted(structs, key=lambda s: (s.level, s.release_converter if s.release else s.converter)))
 
 
-FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "buffer_length",
+FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "note", "key", "options_class", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
                  "platform", "callback_skip", "snapshot")
-ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
+ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap", "note")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
                "enum", "result", "bool", "float", "variant", "vec3f", "quat", "string_array", "product_user_id_array", "uint32_array",
                "struct_array", "bytes", "struct")
@@ -972,6 +975,16 @@ PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle
 def _spec(table, where, keys):
     _take(table, where, optional=keys)
     return {k: table.get(k) for k in keys}
+
+
+def _note(note, owner, where):
+    if note is None:
+        return None
+    if not isinstance(note, str) or not note.strip() or "\n" in note:
+        raise SpecError(f"{where}: note must be one non-empty line")
+    if owner.is_handle:
+        raise SpecError(f"{where}: note only applies to interface functions")
+    return note
 
 
 def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, enums, constants):
@@ -1139,6 +1152,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         platform=bool(spec["platform"]),
         chunks=chunks,
         snapshot=snapshot,
+        note=_note(spec["note"], owner, where),
     )
     if owner.is_handle:
         names = [p.name for p in function.params]
@@ -1270,7 +1284,7 @@ def _args_function(sdk, owner, declaration, name, table, where, enums):
     return Function(name=name, kind=kind, options_struct="", api_version="", short_name=short_name,
                     godot_name=owner.godot_name(short_name), options=(), callback=(), callback_info=None, out=out,
                     return_enum=return_enum, args=tuple(args), null_result=null_result, eos_function=declaration.name,
-                    unwrap=bool(unwrap), free=free)
+                    unwrap=bool(unwrap), free=free, note=_note(spec["note"], owner, where))
 
 
 def _release(sdk, c_type, where):

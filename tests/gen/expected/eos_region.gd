@@ -171,6 +171,7 @@ class Widgets:
 			return IEOS.widgets_interface_add_notify_sound_before_play(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-changed]EOS_Widgets_AddNotifyWidgetChanged[/url].
+		## Fires only for widgets that change shape.
 		static func add_notify_widget_changed(options: AddNotifyWidgetChangedOptions = AddNotifyWidgetChangedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_changed(options)
 

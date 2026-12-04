@@ -38,6 +38,10 @@ def _option_note(option):
     return ", ".join(notes)
 
 
+def _note(function):
+    return [function.note, ""] if function.note else []
+
+
 def _callback_type(field):
     if field.type == "handle":
         return field.handle.wrapper
@@ -111,7 +115,7 @@ def _function(iface, function):
     lines = [f"### {function.short_name}", "", f"```gdscript\nEOS.{iface.name}.{iface.gd_interface_class}.{_gd_signature(iface, function)}\n```", ""]
     result_cls = _notify_name(function) if function.kind == "notify" else _result_name(function)
     lines += [f"C#: {_code(f'{iface.name}.{iface.gd_interface_class}.{pascal(function.short_name)}')} returns {_code(_cs_return(function, result_cls))}.", ""]
-    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", ""]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(function)]
     if function.kind == "remove_notify" or function.args is not None:
         return lines
     rows = [[_code(o.name), _option_type(o), _option_note(o)] for o in function.options]
@@ -130,7 +134,7 @@ def _function(iface, function):
 def _notification(iface, function):
     event = pascal(function.name.removeprefix("AddNotify"))
     lines = [f"### {function.signal}", "", f"Signal on `IEOS`. C#: event {_code(f'{iface.name}.{iface.gd_interface_class}.{event}')}.", ""]
-    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", ""]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(function)]
     if function.platform:
         lines += [f"Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()[\"{function.signal}\"]`.", ""]
     return lines + _table(["Key", "Type"], _result_rows(function))
