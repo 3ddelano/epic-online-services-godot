@@ -82,8 +82,9 @@ func _ready() -> void:
 #region Public methods
 
 
-## Easy setup for EOS. Returns true if EOS setup is success.
-func setup_eos_async(p_creds: HCredentials) -> bool:
+## Easy setup for EOS: initializes the SDK and creates the platform. Returns true if EOS setup is success.[br]
+## Without [param p_creds] it reads the credentials from the [code]eosg/credentials/*[/code] Project Settings that the plugin adds (see [method HCredentials.from_project_settings]).
+func setup_eos_async(p_creds: HCredentials = null) -> bool:
 	return HUtil._report_result(self, "HPlatform.setup_eos_async", await _setup_eos_async(p_creds))
 
 
@@ -129,6 +130,11 @@ func is_anticheat_client_available() -> bool:
 
 func _setup_eos_async(p_creds: HCredentials) -> EOS.Result:
 	_log.debug("Setting up EOS")
+	if p_creds == null:
+		p_creds = HCredentials.from_project_settings()
+		if not (p_creds.product_id and p_creds.sandbox_id and p_creds.deployment_id and p_creds.client_id and p_creds.client_secret):
+			_log.error("Missing EOS credentials: set the %s* Project Settings or pass HCredentials to setup_eos_async" % HCredentials.PROJECT_SETTINGS_PREFIX)
+			return EOS.Result.InvalidParameters
 	
 	if not p_creds.product_name:
 		_log.error("HCredentials.product_name cannot be empty")

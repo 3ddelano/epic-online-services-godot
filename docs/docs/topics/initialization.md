@@ -22,7 +22,40 @@ Check out the below video for a quick walkthrough.
 - `PRODUCT_VERSION` - A version chosen by you for the project
 - `ENCRYPTION_KEY` - A random 64 character long string
 
-Now at the start of your game, or when you want to initialize EOS. Use the following script:
+## Credentials in Project Settings
+
+The plugin adds these settings under **Project > Project Settings > General > Eosg > Credentials**:
+
+| Setting | Value |
+| --- | --- |
+| `eosg/credentials/product_name` | `PRODUCT_NAME`. Empty uses `application/config/name` |
+| `eosg/credentials/product_version` | `PRODUCT_VERSION`. Empty uses `application/config/version`, or `1.0` |
+| `eosg/credentials/product_id` | `PRODUCT_ID` |
+| `eosg/credentials/sandbox_id` | `SANDBOX_ID` |
+| `eosg/credentials/deployment_id` | `DEPLOYMENT_ID` |
+| `eosg/credentials/client_id` | `CLIENT_ID` |
+| `eosg/credentials/client_secret` | `CLIENT_SECRET` |
+| `eosg/credentials/encryption_key` | `ENCRYPTION_KEY` |
+
+Fill them in, then call `HPlatform.setup_eos_async()` without arguments. It initializes the SDK and creates the platform with those values:
+
+```gdscript
+extends Node
+
+func _ready() -> void:
+	if not await HPlatform.setup_eos_async():
+		printerr("Failed to set up EOS: ", EOS.result_str(HPlatform.last_result))
+		return
+	await HAuth.login_auto_async("DISPLAY_NAME_HERE")
+```
+
+`setup_eos_async()` fails with `EOS.Result.InvalidParameters` when the product, sandbox, deployment or client id or the client secret is empty. To read the credentials from somewhere else (an `.env` file, like the sample project, or your own config), build an `HCredentials` and pass it: `await HPlatform.setup_eos_async(credentials)`. `HCredentials.from_project_settings()` returns the values of the settings above.
+
+The editor hides the client secret and encryption key in the Project Settings dialog, but they are stored as plain text in `project.godot` and are exported with the game, like any value set in a script. Every EOS game ships its client credentials; set up the client policy in the Developer Portal to allow only what the game needs.
+
+## Initialization with options
+
+To set the initialize and create options yourself, use `HPlatform.initialize_async()` and `HPlatform.create_platform_async()`. At the start of your game, or when you want to initialize EOS, use the following script:
 
 ```gdscript
 extends Node
