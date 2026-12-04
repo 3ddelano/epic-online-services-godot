@@ -46,7 +46,7 @@ SDK: [EOS_ELoginCredentialType](https://dev.epicgames.com/docs/api-ref/enums/eos
 
 | Name | Value |
 | --- | --- |
-| `Password_DEPRECATED` | 0 |
+| `PasswordDeprecated` | 0 |
 | `ExchangeCode` | 1 |
 | `PersistentAuth` | 2 |
 | `DeviceCode` | 3 |

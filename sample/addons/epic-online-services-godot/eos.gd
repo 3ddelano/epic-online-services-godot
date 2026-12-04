@@ -495,7 +495,7 @@ class Auth:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-e-login-credential-type]EOS_ELoginCredentialType[/url].
 	enum LoginCredentialType {
-		Password_DEPRECATED = 0,
+		PasswordDeprecated = 0,
 		ExchangeCode = 1,
 		PersistentAuth = 2,
 		DeviceCode = 3,
@@ -6433,8 +6433,8 @@ enum AntiCheatCommonPlayerTakeDamageType {
 ## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-common-player-take-damage-result]EOS_EAntiCheatCommonPlayerTakeDamageResult[/url].
 enum AntiCheatCommonPlayerTakeDamageResult {
 	None = 0,
-	Downed_DEPRECATED = 1,
-	Eliminated_DEPRECATED = 2,
+	DownedDeprecated = 1,
+	EliminatedDeprecated = 2,
 	NormalToDowned = 3,
 	NormalToEliminated = 4,
 	DownedToEliminated = 5,

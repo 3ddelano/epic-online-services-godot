@@ -33,7 +33,7 @@ public static partial class Auth
 
     public enum LoginCredentialType : long
     {
-        Password_DEPRECATED = 0,
+        PasswordDeprecated = 0,
         ExchangeCode = 1,
         PersistentAuth = 2,
         DeviceCode = 3,
