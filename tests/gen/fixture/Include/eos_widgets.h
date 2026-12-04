@@ -27,6 +27,9 @@
 #define EOS_WIDGETS_QUERYPORTS_API_LATEST 1
 #define EOS_WIDGETS_GETPORTSCOUNT_API_LATEST 1
 #define EOS_WIDGETS_COPYPORTBYINDEX_API_LATEST 1
+#define EOS_WIDGETS_GETWIDGETSTATUS_API_LATEST 1
+#define EOS_WIDGETS_GETSETTING_API_LATEST 1
+#define EOS_WIDGETS_SETTING_MAX_VALUE_LENGTH 64
 
 typedef struct EOS_PlatformHandle *EOS_HPlatform;
 typedef struct EOS_WidgetsHandle *EOS_HWidgets;
@@ -154,6 +157,16 @@ EOS_STRUCT(EOS_Widgets_CopyPortByIndexOptions, (int32_t ApiVersion; uint32_t Por
 
 EOS_STRUCT(EOS_Widgets_Port, (int32_t ApiVersion; const char *PortName;));
 
+EOS_STRUCT(EOS_Widgets_GetWidgetStatusOptions, (int32_t ApiVersion; EOS_WidgetId WidgetId; uint32_t OutReasonLength;));
+
+EOS_STRUCT(EOS_Widgets_Setting, (EOS_EAttributeType ValueType; EOS_Bool bIsDefaultValue; union {
+    EOS_Bool AsBool;
+    int64_t AsInt64;
+    const char *AsUtf8;
+} Value;));
+
+EOS_STRUCT(EOS_Widgets_GetSettingOptions, (int32_t ApiVersion; EOS_EWidgetShape Shape; uint32_t OutValueBufferLength;));
+
 EOS_STRUCT(EOS_Widgets_CopyWidgetDetailsHandleOptions, (int32_t ApiVersion; EOS_WidgetId WidgetId;));
 
 EOS_STRUCT(EOS_Widgets_OldThingOptions, (int32_t ApiVersion;));
@@ -233,5 +246,9 @@ EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_CopyPortByIndex(EOS_HWidgets Handle, const EOS_Widgets_CopyPortByIndexOptions *Options, EOS_Widgets_Port **OutPort);
 EOS_DECLARE_FUNC(void)
 EOS_Widgets_Port_Release(EOS_Widgets_Port *Port);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_Widgets_GetWidgetStatus(EOS_HWidgets Handle, const EOS_Widgets_GetWidgetStatusOptions *Options, EOS_EWidgetShape *OutShape, char *OutReason);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_Widgets_GetSetting(EOS_HWidgets Handle, const EOS_Widgets_GetSettingOptions *Options, EOS_Widgets_Setting *OutSetting, char *OutValueBuffer);
 EOS_DECLARE_FUNC(EOS_HWidgets)
 EOS_Platform_GetWidgetsInterface(EOS_HPlatform Handle);

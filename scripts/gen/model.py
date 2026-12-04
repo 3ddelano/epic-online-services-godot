@@ -233,6 +233,7 @@ class Output:
     length_type: str = "int32_t"
     api_version: str | None = None
     retry: bool = False
+    sized_by: str | None = None
 
 
 @dataclass(frozen=True)
@@ -279,6 +280,8 @@ class Function:
     chunks: tuple = ()
     snapshot: Snapshot | None = None
     note: str | None = None
+    string_buffer: Output | None = None
+    flatten: tuple = ()
 
     @property
     def return_kind(self):
@@ -966,7 +969,7 @@ class _Structs:
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "note", "key", "options_class", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
-                 "platform", "callback_skip", "snapshot")
+                 "platform", "callback_skip", "snapshot", "flatten")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap", "note")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
                "enum", "result", "bool", "float", "variant", "vec3f", "quat", "string_array", "product_user_id_array", "uint32_array",
@@ -1018,6 +1021,10 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     options_struct = params[1].type[len("const "):-1]
     api_version = _api_version(sdk, owner.eos_prefix.removeprefix("EOS_"), options_struct, "Options")
     out, callback, callback_info, return_enum, outs, extra_args, chunks = None, (), None, None, [], [], ()
+    sized = None
+    if (declaration.result == "EOS_EResult" and len(params) >= 4 and params[-1].type == "char*"
+            and sdk.struct(options_struct).field(f"{params[-1].name}Length")):
+        sized, params = params[-1], params[:-1]
     if (declaration.result in COUNT_RESULTS or declaration.result in enums) and len(params) == 2:
         kind = "count"
         return_enum = enums.get(declaration.result)
@@ -1084,8 +1091,23 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         out = Output(None, "request_handle", "", c_type=declaration.result, wrapper=wrapper_class(sdk, declaration.result))
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
-    if spec["buffer_length"] and kind != "buffer":
+    string_buffer = None
+    if sized:
+        if kind not in ("get", "fill"):
+            raise SpecError(f"{eos_name}: a string buffer sized by an Options field only follows get or fill out parameters")
+        length = _buffer_length(sdk, owner.eos_prefix, declaration, name, buffer_length, where)
+        string_buffer = Output(None, lower_first(sized.name), _out_key(sized.name), c_type=str(length), sized_by=f"{sized.name}Length")
+        if kind == "get":
+            outs.append(string_buffer)
+    if spec["buffer_length"] and kind != "buffer" and not sized:
         raise SpecError(f"{where}: buffer_length only applies to functions that fill a string buffer")
+    flatten = ()
+    if spec["flatten"] is not None:
+        if kind != "fill" or not isinstance(spec["flatten"], bool):
+            raise SpecError(f"{where}: flatten must be true or false, and only applies to functions that fill a struct")
+        if spec["flatten"]:
+            model = structs.models[out.struct]
+            flatten = tuple(p for f in model.fields for p in (((snake(f.variant.tag), "enum"), (f.key, "variant")) if f.variant else ((f.key, f.type),)))
     if key and kind not in ("copy", "fill", "get", "buffer", "handle"):
         raise SpecError(f"{where}: key only applies to functions with an out parameter")
     if extra_args and owner.is_handle:
@@ -1103,7 +1125,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify* and to belong to an interface")
     options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
                        tuple(spec["optional"] or ()), spec["docs"] or {}, constants, enums, where,
-                       (*(spec["skip"] or ()), *(c.field for c in chunks)), spec["classes"], tuple(spec["nullable"] or ()), owner.is_handle)
+                       (*(spec["skip"] or ()), *(c.field for c in chunks), *((string_buffer.sized_by,) if string_buffer else ())), spec["classes"], tuple(spec["nullable"] or ()), owner.is_handle)
     if any(c.complete for c in chunks):
         if any(o.name == "data" for o in options):
             raise SpecError(f"{where}: {options_struct} already has a data field, which would hide the bytes to upload")
@@ -1154,6 +1176,8 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         chunks=chunks,
         snapshot=snapshot,
         note=_note(spec["note"], owner, where),
+        string_buffer=string_buffer,
+        flatten=flatten,
     )
     if owner.is_handle:
         names = [p.name for p in function.params]

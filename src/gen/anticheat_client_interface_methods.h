@@ -8,8 +8,10 @@ int anticheat_client_interface_add_notify_peer_auth_status_changed(Ref<RefCounte
 int anticheat_client_interface_begin_session(Ref<RefCounted> options);
 int anticheat_client_interface_end_session(Ref<RefCounted> options);
 Dictionary anticheat_client_interface_get_module_build_id(Ref<RefCounted> options);
+Dictionary anticheat_client_interface_get_persistent_setting(Ref<RefCounted> options);
 Dictionary anticheat_client_interface_get_protect_message_output_length(Ref<RefCounted> options);
 Dictionary anticheat_client_interface_get_system_config(Ref<RefCounted> options);
+Dictionary anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> options);
 Dictionary anticheat_client_interface_protect_message(Ref<RefCounted> options);
 int anticheat_client_interface_receive_message_from_peer(Ref<RefCounted> options);
 int anticheat_client_interface_receive_message_from_server(Ref<RefCounted> options);

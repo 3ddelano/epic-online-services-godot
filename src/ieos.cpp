@@ -11,8 +11,6 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(is_operation_complete);
 
 #include "gen/interface_bind_methods.h"
-    IEOS_BIND_METHOD(anticheat_client_interface_get_persistent_setting);
-    IEOS_BIND_METHOD(anticheat_client_interface_get_system_requirement_status);
     IEOS_BIND_METHOD(platform_interface_create);
     IEOS_BIND_METHOD(platform_interface_get_notification_ids);
     IEOS_BIND_METHOD(platform_interface_initialize);

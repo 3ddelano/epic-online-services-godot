@@ -5717,18 +5717,6 @@ class AntiCheatClient:
 		FullyMet = 2,
 	}
 
-	class GetSystemRequirementStatusOptions extends BaseClass:
-		func _init():
-			super._init("GetSystemRequirementStatusOptions")
-
-		var client_system_config: AntiCheatCommonClientSystemConfig
-
-	class GetPersistentSettingOptions extends BaseClass:
-		func _init():
-			super._init("GetPersistentSettingOptions")
-
-		var setting: AntiCheatClientPersistentSetting
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-external-integrity-catalog-options]EOS_AntiCheatClient_AddExternalIntegrityCatalogOptions[/url].
 	class AddExternalIntegrityCatalogOptions extends BaseClass:
 		func _init():
@@ -5779,6 +5767,13 @@ class AntiCheatClient:
 		func _init():
 			super._init("GetModuleBuildIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-persistent-setting-options]EOS_AntiCheatClient_GetPersistentSettingOptions[/url].
+	class GetPersistentSettingOptions extends BaseClass:
+		func _init():
+			super._init("GetPersistentSettingOptions")
+
+		var setting: AntiCheatClientPersistentSetting
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-protect-message-output-length-options]EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions[/url].
 	class GetProtectMessageOutputLengthOptions extends BaseClass:
 		func _init():
@@ -5790,6 +5785,13 @@ class AntiCheatClient:
 	class GetSystemConfigOptions extends BaseClass:
 		func _init():
 			super._init("GetSystemConfigOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-system-requirement-status-options]EOS_AntiCheatClient_GetSystemRequirementStatusOptions[/url].
+	class GetSystemRequirementStatusOptions extends BaseClass:
+		func _init():
+			super._init("GetSystemRequirementStatusOptions")
+
+		var client_system_config: AntiCheatCommonClientSystemConfig
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-protect-message-options]EOS_AntiCheatClient_ProtectMessageOptions[/url].
 	class ProtectMessageOptions extends BaseClass:
@@ -5895,7 +5897,7 @@ class AntiCheatClient:
 		static func get_module_build_id(options: GetModuleBuildIdOptions = GetModuleBuildIdOptions.new()) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_module_build_id(options)
 
-		## Returns [code]result_code[/code], [code]value[/code] (bool, int or String) and [code]is_default_value[/code].
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-persistent-setting]EOS_AntiCheatClient_GetPersistentSetting[/url].
 		static func get_persistent_setting(options: GetPersistentSettingOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_persistent_setting(options)
 
@@ -5907,7 +5909,7 @@ class AntiCheatClient:
 		static func get_system_config(options: GetSystemConfigOptions = GetSystemConfigOptions.new()) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_system_config(options)
 
-		## Returns [code]result_code[/code], [code]requirement_status[/code] ([enum AntiCheatClientSystemRequirementStatus]) and [code]reason[/code]. Ask for one [enum AntiCheatCommonClientSystemConfig] flag at a time.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-system-requirement-status]EOS_AntiCheatClient_GetSystemRequirementStatus[/url].
 		static func get_system_requirement_status(options: GetSystemRequirementStatusOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_system_requirement_status(options)
 

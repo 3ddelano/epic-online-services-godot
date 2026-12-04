@@ -21,6 +21,13 @@ public static partial class Widgets
         public string PortName => GetString("port_name");
     }
 
+    public sealed class Setting : Data
+    {
+        public Setting(GDictionary raw) : base(raw) { }
+        public bool IsDefaultValue => GetBool("is_default_value");
+        public Variant Value => GetVariant("value");
+    }
+
     public sealed class Settings : Data
     {
         public Settings(GDictionary raw) : base(raw) { }
@@ -178,6 +185,20 @@ public static partial class Widgets
         public string Secret => GetString("secret");
     }
 
+    public sealed class GetSettingOptions : Options
+    {
+        public GetSettingOptions() : base("Widgets", "GetSettingOptions") { }
+        internal GetSettingOptions(GodotObject native) : base(native) { }
+        public Widgets.WidgetShape Shape { get => GetEnum<Widgets.WidgetShape>("shape"); set => SetEnum("shape", value); }
+    }
+
+    public sealed class GetSettingResult : Data
+    {
+        public GetSettingResult(GDictionary raw) : base(raw) { }
+        public bool IsDefaultValue => GetBool("is_default_value");
+        public Variant Value => GetVariant("value");
+    }
+
     public sealed class GetWidgetCountOptions : Options
     {
         public GetWidgetCountOptions() : base("Widgets", "GetWidgetCountOptions") { }
@@ -196,6 +217,20 @@ public static partial class Widgets
     {
         public GetWidgetNameResult(GDictionary raw) : base(raw) { }
         public string WidgetName => GetString("widget_name");
+    }
+
+    public sealed class GetWidgetStatusOptions : Options
+    {
+        public GetWidgetStatusOptions() : base("Widgets", "GetWidgetStatusOptions") { }
+        internal GetWidgetStatusOptions(GodotObject native) : base(native) { }
+        public string WidgetId { get => GetString("widget_id"); set => Set("widget_id", value); }
+    }
+
+    public sealed class GetWidgetStatusResult : Data
+    {
+        public GetWidgetStatusResult(GDictionary raw) : base(raw) { }
+        public Widgets.WidgetShape Shape => GetEnum<Widgets.WidgetShape>("shape");
+        public string Reason => GetString("reason");
     }
 
     public sealed class PlaySoundOptions : Options
@@ -266,8 +301,10 @@ public static partial class Widgets
         public static long GetPortsCount(GetPortsCountOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "get_ports_count", (options ?? new GetPortsCountOptions()).Native).AsInt64();
         public static GetRoomNameResult GetRoomName(GetRoomNameOptions options) => new GetRoomNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_room_name", options.Native).AsGodotDictionary());
         public static GetSecretResult GetSecret(GetSecretOptions? options = null) => new GetSecretResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_secret", (options ?? new GetSecretOptions()).Native).AsGodotDictionary());
+        public static GetSettingResult GetSetting(GetSettingOptions options) => new GetSettingResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_setting", options.Native).AsGodotDictionary());
         public static long GetWidgetCount(GetWidgetCountOptions options) => Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_count", options.Native).AsInt64();
         public static GetWidgetNameResult GetWidgetName(GetWidgetNameOptions options) => new GetWidgetNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_name", options.Native).AsGodotDictionary());
+        public static GetWidgetStatusResult GetWidgetStatus(GetWidgetStatusOptions options) => new GetWidgetStatusResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_status", options.Native).AsGodotDictionary());
         public static Result PlaySound(PlaySoundOptions options) => (Result)Native.CallStatic("Widgets", "WidgetsInterface", "play_sound", options.Native).AsInt64();
         public static Request<QueryPortsResult> QueryPorts(QueryPortsOptions? options = null) => new Request<QueryPortsResult>(Native.CallStatic("Widgets", "WidgetsInterface", "query_ports", (options ?? new QueryPortsOptions()).Native), d => new QueryPortsResult(d));
         public static FileTransferRequest<ReadWidgetResult> ReadWidget(ReadWidgetOptions options) => new FileTransferRequest<ReadWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "read_widget", options.Native), d => new ReadWidgetResult(d));
