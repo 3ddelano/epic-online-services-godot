@@ -1,10 +1,7 @@
 ## An external account linked to a product user, returned by [code]HAuth[/code]
 class_name HExternalAccount
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HExternalAccount")
 
 ## Product user id the external account is linked to
 var product_user_id: String

@@ -5,7 +5,7 @@ sidebar_position: 32
 
 # HStat
 
-Class, defined in `heos/hstat.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hstat.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A player's stat, returned by `HStats.get_stats_async`
 

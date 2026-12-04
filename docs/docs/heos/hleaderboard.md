@@ -5,7 +5,7 @@ sidebar_position: 20
 
 # HLeaderboard
 
-Class, defined in `heos/hleaderboard.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hleaderboard.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A leaderboard definition, returned by `HLeaderboards.get_leaderboard_definitions_async`
 

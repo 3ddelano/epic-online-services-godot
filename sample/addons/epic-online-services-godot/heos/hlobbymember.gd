@@ -1,6 +1,6 @@
 ## A high-level lobby member wrapper for EOSG
 class_name HLobbyMember
-extends BaseClass
+extends RefCounted
 
 
 #region Signals
@@ -59,8 +59,6 @@ var _log := HLog.logger("HLobbyMember")
 #region Built-in methods
 
 func _init(p_lobby: HLobby) -> void:
-	super._init("HLobbyMember")
-
 	_lobby_ref = weakref(p_lobby)
 
 #endregion
@@ -70,10 +68,7 @@ func _init(p_lobby: HLobby) -> void:
 
 ## Returns the member's attribute [param key] as a [Dictionary] with [code]key[/code], [code]value[/code] and [code]visibility[/code], or an empty [Dictionary] if not found. Keys are case-insensitive
 func get_attribute(key: String) -> Dictionary:
-	for attr: Dictionary in attributes:
-		if attr.key.nocasecmp_to(key) == 0:
-			return attr
-	return {}
+	return HUtil._find_attribute(attributes, key)
 
 
 ## Returns the value of the member's attribute [param key], or [param default] if the member has none

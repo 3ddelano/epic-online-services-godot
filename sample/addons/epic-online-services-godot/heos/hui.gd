@@ -44,7 +44,7 @@ func show_friends_async() -> bool:
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
 	var ret: Dictionary = await EOS.UI.UIInterface.show_friends(EOS.UI.ShowFriendsOptions.new()).completed
-	return _report(operation, ret.result_code)
+	return HUtil._report_result(self, operation, ret.result_code, true)
 
 
 ## Hides the friends list in the overlay. Returns [code]true[/code] when it worked.[br]
@@ -54,14 +54,14 @@ func hide_friends_async() -> bool:
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
 	var ret: Dictionary = await EOS.UI.UIInterface.hide_friends(EOS.UI.HideFriendsOptions.new()).completed
-	return _report(operation, ret.result_code)
+	return HUtil._report_result(self, operation, ret.result_code, true)
 
 
 ## Returns [code]true[/code] when the friends list is open in the overlay. Without an Epic account login it returns [code]false[/code] and fails with [code]EOS.Result.InvalidUser[/code]
 func is_friends_visible() -> bool:
 	if not HUtil._check_ready(self, "HUI.is_friends_visible", HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
-	_report("HUI.is_friends_visible", EOS.Result.Success)
+	HUtil._report_result(self, "HUI.is_friends_visible", EOS.Result.Success)
 	return EOS.UI.UIInterface.get_friends_visible(EOS.UI.GetFriendsVisibleOptions.new())
 
 
@@ -89,7 +89,7 @@ func set_toggle_friends_key(key_combination: EOS.UI.KeyCombination) -> bool:
 		return false
 	var opts := EOS.UI.SetToggleFriendsKeyOptions.new()
 	opts.key_combination = key_combination
-	return _report(operation, EOS.UI.UIInterface.set_toggle_friends_key(opts))
+	return HUtil._report_result(self, operation, EOS.UI.UIInterface.set_toggle_friends_key(opts), true)
 
 
 ## Returns the corner where overlay notifications appear. Returns [code]EOS.UI.NotificationLocation.TopLeft[/code] when the platform is not set up
@@ -106,7 +106,7 @@ func set_notification_location(location: EOS.UI.NotificationLocation) -> bool:
 		return false
 	var opts := EOS.UI.SetDisplayPreferenceOptions.new()
 	opts.notification_location = location
-	return _report(operation, EOS.UI.UIInterface.set_display_preference(opts))
+	return HUtil._report_result(self, operation, EOS.UI.UIInterface.set_display_preference(opts), true)
 
 #endregion
 
@@ -114,13 +114,7 @@ func set_notification_location(location: EOS.UI.NotificationLocation) -> bool:
 #region Private methods
 
 func _check_platform(operation: String) -> bool:
-	return HUtil._check_ready(self, operation, HUtil._NEEDS_PLATFORM) and _report(operation, EOS.Result.Success)
-
-
-func _report(operation: String, result_code: EOS.Result) -> bool:
-	if result_code != EOS.Result.Success:
-		_log.error("%s failed: result_code=%s" % [operation, EOS.result_str(result_code)])
-	return HUtil._report_result(self, operation, result_code)
+	return HUtil._check_ready(self, operation, HUtil._NEEDS_PLATFORM) and HUtil._report_result(self, operation, EOS.Result.Success)
 
 
 func _on_ui_interface_display_settings_updated(data: Dictionary) -> void:

@@ -1,10 +1,7 @@
 ## An entitlement the local user owns, returned by [method HEcom.get_entitlements_async]
 class_name HEntitlement
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HEntitlement")
 
 ## Id of this entitlement, passed to [method HEcom.redeem_entitlements_async]
 var entitlement_id: String

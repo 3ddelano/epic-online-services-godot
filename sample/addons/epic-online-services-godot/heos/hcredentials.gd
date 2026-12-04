@@ -1,15 +1,12 @@
 ## Credentials required by Epic Online Services. Get these values from the [url=https://dev.epicgames.com/portal/en-US/]Dev Portal[/url].[br]
 ## [method HPlatform.setup_eos_async] reads them from the [code]eosg/credentials/*[/code] Project Settings when no [HCredentials] is passed. See [method from_project_settings]
 class_name HCredentials
-extends BaseClass
+extends RefCounted
 
 
 ## The Project Settings section the plugin adds the credentials to, one setting per member, like [code]eosg/credentials/product_id[/code]
 const PROJECT_SETTINGS_PREFIX := "eosg/credentials/"
 
-
-func _init() -> void:
-	super._init("HCredentials")
 
 
 ## Game name (max 64 characters)[br]Eg. "My Awesome Game"

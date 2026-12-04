@@ -1,10 +1,7 @@
 ## The P2P packet queue sizes, returned by [code]HP2P.get_packet_queue_info[/code]
 class_name HP2PPacketQueueInfo
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HP2PPacketQueueInfo")
 
 ## Number of packets in the incoming queue
 var incoming_packet_queue_current_packet_count: int

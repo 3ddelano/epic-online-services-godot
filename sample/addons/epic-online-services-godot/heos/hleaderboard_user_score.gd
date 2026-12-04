@@ -1,10 +1,7 @@
 ## A player's score on a leaderboard, returned by [code]HLeaderboards[/code]. Unlike [HLeaderboardRecord] it has no rank
 class_name HLeaderboardUserScore
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HLeaderboardUserScore")
 
 ## Id of the leaderboard the score is for
 var leaderboard_id: String

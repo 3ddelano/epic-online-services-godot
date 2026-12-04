@@ -241,6 +241,10 @@ func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 
 
 func _on_logging_callback(p_msg: Dictionary) -> void:
-	log_msg.emit(HLogMessage.new().from_dict(p_msg))
+	var msg := HLogMessage.new()
+	msg.category = p_msg.category
+	msg.level = p_msg.level
+	msg.message = p_msg.message
+	log_msg.emit(msg)
 
 #endregion

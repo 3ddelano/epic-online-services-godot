@@ -1,10 +1,7 @@
 ## Achievement data from Epic Online Services
 class_name HAchievementData
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HAchievementData")
 
 ## Achievement ID that can be used to uniquely identify the achievement.
 var achievement_id: String

@@ -1,10 +1,7 @@
 ## The P2P port range, returned by [code]HP2P.get_port_range[/code]
 class_name HP2PPortRange
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HP2PPortRange")
 
 ## The port P2P tries first
 var port: int

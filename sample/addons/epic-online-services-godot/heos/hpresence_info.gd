@@ -1,10 +1,7 @@
 ## A user's presence, returned by [code]HPresence.get_presence_async[/code]
 class_name HPresenceInfo
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HPresenceInfo")
 
 ## Epic account id of the user
 var epic_account_id: String

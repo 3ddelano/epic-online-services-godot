@@ -73,12 +73,7 @@ func _ready() -> void:
 func create_session_async(session_name: String, settings: Dictionary = {}) -> HSession:
 	if not HUtil._check_ready(self, "HSessions.create_session_async", HUtil._NEEDS_PLATFORM):
 		return null
-	var res: Variant = await _create_session_async(session_name, settings)
-	if res is HSession:
-		HUtil._report_result(self, "HSessions.create_session_async", EOS.Result.Success)
-		return res
-	HUtil._report_result(self, "HSessions.create_session_async", res)
-	return null
+	return await _create_session_async(session_name, settings, "HSessions.create_session_async")
 
 
 ## Returns the session the local player is in under [param session_name], created with [method create_session_async] or joined with [method join_async], or [code]null[/code].[br]
@@ -217,18 +212,18 @@ func search_async(session_search: EOSGSessionSearch) -> Array[HSession]:
 
 #region Private methods
 
-func _create_session_async(session_name: String, settings: Dictionary) -> Variant:
+func _create_session_async(session_name: String, settings: Dictionary, operation: String) -> HSession:
 	if session_name == "":
 		_log.error("Failed to create session: session_name is empty")
-		return EOS.Result.InvalidParameters
+		return _failed_session(operation, EOS.Result.InvalidParameters)
 	for key: Variant in settings:
 		if not str(key) in _SESSION_SETTING_KEYS:
 			_log.error("Failed to create session: unknown setting %s" % str(key))
-			return EOS.Result.InvalidParameters
+			return _failed_session(operation, EOS.Result.InvalidParameters)
 	var attributes: Variant = settings.get("attributes", {})
 	if not attributes is Dictionary:
 		_log.error("Failed to create session: attributes must be a Dictionary")
-		return EOS.Result.InvalidParameters
+		return _failed_session(operation, EOS.Result.InvalidParameters)
 
 	var opts := EOS.Sessions.CreateSessionModificationOptions.new()
 	opts.session_name = session_name
@@ -242,7 +237,7 @@ func _create_session_async(session_name: String, settings: Dictionary) -> Varian
 	var mod_ret: Dictionary = EOS.Sessions.SessionsInterface.create_session_modification(opts)
 	if not EOS.is_success(mod_ret):
 		_log.error("Failed to create session modification: result_code=%s" % EOS.result_str(mod_ret))
-		return mod_ret.result_code
+		return _failed_session(operation, mod_ret.result_code)
 	var mod: EOSGSessionModification = mod_ret.session_modification
 
 	var session := HSession.new()
@@ -253,34 +248,40 @@ func _create_session_async(session_name: String, settings: Dictionary) -> Varian
 		host_address = settings.get("host_address", ""),
 	})
 	if res != EOS.Result.Success:
-		return res
+		return _failed_session(operation, res)
 
 	var sent: Dictionary = {}
 	for key: Variant in attributes:
-		var attr := HSession._checked_attribute(str(key), attributes[key], EOS.Sessions.SessionAttributeAdvertisementType.Advertise)
+		var attr := HUtil._new_attribute(str(key), attributes[key], &"advertisement_type", EOS.Sessions.SessionAttributeAdvertisementType.Advertise)
 		if attr.is_empty():
 			_log.error("Failed to create session: attribute %s must be a bool, int, float or String" % str(key))
-			return EOS.Result.InvalidParameters
+			return _failed_session(operation, EOS.Result.InvalidParameters)
 		sent[str(key).to_upper()] = attr
 	var no_removals: Array[String] = []
 	res = session._apply_attribute_changes(mod, sent, no_removals)
 	if res != EOS.Result.Success:
-		return res
+		return _failed_session(operation, res)
 
 	var update_opts := EOS.Sessions.UpdateSessionOptions.new()
 	update_opts.session_modification = mod
 	var update_ret: Dictionary = await EOS.Sessions.SessionsInterface.update_session(update_opts).completed
 	if not EOS.is_success(update_ret):
 		_log.error("Failed to create session: result_code=%s" % EOS.result_str(update_ret))
-		return update_ret.result_code
+		return _failed_session(operation, update_ret.result_code)
 	_log.debug("Session created: session_name=%s, session_id=%s" % [session_name, update_ret.session_id])
 
 	res = session._init_active(session_name)
 	if res != EOS.Result.Success:
-		return res
+		return _failed_session(operation, res)
 	session._apply_sent_attributes(sent, no_removals)
 	_track(session)
+	HUtil._report_result(self, operation, EOS.Result.Success)
 	return session
+
+
+func _failed_session(operation: String, result_code: EOS.Result) -> HSession:
+	HUtil._report_result(self, operation, result_code)
+	return null
 
 
 func _join_async(session: HSession, session_name: String, presence_enabled: bool, operation: String) -> HSession:
@@ -326,12 +327,7 @@ func _search_by_attribute_async(attributes: Variant, operation: String) -> Array
 	if not search:
 		return []
 	for attr: Dictionary in params:
-		var param_opts := EOS.Sessions.SessionSearchSetParameterOptions.new()
-		param_opts.key = attr.key
-		param_opts.value = attr.value
-		param_opts.value_type = HUtil._attribute_type(attr.value)
-		param_opts.comparison_op = attr.comparison
-		var param_res: EOS.Result = search.set_parameter(param_opts)
+		var param_res := HUtil._set_search_parameter(search, EOS.Sessions.SessionSearchSetParameterOptions, attr)
 		if param_res != EOS.Result.Success:
 			_log.error("Failed to set session search parameter: result_code=%s, key=%s" % [EOS.result_str(param_res), attr.key])
 			HUtil._report_result(self, operation, param_res)

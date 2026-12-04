@@ -35,6 +35,29 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### heos objects no longer extend `BaseClass`
+
+`HLobby`, `HLobbyMember`, `HSession`, `HCredentials`, `HLogMessage` and the result classes (`HStat`, `HAchievementData`, `HLeaderboard`, `HLeaderboardRecord`, `HLeaderboardUserScore`, `HUserInfo`, `HExternalAccount`, `HPresenceInfo`, `HStorageFile`, `HOffer`, `HEntitlement`, `HP2PPortRange`, `HP2PPacketQueueInfo`) extend `RefCounted` instead of `BaseClass`, so they no longer have the dataclass helpers. Their fields and methods are unchanged. The `EOS.*` Options classes still extend `BaseClass`.
+
+```gdscript
+# Before
+var credentials := HCredentials.new().from_dict({product_id = "...", sandbox_id = "..."})
+print(credentials.to_dict())
+
+# After
+var credentials := HCredentials.new()
+credentials.product_id = "..."
+credentials.sandbox_id = "..."
+print(inst_to_dict(credentials))
+```
+
+| Before | After |
+| --- | --- |
+| `from_dict(dict)` on a heos object | Removed. Set the fields, or use the `from_*` constructors such as `HStat.from_stat()` |
+| `to_dict()` on a heos object | Removed. Read the fields, or use `inst_to_dict(object)` |
+| `__name__`, `__options__` | Removed |
+| `print(object)` printed every field | Prints `<RefCounted#id>`, except `HLogMessage`, which keeps its `category \| level \| message` text |
+
 ### HSessions returns `HSession` objects
 
 `HSessions` passed the SDK handles (`EOSGSessionModification`, `EOSGSessionDetails`, `EOSGActiveSession`) through and could not start, end, leave or destroy a session or register players. It now works like `HLobbies`: sessions are `HSession` objects with their info, attributes, `update_async()`, `start_async()`, `end_async()`, `register_players_async()`, `unregister_players_async()`, `invite_async()`, `refresh_async()`, `leave_async()`, `destroy_async()` and the `updated` and `left(reason: HSession.LeaveReason)` signals. Searches return an `Array[HSession]`, empty when nothing matches or the search failed. See [Sessions](/docs/topics/sessions).
@@ -544,7 +567,7 @@ The low-level API now only has EOS SDK calls and shapes:
 | --- | --- |
 | `EOS.is_success(value)` accepted a `bool` and returned it | Takes only an `EOS.Result` or a result Dictionary with `result_code`. Any other value logs an error and returns `false`. `EOS.Platform.PlatformInterface.create()` and `HPlatform.create_platform_async()` return a `bool`: test it directly |
 | `EOS.Logging.LogMessage` | `HLogMessage`, emitted by `HPlatform.log_msg` with the same `category`, `level` and `message`. `IEOS.logging_interface_log_message` still sends the SDK's Dictionary |
-| `EOS.Logging.LogMessage.from(dict)` | `HLogMessage.new().from_dict(dict)` |
+| `EOS.Logging.LogMessage.from(dict)` | `HLogMessage.new()` with its `category`, `level` and `message` set from the Dictionary |
 | `EOS.Auth.AuthInterface.copy_user_auth_token()` returned `token` as an `EOS.Auth.Token` | `user_auth_token` is a Dictionary with the same keys, like other copy results, and `null` when the SDK returns no token. To pass it to `verify_user_auth`, use `EOS.Auth.Token.new().from_dict(ret.user_auth_token)` |
 | `EOS.AntiCheatClient.AntiCheatClientInterface.is_available()` and `IEOS.anticheat_client_interface_is_available()` | Removed. `HPlatform.is_anticheat_client_available()` returns whether the game was started through the anti-cheat bootstrapper, without logging an error |
 | C#: `EOSG.Auth.CopyUserAuthTokenResult.Token` was an `Options` | `TokenData` |

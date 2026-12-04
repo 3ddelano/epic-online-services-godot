@@ -5,7 +5,7 @@ sidebar_position: 29
 
 # HP2PPortRange
 
-Class, defined in `heos/hp2p_port_range.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hp2p_port_range.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 The P2P port range, returned by `HP2P.get_port_range`
 

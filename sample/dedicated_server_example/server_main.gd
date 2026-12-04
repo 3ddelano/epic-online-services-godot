@@ -55,7 +55,7 @@ func _ready() -> void:
 	if not session:
 		return
 	
-	_log("Created session: %s" % session)
+	_log("Created session: session_id=%s" % session.session_id)
 
 
 

@@ -5,7 +5,7 @@ sidebar_position: 21
 
 # HLeaderboardRecord
 
-Class, defined in `heos/hleaderboard_record.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hleaderboard_record.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A player's ranked record on a leaderboard, returned by `HLeaderboards`
 

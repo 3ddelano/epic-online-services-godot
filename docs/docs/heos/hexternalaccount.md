@@ -5,7 +5,7 @@ sidebar_position: 19
 
 # HExternalAccount
 
-Class, defined in `heos/hexternal_account.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hexternal_account.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 An external account linked to a product user, returned by `HAuth`
 

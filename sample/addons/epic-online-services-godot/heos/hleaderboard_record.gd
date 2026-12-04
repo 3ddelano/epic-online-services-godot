@@ -1,10 +1,7 @@
 ## A player's ranked record on a leaderboard, returned by [code]HLeaderboards[/code]
 class_name HLeaderboardRecord
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HLeaderboardRecord")
 
 ## Id of the leaderboard this record is on
 var leaderboard_id: String

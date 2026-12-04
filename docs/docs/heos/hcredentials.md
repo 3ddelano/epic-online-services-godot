@@ -5,7 +5,7 @@ sidebar_position: 16
 
 # HCredentials
 
-Class, defined in `heos/hcredentials.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hcredentials.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 Credentials required by Epic Online Services. Get these values from the [Dev Portal](https://dev.epicgames.com/portal/en-US/).<br /> [`HPlatform.setup_eos_async()`](./hplatform.md#setup_eos_async) reads them from the `eosg/credentials/*` Project Settings when no [`HCredentials`](./hcredentials.md) is passed. See [`from_project_settings()`](#from_project_settings)
 

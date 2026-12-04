@@ -5,7 +5,7 @@ sidebar_position: 23
 
 # HLobby
 
-Class, defined in `heos/hlobby.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hlobby.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 A high-level lobby wrapper for EOSG
 
@@ -161,7 +161,7 @@ Read-only. Whether a kicked member needs an invite to join again
 var allowed_platform_ids: Array
 ```
 
-The platform ids that can join, or empty for every platform. The owner can set a non-empty list and send it with [`update_async()`](#update_async).
+The platform ids that can join, or empty for every platform. The owner can change it and send it with [`update_async()`](#update_async).
 
 ## Methods
 

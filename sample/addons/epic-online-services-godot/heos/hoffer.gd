@@ -1,10 +1,7 @@
 ## An offer in the Epic Games Store that the local user can buy, returned by [method HEcom.get_offers_async]
 class_name HOffer
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HOffer")
 
 ## Id of the offer, passed to [method HEcom.checkout_async]
 var offer_id: String

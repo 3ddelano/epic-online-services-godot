@@ -1,10 +1,7 @@
 ## An Epic account's user info, returned by [code]HAuth.get_user_info_async[/code] and [code]HFriends[/code]
 class_name HUserInfo
-extends BaseClass
+extends RefCounted
 
-
-func _init() -> void:
-	super._init("HUserInfo")
 
 ## Epic account id of the user
 var user_id: String

@@ -5,7 +5,7 @@ sidebar_position: 27
 
 # HOffer
 
-Class, defined in `heos/hoffer.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+Class, defined in `heos/hoffer.gd`, extends `RefCounted`. Generated from the script's `##` comments.
 
 An offer in the Epic Games Store that the local user can buy, returned by [`HEcom.get_offers_async()`](./hecom.md#get_offers_async)
 

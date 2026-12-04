@@ -1,11 +1,6 @@
 ## Autoload that ingests the local user's stats and reads any player's stats.
 extends Node
 
-#region Signals
-
-#endregion
-
-
 #region Public vars
 
 ## Read-only. Result of the last call on HStats that talked to EOS: [code]EOS.Result.Success[/code] when it worked
@@ -14,19 +9,11 @@ var last_result: EOS.Result = EOS.Result.Success
 #endregion
 
 
-#region Private vars 
+#region Private vars
 
 const _MAX_INGEST_STATS := 3000
 
 var _log := HLog.logger("HStats")
-
-#endregion
-
-
-#region Built-in methods
-
-func _ready() -> void:
-	pass
 
 #endregion
 
