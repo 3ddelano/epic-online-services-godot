@@ -1,5 +1,5 @@
 [enums]
-Result = "EOS_EResult"
+Result = { type = "EOS_EResult", join = true }
 ExternalAccountType = "EOS_EExternalAccountType"
 ExternalCredentialType = "EOS_EExternalCredentialType"
 OnlinePlatformType = { type = "EOS_OnlinePlatformType", defines = "EOS_OPT_" }
@@ -23,5 +23,5 @@ AntiCheatCommonPlayerTakeDamageResult = "EOS_EAntiCheatCommonPlayerTakeDamageRes
 AntiCheatClientMode = "EOS_EAntiCheatClientMode"
 
 [classes.Logging]
-LogCategory = "EOS_ELogCategory"
+LogCategory = { type = "EOS_ELogCategory", join = true, rename = { EOS_LC_ALL_CATEGORIES = "AllCategories" } }
 LogLevel = "EOS_ELogLevel"

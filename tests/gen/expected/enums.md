@@ -18,8 +18,8 @@ SDK: [EOS_EResult](https://dev.epicgames.com/docs/api-ref/enums/eos-e-result)
 | --- | --- |
 | `Success` | 0 |
 | `InvalidParameters` | 10 |
-| `InvalidState` | 38 |
-| `Widgets_Broken` | 1000 |
+| `BadState` | 38 |
+| `WidgetsBroken` | 1000 |
 
 ### WidgetPlatformType
 

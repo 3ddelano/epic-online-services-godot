@@ -1158,10 +1158,23 @@ def _member_names(c_names):
     return names
 
 
-def _enum(sdk, name, c_type, where):
+def _joined(name):
+    return re.sub(r"_DEPRECATED$", "Deprecated", name).replace("_", "")
+
+
+def _enum(sdk, name, c_type, where, join=False, rename=None):
     members = sdk.enum(c_type)
+    c_names = [m.name for m in members]
+    names = _member_names(c_names)
+    if join:
+        names = [_joined(n) for n in names]
+    rename = rename or {}
+    unknown = sorted(set(rename) - set(c_names))
+    if unknown:
+        raise SpecError(f"{where}.{name}.rename: {unknown} are not members of {c_type}")
+    names = [rename.get(c, n) for c, n in zip(c_names, names)]
     result, value = [], -1
-    for member, member_name in zip(members, _member_names([m.name for m in members])):
+    for member, member_name in zip(members, names):
         value = _enum_value(member.value, value, f"{where}.{name}.{member.name}")
         result.append((member_name, value))
     return Enum(name, c_type, tuple(result), tuple(m.name for m in members))
@@ -1194,8 +1207,13 @@ def _shared_table(sdk, table, where):
         if isinstance(value, str):
             result.append(_enum(sdk, name, value, where))
             continue
-        c_type, prefix = _take(value, f"{where}.{name}", ("type", "defines"))
-        result.append(_define_enum(sdk, name, c_type, prefix, where))
+        c_type, prefix, join, rename = _take(value, f"{where}.{name}", ("type",), ("defines", "join", "rename"))
+        if prefix is None:
+            result.append(_enum(sdk, name, c_type, where, bool(join), rename))
+        elif join or rename:
+            raise SpecError(f"{where}.{name}: join and rename only apply to SDK enums")
+        else:
+            result.append(_define_enum(sdk, name, c_type, prefix, where))
     return tuple(result)
 
 

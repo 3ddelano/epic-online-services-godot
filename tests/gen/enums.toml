@@ -1,5 +1,5 @@
 [enums]
-Result = "EOS_EResult"
+Result = { type = "EOS_EResult", join = true, rename = { EOS_InvalidState = "BadState" } }
 WidgetPlatformType = { type = "EOS_WidgetPlatformType", defines = "EOS_WPT_" }
 
 [classes.Widgets]

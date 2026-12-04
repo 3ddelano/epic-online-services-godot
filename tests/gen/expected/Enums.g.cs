@@ -10,8 +10,8 @@ public enum Result : long
 {
     Success = 0,
     InvalidParameters = 10,
-    InvalidState = 38,
-    Widgets_Broken = 1000,
+    BadState = 38,
+    WidgetsBroken = 1000,
 }
 
 public enum WidgetPlatformType : long

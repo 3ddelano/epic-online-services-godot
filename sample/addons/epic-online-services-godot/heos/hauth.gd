@@ -170,7 +170,7 @@ func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	var auth_login_ret: Dictionary = await auth_login_request.completed
 	var auth_res: EOS.Result = auth_login_ret.result_code
 	
-	if auth_res == EOS.Result.Auth_MFARequired:
+	if auth_res == EOS.Result.AuthMFARequired:
 		_log.error("Auth requires MFA - This is not supported by the EOS SDK. Please use an account without MFA or use an alternative login method")
 		_emit_login_auth_error(auth_res)
 		return false

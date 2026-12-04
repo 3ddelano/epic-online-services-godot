@@ -133,7 +133,7 @@ func _on_appearance_changed() -> void:
 
 
 func _on_platform_initialized() -> void:
-	HPlatform.set_eos_log_level(EOS.Logging.LogCategory.ALL_CATEGORIES, EOS.Logging.LogLevel.Info)
+	HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info)
 
 
 func _on_sdk_log(msg: HLogMessage) -> void:

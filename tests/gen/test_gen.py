@@ -126,6 +126,16 @@ class SharedEnumsTest(unittest.TestCase):
         result = self._load('[enums]\nResult = "EOS_EResult"\n').enums[0]
         self.assertEqual(result.members, (("Success", 0), ("InvalidParameters", 10), ("InvalidState", 38), ("Widgets_Broken", 1000)))
 
+    def test_join_removes_underscores(self):
+        result = self._load('[enums]\nResult = { type = "EOS_EResult", join = true }\n').enums[0]
+        self.assertEqual(result.members[-1], ("WidgetsBroken", 1000))
+
+    def test_rename_needs_sdk_members(self):
+        self.assertSharedError('[enums]\nResult = { type = "EOS_EResult", rename = { EOS_Nope = "X" } }\n', "are not members of EOS_EResult")
+
+    def test_join_only_applies_to_sdk_enums(self):
+        self.assertSharedError('[enums]\nX = { type = "EOS_WidgetPlatformType", defines = "EOS_WPT_", join = true }\n', "only apply to SDK enums")
+
     def test_unknown_enum_fails(self):
         with self.assertRaises(eos_sdk.SdkError):
             self._load('[enums]\nMissing = "EOS_EMissing"\n')

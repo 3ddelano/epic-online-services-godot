@@ -12,7 +12,7 @@ EOS has two account layers. Epic Account Services (the Auth interface, an Epic a
 
 1. Log in with the Auth interface (`login_async`, dev tool, account portal, launcher, persistent auth).
    - `InvalidUser` with a continuance token means the external account has no Epic account yet. With `auto_link_account`, link it (`_continue_login_async`). Otherwise fail.
-   - `Auth_MFARequired` is unsupported and fails.
+   - `AuthMFARequired` is unsupported and fails.
 2. Emit `logged_in_auth`. With `auto_connect_account`, copy the user auth token and log in with the Connect interface as `ExternalCredentialType.Epic` (`_connect_account_async`). Without it, emit `logged_in` too and stop.
 3. Connect `InvalidUser` creates a product user from the continuance token (`_create_user_async`).
 4. Anonymous players skip Auth and use a device id with Connect (`login_anonymous_async`).
