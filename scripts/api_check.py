@@ -58,8 +58,23 @@ def _entries(text):
     return entries
 
 
+def _parents(text):
+    return dict(re.findall(r"^class (\S+) extends (\S+)$", text, re.MULTILINE))
+
+
+def _narrows(old_type, new_type, parents):
+    if old_type == "Variant":
+        return True
+    while new_type in parents:
+        new_type = parents[new_type]
+        if new_type == old_type:
+            return True
+    return False
+
+
 def breaking_changes(old_text, new_text):
     old, new = _entries(old_text), _entries(new_text)
+    parents = _parents(new_text)
     changes = []
     for key, (kind, old_value, old_result) in sorted(old.items()):
         if key not in new:
@@ -70,7 +85,7 @@ def breaking_changes(old_text, new_text):
             if old_value != new_value:
                 changes.append(f"changed: {key}: {old_value} -> {new_value}")
             continue
-        if old_result != new_result:
+        if old_result != new_result and not _narrows(old_result, new_result, parents):
             changes.append(f"changed return: {key}: {old_result} -> {new_result}")
         if kind == "signal":
             if [t for t, _ in old_value] != [t for t, _ in new_value]:

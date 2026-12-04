@@ -49,6 +49,17 @@ class BreakingChangesTest(unittest.TestCase):
     def test_changed_return_is_breaking(self):
         self.assertEqual(self._changes("count() -> int", "count() -> String"), ["changed return: func EOSGThing.count: int -> String"])
 
+    def test_return_narrowed_to_subclass_is_compatible(self):
+        base = BASE + "class EOSGChild extends EOSGThing\nfunc EOSGThing.parent() -> RefCounted\n"
+        self.assertEqual(breaking_changes(base, base.replace("parent() -> RefCounted", "parent() -> EOSGChild")), [])
+
+    def test_return_narrowed_from_variant_is_compatible(self):
+        self.assertEqual(breaking_changes(BASE.replace("count() -> int", "count() -> Variant"), BASE), [])
+
+    def test_return_widened_to_parent_is_breaking(self):
+        base = BASE + "class EOSGChild extends EOSGThing\nfunc EOSGThing.parent() -> EOSGChild\n"
+        self.assertEqual(breaking_changes(base, base.replace("parent() -> EOSGChild", "parent() -> EOSGThing")), ["changed return: func EOSGThing.parent: EOSGChild -> EOSGThing"])
+
     def test_removed_native_constants_are_breaking(self):
         self.assertEqual(self._changes("enum EOSGThing.Mode.MODE_NONE = 0\n", ""), ["removed: enum EOSGThing.Mode.MODE_NONE"])
         self.assertEqual(self._changes("const EOSGThing.LIMIT: int = 4\n", ""), ["removed: const EOSGThing.LIMIT"])
