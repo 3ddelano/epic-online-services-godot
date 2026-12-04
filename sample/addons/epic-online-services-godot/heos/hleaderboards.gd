@@ -57,7 +57,7 @@ func get_leaderboard_definitions_async() -> Array:
 			_log.error("Failed to copy leaderboard: result_code=%s" % EOS.result_str(copy_ret))
 			continue
 		
-		leaderboards.append(copy_ret.definition)
+		leaderboards.append(copy_ret.leaderboard_definition)
 
 	return leaderboards
 
@@ -89,7 +89,7 @@ func get_leaderboard_records_async(leaderboard_id: String) -> Array:
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy leaderboard record: result_code=%s" % EOS.result_str(copy_ret))
 			continue
-		records.append(copy_ret.record)
+		records.append(copy_ret.leaderboard_record)
 
 	return records
 

@@ -99,7 +99,7 @@ func _search() -> void:
 	var found := false
 	for i in search.get_search_result_count():
 		var details: EOSGLobbyDetails = search.copy_search_result_by_index(i).lobby_details
-		var info: Dictionary = details.copy_info().lobby_details
+		var info: Dictionary = details.copy_info().lobby_details_info
 		var map_attr: Dictionary = details.copy_attribute_by_key(MAP_KEY)
 		var map_name = map_attr.attribute.data.value if ok(map_attr) else "-"
 		var members := "%d / %d" % [info.max_members - info.available_slots, info.max_members]

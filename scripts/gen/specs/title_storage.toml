@@ -3,8 +3,8 @@ prefix = "titlestorage"
 manual = ["ReadFile"]
 
 [functions]
-CopyFileMetadataAtIndex = { key = "metadata" }
-CopyFileMetadataByFilename = { key = "metadata" }
+CopyFileMetadataAtIndex = {}
+CopyFileMetadataByFilename = {}
 DeleteCache = {}
 GetFileMetadataCount = {}
 QueryFile = {}

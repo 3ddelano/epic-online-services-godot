@@ -19,7 +19,7 @@ Dictionary IEOS::presence_interface_copy_presence(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["presence_info"] = eosg_presence_info_to_dict_and_release(outPresence);
+    ret["presence"] = eosg_presence_info_to_dict_and_release(outPresence);
     return ret;
 }
 

@@ -33,7 +33,7 @@ Handle classes such as `EOSGLobbyDetails` have typed wrappers too (`EOSG.Lobby.L
 
 ```csharp
 var details = Lobby.LobbyInterface.CopyLobbyDetailsHandle(new Lobby.CopyLobbyDetailsHandleOptions { LobbyId = id }).LobbyDetails;
-var info = details?.CopyInfo().LobbyDetails;
+var info = details?.CopyInfo().LobbyDetailsInfo;
 GD.Print(info?.MaxMembers);
 ```
 

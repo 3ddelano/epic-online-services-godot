@@ -58,7 +58,7 @@ public static partial class Presence
     public sealed class CopyPresenceResult : Data
     {
         public CopyPresenceResult(GDictionary raw) : base(raw) { }
-        public Info? PresenceInfo => GetStruct("presence_info", d => new Info(d));
+        public Info? Presence => GetStruct("presence", d => new Info(d));
     }
 
     public sealed class CreatePresenceModificationOptions : Options

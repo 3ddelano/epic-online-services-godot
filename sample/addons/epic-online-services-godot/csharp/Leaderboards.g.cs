@@ -54,7 +54,7 @@ public static partial class Leaderboards
     public sealed class CopyLeaderboardDefinitionByIndexResult : Data
     {
         public CopyLeaderboardDefinitionByIndexResult(GDictionary raw) : base(raw) { }
-        public Definition? Definition => GetStruct("definition", d => new Definition(d));
+        public Definition? LeaderboardDefinition => GetStruct("leaderboard_definition", d => new Definition(d));
     }
 
     public sealed class CopyLeaderboardDefinitionByLeaderboardIdOptions : Options
@@ -67,7 +67,7 @@ public static partial class Leaderboards
     public sealed class CopyLeaderboardDefinitionByLeaderboardIdResult : Data
     {
         public CopyLeaderboardDefinitionByLeaderboardIdResult(GDictionary raw) : base(raw) { }
-        public Definition? Definition => GetStruct("definition", d => new Definition(d));
+        public Definition? LeaderboardDefinition => GetStruct("leaderboard_definition", d => new Definition(d));
     }
 
     public sealed class CopyLeaderboardRecordByIndexOptions : Options
@@ -80,7 +80,7 @@ public static partial class Leaderboards
     public sealed class CopyLeaderboardRecordByIndexResult : Data
     {
         public CopyLeaderboardRecordByIndexResult(GDictionary raw) : base(raw) { }
-        public LeaderboardRecord? Record => GetStruct("record", d => new LeaderboardRecord(d));
+        public LeaderboardRecord? LeaderboardRecord => GetStruct("leaderboard_record", d => new LeaderboardRecord(d));
     }
 
     public sealed class CopyLeaderboardRecordByUserIdOptions : Options
@@ -93,7 +93,7 @@ public static partial class Leaderboards
     public sealed class CopyLeaderboardRecordByUserIdResult : Data
     {
         public CopyLeaderboardRecordByUserIdResult(GDictionary raw) : base(raw) { }
-        public LeaderboardRecord? Record => GetStruct("record", d => new LeaderboardRecord(d));
+        public LeaderboardRecord? LeaderboardRecord => GetStruct("leaderboard_record", d => new LeaderboardRecord(d));
     }
 
     public sealed class CopyLeaderboardUserScoreByIndexOptions : Options
@@ -107,7 +107,7 @@ public static partial class Leaderboards
     public sealed class CopyLeaderboardUserScoreByIndexResult : Data
     {
         public CopyLeaderboardUserScoreByIndexResult(GDictionary raw) : base(raw) { }
-        public LeaderboardUserScore? UserScore => GetStruct("user_score", d => new LeaderboardUserScore(d));
+        public LeaderboardUserScore? LeaderboardUserScore => GetStruct("leaderboard_user_score", d => new LeaderboardUserScore(d));
     }
 
     public sealed class CopyLeaderboardUserScoreByUserIdOptions : Options
@@ -121,7 +121,7 @@ public static partial class Leaderboards
     public sealed class CopyLeaderboardUserScoreByUserIdResult : Data
     {
         public CopyLeaderboardUserScoreByUserIdResult(GDictionary raw) : base(raw) { }
-        public LeaderboardUserScore? UserScore => GetStruct("user_score", d => new LeaderboardUserScore(d));
+        public LeaderboardUserScore? LeaderboardUserScore => GetStruct("leaderboard_user_score", d => new LeaderboardUserScore(d));
     }
 
     public sealed class GetLeaderboardDefinitionCountOptions : Options

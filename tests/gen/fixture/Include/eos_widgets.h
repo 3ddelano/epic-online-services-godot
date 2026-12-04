@@ -99,7 +99,7 @@ EOS_STRUCT(EOS_WidgetDetails_AddPartsOptions, (int32_t ApiVersion; int32_t Parts
 EOS_DECLARE_FUNC(uint32_t)
 EOS_Widgets_GetWidgetCount(EOS_HWidgets Handle, const EOS_Widgets_GetWidgetCountOptions *Options);
 EOS_DECLARE_FUNC(EOS_EResult)
-EOS_Widgets_CopyWidgetByIndex(EOS_HWidgets Handle, const EOS_Widgets_CopyWidgetByIndexOptions *Options, EOS_Widgets_Widget **OutWidget);
+EOS_Widgets_CopyWidgetByIndex(EOS_HWidgets Handle, const EOS_Widgets_CopyWidgetByIndexOptions *Options, EOS_Widgets_Widget **OutWidgetInfo);
 EOS_DECLARE_FUNC(void)
 EOS_Widgets_Widget_Release(EOS_Widgets_Widget *Widget);
 EOS_DECLARE_FUNC(void)

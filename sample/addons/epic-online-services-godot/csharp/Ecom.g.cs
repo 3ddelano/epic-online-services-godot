@@ -233,7 +233,7 @@ public static partial class Ecom
     public sealed class CopyLastRedeemedEntitlementByIndexResult : Data
     {
         public CopyLastRedeemedEntitlementByIndexResult(GDictionary raw) : base(raw) { }
-        public string EntitlementId => GetString("entitlement_id");
+        public string RedeemedEntitlementId => GetString("redeemed_entitlement_id");
     }
 
     public sealed class CopyOfferByIdOptions : Options

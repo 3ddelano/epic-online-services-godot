@@ -56,7 +56,7 @@ func get_all_achievements_async() -> Array[HAchievementData]:
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy achievement: result_code=%s" % EOS.result_str(copy_ret))
 			continue
-		var definition: Dictionary = copy_ret.definition_v2
+		var definition: Dictionary = copy_ret.definition
 		var data = HAchievementData.new()
 		var stat_thresholds = definition.stat_thresholds
 		definition.erase("stat_thresholds")
@@ -98,7 +98,7 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 			_log.error("Failed to copy player achievement: result_code=%s" % EOS.result_str(copy_ret))
 			continue
 		
-		var achievement_data = copy_ret.player_achievement
+		var achievement_data = copy_ret.achievement
 
 		var cached_achievement = null
 		for achievement: HAchievementData in _achievements:

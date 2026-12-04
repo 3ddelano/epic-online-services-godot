@@ -273,7 +273,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `entitlement_id` | String |
+| `redeemed_entitlement_id` | String |
 
 ### copy_offer_by_id
 

@@ -13,15 +13,15 @@ Checkout = { optional = ["OverrideCatalogNamespace"] }
 CopyEntitlementById = {}
 CopyEntitlementByIndex = {}
 CopyEntitlementByNameAndIndex = {}
-CopyItemById = { key = "item" }
-CopyItemImageInfoByIndex = { key = "image_info" }
-CopyItemReleaseByIndex = { key = "release" }
-CopyLastRedeemEntitlementsResultByIndex = { key = "entitlement_id" }
-CopyLastRedeemedEntitlementByIndex = { key = "entitlement_id" }
-CopyOfferById = { key = "offer" }
-CopyOfferByIndex = { key = "offer" }
-CopyOfferImageInfoByIndex = { key = "image_info" }
-CopyOfferItemByIndex = { key = "item" }
+CopyItemById = {}
+CopyItemImageInfoByIndex = {}
+CopyItemReleaseByIndex = {}
+CopyLastRedeemEntitlementsResultByIndex = {}
+CopyLastRedeemedEntitlementByIndex = {}
+CopyOfferById = {}
+CopyOfferByIndex = {}
+CopyOfferImageInfoByIndex = {}
+CopyOfferItemByIndex = {}
 CopyTransactionById = {}
 CopyTransactionByIndex = {}
 GetEntitlementsByNameCount = {}

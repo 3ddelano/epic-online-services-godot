@@ -53,7 +53,7 @@ Dictionary IEOS::auth_interface_copy_user_auth_token(Ref<RefCounted> p_options, 
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["token"] = eosg_auth_token_to_dict_and_release(outUserAuthToken);
+    ret["user_auth_token"] = eosg_auth_token_to_dict_and_release(outUserAuthToken);
     return ret;
 }
 

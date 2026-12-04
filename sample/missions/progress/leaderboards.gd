@@ -52,7 +52,7 @@ func _list() -> void:
 		copy_opts.leaderboard_index = i
 		var copy_ret := EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_index(copy_opts)
 		if EOS.is_success(copy_ret):
-			boards.append(copy_ret.definition)
+			boards.append(copy_ret.leaderboard_definition)
 	#endregion
 	if not ok(ret):
 		failed("definitions", ret)
@@ -90,7 +90,7 @@ func _load_ranks() -> void:
 		copy_opts.leaderboard_record_index = i
 		var copy_ret := EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_record_by_index(copy_opts)
 		if EOS.is_success(copy_ret):
-			records.append(copy_ret.record)
+			records.append(copy_ret.leaderboard_record)
 	#endregion
 	if not ok(ret):
 		failed("ranks", ret)
@@ -109,7 +109,7 @@ func _find_me() -> void:
 	#endregion
 	record("copy_leaderboard_record_by_user_id", ret.result_code)
 	if ok(ret):
-		done("mine", "You are #%d with %d." % [ret.record.rank, ret.record.score])
+		done("mine", "You are #%d with %d." % [ret.leaderboard_record.rank, ret.leaderboard_record.score])
 	elif ret.result_code == EOS.Result.NotFound:
 		done("mine", "You are not in the loaded ranks yet. Ingest this leaderboard's stat in Track a stat, then load the ranks again.")
 	else:

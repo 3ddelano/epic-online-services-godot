@@ -135,7 +135,7 @@ func _on_invite_received(data: Dictionary) -> void:
 	var copy_opts := EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions.new()
 	copy_opts.invite_id = data.invite_id
 	var copy_ret := EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(copy_opts)
-	if not ok(copy_ret) or copy_ret.lobby_details.copy_info().lobby_details.bucket_id != BUCKET:
+	if not ok(copy_ret) or copy_ret.lobby_details.copy_info().lobby_details_info.bucket_id != BUCKET:
 		return
 	_invite_id = data.invite_id
 	step("join").set_state(StepRow.State.ACTIVE)

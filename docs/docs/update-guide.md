@@ -8,6 +8,41 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Result keys follow the SDK out parameter
+
+Copied structs and named string buffers are now returned under the name of their SDK out parameter without `Out`, in snake_case, instead of a name kept from older versions or taken from the struct. `EOS_Presence_CopyPresence` fills `OutPresence`, so `copy_presence()` returns `presence`. The three `copy_info()` handle methods follow their own out parameters, so their keys differ. Handle results (`lobby_details`, `session_details`) and string buffers that fill the SDK's generic `OutBuffer` (`country_code`, `invite_id`) keep their keys. The C# result properties are renamed the same way.
+
+| Before | After |
+| --- | --- |
+| `EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id()`, `copy_achievement_definition_v2_by_index()`: `definition_v2` | `definition` |
+| `EOS.Achievements.AchievementsInterface.copy_player_achievement_by_achievement_id()`, `copy_player_achievement_by_index()`: `player_achievement` | `achievement` |
+| `EOS.Auth.AuthInterface.copy_user_auth_token()`: `token` | `user_auth_token` |
+| `EOS.Ecom.EcomInterface.copy_last_redeemed_entitlement_by_index()`: `entitlement_id` | `redeemed_entitlement_id` |
+| `EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_index()`, `copy_leaderboard_definition_by_leaderboard_id()`: `definition` | `leaderboard_definition` |
+| `EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_record_by_index()`, `copy_leaderboard_record_by_user_id()`: `record` | `leaderboard_record` |
+| `EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_user_score_by_index()`, `copy_leaderboard_user_score_by_user_id()`: `user_score` | `leaderboard_user_score` |
+| `EOS.Mods.ModsInterface.copy_mod_info()`: `mods` (`ret.mods.mods`) | `enumerated_mods` (`ret.enumerated_mods.mods`) |
+| `EOS.Presence.PresenceInterface.copy_presence()`: `presence_info` | `presence` |
+| `EOSGLobbyDetails.copy_info()`: `lobby_details` | `lobby_details_info` |
+| `EOSGLobbyDetails.copy_member_info()`: `member_info` | `lobby_details_member_info` |
+| `EOSGSessionDetails.copy_info()`: `info` | `session_info` |
+| `EOSGSessionDetails.copy_session_attribute_by_index()`, `copy_session_attribute_by_key()`: `attribute` | `session_attribute` |
+| `EOSGActiveSession.copy_info()`: `info` | `active_session_info` |
+| C#: `EOSG.Achievements.CopyAchievementDefinitionV2ByAchievementIdResult.DefinitionV2`, `CopyAchievementDefinitionV2ByIndexResult.DefinitionV2` | `Definition` |
+| C#: `EOSG.Achievements.CopyPlayerAchievementByAchievementIdResult.PlayerAchievement`, `CopyPlayerAchievementByIndexResult.PlayerAchievement` | `Achievement` |
+| C#: `EOSG.Auth.CopyUserAuthTokenResult.Token` | `UserAuthToken` |
+| C#: `EOSG.Ecom.CopyLastRedeemedEntitlementByIndexResult.EntitlementId` | `RedeemedEntitlementId` |
+| C#: `EOSG.Leaderboards.CopyLeaderboardDefinitionByIndexResult.Definition`, `CopyLeaderboardDefinitionByLeaderboardIdResult.Definition` | `LeaderboardDefinition` |
+| C#: `EOSG.Leaderboards.CopyLeaderboardRecordByIndexResult.Record`, `CopyLeaderboardRecordByUserIdResult.Record` | `LeaderboardRecord` |
+| C#: `EOSG.Leaderboards.CopyLeaderboardUserScoreByIndexResult.UserScore`, `CopyLeaderboardUserScoreByUserIdResult.UserScore` | `LeaderboardUserScore` |
+| C#: `EOSG.Mods.CopyModInfoResult.Mods` | `EnumeratedMods` |
+| C#: `EOSG.Presence.CopyPresenceResult.PresenceInfo` | `Presence` |
+| C#: `EOSG.Lobby.LobbyDetailsCopyInfoResult.LobbyDetails` | `LobbyDetailsInfo` |
+| C#: `EOSG.Lobby.LobbyDetailsCopyMemberInfoResult.MemberInfo` | `LobbyDetailsMemberInfo` |
+| C#: `EOSG.Sessions.SessionDetailsCopyInfoResult.Info` | `SessionInfo` |
+| C#: `EOSG.Sessions.SessionDetailsCopySessionAttributeByIndexResult.Attribute`, `SessionDetailsCopySessionAttributeByKeyResult.Attribute` | `SessionAttribute` |
+| C#: `EOSG.Sessions.ActiveSessionCopyInfoResult.Info` | `ActiveSessionInfo` |
+
 ### Lobby, Sessions and Transaction bindings use their SDK names
 
 A few Lobby and Sessions functions, their Options classes and two `EOSGTransaction` methods had kept older names. They now follow their SDK function like every other binding. Arguments, result keys (`lobby_details`, `session_details`, `active_session`) and behavior are unchanged. The `IEOS` methods behind them are renamed the same way (`IEOS.lobby_interface_copy_lobby_details_handle()`).
@@ -119,7 +154,7 @@ The low-level API now only has EOS SDK calls and shapes:
 | `EOS.is_success(value)` accepted a `bool` and returned it | Takes only an `EOS.Result` or a result Dictionary with `result_code`. Any other value logs an error and returns `false`. `EOS.Platform.PlatformInterface.create()` and `HPlatform.create_platform_async()` return a `bool`: test it directly |
 | `EOS.Logging.LogMessage` | `HLogMessage`, emitted by `HPlatform.log_msg` with the same `category`, `level` and `message`. `IEOS.logging_interface_callback` still sends the SDK's Dictionary |
 | `EOS.Logging.LogMessage.from(dict)` | `HLogMessage.new().from_dict(dict)` |
-| `EOS.Auth.AuthInterface.copy_user_auth_token()` returned `token` as an `EOS.Auth.Token` | `token` is a Dictionary with the same keys, like other copy results, and `null` when the SDK returns no token. To pass it to `verify_user_auth`, use `EOS.Auth.Token.new().from_dict(ret.token)` |
+| `EOS.Auth.AuthInterface.copy_user_auth_token()` returned `token` as an `EOS.Auth.Token` | `user_auth_token` is a Dictionary with the same keys, like other copy results, and `null` when the SDK returns no token. To pass it to `verify_user_auth`, use `EOS.Auth.Token.new().from_dict(ret.user_auth_token)` |
 | `EOS.AntiCheatClient.AntiCheatClientInterface.is_available()` and `IEOS.anticheat_client_interface_is_available()` | Removed. `get_module_build_id()` returns `EOS.Result.InvalidState` when the game was not started through the anti-cheat bootstrapper |
 | C#: `EOSG.Auth.CopyUserAuthTokenResult.Token` was an `Options` | `TokenData` |
 

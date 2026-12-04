@@ -56,7 +56,7 @@ public static partial class Achievements
     public sealed class CopyAchievementDefinitionV2ByAchievementIdResult : Data
     {
         public CopyAchievementDefinitionV2ByAchievementIdResult(GDictionary raw) : base(raw) { }
-        public DefinitionV2? DefinitionV2 => GetStruct("definition_v2", d => new DefinitionV2(d));
+        public DefinitionV2? Definition => GetStruct("definition", d => new DefinitionV2(d));
     }
 
     public sealed class CopyAchievementDefinitionV2ByIndexOptions : Options
@@ -69,7 +69,7 @@ public static partial class Achievements
     public sealed class CopyAchievementDefinitionV2ByIndexResult : Data
     {
         public CopyAchievementDefinitionV2ByIndexResult(GDictionary raw) : base(raw) { }
-        public DefinitionV2? DefinitionV2 => GetStruct("definition_v2", d => new DefinitionV2(d));
+        public DefinitionV2? Definition => GetStruct("definition", d => new DefinitionV2(d));
     }
 
     public sealed class CopyPlayerAchievementByAchievementIdOptions : Options
@@ -84,7 +84,7 @@ public static partial class Achievements
     public sealed class CopyPlayerAchievementByAchievementIdResult : Data
     {
         public CopyPlayerAchievementByAchievementIdResult(GDictionary raw) : base(raw) { }
-        public PlayerAchievement? PlayerAchievement => GetStruct("player_achievement", d => new PlayerAchievement(d));
+        public PlayerAchievement? Achievement => GetStruct("achievement", d => new PlayerAchievement(d));
     }
 
     public sealed class CopyPlayerAchievementByIndexOptions : Options
@@ -99,7 +99,7 @@ public static partial class Achievements
     public sealed class CopyPlayerAchievementByIndexResult : Data
     {
         public CopyPlayerAchievementByIndexResult(GDictionary raw) : base(raw) { }
-        public PlayerAchievement? PlayerAchievement => GetStruct("player_achievement", d => new PlayerAchievement(d));
+        public PlayerAchievement? Achievement => GetStruct("achievement", d => new PlayerAchievement(d));
     }
 
     public sealed class GetAchievementDefinitionCountOptions : Options

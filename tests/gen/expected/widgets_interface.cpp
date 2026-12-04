@@ -27,12 +27,12 @@ Dictionary IEOS::widgets_interface_copy_widget_by_index(Ref<RefCounted> p_option
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.WidgetIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("widget_index")));
 
-    EOS_Widgets_Widget *outWidget = nullptr;
-    EOS_EResult res = EOS_Widgets_CopyWidgetByIndex(s_widgetsInterface, &options, &outWidget);
+    EOS_Widgets_Widget *outWidgetInfo = nullptr;
+    EOS_EResult res = EOS_Widgets_CopyWidgetByIndex(s_widgetsInterface, &options, &outWidgetInfo);
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["widget"] = eosg_widgets_widget_to_dict_and_release(outWidget);
+    ret["widget_info"] = eosg_widgets_widget_to_dict_and_release(outWidgetInfo);
     return ret;
 }
 

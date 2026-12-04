@@ -561,7 +561,7 @@ public static partial class Lobby
     public sealed class LobbyDetailsCopyInfoResult : Data
     {
         public LobbyDetailsCopyInfoResult(GDictionary raw) : base(raw) { }
-        public LobbyDetailsInfo? LobbyDetails => GetStruct("lobby_details", d => new LobbyDetailsInfo(d));
+        public LobbyDetailsInfo? LobbyDetailsInfo => GetStruct("lobby_details_info", d => new LobbyDetailsInfo(d));
     }
 
     public sealed class LobbyDetailsCopyMemberAttributeByIndexResult : Data
@@ -579,7 +579,7 @@ public static partial class Lobby
     public sealed class LobbyDetailsCopyMemberInfoResult : Data
     {
         public LobbyDetailsCopyMemberInfoResult(GDictionary raw) : base(raw) { }
-        public LobbyDetailsMemberInfo? MemberInfo => GetStruct("member_info", d => new LobbyDetailsMemberInfo(d));
+        public LobbyDetailsMemberInfo? LobbyDetailsMemberInfo => GetStruct("lobby_details_member_info", d => new LobbyDetailsMemberInfo(d));
     }
 
     public sealed class LobbyDetails : Handle
