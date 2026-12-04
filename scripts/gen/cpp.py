@@ -64,7 +64,7 @@ def _failure(function):
         return "0"
     if function.return_kind == "result":
         return "static_cast<int>(EOS_EResult::EOS_InvalidState)"
-    if function.return_kind == "id":
+    if function.return_kind in ("id", "string"):
         return '""'
     if function.kind == "bool":
         return "false"

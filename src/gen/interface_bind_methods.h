@@ -10,6 +10,7 @@
 #include "gen/kws_interface_bind_methods.h"
 #include "gen/leaderboards_interface_bind_methods.h"
 #include "gen/lobby_interface_bind_methods.h"
+#include "gen/logging_interface_bind_methods.h"
 #include "gen/metrics_interface_bind_methods.h"
 #include "gen/mods_interface_bind_methods.h"
 #include "gen/p2p_interface_bind_methods.h"
@@ -28,3 +29,4 @@
 #include "gen/titlestorage_interface_bind_methods.h"
 #include "gen/ui_interface_bind_methods.h"
 #include "gen/user_info_interface_bind_methods.h"
+#include "gen/version_interface_bind_methods.h"

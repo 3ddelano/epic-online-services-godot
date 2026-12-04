@@ -1,0 +1,10 @@
+name = "Logging"
+header = "eos_logging.h"
+manual = ["SetCallback"]
+
+[enums]
+LogCategory = { type = "EOS_ELogCategory", join = true, rename = { EOS_LC_ALL_CATEGORIES = "AllCategories" } }
+LogLevel = "EOS_ELogLevel"
+
+[functions]
+SetLogLevel = {}

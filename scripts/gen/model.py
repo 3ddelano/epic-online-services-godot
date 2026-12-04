@@ -64,6 +64,7 @@ BUFFER_SIZE = re.compile(r"\bEOS_\w+_(?:MAX_LENGTH|MAX_LENGTH_BYTES|BUFFER_SIZE|
 DEPRECATED = re.compile(r"^DEPRECATED!|\bThis API is deprecated\b")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
+STRING_LITERAL = re.compile(r'"[^"\\]*"')
 MANUAL_CLASS = re.compile(r"class (\w+)\b")
 MANUAL_FUNCTION = re.compile(r"\tstatic func (\w+)\(")
 MANUAL_DOC = re.compile(r"\t##")
@@ -228,6 +229,7 @@ class Function:
     unwrap: bool = False
     extra_args: tuple = ()
     platform: bool = False
+    free: bool = False
 
     @property
     def return_kind(self):
@@ -246,7 +248,7 @@ class Function:
 @dataclass(frozen=True)
 class Owner:
     eos_prefix: str
-    handle_type: str
+    handle_type: str | None
     godot_prefix: str | None = None
     wrapper: str | None = None
 
@@ -273,11 +275,18 @@ class Handle:
 
 
 @dataclass(frozen=True)
+class Constant:
+    name: str
+    type: str
+    value: str
+
+
+@dataclass(frozen=True)
 class Interface:
     name: str
     handle: str
     godot_prefix: str
-    gd_constants: tuple
+    constants: tuple
     enums: tuple
     structs: tuple
     functions: tuple
@@ -833,6 +842,10 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     declaration = sdk.function(eos_name)
     params = declaration.params
     handle_type = owner.handle_type
+    if handle_type is None:
+        if any(OPTIONS_PARAM.fullmatch(p.type) for p in params):
+            raise SpecError(f"{eos_name}: functions without an interface handle are only supported without an Options struct")
+        return _args_function(sdk, owner, declaration, name, table, where, enums)
     if (not owner.is_handle and declaration.result == "void" and len(params) == 2 and params[0].type == handle_type
             and params[1].type == NOTIFICATION_ID):
         if table:
@@ -1014,7 +1027,8 @@ def _shaped(options, plain):
 def _args_function(sdk, owner, declaration, name, table, where, enums):
     spec = _spec(table, where, ARGS_FUNCTION_KEYS)
     key, buffer_length, null_result, unwrap = spec["key"], spec["buffer_length"], spec["null_result"], spec["unwrap"]
-    params = list(declaration.params[1:])
+    free = owner.handle_type is None
+    params = list(declaration.params[0 if free else 1:])
     out_id = params[-1] if params and params[-1].type[:-1] in USER_ID_TYPES and params[-1].type.endswith("*") else None
     if out_id:
         params.pop()
@@ -1063,15 +1077,19 @@ def _args_function(sdk, owner, declaration, name, table, where, enums):
         kind, out = "bool", None
     elif declaration.result == "EOS_EResult":
         kind, out = "result", None
+    elif declaration.result == "const char*":
+        kind, out = "string", None
     else:
         raise SpecError(f"{where}: unsupported return type {declaration.result} for a function without an Options struct")
+    if free and null_result is not None:
+        raise SpecError(f"{where}: null_result only applies to functions that take an interface handle")
     if owner.is_handle:
         args = [Arg(a.name, a.type, enum=a.enum) for a in args]
     short_name = spec["rename"] or snake(name)
     return Function(name=name, kind=kind, options_struct="", api_version="", short_name=short_name,
                     godot_name=owner.godot_name(short_name), options=(), callback=(), callback_info=None, out=out,
                     return_enum=return_enum, args=tuple(args), null_result=null_result, eos_function=declaration.name,
-                    unwrap=bool(unwrap))
+                    unwrap=bool(unwrap), free=free)
 
 
 def _release(sdk, c_type, where):
@@ -1133,9 +1151,11 @@ def _handle(sdk, iface_name, snake_name, c_type, table, where, structs, enums, c
 
 def _constant(sdk, name, define, where):
     value = sdk.define(define)
-    if not INTEGER.fullmatch(value):
-        raise SpecError(f"{where}.{name}: {define} is {value!r}, only integer constants are supported")
-    return f"const {name}: int = {value}"
+    if INTEGER.fullmatch(value):
+        return Constant(name, "int", value)
+    if STRING_LITERAL.fullmatch(value):
+        return Constant(name, "String", value)
+    raise SpecError(f"{where}.{name}: {define} is {value!r}, only integer and plain string constants are supported")
 
 
 def _enum_value(text, previous, where):
@@ -1193,10 +1213,6 @@ def _define_enum(sdk, name, c_type, prefix, where):
 @dataclass(frozen=True)
 class SharedEnums:
     enums: tuple
-    classes: tuple
-
-    def all(self):
-        return (*self.enums, *(e for _, enums in self.classes for e in enums))
 
 
 def _shared_table(sdk, table, where):
@@ -1221,11 +1237,8 @@ def load_shared(path, sdk):
     with open(path, "rb") as f:
         table = tomllib.load(f)
     where = path.name
-    enums, classes = _take(table, where, (), ("enums", "classes"))
-    if not isinstance(classes or {}, dict):
-        raise SpecError(f"{where}.classes: expected a table")
-    nested = tuple((c, _shared_table(sdk, t, f"{where}.classes.{c}")) for c, t in (classes or {}).items())
-    return SharedEnums(_shared_table(sdk, enums or {}, f"{where}.enums"), nested)
+    (enums,) = _take(table, where, (), ("enums",))
+    return SharedEnums(_shared_table(sdk, enums or {}, f"{where}.enums"))
 
 
 def _shared_enum(sdk, name, c_type, where):
@@ -1243,18 +1256,25 @@ def load(path, sdk, hand_written="", wired=()):
     with open(path, "rb") as f:
         table = tomllib.load(f)
     where = path.name
-    name, functions, handle, prefix, constants, enums, shared_enums, handles, manual, skip = _take(
-        table, where, ("name", "functions"), ("handle", "prefix", "constants", "enums", "shared_enums", "handles", "manual", "skip"))
+    name, functions, handle, prefix, constants, enums, shared_enums, handles, manual, skip, header = _take(
+        table, where, ("name", "functions"), ("handle", "prefix", "constants", "enums", "shared_enums", "handles", "manual", "skip", "header"))
     handles = handles or {}
-    _check_coverage(sdk, f"EOS_{name}", f"EOS_H{name}", _members(sdk, f"EOS_{name}", f"EOS_H{name}"), functions, skip or {}, where,
-                    manual or (), hand_written, wired)
+    if header is not None and (handle is not None or handles):
+        raise SpecError(f"{where}: header binds functions without an interface handle, so handle and handles do not apply")
+    if header is None:
+        eos_prefix, handle_type = f"EOS_{name}", f"EOS_H{name}"
+        members = _members(sdk, eos_prefix, handle_type)
+    else:
+        eos_prefix, members = _free_functions(sdk, name, header, where)
+        handle_type = None
+    _check_coverage(sdk, eos_prefix, handle_type or header, members, functions, skip or {}, where, manual or (), hand_written, wired)
     snake_name = prefix or snake(name)
     godot_prefix = f"{snake_name}_interface"
-    parsed_enums = tuple(_enum(sdk, n, c, f"{where}.enums") for n, c in (enums or {}).items())
+    parsed_enums = _shared_table(sdk, enums or {}, f"{where}.enums")
     shared = tuple(_shared_enum(sdk, n, c, f"{where}.shared_enums") for n, c in (shared_enums or {}).items())
     by_type = {e.c_type: e for e in (*parsed_enums, *shared)}
     structs = _Structs(sdk, name, snake_name, by_type, [_release(sdk, c, f"{where}.handles.{c}").name.removesuffix("_Release") for c in handles])
-    owner = Owner(f"EOS_{name}", f"EOS_H{name}", godot_prefix)
+    owner = Owner(eos_prefix, handle_type, godot_prefix)
     parsed = [_function(sdk, owner, name, snake_name, f, t, f"{where}.functions.{f}", structs, by_type, set(constants or {}))
               for f, t in functions.items()]
     parsed_handles = tuple(_handle(sdk, name, snake_name, c, t, f"{where}.handles.{c}", structs, by_type, set(constants or {}))
@@ -1266,7 +1286,7 @@ def load(path, sdk, hand_written="", wired=()):
         name=name,
         handle=handle or f"s_{lower_first(name)}Interface",
         godot_prefix=godot_prefix,
-        gd_constants=tuple(_constant(sdk, n, d, f"{where}.constants") for n, d in (constants or {}).items()),
+        constants=tuple(_constant(sdk, n, d, f"{where}.constants") for n, d in (constants or {}).items()),
         enums=parsed_enums,
         structs=structs.done(),
         functions=tuple(sorted(parsed, key=lambda f: f.godot_name)),
@@ -1275,8 +1295,19 @@ def load(path, sdk, hand_written="", wired=()):
         handles=parsed_handles,
         getter=getter.name if getter else None,
         parent=getter.params[0].type if getter else None,
-        header=_header(sdk, name, functions),
+        header=header or _header(sdk, name, functions),
     )
+
+
+def _free_functions(sdk, name, header, where):
+    names = sorted(n for n, f in sdk.functions.items() if f.header == header)
+    if not names:
+        raise SpecError(f"{where}: header {header!r} declares no EOS functions")
+    prefixed = [n for n in names if n.startswith(f"EOS_{name}_")]
+    if prefixed and len(prefixed) != len(names):
+        raise SpecError(f"{where}: {header} mixes EOS_{name}_* functions with {sorted(set(names) - set(prefixed))}")
+    prefix = f"EOS_{name}" if prefixed else "EOS"
+    return prefix, {n[len(prefix) + 1:] for n in names}
 
 
 def check_handles(sdk, ifaces):

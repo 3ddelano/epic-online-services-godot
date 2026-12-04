@@ -8,6 +8,19 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Logging and Version are generated like the other interfaces
+
+`EOS.Logging` and `EOS.Version` are generated from the EOS SDK headers. Their functions sit in an `<Interface>Interface` class like every other interface, and the version macros are constants. `HPlatform.set_eos_log_level()` and the `IEOS.logging_interface_callback` signal are unchanged.
+
+| Before | After |
+| --- | --- |
+| `EOS.Logging.set_log_level(category, level)` | `EOS.Logging.LoggingInterface.set_log_level(category, level)` |
+| `EOS.Version.VersionInterface.get_constants()` | The constants `EOS.Version.COMPANY_NAME`, `COPYRIGHT_STRING`, `PRODUCT_NAME`, `PRODUCT_IDENTIFIER` (Strings), `MAJOR_VERSION`, `MINOR_VERSION`, `PATCH_VERSION` and `HOTFIX_VERSION` (ints), named like the old Dictionary keys in upper case |
+| `IEOS.version_interface_get_constants()` | Removed, use the `EOS.Version` constants |
+| C#: `EOSG.Logging.SetLogLevel(category, level)` | `EOSG.Logging.LoggingInterface.SetLogLevel(category, level)` |
+| C#: `EOSG.Version.GetVersion()` | `EOSG.Version.VersionInterface.GetVersion()` |
+| C#: `EOSG.Version.GetConstants()` | The constants `EOSG.Version.COMPANY_NAME`, ..., `HOTFIX_VERSION` (`string` and `long`) |
+
 ### Result, LogCategory and the shared enums follow the SDK
 
 `EOS.Result`, `EOS.Logging.LogCategory`, `EOS.Logging.LogLevel` and the top-level enums of `eos.gd` (`ExternalAccountType`, `ExternalCredentialType`, `OnlinePlatformType`, `LoginStatus`, `AttributeType`, `AntiCheatCommon*`, `AntiCheatClientMode`) are generated from the EOS SDK headers. A few members had drifted from the SDK names and are renamed: every `Result` member now keeps its SDK group (`EOS_UI_SocialOverlayLoadError` is `UISocialOverlayLoadError`, like `EOS_Auth_InvalidToken` is `AuthInvalidToken`). `EOS.Result` also gains the SDK's deprecated `MissingParametersDeprecated` (25) and `ConnectLinkAccountFailedMissingNintendoIdAccountDeprecated` (7008). C# uses the same names.

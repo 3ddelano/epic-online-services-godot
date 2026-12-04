@@ -3455,6 +3455,21 @@
    "args": []
   },
   {
+   "binding": "logging_interface_set_log_level",
+   "path": [
+    "Logging",
+    "LoggingInterface",
+    "set_log_level"
+   ],
+   "expected": {
+    "type": "int"
+   },
+   "args": [
+    "int",
+    "int"
+   ]
+  },
+  {
    "binding": "metrics_interface_begin_player_session",
    "path": [
     "Metrics",
@@ -5996,6 +6011,18 @@
     "UserInfo",
     "QueryUserInfoByExternalAccountOptions"
    ],
+   "args": []
+  },
+  {
+   "binding": "version_interface_get_version",
+   "path": [
+    "Version",
+    "VersionInterface",
+    "get_version"
+   ],
+   "expected": {
+    "type": "String"
+   },
    "args": []
   }
  ]

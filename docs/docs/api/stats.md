@@ -6,6 +6,12 @@ title: Stats
 
 GDScript: `EOS.Stats`. C#: `EOSG.Stats`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+## Constants
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `STATS_TIME_UNDEFINED` | int | `-1` |
+
 ## Functions
 
 ### copy_stat_by_index

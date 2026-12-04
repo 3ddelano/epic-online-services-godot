@@ -9,7 +9,7 @@ def snake_var(wrapper):
 
 RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "int", "id": "String", "async": "Ref<EOSGRequest>",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
-                "bytes_out": "Dictionary"}
+                "bytes_out": "Dictionary", "string": "String"}
 
 
 def _file(lines):
@@ -282,12 +282,13 @@ def _arg_value(arg):
 
 def _args_function(ctx, function):
     locals_ = [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.args if a.type in (*USER_ID_C_TYPES, "string")]
+    leading = [] if function.free else [ctx.handle]
     values = [_arg_value(a) for a in function.args]
     if function.kind == "buffer":
-        returns = _buffer_returns(function, [ctx.handle, *values])
+        returns = _buffer_returns(function, [*leading, *values])
     elif function.kind == "id_result":
         out = function.out
-        call = f"{function.eos_function}({', '.join([ctx.handle, *values, '&' + out.var])})"
+        call = f"{function.eos_function}({', '.join([*leading, *values, '&' + out.var])})"
         returns = [
             f"{USER_ID_C_TYPES[out.c_type]} {out.var} = nullptr;",
             f"EOS_EResult res = {call};",
@@ -298,15 +299,18 @@ def _args_function(ctx, function):
             "return ret;",
         ]
     else:
-        call = f"{function.eos_function}({', '.join([ctx.handle, *values])})"
+        call = f"{function.eos_function}({', '.join([*leading, *values])})"
         if function.kind == "id":
             result = f"eosg_{function.out.c_type}_to_string({call})"
+        elif function.kind == "string":
+            result = f"EOSG_GET_STRING({call})"
         elif function.kind == "bool":
             result = f"EOSG_GET_BOOL({call})"
         else:
             result = f"static_cast<int>({call})"
         returns = [f"return {result};"]
-    body = [_guard(ctx, function), *locals_, *([""] if locals_ else []), *returns]
+    guard = [] if function.free else [_guard(ctx, function)]
+    body = [*guard, *locals_, *([""] if locals_ else []), *returns]
     signature = f"{RETURN_TYPES[function.return_kind]} {ctx.cls}::{function.godot_name}({_params(function, 'p_')}) {{"
     return [signature, *_indent(body), "}"]
 

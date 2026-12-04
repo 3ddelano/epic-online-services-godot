@@ -199,6 +199,7 @@ class EOS.Lobby.SendInviteOptions extends BaseClass
 class EOS.Lobby.UpdateLobbyModificationOptions extends BaseClass
 class EOS.Lobby.UpdateLobbyOptions extends BaseClass
 class EOS.Logging extends RefCounted
+class EOS.Logging.LoggingInterface extends RefCounted
 class EOS.Metrics extends RefCounted
 class EOS.Metrics.BeginPlayerSessionOptions extends BaseClass
 class EOS.Metrics.EndPlayerSessionOptions extends BaseClass
@@ -444,6 +445,14 @@ const EOS.UI.ModifierMask: int = -65536
 const EOS.UI.ModifierShift: int = 16
 const EOS.UI.Shift: int = 65536
 const EOS.UI.ValidModifierMask: int = 2031616
+const EOS.Version.COMPANY_NAME: String = "Epic Games, Inc."
+const EOS.Version.COPYRIGHT_STRING: String = "Copyright Epic Games, Inc. All Rights Reserved."
+const EOS.Version.HOTFIX_VERSION: int = 2
+const EOS.Version.MAJOR_VERSION: int = 1
+const EOS.Version.MINOR_VERSION: int = 20
+const EOS.Version.PATCH_VERSION: int = 1
+const EOS.Version.PRODUCT_IDENTIFIER: String = "Epic Online Services SDK"
+const EOS.Version.PRODUCT_NAME: String = "Epic Online Services SDK"
 const android_export_plugin.gd.CLIENT_ID_OPTION: String = "epic_online_services/client_id"
 const android_export_plugin.gd.DEPENDENCIES: PackedStringArray = PackedStringArray("androidx.appcompat:appcompat:1.5.1", "androidx.constraintlayout:constraintlayout:2.1.4", "androidx.security:security-crypto:1.0.0", "androidx.browser:browser:1.4.0", "androidx.webkit:webkit:1.7.0")
 const android_export_plugin.gd.DESUGAR_LIBRARY: String = "com.android.tools:desugar_jdk_libs:2.0.3"
@@ -1747,7 +1756,6 @@ func IEOS.user_info_interface_get_local_platform_type(_unnamed_arg0: RefCounted)
 func IEOS.user_info_interface_query_user_info(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.user_info_interface_query_user_info_by_display_name(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.user_info_interface_query_user_info_by_external_account(_unnamed_arg0: RefCounted) -> EOSGRequest
-func IEOS.version_interface_get_constants() -> Dictionary
 func IEOS.version_interface_get_version() -> String
 func heos/hachievements.gd.get_all_achievements_async() -> Array
 func heos/hachievements.gd.get_player_achievements_async() -> Array
@@ -2071,7 +2079,7 @@ static func EOS.Lobby.LobbyInterface.reject_invite(options: RefCounted) -> EOSGR
 static func EOS.Lobby.LobbyInterface.send_invite(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.update_lobby(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.update_lobby_modification(options: RefCounted) -> Dictionary
-static func EOS.Logging.set_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
+static func EOS.Logging.LoggingInterface.set_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
 static func EOS.Metrics.MetricsInterface.begin_player_session(options: RefCounted) -> EOS.Result
 static func EOS.Metrics.MetricsInterface.end_player_session(options: RefCounted) -> EOS.Result
 static func EOS.Mods.ModsInterface.copy_mod_info(options: RefCounted) -> Dictionary
@@ -2248,7 +2256,6 @@ static func EOS.UserInfo.UserInfoInterface.get_local_platform_type(options: RefC
 static func EOS.UserInfo.UserInfoInterface.query_user_info(options: RefCounted) -> EOSGRequest
 static func EOS.UserInfo.UserInfoInterface.query_user_info_by_display_name(options: RefCounted) -> EOSGRequest
 static func EOS.UserInfo.UserInfoInterface.query_user_info_by_external_account(options: RefCounted) -> EOSGRequest
-static func EOS.Version.VersionInterface.get_constants() -> Dictionary
 static func EOS.Version.VersionInterface.get_version() -> String
 static func EOS.is_operation_complete(p_result: Variant) -> bool
 static func EOS.is_success(p_result: Variant) -> bool

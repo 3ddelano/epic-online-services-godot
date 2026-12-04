@@ -8,7 +8,7 @@ INDENT = "    "
 CS_DIR = ("sample", "addons", "epic-online-services-godot", "csharp")
 TOP_ENUM = re.compile(r"^enum (\w+) \{\n(.*?)^\}", re.M | re.S)
 ENUM_MEMBER = re.compile(r"^\t(\w+) = (-?\w+),?$", re.M)
-CONSTANT = re.compile(r"const (\w+): int = (-?\w+)")
+CONSTANT_TYPES = {"int": "long", "String": "string"}
 STRINGS = ("string", "product_user_id", "epic_account_id", "anticheat_handle")
 SCALAR_TYPES = {**dict.fromkeys(STRINGS, ("string", "String")), "bool": ("bool", "Bool"),
                 **dict.fromkeys(("int32", "uint8", "uint16"), ("int", "Int")),
@@ -277,7 +277,7 @@ def _return(names, function, result_cls, call):
     if kind in ("count", "notify"):
         enum = names.enum(function.return_enum) if function.return_enum else None
         return (enum, f"({enum}){call}.AsInt64()") if enum else ("long", f"{call}.AsInt64()")
-    if kind == "id":
+    if kind in ("id", "string"):
         return "string", f"{call}.AsString()"
     if kind == "bool":
         return "bool", f"{call}.AsBool()"
@@ -370,11 +370,9 @@ def render(sdk, iface, shared):
             body += [*_enum_lines(enum.name, enum.members), ""]
     for name, members in names.manual.items():
         body += [*_enum_lines(name, members), ""]
-    for constant in iface.gd_constants:
-        match = CONSTANT.fullmatch(constant)
-        if match:
-            body.append(f"public const long {match.group(1)} = {match.group(2)};")
-    if iface.gd_constants:
+    for constant in iface.constants:
+        body.append(f"public const {CONSTANT_TYPES[constant.type]} {constant.name} = {constant.value};")
+    if iface.constants:
         body.append("")
     for struct in sorted(iface.structs, key=lambda s: s.name):
         body += [*_data_class(names.struct_class(struct), _struct_members(names, struct)), ""]
@@ -424,15 +422,10 @@ def top_enums(eos_gd, shared):
     return enums
 
 
-def render_enums(enums, shared):
+def render_enums(enums):
     body = []
     for name, members in enums.items():
         body += [*_enum_lines(name, members), ""]
-    for cls, class_enums in shared.classes:
-        nested = []
-        for enum in class_enums:
-            nested += [*_enum_lines(enum.name, enum.members), ""]
-        body += [f"public static partial class {cls}", "{", *(INDENT + line if line else "" for line in nested[:-1]), "}", ""]
     return "\n".join([*HEADER, *body[:-1]]) + "\n"
 
 
@@ -440,7 +433,7 @@ def emit(sdk, ifaces, repo, shared):
     out_dir = repo.joinpath(*CS_DIR)
     eos_gd = (repo / "sample" / "addons" / "epic-online-services-godot" / "eos.gd").read_text(encoding="utf-8")
     enums = top_enums(eos_gd, shared)
-    files = {out_dir / "Enums.g.cs": render_enums(enums, shared)}
+    files = {out_dir / "Enums.g.cs": render_enums(enums)}
     for iface in ifaces:
         files[out_dir / f"{iface.name}.g.cs"] = render(sdk, iface, enums)
     return files

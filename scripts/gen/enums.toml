@@ -21,7 +21,3 @@ AntiCheatCommonPlayerTakeDamageSource = "EOS_EAntiCheatCommonPlayerTakeDamageSou
 AntiCheatCommonPlayerTakeDamageType = "EOS_EAntiCheatCommonPlayerTakeDamageType"
 AntiCheatCommonPlayerTakeDamageResult = "EOS_EAntiCheatCommonPlayerTakeDamageResult"
 AntiCheatClientMode = "EOS_EAntiCheatClientMode"
-
-[classes.Logging]
-LogCategory = { type = "EOS_ELogCategory", join = true, rename = { EOS_LC_ALL_CATEGORIES = "AllCategories" } }
-LogLevel = "EOS_ELogLevel"

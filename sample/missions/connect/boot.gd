@@ -46,8 +46,7 @@ func on_start() -> void:
 func _read_version() -> void:
 	#region version
 	var version := EOS.Version.VersionInterface.get_version()
-	var constants := EOS.Version.VersionInterface.get_constants()
-	print("EOS SDK %s, %s" % [version, constants.copyright_string])
+	print("EOS SDK %s, %s" % [version, EOS.Version.COPYRIGHT_STRING])
 	#endregion
 	Activity.record_result("get_version", EOS.Result.Success, version)
 	done("version", "EOS SDK %s" % version)
@@ -57,7 +56,7 @@ func _apply_level() -> void:
 	var level_name: String = LEVELS[_level.selected]
 	#region logs
 	var level: EOS.Logging.LogLevel = EOS.Logging.LogLevel[level_name]
-	var result := EOS.Logging.set_log_level(EOS.Logging.LogCategory.AllCategories, level)
+	var result := EOS.Logging.LoggingInterface.set_log_level(EOS.Logging.LogCategory.AllCategories, level)
 	#endregion
 	record("set_log_level", result, level_name)
 	_log_counts.clear()

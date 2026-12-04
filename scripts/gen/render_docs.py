@@ -100,7 +100,7 @@ def _cs_return(function, result_cls):
         return f"Request<{result_cls}>"
     if kind in RESULT_KINDS:
         return result_cls
-    return {"result": "Result", "count": "long", "notify": "long", "id": "string", "bool": "bool"}.get(kind, "void")
+    return {"result": "Result", "count": "long", "notify": "long", "id": "string", "string": "string", "bool": "bool"}.get(kind, "void")
 
 
 def _function(iface, function):
@@ -155,10 +155,6 @@ def render_shared(shared):
     lines += ["## Top level", "", "GDScript: `EOS.<Enum>`. C#: `EOSG.<Enum>`.", ""]
     for enum in shared.enums:
         lines += _enum(enum)
-    for cls, enums in shared.classes:
-        lines += [f"## {cls}", "", f"GDScript: `EOS.{cls}.<Enum>`. C#: `EOSG.{cls}.<Enum>`.", ""]
-        for enum in enums:
-            lines += _enum(enum)
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -171,6 +167,9 @@ def render(iface):
         lines += ["## Enums", ""]
         for enum in enums:
             lines += _enum(enum)
+    if iface.constants:
+        lines += ["## Constants", ""]
+        lines += _table(["Name", "Type", "Value"], [[_code(c.name), c.type, _code(c.value)] for c in iface.constants])
     functions = sorted((f for f in iface.functions if not f.platform), key=lambda f: f.short_name)
     if functions:
         lines += ["## Functions", ""]
@@ -188,7 +187,7 @@ def render(iface):
 
 def render_index(ifaces):
     lines = ["---", "title: API reference", "---", "", "# API reference", "",
-             "Every generated binding, by interface. Hand-written calls (platform creation, logging, file transfers and a few others) are "
+             "Every generated binding, by interface. Hand-written calls (platform creation, file transfers and a few others) are "
              "documented in the topics and in `eos.gd`. For what each call does in the SDK, follow the links to Epic's API reference.", ""]
     lines += [f"- [{i.name}](./api/{i.name.lower()}.md)" for i in sorted(ifaces, key=lambda i: i.name)]
     lines.append(f"- [Shared enums](./api/{SHARED_PAGE})")

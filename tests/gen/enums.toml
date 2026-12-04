@@ -1,6 +1,4 @@
 [enums]
 Result = { type = "EOS_EResult", join = true, rename = { EOS_InvalidState = "BadState" } }
 WidgetPlatformType = { type = "EOS_WidgetPlatformType", defines = "EOS_WPT_" }
-
-[classes.Widgets]
 AttributeType = "EOS_EAttributeType"

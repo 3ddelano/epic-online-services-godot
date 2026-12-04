@@ -19,6 +19,12 @@ SDK: [EOS_ELeaderboardAggregation](https://dev.epicgames.com/docs/api-ref/enums/
 | `Sum` | 2 |
 | `Latest` | 3 |
 
+## Constants
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `LEADERBOARD_TIME_UNDEFINED` | int | `-1` |
+
 ## Functions
 
 ### copy_leaderboard_definition_by_index

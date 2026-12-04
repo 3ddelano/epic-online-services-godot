@@ -33,6 +33,32 @@
    }
   },
   {
+   "binding": "gadgets_interface_get_vendor",
+   "path": [
+    "Gadgets",
+    "GadgetsInterface",
+    "get_vendor"
+   ],
+   "expected": {
+    "type": "String"
+   },
+   "args": []
+  },
+  {
+   "binding": "gadgets_interface_set_level",
+   "path": [
+    "Gadgets",
+    "GadgetsInterface",
+    "set_level"
+   ],
+   "expected": {
+    "type": "int"
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
    "binding": "widgets_interface_add_notify_widget_changed",
    "path": [
     "Widgets",

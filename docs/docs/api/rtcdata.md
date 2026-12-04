@@ -18,6 +18,12 @@ SDK: [EOS_ERTCDataStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-
 | `Enabled` | 1 |
 | `Disabled` | 2 |
 
+## Constants
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `MAX_PACKET_SIZE_BYTES` | int | `1170` |
+
 ## Functions
 
 ### add_notify_data_received
