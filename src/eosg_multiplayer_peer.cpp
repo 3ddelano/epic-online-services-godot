@@ -106,6 +106,7 @@ Error EOSGMultiplayerPeer::create_server(const String &socket_id) {
  ****************************************/
 Error EOSGMultiplayerPeer::create_client(const String &socket_id, const String &remote_user_id) {
     ERR_FAIL_NULL_V_MSG(s_local_user_id, ERR_UNCONFIGURED, "Failed to create client. Local user id has not been set.");
+    ERR_FAIL_COND_V_MSG(remote_user_id == get_local_user_id(), ERR_INVALID_PARAMETER, "Failed to create client. remote_user_id is the local user's own id; pass the host's product user id.");
     ERR_FAIL_COND_V_MSG(_is_active(), ERR_ALREADY_IN_USE, "Failed to create client. Multiplayer instance is already active.");
 
     polling = true;
@@ -186,6 +187,7 @@ Error EOSGMultiplayerPeer::create_mesh(const String &socket_id) {
  ****************************************/
 Error EOSGMultiplayerPeer::add_mesh_peer(const String &remote_user_id) {
     ERR_FAIL_NULL_V_MSG(s_local_user_id, ERR_UNCONFIGURED, "Failed to add mesh peer. Local user id has not been set.");
+    ERR_FAIL_COND_V_MSG(remote_user_id == get_local_user_id(), ERR_INVALID_PARAMETER, "Failed to add mesh peer. remote_user_id is the local user's own id.");
     ERR_FAIL_COND_V_MSG(active_mode != MODE_MESH, ERR_UNCONFIGURED, "Failed to add mesh peer. Multiplayer instance is not in mesh mode.");
     ERR_FAIL_COND_V_MSG(has_user_id(remote_user_id), ERR_ALREADY_EXISTS, "Failed to add mesh peer. Already connected to peer");
 
