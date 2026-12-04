@@ -24,7 +24,7 @@ Scripts in the shipped addon and the sample don't form reference loops through v
 - A script doesn't read or write its own static variables by name, and doesn't use its own `class_name` in an expression. `HLog.log_level` is a static property whose getter and setter store the level in `Engine` metadata, so `HLog.log_level = HLog.LogLevel.INFO` keeps working. `Palette` keeps its static colors, and `use()` sets them through the script object it gets from `new().get_script()`, which is not a compiled-in constant. `Snippets` is an instance with a per-page cache instead of static state.
 - An inner class doesn't name its outer class. `HEOSLogger` reads the outer constants (`LogLevel`, the metadata key), which are plain values, and uses `LogLevel.find_key()` for the level name.
 
-Loops made only of type annotations between files stay: `HLobby` and `HLobbyMember` (public API types) and `Mission` and `MissionPage` (typed in every mission script). They can leak the same way if the walk stops before them, but didn't in any run, and breaking them would remove public types or a lot of typing.
+Type annotations count as naming a script too. `Mission` and `MissionPage` named each other that way, so `Mission.page` is untyped: missions call only `update_flow()`, `add_step()` and `add_extra()` on it. One loop made only of type annotations stays: `HLobby` and `HLobbyMember` (public API types). It can leak the same way if the walk stops before it, but didn't in any run.
 
 ## Consequences
 
