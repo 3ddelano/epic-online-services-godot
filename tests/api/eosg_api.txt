@@ -513,6 +513,8 @@ class EOSGTitleStorageFileTransferRequest extends EOSGFileTransferRequest
 class EOSGTransaction extends RefCounted
 class HAchievementData extends BaseClass
 class HCredentials extends BaseClass
+class HLeaderboardRecord extends BaseClass
+class HLeaderboardUserScore extends BaseClass
 class HLobby extends BaseClass
 class HLobbyMember extends BaseClass
 class HLog extends RefCounted
@@ -2008,7 +2010,9 @@ func heos/hfriends.gd.get_friends_async() -> Array
 func heos/hfriends.gd.reject_invite_async(epic_account_id: String) -> bool
 func heos/hfriends.gd.send_invite_async(epic_account_id: String) -> bool
 func heos/hleaderboards.gd.get_leaderboard_definitions_async() -> Array
-func heos/hleaderboards.gd.get_leaderboard_records_async(leaderboard_id: String) -> Array
+func heos/hleaderboards.gd.get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array
+func heos/hleaderboards.gd.get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -> HLeaderboardRecord
+func heos/hleaderboards.gd.get_user_scores_async(leaderboard_id: String, product_user_ids: Array = null) -> Array
 func heos/hlobbies.gd.create_lobby_async(settings: Variant = null) -> HLobby
 func heos/hlobbies.gd.create_search(opts: RefCounted) -> Variant
 func heos/hlobbies.gd.get_lobby_by_invite_id(invite_id: String) -> HLobby
@@ -2609,6 +2613,8 @@ static func EOS.print_result(p_result: Variant) -> void
 static func EOS.result_str(p_result: Variant) -> String
 static func EOS.wait(request: EOSGRequest) -> Dictionary
 static func EOSGMultiplayerPeer.get_local_user_id() -> String
+static func HLeaderboardRecord.from_record(p_leaderboard_id: String, record: Dictionary) -> HLeaderboardRecord
+static func HLeaderboardUserScore.from_user_score(p_leaderboard_id: String, p_stat_name: String, user_score: Dictionary) -> HLeaderboardUserScore
 static func HLobby.make_attribute(key: String, value: Variant, visibility: Variant = 0) -> Dictionary
 static func HLog.logger(clazz_name: String) -> RefCounted
 static func HPresenceInfo.from_presence(presence: Dictionary) -> HPresenceInfo
@@ -3403,6 +3409,15 @@ var HCredentials.product_id: String
 var HCredentials.product_name: String
 var HCredentials.product_version: String
 var HCredentials.sandbox_id: String
+var HLeaderboardRecord.display_name: String
+var HLeaderboardRecord.leaderboard_id: String
+var HLeaderboardRecord.product_user_id: String
+var HLeaderboardRecord.rank: int
+var HLeaderboardRecord.score: int
+var HLeaderboardUserScore.leaderboard_id: String
+var HLeaderboardUserScore.product_user_id: String
+var HLeaderboardUserScore.score: int
+var HLeaderboardUserScore.stat_name: String
 var HLobby.allow_host_migration: bool
 var HLobby.allow_invites: bool
 var HLobby.allow_join_by_id: bool
