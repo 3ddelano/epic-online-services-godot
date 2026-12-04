@@ -78,6 +78,17 @@ static func _check_attr_diff(orig_attrs: Array, new_attrs: Array, p_name = "") -
 			print_rich("[color=yellow]CHANGED %s[/color]: attr added: %s = (%s,%s)" % [p_name, id, new_map[id].value, new_map[id].visibility])
 
 
+static func _attribute_type(value: Variant) -> EOS.AttributeType:
+	match typeof(value):
+		TYPE_BOOL:
+			return EOS.AttributeType.Boolean
+		TYPE_INT:
+			return EOS.AttributeType.Int64
+		TYPE_FLOAT:
+			return EOS.AttributeType.Double
+	return EOS.AttributeType.String
+
+
 ## Used internally by HEOS classes for logging
 class HEOSLogger extends RefCounted:
 	var clazz_name: String

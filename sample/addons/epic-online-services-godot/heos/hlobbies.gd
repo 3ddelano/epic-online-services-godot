@@ -152,7 +152,7 @@ func search_by_attribute_async(attributes):
 		var param_opts := EOS.Lobby.LobbySearchSetParameterOptions.new()
 		param_opts.key = attr.key
 		param_opts.value = attr.value
-		param_opts.value_type = HLobby._attribute_type(attr.value)
+		param_opts.value_type = HLog._attribute_type(attr.value)
 		param_opts.comparison_op = attr.get("comparison", EOS.ComparisonOp.Equal)
 		search.set_parameter(param_opts)
 
