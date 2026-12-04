@@ -5,7 +5,7 @@ extends Node
 
 #region Signals
 
-## Emitted when the user is logged in: after the Epic Game Services login (so [member product_user_id] is set), which every login method ends with, also after an Epic account login. With [member auto_connect_account] off, an Epic account login emits it right after [signal logged_in_auth] instead, without a product user id.[br]
+## Emitted when the user is logged in: after the Epic Game Services login (so [member product_user_id] is set), which every login method ends with, also after an Epic account login. With [member auto_connect_account] off, an Epic account login emits it right after [signal logged_in_auth] instead, without a product user id. [member display_name] and [member external_account_info] are already filled.[br]
 ## Not emitted when HAuth refreshes the login, see [signal login_refreshed]. A new [method login_game_services_async] call after [signal connect_auth_expiring] emits it again
 signal logged_in
 
@@ -452,6 +452,7 @@ func _login_async(opts: EOS.Auth.LoginOptions, p_emit_errors: bool = true) -> EO
 	logged_in_auth.emit()
 
 	if not auto_connect_account:
+		await _fetch_epic_display_name_async()
 		logged_in.emit()
 		return EOS.Result.Success
 
@@ -577,11 +578,19 @@ func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: 
 	if product_user_id:
 		_log.info("Logged into Epic Games Services with Product User ID: %s" % product_user_id)
 		if auto_fetch_external_account and EOS.ExternalCredentialType.DeviceidAccessToken != opts.credentials.type:
-			_get_product_user_info_async(product_user_id)
+			await _get_product_user_info_async(product_user_id)
 
 	logged_in_connect.emit()
 	logged_in.emit()
 	return EOS.Result.Success
+
+
+func _fetch_epic_display_name_async() -> void:
+	var ret: Dictionary = await _get_user_info_async(epic_account_id)
+	var user_info: HUserInfo = ret.user_info
+	if user_info and user_info.display_name:
+		display_name = user_info.display_name
+		display_name_changed.emit()
 
 
 func _get_user_info_async(p_epic_account_id: String) -> Dictionary:

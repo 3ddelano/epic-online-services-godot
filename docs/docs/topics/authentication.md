@@ -73,7 +73,7 @@ To test networked gameplay without any login, use the ENet transport of [Multipl
 
 - `logged_in` is emitted when the player has logged in to Epic Game Services, and `logged_out` when they logged out: after `logout_async()`, and also when the SDK logs them out, for example when a login refresh fails. `login_error(result_code)` is emitted when a login failed.
 - The Epic Game Services login expires about once an hour. After a device id or Epic account login, `HAuth` logs in again before it expires and emits `login_refreshed`, not `logged_in`. After a login with other external credentials (Steam, OpenID, ...) it emits `connect_auth_expiring`: get fresh credentials and call `login_game_services_async()` again (see [Keep the login alive](./external-logins.md#keep-the-login-alive)).
-- `display_name_changed` is emitted when `HAuth.display_name` arrives after a login, and when it is cleared on logout.
+- `display_name_changed` is emitted when `HAuth.display_name` is set during a login, and when it is cleared on logout. The login fetches the display name before it emits `logged_in` and returns, so `HAuth.display_name` is ready in a `logged_in` handler.
 - `HAuth.product_user_id` and `HAuth.epic_account_id` are empty while nobody is logged in. They follow logins made with `EOS.Connect` and `EOS.Auth` directly too.
 - `get_user_info_async(epic_account_id)` returns an Epic account's `HUserInfo` (display name, nickname, country, preferred language). It needs an Epic account login.
 - `get_external_accounts_async(product_user_id)` returns the external accounts (Epic, Steam, ...) linked to a product user, as `HExternalAccount`.

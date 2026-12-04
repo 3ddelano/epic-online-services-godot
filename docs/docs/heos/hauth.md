@@ -247,7 +247,7 @@ Returns the external account the product user `p_product_user_id` most recently 
 signal logged_in
 ```
 
-Emitted when the user is logged in: after the Epic Game Services login (so [`product_user_id`](#product_user_id) is set), which every login method ends with, also after an Epic account login. With [`auto_connect_account`](#auto_connect_account) off, an Epic account login emits it right after [`logged_in_auth`](#logged_in_auth) instead, without a product user id.<br /> Not emitted when HAuth refreshes the login, see [`login_refreshed`](#login_refreshed). A new [`login_game_services_async()`](#login_game_services_async) call after [`connect_auth_expiring`](#connect_auth_expiring) emits it again
+Emitted when the user is logged in: after the Epic Game Services login (so [`product_user_id`](#product_user_id) is set), which every login method ends with, also after an Epic account login. With [`auto_connect_account`](#auto_connect_account) off, an Epic account login emits it right after [`logged_in_auth`](#logged_in_auth) instead, without a product user id. [`display_name`](#display_name) and [`external_account_info`](#external_account_info) are already filled.<br /> Not emitted when HAuth refreshes the login, see [`login_refreshed`](#login_refreshed). A new [`login_game_services_async()`](#login_game_services_async) call after [`connect_auth_expiring`](#connect_auth_expiring) emits it again
 
 ### logged_out {#logged_out}
 
