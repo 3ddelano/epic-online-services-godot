@@ -30,13 +30,14 @@ var _achievements: Array[HAchievementData]= []
 
 func _ready() -> void:
 	IEOS.achievements_interface_achievements_unlocked_v2.connect(_on_achievements_interface_achievements_unlocked_v2)
+	HAuth.logged_out.connect(_on_auth_logged_out)
 
 #endregion
 
 
 #region Public methods
 
-## Returns the definitions of all the achievements in the game as an [Array] of [HAchievementData], or an empty [Array] on failure
+## Returns the definitions of all the achievements in the game as an [Array] of [HAchievementData], or an empty [Array] on failure. Each call returns new objects, without the player's progress
 func get_achievement_definitions_async() -> Array[HAchievementData]:
 	_log.debug("Getting all achievements...")
 
@@ -46,7 +47,10 @@ func get_achievement_definitions_async() -> Array[HAchievementData]:
 		return []
 
 	HUtil._report_result(self, "HAchievements.get_achievement_definitions_async", EOS.Result.Success)
-	return _achievements
+	var definitions: Array[HAchievementData] = []
+	for achievement: HAchievementData in _achievements:
+		definitions.append(_copy_achievement(achievement))
+	return definitions
 
 
 ## Deprecated: use [method get_achievement_definitions_async] instead.
@@ -54,7 +58,7 @@ func get_all_achievements_async() -> Array[HAchievementData]:
 	return await get_achievement_definitions_async()
 
 
-## Returns an [Array] of [HAchievementData] representing all the player's achievements.
+## Returns an [Array] of [HAchievementData] representing all the player's achievements. Each call returns new objects.
 ## Queries the achievement definitions first when [method get_achievement_definitions_async] wasn't called yet, so each result has its locked and unlocked texts, [member HAchievementData.is_hidden] and the stat thresholds
 func get_player_achievements_async() -> Array[HAchievementData]:
 	_log.debug("Getting player achievements...")
@@ -95,7 +99,8 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 		for achievement: HAchievementData in _achievements:
 			if achievement.achievement_id == achievement_data.achievement_id:
 				cached_achievement = achievement
-		var data: HAchievementData = HAchievementData.new() if cached_achievement == null else cached_achievement
+				break
+		var data: HAchievementData = HAchievementData.new() if cached_achievement == null else _copy_achievement(cached_achievement)
 		
 		data.progress = achievement_data.progress
 		data.unlock_time = achievement_data.unlock_time
@@ -170,6 +175,17 @@ func _query_definitions_async() -> EOS.Result:
 	return EOS.Result.Success
 
 
+func _copy_achievement(achievement: HAchievementData) -> HAchievementData:
+	var copy := HAchievementData.new()
+	for prop: Dictionary in achievement.get_script().get_script_property_list():
+		if prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var value: Variant = achievement.get(prop.name)
+			if value is Array or value is Dictionary:
+				value = value.duplicate(true)
+			copy.set(prop.name, value)
+	return copy
+
+
 func _unlock_achievements_async(achievement_ids: Array) -> EOS.Result:
 	_log.debug("Unlocking multiple achievement(s): achievement_ids=%s" % str(achievement_ids))
 	
@@ -186,6 +202,10 @@ func _unlock_achievements_async(achievement_ids: Array) -> EOS.Result:
 	_log.debug("Unlocked %s achievement(s)" % res.achievements_count)
 
 	return EOS.Result.Success
+
+
+func _on_auth_logged_out() -> void:
+	_achievements = []
 
 
 func _on_achievements_interface_achievements_unlocked_v2(data: Dictionary) -> void:
