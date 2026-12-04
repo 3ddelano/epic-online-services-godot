@@ -392,8 +392,9 @@ Generated interface enums are named after their SDK enum without `EOS_E`, so a f
 | `EOS.Result.CacheStorageSizeKBExceedsMaximumSize` | `EOS.Result.ConsoleInitCacheStorageSizeKBExceedsMaximumSize` |
 | `EOS.Result.CacheStorageIndexOutOfRangeRange` | `EOS.Result.ConsoleInitCacheStorageIndexOutOfRangeRange` |
 | `EOS.ExternalCredentialType.None` | Removed, it is not in the SDK. `EOS.Connect.Credentials.type` now defaults to `0` (`Epic`) like a zeroed SDK struct instead of `-1`: set it to the credential type you log in with |
-| `EOS.Auth.LoginCredentialType.None` | Removed, it is not in the SDK. `EOS.Auth.Credentials.type` now defaults to `0` (`Password_DEPRECATED`) like a zeroed SDK struct instead of `-1`: set it to the credential type you log in with. `HAuth` already does |
-| `EOS.Auth.LoginCredentialType.Password` | `EOS.Auth.LoginCredentialType.Password_DEPRECATED`, its SDK name |
+| `EOS.Auth.LoginCredentialType.None` | Removed, it is not in the SDK. `EOS.Auth.Credentials.type` now defaults to `0` (`PasswordDeprecated`) like a zeroed SDK struct instead of `-1`: set it to the credential type you log in with. `HAuth` already does |
+| `EOS.Auth.LoginCredentialType.Password` | `EOS.Auth.LoginCredentialType.PasswordDeprecated`, after the SDK's `EOS_LCT_Password_DEPRECATED` |
+| `EOS.AntiCheatCommonPlayerTakeDamageResult.Downed_DEPRECATED`, `Eliminated_DEPRECATED` | `DownedDeprecated`, `EliminatedDeprecated`: a `_DEPRECATED` suffix becomes `Deprecated` in every enum, as in `EOS.Result` |
 | C#: `EOSG.Logging.SetLogLevel(long category, long level)` | `SetLogLevel(Logging.LogCategory category, Logging.LogLevel level)` |
 
 ### Non-SDK helpers moved out of `eos.gd`

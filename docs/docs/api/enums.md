@@ -536,8 +536,8 @@ SDK: [EOS_EAntiCheatCommonPlayerTakeDamageResult](https://dev.epicgames.com/docs
 | Name | Value |
 | --- | --- |
 | `None` | 0 |
-| `Downed_DEPRECATED` | 1 |
-| `Eliminated_DEPRECATED` | 2 |
+| `DownedDeprecated` | 1 |
+| `EliminatedDeprecated` | 2 |
 | `NormalToDowned` | 3 |
 | `NormalToEliminated` | 4 |
 | `DownedToEliminated` | 5 |

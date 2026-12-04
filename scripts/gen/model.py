@@ -1366,8 +1366,7 @@ def _enum(sdk, name, c_type, where, join=False, rename=None):
     members = sdk.enum(c_type)
     c_names = [m.name for m in members]
     names = _member_names(c_names)
-    if join:
-        names = [_joined(n) for n in names]
+    names = [_joined(n) if join else re.sub(r"_DEPRECATED$", "Deprecated", n) for n in names]
     rename = rename or {}
     unknown = sorted(set(rename) - set(c_names))
     if unknown:
