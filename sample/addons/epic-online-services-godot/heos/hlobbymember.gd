@@ -102,7 +102,7 @@ func is_owner() -> bool:
 
 
 ## Mute or unmute this member, depending on [param muted]. Needs the lobby's RTC room ([member HLobby.rtc_room_enabled]).[br]
-## For the local member it stops or resumes sending its audio; for another member it stops or resumes playing their audio on this device only.[br]
+## For the local member it stops or resumes sending its audio; for another member it stops or resumes playing their audio on this device only. Another member has to be in the voice room ([code]rtc_state.is_in_rtc_room[/code]), otherwise it fails with [code]EOS.Result.NotFound[/code]; wait for [signal rtc_state_updated].[br]
 ## Returns [code]true[/code] when it worked
 func set_muted_async(muted: bool) -> bool:
 	var operation := "HLobbyMember.set_muted_async"

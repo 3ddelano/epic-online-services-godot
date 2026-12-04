@@ -7,7 +7,7 @@ extends Node
 ## Emitted when the local user receives a lobby invite.[br]
 ## [param invite_id] is passed to [method join_by_invite_async] or [method get_lobby_by_invite_id].[br]
 ## [param target_user_id] is the product user id of the player who sent the invite.[br]
-## An invite sent within about 0.25 s of sign-in is stored without emitting this signal, so also call [method query_invites_async] after sign-in.
+## An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call [method query_invites_async] after sign-in.
 signal lobby_invite_received(invite_id: String, target_user_id: String)
 
 ## Emitted when the local player accepts a lobby invite in the Epic social overlay, or clicks Join on a friend who is in a lobby.[br]
@@ -141,7 +141,7 @@ func join_async(lobby: HLobby) -> HLobby:
 
 
 ## Query the lobby invites the local user has received.[br]
-## Call it after sign-in: an invite sent before sign-in or within about 0.25 s of it is stored without emitting [signal lobby_invite_received]. Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.[br]
+## Call it after sign-in: an invite sent before sign-in or within about a second of it is stored without emitting [signal lobby_invite_received]. Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.[br]
 ## Returns an [Array] of invite ids ([String]), empty on failure
 func query_invites_async() -> Array[String]:
 	_log.debug("Querying lobby invites...")

@@ -153,7 +153,7 @@ func search_async(session_search: EOSGSessionSearch) -> Array[HSession]
 signal session_invite_received(invite_id: String, target_user_id: String)
 ```
 
-Emitted when the local user receives a session invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_session_by_invite_id()`](#get_session_by_invite_id).<br /> `target_user_id` is the product user id of the player who sent the invite.<br /> EOS doesn't send this to every player: in testing a player signed in with `HAuth.login_anonymous_async()` never got it, so also call [`query_invites_async()`](#query_invites_async).
+Emitted when the local user receives a session invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_session_by_invite_id()`](#get_session_by_invite_id).<br /> `target_user_id` is the product user id of the player who sent the invite.<br /> An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call [`query_invites_async()`](#query_invites_async) after sign-in.
 
 ### join_requested {#join_requested}
 

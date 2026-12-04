@@ -113,7 +113,7 @@ Join an existing lobby e.g. one returned from search. Returns [`HLobby`](./hlobb
 func query_invites_async() -> Array[String]
 ```
 
-Query the lobby invites the local user has received.<br /> Call it after sign-in: an invite sent before sign-in or within about 0.25 s of it is stored without emitting [`lobby_invite_received`](#lobby_invite_received). Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.<br /> Returns an `Array` of invite ids (`String`), empty on failure
+Query the lobby invites the local user has received.<br /> Call it after sign-in: an invite sent before sign-in or within about a second of it is stored without emitting [`lobby_invite_received`](#lobby_invite_received). Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.<br /> Returns an `Array` of invite ids (`String`), empty on failure
 
 ### get_lobby_by_invite_id {#get_lobby_by_invite_id}
 
@@ -193,7 +193,7 @@ func search_async(lobby_search: EOSGLobbySearch) -> Array[HLobby]
 signal lobby_invite_received(invite_id: String, target_user_id: String)
 ```
 
-Emitted when the local user receives a lobby invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_lobby_by_invite_id()`](#get_lobby_by_invite_id).<br /> `target_user_id` is the product user id of the player who sent the invite.<br /> An invite sent within about 0.25 s of sign-in is stored without emitting this signal, so also call [`query_invites_async()`](#query_invites_async) after sign-in.
+Emitted when the local user receives a lobby invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_lobby_by_invite_id()`](#get_lobby_by_invite_id).<br /> `target_user_id` is the product user id of the player who sent the invite.<br /> An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call [`query_invites_async()`](#query_invites_async) after sign-in.
 
 ### join_requested {#join_requested}
 
