@@ -67,6 +67,28 @@ static func _attribute_type(value: Variant) -> EOS.AttributeType:
 	return EOS.AttributeType.String
 
 
+static func _search_filters(attributes: Variant) -> Array[Dictionary]:
+	var filters: Array[Dictionary] = []
+	var groups: Array = attributes if attributes is Array else [attributes]
+	for group: Variant in groups:
+		if not group is Dictionary or group.is_empty():
+			return []
+		var entries: Array[Dictionary] = []
+		if group.has("key"):
+			entries.append({key = group.key, value = group.get("value"), comparison = group.get("comparison", EOS.ComparisonOp.Equal)})
+		else:
+			for key: Variant in group:
+				entries.append({key = key, value = group[key], comparison = EOS.ComparisonOp.Equal})
+		for entry: Dictionary in entries:
+			if entry.value is StringName:
+				entry.value = String(entry.value)
+			if not (entry.key is String or entry.key is StringName) or not typeof(entry.value) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
+				return []
+			entry.key = str(entry.key)
+			filters.append(entry)
+	return filters
+
+
 static func _report_result(source: Object, operation: String, result_code: EOS.Result) -> bool:
 	source.set(&"last_result", result_code)
 	if result_code == EOS.Result.Success:

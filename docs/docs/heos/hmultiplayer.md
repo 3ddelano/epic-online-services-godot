@@ -103,10 +103,10 @@ Host a game. On ENet it listens on [`enet_port`](#enet_port). On EOS it creates 
 
 - `max_players`: `int`, the host included (default [`DEFAULT_MAX_PLAYERS`](#DEFAULT_MAX_PLAYERS))
 - `port`: `int`, ENet only (default [`enet_port`](#enet_port))
-- `bucket`: `String`, EOS only, the lobby bucket id (default [`DEFAULT_BUCKET`](#DEFAULT_BUCKET))
+- `bucket_id`: `String`, EOS only, the lobby bucket id (default [`DEFAULT_BUCKET`](#DEFAULT_BUCKET)). `bucket` is a deprecated name for it
 - `attributes`: `Dictionary` of lobby attributes, EOS only
 
-Returns `true` and emits [`hosted`](#hosted) when the game is hosted.
+The keys are the same as for [`HLobbies.create_lobby_async()`](./hlobbies.md#create_lobby_async) and [`HSessions.create_session_async()`](./hsessions.md#create_session_async). Another key fails with `EOS.Result.InvalidParameters`.<br /> Returns `true` and emits [`hosted`](#hosted) when the game is hosted.
 
 ### join_async {#join_async}
 

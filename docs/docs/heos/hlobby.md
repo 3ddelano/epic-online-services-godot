@@ -51,13 +51,21 @@ var max_members: int
 
 The most members the lobby allows. The owner can change it and send it with [`update_async()`](#update_async).
 
+### open_slots {#open_slots}
+
+```gdscript
+var open_slots: int
+```
+
+Read-only. The number of free member slots
+
 ### available_slots {#available_slots}
 
 ```gdscript
 var available_slots: int
 ```
 
-Read-only. The number of free member slots
+Deprecated: use [`open_slots`](#open_slots) instead.
 
 ### members {#members}
 
@@ -157,13 +165,21 @@ The platform ids that can join, or empty for every platform. The owner can set a
 
 ## Methods
 
+### is_active {#is_active}
+
+```gdscript
+func is_active() -> bool
+```
+
+Returns `true` if the local player is in this lobby: it was created or joined and not left. `false` for a search result the local player is not a member of, and after [`left`](#left)
+
 ### is_valid {#is_valid}
 
 ```gdscript
 func is_valid() -> bool
 ```
 
-Check whether the lobby is valid
+Deprecated: use [`is_active()`](#is_active) instead. Returns `true` while the lobby has a [`lobby_id`](#lobby_id), also for a search result
 
 ### is_owner {#is_owner}
 

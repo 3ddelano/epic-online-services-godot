@@ -6,9 +6,9 @@ extends Node
 
 ## Emitted when the local user receives a lobby invite.[br]
 ## [param invite_id] is passed to [method join_by_invite_async] or [method get_lobby_by_invite_id].[br]
-## [param target_user_id] is the product user id of the player who sent the invite.[br]
+## [param sender_product_user_id] is the product user id of the player who sent the invite.[br]
 ## An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call [method query_invites_async] after sign-in.
-signal lobby_invite_received(invite_id: String, target_user_id: String)
+signal lobby_invite_received(invite_id: String, sender_product_user_id: String)
 
 ## Emitted when the local player accepts a lobby invite in the Epic social overlay, or clicks Join on a friend who is in a lobby.[br]
 ## [param lobby] is the lobby to join, like a search result: pass it to [method join_async]. HLobbies doesn't join it on its own, so the game can first leave its current lobby or match, or ask the player.[br]
@@ -47,7 +47,7 @@ var local_rtc_options: Dictionary = {
 #region Private vars 
 
 const _MEMBER_INFO_BATCH_SIZE := 128
-const _LOBBY_SETTING_KEYS: Array[String] = ["max_members", "bucket_id", "permission_level", "allow_invites", "presence_enabled", "allow_join_by_id", "rtc_room_enabled", "allow_host_migration", "rejoin_after_kick_requires_invite", "allowed_platform_ids", "attributes", "member_attributes"]
+const _LOBBY_SETTING_KEYS: Array[String] = ["max_players", "max_members", "bucket_id", "permission_level", "allow_invites", "presence_enabled", "allow_join_by_id", "rtc_room_enabled", "allow_host_migration", "rejoin_after_kick_requires_invite", "allowed_platform_ids", "attributes", "member_attributes"]
 
 var _log := HLog.logger("HLobbies")
 
@@ -77,7 +77,7 @@ func _ready() -> void:
 
 ## Create a new lobby and join it. Returns [HLobby] or [code]null[/code].[br]
 ## [param settings] is a [Dictionary] with any of these keys, or an [code]EOS.Lobby.CreateLobbyOptions[/code] passed to the SDK as is:[br]
-## - max_members: [int] (default [code]4[/code])[br]
+## - max_players: [int], the most members the lobby allows (default [code]4[/code]). [code]max_members[/code] is a deprecated name for it[br]
 ## - bucket_id: [String], used to find the lobby with [method search_by_bucket_id_async] (default [code]"default"[/code])[br]
 ## - permission_level: [enum EOS.Lobby.LobbyPermissionLevel] (default [code]PublicAdvertised[/code])[br]
 ## - allow_invites: [bool] (default [code]true[/code])[br]
@@ -90,7 +90,7 @@ func _ready() -> void:
 ## - attributes: [Dictionary] of public lobby attributes, key to value ([bool], [int], [float] or [String])[br]
 ## - member_attributes: [Dictionary] of public attributes for the local member, key to value[br]
 ## The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and [code]null[/code] is returned.[br]
-## Example: [code]await HLobbies.create_lobby_async({max_members = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})[/code]
+## Example: [code]await HLobbies.create_lobby_async({max_players = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})[/code]
 func create_lobby_async(settings: Variant = {}) -> HLobby:
 	if not HUtil._check_ready(self, "HLobbies.create_lobby_async"):
 		return null
@@ -208,14 +208,10 @@ func search_by_product_user_id_async(product_user_id: String) -> Array[HLobby]:
 
 
 
-## Search for public lobbies based on attributes.[br]
-## The input argument can either be a [Dictionary] or an [Array] of [Dictionary].[br]
-## (Note there is an implicit AND operation if multiple search attributes are provided)[br]
-## Each search attribute is a Dictionary having the keys:[br]
-## - key: [String] - the key of the attribute[br]
-## - value: [String] - the value of the attribute[br]
-## - comparison: [enum EOS.ComparisonOp] - Type of comparison to make (default is EOS.ComparisonOp.Equal)[br]
-## Returns an [Array] of [HLobby], empty on failure
+## Search for public lobbies with the given attributes, all of which must match.[br]
+## [param attributes] takes the same form as the [code]attributes[/code] setting of [method create_lobby_async], attribute key to value ([bool], [int], [float] or [String]), each compared with [code]Equal[/code]: [code]{map = "desert", mode = "ranked"}[/code].[br]
+## For another comparison, pass a filter [Dictionary] with the keys [code]key[/code], [code]value[/code] and [code]comparison[/code] ([enum EOS.ComparisonOp], default [code]Equal[/code]), or an [Array] of such filters and attribute Dictionaries: [code][{key = "level", value = 10, comparison = EOS.ComparisonOp.GreaterThanOrEqual}][/code]. A Dictionary with a [code]key[/code] entry is read as a filter, so an attribute named [code]key[/code] needs the filter form.[br]
+## Fails with [code]EOS.Result.InvalidParameters[/code] for an empty or malformed filter. Returns an [Array] of [HLobby], empty on failure
 func search_by_attribute_async(attributes: Variant) -> Array[HLobby]:
 	if not HUtil._check_ready(self, "HLobbies.search_by_attribute_async"):
 		return []
@@ -326,7 +322,7 @@ func _lobby_options_from_settings(settings: Dictionary) -> EOS.Lobby.CreateLobby
 			return null
 
 	var opts := EOS.Lobby.CreateLobbyOptions.new()
-	opts.max_lobby_members = settings.get("max_members", 4)
+	opts.max_lobby_members = settings.get("max_players", settings.get("max_members", 4))
 	opts.bucket_id = settings.get("bucket_id", "default")
 	opts.permission_level = settings.get("permission_level", EOS.Lobby.LobbyPermissionLevel.PublicAdvertised)
 	opts.allow_invites = settings.get("allow_invites", true)
@@ -367,7 +363,10 @@ func _search_by_attribute_async(attributes: Variant, operation: String) -> Array
 
 
 func _try_search_by_attribute_async(attributes: Variant) -> Dictionary:
-	var filters: Array = [attributes] if attributes is Dictionary else attributes
+	var filters := HUtil._search_filters(attributes)
+	if filters.is_empty():
+		_log.error("Failed to search for lobbies: the attributes must be a Dictionary of attribute values or search filters, or an Array of them")
+		return _no_lobbies(EOS.Result.InvalidParameters)
 	_log.debug("Searching for lobbies by attributes: attributes=%s" % str(filters))
 	var opts := EOS.Lobby.CreateLobbySearchOptions.new()
 	opts.max_results = max_search_results
@@ -382,7 +381,7 @@ func _try_search_by_attribute_async(attributes: Variant) -> Dictionary:
 		param_opts.key = attr.key
 		param_opts.value = attr.value
 		param_opts.value_type = HUtil._attribute_type(attr.value)
-		param_opts.comparison_op = attr.get("comparison", EOS.ComparisonOp.Equal)
+		param_opts.comparison_op = attr.comparison
 		var param_res: EOS.Result = search.set_parameter(param_opts)
 		if param_res != EOS.Result.Success:
 			_log.error("Failed to set lobby search parameter: result_code=%s, key=%s" % [EOS.result_str(param_res), attr.key])
@@ -481,7 +480,7 @@ func _get_lobby_by_invite_id(invite_id: String, operation: String) -> HLobby:
 
 
 func _track(lobby: HLobby) -> void:
-	if not lobby.is_valid():
+	if lobby.lobby_id == "":
 		return
 	_lobbies[lobby.lobby_id] = lobby
 	lobby.left.connect(_on_lobby_left.bind(lobby.lobby_id, weakref(lobby)))

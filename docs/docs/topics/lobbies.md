@@ -16,7 +16,7 @@ var lobby: HLobby
 
 func host() -> void:
 	lobby = await HLobbies.create_lobby_async({
-		max_members = 4,
+		max_players = 4,
 		bucket_id = "deathmatch",
 		attributes = {map = "desert", mode = "ffa"},
 	})
@@ -57,7 +57,7 @@ func _on_left(reason: HLobby.LeaveReason) -> void:
 
 | Key | Type | Default |
 | --- | --- | --- |
-| `max_members` | `int` | `4` |
+| `max_players` | `int`, the most members the lobby allows, `HLobby.max_members` (`max_members` is a deprecated name for this key) | `4` |
 | `bucket_id` | `String`, the group searched by `search_by_bucket_id_async()` | `"default"` |
 | `permission_level` | `EOS.Lobby.LobbyPermissionLevel`: `PublicAdvertised` (anyone can find it), `JoinViaPresence` (friends) or `InviteOnly` | `PublicAdvertised` |
 | `allow_invites` | `bool` | `true` |
@@ -76,18 +76,19 @@ Attribute values are `bool`, `int`, `float` or `String`. The returned lobby alre
 
 ```gdscript
 var in_bucket := await HLobbies.search_by_bucket_id_async("deathmatch")
-var desert := await HLobbies.search_by_attribute_async([
-	{key = "map", value = "desert"},
+var desert := await HLobbies.search_by_attribute_async({map = "desert", mode = "ffa"})
+var with_room := await HLobbies.search_by_attribute_async([
+	{map = "desert"},
 	{key = EOS.Lobby.SEARCH_MINSLOTSAVAILABLE, value = 1, comparison = EOS.ComparisonOp.GreaterThanOrEqual},
 ])
 for result in desert:
-	print(result.get_attribute_value("mode"), " ", result.available_slots, " free")
+	print(result.get_attribute_value("mode"), " ", result.open_slots, " free")
 if not desert.is_empty():
 	var joined := await HLobbies.join_async(desert[0])
 ```
 
-- `search_by_bucket_id_async(bucket_id)` finds the lobbies in a bucket, `search_by_attribute_async(filters)` the lobbies whose attributes match every filter (each a Dictionary with `key`, `value` and an optional `comparison`, an `EOS.ComparisonOp`), `search_by_lobby_id_async(lobby_id)` one known lobby, and `search_by_product_user_id_async(product_user_id)` the public lobbies a player is in.
-- A search returns at most `HLobbies.max_search_results` lobbies (25). A search result has the lobby's settings, `attributes` and `available_slots`; join it to follow its members and changes.
+- `search_by_bucket_id_async(bucket_id)` finds the lobbies in a bucket, `search_by_attribute_async(attributes)` the lobbies whose attributes match all of them. It takes attributes like `create_lobby_async()`, key to value, compared with `Equal`; for another comparison pass a filter Dictionary with `key`, `value` and `comparison` (an `EOS.ComparisonOp`), or an Array of filters and attribute Dictionaries, `search_by_lobby_id_async(lobby_id)` one known lobby, and `search_by_product_user_id_async(product_user_id)` the public lobbies a player is in.
+- A search returns at most `HLobbies.max_search_results` lobbies (25). A search result has the lobby's settings, `attributes` and `open_slots`; join it to follow its members and changes.
 - A new lobby can take a few seconds to show up in searches, so search again after a short wait before you host your own.
 - `join_async(lobby)` joins a search result and returns a new `HLobby` for the joined lobby. `join_by_id_async(lobby_id)` joins without a search. EOS allows it for any lobby that isn't `InviteOnly`, whatever its `allow_join_by_id`, and for an `InviteOnly` lobby only when it was created with `allow_join_by_id`. To keep players who only know the id out, make the lobby `InviteOnly`.
 - `HLobbies.get_joined_lobbies()` returns the lobbies the player created or joined and is still in, and `HLobbies.get_lobby(lobby_id)` one of them, as the same `HLobby` objects the calls returned. A lobby is dropped from them when it emits `left`.
@@ -108,7 +109,7 @@ func _ready() -> void:
 func _on_lobby_invite_received(invite_id: String, sender_product_user_id: String) -> void:
 	var invited := HLobbies.get_lobby_by_invite_id(invite_id)
 	if invited:
-		print("Invited to a lobby with ", invited.max_members - invited.available_slots, " players")
+		print("Invited to a lobby with ", invited.max_members - invited.open_slots, " players")
 		lobby = await HLobbies.join_by_invite_async(invite_id)
 ```
 
@@ -201,7 +202,7 @@ func _on_left(reason: HLobby.LeaveReason) -> void:
 	lobby = null
 ```
 
-After `left`, `lobby.lobby_id` is empty and `lobby.is_valid()` is `false`, so drop the `HLobby`.
+After `left`, `lobby.lobby_id` is empty and `lobby.is_active()` is `false`, so drop the `HLobby`.
 
 ## Voice and data
 
@@ -209,7 +210,7 @@ A lobby created with `rtc_room_enabled = true` has a voice room, and every membe
 
 ```gdscript
 func host_with_voice() -> void:
-	lobby = await HLobbies.create_lobby_async({max_members = 4, rtc_room_enabled = true})
+	lobby = await HLobbies.create_lobby_async({max_players = 4, rtc_room_enabled = true})
 	if not lobby:
 		return
 	lobby.rtc_data_received.connect(_on_rtc_data_received)
@@ -245,7 +246,7 @@ A failed call returns `false`, `null` or an empty array. `last_result` on `HLobb
 - `EOS.Result.InvalidUser`: no player is logged in.
 - `EOS.Result.LobbyNotOwner`: a call only the owner can make, like `destroy_async()` or `kick_async()`.
 - `EOS.Result.NotFound`: the player is not in the lobby, for example a search result they haven't joined. Owner-only calls on it fail with `LobbyNotOwner` first.
-- `EOS.Result.InvalidState`: the `HLobby` emitted `left`, so `is_valid()` is `false`.
+- `EOS.Result.InvalidState`: the `HLobby` emitted `left`, so `is_active()` is `false`.
 - `EOS.Result.LobbyLobbyAlreadyExists` or `EOS.Result.LobbyTooManyPlayers` when joining.
 
 ## Reference

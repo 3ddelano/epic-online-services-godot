@@ -26,6 +26,10 @@ These names still work and forward to the new ones, so existing games keep runni
 | `HAchievements.achievement_unlocked(data: Dictionary)` | `HAchievements.unlocked(achievement_id: String, unlock_time: int)` |
 | `HLobby.add_attribute()` | `HLobby.set_attribute()` |
 | `HLobby.add_current_member_attribute()` | `HLobby.set_current_member_attribute()` |
+| `HLobby.is_valid()` | `HLobby.is_active()`, like `HSession.is_active()`. It is `false` for a search result the local player is not in, where `is_valid()` is `true` |
+| `HLobby.available_slots` | `HLobby.open_slots`, like `HSession.open_slots` |
+| The `max_members` key of `HLobbies.create_lobby_async()` | `max_players`, like `HSessions.create_session_async()` and `HMultiplayer.host_async()` |
+| The `bucket` key of `HMultiplayer.host_async()` and `quick_join_async()` | `bucket_id`, like `HLobbies` and `HSessions` |
 
 ## Breaking changes in 3.1.0
 
@@ -317,7 +321,7 @@ opts.enable_join_by_id = true
 var lobby: HLobby = await HLobbies.create_lobby_async(opts)
 ```
 
-`HLobbies.create_lobby_async` also takes a Dictionary of settings with defaults, such as `{max_members = 4, bucket_id = "my_bucket", allow_invites = true}`. Its `presence_enabled` defaults to `true` for a player with an Epic account and `allow_invites` to `true`.
+`HLobbies.create_lobby_async` also takes a Dictionary of settings with defaults, such as `{max_players = 4, bucket_id = "my_bucket", allow_invites = true}`. Its `presence_enabled` defaults to `true` for a player with an Epic account and `allow_invites` to `true`.
 
 ### Notifications subscribed at platform creation can be removed
 

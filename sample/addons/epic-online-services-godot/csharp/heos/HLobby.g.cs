@@ -33,7 +33,7 @@ public sealed partial class HLobby : HObject
     public string OwnerProductUserId => Native.Get("owner_product_user_id").AsString();
     public string BucketId { get => Native.Get("bucket_id").AsString(); set => Native.Set("bucket_id", value); }
     public long MaxMembers { get => Native.Get("max_members").AsInt64(); set => Native.Set("max_members", value); }
-    public long AvailableSlots => Native.Get("available_slots").AsInt64();
+    public long OpenSlots => Native.Get("open_slots").AsInt64();
     public IReadOnlyList<HLobbyMember> Members => Heos.Objects(Native.Get("members"), o => new HLobbyMember(o));
     public bool AllowInvites { get => Native.Get("allow_invites").AsBool(); set => Native.Set("allow_invites", value); }
     public EOSG.Lobby.LobbyPermissionLevel PermissionLevel { get => (EOSG.Lobby.LobbyPermissionLevel)Native.Get("permission_level").AsInt64(); set => Native.Set("permission_level", (long)value); }
@@ -47,7 +47,7 @@ public sealed partial class HLobby : HObject
     public bool RejoinAfterKickRequiresInvite => Native.Get("rejoin_after_kick_requires_invite").AsBool();
     public GArray AllowedPlatformIds { get => Native.Get("allowed_platform_ids").AsGodotArray(); set => Native.Set("allowed_platform_ids", value); }
 
-    public bool IsValid() => Native.Call("is_valid").AsBool();
+    public bool IsActive() => Native.Call("is_active").AsBool();
     public bool IsOwner(string productUserId = "") => Native.Call("is_owner", productUserId).AsBool();
     public HLobbyMember? GetMemberByProductUserId(string productUserId) => Heos.Object(Native.Call("get_member_by_product_user_id", productUserId), o => new HLobbyMember(o));
     public HLobbyMember? GetCurrentMember() => Heos.Object(Native.Call("get_current_member"), o => new HLobbyMember(o));

@@ -73,6 +73,7 @@ const DEFAULT_BUCKET: String = "eosg:game"
 const DEFAULT_MAX_PLAYERS: int = 4
 
 const _MAX_NAME_LENGTH: int = 64
+const _SETTING_KEYS: Array[String] = ["max_players", "port", "bucket_id", "bucket", "attributes"]
 const _QUIT_LEAVE_TIMEOUT: float = 2.0
 const _RECHECK_INTERVAL: float = 1.0
 const _RECHECK_JOIN_TIMEOUT: float = 5.0
@@ -154,12 +155,13 @@ func _notification(what: int) -> void:
 ## [param settings] keys, all optional:[br]
 ## - [code]max_players[/code]: [int], the host included (default [constant DEFAULT_MAX_PLAYERS])[br]
 ## - [code]port[/code]: [int], ENet only (default [member enet_port])[br]
-## - [code]bucket[/code]: [String], EOS only, the lobby bucket id (default [constant DEFAULT_BUCKET])[br]
+## - [code]bucket_id[/code]: [String], EOS only, the lobby bucket id (default [constant DEFAULT_BUCKET]). [code]bucket[/code] is a deprecated name for it[br]
 ## - [code]attributes[/code]: [Dictionary] of lobby attributes, EOS only[br]
+## The keys are the same as for [method HLobbies.create_lobby_async] and [method HSessions.create_session_async]. Another key fails with [code]EOS.Result.InvalidParameters[/code].[br]
 ## Returns [code]true[/code] and emits [signal hosted] when the game is hosted.
 func host_async(settings: Dictionary = {}) -> bool:
 	var operation: String = "HMultiplayer.host_async"
-	if not _can_start(operation):
+	if not _check_settings(settings, operation) or not _can_start(operation):
 		return false
 	_starting = true
 	var success: bool = await _host(settings, operation)
@@ -188,7 +190,7 @@ func join_async(target: Variant = null) -> bool:
 ## [param settings] takes the same keys as [method host_async]. Returns [code]true[/code] and emits [signal hosted] or [signal joined] when hosting or connected, otherwise emits [signal join_failed].
 func quick_join_async(settings: Dictionary = {}) -> bool:
 	var operation: String = "HMultiplayer.quick_join_async"
-	if not _can_start(operation):
+	if not _check_settings(settings, operation) or not _can_start(operation):
 		join_failed.emit()
 		return false
 	_starting = true
@@ -281,6 +283,21 @@ func _transport_from_settings() -> Transport:
 	return ret
 
 
+func _check_settings(settings: Dictionary, operation: String) -> bool:
+	for key: Variant in settings:
+		if not str(key) in _SETTING_KEYS:
+			_log.error("Unknown setting %s, expected one of %s" % [str(key), ", ".join(_SETTING_KEYS)])
+			return _fail(operation, EOS.Result.InvalidParameters)
+	if not settings.get("attributes", {}) is Dictionary:
+		_log.error("The attributes setting must be a Dictionary")
+		return _fail(operation, EOS.Result.InvalidParameters)
+	return true
+
+
+func _bucket_id(settings: Dictionary) -> String:
+	return str(settings.get("bucket_id", settings.get("bucket", DEFAULT_BUCKET)))
+
+
 func _can_start(operation: String) -> bool:
 	if is_active() or _starting:
 		return _fail(operation, EOS.Result.AlreadyPending)
@@ -340,7 +357,7 @@ func _quick_join(settings: Dictionary, operation: String) -> bool:
 		var seconds_left: float = (deadline - Time.get_ticks_msec()) / 1000.0
 		if _cancelled or attempts >= quick_join_max_attempts or seconds_left <= 0.0:
 			break
-		if candidate.available_slots <= 0 or candidate.is_owner():
+		if candidate.open_slots <= 0 or candidate.is_owner():
 			continue
 		attempts += 1
 		if await _join_eos(candidate, operation, false, minf(join_timeout, seconds_left)):
@@ -402,7 +419,7 @@ func _tie_break_winner(lobbies: Array, known_lobby_ids: Array[String]) -> HLobby
 	var winner: HLobby = null
 	for candidate: HLobby in lobbies:
 		var owner_id: String = candidate.owner_product_user_id
-		if candidate.lobby_id == _lobby_id or candidate.lobby_id in known_lobby_ids or candidate.available_slots <= 0 or owner_id == "" or owner_id >= HAuth.product_user_id:
+		if candidate.lobby_id == _lobby_id or candidate.lobby_id in known_lobby_ids or candidate.open_slots <= 0 or owner_id == "" or owner_id >= HAuth.product_user_id:
 			continue
 		if winner == null or owner_id < winner.owner_product_user_id:
 			winner = candidate
@@ -457,8 +474,8 @@ func _is_port_free(port: int) -> bool:
 
 func _host_eos(settings: Dictionary, operation: String) -> bool:
 	var created: Dictionary = await HLobbies._try_create_lobby_async({
-		bucket_id = str(settings.get("bucket", DEFAULT_BUCKET)),
-		max_members = int(settings.get("max_players", DEFAULT_MAX_PLAYERS)),
+		bucket_id = _bucket_id(settings),
+		max_players = int(settings.get("max_players", DEFAULT_MAX_PLAYERS)),
 		permission_level = EOS.Lobby.LobbyPermissionLevel.PublicAdvertised,
 		presence_enabled = false,
 		allow_host_migration = false,
@@ -513,7 +530,7 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 	if init_result == EOS.Result.Success and _cancelled:
 		init_result = EOS.Result.Canceled
 	if init_result != EOS.Result.Success:
-		if joined_lobby.is_valid():
+		if joined_lobby.lobby_id != "":
 			await joined_lobby._leave_async()
 		else:
 			var leave_opts: EOS.Lobby.LeaveLobbyOptions = EOS.Lobby.LeaveLobbyOptions.new()
@@ -534,7 +551,7 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 
 
 func _search_filters(settings: Dictionary) -> Array:
-	var filters: Array = [{key = EOS.Lobby.SEARCH_BUCKET_ID, value = str(settings.get("bucket", DEFAULT_BUCKET))}]
+	var filters: Array = [{key = EOS.Lobby.SEARCH_BUCKET_ID, value = _bucket_id(settings)}]
 	var attributes: Dictionary = settings.get("attributes", {})
 	for key: String in attributes:
 		filters.append({key = key, value = attributes[key]})
@@ -628,7 +645,7 @@ func _stop(reason: EndReason) -> HLobby:
 
 
 func _close_lobby_async(left_lobby: HLobby, was_host: bool) -> EOS.Result:
-	if left_lobby == null or not left_lobby.is_valid():
+	if left_lobby == null or left_lobby.lobby_id == "":
 		return EOS.Result.Success
 	if was_host:
 		return await left_lobby._destroy_async()

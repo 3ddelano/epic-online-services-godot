@@ -60,7 +60,7 @@ func create_lobby_async(settings: Variant = {}) -> HLobby
 
 Create a new lobby and join it. Returns [`HLobby`](./hlobby.md) or `null`.<br /> `settings` is a `Dictionary` with any of these keys, or an `EOS.Lobby.CreateLobbyOptions` passed to the SDK as is:
 
-- `max_members`: `int` (default `4`)
+- `max_players`: `int`, the most members the lobby allows (default `4`). `max_members` is a deprecated name for it
 - `bucket_id`: `String`, used to find the lobby with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)
 - `permission_level`: `EOS.Lobby.LobbyPermissionLevel` (default `PublicAdvertised`)
 - `allow_invites`: `bool` (default `true`)
@@ -73,7 +73,7 @@ Create a new lobby and join it. Returns [`HLobby`](./hlobby.md) or `null`.<br />
 - `attributes`: `Dictionary` of public lobby attributes, key to value (`bool`, `int`, `float` or `String`)
 - `member_attributes`: `Dictionary` of public attributes for the local member, key to value
 
-The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and `null` is returned.<br /> Example: `await HLobbies.create_lobby_async({max_members = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})`
+The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and `null` is returned.<br /> Example: `await HLobbies.create_lobby_async({max_players = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})`
 
 ### get_joined_lobbies {#get_joined_lobbies}
 
@@ -145,13 +145,7 @@ Search for public lobbies that a user is in. Returns an `Array` of [`HLobby`](./
 func search_by_attribute_async(attributes: Variant) -> Array[HLobby]
 ```
 
-Search for public lobbies based on attributes.<br /> The input argument can either be a `Dictionary` or an `Array` of `Dictionary`.<br /> (Note there is an implicit AND operation if multiple search attributes are provided)<br /> Each search attribute is a Dictionary having the keys:
-
-- `key`: `String` - the key of the attribute
-- `value`: `String` - the value of the attribute
-- `comparison`: `EOS.ComparisonOp` - Type of comparison to make (default is EOS.ComparisonOp.Equal)
-
-Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
+Search for public lobbies with the given attributes, all of which must match.<br /> `attributes` takes the same form as the `attributes` setting of [`create_lobby_async()`](#create_lobby_async), attribute key to value (`bool`, `int`, `float` or `String`), each compared with `Equal`: `{map = "desert", mode = "ranked"}`.<br /> For another comparison, pass a filter `Dictionary` with the keys `key`, `value` and `comparison` (`EOS.ComparisonOp`, default `Equal`), or an `Array` of such filters and attribute Dictionaries: `[{key = "level", value = 10, comparison = EOS.ComparisonOp.GreaterThanOrEqual}]`. A Dictionary with a `key` entry is read as a filter, so an attribute named `key` needs the filter form.<br /> Fails with `EOS.Result.InvalidParameters` for an empty or malformed filter. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
 
 ### search_by_lobby_id_async {#search_by_lobby_id_async}
 
@@ -190,10 +184,10 @@ func search_async(lobby_search: EOSGLobbySearch) -> Array[HLobby]
 ### lobby_invite_received {#lobby_invite_received}
 
 ```gdscript
-signal lobby_invite_received(invite_id: String, target_user_id: String)
+signal lobby_invite_received(invite_id: String, sender_product_user_id: String)
 ```
 
-Emitted when the local user receives a lobby invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_lobby_by_invite_id()`](#get_lobby_by_invite_id).<br /> `target_user_id` is the product user id of the player who sent the invite.<br /> An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call [`query_invites_async()`](#query_invites_async) after sign-in.
+Emitted when the local user receives a lobby invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_lobby_by_invite_id()`](#get_lobby_by_invite_id).<br /> `sender_product_user_id` is the product user id of the player who sent the invite.<br /> An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call [`query_invites_async()`](#query_invites_async) after sign-in.
 
 ### join_requested {#join_requested}
 
