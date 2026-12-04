@@ -56,7 +56,7 @@ Unlock one achievement for the logged in user. Returns true if it worked
 ### unlock_achievements_async {#unlock_achievements_async}
 
 ```gdscript
-func unlock_achievements_async(achievement_ids: Array[String]) -> bool
+func unlock_achievements_async(achievement_ids: PackedStringArray) -> bool
 ```
 
 Unlock several achievements for the logged in user. Returns true if it worked

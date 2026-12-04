@@ -21,6 +21,6 @@ public static partial class HPresence
     public static async Task<bool> SetStatusAsync(EOSG.Presence.Status status) => (await Heos.Await(Node, Node.Call("set_status_async", (long)status))).AsBool();
     public static async Task<bool> SetRichTextAsync(string text) => (await Heos.Await(Node, Node.Call("set_rich_text_async", text))).AsBool();
     public static async Task<bool> SetDataAsync(GDictionary data) => (await Heos.Await(Node, Node.Call("set_data_async", data))).AsBool();
-    public static async Task<bool> RemoveDataAsync(string[] keys) => (await Heos.Await(Node, Node.Call("remove_data_async", keys))).AsBool();
+    public static async Task<bool> RemoveDataAsync(IEnumerable<string> keys) => (await Heos.Await(Node, Node.Call("remove_data_async", Heos.Strings(keys)))).AsBool();
     public static async Task<HPresenceInfo?> GetPresenceAsync(string epicAccountId) => Heos.Object(await Heos.Await(Node, Node.Call("get_presence_async", epicAccountId)), o => new HPresenceInfo(o));
 }

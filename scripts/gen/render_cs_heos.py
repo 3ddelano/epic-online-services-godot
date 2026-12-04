@@ -54,7 +54,7 @@ BUILTINS = {
     "Dictionary": Type("GDictionary", "{}.AsGodotDictionary()"),
     "Array": Type("GArray", "{}.AsGodotArray()"),
     "PackedByteArray": Type("byte[]", "{}.AsByteArray()"),
-    "PackedStringArray": Type("string[]", "{}.AsStringArray()"),
+    "PackedStringArray": Type("string[]", "{}.AsStringArray()", "Heos.Strings({})", "IEnumerable<string>", element="string"),
     "PackedInt32Array": Type("int[]", "{}.AsInt32Array()"),
     "PackedInt64Array": Type("long[]", "{}.AsInt64Array()"),
     "PackedFloat32Array": Type("float[]", "{}.AsFloat32Array()"),
@@ -203,7 +203,7 @@ def _empty(type_, default):
         return "new GDictionary()" if type_.cs == "GDictionary" else "(Variant)new GDictionary()"
     if default == "[]" and type_.cs in ("GArray", "Variant"):
         return "new GArray()" if type_.cs == "GArray" else "(Variant)new GArray()"
-    if default == "[]" and type_.element and type_.param:
+    if default in ("[]", "PackedStringArray()") and type_.element and type_.param:
         return f"Array.Empty<{type_.element}>()"
     return None
 

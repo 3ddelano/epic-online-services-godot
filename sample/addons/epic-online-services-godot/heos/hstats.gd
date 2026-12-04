@@ -36,7 +36,7 @@ func _ready() -> void:
 ## Returns the stats of a player as an [Array] of [HStat], or an empty [Array] on failure.[br]
 ## [param product_user_id] is the player to read; empty means the local player. Whether a game client can read another player's stats depends on the client policy in the Developer Portal.[br]
 ## [param stat_names] limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with [code]EOS.Result.NotFound[/code].
-func get_stats_async(product_user_id: String = "", stat_names: Array[String] = []) -> Array[HStat]:
+func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray = PackedStringArray()) -> Array[HStat]:
 	var operation := "HStats.get_stats_async"
 	if not HAuth.is_logged_in():
 		HUtil._report_result(self, operation, EOS.Result.InvalidUser)
@@ -46,7 +46,7 @@ func get_stats_async(product_user_id: String = "", stat_names: Array[String] = [
 	_log.debug("Getting stats for user...")
 	var query_opts := EOS.Stats.QueryStatsOptions.new()
 	query_opts.target_user_id = target_user_id
-	query_opts.stat_names = stat_names
+	query_opts.stat_names = Array(stat_names)
 	var ret: Dictionary = await EOS.Stats.StatsInterface.query_stats(query_opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query stats: result_code=%s" % EOS.result_str(ret))

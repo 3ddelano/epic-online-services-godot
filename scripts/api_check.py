@@ -72,6 +72,10 @@ def _narrows(old_type, new_type, parents):
     return False
 
 
+def _widens(old_type, new_type):
+    return new_type == "Variant" or (new_type == "PackedStringArray" and old_type in ("Array", "Array[String]"))
+
+
 def breaking_changes(old_text, new_text):
     old, new = _entries(old_text), _entries(new_text)
     parents = _parents(new_text)
@@ -92,7 +96,7 @@ def breaking_changes(old_text, new_text):
                 changes.append(f"changed arguments: {key}")
             continue
         kept, added = new_value[:len(old_value)], new_value[len(old_value):]
-        if len(new_value) < len(old_value) or any(old_type != new_type and new_type != "Variant" for (old_type, _), (new_type, _) in zip(old_value, kept)):
+        if len(new_value) < len(old_value) or any(old_type != new_type and not _widens(old_type, new_type) for (old_type, _), (new_type, _) in zip(old_value, kept)):
             changes.append(f"changed arguments: {key}")
         elif any(old_default is not None and new_default is None for (_, old_default), (_, new_default) in zip(old_value, kept)):
             changes.append(f"argument default removed: {key}")

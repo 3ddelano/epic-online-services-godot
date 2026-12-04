@@ -202,7 +202,7 @@ func end_async() -> bool:
 
 ## Register players with the session, e.g. when they connect to the game server. Registered players count towards [member max_players].[br]
 ## Returns [code]true[/code] if it worked. Players sanctioned by Epic are not registered when [member sanctions_enabled] is [code]true[/code].
-func register_players_async(product_user_ids: Array[String]) -> bool:
+func register_players_async(product_user_ids: PackedStringArray) -> bool:
 	if not is_active():
 		return HUtil._report_result(self, "HSession.register_players_async", EOS.Result.InvalidState)
 	if product_user_ids.is_empty():
@@ -210,7 +210,7 @@ func register_players_async(product_user_ids: Array[String]) -> bool:
 	_log.debug("Registering players: session_name=%s, count=%d" % [session_name, product_user_ids.size()])
 	var opts := EOS.Sessions.RegisterPlayersOptions.new()
 	opts.session_name = session_name
-	opts.players_to_register = product_user_ids
+	opts.players_to_register = Array(product_user_ids)
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.register_players(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to register players: result_code=%s" % EOS.result_str(ret))
@@ -222,7 +222,7 @@ func register_players_async(product_user_ids: Array[String]) -> bool:
 
 ## Unregister players from the session, e.g. when they leave the game server.[br]
 ## Returns [code]true[/code] if it worked
-func unregister_players_async(product_user_ids: Array[String]) -> bool:
+func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 	if not is_active():
 		return HUtil._report_result(self, "HSession.unregister_players_async", EOS.Result.InvalidState)
 	if product_user_ids.is_empty():
@@ -230,7 +230,7 @@ func unregister_players_async(product_user_ids: Array[String]) -> bool:
 	_log.debug("Unregistering players: session_name=%s, count=%d" % [session_name, product_user_ids.size()])
 	var opts := EOS.Sessions.UnregisterPlayersOptions.new()
 	opts.session_name = session_name
-	opts.players_to_unregister = product_user_ids
+	opts.players_to_unregister = Array(product_user_ids)
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.unregister_players(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to unregister players: result_code=%s" % EOS.result_str(ret))

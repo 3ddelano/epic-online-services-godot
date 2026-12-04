@@ -51,8 +51,8 @@ public sealed partial class HSession : HObject
     public async Task<bool> UpdateAsync() => (await Heos.Await(Native, Native.Call("update_async"))).AsBool();
     public async Task<bool> StartAsync() => (await Heos.Await(Native, Native.Call("start_async"))).AsBool();
     public async Task<bool> EndAsync() => (await Heos.Await(Native, Native.Call("end_async"))).AsBool();
-    public async Task<bool> RegisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("register_players_async", Heos.Typed(Variant.Type.String, productUserIds, v => v)))).AsBool();
-    public async Task<bool> UnregisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("unregister_players_async", Heos.Typed(Variant.Type.String, productUserIds, v => v)))).AsBool();
+    public async Task<bool> RegisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("register_players_async", Heos.Strings(productUserIds)))).AsBool();
+    public async Task<bool> UnregisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("unregister_players_async", Heos.Strings(productUserIds)))).AsBool();
     public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native, Native.Call("invite_async", productUserId))).AsBool();
     public async Task<bool> RefreshAsync() => (await Heos.Await(Native, Native.Call("refresh_async"))).AsBool();
     public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();

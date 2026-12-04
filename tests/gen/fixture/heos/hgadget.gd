@@ -37,7 +37,7 @@ func spin(times: int = 1) -> bool:
 
 
 ## Finds gadgets by name
-func find_async(names: Array[String] = [], shape: EOS.Widgets.WidgetShape = EOS.Widgets.WidgetShape.Round, owner_id: String = label) -> Array[HGadget]:
+func find_async(names: PackedStringArray = PackedStringArray(), shape: EOS.Widgets.WidgetShape = EOS.Widgets.WidgetShape.Round, owner_id: String = label) -> Array[HGadget]:
 	return []
 
 

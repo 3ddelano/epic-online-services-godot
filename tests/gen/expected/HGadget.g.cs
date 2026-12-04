@@ -30,6 +30,6 @@ public sealed partial class HGadget : HObject
     public HGadget? Parent => Heos.Object(Native.Get("parent"), o => new HGadget(o));
 
     public bool Spin(long times = 1) => Native.Call("spin", times).AsBool();
-    public async Task<IReadOnlyList<HGadget>> FindAsync(IEnumerable<string>? names = null, EOSG.Widgets.WidgetShape shape = EOSG.Widgets.WidgetShape.Round, string? ownerId = null) => Heos.Objects(await Heos.Await(Native, Heos.Call(Native, "find_async", (Variant?)Heos.Typed(Variant.Type.String, names ?? Array.Empty<string>(), v => v), (Variant?)(long)shape, ownerId is { } ownerIdValue ? (Variant?)ownerIdValue : null)), o => new HGadget(o));
+    public async Task<IReadOnlyList<HGadget>> FindAsync(IEnumerable<string>? names = null, EOSG.Widgets.WidgetShape shape = EOSG.Widgets.WidgetShape.Round, string? ownerId = null) => Heos.Objects(await Heos.Await(Native, Heos.Call(Native, "find_async", (Variant?)Heos.Strings(names ?? Array.Empty<string>()), (Variant?)(long)shape, ownerId is { } ownerIdValue ? (Variant?)ownerIdValue : null)), o => new HGadget(o));
     public static EOSG.Result Build(EOSG.Widgets.CreateWidgetOptions opts, Variant? settings = null, HWidgets.Kind modeHint = HWidgets.Kind.Fancy) => (EOSG.Result)Heos.Script(ScriptPath).Call("build", Heos.From(opts), settings ?? (Variant)new GDictionary(), (long)modeHint).AsInt64();
 }

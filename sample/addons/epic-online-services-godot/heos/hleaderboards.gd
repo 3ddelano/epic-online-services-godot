@@ -96,7 +96,7 @@ func get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -
 ## Returns the scores of players on the leaderboard [param leaderboard_id], whatever their rank, as an [Array] of [HLeaderboardUserScore].[br]
 ## [param product_user_ids] are the players to look up; empty means the local player. A player with no score is left out.[br]
 ## The score is computed from the leaderboard's stat, aggregation and time window. Returns an empty [Array] on failure.
-func get_user_scores_async(leaderboard_id: String, product_user_ids: Array[String] = []) -> Array[HLeaderboardUserScore]:
+func get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStringArray = PackedStringArray()) -> Array[HLeaderboardUserScore]:
 	await _begin_query_async()
 	var scores: Array[HLeaderboardUserScore] = await _get_user_scores_async(leaderboard_id, product_user_ids)
 	_end_query()
@@ -165,10 +165,10 @@ func _get_user_rank(leaderboard_id: String, user_id: String, result: EOS.Result)
 	return HLeaderboardRecord.from_record(leaderboard_id, copy_ret.leaderboard_record)
 
 
-func _get_user_scores_async(leaderboard_id: String, product_user_ids: Array[String]) -> Array[HLeaderboardUserScore]:
+func _get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStringArray) -> Array[HLeaderboardUserScore]:
 	var operation := "HLeaderboards.get_user_scores_async"
 	var scores: Array[HLeaderboardUserScore] = []
-	var user_ids: Array[String] = product_user_ids.duplicate()
+	var user_ids := Array(product_user_ids)
 	if user_ids.is_empty() and HAuth.is_logged_in():
 		user_ids.append(HAuth.product_user_id)
 	if user_ids.is_empty():

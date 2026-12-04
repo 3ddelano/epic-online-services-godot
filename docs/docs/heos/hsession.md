@@ -224,7 +224,7 @@ End the session, e.g. when the match is over. It can be started again with [`sta
 ### register_players_async {#register_players_async}
 
 ```gdscript
-func register_players_async(product_user_ids: Array[String]) -> bool
+func register_players_async(product_user_ids: PackedStringArray) -> bool
 ```
 
 Register players with the session, e.g. when they connect to the game server. Registered players count towards [`max_players`](#max_players).<br /> Returns `true` if it worked. Players sanctioned by Epic are not registered when [`sanctions_enabled`](#sanctions_enabled) is `true`.
@@ -232,7 +232,7 @@ Register players with the session, e.g. when they connect to the game server. Re
 ### unregister_players_async {#unregister_players_async}
 
 ```gdscript
-func unregister_players_async(product_user_ids: Array[String]) -> bool
+func unregister_players_async(product_user_ids: PackedStringArray) -> bool
 ```
 
 Unregister players from the session, e.g. when they leave the game server.<br /> Returns `true` if it worked
