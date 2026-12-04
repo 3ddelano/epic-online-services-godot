@@ -1,10 +1,6 @@
 #include "ieos.h"
 using namespace godot;
 
-bool IEOS::anticheat_client_interface_is_available() {
-    return s_antiCheatClientInterface != nullptr;
-}
-
 Dictionary IEOS::anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     ERR_FAIL_NULL_V(p_options, eosg_invalid_state_result());

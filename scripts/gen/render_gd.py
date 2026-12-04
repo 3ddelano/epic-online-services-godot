@@ -120,13 +120,6 @@ def _function_body(function):
             f"\t\t\treturn IEOS.{function.godot_name}({', '.join(a.name for a in function.args)})",
         ]
     call = f"IEOS.{function.godot_name}({', '.join(['options', *(a.name for a in function.extra_args)])})"
-    body = [f"return {call}"]
-    if function.result_class:
-        key = function.out.key
-        body = [f"var ret: Dictionary = {call}",
-                f'if ret.has("{key}"):',
-                f"\tret.{key} = {function.result_class}.new().from_dict(ret.{key} if ret.{key} != null else {{}})",
-                "return ret"]
     options_class = function.options_class
     default = (function.default_options or not function.options) and all(a.default for a in function.extra_args)
     params = [f"options: {options_class}" + (f" = {options_class}.new()" if default else "")]
@@ -134,7 +127,7 @@ def _function_body(function):
     result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
     return [
         f"\t\tstatic func {function.short_name}({', '.join(params)}) -> {result}:",
-        *(f"\t\t\t{line}" for line in body),
+        f"\t\t\treturn {call}",
     ]
 
 

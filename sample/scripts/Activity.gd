@@ -126,7 +126,7 @@ func render(text: String) -> String:
 	return out
 
 
-func _on_sdk_log(msg: EOS.Logging.LogMessage) -> void:
+func _on_sdk_log(msg: HLogMessage) -> void:
 	var level: String = str(EOS.Logging.LogLevel.find_key(msg.level))
 	var text := _hex.sub(msg.message, "…", true)
 	if PlayerLink.anonymize:

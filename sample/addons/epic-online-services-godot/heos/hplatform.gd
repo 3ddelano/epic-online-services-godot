@@ -10,7 +10,7 @@ signal platform_created
 
 ## Emitted when the EOS SDK produces a log message
 ## Use this signal to handle the log however you want
-signal log_msg(msg: EOS.Logging.LogMessage)
+signal log_msg(msg: HLogMessage)
 
 #endregion
 
@@ -115,11 +115,7 @@ func setup_eos_async(p_creds: HCredentials) -> bool:
 	create_opts.task_network_timeout_seconds = task_network_timeout_seconds
 	create_opts.rtc_options.background_mode = rtc_options_background_mode
 	
-	var is_success: bool = await create_platform_async(create_opts)
-	if not is_success:
-		return false
-	
-	return true
+	return await create_platform_async(create_opts)
 
 
 ## Initialize the EOS SDK
@@ -162,25 +158,22 @@ func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Log
 ## Create the EOS Platform
 func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
 	_log.debug("Creating EOS Platform")
-	var res: bool = EOS.Platform.PlatformInterface.create(opts)
+	var created: bool = EOS.Platform.PlatformInterface.create(opts)
 	
 	var retry_count = CREATE_RETRY_COUNT
-	while not EOS.is_success(res) and retry_count > 0:
-		if not EOS.is_success(res) and retry_count > 0:
-			_log.debug("Failed to create EOS Platform: result_code=%s, retry_count=%s" % [EOS.result_str(res), CREATE_RETRY_COUNT - retry_count + 1])
-		
-		res = EOS.Platform.PlatformInterface.create(opts)
+	while not created and retry_count > 0:
+		_log.debug("Failed to create EOS Platform: retry_count=%s" % (CREATE_RETRY_COUNT - retry_count + 1))
+		created = EOS.Platform.PlatformInterface.create(opts)
 		retry_count -= 1
 		await get_tree().create_timer(CREATE_RETRY_DElAY_SEC).timeout
-		
 	
-	if not EOS.is_success(res):
-		_log.error("Failed to create EOS Platform: %s" % EOS.result_str(res))
-		return res
+	if not created:
+		_log.error("Failed to create EOS Platform")
+		return false
 	
 	platform_created.emit()
 	
-	return res
+	return true
 
 #endregion
 
@@ -188,7 +181,6 @@ func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
 #region Private methods
 
 func _on_logging_callback(p_msg: Dictionary):
-	var msg = EOS.Logging.LogMessage.from(p_msg) as EOS.Logging.LogMessage
-	log_msg.emit(msg)
+	log_msg.emit(HLogMessage.new().from_dict(p_msg))
 
 #endregion

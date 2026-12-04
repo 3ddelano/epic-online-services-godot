@@ -97,12 +97,6 @@ public abstract class Values
         var native = Has(key) ? Read(key).AsGodotObject() : null;
         return native is null ? null : make(native);
     }
-
-    protected Options? GetOptions(string key)
-    {
-        var native = Has(key) ? Read(key).AsGodotObject() : null;
-        return native is null ? null : new Options(native);
-    }
 }
 
 public class Data : Values

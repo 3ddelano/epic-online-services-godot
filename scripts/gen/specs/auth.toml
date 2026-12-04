@@ -4,7 +4,7 @@ shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", ExternalCrede
 
 [functions]
 AddNotifyLoginStatusChanged = { platform = true }
-CopyUserAuthToken = { result_class = "Token" }
+CopyUserAuthToken = {}
 Login = { classes = { Credentials = "Credentials" }, optional = ["Credentials.Id", "Credentials.Token"], defaults = { "Credentials.Type" = -1 }, skip = ["Credentials.SystemAuthCredentialsOptions"] }
 VerifyIdToken = { classes = { IdToken = "IdToken" } }
 VerifyUserAuth = { classes = { AuthToken = "Token" } }

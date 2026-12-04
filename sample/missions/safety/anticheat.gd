@@ -9,7 +9,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "A protected game is started through the Easy Anti-Cheat bootstrapper, which loads the anti-cheat module before your game runs. Only then does the SDK hand out the anti-cheat client interface; [b]is_available[/b] tells you whether it did.\n\nIn a peer-to-peer match every player calls [b]begin_session[/b] in PeerToPeer mode, then [b]register_peer[/b] for each other player. The SDK raises [code]message_to_peer[/code] with bytes your game sends to that player over its own connection, and the receiver passes them to [b]receive_message_from_peer[/b]. When the match ends, [b]unregister_peer[/b] and [b]end_session[/b].\n\nA build run from the Godot editor is not started by the bootstrapper, so the interface is missing and these calls are skipped. Set up Easy Anti-Cheat for your product in the Developer Portal and package the game with the bootstrapper to run them for real."
+	return "A protected game is started through the Easy Anti-Cheat bootstrapper, which loads the anti-cheat module before your game runs. Only then does the SDK hand out the anti-cheat client interface; [b]get_module_build_id[/b] succeeds only when it did.\n\nIn a peer-to-peer match every player calls [b]begin_session[/b] in PeerToPeer mode, then [b]register_peer[/b] for each other player. The SDK raises [code]message_to_peer[/code] with bytes your game sends to that player over its own connection, and the receiver passes them to [b]receive_message_from_peer[/b]. When the match ends, [b]unregister_peer[/b] and [b]end_session[/b].\n\nA build run from the Godot editor is not started by the bootstrapper, so the interface is missing and these calls are skipped. Set up Easy Anti-Cheat for your product in the Developer Portal and package the game with the bootstrapper to run them for real."
 
 
 func docs() -> Array:
@@ -44,7 +44,7 @@ func cleanup() -> void:
 
 func _check() -> void:
 	#region available
-	var available := EOS.AntiCheatClient.AntiCheatClientInterface.is_available()
+	var available := EOS.is_success(EOS.AntiCheatClient.AntiCheatClientInterface.get_module_build_id())
 	#endregion
 	if available:
 		done("available", "The anti-cheat client is running.")

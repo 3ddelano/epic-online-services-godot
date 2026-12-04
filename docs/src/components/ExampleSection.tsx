@@ -61,7 +61,7 @@ func _on_logged_in():
     print(records)
 
 
-func _on_eos_log_msg(msg: EOS.Logging.LogMessage) -> void:
+func _on_eos_log_msg(msg: HLogMessage) -> void:
     print("SDK %s | %s" % [msg.category, msg.message])
 `;
 

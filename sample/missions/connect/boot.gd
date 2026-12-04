@@ -68,7 +68,7 @@ func _apply_level() -> void:
 		failed("logs", result)
 
 
-func _on_log(msg: EOS.Logging.LogMessage) -> void:
+func _on_log(msg: HLogMessage) -> void:
 	if not step("logs").is_finished():
 		return
 	_log_counts[msg.category] = _log_counts.get(msg.category, 0) + 1

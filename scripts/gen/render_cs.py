@@ -175,9 +175,7 @@ def _output_members(names, function):
     outs = function.outs or ((function.out,) if function.out else ())
     members = []
     for out in outs:
-        if function.result_class:
-            members.append(f'public Options? {pascal(out.key)} => GetOptions("{out.key}");')
-        elif out.wrapper:
+        if out.wrapper:
             cls = wrapper_name(out.wrapper)
             members.append(f'public {cls}? {pascal(out.key)} => GetHandle("{out.key}", o => new {cls}(o));')
         elif out.struct and out.struct in names.structs:
