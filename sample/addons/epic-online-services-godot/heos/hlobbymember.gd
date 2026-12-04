@@ -106,6 +106,8 @@ func is_owner() -> bool:
 ## Returns [code]true[/code] when it worked
 func set_muted_async(muted: bool) -> bool:
 	var operation := "HLobbyMember.set_muted_async"
+	if not HUtil._check_ready(self, operation):
+		return false
 	var lobby := get_lobby()
 	if not lobby or not lobby.rtc_room_name:
 		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
@@ -143,6 +145,8 @@ func set_muted_async(muted: bool) -> bool:
 ## Returns [code]true[/code] when it worked
 func set_hard_muted_async(muted: bool) -> bool:
 	var operation := "HLobbyMember.set_hard_muted_async"
+	if not HUtil._check_ready(self, operation):
+		return false
 	var lobby := get_lobby()
 	if not lobby:
 		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
@@ -168,6 +172,8 @@ func set_hard_muted_async(muted: bool) -> bool:
 ## Kick this member from the lobby. Only the lobby owner can kick a member. Returns [code]true[/code] when it worked
 func kick_async() -> bool:
 	var operation := "HLobbyMember.kick_async"
+	if not HUtil._check_ready(self, operation):
+		return false
 	var lobby := get_lobby()
 	if not lobby:
 		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
@@ -190,6 +196,8 @@ func kick_async() -> bool:
 ## Make this member the lobby owner. Only the lobby owner can promote a member. Returns [code]true[/code] when it worked
 func promote_async() -> bool:
 	var operation := "HLobbyMember.promote_async"
+	if not HUtil._check_ready(self, operation):
+		return false
 	var lobby := get_lobby()
 	if not lobby:
 		return HUtil._report_result(self, operation, EOS.Result.InvalidState)

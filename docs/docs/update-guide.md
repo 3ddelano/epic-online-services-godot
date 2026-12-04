@@ -24,6 +24,8 @@ These names still work and forward to the new ones, so existing games keep runni
 | `HLobby.kicked_from_lobby` | `HLobby.left(reason)`. It is also emitted after `leave_async()` (`LeaveReason.LEFT`); check `reason` to tell a kick (`KICKED`), a closed or destroyed lobby (`DESTROYED`) and a lost connection (`DISCONNECTED`) apart. `kicked_from_lobby` keeps firing where it did |
 | `HAchievements.get_all_achievements_async()` | `HAchievements.get_achievement_definitions_async()` |
 | `HAchievements.achievement_unlocked(data: Dictionary)` | `HAchievements.unlocked(achievement_id: String, unlock_time: int)` |
+| `HLobby.add_attribute()` | `HLobby.set_attribute()` |
+| `HLobby.add_current_member_attribute()` | `HLobby.set_current_member_attribute()` |
 
 ## Breaking changes in 3.1.0
 

@@ -8,7 +8,7 @@ Every online call can fail: the player isn't logged in, the network is down, a l
 - The autoload or object that made the call stores why in `last_result`, an `EOS.Result`. It is `EOS.Result.Success` after a call that worked. `HLobby`, `HLobbyMember` and `HSession` have their own `last_result`; the `H*` autoloads have one each.
 - `HPlatform.operation_failed(operation, result_code)` is emitted once, with the call's name, like `"HLobbies.create_lobby_async"`.
 
-Read `last_result` right after the call, before awaiting anything else, since the next call on the same object replaces it:
+Read `last_result` right after the call, before awaiting anything else, since the next call on the same object replaces it. Two calls that run at the same time on the same autoload or object share it: whichever finishes last sets it, so when you start several calls without awaiting each one, check each call's return value and get the reasons from `HPlatform.operation_failed`, which names the call:
 
 ```gdscript
 func create_match() -> void:
@@ -25,6 +25,12 @@ func create_match() -> void:
 ```
 
 `EOS.result_str(result_code)` returns the result's name, like `"InvalidUser"`. It is meant for logs; show players your own text.
+
+## Before setup and before login
+
+A call made before `HPlatform.setup_eos_async()` has created the platform doesn't reach the SDK: it fails with `EOS.Result.NotConfigured` and logs one line that says to call `HPlatform.setup_eos_async()` first. `HPlatform.is_ready()` tells whether the platform is set up.
+
+A call that needs a logged in player fails with `EOS.Result.InvalidUser` when nobody is logged in, and so does a call that needs an Epic account (friends, presence, the store, user info and the overlay's friends list) when the player has none. `HAuth.is_logged_in()` and `HAuth.has_epic_account()` tell which login the player has. Calls a dedicated server makes without a login, like creating a session, aren't blocked; the SDK decides whether the client policy allows them.
 
 ## Handle every failure in one place
 
@@ -58,8 +64,8 @@ Some results are normal and are not reported through `operation_failed`. The cal
 
 | Result | Usual cause |
 | --- | --- |
-| `NotConfigured` | The platform isn't set up yet (`HPlatform.setup_eos_async()`), or the feature isn't available on this platform |
-| `InvalidUser` | No player is logged in, or the call needs an Epic account and the player logged in without one. See [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) |
+| `NotConfigured` | The platform isn't set up yet (`HPlatform.setup_eos_async()`), or the feature isn't available on this platform, like cloud saves without an encryption key |
+| `InvalidUser` | No player is logged in, or the call needs an Epic account and the player logged in without one. `HAuth.logout_async()` also fails with it when nobody is logged in. See [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) |
 | `InvalidParameters` | An argument is empty or out of range. The log says which |
 | `NotFound` | The lobby, session, file or player doesn't exist, or the player isn't in that lobby |
 | `InvalidState` | The object can't be used any more, like an `HLobby` that emitted `left` |

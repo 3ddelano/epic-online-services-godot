@@ -2,6 +2,10 @@
 class_name HUtil
 extends RefCounted
 
+const _NEEDS_PLATFORM := 0
+const _NEEDS_LOGIN := 1
+const _NEEDS_EPIC_ACCOUNT := 2
+
 
 static func _check_diff_and_set(p_obj: Object, p_key: String, p_value: Variant, p_name: String = "") -> bool:
 	if p_key in p_obj:
@@ -72,6 +76,32 @@ static func _report_result(source: Object, operation: String, result_code: EOS.R
 	if platform:
 		platform.emit_signal(&"operation_failed", operation, result_code)
 	return false
+
+
+static func _check_ready(source: Object, operation: String, needs: int = _NEEDS_LOGIN) -> bool:
+	var result_code := _ready_result(operation, needs)
+	return result_code == EOS.Result.Success or _report_result(source, operation, result_code)
+
+
+static func _ready_result(operation: String, needs: int = _NEEDS_LOGIN) -> EOS.Result:
+	var tree := Engine.get_main_loop() as SceneTree
+	var platform: Node = tree.root.get_node_or_null(^"/root/HPlatform") if tree else null
+	var logger := HLog.logger(operation.get_slice(".", 0))
+	if platform == null or not platform.call(&"is_ready"):
+		logger.error("%s failed: the EOS platform is not set up. Call HPlatform.setup_eos_async() first" % operation)
+		return EOS.Result.NotConfigured
+	if needs == _NEEDS_PLATFORM:
+		return EOS.Result.Success
+	var auth: Node = tree.root.get_node_or_null(^"/root/HAuth")
+	if needs == _NEEDS_EPIC_ACCOUNT:
+		if auth and auth.call(&"has_epic_account"):
+			return EOS.Result.Success
+		logger.error("%s failed: it needs a user logged in with an Epic account" % operation)
+		return EOS.Result.InvalidUser
+	if auth and auth.call(&"is_logged_in"):
+		return EOS.Result.Success
+	logger.error("%s failed: no user is logged in" % operation)
+	return EOS.Result.InvalidUser
 
 
 static func _acknowledge_ui_event(ui_event_id: int, result_code: EOS.Result) -> void:

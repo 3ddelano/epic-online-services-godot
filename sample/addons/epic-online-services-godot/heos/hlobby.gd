@@ -170,6 +170,8 @@ func get_owner() -> HLobbyMember:
 
 ## Fill the lobby from [param p_lobby_id], a lobby the local player is in. Returns [code]true[/code] if it worked; on failure the lobby is left as it was.
 func init_from_id(p_lobby_id: String) -> bool:
+	if not HUtil._check_ready(self, "HLobby.init_from_id"):
+		return false
 	return HUtil._report_result(self, "HLobby.init_from_id", _init_from_id(p_lobby_id))
 
 
@@ -216,7 +218,7 @@ func remove_attribute(key: String) -> bool:
 	return true
 
 
-## Same as [method set_attribute], kept for existing code
+## Deprecated: use [method set_attribute] instead.
 func add_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
 	return set_attribute(key, value, visibility)
 
@@ -265,7 +267,7 @@ func remove_current_member_attribute(key: String) -> bool:
 	return true
 
 
-## Same as [method set_current_member_attribute], kept for existing code
+## Deprecated: use [method set_current_member_attribute] instead.
 func add_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
 	return set_current_member_attribute(key, value, visibility)
 
@@ -283,18 +285,24 @@ static func make_attribute(key: String, value: Variant, visibility: EOS.Lobby.Lo
 ## If any change fails, e.g. an attribute key longer than 64 characters, nothing is sent, [member last_result] holds the first failing result and the changes stay pending.[br]
 ## If a member who is not the owner changed one of those settings, it fails with [code]EOS.Result.LobbyNotOwner[/code], nothing is sent and the settings go back to the lobby's values.
 func update_async() -> bool:
+	if not HUtil._check_ready(self, "HLobby.update_async"):
+		return false
 	return HUtil._report_result(self, "HLobby.update_async", await _update_async())
 
 
 ## Leave the lobby
 ## Returns true if the leave was successful
 func leave_async() -> bool:
+	if not HUtil._check_ready(self, "HLobby.leave_async"):
+		return false
 	return HUtil._report_result(self, "HLobby.leave_async", await _leave_async())
 
 
 ## Destroy the lobby. Only the owner can call this.
 ## Returns true if the destroy was successful
 func destroy_async() -> bool:
+	if not HUtil._check_ready(self, "HLobby.destroy_async"):
+		return false
 	return HUtil._report_result(self, "HLobby.destroy_async", await _destroy_async())
 
 
@@ -320,7 +328,9 @@ func can_invite(p_product_user_id: String) -> bool:
 ## [param product_user_id] is the product user id of the player to invite. Their game gets [signal HLobbies.lobby_invite_received] and joins with [method HLobbies.join_by_invite_async].[br]
 ## Returns [code]true[/code] if EOS sent the invite.
 func invite_async(product_user_id: String) -> bool:
-	if not is_valid() or not HAuth.is_logged_in():
+	if not HUtil._check_ready(self, "HLobby.invite_async"):
+		return false
+	if not is_valid():
 		return HUtil._report_result(self, "HLobby.invite_async", EOS.Result.InvalidState)
 
 	if product_user_id == "":
@@ -344,12 +354,16 @@ func invite_async(product_user_id: String) -> bool:
 ## This does not encode objects by default. Use rtc_send_data_raw
 ## to encode arbitary data.
 func rtc_send_data(data: Variant) -> bool:
+	if not HUtil._check_ready(self, "HLobby.rtc_send_data"):
+		return false
 	return HUtil._report_result(self, "HLobby.rtc_send_data", _rtc_send_data_raw(var_to_bytes(data)))
 
 
 ## Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel
 ## Note: max packet size is [constant EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
 func rtc_send_data_raw(data: PackedByteArray) -> bool:
+	if not HUtil._check_ready(self, "HLobby.rtc_send_data_raw"):
+		return false
 	return HUtil._report_result(self, "HLobby.rtc_send_data_raw", _rtc_send_data_raw(data))
 
 #endregion

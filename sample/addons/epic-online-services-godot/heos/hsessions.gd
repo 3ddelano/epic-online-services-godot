@@ -71,6 +71,8 @@ func _ready() -> void:
 ## - attributes: [Dictionary] of advertised session attributes, key to value ([bool], [int], [float] or [String])[br]
 ## Example: [code]await HSessions.create_session_async("Match", {max_players = 8, bucket_id = "deathmatch", attributes = {map = "desert"}})[/code]
 func create_session_async(session_name: String, settings: Dictionary = {}) -> HSession:
+	if not HUtil._check_ready(self, "HSessions.create_session_async", HUtil._NEEDS_PLATFORM):
+		return null
 	var res: Variant = await _create_session_async(session_name, settings)
 	if res is HSession:
 		HUtil._report_result(self, "HSessions.create_session_async", EOS.Result.Success)
@@ -82,6 +84,8 @@ func create_session_async(session_name: String, settings: Dictionary = {}) -> HS
 ## Returns the session the local player is in under [param session_name], created with [method create_session_async] or joined with [method join_async], or [code]null[/code].[br]
 ## It returns the same [HSession] each time, read again from EOS.
 func get_session(session_name: String) -> HSession:
+	if not HUtil._check_ready(self, "HSessions.get_session", HUtil._NEEDS_PLATFORM):
+		return null
 	var session: HSession = _sessions.get(session_name)
 	if session:
 		var refresh_res := session._refresh_active()
@@ -104,6 +108,8 @@ func get_session(session_name: String) -> HSession:
 ## Join a session, e.g. one from a search, under the local name [param session_name].[br]
 ## Returns a new [HSession] for the joined session, which [method get_session] also returns, or [code]null[/code]. [param session] stays a search result.
 func join_async(session: HSession, session_name: String, presence_enabled: bool = false) -> HSession:
+	if not HUtil._check_ready(self, "HSessions.join_async", HUtil._NEEDS_PLATFORM):
+		return null
 	return await _join_async(session, session_name, presence_enabled, "HSessions.join_async")
 
 
@@ -114,17 +120,23 @@ func join_async(session: HSession, session_name: String, presence_enabled: bool 
 ## - comparison: [enum EOS.ComparisonOp] (default [code]Equal[/code])[br]
 ## Returns an [Array] of [HSession], empty if none match or the search failed
 func search_by_attribute_async(attributes: Variant) -> Array[HSession]:
+	if not HUtil._check_ready(self, "HSessions.search_by_attribute_async", HUtil._NEEDS_PLATFORM):
+		return []
 	return await _search_by_attribute_async(attributes, "HSessions.search_by_attribute_async")
 
 
 ## Search for sessions in a bucket, set with the [code]bucket_id[/code] setting of [method create_session_async].[br]
 ## Returns an [Array] of [HSession], empty if none match or the search failed
 func search_by_bucket_id_async(bucket_id: String) -> Array[HSession]:
+	if not HUtil._check_ready(self, "HSessions.search_by_bucket_id_async", HUtil._NEEDS_PLATFORM):
+		return []
 	return await _search_by_attribute_async({key = EOS.Sessions.SEARCH_BUCKET_ID, value = bucket_id}, "HSessions.search_by_bucket_id_async")
 
 
 ## Search for a session by its id. Returns an [Array] with at most one [HSession], empty if none match or the search failed
 func search_by_session_id_async(session_id: String) -> Array[HSession]:
+	if not HUtil._check_ready(self, "HSessions.search_by_session_id_async", HUtil._NEEDS_PLATFORM):
+		return []
 	var search := _create_search(_search_options(), "HSessions.search_by_session_id_async")
 	if not search:
 		return []
@@ -137,6 +149,8 @@ func search_by_session_id_async(session_id: String) -> Array[HSession]:
 ## Search for the public sessions a player is registered in with [method HSession.register_players_async]. Creating or joining a session doesn't register the player.[br]
 ## Returns an [Array] of [HSession], empty if none match or the search failed
 func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]:
+	if not HUtil._check_ready(self, "HSessions.search_by_product_user_id_async", HUtil._NEEDS_PLATFORM):
+		return []
 	var search := _create_search(_search_options(), "HSessions.search_by_product_user_id_async")
 	if not search:
 		return []
@@ -150,6 +164,8 @@ func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]
 ## Returns an [Array] of invite ids, empty if there are none or the query failed
 func query_invites_async() -> Array[String]:
 	var invite_ids: Array[String] = []
+	if not HUtil._check_ready(self, "HSessions.query_invites_async"):
+		return invite_ids
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.query_invites(EOS.Sessions.QueryInvitesOptions.new()).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query session invites: result_code=%s" % EOS.result_str(ret))
@@ -170,6 +186,8 @@ func query_invites_async() -> Array[String]:
 
 ## Get the session an invite is for, without joining it, like a search result. Returns [HSession] or [code]null[/code]
 func get_session_by_invite_id(invite_id: String) -> HSession:
+	if not HUtil._check_ready(self, "HSessions.get_session_by_invite_id"):
+		return null
 	var session := _get_session_by_invite_id(invite_id, "HSessions.get_session_by_invite_id")
 	if session:
 		HUtil._report_result(self, "HSessions.get_session_by_invite_id", EOS.Result.Success)
@@ -179,6 +197,8 @@ func get_session_by_invite_id(invite_id: String) -> HSession:
 ## Join the session an invite is for, e.g. one from [signal session_invite_received], under the local name [param session_name].[br]
 ## Returns [HSession] or [code]null[/code]
 func join_by_invite_async(invite_id: String, session_name: String, presence_enabled: bool = false) -> HSession:
+	if not HUtil._check_ready(self, "HSessions.join_by_invite_async"):
+		return null
 	var session := _get_session_by_invite_id(invite_id, "HSessions.join_by_invite_async")
 	if not session:
 		return null
@@ -187,6 +207,8 @@ func join_by_invite_async(invite_id: String, session_name: String, presence_enab
 
 ## (Advanced) Create a session search to set up with the [EOSGSessionSearch] methods. Returns [EOSGSessionSearch] or [code]null[/code]. Run it with [method search_async].
 func create_search(opts: EOS.Sessions.CreateSessionSearchOptions) -> EOSGSessionSearch:
+	if not HUtil._check_ready(self, "HSessions.create_search", HUtil._NEEDS_PLATFORM):
+		return null
 	var search := _create_search(opts, "HSessions.create_search")
 	if search:
 		HUtil._report_result(self, "HSessions.create_search", EOS.Result.Success)
@@ -195,6 +217,8 @@ func create_search(opts: EOS.Sessions.CreateSessionSearchOptions) -> EOSGSession
 
 ## (Advanced) Run a session search from [method create_search]. Returns an [Array] of [HSession], empty if none match or the search failed
 func search_async(session_search: EOSGSessionSearch) -> Array[HSession]:
+	if not HUtil._check_ready(self, "HSessions.search_async", HUtil._NEEDS_PLATFORM):
+		return []
 	return await _search_async(session_search, "HSessions.search_async")
 
 #endregion
@@ -423,6 +447,13 @@ func _on_join_session_accepted(data: Dictionary) -> void:
 func _on_logged_out() -> void:
 	for session_id: String in _ui_event_ids.keys():
 		_acknowledge_join(session_id, EOS.Result.Canceled)
+	_leave_all_async()
+
+
+func _leave_all_async() -> void:
+	for session: HSession in _sessions.values():
+		_log.debug("Leaving session on logout: session_name=%s" % session.session_name)
+		await session._destroy_async(HSession.LeaveReason.DESTROYED if session.is_owner() else HSession.LeaveReason.LEFT, true)
 
 
 func _on_leave_session_requested(data: Dictionary) -> void:

@@ -41,8 +41,8 @@ func _ready() -> void:
 ## Needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func show_friends_async() -> bool:
 	var operation := "HUI.show_friends_async"
-	if not HAuth.has_epic_account():
-		return _report(operation, EOS.Result.InvalidUser)
+	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var ret: Dictionary = await EOS.UI.UIInterface.show_friends(EOS.UI.ShowFriendsOptions.new()).completed
 	return _report(operation, ret.result_code)
 
@@ -51,16 +51,15 @@ func show_friends_async() -> bool:
 ## Needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func hide_friends_async() -> bool:
 	var operation := "HUI.hide_friends_async"
-	if not HAuth.has_epic_account():
-		return _report(operation, EOS.Result.InvalidUser)
+	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var ret: Dictionary = await EOS.UI.UIInterface.hide_friends(EOS.UI.HideFriendsOptions.new()).completed
 	return _report(operation, ret.result_code)
 
 
 ## Returns [code]true[/code] when the friends list is open in the overlay. Without an Epic account login it returns [code]false[/code] and fails with [code]EOS.Result.InvalidUser[/code]
 func is_friends_visible() -> bool:
-	if not HAuth.has_epic_account():
-		_report("HUI.is_friends_visible", EOS.Result.InvalidUser)
+	if not HUtil._check_ready(self, "HUI.is_friends_visible", HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
 	_report("HUI.is_friends_visible", EOS.Result.Success)
 	return EOS.UI.UIInterface.get_friends_visible(EOS.UI.GetFriendsVisibleOptions.new())
@@ -115,9 +114,7 @@ func set_notification_location(location: EOS.UI.NotificationLocation) -> bool:
 #region Private methods
 
 func _check_platform(operation: String) -> bool:
-	if HPlatform.is_ready():
-		return _report(operation, EOS.Result.Success)
-	return _report(operation, EOS.Result.NotConfigured)
+	return HUtil._check_ready(self, operation, HUtil._NEEDS_PLATFORM) and _report(operation, EOS.Result.Success)
 
 
 func _report(operation: String, result_code: EOS.Result) -> bool:

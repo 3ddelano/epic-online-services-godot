@@ -44,6 +44,8 @@ func _ready() -> void:
 ## An empty [param rich_text] clears the rich text. Data keys not in [param data] keep their values.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_presence_async(status: EOS.Presence.Status, rich_text: String, data: Dictionary = {}) -> bool:
+	if not HUtil._check_ready(self, "HPresence.set_presence_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var records := _records(data)
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var status_opts := EOS.Presence.PresenceModificationSetStatusOptions.new()
@@ -65,6 +67,8 @@ func set_presence_async(status: EOS.Presence.Status, rich_text: String, data: Di
 ## Sets the local user's online status, which their friends see. Returns [code]true[/code] when it worked.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_status_async(status: EOS.Presence.Status) -> bool:
+	if not HUtil._check_ready(self, "HPresence.set_status_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationSetStatusOptions.new()
 		opts.status = status
@@ -75,6 +79,8 @@ func set_status_async(status: EOS.Presence.Status) -> bool:
 ## Sets the local user's rich text, a short line like [code]"Racing in Margao"[/code] that their friends see. Returns [code]true[/code] when it worked.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_rich_text_async(text: String) -> bool:
+	if not HUtil._check_ready(self, "HPresence.set_rich_text_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationSetRawRichTextOptions.new()
 		opts.rich_text = text
@@ -85,6 +91,8 @@ func set_rich_text_async(text: String) -> bool:
 ## Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as [String]s, other values are converted with [method @GlobalScope.str]. Keys not in [param data] keep their values. Returns [code]true[/code] when it worked.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_data_async(data: Dictionary) -> bool:
+	if not HUtil._check_ready(self, "HPresence.set_data_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var records := _records(data)
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationSetDataOptions.new()
@@ -96,6 +104,8 @@ func set_data_async(data: Dictionary) -> bool:
 ## Removes the custom data [param keys] from the local user's presence. Returns [code]true[/code] when it worked.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func remove_data_async(keys: PackedStringArray) -> bool:
+	if not HUtil._check_ready(self, "HPresence.remove_data_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationDeleteDataOptions.new()
 		opts.records = Array(keys)
@@ -106,6 +116,8 @@ func remove_data_async(keys: PackedStringArray) -> bool:
 ## Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits [signal join_game_requested] in their game. Returns [code]true[/code] when it worked.[br]
 ## The overlay shows a Join button for only one of: a lobby with presence ([member HLobbies.presence_enabled]), a session with presence, or join info. Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_join_info_async(join_info: String) -> bool:
+	if not HUtil._check_ready(self, "HPresence.set_join_info_async", HUtil._NEEDS_EPIC_ACCOUNT):
+		return false
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationSetJoinInfoOptions.new()
 		opts.join_info = join_info
@@ -117,8 +129,7 @@ func set_join_info_async(join_info: String) -> bool:
 ## Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func get_presence_async(epic_account_id: String) -> HPresenceInfo:
 	var operation := "HPresence.get_presence_async"
-	if not HAuth.has_epic_account():
-		_report(operation, EOS.Result.InvalidUser)
+	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
 		return null
 	var query_opts := EOS.Presence.QueryPresenceOptions.new()
 	query_opts.target_user_id = epic_account_id
@@ -138,8 +149,6 @@ func get_presence_async(epic_account_id: String) -> HPresenceInfo:
 #region Private methods
 
 func _modify_async(change: Callable) -> EOS.Result:
-	if not HAuth.has_epic_account():
-		return EOS.Result.InvalidUser
 	var create_ret: Dictionary = EOS.Presence.PresenceInterface.create_presence_modification(EOS.Presence.CreatePresenceModificationOptions.new())
 	if not EOS.is_success(create_ret):
 		return create_ret.result_code

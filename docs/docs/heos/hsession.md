@@ -285,7 +285,7 @@ Emitted when the session's info, attributes or registered players change after a
 signal left(reason: LeaveReason)
 ```
 
-Emitted once when the local player is no longer in the session, with the [`LeaveReason`](#LeaveReason): after [`leave_async()`](#leave_async) or [`destroy_async()`](#destroy_async), or when the social overlay asks to leave it.<br /> EOS doesn't tell other players when the owner destroys the session: for them [`refresh_async()`](#refresh_async) returns `false`.
+Emitted once when the local player is no longer in the session, with the [`LeaveReason`](#LeaveReason): after [`leave_async()`](#leave_async) or [`destroy_async()`](#destroy_async), when the social overlay asks to leave it, or when the local player logs out, which leaves every session [`HSessions`](./hsessions.md) tracks.<br /> EOS doesn't tell other players when the owner destroys the session: for them [`refresh_async()`](#refresh_async) returns `false`.
 
 ## Enumerations
 

@@ -41,6 +41,8 @@ func _ready() -> void:
 
 ## Returns the definitions of all the achievements in the game as an [Array] of [HAchievementData], or an empty [Array] on failure. Each call returns new objects, without the player's progress
 func get_achievement_definitions_async() -> Array[HAchievementData]:
+	if not HUtil._check_ready(self, "HAchievements.get_achievement_definitions_async", HUtil._NEEDS_PLATFORM):
+		return []
 	_log.debug("Getting all achievements...")
 
 	var res: EOS.Result = await _query_definitions_async()
@@ -63,6 +65,8 @@ func get_all_achievements_async() -> Array[HAchievementData]:
 ## Returns an [Array] of [HAchievementData] representing all the player's achievements. Each call returns new objects.
 ## Queries the achievement definitions first when [method get_achievement_definitions_async] wasn't called yet, so each result has its locked and unlocked texts, [member HAchievementData.is_hidden] and the stat thresholds
 func get_player_achievements_async() -> Array[HAchievementData]:
+	if not HUtil._check_ready(self, "HAchievements.get_player_achievements_async"):
+		return []
 	_log.debug("Getting player achievements...")
 	if _achievements.is_empty():
 		var defs_res: EOS.Result = await _query_definitions_async()
@@ -129,12 +133,16 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 
 ## Unlock one achievement for the logged in user. Returns true if it worked
 func unlock_achievement_async(achievement_id: String) -> bool:
+	if not HUtil._check_ready(self, "HAchievements.unlock_achievement_async"):
+		return false
 	_log.debug("Unlocking single achievement: achievement_id=%s" % achievement_id)
 	return HUtil._report_result(self, "HAchievements.unlock_achievement_async", await _unlock_achievements_async([achievement_id]))
 
 
 ## Unlock several achievements for the logged in user. Returns true if it worked
 func unlock_achievements_async(achievement_ids: PackedStringArray) -> bool:
+	if not HUtil._check_ready(self, "HAchievements.unlock_achievements_async"):
+		return false
 	return HUtil._report_result(self, "HAchievements.unlock_achievements_async", await _unlock_achievements_async(Array(achievement_ids)))
 
 #endregion
