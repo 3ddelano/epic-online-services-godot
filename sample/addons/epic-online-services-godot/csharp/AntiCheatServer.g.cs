@@ -17,6 +17,12 @@ public static partial class AntiCheatServer
         public string ActionReasonDetailsString => GetString("action_reason_details_string");
     }
 
+    public sealed class AddNotifyClientActionRequiredOptions : Options
+    {
+        public AddNotifyClientActionRequiredOptions() : base("AntiCheatServer", "AddNotifyClientActionRequiredOptions") { }
+        internal AddNotifyClientActionRequiredOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class ClientAuthStatusChangedInfo : Data
     {
         public ClientAuthStatusChangedInfo(GDictionary raw) : base(raw) { }
@@ -24,11 +30,23 @@ public static partial class AntiCheatServer
         public long ClientAuthStatus => GetLong("client_auth_status");
     }
 
+    public sealed class AddNotifyClientAuthStatusChangedOptions : Options
+    {
+        public AddNotifyClientAuthStatusChangedOptions() : base("AntiCheatServer", "AddNotifyClientAuthStatusChangedOptions") { }
+        internal AddNotifyClientAuthStatusChangedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class MessageToClientInfo : Data
     {
         public MessageToClientInfo(GDictionary raw) : base(raw) { }
         public string ClientHandle => GetString("client_handle");
         public byte[] MessageData => GetBytes("message_data");
+    }
+
+    public sealed class AddNotifyMessageToClientOptions : Options
+    {
+        public AddNotifyMessageToClientOptions() : base("AntiCheatServer", "AddNotifyMessageToClientOptions") { }
+        internal AddNotifyMessageToClientOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class BeginSessionOptions : Options
@@ -261,8 +279,11 @@ public static partial class AntiCheatServer
     public static partial class AntiCheatServerInterface
     {
         public static event Action<ClientActionRequiredInfo> ClientActionRequired { add => Signals.Add("anticheat_server_interface_client_action_required", value, d => new ClientActionRequiredInfo(d)); remove => Signals.Remove("anticheat_server_interface_client_action_required", value); }
+        public static long AddNotifyClientActionRequired(AddNotifyClientActionRequiredOptions? options = null) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "add_notify_client_action_required", (options ?? new AddNotifyClientActionRequiredOptions()).Native).AsInt64();
         public static event Action<ClientAuthStatusChangedInfo> ClientAuthStatusChanged { add => Signals.Add("anticheat_server_interface_client_auth_status_changed", value, d => new ClientAuthStatusChangedInfo(d)); remove => Signals.Remove("anticheat_server_interface_client_auth_status_changed", value); }
+        public static long AddNotifyClientAuthStatusChanged(AddNotifyClientAuthStatusChangedOptions? options = null) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "add_notify_client_auth_status_changed", (options ?? new AddNotifyClientAuthStatusChangedOptions()).Native).AsInt64();
         public static event Action<MessageToClientInfo> MessageToClient { add => Signals.Add("anticheat_server_interface_message_to_client", value, d => new MessageToClientInfo(d)); remove => Signals.Remove("anticheat_server_interface_message_to_client", value); }
+        public static long AddNotifyMessageToClient(AddNotifyMessageToClientOptions? options = null) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "add_notify_message_to_client", (options ?? new AddNotifyMessageToClientOptions()).Native).AsInt64();
         public static Result BeginSession(BeginSessionOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "begin_session", options.Native).AsInt64();
         public static Result EndSession(EndSessionOptions? options = null) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "end_session", (options ?? new EndSessionOptions()).Native).AsInt64();
         public static GetProtectMessageOutputLengthResult GetProtectMessageOutputLength(GetProtectMessageOutputLengthOptions options) => new GetProtectMessageOutputLengthResult(Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "get_protect_message_output_length", options.Native).AsGodotDictionary());
@@ -280,6 +301,9 @@ public static partial class AntiCheatServer
         public static Result ReceiveMessageFromClient(ReceiveMessageFromClientOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "receive_message_from_client", options.Native).AsInt64();
         public static Result RegisterClient(RegisterClientOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "register_client", options.Native).AsInt64();
         public static Result RegisterEvent(RegisterEventOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "register_event", options.Native).AsInt64();
+        public static void RemoveNotifyClientActionRequired(long notificationId) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "remove_notify_client_action_required", notificationId);
+        public static void RemoveNotifyClientAuthStatusChanged(long notificationId) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "remove_notify_client_auth_status_changed", notificationId);
+        public static void RemoveNotifyMessageToClient(long notificationId) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "remove_notify_message_to_client", notificationId);
         public static Result SetClientDetails(SetClientDetailsOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "set_client_details", options.Native).AsInt64();
         public static Result SetClientNetworkState(SetClientNetworkStateOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "set_client_network_state", options.Native).AsInt64();
         public static Result SetGameSessionId(SetGameSessionIdOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "set_game_session_id", options.Native).AsInt64();

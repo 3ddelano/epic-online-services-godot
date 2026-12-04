@@ -10,6 +10,11 @@ AddNotifyMessageToPeer = { platform = true }
 AddNotifyPeerActionRequired = { platform = true }
 AddNotifyPeerAuthStatusChanged = { platform = true }
 AddNotifyClientIntegrityViolated = { platform = true }
+RemoveNotifyMessageToServer = {}
+RemoveNotifyMessageToPeer = {}
+RemoveNotifyPeerActionRequired = {}
+RemoveNotifyPeerAuthStatusChanged = {}
+RemoveNotifyClientIntegrityViolated = {}
 AddExternalIntegrityCatalog = { paths = ["PathToBinFile"] }
 ProtectMessage = {}
 UnprotectMessage = {}

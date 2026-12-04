@@ -42,6 +42,16 @@ SDK: [EOS_EAuthScopeFlags](https://dev.epicgames.com/docs/api-ref/enums/eos-e-au
 
 ## Functions
 
+### add_notify_login_status_changed
+
+```gdscript
+EOS.Auth.AuthInterface.add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = new()) -> int
+```
+
+C#: `Auth.AuthInterface.AddNotifyLoginStatusChanged` returns `long`.
+
+SDK: [EOS_Auth_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed)
+
 ### cancel_login
 
 ```gdscript
@@ -281,6 +291,16 @@ Completes with:
 | `local_user_id` | String |
 | `target_account_id` | String |
 
+### remove_notify_login_status_changed
+
+```gdscript
+EOS.Auth.AuthInterface.remove_notify_login_status_changed(notification_id: int) -> void
+```
+
+C#: `Auth.AuthInterface.RemoveNotifyLoginStatusChanged` returns `void`.
+
+SDK: [EOS_Auth_RemoveNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-remove-notify-login-status-changed)
+
 ### verify_id_token
 
 ```gdscript
@@ -344,7 +364,7 @@ Signal on `IEOS`. C#: event `Auth.AuthInterface.LoginStatusChanged`.
 
 SDK: [EOS_Auth_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["auth_interface_login_status_changed"]`.
 
 | Key | Type |
 | --- | --- |

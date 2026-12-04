@@ -54,6 +54,11 @@ static func is_success(p_result) -> bool:
 class Achievements:
 	const UNLOCK_TIME_UNDEFINED: int = -1
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-add-notify-achievements-unlocked-v-2-options]EOS_Achievements_AddNotifyAchievementsUnlockedV2Options[/url].
+	class AddNotifyAchievementsUnlockedV2Options extends BaseClass:
+		func _init():
+			super._init("AddNotifyAchievementsUnlockedV2Options")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-achievement-id-options]EOS_Achievements_CopyAchievementDefinitionV2ByAchievementIdOptions[/url].
 	class CopyAchievementDefinitionV2ByAchievementIdOptions extends BaseClass:
 		func _init():
@@ -123,6 +128,10 @@ class Achievements:
 		var achievement_ids: Array
 
 	class AchievementsInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2]EOS_Achievements_AddNotifyAchievementsUnlockedV2[/url].
+		static func add_notify_achievements_unlocked_v2(options: AddNotifyAchievementsUnlockedV2Options = AddNotifyAchievementsUnlockedV2Options.new()) -> int:
+			return IEOS.achievements_interface_add_notify_achievements_unlocked_v2(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-achievement-id]EOS_Achievements_CopyAchievementDefinitionV2ByAchievementId[/url].
 		static func copy_achievement_definition_v2_by_achievement_id(options: CopyAchievementDefinitionV2ByAchievementIdOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_achievement_definition_v2_by_achievement_id(options)
@@ -154,6 +163,10 @@ class Achievements:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-player-achievements]EOS_Achievements_QueryPlayerAchievements[/url].
 		static func query_player_achievements(options: QueryPlayerAchievementsOptions) -> EOSGRequest:
 			return IEOS.achievements_interface_query_player_achievements(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-remove-notify-achievements-unlocked]EOS_Achievements_RemoveNotifyAchievementsUnlocked[/url].
+		static func remove_notify_achievements_unlocked(notification_id: int) -> void:
+			IEOS.achievements_interface_remove_notify_achievements_unlocked(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-unlock-achievements]EOS_Achievements_UnlockAchievements[/url].
 		static func unlock_achievements(options: UnlockAchievementsOptions) -> EOSGRequest:
@@ -189,6 +202,16 @@ class Connect:
 
 		var display_name: String
 		var nsa_id_token: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-add-notify-auth-expiration-options]EOS_Connect_AddNotifyAuthExpirationOptions[/url].
+	class AddNotifyAuthExpirationOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyAuthExpirationOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-add-notify-login-status-changed-options]EOS_Connect_AddNotifyLoginStatusChangedOptions[/url].
+	class AddNotifyLoginStatusChangedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLoginStatusChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-id-token-options]EOS_Connect_CopyIdTokenOptions[/url].
 	class CopyIdTokenOptions extends BaseClass:
@@ -338,6 +361,14 @@ class Connect:
 		var id_token: IdToken
 
 	class ConnectInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration]EOS_Connect_AddNotifyAuthExpiration[/url].
+		static func add_notify_auth_expiration(options: AddNotifyAuthExpirationOptions = AddNotifyAuthExpirationOptions.new()) -> int:
+			return IEOS.connect_interface_add_notify_auth_expiration(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed]EOS_Connect_AddNotifyLoginStatusChanged[/url].
+		static func add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = AddNotifyLoginStatusChangedOptions.new()) -> int:
+			return IEOS.connect_interface_add_notify_login_status_changed(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-id-token]EOS_Connect_CopyIdToken[/url].
 		static func copy_id_token(options: CopyIdTokenOptions) -> Dictionary:
 			return IEOS.connect_interface_copy_id_token(options)
@@ -413,6 +444,14 @@ class Connect:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-product-user-id-mappings]EOS_Connect_QueryProductUserIdMappings[/url].
 		static func query_product_user_id_mappings(options: QueryProductUserIdMappingsOptions) -> EOSGRequest:
 			return IEOS.connect_interface_query_product_user_id_mappings(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-remove-notify-auth-expiration]EOS_Connect_RemoveNotifyAuthExpiration[/url].
+		static func remove_notify_auth_expiration(notification_id: int) -> void:
+			IEOS.connect_interface_remove_notify_auth_expiration(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-remove-notify-login-status-changed]EOS_Connect_RemoveNotifyLoginStatusChanged[/url].
+		static func remove_notify_login_status_changed(notification_id: int) -> void:
+			IEOS.connect_interface_remove_notify_login_status_changed(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-transfer-device-id-account]EOS_Connect_TransferDeviceIdAccount[/url].
 		static func transfer_device_id_account(options: TransferDeviceIdAccountOptions) -> EOSGRequest:
@@ -506,6 +545,11 @@ class Auth:
 		var refresh_expires_in: float
 		var refresh_expires_at: String
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-add-notify-login-status-changed-options]EOS_Auth_AddNotifyLoginStatusChangedOptions[/url].
+	class AddNotifyLoginStatusChangedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLoginStatusChangedOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-cancel-login-options]EOS_Auth_CancelLoginOptions[/url].
 	class CancelLoginOptions extends BaseClass:
 		func _init():
@@ -578,6 +622,10 @@ class Auth:
 		var auth_token: Token
 
 	class AuthInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed]EOS_Auth_AddNotifyLoginStatusChanged[/url].
+		static func add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = AddNotifyLoginStatusChangedOptions.new()) -> int:
+			return IEOS.auth_interface_add_notify_login_status_changed(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-cancel-login]EOS_Auth_CancelLogin[/url].
 		static func cancel_login(options: CancelLoginOptions = CancelLoginOptions.new()) -> EOSGRequest:
 			return IEOS.auth_interface_cancel_login(options)
@@ -634,6 +682,10 @@ class Auth:
 		static func query_id_token(options: QueryIdTokenOptions) -> EOSGRequest:
 			return IEOS.auth_interface_query_id_token(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-remove-notify-login-status-changed]EOS_Auth_RemoveNotifyLoginStatusChanged[/url].
+		static func remove_notify_login_status_changed(notification_id: int) -> void:
+			IEOS.auth_interface_remove_notify_login_status_changed(notification_id)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-id-token]EOS_Auth_VerifyIdToken[/url].
 		static func verify_id_token(options: VerifyIdTokenOptions) -> EOSGRequest:
 			return IEOS.auth_interface_verify_id_token(options)
@@ -660,6 +712,46 @@ class CustomInvites:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-accepted-options]EOS_CustomInvites_AddNotifyCustomInviteAcceptedOptions[/url].
+	class AddNotifyCustomInviteAcceptedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyCustomInviteAcceptedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-received-options]EOS_CustomInvites_AddNotifyCustomInviteReceivedOptions[/url].
+	class AddNotifyCustomInviteReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyCustomInviteReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-rejected-options]EOS_CustomInvites_AddNotifyCustomInviteRejectedOptions[/url].
+	class AddNotifyCustomInviteRejectedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyCustomInviteRejectedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-accepted-options]EOS_CustomInvites_AddNotifyRequestToJoinAcceptedOptions[/url].
+	class AddNotifyRequestToJoinAcceptedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyRequestToJoinAcceptedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-received-options]EOS_CustomInvites_AddNotifyRequestToJoinReceivedOptions[/url].
+	class AddNotifyRequestToJoinReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyRequestToJoinReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-rejected-options]EOS_CustomInvites_AddNotifyRequestToJoinRejectedOptions[/url].
+	class AddNotifyRequestToJoinRejectedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyRequestToJoinRejectedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-response-received-options]EOS_CustomInvites_AddNotifyRequestToJoinResponseReceivedOptions[/url].
+	class AddNotifyRequestToJoinResponseReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyRequestToJoinResponseReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-send-custom-native-invite-requested-options]EOS_CustomInvites_AddNotifySendCustomNativeInviteRequestedOptions[/url].
+	class AddNotifySendCustomNativeInviteRequestedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifySendCustomNativeInviteRequestedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-disable-request-to-join-options]EOS_CustomInvites_DisableRequestToJoinOptions[/url].
 	class DisableRequestToJoinOptions extends BaseClass:
@@ -714,6 +806,38 @@ class CustomInvites:
 		static func accept_request_to_join(options: AcceptRequestToJoinOptions) -> EOSGRequest:
 			return IEOS.custom_invites_interface_accept_request_to_join(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted]EOS_CustomInvites_AddNotifyCustomInviteAccepted[/url].
+		static func add_notify_custom_invite_accepted(options: AddNotifyCustomInviteAcceptedOptions = AddNotifyCustomInviteAcceptedOptions.new()) -> int:
+			return IEOS.custom_invites_interface_add_notify_custom_invite_accepted(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received]EOS_CustomInvites_AddNotifyCustomInviteReceived[/url].
+		static func add_notify_custom_invite_received(options: AddNotifyCustomInviteReceivedOptions = AddNotifyCustomInviteReceivedOptions.new()) -> int:
+			return IEOS.custom_invites_interface_add_notify_custom_invite_received(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected]EOS_CustomInvites_AddNotifyCustomInviteRejected[/url].
+		static func add_notify_custom_invite_rejected(options: AddNotifyCustomInviteRejectedOptions = AddNotifyCustomInviteRejectedOptions.new()) -> int:
+			return IEOS.custom_invites_interface_add_notify_custom_invite_rejected(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted]EOS_CustomInvites_AddNotifyRequestToJoinAccepted[/url].
+		static func add_notify_request_to_join_accepted(options: AddNotifyRequestToJoinAcceptedOptions = AddNotifyRequestToJoinAcceptedOptions.new()) -> int:
+			return IEOS.custom_invites_interface_add_notify_request_to_join_accepted(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received]EOS_CustomInvites_AddNotifyRequestToJoinReceived[/url].
+		static func add_notify_request_to_join_received(options: AddNotifyRequestToJoinReceivedOptions = AddNotifyRequestToJoinReceivedOptions.new()) -> int:
+			return IEOS.custom_invites_interface_add_notify_request_to_join_received(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected]EOS_CustomInvites_AddNotifyRequestToJoinRejected[/url].
+		static func add_notify_request_to_join_rejected(options: AddNotifyRequestToJoinRejectedOptions = AddNotifyRequestToJoinRejectedOptions.new()) -> int:
+			return IEOS.custom_invites_interface_add_notify_request_to_join_rejected(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received]EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived[/url].
+		static func add_notify_request_to_join_response_received(options: AddNotifyRequestToJoinResponseReceivedOptions = AddNotifyRequestToJoinResponseReceivedOptions.new()) -> int:
+			return IEOS.custom_invites_interface_add_notify_request_to_join_response_received(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested]EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested[/url].
+		static func add_notify_send_custom_native_invite_requested(options: AddNotifySendCustomNativeInviteRequestedOptions = AddNotifySendCustomNativeInviteRequestedOptions.new()) -> int:
+			return IEOS.custom_invites_interface_add_notify_send_custom_native_invite_requested(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-disable-request-to-join]EOS_CustomInvites_DisableRequestToJoin[/url].
 		static func disable_request_to_join(options: DisableRequestToJoinOptions = DisableRequestToJoinOptions.new()) -> Result:
 			return IEOS.custom_invites_interface_disable_request_to_join(options)
@@ -725,6 +849,38 @@ class CustomInvites:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-reject-request-to-join]EOS_CustomInvites_RejectRequestToJoin[/url].
 		static func reject_request_to_join(options: RejectRequestToJoinOptions) -> EOSGRequest:
 			return IEOS.custom_invites_interface_reject_request_to_join(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-accepted]EOS_CustomInvites_RemoveNotifyCustomInviteAccepted[/url].
+		static func remove_notify_custom_invite_accepted(notification_id: int) -> void:
+			IEOS.custom_invites_interface_remove_notify_custom_invite_accepted(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-received]EOS_CustomInvites_RemoveNotifyCustomInviteReceived[/url].
+		static func remove_notify_custom_invite_received(notification_id: int) -> void:
+			IEOS.custom_invites_interface_remove_notify_custom_invite_received(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-rejected]EOS_CustomInvites_RemoveNotifyCustomInviteRejected[/url].
+		static func remove_notify_custom_invite_rejected(notification_id: int) -> void:
+			IEOS.custom_invites_interface_remove_notify_custom_invite_rejected(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-accepted]EOS_CustomInvites_RemoveNotifyRequestToJoinAccepted[/url].
+		static func remove_notify_request_to_join_accepted(notification_id: int) -> void:
+			IEOS.custom_invites_interface_remove_notify_request_to_join_accepted(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-received]EOS_CustomInvites_RemoveNotifyRequestToJoinReceived[/url].
+		static func remove_notify_request_to_join_received(notification_id: int) -> void:
+			IEOS.custom_invites_interface_remove_notify_request_to_join_received(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-rejected]EOS_CustomInvites_RemoveNotifyRequestToJoinRejected[/url].
+		static func remove_notify_request_to_join_rejected(notification_id: int) -> void:
+			IEOS.custom_invites_interface_remove_notify_request_to_join_rejected(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-response-received]EOS_CustomInvites_RemoveNotifyRequestToJoinResponseReceived[/url].
+		static func remove_notify_request_to_join_response_received(notification_id: int) -> void:
+			IEOS.custom_invites_interface_remove_notify_request_to_join_response_received(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-send-custom-native-invite-requested]EOS_CustomInvites_RemoveNotifySendCustomNativeInviteRequested[/url].
+		static func remove_notify_send_custom_native_invite_requested(notification_id: int) -> void:
+			IEOS.custom_invites_interface_remove_notify_send_custom_native_invite_requested(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-send-custom-invite]EOS_CustomInvites_SendCustomInvite[/url].
 		static func send_custom_invite(options: SendCustomInviteOptions) -> EOSGRequest:
@@ -927,6 +1083,10 @@ class Platform:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-network-status]EOS_Platform_GetNetworkStatus[/url].
 		static func get_network_status() -> NetworkStatus:
 			return IEOS.platform_interface_get_network_status()
+
+		## Ids of the notifications subscribed when the platform was created, by signal name. Pass one to the interface's [code]remove_notify_*[/code] function to stop that signal. A notification the SDK could not subscribe to is left out, and the Dictionary is empty while no platform exists.
+		static func get_notification_ids() -> Dictionary:
+			return IEOS.platform_interface_get_notification_ids()
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-override-country-code]EOS_Platform_GetOverrideCountryCode[/url].
 		static func get_override_country_code() -> Dictionary:
@@ -1414,6 +1574,16 @@ class Friends:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-add-notify-blocked-users-update-options]EOS_Friends_AddNotifyBlockedUsersUpdateOptions[/url].
+	class AddNotifyBlockedUsersUpdateOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyBlockedUsersUpdateOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-add-notify-friends-update-options]EOS_Friends_AddNotifyFriendsUpdateOptions[/url].
+	class AddNotifyFriendsUpdateOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyFriendsUpdateOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options]EOS_Friends_GetBlockedUserAtIndexOptions[/url].
 	class GetBlockedUserAtIndexOptions extends BaseClass:
 		func _init():
@@ -1480,6 +1650,14 @@ class Friends:
 		static func accept_invite(options: AcceptInviteOptions) -> EOSGRequest:
 			return IEOS.friends_interface_accept_invite(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update]EOS_Friends_AddNotifyBlockedUsersUpdate[/url].
+		static func add_notify_blocked_users_update(options: AddNotifyBlockedUsersUpdateOptions = AddNotifyBlockedUsersUpdateOptions.new()) -> int:
+			return IEOS.friends_interface_add_notify_blocked_users_update(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update]EOS_Friends_AddNotifyFriendsUpdate[/url].
+		static func add_notify_friends_update(options: AddNotifyFriendsUpdateOptions = AddNotifyFriendsUpdateOptions.new()) -> int:
+			return IEOS.friends_interface_add_notify_friends_update(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index]EOS_Friends_GetBlockedUserAtIndex[/url].
 		static func get_blocked_user_at_index(options: GetBlockedUserAtIndexOptions) -> String:
 			return IEOS.friends_interface_get_blocked_user_at_index(options)
@@ -1508,6 +1686,14 @@ class Friends:
 		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
 			return IEOS.friends_interface_reject_invite(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-remove-notify-blocked-users-update]EOS_Friends_RemoveNotifyBlockedUsersUpdate[/url].
+		static func remove_notify_blocked_users_update(notification_id: int) -> void:
+			IEOS.friends_interface_remove_notify_blocked_users_update(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-remove-notify-friends-update]EOS_Friends_RemoveNotifyFriendsUpdate[/url].
+		static func remove_notify_friends_update(notification_id: int) -> void:
+			IEOS.friends_interface_remove_notify_friends_update(notification_id)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-send-invite]EOS_Friends_SendInvite[/url].
 		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
 			return IEOS.friends_interface_send_invite(options)
@@ -1523,6 +1709,11 @@ class KWS:
 		Rejected = 1,
 		Pending = 2,
 	}
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-add-notify-permissions-update-received-options]EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions[/url].
+	class AddNotifyPermissionsUpdateReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyPermissionsUpdateReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options]EOS_KWS_CopyPermissionByIndexOptions[/url].
 	class CopyPermissionByIndexOptions extends BaseClass:
@@ -1587,6 +1778,10 @@ class KWS:
 		var parent_email: String
 
 	class KWSInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received]EOS_KWS_AddNotifyPermissionsUpdateReceived[/url].
+		static func add_notify_permissions_update_received(options: AddNotifyPermissionsUpdateReceivedOptions = AddNotifyPermissionsUpdateReceivedOptions.new()) -> int:
+			return IEOS.kws_interface_add_notify_permissions_update_received(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index]EOS_KWS_CopyPermissionByIndex[/url].
 		static func copy_permission_by_index(options: CopyPermissionByIndexOptions) -> Dictionary:
 			return IEOS.kws_interface_copy_permission_by_index(options)
@@ -1610,6 +1805,10 @@ class KWS:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-permissions]EOS_KWS_QueryPermissions[/url].
 		static func query_permissions(options: QueryPermissionsOptions) -> EOSGRequest:
 			return IEOS.kws_interface_query_permissions(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-remove-notify-permissions-update-received]EOS_KWS_RemoveNotifyPermissionsUpdateReceived[/url].
+		static func remove_notify_permissions_update_received(notification_id: int) -> void:
+			IEOS.kws_interface_remove_notify_permissions_update_received(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-request-permissions]EOS_KWS_RequestPermissions[/url].
 		static func request_permissions(options: RequestPermissionsOptions) -> EOSGRequest:
@@ -1813,6 +2012,56 @@ class Lobby:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-join-lobby-accepted-options]EOS_Lobby_AddNotifyJoinLobbyAcceptedOptions[/url].
+	class AddNotifyJoinLobbyAcceptedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyJoinLobbyAcceptedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-leave-lobby-requested-options]EOS_Lobby_AddNotifyLeaveLobbyRequestedOptions[/url].
+	class AddNotifyLeaveLobbyRequestedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLeaveLobbyRequestedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-accepted-options]EOS_Lobby_AddNotifyLobbyInviteAcceptedOptions[/url].
+	class AddNotifyLobbyInviteAcceptedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLobbyInviteAcceptedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-received-options]EOS_Lobby_AddNotifyLobbyInviteReceivedOptions[/url].
+	class AddNotifyLobbyInviteReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLobbyInviteReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-rejected-options]EOS_Lobby_AddNotifyLobbyInviteRejectedOptions[/url].
+	class AddNotifyLobbyInviteRejectedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLobbyInviteRejectedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-member-status-received-options]EOS_Lobby_AddNotifyLobbyMemberStatusReceivedOptions[/url].
+	class AddNotifyLobbyMemberStatusReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLobbyMemberStatusReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-member-update-received-options]EOS_Lobby_AddNotifyLobbyMemberUpdateReceivedOptions[/url].
+	class AddNotifyLobbyMemberUpdateReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLobbyMemberUpdateReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-update-received-options]EOS_Lobby_AddNotifyLobbyUpdateReceivedOptions[/url].
+	class AddNotifyLobbyUpdateReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLobbyUpdateReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-rtc-room-connection-changed-options]EOS_Lobby_AddNotifyRTCRoomConnectionChangedOptions[/url].
+	class AddNotifyRTCRoomConnectionChangedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyRTCRoomConnectionChangedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-send-lobby-native-invite-requested-options]EOS_Lobby_AddNotifySendLobbyNativeInviteRequestedOptions[/url].
+	class AddNotifySendLobbyNativeInviteRequestedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifySendLobbyNativeInviteRequestedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-options]EOS_Lobby_CopyLobbyDetailsHandleOptions[/url].
 	class CopyLobbyDetailsHandleOptions extends BaseClass:
@@ -2032,6 +2281,46 @@ class Lobby:
 		var lobby_id: String
 
 	class LobbyInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted]EOS_Lobby_AddNotifyJoinLobbyAccepted[/url].
+		static func add_notify_join_lobby_accepted(options: AddNotifyJoinLobbyAcceptedOptions = AddNotifyJoinLobbyAcceptedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_join_lobby_accepted(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested]EOS_Lobby_AddNotifyLeaveLobbyRequested[/url].
+		static func add_notify_leave_lobby_requested(options: AddNotifyLeaveLobbyRequestedOptions = AddNotifyLeaveLobbyRequestedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_leave_lobby_requested(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted]EOS_Lobby_AddNotifyLobbyInviteAccepted[/url].
+		static func add_notify_lobby_invite_accepted(options: AddNotifyLobbyInviteAcceptedOptions = AddNotifyLobbyInviteAcceptedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_lobby_invite_accepted(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received]EOS_Lobby_AddNotifyLobbyInviteReceived[/url].
+		static func add_notify_lobby_invite_received(options: AddNotifyLobbyInviteReceivedOptions = AddNotifyLobbyInviteReceivedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_lobby_invite_received(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected]EOS_Lobby_AddNotifyLobbyInviteRejected[/url].
+		static func add_notify_lobby_invite_rejected(options: AddNotifyLobbyInviteRejectedOptions = AddNotifyLobbyInviteRejectedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_lobby_invite_rejected(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received]EOS_Lobby_AddNotifyLobbyMemberStatusReceived[/url].
+		static func add_notify_lobby_member_status_received(options: AddNotifyLobbyMemberStatusReceivedOptions = AddNotifyLobbyMemberStatusReceivedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_lobby_member_status_received(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received]EOS_Lobby_AddNotifyLobbyMemberUpdateReceived[/url].
+		static func add_notify_lobby_member_update_received(options: AddNotifyLobbyMemberUpdateReceivedOptions = AddNotifyLobbyMemberUpdateReceivedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_lobby_member_update_received(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received]EOS_Lobby_AddNotifyLobbyUpdateReceived[/url].
+		static func add_notify_lobby_update_received(options: AddNotifyLobbyUpdateReceivedOptions = AddNotifyLobbyUpdateReceivedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_lobby_update_received(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed]EOS_Lobby_AddNotifyRTCRoomConnectionChanged[/url].
+		static func add_notify_rtc_room_connection_changed(options: AddNotifyRTCRoomConnectionChangedOptions = AddNotifyRTCRoomConnectionChangedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_rtc_room_connection_changed(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested]EOS_Lobby_AddNotifySendLobbyNativeInviteRequested[/url].
+		static func add_notify_send_lobby_native_invite_requested(options: AddNotifySendLobbyNativeInviteRequestedOptions = AddNotifySendLobbyNativeInviteRequestedOptions.new()) -> int:
+			return IEOS.lobby_interface_add_notify_send_lobby_native_invite_requested(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle]EOS_Lobby_CopyLobbyDetailsHandle[/url].
 		static func copy_lobby_details_handle(options: CopyLobbyDetailsHandleOptions) -> Dictionary:
 			return IEOS.lobby_interface_copy_lobby_details_handle(options)
@@ -2118,6 +2407,46 @@ class Lobby:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-reject-invite]EOS_Lobby_RejectInvite[/url].
 		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_reject_invite(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-join-lobby-accepted]EOS_Lobby_RemoveNotifyJoinLobbyAccepted[/url].
+		static func remove_notify_join_lobby_accepted(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_join_lobby_accepted(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-leave-lobby-requested]EOS_Lobby_RemoveNotifyLeaveLobbyRequested[/url].
+		static func remove_notify_leave_lobby_requested(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_leave_lobby_requested(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-accepted]EOS_Lobby_RemoveNotifyLobbyInviteAccepted[/url].
+		static func remove_notify_lobby_invite_accepted(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_lobby_invite_accepted(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-received]EOS_Lobby_RemoveNotifyLobbyInviteReceived[/url].
+		static func remove_notify_lobby_invite_received(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_lobby_invite_received(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-rejected]EOS_Lobby_RemoveNotifyLobbyInviteRejected[/url].
+		static func remove_notify_lobby_invite_rejected(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_lobby_invite_rejected(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-status-received]EOS_Lobby_RemoveNotifyLobbyMemberStatusReceived[/url].
+		static func remove_notify_lobby_member_status_received(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_lobby_member_status_received(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-update-received]EOS_Lobby_RemoveNotifyLobbyMemberUpdateReceived[/url].
+		static func remove_notify_lobby_member_update_received(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_lobby_member_update_received(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-update-received]EOS_Lobby_RemoveNotifyLobbyUpdateReceived[/url].
+		static func remove_notify_lobby_update_received(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_lobby_update_received(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-rtc-room-connection-changed]EOS_Lobby_RemoveNotifyRTCRoomConnectionChanged[/url].
+		static func remove_notify_rtc_room_connection_changed(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_rtc_room_connection_changed(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-send-lobby-native-invite-requested]EOS_Lobby_RemoveNotifySendLobbyNativeInviteRequested[/url].
+		static func remove_notify_send_lobby_native_invite_requested(notification_id: int) -> void:
+			IEOS.lobby_interface_remove_notify_send_lobby_native_invite_requested(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-send-invite]EOS_Lobby_SendInvite[/url].
 		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
@@ -2311,6 +2640,11 @@ class P2P:
 		ForceRelays = 2,
 	}
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-add-notify-incoming-packet-queue-full-options]EOS_P2P_AddNotifyIncomingPacketQueueFullOptions[/url].
+	class AddNotifyIncomingPacketQueueFullOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyIncomingPacketQueueFullOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-nat-type-options]EOS_P2P_GetNATTypeOptions[/url].
 	class GetNATTypeOptions extends BaseClass:
 		func _init():
@@ -2360,6 +2694,10 @@ class P2P:
 		var relay_control: RelayControl
 
 	class P2PInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full]EOS_P2P_AddNotifyIncomingPacketQueueFull[/url].
+		static func add_notify_incoming_packet_queue_full(options: AddNotifyIncomingPacketQueueFullOptions = AddNotifyIncomingPacketQueueFullOptions.new()) -> int:
+			return IEOS.p2p_interface_add_notify_incoming_packet_queue_full(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-nat-type]EOS_P2P_GetNATType[/url].
 		static func get_nat_type(options: GetNATTypeOptions = GetNATTypeOptions.new()) -> Dictionary:
 			return IEOS.p2p_interface_get_nat_type(options)
@@ -2379,6 +2717,10 @@ class P2P:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-query-nat-type]EOS_P2P_QueryNATType[/url].
 		static func query_nat_type(options: QueryNATTypeOptions = QueryNATTypeOptions.new()) -> EOSGRequest:
 			return IEOS.p2p_interface_query_nat_type(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-remove-notify-incoming-packet-queue-full]EOS_P2P_RemoveNotifyIncomingPacketQueueFull[/url].
+		static func remove_notify_incoming_packet_queue_full(notification_id: int) -> void:
+			IEOS.p2p_interface_remove_notify_incoming_packet_queue_full(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-set-packet-queue-size]EOS_P2P_SetPacketQueueSize[/url].
 		static func set_packet_queue_size(options: SetPacketQueueSizeOptions) -> Result:
@@ -2405,6 +2747,16 @@ class Presence:
 		ExtendedAway = 3,
 		DoNotDisturb = 4,
 	}
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-add-notify-join-game-accepted-options]EOS_Presence_AddNotifyJoinGameAcceptedOptions[/url].
+	class AddNotifyJoinGameAcceptedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyJoinGameAcceptedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-add-notify-on-presence-changed-options]EOS_Presence_AddNotifyOnPresenceChangedOptions[/url].
+	class AddNotifyOnPresenceChangedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyOnPresenceChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-copy-presence-options]EOS_Presence_CopyPresenceOptions[/url].
 	class CopyPresenceOptions extends BaseClass:
@@ -2461,6 +2813,14 @@ class Presence:
 		var presence_modification: EOSGPresenceModification
 
 	class PresenceInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted]EOS_Presence_AddNotifyJoinGameAccepted[/url].
+		static func add_notify_join_game_accepted(options: AddNotifyJoinGameAcceptedOptions = AddNotifyJoinGameAcceptedOptions.new()) -> int:
+			return IEOS.presence_interface_add_notify_join_game_accepted(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed]EOS_Presence_AddNotifyOnPresenceChanged[/url].
+		static func add_notify_on_presence_changed(options: AddNotifyOnPresenceChangedOptions = AddNotifyOnPresenceChangedOptions.new()) -> int:
+			return IEOS.presence_interface_add_notify_on_presence_changed(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-copy-presence]EOS_Presence_CopyPresence[/url].
 		static func copy_presence(options: CopyPresenceOptions) -> Dictionary:
 			return IEOS.presence_interface_copy_presence(options)
@@ -2484,6 +2844,14 @@ class Presence:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-query-presence]EOS_Presence_QueryPresence[/url].
 		static func query_presence(options: QueryPresenceOptions) -> EOSGRequest:
 			return IEOS.presence_interface_query_presence(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-remove-notify-join-game-accepted]EOS_Presence_RemoveNotifyJoinGameAccepted[/url].
+		static func remove_notify_join_game_accepted(notification_id: int) -> void:
+			IEOS.presence_interface_remove_notify_join_game_accepted(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-remove-notify-on-presence-changed]EOS_Presence_RemoveNotifyOnPresenceChanged[/url].
+		static func remove_notify_on_presence_changed(notification_id: int) -> void:
+			IEOS.presence_interface_remove_notify_on_presence_changed(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-set-presence]EOS_Presence_SetPresence[/url].
 		static func set_presence(options: SetPresenceOptions) -> EOSGRequest:
@@ -2771,6 +3139,16 @@ class UI:
 		var ui_event_id: int
 		var result: Result
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-display-settings-updated-options]EOS_UI_AddNotifyDisplaySettingsUpdatedOptions[/url].
+	class AddNotifyDisplaySettingsUpdatedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyDisplaySettingsUpdatedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-memory-monitor-options]EOS_UI_AddNotifyMemoryMonitorOptions[/url].
+	class AddNotifyMemoryMonitorOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyMemoryMonitorOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-on-screen-keyboard-requested-options]EOS_UI_AddNotifyOnScreenKeyboardRequestedOptions[/url].
 	class AddNotifyOnScreenKeyboardRequestedOptions extends BaseClass:
 		func _init():
@@ -2907,6 +3285,14 @@ class UI:
 		static func acknowledge_event_id(options: AcknowledgeEventIdOptions) -> Result:
 			return IEOS.ui_interface_acknowledge_event_id(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated]EOS_UI_AddNotifyDisplaySettingsUpdated[/url].
+		static func add_notify_display_settings_updated(options: AddNotifyDisplaySettingsUpdatedOptions = AddNotifyDisplaySettingsUpdatedOptions.new()) -> int:
+			return IEOS.ui_interface_add_notify_display_settings_updated(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor]EOS_UI_AddNotifyMemoryMonitor[/url].
+		static func add_notify_memory_monitor(options: AddNotifyMemoryMonitorOptions = AddNotifyMemoryMonitorOptions.new()) -> int:
+			return IEOS.ui_interface_add_notify_memory_monitor(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested]EOS_UI_AddNotifyOnScreenKeyboardRequested[/url].
 		static func add_notify_on_screen_keyboard_requested(options: AddNotifyOnScreenKeyboardRequestedOptions = AddNotifyOnScreenKeyboardRequestedOptions.new()) -> int:
 			return IEOS.ui_interface_add_notify_on_screen_keyboard_requested(options)
@@ -2958,6 +3344,14 @@ class UI:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-pre-present]EOS_UI_PrePresent[/url].
 		static func pre_present(options: PrePresentOptions = PrePresentOptions.new()) -> Result:
 			return IEOS.ui_interface_pre_present(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-display-settings-updated]EOS_UI_RemoveNotifyDisplaySettingsUpdated[/url].
+		static func remove_notify_display_settings_updated(notification_id: int) -> void:
+			IEOS.ui_interface_remove_notify_display_settings_updated(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-memory-monitor]EOS_UI_RemoveNotifyMemoryMonitor[/url].
+		static func remove_notify_memory_monitor(notification_id: int) -> void:
+			IEOS.ui_interface_remove_notify_memory_monitor(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-on-screen-keyboard-requested]EOS_UI_RemoveNotifyOnScreenKeyboardRequested[/url].
 		static func remove_notify_on_screen_keyboard_requested(notification_id: int) -> void:
@@ -3512,6 +3906,36 @@ class Sessions:
 	const SEARCH_NONEMPTY_SERVERS_ONLY: String = "nonemptyonly"
 	const SEARCH_MINSLOTSAVAILABLE: String = "minslotsavailable"
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-join-session-accepted-options]EOS_Sessions_AddNotifyJoinSessionAcceptedOptions[/url].
+	class AddNotifyJoinSessionAcceptedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyJoinSessionAcceptedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-leave-session-requested-options]EOS_Sessions_AddNotifyLeaveSessionRequestedOptions[/url].
+	class AddNotifyLeaveSessionRequestedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyLeaveSessionRequestedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-send-session-native-invite-requested-options]EOS_Sessions_AddNotifySendSessionNativeInviteRequestedOptions[/url].
+	class AddNotifySendSessionNativeInviteRequestedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifySendSessionNativeInviteRequestedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-accepted-options]EOS_Sessions_AddNotifySessionInviteAcceptedOptions[/url].
+	class AddNotifySessionInviteAcceptedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifySessionInviteAcceptedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-received-options]EOS_Sessions_AddNotifySessionInviteReceivedOptions[/url].
+	class AddNotifySessionInviteReceivedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifySessionInviteReceivedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-rejected-options]EOS_Sessions_AddNotifySessionInviteRejectedOptions[/url].
+	class AddNotifySessionInviteRejectedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifySessionInviteRejectedOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-active-session-handle-options]EOS_Sessions_CopyActiveSessionHandleOptions[/url].
 	class CopyActiveSessionHandleOptions extends BaseClass:
 		func _init():
@@ -3680,6 +4104,30 @@ class Sessions:
 		var session_name: String
 
 	class SessionsInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted]EOS_Sessions_AddNotifyJoinSessionAccepted[/url].
+		static func add_notify_join_session_accepted(options: AddNotifyJoinSessionAcceptedOptions = AddNotifyJoinSessionAcceptedOptions.new()) -> int:
+			return IEOS.sessions_interface_add_notify_join_session_accepted(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested]EOS_Sessions_AddNotifyLeaveSessionRequested[/url].
+		static func add_notify_leave_session_requested(options: AddNotifyLeaveSessionRequestedOptions = AddNotifyLeaveSessionRequestedOptions.new()) -> int:
+			return IEOS.sessions_interface_add_notify_leave_session_requested(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested]EOS_Sessions_AddNotifySendSessionNativeInviteRequested[/url].
+		static func add_notify_send_session_native_invite_requested(options: AddNotifySendSessionNativeInviteRequestedOptions = AddNotifySendSessionNativeInviteRequestedOptions.new()) -> int:
+			return IEOS.sessions_interface_add_notify_send_session_native_invite_requested(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted]EOS_Sessions_AddNotifySessionInviteAccepted[/url].
+		static func add_notify_session_invite_accepted(options: AddNotifySessionInviteAcceptedOptions = AddNotifySessionInviteAcceptedOptions.new()) -> int:
+			return IEOS.sessions_interface_add_notify_session_invite_accepted(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received]EOS_Sessions_AddNotifySessionInviteReceived[/url].
+		static func add_notify_session_invite_received(options: AddNotifySessionInviteReceivedOptions = AddNotifySessionInviteReceivedOptions.new()) -> int:
+			return IEOS.sessions_interface_add_notify_session_invite_received(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected]EOS_Sessions_AddNotifySessionInviteRejected[/url].
+		static func add_notify_session_invite_rejected(options: AddNotifySessionInviteRejectedOptions = AddNotifySessionInviteRejectedOptions.new()) -> int:
+			return IEOS.sessions_interface_add_notify_session_invite_rejected(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-active-session-handle]EOS_Sessions_CopyActiveSessionHandle[/url].
 		static func copy_active_session_handle(options: CopyActiveSessionHandleOptions) -> Dictionary:
 			return IEOS.sessions_interface_copy_active_session_handle(options)
@@ -3743,6 +4191,30 @@ class Sessions:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-reject-invite]EOS_Sessions_RejectInvite[/url].
 		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_reject_invite(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-join-session-accepted]EOS_Sessions_RemoveNotifyJoinSessionAccepted[/url].
+		static func remove_notify_join_session_accepted(notification_id: int) -> void:
+			IEOS.sessions_interface_remove_notify_join_session_accepted(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-leave-session-requested]EOS_Sessions_RemoveNotifyLeaveSessionRequested[/url].
+		static func remove_notify_leave_session_requested(notification_id: int) -> void:
+			IEOS.sessions_interface_remove_notify_leave_session_requested(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-send-session-native-invite-requested]EOS_Sessions_RemoveNotifySendSessionNativeInviteRequested[/url].
+		static func remove_notify_send_session_native_invite_requested(notification_id: int) -> void:
+			IEOS.sessions_interface_remove_notify_send_session_native_invite_requested(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-accepted]EOS_Sessions_RemoveNotifySessionInviteAccepted[/url].
+		static func remove_notify_session_invite_accepted(notification_id: int) -> void:
+			IEOS.sessions_interface_remove_notify_session_invite_accepted(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-received]EOS_Sessions_RemoveNotifySessionInviteReceived[/url].
+		static func remove_notify_session_invite_received(notification_id: int) -> void:
+			IEOS.sessions_interface_remove_notify_session_invite_received(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-rejected]EOS_Sessions_RemoveNotifySessionInviteRejected[/url].
+		static func remove_notify_session_invite_rejected(notification_id: int) -> void:
+			IEOS.sessions_interface_remove_notify_session_invite_rejected(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-send-invite]EOS_Sessions_SendInvite[/url].
 		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
@@ -3979,6 +4451,11 @@ class RTCAudio:
 		func _init():
 			super._init("QueryOutputDevicesInformationOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-devices-changed-options]EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions[/url].
+	class AddNotifyAudioDevicesChangedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyAudioDevicesChangedOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-input-state-options]EOS_RTCAudio_AddNotifyAudioInputStateOptions[/url].
 	class AddNotifyAudioInputStateOptions extends BaseClass:
 		func _init():
@@ -4112,6 +4589,10 @@ class RTCAudio:
 		static func add_notify_audio_before_send(options: AddNotifyAudioBeforeSendOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_send(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed]EOS_RTCAudio_AddNotifyAudioDevicesChanged[/url].
+		static func add_notify_audio_devices_changed(options: AddNotifyAudioDevicesChangedOptions = AddNotifyAudioDevicesChangedOptions.new()) -> int:
+			return IEOS.rtc_audio_interface_add_notify_audio_devices_changed(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state]EOS_RTCAudio_AddNotifyAudioInputState[/url].
 		static func add_notify_audio_input_state(options: AddNotifyAudioInputStateOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_input_state(options)
@@ -4161,6 +4642,10 @@ class RTCAudio:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-before-send]EOS_RTCAudio_RemoveNotifyAudioBeforeSend[/url].
 		static func remove_notify_audio_before_send(notification_id: int) -> void:
 			IEOS.rtc_audio_interface_remove_notify_audio_before_send(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-devices-changed]EOS_RTCAudio_RemoveNotifyAudioDevicesChanged[/url].
+		static func remove_notify_audio_devices_changed(notification_id: int) -> void:
+			IEOS.rtc_audio_interface_remove_notify_audio_devices_changed(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-input-state]EOS_RTCAudio_RemoveNotifyAudioInputState[/url].
 		static func remove_notify_audio_input_state(notification_id: int) -> void:
@@ -4370,6 +4855,21 @@ class RTCData:
 
 #region AntiCheatServer (GENERATED by scripts/gen, DO NOT EDIT)
 class AntiCheatServer:
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-client-action-required-options]EOS_AntiCheatServer_AddNotifyClientActionRequiredOptions[/url].
+	class AddNotifyClientActionRequiredOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyClientActionRequiredOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-client-auth-status-changed-options]EOS_AntiCheatServer_AddNotifyClientAuthStatusChangedOptions[/url].
+	class AddNotifyClientAuthStatusChangedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyClientAuthStatusChangedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-message-to-client-options]EOS_AntiCheatServer_AddNotifyMessageToClientOptions[/url].
+	class AddNotifyMessageToClientOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyMessageToClientOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-begin-session-options]EOS_AntiCheatServer_BeginSessionOptions[/url].
 	class BeginSessionOptions extends BaseClass:
 		func _init():
@@ -4585,6 +5085,18 @@ class AntiCheatServer:
 		var client_handle: String
 
 	class AntiCheatServerInterface:
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required]EOS_AntiCheatServer_AddNotifyClientActionRequired[/url].
+		static func add_notify_client_action_required(options: AddNotifyClientActionRequiredOptions = AddNotifyClientActionRequiredOptions.new()) -> int:
+			return IEOS.anticheat_server_interface_add_notify_client_action_required(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed]EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged[/url].
+		static func add_notify_client_auth_status_changed(options: AddNotifyClientAuthStatusChangedOptions = AddNotifyClientAuthStatusChangedOptions.new()) -> int:
+			return IEOS.anticheat_server_interface_add_notify_client_auth_status_changed(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client]EOS_AntiCheatServer_AddNotifyMessageToClient[/url].
+		static func add_notify_message_to_client(options: AddNotifyMessageToClientOptions = AddNotifyMessageToClientOptions.new()) -> int:
+			return IEOS.anticheat_server_interface_add_notify_message_to_client(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-begin-session]EOS_AntiCheatServer_BeginSession[/url].
 		static func begin_session(options: BeginSessionOptions) -> Result:
 			return IEOS.anticheat_server_interface_begin_session(options)
@@ -4652,6 +5164,18 @@ class AntiCheatServer:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-register-event]EOS_AntiCheatServer_RegisterEvent[/url].
 		static func register_event(options: RegisterEventOptions) -> Result:
 			return IEOS.anticheat_server_interface_register_event(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-client-action-required]EOS_AntiCheatServer_RemoveNotifyClientActionRequired[/url].
+		static func remove_notify_client_action_required(notification_id: int) -> void:
+			IEOS.anticheat_server_interface_remove_notify_client_action_required(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-client-auth-status-changed]EOS_AntiCheatServer_RemoveNotifyClientAuthStatusChanged[/url].
+		static func remove_notify_client_auth_status_changed(notification_id: int) -> void:
+			IEOS.anticheat_server_interface_remove_notify_client_auth_status_changed(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-message-to-client]EOS_AntiCheatServer_RemoveNotifyMessageToClient[/url].
+		static func remove_notify_message_to_client(notification_id: int) -> void:
+			IEOS.anticheat_server_interface_remove_notify_message_to_client(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-set-client-details]EOS_AntiCheatServer_SetClientDetails[/url].
 		static func set_client_details(options: SetClientDetailsOptions) -> Result:
@@ -4729,6 +5253,31 @@ class AntiCheatClient:
 			super._init("AddExternalIntegrityCatalogOptions")
 
 		var path_to_bin_file: String
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-client-integrity-violated-options]EOS_AntiCheatClient_AddNotifyClientIntegrityViolatedOptions[/url].
+	class AddNotifyClientIntegrityViolatedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyClientIntegrityViolatedOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-message-to-peer-options]EOS_AntiCheatClient_AddNotifyMessageToPeerOptions[/url].
+	class AddNotifyMessageToPeerOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyMessageToPeerOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-message-to-server-options]EOS_AntiCheatClient_AddNotifyMessageToServerOptions[/url].
+	class AddNotifyMessageToServerOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyMessageToServerOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-peer-action-required-options]EOS_AntiCheatClient_AddNotifyPeerActionRequiredOptions[/url].
+	class AddNotifyPeerActionRequiredOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyPeerActionRequiredOptions")
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-peer-auth-status-changed-options]EOS_AntiCheatClient_AddNotifyPeerAuthStatusChangedOptions[/url].
+	class AddNotifyPeerAuthStatusChangedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyPeerAuthStatusChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-begin-session-options]EOS_AntiCheatClient_BeginSessionOptions[/url].
 	class BeginSessionOptions extends BaseClass:
@@ -4832,6 +5381,26 @@ class AntiCheatClient:
 		static func add_external_integrity_catalog(options: AddExternalIntegrityCatalogOptions) -> Result:
 			return IEOS.anticheat_client_interface_add_external_integrity_catalog(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated]EOS_AntiCheatClient_AddNotifyClientIntegrityViolated[/url].
+		static func add_notify_client_integrity_violated(options: AddNotifyClientIntegrityViolatedOptions = AddNotifyClientIntegrityViolatedOptions.new()) -> int:
+			return IEOS.anticheat_client_interface_add_notify_client_integrity_violated(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer]EOS_AntiCheatClient_AddNotifyMessageToPeer[/url].
+		static func add_notify_message_to_peer(options: AddNotifyMessageToPeerOptions = AddNotifyMessageToPeerOptions.new()) -> int:
+			return IEOS.anticheat_client_interface_add_notify_message_to_peer(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server]EOS_AntiCheatClient_AddNotifyMessageToServer[/url].
+		static func add_notify_message_to_server(options: AddNotifyMessageToServerOptions = AddNotifyMessageToServerOptions.new()) -> int:
+			return IEOS.anticheat_client_interface_add_notify_message_to_server(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required]EOS_AntiCheatClient_AddNotifyPeerActionRequired[/url].
+		static func add_notify_peer_action_required(options: AddNotifyPeerActionRequiredOptions = AddNotifyPeerActionRequiredOptions.new()) -> int:
+			return IEOS.anticheat_client_interface_add_notify_peer_action_required(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed]EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged[/url].
+		static func add_notify_peer_auth_status_changed(options: AddNotifyPeerAuthStatusChangedOptions = AddNotifyPeerAuthStatusChangedOptions.new()) -> int:
+			return IEOS.anticheat_client_interface_add_notify_peer_auth_status_changed(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-begin-session]EOS_AntiCheatClient_BeginSession[/url].
 		static func begin_session(options: BeginSessionOptions) -> Result:
 			return IEOS.anticheat_client_interface_begin_session(options)
@@ -4875,6 +5444,26 @@ class AntiCheatClient:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-register-peer]EOS_AntiCheatClient_RegisterPeer[/url].
 		static func register_peer(options: RegisterPeerOptions) -> Result:
 			return IEOS.anticheat_client_interface_register_peer(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-client-integrity-violated]EOS_AntiCheatClient_RemoveNotifyClientIntegrityViolated[/url].
+		static func remove_notify_client_integrity_violated(notification_id: int) -> void:
+			IEOS.anticheat_client_interface_remove_notify_client_integrity_violated(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-message-to-peer]EOS_AntiCheatClient_RemoveNotifyMessageToPeer[/url].
+		static func remove_notify_message_to_peer(notification_id: int) -> void:
+			IEOS.anticheat_client_interface_remove_notify_message_to_peer(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-message-to-server]EOS_AntiCheatClient_RemoveNotifyMessageToServer[/url].
+		static func remove_notify_message_to_server(notification_id: int) -> void:
+			IEOS.anticheat_client_interface_remove_notify_message_to_server(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-peer-action-required]EOS_AntiCheatClient_RemoveNotifyPeerActionRequired[/url].
+		static func remove_notify_peer_action_required(notification_id: int) -> void:
+			IEOS.anticheat_client_interface_remove_notify_peer_action_required(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-peer-auth-status-changed]EOS_AntiCheatClient_RemoveNotifyPeerAuthStatusChanged[/url].
+		static func remove_notify_peer_auth_status_changed(notification_id: int) -> void:
+			IEOS.anticheat_client_interface_remove_notify_peer_auth_status_changed(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-reserved-02]EOS_AntiCheatClient_Reserved02[/url].
 		static func reserved02(options: Reserved02Options) -> Result:

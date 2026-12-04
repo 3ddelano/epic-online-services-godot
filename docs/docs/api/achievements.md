@@ -14,6 +14,16 @@ GDScript: `EOS.Achievements`. C#: `EOSG.Achievements`. Generated from `scripts/g
 
 ## Functions
 
+### add_notify_achievements_unlocked_v2
+
+```gdscript
+EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: AddNotifyAchievementsUnlockedV2Options = new()) -> int
+```
+
+C#: `Achievements.AchievementsInterface.AddNotifyAchievementsUnlockedV2` returns `long`.
+
+SDK: [EOS_Achievements_AddNotifyAchievementsUnlockedV2](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2)
+
 ### copy_achievement_definition_v2_by_achievement_id
 
 ```gdscript
@@ -183,6 +193,16 @@ Completes with:
 | `local_user_id` | String |
 | `target_user_id` | String |
 
+### remove_notify_achievements_unlocked
+
+```gdscript
+EOS.Achievements.AchievementsInterface.remove_notify_achievements_unlocked(notification_id: int) -> void
+```
+
+C#: `Achievements.AchievementsInterface.RemoveNotifyAchievementsUnlocked` returns `void`.
+
+SDK: [EOS_Achievements_RemoveNotifyAchievementsUnlocked](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-remove-notify-achievements-unlocked)
+
 ### unlock_achievements
 
 ```gdscript
@@ -216,7 +236,7 @@ Signal on `IEOS`. C#: event `Achievements.AchievementsInterface.AchievementsUnlo
 
 SDK: [EOS_Achievements_AddNotifyAchievementsUnlockedV2](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["achievements_interface_achievements_unlocked_v2"]`.
 
 | Key | Type |
 | --- | --- |

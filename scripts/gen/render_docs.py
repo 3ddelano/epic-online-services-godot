@@ -126,7 +126,7 @@ def _notification(iface, function):
     lines = [f"### {function.signal}", "", f"Signal on `IEOS`. C#: event {_code(f'{iface.name}.{iface.gd_interface_class}.{event}')}.", ""]
     lines += [f"SDK: {_epic(function.eos_function, 'functions')}", ""]
     if function.platform:
-        lines += ["Registered for the lifetime of the platform.", ""]
+        lines += [f"Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()[\"{function.signal}\"]`.", ""]
     return lines + _table(["Key", "Type"], _result_rows(function))
 
 
@@ -170,7 +170,7 @@ def render(iface):
     if iface.constants:
         lines += ["## Constants", ""]
         lines += _table(["Name", "Type", "Value"], [[_code(c.name), c.type, _code(c.value)] for c in iface.constants])
-    functions = sorted((f for f in iface.functions if not f.platform), key=lambda f: f.short_name)
+    functions = sorted(iface.functions, key=lambda f: f.short_name)
     if functions:
         lines += ["## Functions", ""]
         for function in functions:

@@ -81,6 +81,12 @@ class SpecErrorTest(unittest.TestCase):
     def test_unbound_handle_method_fails_coverage(self):
         self.assertSpecError("SetLabel = {}\n", "", "are neither generated, nor in manual, nor in skip")
 
+    def test_platform_notification_needs_its_remove_function(self):
+        self.assertSpecError("RemoveNotifyWidgetDeleted = {}\n", "", "['RemoveNotifyWidgetDeleted'] of EOS_HWidgets are neither generated")
+
+    def test_platform_only_applies_to_notifications(self):
+        self.assertSpecError("GetWidgetCount = {}", "GetWidgetCount = { platform = true }", "only applies to AddNotify functions")
+
     def test_deprecated_function_needs_no_skip(self):
         self.assertSpecError("name = \"Widgets\"\n", "name = \"Widgets\"\nskip = { OldThing = \"old\" }\n", "deprecated by the SDK")
 

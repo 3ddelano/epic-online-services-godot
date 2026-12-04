@@ -3,6 +3,56 @@
 
 using namespace godot;
 
+int IEOS::anticheat_server_interface_add_notify_client_action_required(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_AntiCheatServer_AddNotifyClientActionRequiredOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTACTIONREQUIRED_API_LATEST;
+
+    return static_cast<int>(EOS_AntiCheatServer_AddNotifyClientActionRequired(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
+        Dictionary ret;
+        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
+        ret["client_action"] = static_cast<int>(data->ClientAction);
+        ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
+        ret["action_reason_details_string"] = EOSG_GET_STRING(data->ActionReasonDetailsString);
+        IEOS::get_singleton()->emit_signal("anticheat_server_interface_client_action_required", ret);
+    }));
+}
+
+int IEOS::anticheat_server_interface_add_notify_client_auth_status_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_AntiCheatServer_AddNotifyClientAuthStatusChangedOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTAUTHSTATUSCHANGED_API_LATEST;
+
+    return static_cast<int>(EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
+        Dictionary ret;
+        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
+        ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
+        IEOS::get_singleton()->emit_signal("anticheat_server_interface_client_auth_status_changed", ret);
+    }));
+}
+
+int IEOS::anticheat_server_interface_add_notify_message_to_client(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_AntiCheatServer_AddNotifyMessageToClientOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYMESSAGETOCLIENT_API_LATEST;
+
+    return static_cast<int>(EOS_AntiCheatServer_AddNotifyMessageToClient(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
+        Dictionary ret;
+        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
+
+        PackedByteArray message_data_bytes;
+        message_data_bytes.resize(data->MessageDataSizeBytes);
+        if (data->MessageDataSizeBytes > 0) {
+            memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
+        }
+        ret["message_data"] = message_data_bytes;
+        IEOS::get_singleton()->emit_signal("anticheat_server_interface_message_to_client", ret);
+    }));
+}
+
 int IEOS::anticheat_server_interface_begin_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -385,6 +435,21 @@ int IEOS::anticheat_server_interface_register_event(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_AntiCheatServer_RegisterEvent(s_antiCheatServerInterface, &options));
 }
 
+void IEOS::anticheat_server_interface_remove_notify_client_action_required(int p_notification_id) {
+    ERR_FAIL_NULL(s_antiCheatServerInterface);
+    EOS_AntiCheatServer_RemoveNotifyClientActionRequired(s_antiCheatServerInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
+void IEOS::anticheat_server_interface_remove_notify_client_auth_status_changed(int p_notification_id) {
+    ERR_FAIL_NULL(s_antiCheatServerInterface);
+    EOS_AntiCheatServer_RemoveNotifyClientAuthStatusChanged(s_antiCheatServerInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
+void IEOS::anticheat_server_interface_remove_notify_message_to_client(int p_notification_id) {
+    ERR_FAIL_NULL(s_antiCheatServerInterface);
+    EOS_AntiCheatServer_RemoveNotifyMessageToClient(s_antiCheatServerInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
 int IEOS::anticheat_server_interface_set_client_details(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
@@ -475,47 +540,7 @@ void IEOS::anticheat_server_interface_register_notifications() {
         return;
     }
 
-    {
-        EOS_AntiCheatServer_AddNotifyClientActionRequiredOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTACTIONREQUIRED_API_LATEST;
-        EOS_AntiCheatServer_AddNotifyClientActionRequired(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
-            Dictionary ret;
-            ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-            ret["client_action"] = static_cast<int>(data->ClientAction);
-            ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
-            ret["action_reason_details_string"] = EOSG_GET_STRING(data->ActionReasonDetailsString);
-            IEOS::get_singleton()->emit_signal("anticheat_server_interface_client_action_required", ret);
-        });
-    }
-
-    {
-        EOS_AntiCheatServer_AddNotifyClientAuthStatusChangedOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTAUTHSTATUSCHANGED_API_LATEST;
-        EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
-            Dictionary ret;
-            ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-            ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
-            IEOS::get_singleton()->emit_signal("anticheat_server_interface_client_auth_status_changed", ret);
-        });
-    }
-
-    {
-        EOS_AntiCheatServer_AddNotifyMessageToClientOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYMESSAGETOCLIENT_API_LATEST;
-        EOS_AntiCheatServer_AddNotifyMessageToClient(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
-            Dictionary ret;
-            ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-
-            PackedByteArray message_data_bytes;
-            message_data_bytes.resize(data->MessageDataSizeBytes);
-            if (data->MessageDataSizeBytes > 0) {
-                memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
-            }
-            ret["message_data"] = message_data_bytes;
-            IEOS::get_singleton()->emit_signal("anticheat_server_interface_message_to_client", ret);
-        });
-    }
+    _keep_platform_notification("anticheat_server_interface_client_action_required", anticheat_server_interface_add_notify_client_action_required(Ref<RefCounted>()));
+    _keep_platform_notification("anticheat_server_interface_client_auth_status_changed", anticheat_server_interface_add_notify_client_auth_status_changed(Ref<RefCounted>()));
+    _keep_platform_notification("anticheat_server_interface_message_to_client", anticheat_server_interface_add_notify_message_to_client(Ref<RefCounted>()));
 }

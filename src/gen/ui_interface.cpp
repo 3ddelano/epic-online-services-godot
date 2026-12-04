@@ -14,6 +14,32 @@ int IEOS::ui_interface_acknowledge_event_id(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_UI_AcknowledgeEventId(s_uiInterface, &options));
 }
 
+int IEOS::ui_interface_add_notify_display_settings_updated(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_UI_AddNotifyDisplaySettingsUpdatedOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_UI_ADDNOTIFYDISPLAYSETTINGSUPDATED_API_LATEST;
+
+    return static_cast<int>(EOS_UI_AddNotifyDisplaySettingsUpdated(s_uiInterface, &options, nullptr, [](const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data) {
+        Dictionary ret;
+        ret["is_visible"] = EOSG_GET_BOOL(data->bIsVisible);
+        ret["is_exclusive_input"] = EOSG_GET_BOOL(data->bIsExclusiveInput);
+        IEOS::get_singleton()->emit_signal("ui_interface_display_settings_updated", ret);
+    }));
+}
+
+int IEOS::ui_interface_add_notify_memory_monitor(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_UI_AddNotifyMemoryMonitorOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_UI_ADDNOTIFYMEMORYMONITOR_API_LATEST;
+
+    return static_cast<int>(EOS_UI_AddNotifyMemoryMonitor(s_uiInterface, &options, nullptr, [](const EOS_UI_MemoryMonitorCallbackInfo *data) {
+        Dictionary ret;
+        IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor", ret);
+    }));
+}
+
 int IEOS::ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     EOS_UI_AddNotifyOnScreenKeyboardRequestedOptions options;
@@ -144,6 +170,16 @@ int IEOS::ui_interface_pre_present(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_UI_PREPRESENT_API_LATEST;
 
     return static_cast<int>(EOS_UI_PrePresent(s_uiInterface, &options));
+}
+
+void IEOS::ui_interface_remove_notify_display_settings_updated(int p_notification_id) {
+    ERR_FAIL_NULL(s_uiInterface);
+    EOS_UI_RemoveNotifyDisplaySettingsUpdated(s_uiInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
+void IEOS::ui_interface_remove_notify_memory_monitor(int p_notification_id) {
+    ERR_FAIL_NULL(s_uiInterface);
+    EOS_UI_RemoveNotifyMemoryMonitor(s_uiInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 void IEOS::ui_interface_remove_notify_on_screen_keyboard_requested(int p_notification_id) {
@@ -308,25 +344,6 @@ void IEOS::ui_interface_register_notifications() {
         return;
     }
 
-    {
-        EOS_UI_AddNotifyDisplaySettingsUpdatedOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_UI_ADDNOTIFYDISPLAYSETTINGSUPDATED_API_LATEST;
-        EOS_UI_AddNotifyDisplaySettingsUpdated(s_uiInterface, &options, nullptr, [](const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data) {
-            Dictionary ret;
-            ret["is_visible"] = EOSG_GET_BOOL(data->bIsVisible);
-            ret["is_exclusive_input"] = EOSG_GET_BOOL(data->bIsExclusiveInput);
-            IEOS::get_singleton()->emit_signal("ui_interface_display_settings_updated", ret);
-        });
-    }
-
-    {
-        EOS_UI_AddNotifyMemoryMonitorOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_UI_ADDNOTIFYMEMORYMONITOR_API_LATEST;
-        EOS_UI_AddNotifyMemoryMonitor(s_uiInterface, &options, nullptr, [](const EOS_UI_MemoryMonitorCallbackInfo *data) {
-            Dictionary ret;
-            IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor", ret);
-        });
-    }
+    _keep_platform_notification("ui_interface_display_settings_updated", ui_interface_add_notify_display_settings_updated(Ref<RefCounted>()));
+    _keep_platform_notification("ui_interface_memory_monitor", ui_interface_add_notify_memory_monitor(Ref<RefCounted>()));
 }

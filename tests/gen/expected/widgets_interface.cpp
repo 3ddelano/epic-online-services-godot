@@ -17,6 +17,19 @@ int IEOS::widgets_interface_add_notify_widget_changed(Ref<RefCounted> p_options)
     }));
 }
 
+int IEOS::widgets_interface_add_notify_widget_deleted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_Widgets_AddNotifyWidgetDeletedOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_ADDNOTIFYWIDGETDELETED_API_LATEST;
+
+    return static_cast<int>(EOS_Widgets_AddNotifyWidgetDeleted(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetDeletedCallbackInfo *data) {
+        Dictionary ret;
+        ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
+        IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted", ret);
+    }));
+}
+
 Dictionary IEOS::widgets_interface_copy_widget_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -174,19 +187,15 @@ void IEOS::widgets_interface_remove_notify_widget_changed(int p_notification_id)
     EOS_Widgets_RemoveNotifyWidgetChanged(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
+void IEOS::widgets_interface_remove_notify_widget_deleted(int p_notification_id) {
+    ERR_FAIL_NULL(s_widgetsInterface);
+    EOS_Widgets_RemoveNotifyWidgetDeleted(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
 void IEOS::widgets_interface_register_notifications() {
     if (s_widgetsInterface == nullptr) {
         return;
     }
 
-    {
-        EOS_Widgets_AddNotifyWidgetDeletedOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_WIDGETS_ADDNOTIFYWIDGETDELETED_API_LATEST;
-        EOS_Widgets_AddNotifyWidgetDeleted(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetDeletedCallbackInfo *data) {
-            Dictionary ret;
-            ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
-            IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted", ret);
-        });
-    }
+    _keep_platform_notification("widgets_interface_widget_deleted", widgets_interface_add_notify_widget_deleted(Ref<RefCounted>()));
 }

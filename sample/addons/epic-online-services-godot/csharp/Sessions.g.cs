@@ -86,11 +86,23 @@ public static partial class Sessions
         public long UiEventId => GetLong("ui_event_id");
     }
 
+    public sealed class AddNotifyJoinSessionAcceptedOptions : Options
+    {
+        public AddNotifyJoinSessionAcceptedOptions() : base("Sessions", "AddNotifyJoinSessionAcceptedOptions") { }
+        internal AddNotifyJoinSessionAcceptedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class LeaveSessionRequestedInfo : Data
     {
         public LeaveSessionRequestedInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string SessionName => GetString("session_name");
+    }
+
+    public sealed class AddNotifyLeaveSessionRequestedOptions : Options
+    {
+        public AddNotifyLeaveSessionRequestedOptions() : base("Sessions", "AddNotifyLeaveSessionRequestedOptions") { }
+        internal AddNotifyLeaveSessionRequestedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class SendSessionNativeInviteRequestedInfo : Data
@@ -103,6 +115,12 @@ public static partial class Sessions
         public string SessionId => GetString("session_id");
     }
 
+    public sealed class AddNotifySendSessionNativeInviteRequestedOptions : Options
+    {
+        public AddNotifySendSessionNativeInviteRequestedOptions() : base("Sessions", "AddNotifySendSessionNativeInviteRequestedOptions") { }
+        internal AddNotifySendSessionNativeInviteRequestedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class SessionInviteAcceptedInfo : Data
     {
         public SessionInviteAcceptedInfo(GDictionary raw) : base(raw) { }
@@ -110,6 +128,12 @@ public static partial class Sessions
         public string SessionId => GetString("session_id");
         public string TargetUserId => GetString("target_user_id");
         public string InviteId => GetString("invite_id");
+    }
+
+    public sealed class AddNotifySessionInviteAcceptedOptions : Options
+    {
+        public AddNotifySessionInviteAcceptedOptions() : base("Sessions", "AddNotifySessionInviteAcceptedOptions") { }
+        internal AddNotifySessionInviteAcceptedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class SessionInviteReceivedInfo : Data
@@ -120,6 +144,12 @@ public static partial class Sessions
         public string InviteId => GetString("invite_id");
     }
 
+    public sealed class AddNotifySessionInviteReceivedOptions : Options
+    {
+        public AddNotifySessionInviteReceivedOptions() : base("Sessions", "AddNotifySessionInviteReceivedOptions") { }
+        internal AddNotifySessionInviteReceivedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class SessionInviteRejectedInfo : Data
     {
         public SessionInviteRejectedInfo(GDictionary raw) : base(raw) { }
@@ -127,6 +157,12 @@ public static partial class Sessions
         public string InviteId => GetString("invite_id");
         public string TargetUserId => GetString("target_user_id");
         public string SessionId => GetString("session_id");
+    }
+
+    public sealed class AddNotifySessionInviteRejectedOptions : Options
+    {
+        public AddNotifySessionInviteRejectedOptions() : base("Sessions", "AddNotifySessionInviteRejectedOptions") { }
+        internal AddNotifySessionInviteRejectedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class CopyActiveSessionHandleOptions : Options
@@ -400,11 +436,17 @@ public static partial class Sessions
     public static partial class SessionsInterface
     {
         public static event Action<JoinSessionAcceptedInfo> JoinSessionAccepted { add => Signals.Add("sessions_interface_join_session_accepted", value, d => new JoinSessionAcceptedInfo(d)); remove => Signals.Remove("sessions_interface_join_session_accepted", value); }
+        public static long AddNotifyJoinSessionAccepted(AddNotifyJoinSessionAcceptedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_join_session_accepted", (options ?? new AddNotifyJoinSessionAcceptedOptions()).Native).AsInt64();
         public static event Action<LeaveSessionRequestedInfo> LeaveSessionRequested { add => Signals.Add("sessions_interface_leave_session_requested", value, d => new LeaveSessionRequestedInfo(d)); remove => Signals.Remove("sessions_interface_leave_session_requested", value); }
+        public static long AddNotifyLeaveSessionRequested(AddNotifyLeaveSessionRequestedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_leave_session_requested", (options ?? new AddNotifyLeaveSessionRequestedOptions()).Native).AsInt64();
         public static event Action<SendSessionNativeInviteRequestedInfo> SendSessionNativeInviteRequested { add => Signals.Add("sessions_interface_send_session_native_invite_requested", value, d => new SendSessionNativeInviteRequestedInfo(d)); remove => Signals.Remove("sessions_interface_send_session_native_invite_requested", value); }
+        public static long AddNotifySendSessionNativeInviteRequested(AddNotifySendSessionNativeInviteRequestedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_send_session_native_invite_requested", (options ?? new AddNotifySendSessionNativeInviteRequestedOptions()).Native).AsInt64();
         public static event Action<SessionInviteAcceptedInfo> SessionInviteAccepted { add => Signals.Add("sessions_interface_session_invite_accepted", value, d => new SessionInviteAcceptedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_accepted", value); }
+        public static long AddNotifySessionInviteAccepted(AddNotifySessionInviteAcceptedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_session_invite_accepted", (options ?? new AddNotifySessionInviteAcceptedOptions()).Native).AsInt64();
         public static event Action<SessionInviteReceivedInfo> SessionInviteReceived { add => Signals.Add("sessions_interface_session_invite_received", value, d => new SessionInviteReceivedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_received", value); }
+        public static long AddNotifySessionInviteReceived(AddNotifySessionInviteReceivedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_session_invite_received", (options ?? new AddNotifySessionInviteReceivedOptions()).Native).AsInt64();
         public static event Action<SessionInviteRejectedInfo> SessionInviteRejected { add => Signals.Add("sessions_interface_session_invite_rejected", value, d => new SessionInviteRejectedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_rejected", value); }
+        public static long AddNotifySessionInviteRejected(AddNotifySessionInviteRejectedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_session_invite_rejected", (options ?? new AddNotifySessionInviteRejectedOptions()).Native).AsInt64();
         public static CopyActiveSessionHandleResult CopyActiveSessionHandle(CopyActiveSessionHandleOptions options) => new CopyActiveSessionHandleResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_active_session_handle", options.Native).AsGodotDictionary());
         public static CopySessionHandleByInviteIdResult CopySessionHandleByInviteId(CopySessionHandleByInviteIdOptions options) => new CopySessionHandleByInviteIdResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_handle_by_invite_id", options.Native).AsGodotDictionary());
         public static CopySessionHandleByUiEventIdResult CopySessionHandleByUiEventId(CopySessionHandleByUiEventIdOptions options) => new CopySessionHandleByUiEventIdResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_handle_by_ui_event_id", options.Native).AsGodotDictionary());
@@ -421,6 +463,12 @@ public static partial class Sessions
         public static Request<QueryInvitesResult> QueryInvites(QueryInvitesOptions options) => new Request<QueryInvitesResult>(Native.CallStatic("Sessions", "SessionsInterface", "query_invites", options.Native), d => new QueryInvitesResult(d));
         public static Request<RegisterPlayersResult> RegisterPlayers(RegisterPlayersOptions options) => new Request<RegisterPlayersResult>(Native.CallStatic("Sessions", "SessionsInterface", "register_players", options.Native), d => new RegisterPlayersResult(d));
         public static Request<RejectInviteResult> RejectInvite(RejectInviteOptions options) => new Request<RejectInviteResult>(Native.CallStatic("Sessions", "SessionsInterface", "reject_invite", options.Native), d => new RejectInviteResult(d));
+        public static void RemoveNotifyJoinSessionAccepted(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_join_session_accepted", notificationId);
+        public static void RemoveNotifyLeaveSessionRequested(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_leave_session_requested", notificationId);
+        public static void RemoveNotifySendSessionNativeInviteRequested(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_send_session_native_invite_requested", notificationId);
+        public static void RemoveNotifySessionInviteAccepted(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_session_invite_accepted", notificationId);
+        public static void RemoveNotifySessionInviteReceived(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_session_invite_received", notificationId);
+        public static void RemoveNotifySessionInviteRejected(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_session_invite_rejected", notificationId);
         public static Request<SendInviteResult> SendInvite(SendInviteOptions options) => new Request<SendInviteResult>(Native.CallStatic("Sessions", "SessionsInterface", "send_invite", options.Native), d => new SendInviteResult(d));
         public static Request<StartSessionResult> StartSession(StartSessionOptions options) => new Request<StartSessionResult>(Native.CallStatic("Sessions", "SessionsInterface", "start_session", options.Native), d => new StartSessionResult(d));
         public static Request<UnregisterPlayersResult> UnregisterPlayers(UnregisterPlayersOptions options) => new Request<UnregisterPlayersResult>(Native.CallStatic("Sessions", "SessionsInterface", "unregister_players", options.Native), d => new UnregisterPlayersResult(d));

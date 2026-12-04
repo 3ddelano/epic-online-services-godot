@@ -38,6 +38,12 @@ public static partial class CustomInvites
         public string Payload => GetString("payload");
     }
 
+    public sealed class AddNotifyCustomInviteAcceptedOptions : Options
+    {
+        public AddNotifyCustomInviteAcceptedOptions() : base("CustomInvites", "AddNotifyCustomInviteAcceptedOptions") { }
+        internal AddNotifyCustomInviteAcceptedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class CustomInviteReceivedInfo : Data
     {
         public CustomInviteReceivedInfo(GDictionary raw) : base(raw) { }
@@ -45,6 +51,12 @@ public static partial class CustomInvites
         public string TargetUserId => GetString("target_user_id");
         public string CustomInviteId => GetString("custom_invite_id");
         public string Payload => GetString("payload");
+    }
+
+    public sealed class AddNotifyCustomInviteReceivedOptions : Options
+    {
+        public AddNotifyCustomInviteReceivedOptions() : base("CustomInvites", "AddNotifyCustomInviteReceivedOptions") { }
+        internal AddNotifyCustomInviteReceivedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class CustomInviteRejectedInfo : Data
@@ -56,11 +68,23 @@ public static partial class CustomInvites
         public string Payload => GetString("payload");
     }
 
+    public sealed class AddNotifyCustomInviteRejectedOptions : Options
+    {
+        public AddNotifyCustomInviteRejectedOptions() : base("CustomInvites", "AddNotifyCustomInviteRejectedOptions") { }
+        internal AddNotifyCustomInviteRejectedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class RequestToJoinAcceptedInfo : Data
     {
         public RequestToJoinAcceptedInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string TargetUserId => GetString("target_user_id");
+    }
+
+    public sealed class AddNotifyRequestToJoinAcceptedOptions : Options
+    {
+        public AddNotifyRequestToJoinAcceptedOptions() : base("CustomInvites", "AddNotifyRequestToJoinAcceptedOptions") { }
+        internal AddNotifyRequestToJoinAcceptedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class RequestToJoinReceivedInfo : Data
@@ -70,11 +94,23 @@ public static partial class CustomInvites
         public string ToUserId => GetString("to_user_id");
     }
 
+    public sealed class AddNotifyRequestToJoinReceivedOptions : Options
+    {
+        public AddNotifyRequestToJoinReceivedOptions() : base("CustomInvites", "AddNotifyRequestToJoinReceivedOptions") { }
+        internal AddNotifyRequestToJoinReceivedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class RequestToJoinRejectedInfo : Data
     {
         public RequestToJoinRejectedInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string TargetUserId => GetString("target_user_id");
+    }
+
+    public sealed class AddNotifyRequestToJoinRejectedOptions : Options
+    {
+        public AddNotifyRequestToJoinRejectedOptions() : base("CustomInvites", "AddNotifyRequestToJoinRejectedOptions") { }
+        internal AddNotifyRequestToJoinRejectedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class RequestToJoinResponseReceivedInfo : Data
@@ -85,6 +121,12 @@ public static partial class CustomInvites
         public CustomInvites.RequestToJoinResponse Response => GetEnum<CustomInvites.RequestToJoinResponse>("response");
     }
 
+    public sealed class AddNotifyRequestToJoinResponseReceivedOptions : Options
+    {
+        public AddNotifyRequestToJoinResponseReceivedOptions() : base("CustomInvites", "AddNotifyRequestToJoinResponseReceivedOptions") { }
+        internal AddNotifyRequestToJoinResponseReceivedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class SendCustomNativeInviteRequestedInfo : Data
     {
         public SendCustomNativeInviteRequestedInfo(GDictionary raw) : base(raw) { }
@@ -93,6 +135,12 @@ public static partial class CustomInvites
         public string TargetNativeAccountType => GetString("target_native_account_type");
         public string TargetUserNativeAccountId => GetString("target_user_native_account_id");
         public string InviteId => GetString("invite_id");
+    }
+
+    public sealed class AddNotifySendCustomNativeInviteRequestedOptions : Options
+    {
+        public AddNotifySendCustomNativeInviteRequestedOptions() : base("CustomInvites", "AddNotifySendCustomNativeInviteRequestedOptions") { }
+        internal AddNotifySendCustomNativeInviteRequestedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class DisableRequestToJoinOptions : Options
@@ -168,16 +216,32 @@ public static partial class CustomInvites
     {
         public static Request<AcceptRequestToJoinResult> AcceptRequestToJoin(AcceptRequestToJoinOptions options) => new Request<AcceptRequestToJoinResult>(Native.CallStatic("CustomInvites", "CustomInvitesInterface", "accept_request_to_join", options.Native), d => new AcceptRequestToJoinResult(d));
         public static event Action<CustomInviteAcceptedInfo> CustomInviteAccepted { add => Signals.Add("custom_invites_interface_custom_invite_accepted", value, d => new CustomInviteAcceptedInfo(d)); remove => Signals.Remove("custom_invites_interface_custom_invite_accepted", value); }
+        public static long AddNotifyCustomInviteAccepted(AddNotifyCustomInviteAcceptedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_custom_invite_accepted", (options ?? new AddNotifyCustomInviteAcceptedOptions()).Native).AsInt64();
         public static event Action<CustomInviteReceivedInfo> CustomInviteReceived { add => Signals.Add("custom_invites_interface_custom_invite_received", value, d => new CustomInviteReceivedInfo(d)); remove => Signals.Remove("custom_invites_interface_custom_invite_received", value); }
+        public static long AddNotifyCustomInviteReceived(AddNotifyCustomInviteReceivedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_custom_invite_received", (options ?? new AddNotifyCustomInviteReceivedOptions()).Native).AsInt64();
         public static event Action<CustomInviteRejectedInfo> CustomInviteRejected { add => Signals.Add("custom_invites_interface_custom_invite_rejected", value, d => new CustomInviteRejectedInfo(d)); remove => Signals.Remove("custom_invites_interface_custom_invite_rejected", value); }
+        public static long AddNotifyCustomInviteRejected(AddNotifyCustomInviteRejectedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_custom_invite_rejected", (options ?? new AddNotifyCustomInviteRejectedOptions()).Native).AsInt64();
         public static event Action<RequestToJoinAcceptedInfo> RequestToJoinAccepted { add => Signals.Add("custom_invites_interface_request_to_join_accepted", value, d => new RequestToJoinAcceptedInfo(d)); remove => Signals.Remove("custom_invites_interface_request_to_join_accepted", value); }
+        public static long AddNotifyRequestToJoinAccepted(AddNotifyRequestToJoinAcceptedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_request_to_join_accepted", (options ?? new AddNotifyRequestToJoinAcceptedOptions()).Native).AsInt64();
         public static event Action<RequestToJoinReceivedInfo> RequestToJoinReceived { add => Signals.Add("custom_invites_interface_request_to_join_received", value, d => new RequestToJoinReceivedInfo(d)); remove => Signals.Remove("custom_invites_interface_request_to_join_received", value); }
+        public static long AddNotifyRequestToJoinReceived(AddNotifyRequestToJoinReceivedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_request_to_join_received", (options ?? new AddNotifyRequestToJoinReceivedOptions()).Native).AsInt64();
         public static event Action<RequestToJoinRejectedInfo> RequestToJoinRejected { add => Signals.Add("custom_invites_interface_request_to_join_rejected", value, d => new RequestToJoinRejectedInfo(d)); remove => Signals.Remove("custom_invites_interface_request_to_join_rejected", value); }
+        public static long AddNotifyRequestToJoinRejected(AddNotifyRequestToJoinRejectedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_request_to_join_rejected", (options ?? new AddNotifyRequestToJoinRejectedOptions()).Native).AsInt64();
         public static event Action<RequestToJoinResponseReceivedInfo> RequestToJoinResponseReceived { add => Signals.Add("custom_invites_interface_request_to_join_response_received", value, d => new RequestToJoinResponseReceivedInfo(d)); remove => Signals.Remove("custom_invites_interface_request_to_join_response_received", value); }
+        public static long AddNotifyRequestToJoinResponseReceived(AddNotifyRequestToJoinResponseReceivedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_request_to_join_response_received", (options ?? new AddNotifyRequestToJoinResponseReceivedOptions()).Native).AsInt64();
         public static event Action<SendCustomNativeInviteRequestedInfo> SendCustomNativeInviteRequested { add => Signals.Add("custom_invites_interface_send_custom_native_invite_requested", value, d => new SendCustomNativeInviteRequestedInfo(d)); remove => Signals.Remove("custom_invites_interface_send_custom_native_invite_requested", value); }
+        public static long AddNotifySendCustomNativeInviteRequested(AddNotifySendCustomNativeInviteRequestedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_send_custom_native_invite_requested", (options ?? new AddNotifySendCustomNativeInviteRequestedOptions()).Native).AsInt64();
         public static Result DisableRequestToJoin(DisableRequestToJoinOptions? options = null) => (Result)Native.CallStatic("CustomInvites", "CustomInvitesInterface", "disable_request_to_join", (options ?? new DisableRequestToJoinOptions()).Native).AsInt64();
         public static Result FinalizeInvite(FinalizeInviteOptions options) => (Result)Native.CallStatic("CustomInvites", "CustomInvitesInterface", "finalize_invite", options.Native).AsInt64();
         public static Request<RejectRequestToJoinResult> RejectRequestToJoin(RejectRequestToJoinOptions options) => new Request<RejectRequestToJoinResult>(Native.CallStatic("CustomInvites", "CustomInvitesInterface", "reject_request_to_join", options.Native), d => new RejectRequestToJoinResult(d));
+        public static void RemoveNotifyCustomInviteAccepted(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_custom_invite_accepted", notificationId);
+        public static void RemoveNotifyCustomInviteReceived(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_custom_invite_received", notificationId);
+        public static void RemoveNotifyCustomInviteRejected(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_custom_invite_rejected", notificationId);
+        public static void RemoveNotifyRequestToJoinAccepted(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_request_to_join_accepted", notificationId);
+        public static void RemoveNotifyRequestToJoinReceived(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_request_to_join_received", notificationId);
+        public static void RemoveNotifyRequestToJoinRejected(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_request_to_join_rejected", notificationId);
+        public static void RemoveNotifyRequestToJoinResponseReceived(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_request_to_join_response_received", notificationId);
+        public static void RemoveNotifySendCustomNativeInviteRequested(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_send_custom_native_invite_requested", notificationId);
         public static Request<SendCustomInviteResult> SendCustomInvite(SendCustomInviteOptions options) => new Request<SendCustomInviteResult>(Native.CallStatic("CustomInvites", "CustomInvitesInterface", "send_custom_invite", options.Native), d => new SendCustomInviteResult(d));
         public static Request<SendRequestToJoinResult> SendRequestToJoin(SendRequestToJoinOptions options) => new Request<SendRequestToJoinResult>(Native.CallStatic("CustomInvites", "CustomInvitesInterface", "send_request_to_join", options.Native), d => new SendRequestToJoinResult(d));
         public static Result SetCustomInvite(SetCustomInviteOptions options) => (Result)Native.CallStatic("CustomInvites", "CustomInvitesInterface", "set_custom_invite", options.Native).AsInt64();

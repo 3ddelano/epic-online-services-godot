@@ -62,6 +62,10 @@ class PlatformInterface:
 	static func get_desktop_crossplay_status_info() -> Dictionary:
 		return IEOS.platform_interface_get_desktop_crossplay_status_info()
 
+	## Ids of the notifications subscribed when the platform was created, by signal name. Pass one to the interface's [code]remove_notify_*[/code] function to stop that signal. A notification the SDK could not subscribe to is left out, and the Dictionary is empty while no platform exists.
+	static func get_notification_ids() -> Dictionary:
+		return IEOS.platform_interface_get_notification_ids()
+
 	static func initialize(options: InitializeOptions) -> Result:
 		return IEOS.platform_interface_initialize(options)
 

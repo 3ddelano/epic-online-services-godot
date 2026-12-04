@@ -3,6 +3,23 @@
 
 using namespace godot;
 
+int IEOS::kws_interface_add_notify_permissions_update_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_kwsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_KWS_ADDNOTIFYPERMISSIONSUPDATERECEIVED_API_LATEST;
+
+    return static_cast<int>(EOS_KWS_AddNotifyPermissionsUpdateReceived(s_kwsInterface, &options, nullptr, [](const EOS_KWS_PermissionsUpdateReceivedCallbackInfo *data) {
+        Dictionary ret;
+        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+        ret["kws_user_id"] = EOSG_GET_STRING(data->KWSUserId);
+        ret["date_of_birth"] = EOSG_GET_STRING(data->DateOfBirth);
+        ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
+        ret["parent_email"] = EOSG_GET_STRING(data->ParentEmail);
+        IEOS::get_singleton()->emit_signal("kws_interface_permissions_update_received", ret);
+    }));
+}
+
 Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_kwsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -131,6 +148,11 @@ Ref<EOSGRequest> IEOS::kws_interface_query_permissions(Ref<RefCounted> p_options
     return request;
 }
 
+void IEOS::kws_interface_remove_notify_permissions_update_received(int p_notification_id) {
+    ERR_FAIL_NULL(s_kwsInterface);
+    EOS_KWS_RemoveNotifyPermissionsUpdateReceived(s_kwsInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
 Ref<EOSGRequest> IEOS::kws_interface_request_permissions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -193,18 +215,5 @@ void IEOS::kws_interface_register_notifications() {
         return;
     }
 
-    {
-        EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_KWS_ADDNOTIFYPERMISSIONSUPDATERECEIVED_API_LATEST;
-        EOS_KWS_AddNotifyPermissionsUpdateReceived(s_kwsInterface, &options, nullptr, [](const EOS_KWS_PermissionsUpdateReceivedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-            ret["kws_user_id"] = EOSG_GET_STRING(data->KWSUserId);
-            ret["date_of_birth"] = EOSG_GET_STRING(data->DateOfBirth);
-            ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
-            ret["parent_email"] = EOSG_GET_STRING(data->ParentEmail);
-            IEOS::get_singleton()->emit_signal("kws_interface_permissions_update_received", ret);
-        });
-    }
+    _keep_platform_notification("kws_interface_permissions_update_received", kws_interface_add_notify_permissions_update_received(Ref<RefCounted>()));
 }

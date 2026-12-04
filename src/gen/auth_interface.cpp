@@ -3,6 +3,21 @@
 
 using namespace godot;
 
+int IEOS::auth_interface_add_notify_login_status_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_authInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_Auth_AddNotifyLoginStatusChangedOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_AUTH_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
+
+    return static_cast<int>(EOS_Auth_AddNotifyLoginStatusChanged(s_authInterface, &options, nullptr, [](const EOS_Auth_LoginStatusChangedCallbackInfo *data) {
+        Dictionary ret;
+        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+        ret["prev_status"] = static_cast<int>(data->PrevStatus);
+        ret["current_status"] = static_cast<int>(data->CurrentStatus);
+        IEOS::get_singleton()->emit_signal("auth_interface_login_status_changed", ret);
+    }));
+}
+
 Ref<EOSGRequest> IEOS::auth_interface_cancel_login(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     EOS_Auth_CancelLoginOptions options;
@@ -264,6 +279,11 @@ Ref<EOSGRequest> IEOS::auth_interface_query_id_token(Ref<RefCounted> p_options) 
     return request;
 }
 
+void IEOS::auth_interface_remove_notify_login_status_changed(int p_notification_id) {
+    ERR_FAIL_NULL(s_authInterface);
+    EOS_Auth_RemoveNotifyLoginStatusChanged(s_authInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
 Ref<EOSGRequest> IEOS::auth_interface_verify_id_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Variant p_id_token = p_options->get("id_token");
@@ -353,16 +373,5 @@ void IEOS::auth_interface_register_notifications() {
         return;
     }
 
-    {
-        EOS_Auth_AddNotifyLoginStatusChangedOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_AUTH_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
-        EOS_Auth_AddNotifyLoginStatusChanged(s_authInterface, &options, nullptr, [](const EOS_Auth_LoginStatusChangedCallbackInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-            ret["prev_status"] = static_cast<int>(data->PrevStatus);
-            ret["current_status"] = static_cast<int>(data->CurrentStatus);
-            IEOS::get_singleton()->emit_signal("auth_interface_login_status_changed", ret);
-        });
-    }
+    _keep_platform_notification("auth_interface_login_status_changed", auth_interface_add_notify_login_status_changed(Ref<RefCounted>()));
 }

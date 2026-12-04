@@ -64,6 +64,26 @@ Options: `AcknowledgeEventIdOptions` ([EOS_UI_AcknowledgeEventIdOptions](https:/
 | `ui_event_id` | int |  |
 | `result` | Result |  |
 
+### add_notify_display_settings_updated
+
+```gdscript
+EOS.UI.UIInterface.add_notify_display_settings_updated(options: AddNotifyDisplaySettingsUpdatedOptions = new()) -> int
+```
+
+C#: `UI.UIInterface.AddNotifyDisplaySettingsUpdated` returns `long`.
+
+SDK: [EOS_UI_AddNotifyDisplaySettingsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated)
+
+### add_notify_memory_monitor
+
+```gdscript
+EOS.UI.UIInterface.add_notify_memory_monitor(options: AddNotifyMemoryMonitorOptions = new()) -> int
+```
+
+C#: `UI.UIInterface.AddNotifyMemoryMonitor` returns `long`.
+
+SDK: [EOS_UI_AddNotifyMemoryMonitor](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor)
+
 ### add_notify_on_screen_keyboard_requested
 
 ```gdscript
@@ -231,6 +251,26 @@ EOS.UI.UIInterface.pre_present(options: PrePresentOptions = new()) -> Result
 C#: `UI.UIInterface.PrePresent` returns `Result`.
 
 SDK: [EOS_UI_PrePresent](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-pre-present)
+
+### remove_notify_display_settings_updated
+
+```gdscript
+EOS.UI.UIInterface.remove_notify_display_settings_updated(notification_id: int) -> void
+```
+
+C#: `UI.UIInterface.RemoveNotifyDisplaySettingsUpdated` returns `void`.
+
+SDK: [EOS_UI_RemoveNotifyDisplaySettingsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-display-settings-updated)
+
+### remove_notify_memory_monitor
+
+```gdscript
+EOS.UI.UIInterface.remove_notify_memory_monitor(notification_id: int) -> void
+```
+
+C#: `UI.UIInterface.RemoveNotifyMemoryMonitor` returns `void`.
+
+SDK: [EOS_UI_RemoveNotifyMemoryMonitor](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-memory-monitor)
 
 ### remove_notify_on_screen_keyboard_requested
 
@@ -423,7 +463,7 @@ Signal on `IEOS`. C#: event `UI.UIInterface.DisplaySettingsUpdated`.
 
 SDK: [EOS_UI_AddNotifyDisplaySettingsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["ui_interface_display_settings_updated"]`.
 
 | Key | Type |
 | --- | --- |
@@ -436,7 +476,7 @@ Signal on `IEOS`. C#: event `UI.UIInterface.MemoryMonitor`.
 
 SDK: [EOS_UI_AddNotifyMemoryMonitor](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["ui_interface_memory_monitor"]`.
 
 ### ui_interface_on_screen_keyboard_requested
 

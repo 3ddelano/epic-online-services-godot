@@ -55,6 +55,12 @@ public static partial class AntiCheatClient
         public string ViolationMessage => GetString("violation_message");
     }
 
+    public sealed class AddNotifyClientIntegrityViolatedOptions : Options
+    {
+        public AddNotifyClientIntegrityViolatedOptions() : base("AntiCheatClient", "AddNotifyClientIntegrityViolatedOptions") { }
+        internal AddNotifyClientIntegrityViolatedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class MessageToPeerInfo : Data
     {
         public MessageToPeerInfo(GDictionary raw) : base(raw) { }
@@ -62,10 +68,22 @@ public static partial class AntiCheatClient
         public byte[] MessageData => GetBytes("message_data");
     }
 
+    public sealed class AddNotifyMessageToPeerOptions : Options
+    {
+        public AddNotifyMessageToPeerOptions() : base("AntiCheatClient", "AddNotifyMessageToPeerOptions") { }
+        internal AddNotifyMessageToPeerOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class MessageToServerInfo : Data
     {
         public MessageToServerInfo(GDictionary raw) : base(raw) { }
         public byte[] MessageData => GetBytes("message_data");
+    }
+
+    public sealed class AddNotifyMessageToServerOptions : Options
+    {
+        public AddNotifyMessageToServerOptions() : base("AntiCheatClient", "AddNotifyMessageToServerOptions") { }
+        internal AddNotifyMessageToServerOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class PeerActionRequiredInfo : Data
@@ -77,11 +95,23 @@ public static partial class AntiCheatClient
         public string ActionReasonDetailsString => GetString("action_reason_details_string");
     }
 
+    public sealed class AddNotifyPeerActionRequiredOptions : Options
+    {
+        public AddNotifyPeerActionRequiredOptions() : base("AntiCheatClient", "AddNotifyPeerActionRequiredOptions") { }
+        internal AddNotifyPeerActionRequiredOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class PeerAuthStatusChangedInfo : Data
     {
         public PeerAuthStatusChangedInfo(GDictionary raw) : base(raw) { }
         public string ClientHandle => GetString("client_handle");
         public long ClientAuthStatus => GetLong("client_auth_status");
+    }
+
+    public sealed class AddNotifyPeerAuthStatusChangedOptions : Options
+    {
+        public AddNotifyPeerAuthStatusChangedOptions() : base("AntiCheatClient", "AddNotifyPeerAuthStatusChangedOptions") { }
+        internal AddNotifyPeerAuthStatusChangedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class BeginSessionOptions : Options
@@ -220,10 +250,15 @@ public static partial class AntiCheatClient
     {
         public static Result AddExternalIntegrityCatalog(AddExternalIntegrityCatalogOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_external_integrity_catalog", options.Native).AsInt64();
         public static event Action<ClientIntegrityViolatedInfo> ClientIntegrityViolated { add => Signals.Add("anticheat_client_interface_client_integrity_violated", value, d => new ClientIntegrityViolatedInfo(d)); remove => Signals.Remove("anticheat_client_interface_client_integrity_violated", value); }
+        public static long AddNotifyClientIntegrityViolated(AddNotifyClientIntegrityViolatedOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_client_integrity_violated", (options ?? new AddNotifyClientIntegrityViolatedOptions()).Native).AsInt64();
         public static event Action<MessageToPeerInfo> MessageToPeer { add => Signals.Add("anticheat_client_interface_message_to_peer", value, d => new MessageToPeerInfo(d)); remove => Signals.Remove("anticheat_client_interface_message_to_peer", value); }
+        public static long AddNotifyMessageToPeer(AddNotifyMessageToPeerOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_message_to_peer", (options ?? new AddNotifyMessageToPeerOptions()).Native).AsInt64();
         public static event Action<MessageToServerInfo> MessageToServer { add => Signals.Add("anticheat_client_interface_message_to_server", value, d => new MessageToServerInfo(d)); remove => Signals.Remove("anticheat_client_interface_message_to_server", value); }
+        public static long AddNotifyMessageToServer(AddNotifyMessageToServerOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_message_to_server", (options ?? new AddNotifyMessageToServerOptions()).Native).AsInt64();
         public static event Action<PeerActionRequiredInfo> PeerActionRequired { add => Signals.Add("anticheat_client_interface_peer_action_required", value, d => new PeerActionRequiredInfo(d)); remove => Signals.Remove("anticheat_client_interface_peer_action_required", value); }
+        public static long AddNotifyPeerActionRequired(AddNotifyPeerActionRequiredOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_peer_action_required", (options ?? new AddNotifyPeerActionRequiredOptions()).Native).AsInt64();
         public static event Action<PeerAuthStatusChangedInfo> PeerAuthStatusChanged { add => Signals.Add("anticheat_client_interface_peer_auth_status_changed", value, d => new PeerAuthStatusChangedInfo(d)); remove => Signals.Remove("anticheat_client_interface_peer_auth_status_changed", value); }
+        public static long AddNotifyPeerAuthStatusChanged(AddNotifyPeerAuthStatusChangedOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_peer_auth_status_changed", (options ?? new AddNotifyPeerAuthStatusChangedOptions()).Native).AsInt64();
         public static Result BeginSession(BeginSessionOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "begin_session", options.Native).AsInt64();
         public static Result EndSession(EndSessionOptions? options = null) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "end_session", (options ?? new EndSessionOptions()).Native).AsInt64();
         public static GetModuleBuildIdResult GetModuleBuildId(GetModuleBuildIdOptions? options = null) => new GetModuleBuildIdResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_module_build_id", (options ?? new GetModuleBuildIdOptions()).Native).AsGodotDictionary());
@@ -233,6 +268,11 @@ public static partial class AntiCheatClient
         public static Result ReceiveMessageFromPeer(ReceiveMessageFromPeerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "receive_message_from_peer", options.Native).AsInt64();
         public static Result ReceiveMessageFromServer(ReceiveMessageFromServerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "receive_message_from_server", options.Native).AsInt64();
         public static Result RegisterPeer(RegisterPeerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "register_peer", options.Native).AsInt64();
+        public static void RemoveNotifyClientIntegrityViolated(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_client_integrity_violated", notificationId);
+        public static void RemoveNotifyMessageToPeer(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_message_to_peer", notificationId);
+        public static void RemoveNotifyMessageToServer(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_message_to_server", notificationId);
+        public static void RemoveNotifyPeerActionRequired(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_peer_action_required", notificationId);
+        public static void RemoveNotifyPeerAuthStatusChanged(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_peer_auth_status_changed", notificationId);
         public static Result Reserved02(Reserved02Options options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "reserved02", options.Native).AsInt64();
         public static Result SetPersistentSetting(SetPersistentSettingOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "set_persistent_setting", options.Native).AsInt64();
         public static UnprotectMessageResult UnprotectMessage(UnprotectMessageOptions options) => new UnprotectMessageResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "unprotect_message", options.Native).AsGodotDictionary());

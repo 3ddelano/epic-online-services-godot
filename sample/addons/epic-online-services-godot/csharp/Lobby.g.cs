@@ -84,11 +84,23 @@ public static partial class Lobby
         public long UiEventId => GetLong("ui_event_id");
     }
 
+    public sealed class AddNotifyJoinLobbyAcceptedOptions : Options
+    {
+        public AddNotifyJoinLobbyAcceptedOptions() : base("Lobby", "AddNotifyJoinLobbyAcceptedOptions") { }
+        internal AddNotifyJoinLobbyAcceptedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class LeaveLobbyRequestedInfo : Data
     {
         public LeaveLobbyRequestedInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string LobbyId => GetString("lobby_id");
+    }
+
+    public sealed class AddNotifyLeaveLobbyRequestedOptions : Options
+    {
+        public AddNotifyLeaveLobbyRequestedOptions() : base("Lobby", "AddNotifyLeaveLobbyRequestedOptions") { }
+        internal AddNotifyLeaveLobbyRequestedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class LobbyInviteAcceptedInfo : Data
@@ -100,12 +112,24 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    public sealed class AddNotifyLobbyInviteAcceptedOptions : Options
+    {
+        public AddNotifyLobbyInviteAcceptedOptions() : base("Lobby", "AddNotifyLobbyInviteAcceptedOptions") { }
+        internal AddNotifyLobbyInviteAcceptedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class LobbyInviteReceivedInfo : Data
     {
         public LobbyInviteReceivedInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string InviteId => GetString("invite_id");
         public string TargetUserId => GetString("target_user_id");
+    }
+
+    public sealed class AddNotifyLobbyInviteReceivedOptions : Options
+    {
+        public AddNotifyLobbyInviteReceivedOptions() : base("Lobby", "AddNotifyLobbyInviteReceivedOptions") { }
+        internal AddNotifyLobbyInviteReceivedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class LobbyInviteRejectedInfo : Data
@@ -117,12 +141,24 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    public sealed class AddNotifyLobbyInviteRejectedOptions : Options
+    {
+        public AddNotifyLobbyInviteRejectedOptions() : base("Lobby", "AddNotifyLobbyInviteRejectedOptions") { }
+        internal AddNotifyLobbyInviteRejectedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class LobbyMemberStatusReceivedInfo : Data
     {
         public LobbyMemberStatusReceivedInfo(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
         public string TargetUserId => GetString("target_user_id");
         public Lobby.LobbyMemberStatus CurrentStatus => GetEnum<Lobby.LobbyMemberStatus>("current_status");
+    }
+
+    public sealed class AddNotifyLobbyMemberStatusReceivedOptions : Options
+    {
+        public AddNotifyLobbyMemberStatusReceivedOptions() : base("Lobby", "AddNotifyLobbyMemberStatusReceivedOptions") { }
+        internal AddNotifyLobbyMemberStatusReceivedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class LobbyMemberUpdateReceivedInfo : Data
@@ -132,10 +168,22 @@ public static partial class Lobby
         public string TargetUserId => GetString("target_user_id");
     }
 
+    public sealed class AddNotifyLobbyMemberUpdateReceivedOptions : Options
+    {
+        public AddNotifyLobbyMemberUpdateReceivedOptions() : base("Lobby", "AddNotifyLobbyMemberUpdateReceivedOptions") { }
+        internal AddNotifyLobbyMemberUpdateReceivedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class LobbyUpdateReceivedInfo : Data
     {
         public LobbyUpdateReceivedInfo(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
+    }
+
+    public sealed class AddNotifyLobbyUpdateReceivedOptions : Options
+    {
+        public AddNotifyLobbyUpdateReceivedOptions() : base("Lobby", "AddNotifyLobbyUpdateReceivedOptions") { }
+        internal AddNotifyLobbyUpdateReceivedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class RTCRoomConnectionChangedInfo : Data
@@ -147,6 +195,12 @@ public static partial class Lobby
         public Result DisconnectReason => GetEnum<Result>("disconnect_reason");
     }
 
+    public sealed class AddNotifyRTCRoomConnectionChangedOptions : Options
+    {
+        public AddNotifyRTCRoomConnectionChangedOptions() : base("Lobby", "AddNotifyRTCRoomConnectionChangedOptions") { }
+        internal AddNotifyRTCRoomConnectionChangedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class SendLobbyNativeInviteRequestedInfo : Data
     {
         public SendLobbyNativeInviteRequestedInfo(GDictionary raw) : base(raw) { }
@@ -155,6 +209,12 @@ public static partial class Lobby
         public string TargetNativeAccountType => GetString("target_native_account_type");
         public string TargetUserNativeAccountId => GetString("target_user_native_account_id");
         public string LobbyId => GetString("lobby_id");
+    }
+
+    public sealed class AddNotifySendLobbyNativeInviteRequestedOptions : Options
+    {
+        public AddNotifySendLobbyNativeInviteRequestedOptions() : base("Lobby", "AddNotifySendLobbyNativeInviteRequestedOptions") { }
+        internal AddNotifySendLobbyNativeInviteRequestedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class CopyLobbyDetailsHandleOptions : Options
@@ -511,15 +571,25 @@ public static partial class Lobby
     public static partial class LobbyInterface
     {
         public static event Action<JoinLobbyAcceptedInfo> JoinLobbyAccepted { add => Signals.Add("lobby_interface_join_lobby_accepted", value, d => new JoinLobbyAcceptedInfo(d)); remove => Signals.Remove("lobby_interface_join_lobby_accepted", value); }
+        public static long AddNotifyJoinLobbyAccepted(AddNotifyJoinLobbyAcceptedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_join_lobby_accepted", (options ?? new AddNotifyJoinLobbyAcceptedOptions()).Native).AsInt64();
         public static event Action<LeaveLobbyRequestedInfo> LeaveLobbyRequested { add => Signals.Add("lobby_interface_leave_lobby_requested", value, d => new LeaveLobbyRequestedInfo(d)); remove => Signals.Remove("lobby_interface_leave_lobby_requested", value); }
+        public static long AddNotifyLeaveLobbyRequested(AddNotifyLeaveLobbyRequestedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_leave_lobby_requested", (options ?? new AddNotifyLeaveLobbyRequestedOptions()).Native).AsInt64();
         public static event Action<LobbyInviteAcceptedInfo> LobbyInviteAccepted { add => Signals.Add("lobby_interface_lobby_invite_accepted", value, d => new LobbyInviteAcceptedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_invite_accepted", value); }
+        public static long AddNotifyLobbyInviteAccepted(AddNotifyLobbyInviteAcceptedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_invite_accepted", (options ?? new AddNotifyLobbyInviteAcceptedOptions()).Native).AsInt64();
         public static event Action<LobbyInviteReceivedInfo> LobbyInviteReceived { add => Signals.Add("lobby_interface_lobby_invite_received", value, d => new LobbyInviteReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_invite_received", value); }
+        public static long AddNotifyLobbyInviteReceived(AddNotifyLobbyInviteReceivedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_invite_received", (options ?? new AddNotifyLobbyInviteReceivedOptions()).Native).AsInt64();
         public static event Action<LobbyInviteRejectedInfo> LobbyInviteRejected { add => Signals.Add("lobby_interface_lobby_invite_rejected", value, d => new LobbyInviteRejectedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_invite_rejected", value); }
+        public static long AddNotifyLobbyInviteRejected(AddNotifyLobbyInviteRejectedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_invite_rejected", (options ?? new AddNotifyLobbyInviteRejectedOptions()).Native).AsInt64();
         public static event Action<LobbyMemberStatusReceivedInfo> LobbyMemberStatusReceived { add => Signals.Add("lobby_interface_lobby_member_status_received", value, d => new LobbyMemberStatusReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_member_status_received", value); }
+        public static long AddNotifyLobbyMemberStatusReceived(AddNotifyLobbyMemberStatusReceivedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_member_status_received", (options ?? new AddNotifyLobbyMemberStatusReceivedOptions()).Native).AsInt64();
         public static event Action<LobbyMemberUpdateReceivedInfo> LobbyMemberUpdateReceived { add => Signals.Add("lobby_interface_lobby_member_update_received", value, d => new LobbyMemberUpdateReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_member_update_received", value); }
+        public static long AddNotifyLobbyMemberUpdateReceived(AddNotifyLobbyMemberUpdateReceivedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_member_update_received", (options ?? new AddNotifyLobbyMemberUpdateReceivedOptions()).Native).AsInt64();
         public static event Action<LobbyUpdateReceivedInfo> LobbyUpdateReceived { add => Signals.Add("lobby_interface_lobby_update_received", value, d => new LobbyUpdateReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_update_received", value); }
+        public static long AddNotifyLobbyUpdateReceived(AddNotifyLobbyUpdateReceivedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_update_received", (options ?? new AddNotifyLobbyUpdateReceivedOptions()).Native).AsInt64();
         public static event Action<RTCRoomConnectionChangedInfo> RTCRoomConnectionChanged { add => Signals.Add("lobby_interface_rtc_room_connection_changed", value, d => new RTCRoomConnectionChangedInfo(d)); remove => Signals.Remove("lobby_interface_rtc_room_connection_changed", value); }
+        public static long AddNotifyRtcRoomConnectionChanged(AddNotifyRTCRoomConnectionChangedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_rtc_room_connection_changed", (options ?? new AddNotifyRTCRoomConnectionChangedOptions()).Native).AsInt64();
         public static event Action<SendLobbyNativeInviteRequestedInfo> SendLobbyNativeInviteRequested { add => Signals.Add("lobby_interface_send_lobby_native_invite_requested", value, d => new SendLobbyNativeInviteRequestedInfo(d)); remove => Signals.Remove("lobby_interface_send_lobby_native_invite_requested", value); }
+        public static long AddNotifySendLobbyNativeInviteRequested(AddNotifySendLobbyNativeInviteRequestedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_send_lobby_native_invite_requested", (options ?? new AddNotifySendLobbyNativeInviteRequestedOptions()).Native).AsInt64();
         public static CopyLobbyDetailsHandleResult CopyLobbyDetailsHandle(CopyLobbyDetailsHandleOptions options) => new CopyLobbyDetailsHandleResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle", options.Native).AsGodotDictionary());
         public static CopyLobbyDetailsHandleByInviteIdResult CopyLobbyDetailsHandleByInviteId(CopyLobbyDetailsHandleByInviteIdOptions options) => new CopyLobbyDetailsHandleByInviteIdResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle_by_invite_id", options.Native).AsGodotDictionary());
         public static CopyLobbyDetailsHandleByUiEventIdResult CopyLobbyDetailsHandleByUiEventId(CopyLobbyDetailsHandleByUiEventIdOptions options) => new CopyLobbyDetailsHandleByUiEventIdResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle_by_ui_event_id", options.Native).AsGodotDictionary());
@@ -541,6 +611,16 @@ public static partial class Lobby
         public static Request<PromoteMemberResult> PromoteMember(PromoteMemberOptions options) => new Request<PromoteMemberResult>(Native.CallStatic("Lobby", "LobbyInterface", "promote_member", options.Native), d => new PromoteMemberResult(d));
         public static Request<QueryInvitesResult> QueryInvites(QueryInvitesOptions options) => new Request<QueryInvitesResult>(Native.CallStatic("Lobby", "LobbyInterface", "query_invites", options.Native), d => new QueryInvitesResult(d));
         public static Request<RejectInviteResult> RejectInvite(RejectInviteOptions options) => new Request<RejectInviteResult>(Native.CallStatic("Lobby", "LobbyInterface", "reject_invite", options.Native), d => new RejectInviteResult(d));
+        public static void RemoveNotifyJoinLobbyAccepted(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_join_lobby_accepted", notificationId);
+        public static void RemoveNotifyLeaveLobbyRequested(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_leave_lobby_requested", notificationId);
+        public static void RemoveNotifyLobbyInviteAccepted(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_invite_accepted", notificationId);
+        public static void RemoveNotifyLobbyInviteReceived(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_invite_received", notificationId);
+        public static void RemoveNotifyLobbyInviteRejected(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_invite_rejected", notificationId);
+        public static void RemoveNotifyLobbyMemberStatusReceived(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_member_status_received", notificationId);
+        public static void RemoveNotifyLobbyMemberUpdateReceived(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_member_update_received", notificationId);
+        public static void RemoveNotifyLobbyUpdateReceived(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_update_received", notificationId);
+        public static void RemoveNotifyRtcRoomConnectionChanged(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_rtc_room_connection_changed", notificationId);
+        public static void RemoveNotifySendLobbyNativeInviteRequested(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_send_lobby_native_invite_requested", notificationId);
         public static Request<SendInviteResult> SendInvite(SendInviteOptions options) => new Request<SendInviteResult>(Native.CallStatic("Lobby", "LobbyInterface", "send_invite", options.Native), d => new SendInviteResult(d));
         public static Request<UpdateLobbyResult> UpdateLobby(UpdateLobbyOptions options) => new Request<UpdateLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "update_lobby", options.Native), d => new UpdateLobbyResult(d));
         public static UpdateLobbyModificationResult UpdateLobbyModification(UpdateLobbyModificationOptions options) => new UpdateLobbyModificationResult(Native.CallStatic("Lobby", "LobbyInterface", "update_lobby_modification", options.Native).AsGodotDictionary());

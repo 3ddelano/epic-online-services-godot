@@ -44,6 +44,66 @@ SDK: [EOS_ESessionAttributeAdvertisementType](https://dev.epicgames.com/docs/api
 
 ## Functions
 
+### add_notify_join_session_accepted
+
+```gdscript
+EOS.Sessions.SessionsInterface.add_notify_join_session_accepted(options: AddNotifyJoinSessionAcceptedOptions = new()) -> int
+```
+
+C#: `Sessions.SessionsInterface.AddNotifyJoinSessionAccepted` returns `long`.
+
+SDK: [EOS_Sessions_AddNotifyJoinSessionAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted)
+
+### add_notify_leave_session_requested
+
+```gdscript
+EOS.Sessions.SessionsInterface.add_notify_leave_session_requested(options: AddNotifyLeaveSessionRequestedOptions = new()) -> int
+```
+
+C#: `Sessions.SessionsInterface.AddNotifyLeaveSessionRequested` returns `long`.
+
+SDK: [EOS_Sessions_AddNotifyLeaveSessionRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested)
+
+### add_notify_send_session_native_invite_requested
+
+```gdscript
+EOS.Sessions.SessionsInterface.add_notify_send_session_native_invite_requested(options: AddNotifySendSessionNativeInviteRequestedOptions = new()) -> int
+```
+
+C#: `Sessions.SessionsInterface.AddNotifySendSessionNativeInviteRequested` returns `long`.
+
+SDK: [EOS_Sessions_AddNotifySendSessionNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested)
+
+### add_notify_session_invite_accepted
+
+```gdscript
+EOS.Sessions.SessionsInterface.add_notify_session_invite_accepted(options: AddNotifySessionInviteAcceptedOptions = new()) -> int
+```
+
+C#: `Sessions.SessionsInterface.AddNotifySessionInviteAccepted` returns `long`.
+
+SDK: [EOS_Sessions_AddNotifySessionInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted)
+
+### add_notify_session_invite_received
+
+```gdscript
+EOS.Sessions.SessionsInterface.add_notify_session_invite_received(options: AddNotifySessionInviteReceivedOptions = new()) -> int
+```
+
+C#: `Sessions.SessionsInterface.AddNotifySessionInviteReceived` returns `long`.
+
+SDK: [EOS_Sessions_AddNotifySessionInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received)
+
+### add_notify_session_invite_rejected
+
+```gdscript
+EOS.Sessions.SessionsInterface.add_notify_session_invite_rejected(options: AddNotifySessionInviteRejectedOptions = new()) -> int
+```
+
+C#: `Sessions.SessionsInterface.AddNotifySessionInviteRejected` returns `long`.
+
+SDK: [EOS_Sessions_AddNotifySessionInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected)
+
 ### copy_active_session_handle
 
 ```gdscript
@@ -402,6 +462,66 @@ Completes with:
 | --- | --- |
 | `result_code` | Result |
 
+### remove_notify_join_session_accepted
+
+```gdscript
+EOS.Sessions.SessionsInterface.remove_notify_join_session_accepted(notification_id: int) -> void
+```
+
+C#: `Sessions.SessionsInterface.RemoveNotifyJoinSessionAccepted` returns `void`.
+
+SDK: [EOS_Sessions_RemoveNotifyJoinSessionAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-join-session-accepted)
+
+### remove_notify_leave_session_requested
+
+```gdscript
+EOS.Sessions.SessionsInterface.remove_notify_leave_session_requested(notification_id: int) -> void
+```
+
+C#: `Sessions.SessionsInterface.RemoveNotifyLeaveSessionRequested` returns `void`.
+
+SDK: [EOS_Sessions_RemoveNotifyLeaveSessionRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-leave-session-requested)
+
+### remove_notify_send_session_native_invite_requested
+
+```gdscript
+EOS.Sessions.SessionsInterface.remove_notify_send_session_native_invite_requested(notification_id: int) -> void
+```
+
+C#: `Sessions.SessionsInterface.RemoveNotifySendSessionNativeInviteRequested` returns `void`.
+
+SDK: [EOS_Sessions_RemoveNotifySendSessionNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-send-session-native-invite-requested)
+
+### remove_notify_session_invite_accepted
+
+```gdscript
+EOS.Sessions.SessionsInterface.remove_notify_session_invite_accepted(notification_id: int) -> void
+```
+
+C#: `Sessions.SessionsInterface.RemoveNotifySessionInviteAccepted` returns `void`.
+
+SDK: [EOS_Sessions_RemoveNotifySessionInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-accepted)
+
+### remove_notify_session_invite_received
+
+```gdscript
+EOS.Sessions.SessionsInterface.remove_notify_session_invite_received(notification_id: int) -> void
+```
+
+C#: `Sessions.SessionsInterface.RemoveNotifySessionInviteReceived` returns `void`.
+
+SDK: [EOS_Sessions_RemoveNotifySessionInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-received)
+
+### remove_notify_session_invite_rejected
+
+```gdscript
+EOS.Sessions.SessionsInterface.remove_notify_session_invite_rejected(notification_id: int) -> void
+```
+
+C#: `Sessions.SessionsInterface.RemoveNotifySessionInviteRejected` returns `void`.
+
+SDK: [EOS_Sessions_RemoveNotifySessionInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-rejected)
+
 ### send_invite
 
 ```gdscript
@@ -527,7 +647,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.JoinSessionAccepted`.
 
 SDK: [EOS_Sessions_AddNotifyJoinSessionAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_join_session_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -540,7 +660,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.LeaveSessionRequested`.
 
 SDK: [EOS_Sessions_AddNotifyLeaveSessionRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_leave_session_requested"]`.
 
 | Key | Type |
 | --- | --- |
@@ -553,7 +673,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SendSessionNativeInviteR
 
 SDK: [EOS_Sessions_AddNotifySendSessionNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_send_session_native_invite_requested"]`.
 
 | Key | Type |
 | --- | --- |
@@ -569,7 +689,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteAccepted`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -584,7 +704,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteReceived`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -598,7 +718,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteRejected`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_rejected"]`.
 
 | Key | Type |
 | --- | --- |

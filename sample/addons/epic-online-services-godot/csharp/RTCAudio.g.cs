@@ -54,6 +54,12 @@ public static partial class RTCAudio
         public AudioDevicesChangedInfo(GDictionary raw) : base(raw) { }
     }
 
+    public sealed class AddNotifyAudioDevicesChangedOptions : Options
+    {
+        public AddNotifyAudioDevicesChangedOptions() : base("RTCAudio", "AddNotifyAudioDevicesChangedOptions") { }
+        internal AddNotifyAudioDevicesChangedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class AudioInputStateInfo : Data
     {
         public AudioInputStateInfo(GDictionary raw) : base(raw) { }
@@ -289,6 +295,7 @@ public static partial class RTCAudio
     public static partial class RTCAudioInterface
     {
         public static event Action<AudioDevicesChangedInfo> AudioDevicesChanged { add => Signals.Add("rtc_audio_interface_audio_devices_changed", value, d => new AudioDevicesChangedInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_devices_changed", value); }
+        public static long AddNotifyAudioDevicesChanged(AddNotifyAudioDevicesChangedOptions? options = null) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_devices_changed", (options ?? new AddNotifyAudioDevicesChangedOptions()).Native).AsInt64();
         public static event Action<AudioInputStateInfo> AudioInputState { add => Signals.Add("rtc_audio_interface_audio_input_state", value, d => new AudioInputStateInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_input_state", value); }
         public static long AddNotifyAudioInputState(AddNotifyAudioInputStateOptions options) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_input_state", options.Native).AsInt64();
         public static event Action<AudioOutputStateInfo> AudioOutputState { add => Signals.Add("rtc_audio_interface_audio_output_state", value, d => new AudioOutputStateInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_output_state", value); }
@@ -302,6 +309,7 @@ public static partial class RTCAudio
         public static Request<RegisterPlatformUserResult> RegisterPlatformUser(RegisterPlatformUserOptions options) => new Request<RegisterPlatformUserResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "register_platform_user", options.Native), d => new RegisterPlatformUserResult(d));
         public static void RemoveNotifyAudioBeforeRender(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_before_render", notificationId);
         public static void RemoveNotifyAudioBeforeSend(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_before_send", notificationId);
+        public static void RemoveNotifyAudioDevicesChanged(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_devices_changed", notificationId);
         public static void RemoveNotifyAudioInputState(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_input_state", notificationId);
         public static void RemoveNotifyAudioOutputState(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_output_state", notificationId);
         public static void RemoveNotifyParticipantUpdated(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_participant_updated", notificationId);

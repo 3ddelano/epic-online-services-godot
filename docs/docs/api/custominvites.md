@@ -44,6 +44,86 @@ Completes with:
 | `local_user_id` | String |
 | `target_user_id` | String |
 
+### add_notify_custom_invite_accepted
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.add_notify_custom_invite_accepted(options: AddNotifyCustomInviteAcceptedOptions = new()) -> int
+```
+
+C#: `CustomInvites.CustomInvitesInterface.AddNotifyCustomInviteAccepted` returns `long`.
+
+SDK: [EOS_CustomInvites_AddNotifyCustomInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted)
+
+### add_notify_custom_invite_received
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.add_notify_custom_invite_received(options: AddNotifyCustomInviteReceivedOptions = new()) -> int
+```
+
+C#: `CustomInvites.CustomInvitesInterface.AddNotifyCustomInviteReceived` returns `long`.
+
+SDK: [EOS_CustomInvites_AddNotifyCustomInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received)
+
+### add_notify_custom_invite_rejected
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.add_notify_custom_invite_rejected(options: AddNotifyCustomInviteRejectedOptions = new()) -> int
+```
+
+C#: `CustomInvites.CustomInvitesInterface.AddNotifyCustomInviteRejected` returns `long`.
+
+SDK: [EOS_CustomInvites_AddNotifyCustomInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected)
+
+### add_notify_request_to_join_accepted
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_accepted(options: AddNotifyRequestToJoinAcceptedOptions = new()) -> int
+```
+
+C#: `CustomInvites.CustomInvitesInterface.AddNotifyRequestToJoinAccepted` returns `long`.
+
+SDK: [EOS_CustomInvites_AddNotifyRequestToJoinAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted)
+
+### add_notify_request_to_join_received
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_received(options: AddNotifyRequestToJoinReceivedOptions = new()) -> int
+```
+
+C#: `CustomInvites.CustomInvitesInterface.AddNotifyRequestToJoinReceived` returns `long`.
+
+SDK: [EOS_CustomInvites_AddNotifyRequestToJoinReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received)
+
+### add_notify_request_to_join_rejected
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_rejected(options: AddNotifyRequestToJoinRejectedOptions = new()) -> int
+```
+
+C#: `CustomInvites.CustomInvitesInterface.AddNotifyRequestToJoinRejected` returns `long`.
+
+SDK: [EOS_CustomInvites_AddNotifyRequestToJoinRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected)
+
+### add_notify_request_to_join_response_received
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_response_received(options: AddNotifyRequestToJoinResponseReceivedOptions = new()) -> int
+```
+
+C#: `CustomInvites.CustomInvitesInterface.AddNotifyRequestToJoinResponseReceived` returns `long`.
+
+SDK: [EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received)
+
+### add_notify_send_custom_native_invite_requested
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.add_notify_send_custom_native_invite_requested(options: AddNotifySendCustomNativeInviteRequestedOptions = new()) -> int
+```
+
+C#: `CustomInvites.CustomInvitesInterface.AddNotifySendCustomNativeInviteRequested` returns `long`.
+
+SDK: [EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested)
+
 ### disable_request_to_join
 
 ```gdscript
@@ -97,6 +177,86 @@ Completes with:
 | `result_code` | Result |
 | `local_user_id` | String |
 | `target_user_id` | String |
+
+### remove_notify_custom_invite_accepted
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.remove_notify_custom_invite_accepted(notification_id: int) -> void
+```
+
+C#: `CustomInvites.CustomInvitesInterface.RemoveNotifyCustomInviteAccepted` returns `void`.
+
+SDK: [EOS_CustomInvites_RemoveNotifyCustomInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-accepted)
+
+### remove_notify_custom_invite_received
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.remove_notify_custom_invite_received(notification_id: int) -> void
+```
+
+C#: `CustomInvites.CustomInvitesInterface.RemoveNotifyCustomInviteReceived` returns `void`.
+
+SDK: [EOS_CustomInvites_RemoveNotifyCustomInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-received)
+
+### remove_notify_custom_invite_rejected
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.remove_notify_custom_invite_rejected(notification_id: int) -> void
+```
+
+C#: `CustomInvites.CustomInvitesInterface.RemoveNotifyCustomInviteRejected` returns `void`.
+
+SDK: [EOS_CustomInvites_RemoveNotifyCustomInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-rejected)
+
+### remove_notify_request_to_join_accepted
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.remove_notify_request_to_join_accepted(notification_id: int) -> void
+```
+
+C#: `CustomInvites.CustomInvitesInterface.RemoveNotifyRequestToJoinAccepted` returns `void`.
+
+SDK: [EOS_CustomInvites_RemoveNotifyRequestToJoinAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-accepted)
+
+### remove_notify_request_to_join_received
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.remove_notify_request_to_join_received(notification_id: int) -> void
+```
+
+C#: `CustomInvites.CustomInvitesInterface.RemoveNotifyRequestToJoinReceived` returns `void`.
+
+SDK: [EOS_CustomInvites_RemoveNotifyRequestToJoinReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-received)
+
+### remove_notify_request_to_join_rejected
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.remove_notify_request_to_join_rejected(notification_id: int) -> void
+```
+
+C#: `CustomInvites.CustomInvitesInterface.RemoveNotifyRequestToJoinRejected` returns `void`.
+
+SDK: [EOS_CustomInvites_RemoveNotifyRequestToJoinRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-rejected)
+
+### remove_notify_request_to_join_response_received
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.remove_notify_request_to_join_response_received(notification_id: int) -> void
+```
+
+C#: `CustomInvites.CustomInvitesInterface.RemoveNotifyRequestToJoinResponseReceived` returns `void`.
+
+SDK: [EOS_CustomInvites_RemoveNotifyRequestToJoinResponseReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-response-received)
+
+### remove_notify_send_custom_native_invite_requested
+
+```gdscript
+EOS.CustomInvites.CustomInvitesInterface.remove_notify_send_custom_native_invite_requested(notification_id: int) -> void
+```
+
+C#: `CustomInvites.CustomInvitesInterface.RemoveNotifySendCustomNativeInviteRequested` returns `void`.
+
+SDK: [EOS_CustomInvites_RemoveNotifySendCustomNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-send-custom-native-invite-requested)
 
 ### send_custom_invite
 
@@ -173,7 +333,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteAc
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -188,7 +348,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteRe
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -203,7 +363,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteRe
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_rejected"]`.
 
 | Key | Type |
 | --- | --- |
@@ -218,7 +378,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinA
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -231,7 +391,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinR
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -244,7 +404,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinR
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_rejected"]`.
 
 | Key | Type |
 | --- | --- |
@@ -257,7 +417,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinR
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_response_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -271,7 +431,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.SendCustomNati
 
 SDK: [EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_send_custom_native_invite_requested"]`.
 
 | Key | Type |
 | --- | --- |

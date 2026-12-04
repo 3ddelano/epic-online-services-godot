@@ -46,6 +46,26 @@ Completes with:
 | `local_user_id` | String |
 | `target_user_id` | String |
 
+### add_notify_blocked_users_update
+
+```gdscript
+EOS.Friends.FriendsInterface.add_notify_blocked_users_update(options: AddNotifyBlockedUsersUpdateOptions = new()) -> int
+```
+
+C#: `Friends.FriendsInterface.AddNotifyBlockedUsersUpdate` returns `long`.
+
+SDK: [EOS_Friends_AddNotifyBlockedUsersUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update)
+
+### add_notify_friends_update
+
+```gdscript
+EOS.Friends.FriendsInterface.add_notify_friends_update(options: AddNotifyFriendsUpdateOptions = new()) -> int
+```
+
+C#: `Friends.FriendsInterface.AddNotifyFriendsUpdate` returns `long`.
+
+SDK: [EOS_Friends_AddNotifyFriendsUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update)
+
 ### get_blocked_user_at_index
 
 ```gdscript
@@ -177,6 +197,26 @@ Completes with:
 | `local_user_id` | String |
 | `target_user_id` | String |
 
+### remove_notify_blocked_users_update
+
+```gdscript
+EOS.Friends.FriendsInterface.remove_notify_blocked_users_update(notification_id: int) -> void
+```
+
+C#: `Friends.FriendsInterface.RemoveNotifyBlockedUsersUpdate` returns `void`.
+
+SDK: [EOS_Friends_RemoveNotifyBlockedUsersUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-remove-notify-blocked-users-update)
+
+### remove_notify_friends_update
+
+```gdscript
+EOS.Friends.FriendsInterface.remove_notify_friends_update(notification_id: int) -> void
+```
+
+C#: `Friends.FriendsInterface.RemoveNotifyFriendsUpdate` returns `void`.
+
+SDK: [EOS_Friends_RemoveNotifyFriendsUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-remove-notify-friends-update)
+
 ### send_invite
 
 ```gdscript
@@ -210,7 +250,7 @@ Signal on `IEOS`. C#: event `Friends.FriendsInterface.BlockedUsersUpdate`.
 
 SDK: [EOS_Friends_AddNotifyBlockedUsersUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["friends_interface_blocked_users_update"]`.
 
 | Key | Type |
 | --- | --- |
@@ -224,7 +264,7 @@ Signal on `IEOS`. C#: event `Friends.FriendsInterface.FriendsUpdate`.
 
 SDK: [EOS_Friends_AddNotifyFriendsUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["friends_interface_friends_update"]`.
 
 | Key | Type |
 | --- | --- |

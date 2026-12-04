@@ -3,6 +3,7 @@ class Dataclass extends RefCounted
 class EOS extends RefCounted
 class EOS.Achievements extends RefCounted
 class EOS.Achievements.AchievementsInterface extends RefCounted
+class EOS.Achievements.AddNotifyAchievementsUnlockedV2Options extends BaseClass
 class EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions extends BaseClass
 class EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions extends BaseClass
 class EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions extends BaseClass
@@ -14,6 +15,11 @@ class EOS.Achievements.QueryPlayerAchievementsOptions extends BaseClass
 class EOS.Achievements.UnlockAchievementsOptions extends BaseClass
 class EOS.AntiCheatClient extends RefCounted
 class EOS.AntiCheatClient.AddExternalIntegrityCatalogOptions extends BaseClass
+class EOS.AntiCheatClient.AddNotifyClientIntegrityViolatedOptions extends BaseClass
+class EOS.AntiCheatClient.AddNotifyMessageToPeerOptions extends BaseClass
+class EOS.AntiCheatClient.AddNotifyMessageToServerOptions extends BaseClass
+class EOS.AntiCheatClient.AddNotifyPeerActionRequiredOptions extends BaseClass
+class EOS.AntiCheatClient.AddNotifyPeerAuthStatusChangedOptions extends BaseClass
 class EOS.AntiCheatClient.AntiCheatClientInterface extends RefCounted
 class EOS.AntiCheatClient.BeginSessionOptions extends BaseClass
 class EOS.AntiCheatClient.EndSessionOptions extends BaseClass
@@ -31,6 +37,9 @@ class EOS.AntiCheatClient.SetPersistentSettingOptions extends BaseClass
 class EOS.AntiCheatClient.UnprotectMessageOptions extends BaseClass
 class EOS.AntiCheatClient.UnregisterPeerOptions extends BaseClass
 class EOS.AntiCheatServer extends RefCounted
+class EOS.AntiCheatServer.AddNotifyClientActionRequiredOptions extends BaseClass
+class EOS.AntiCheatServer.AddNotifyClientAuthStatusChangedOptions extends BaseClass
+class EOS.AntiCheatServer.AddNotifyMessageToClientOptions extends BaseClass
 class EOS.AntiCheatServer.AntiCheatServerInterface extends RefCounted
 class EOS.AntiCheatServer.BeginSessionOptions extends BaseClass
 class EOS.AntiCheatServer.EndSessionOptions extends BaseClass
@@ -55,6 +64,7 @@ class EOS.AntiCheatServer.SetGameSessionIdOptions extends BaseClass
 class EOS.AntiCheatServer.UnprotectMessageOptions extends BaseClass
 class EOS.AntiCheatServer.UnregisterClientOptions extends BaseClass
 class EOS.Auth extends RefCounted
+class EOS.Auth.AddNotifyLoginStatusChangedOptions extends BaseClass
 class EOS.Auth.AuthInterface extends RefCounted
 class EOS.Auth.CancelLoginOptions extends BaseClass
 class EOS.Auth.CopyIdTokenOptions extends BaseClass
@@ -70,6 +80,8 @@ class EOS.Auth.Token extends BaseClass
 class EOS.Auth.VerifyIdTokenOptions extends BaseClass
 class EOS.Auth.VerifyUserAuthOptions extends BaseClass
 class EOS.Connect extends RefCounted
+class EOS.Connect.AddNotifyAuthExpirationOptions extends BaseClass
+class EOS.Connect.AddNotifyLoginStatusChangedOptions extends BaseClass
 class EOS.Connect.ConnectInterface extends RefCounted
 class EOS.Connect.CopyIdTokenOptions extends BaseClass
 class EOS.Connect.CopyProductUserExternalAccountByAccountIdOptions extends BaseClass
@@ -95,6 +107,14 @@ class EOS.Connect.UserLoginInfo extends BaseClass
 class EOS.Connect.VerifyIdTokenOptions extends BaseClass
 class EOS.CustomInvites extends RefCounted
 class EOS.CustomInvites.AcceptRequestToJoinOptions extends BaseClass
+class EOS.CustomInvites.AddNotifyCustomInviteAcceptedOptions extends BaseClass
+class EOS.CustomInvites.AddNotifyCustomInviteReceivedOptions extends BaseClass
+class EOS.CustomInvites.AddNotifyCustomInviteRejectedOptions extends BaseClass
+class EOS.CustomInvites.AddNotifyRequestToJoinAcceptedOptions extends BaseClass
+class EOS.CustomInvites.AddNotifyRequestToJoinReceivedOptions extends BaseClass
+class EOS.CustomInvites.AddNotifyRequestToJoinRejectedOptions extends BaseClass
+class EOS.CustomInvites.AddNotifyRequestToJoinResponseReceivedOptions extends BaseClass
+class EOS.CustomInvites.AddNotifySendCustomNativeInviteRequestedOptions extends BaseClass
 class EOS.CustomInvites.CustomInvitesInterface extends RefCounted
 class EOS.CustomInvites.DisableRequestToJoinOptions extends BaseClass
 class EOS.CustomInvites.FinalizeInviteOptions extends BaseClass
@@ -138,6 +158,8 @@ class EOS.Ecom.QueryOwnershipTokenOptions extends BaseClass
 class EOS.Ecom.RedeemEntitlementsOptions extends BaseClass
 class EOS.Friends extends RefCounted
 class EOS.Friends.AcceptInviteOptions extends BaseClass
+class EOS.Friends.AddNotifyBlockedUsersUpdateOptions extends BaseClass
+class EOS.Friends.AddNotifyFriendsUpdateOptions extends BaseClass
 class EOS.Friends.FriendsInterface extends RefCounted
 class EOS.Friends.GetBlockedUserAtIndexOptions extends BaseClass
 class EOS.Friends.GetBlockedUsersCountOptions extends BaseClass
@@ -148,6 +170,7 @@ class EOS.Friends.QueryFriendsOptions extends BaseClass
 class EOS.Friends.RejectInviteOptions extends BaseClass
 class EOS.Friends.SendInviteOptions extends BaseClass
 class EOS.KWS extends RefCounted
+class EOS.KWS.AddNotifyPermissionsUpdateReceivedOptions extends BaseClass
 class EOS.KWS.CopyPermissionByIndexOptions extends BaseClass
 class EOS.KWS.CreateUserOptions extends BaseClass
 class EOS.KWS.GetPermissionByKeyOptions extends BaseClass
@@ -172,6 +195,16 @@ class EOS.Leaderboards.QueryLeaderboardDefinitionsOptions extends BaseClass
 class EOS.Leaderboards.QueryLeaderboardRanksOptions extends BaseClass
 class EOS.Leaderboards.QueryLeaderboardUserScoresOptions extends BaseClass
 class EOS.Lobby extends RefCounted
+class EOS.Lobby.AddNotifyJoinLobbyAcceptedOptions extends BaseClass
+class EOS.Lobby.AddNotifyLeaveLobbyRequestedOptions extends BaseClass
+class EOS.Lobby.AddNotifyLobbyInviteAcceptedOptions extends BaseClass
+class EOS.Lobby.AddNotifyLobbyInviteReceivedOptions extends BaseClass
+class EOS.Lobby.AddNotifyLobbyInviteRejectedOptions extends BaseClass
+class EOS.Lobby.AddNotifyLobbyMemberStatusReceivedOptions extends BaseClass
+class EOS.Lobby.AddNotifyLobbyMemberUpdateReceivedOptions extends BaseClass
+class EOS.Lobby.AddNotifyLobbyUpdateReceivedOptions extends BaseClass
+class EOS.Lobby.AddNotifyRTCRoomConnectionChangedOptions extends BaseClass
+class EOS.Lobby.AddNotifySendLobbyNativeInviteRequestedOptions extends BaseClass
 class EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions extends BaseClass
 class EOS.Lobby.CopyLobbyDetailsHandleByUiEventIdOptions extends BaseClass
 class EOS.Lobby.CopyLobbyDetailsHandleOptions extends BaseClass
@@ -212,6 +245,7 @@ class EOS.Mods.ModsInterface extends RefCounted
 class EOS.Mods.UninstallModOptions extends BaseClass
 class EOS.Mods.UpdateModOptions extends BaseClass
 class EOS.P2P extends RefCounted
+class EOS.P2P.AddNotifyIncomingPacketQueueFullOptions extends BaseClass
 class EOS.P2P.GetNATTypeOptions extends BaseClass
 class EOS.P2P.GetPacketQueueInfoOptions extends BaseClass
 class EOS.P2P.GetPortRangeOptions extends BaseClass
@@ -239,6 +273,8 @@ class EOS.PlayerDataStorage.QueryFileOptions extends BaseClass
 class EOS.PlayerDataStorage.ReadFileOptions extends BaseClass
 class EOS.PlayerDataStorage.WriteFileOptions extends BaseClass
 class EOS.Presence extends RefCounted
+class EOS.Presence.AddNotifyJoinGameAcceptedOptions extends BaseClass
+class EOS.Presence.AddNotifyOnPresenceChangedOptions extends BaseClass
 class EOS.Presence.CopyPresenceOptions extends BaseClass
 class EOS.Presence.CreatePresenceModificationOptions extends BaseClass
 class EOS.Presence.GetJoinInfoOptions extends BaseClass
@@ -275,6 +311,7 @@ class EOS.RTCAdmin.SetParticipantHardMuteOptions extends BaseClass
 class EOS.RTCAudio extends RefCounted
 class EOS.RTCAudio.AddNotifyAudioBeforeRenderOptions extends BaseClass
 class EOS.RTCAudio.AddNotifyAudioBeforeSendOptions extends BaseClass
+class EOS.RTCAudio.AddNotifyAudioDevicesChangedOptions extends BaseClass
 class EOS.RTCAudio.AddNotifyAudioInputStateOptions extends BaseClass
 class EOS.RTCAudio.AddNotifyAudioOutputStateOptions extends BaseClass
 class EOS.RTCAudio.AddNotifyParticipantUpdatedOptions extends BaseClass
@@ -312,6 +349,12 @@ class EOS.Sanctions.GetPlayerSanctionCountOptions extends BaseClass
 class EOS.Sanctions.QueryActivePlayerSanctionsOptions extends BaseClass
 class EOS.Sanctions.SanctionsInterface extends RefCounted
 class EOS.Sessions extends RefCounted
+class EOS.Sessions.AddNotifyJoinSessionAcceptedOptions extends BaseClass
+class EOS.Sessions.AddNotifyLeaveSessionRequestedOptions extends BaseClass
+class EOS.Sessions.AddNotifySendSessionNativeInviteRequestedOptions extends BaseClass
+class EOS.Sessions.AddNotifySessionInviteAcceptedOptions extends BaseClass
+class EOS.Sessions.AddNotifySessionInviteReceivedOptions extends BaseClass
+class EOS.Sessions.AddNotifySessionInviteRejectedOptions extends BaseClass
 class EOS.Sessions.CopyActiveSessionHandleOptions extends BaseClass
 class EOS.Sessions.CopySessionHandleByInviteIdOptions extends BaseClass
 class EOS.Sessions.CopySessionHandleByUiEventIdOptions extends BaseClass
@@ -352,6 +395,8 @@ class EOS.TitleStorage.ReadFileOptions extends BaseClass
 class EOS.TitleStorage.TitleStorageInterface extends RefCounted
 class EOS.UI extends RefCounted
 class EOS.UI.AcknowledgeEventIdOptions extends BaseClass
+class EOS.UI.AddNotifyDisplaySettingsUpdatedOptions extends BaseClass
+class EOS.UI.AddNotifyMemoryMonitorOptions extends BaseClass
 class EOS.UI.AddNotifyOnScreenKeyboardRequestedOptions extends BaseClass
 class EOS.UI.ConfigureOnScreenKeyboardOptions extends BaseClass
 class EOS.UI.GetFriendsExclusiveInputOptions extends BaseClass
@@ -1400,6 +1445,7 @@ func HLog.HEOSLogger.error(msg: String) -> void
 func HLog.HEOSLogger.info(msg: String) -> void
 func HLog.HEOSLogger.verbose(msg: String) -> void
 func HLog.HEOSLogger.warn(msg: String) -> void
+func IEOS.achievements_interface_add_notify_achievements_unlocked_v2(_unnamed_arg0: RefCounted) -> int
 func IEOS.achievements_interface_copy_achievement_definition_v2_by_achievement_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.achievements_interface_copy_achievement_definition_v2_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.achievements_interface_copy_player_achievement_by_achievement_id(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1408,8 +1454,14 @@ func IEOS.achievements_interface_get_achievement_definition_count(_unnamed_arg0:
 func IEOS.achievements_interface_get_player_achievement_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.achievements_interface_query_definitions(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.achievements_interface_query_player_achievements(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.achievements_interface_remove_notify_achievements_unlocked(_unnamed_arg0: int) -> void
 func IEOS.achievements_interface_unlock_achievements(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.anticheat_client_interface_add_external_integrity_catalog(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_client_interface_add_notify_client_integrity_violated(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_client_interface_add_notify_message_to_peer(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_client_interface_add_notify_message_to_server(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_client_interface_add_notify_peer_action_required(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_client_interface_add_notify_peer_auth_status_changed(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_begin_session(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_end_session(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_get_module_build_id(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1421,10 +1473,18 @@ func IEOS.anticheat_client_interface_protect_message(_unnamed_arg0: RefCounted) 
 func IEOS.anticheat_client_interface_receive_message_from_peer(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_receive_message_from_server(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_register_peer(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_client_interface_remove_notify_client_integrity_violated(_unnamed_arg0: int) -> void
+func IEOS.anticheat_client_interface_remove_notify_message_to_peer(_unnamed_arg0: int) -> void
+func IEOS.anticheat_client_interface_remove_notify_message_to_server(_unnamed_arg0: int) -> void
+func IEOS.anticheat_client_interface_remove_notify_peer_action_required(_unnamed_arg0: int) -> void
+func IEOS.anticheat_client_interface_remove_notify_peer_auth_status_changed(_unnamed_arg0: int) -> void
 func IEOS.anticheat_client_interface_reserved02(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_set_persistent_setting(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_unprotect_message(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_client_interface_unregister_peer(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_server_interface_add_notify_client_action_required(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_server_interface_add_notify_client_auth_status_changed(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_server_interface_add_notify_message_to_client(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_begin_session(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_end_session(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_get_protect_message_output_length(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1442,11 +1502,15 @@ func IEOS.anticheat_server_interface_protect_message(_unnamed_arg0: RefCounted) 
 func IEOS.anticheat_server_interface_receive_message_from_client(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_register_client(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_register_event(_unnamed_arg0: RefCounted) -> int
+func IEOS.anticheat_server_interface_remove_notify_client_action_required(_unnamed_arg0: int) -> void
+func IEOS.anticheat_server_interface_remove_notify_client_auth_status_changed(_unnamed_arg0: int) -> void
+func IEOS.anticheat_server_interface_remove_notify_message_to_client(_unnamed_arg0: int) -> void
 func IEOS.anticheat_server_interface_set_client_details(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_set_client_network_state(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_set_game_session_id(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_server_interface_unprotect_message(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_server_interface_unregister_client(_unnamed_arg0: RefCounted) -> int
+func IEOS.auth_interface_add_notify_login_status_changed(_unnamed_arg0: RefCounted) -> int
 func IEOS.auth_interface_cancel_login(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.auth_interface_copy_id_token(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.auth_interface_copy_user_auth_token(_unnamed_arg0: RefCounted, _unnamed_arg1: String) -> Dictionary
@@ -1461,8 +1525,11 @@ func IEOS.auth_interface_link_account(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.auth_interface_login(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.auth_interface_logout(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.auth_interface_query_id_token(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.auth_interface_remove_notify_login_status_changed(_unnamed_arg0: int) -> void
 func IEOS.auth_interface_verify_id_token(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.auth_interface_verify_user_auth(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.connect_interface_add_notify_auth_expiration(_unnamed_arg0: RefCounted) -> int
+func IEOS.connect_interface_add_notify_login_status_changed(_unnamed_arg0: RefCounted) -> int
 func IEOS.connect_interface_copy_id_token(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.connect_interface_copy_product_user_external_account_by_account_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.connect_interface_copy_product_user_external_account_by_account_type(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1482,13 +1549,31 @@ func IEOS.connect_interface_login(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.connect_interface_logout(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.connect_interface_query_external_account_mappings(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.connect_interface_query_product_user_id_mappings(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.connect_interface_remove_notify_auth_expiration(_unnamed_arg0: int) -> void
+func IEOS.connect_interface_remove_notify_login_status_changed(_unnamed_arg0: int) -> void
 func IEOS.connect_interface_transfer_device_id_account(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.connect_interface_unlink_account(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.connect_interface_verify_id_token(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.custom_invites_interface_accept_request_to_join(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.custom_invites_interface_add_notify_custom_invite_accepted(_unnamed_arg0: RefCounted) -> int
+func IEOS.custom_invites_interface_add_notify_custom_invite_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.custom_invites_interface_add_notify_custom_invite_rejected(_unnamed_arg0: RefCounted) -> int
+func IEOS.custom_invites_interface_add_notify_request_to_join_accepted(_unnamed_arg0: RefCounted) -> int
+func IEOS.custom_invites_interface_add_notify_request_to_join_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.custom_invites_interface_add_notify_request_to_join_rejected(_unnamed_arg0: RefCounted) -> int
+func IEOS.custom_invites_interface_add_notify_request_to_join_response_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.custom_invites_interface_add_notify_send_custom_native_invite_requested(_unnamed_arg0: RefCounted) -> int
 func IEOS.custom_invites_interface_disable_request_to_join(_unnamed_arg0: RefCounted) -> int
 func IEOS.custom_invites_interface_finalize_invite(_unnamed_arg0: RefCounted) -> int
 func IEOS.custom_invites_interface_reject_request_to_join(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.custom_invites_interface_remove_notify_custom_invite_accepted(_unnamed_arg0: int) -> void
+func IEOS.custom_invites_interface_remove_notify_custom_invite_received(_unnamed_arg0: int) -> void
+func IEOS.custom_invites_interface_remove_notify_custom_invite_rejected(_unnamed_arg0: int) -> void
+func IEOS.custom_invites_interface_remove_notify_request_to_join_accepted(_unnamed_arg0: int) -> void
+func IEOS.custom_invites_interface_remove_notify_request_to_join_received(_unnamed_arg0: int) -> void
+func IEOS.custom_invites_interface_remove_notify_request_to_join_rejected(_unnamed_arg0: int) -> void
+func IEOS.custom_invites_interface_remove_notify_request_to_join_response_received(_unnamed_arg0: int) -> void
+func IEOS.custom_invites_interface_remove_notify_send_custom_native_invite_requested(_unnamed_arg0: int) -> void
 func IEOS.custom_invites_interface_send_custom_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.custom_invites_interface_send_request_to_join(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.custom_invites_interface_set_custom_invite(_unnamed_arg0: RefCounted) -> int
@@ -1525,6 +1610,8 @@ func IEOS.ecom_interface_query_ownership_by_sandbox_ids(_unnamed_arg0: RefCounte
 func IEOS.ecom_interface_query_ownership_token(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.ecom_interface_redeem_entitlements(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.friends_interface_accept_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.friends_interface_add_notify_blocked_users_update(_unnamed_arg0: RefCounted) -> int
+func IEOS.friends_interface_add_notify_friends_update(_unnamed_arg0: RefCounted) -> int
 func IEOS.friends_interface_get_blocked_user_at_index(_unnamed_arg0: RefCounted) -> String
 func IEOS.friends_interface_get_blocked_users_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.friends_interface_get_friend_at_index(_unnamed_arg0: RefCounted) -> String
@@ -1532,14 +1619,18 @@ func IEOS.friends_interface_get_friends_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.friends_interface_get_status(_unnamed_arg0: RefCounted) -> int
 func IEOS.friends_interface_query_friends(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.friends_interface_reject_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.friends_interface_remove_notify_blocked_users_update(_unnamed_arg0: int) -> void
+func IEOS.friends_interface_remove_notify_friends_update(_unnamed_arg0: int) -> void
 func IEOS.friends_interface_send_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.is_operation_complete(_unnamed_arg0: int) -> bool
+func IEOS.kws_interface_add_notify_permissions_update_received(_unnamed_arg0: RefCounted) -> int
 func IEOS.kws_interface_copy_permission_by_index(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.kws_interface_create_user(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.kws_interface_get_permission_by_key(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.kws_interface_get_permissions_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.kws_interface_query_age_gate(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.kws_interface_query_permissions(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.kws_interface_remove_notify_permissions_update_received(_unnamed_arg0: int) -> void
 func IEOS.kws_interface_request_permissions(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.kws_interface_update_parent_email(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.leaderboards_interface_copy_leaderboard_definition_by_index(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1554,6 +1645,16 @@ func IEOS.leaderboards_interface_get_leaderboard_user_score_count(_unnamed_arg0:
 func IEOS.leaderboards_interface_query_leaderboard_definitions(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.leaderboards_interface_query_leaderboard_ranks(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.leaderboards_interface_query_leaderboard_user_scores(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.lobby_interface_add_notify_join_lobby_accepted(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_leave_lobby_requested(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_lobby_invite_accepted(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_lobby_invite_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_lobby_invite_rejected(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_lobby_member_status_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_lobby_member_update_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_lobby_update_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_rtc_room_connection_changed(_unnamed_arg0: RefCounted) -> int
+func IEOS.lobby_interface_add_notify_send_lobby_native_invite_requested(_unnamed_arg0: RefCounted) -> int
 func IEOS.lobby_interface_copy_lobby_details_handle(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.lobby_interface_copy_lobby_details_handle_by_invite_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.lobby_interface_copy_lobby_details_handle_by_ui_event_id(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1576,6 +1677,16 @@ func IEOS.lobby_interface_parse_connect_string(_unnamed_arg0: RefCounted) -> Dic
 func IEOS.lobby_interface_promote_member(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.lobby_interface_query_invites(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.lobby_interface_reject_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.lobby_interface_remove_notify_join_lobby_accepted(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_leave_lobby_requested(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_lobby_invite_accepted(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_lobby_invite_received(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_lobby_invite_rejected(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_lobby_member_status_received(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_lobby_member_update_received(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_lobby_update_received(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_rtc_room_connection_changed(_unnamed_arg0: int) -> void
+func IEOS.lobby_interface_remove_notify_send_lobby_native_invite_requested(_unnamed_arg0: int) -> void
 func IEOS.lobby_interface_send_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.lobby_interface_update_lobby(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.lobby_interface_update_lobby_modification(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1587,11 +1698,13 @@ func IEOS.mods_interface_enumerate_mods(_unnamed_arg0: RefCounted) -> EOSGReques
 func IEOS.mods_interface_install_mod(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.mods_interface_uninstall_mod(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.mods_interface_update_mod(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.p2p_interface_add_notify_incoming_packet_queue_full(_unnamed_arg0: RefCounted) -> int
 func IEOS.p2p_interface_get_nat_type(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.p2p_interface_get_packet_queue_info(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.p2p_interface_get_port_range(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.p2p_interface_get_relay_control(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.p2p_interface_query_nat_type(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.p2p_interface_remove_notify_incoming_packet_queue_full(_unnamed_arg0: int) -> void
 func IEOS.p2p_interface_set_packet_queue_size(_unnamed_arg0: RefCounted) -> int
 func IEOS.p2p_interface_set_port_range(_unnamed_arg0: RefCounted) -> int
 func IEOS.p2p_interface_set_relay_control(_unnamed_arg0: RefCounted) -> int
@@ -1602,6 +1715,7 @@ func IEOS.platform_interface_get_active_locale_code(_unnamed_arg0: String) -> Di
 func IEOS.platform_interface_get_application_status() -> int
 func IEOS.platform_interface_get_desktop_crossplay_status_info() -> Dictionary
 func IEOS.platform_interface_get_network_status() -> int
+func IEOS.platform_interface_get_notification_ids() -> Dictionary
 func IEOS.platform_interface_get_override_country_code() -> Dictionary
 func IEOS.platform_interface_get_override_locale_code() -> Dictionary
 func IEOS.platform_interface_initialize(_unnamed_arg0: RefCounted) -> int
@@ -1621,12 +1735,16 @@ func IEOS.playerdatastorage_interface_query_file(_unnamed_arg0: RefCounted) -> E
 func IEOS.playerdatastorage_interface_query_file_list(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.playerdatastorage_interface_read_file(_unnamed_arg0: RefCounted) -> EOSGPlayerDataStorageFileTransferRequest
 func IEOS.playerdatastorage_interface_write_file(_unnamed_arg0: RefCounted) -> EOSGPlayerDataStorageFileTransferRequest
+func IEOS.presence_interface_add_notify_join_game_accepted(_unnamed_arg0: RefCounted) -> int
+func IEOS.presence_interface_add_notify_on_presence_changed(_unnamed_arg0: RefCounted) -> int
 func IEOS.presence_interface_copy_presence(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.presence_interface_create_presence_modification(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.presence_interface_get_join_info(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.presence_interface_has_explicit_presence(_unnamed_arg0: RefCounted) -> bool
 func IEOS.presence_interface_has_presence(_unnamed_arg0: RefCounted) -> bool
 func IEOS.presence_interface_query_presence(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.presence_interface_remove_notify_join_game_accepted(_unnamed_arg0: int) -> void
+func IEOS.presence_interface_remove_notify_on_presence_changed(_unnamed_arg0: int) -> void
 func IEOS.presence_interface_set_presence(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.progression_snapshot_interface_add_progression(_unnamed_arg0: RefCounted) -> int
 func IEOS.progression_snapshot_interface_begin_snapshot(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1641,6 +1759,7 @@ func IEOS.rtc_admin_interface_query_join_room_token(_unnamed_arg0: RefCounted) -
 func IEOS.rtc_admin_interface_set_participant_hard_mute(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.rtc_audio_interface_add_notify_audio_before_render(_unnamed_arg0: RefCounted) -> int
 func IEOS.rtc_audio_interface_add_notify_audio_before_send(_unnamed_arg0: RefCounted) -> int
+func IEOS.rtc_audio_interface_add_notify_audio_devices_changed(_unnamed_arg0: RefCounted) -> int
 func IEOS.rtc_audio_interface_add_notify_audio_input_state(_unnamed_arg0: RefCounted) -> int
 func IEOS.rtc_audio_interface_add_notify_audio_output_state(_unnamed_arg0: RefCounted) -> int
 func IEOS.rtc_audio_interface_add_notify_participant_updated(_unnamed_arg0: RefCounted) -> int
@@ -1653,6 +1772,7 @@ func IEOS.rtc_audio_interface_query_output_devices_information(_unnamed_arg0: Re
 func IEOS.rtc_audio_interface_register_platform_user(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.rtc_audio_interface_remove_notify_audio_before_render(_unnamed_arg0: int) -> void
 func IEOS.rtc_audio_interface_remove_notify_audio_before_send(_unnamed_arg0: int) -> void
+func IEOS.rtc_audio_interface_remove_notify_audio_devices_changed(_unnamed_arg0: int) -> void
 func IEOS.rtc_audio_interface_remove_notify_audio_input_state(_unnamed_arg0: int) -> void
 func IEOS.rtc_audio_interface_remove_notify_audio_output_state(_unnamed_arg0: int) -> void
 func IEOS.rtc_audio_interface_remove_notify_participant_updated(_unnamed_arg0: int) -> void
@@ -1689,6 +1809,12 @@ func IEOS.sanctions_interface_copy_player_sanction_by_index(_unnamed_arg0: RefCo
 func IEOS.sanctions_interface_create_player_sanction_appeal(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sanctions_interface_get_player_sanction_count(_unnamed_arg0: RefCounted) -> int
 func IEOS.sanctions_interface_query_active_player_sanctions(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.sessions_interface_add_notify_join_session_accepted(_unnamed_arg0: RefCounted) -> int
+func IEOS.sessions_interface_add_notify_leave_session_requested(_unnamed_arg0: RefCounted) -> int
+func IEOS.sessions_interface_add_notify_send_session_native_invite_requested(_unnamed_arg0: RefCounted) -> int
+func IEOS.sessions_interface_add_notify_session_invite_accepted(_unnamed_arg0: RefCounted) -> int
+func IEOS.sessions_interface_add_notify_session_invite_received(_unnamed_arg0: RefCounted) -> int
+func IEOS.sessions_interface_add_notify_session_invite_rejected(_unnamed_arg0: RefCounted) -> int
 func IEOS.sessions_interface_copy_active_session_handle(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.sessions_interface_copy_session_handle_by_invite_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.sessions_interface_copy_session_handle_by_ui_event_id(_unnamed_arg0: RefCounted) -> Dictionary
@@ -1705,6 +1831,12 @@ func IEOS.sessions_interface_join_session(_unnamed_arg0: RefCounted) -> EOSGRequ
 func IEOS.sessions_interface_query_invites(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sessions_interface_register_players(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sessions_interface_reject_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
+func IEOS.sessions_interface_remove_notify_join_session_accepted(_unnamed_arg0: int) -> void
+func IEOS.sessions_interface_remove_notify_leave_session_requested(_unnamed_arg0: int) -> void
+func IEOS.sessions_interface_remove_notify_send_session_native_invite_requested(_unnamed_arg0: int) -> void
+func IEOS.sessions_interface_remove_notify_session_invite_accepted(_unnamed_arg0: int) -> void
+func IEOS.sessions_interface_remove_notify_session_invite_received(_unnamed_arg0: int) -> void
+func IEOS.sessions_interface_remove_notify_session_invite_rejected(_unnamed_arg0: int) -> void
 func IEOS.sessions_interface_send_invite(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sessions_interface_start_session(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.sessions_interface_unregister_players(_unnamed_arg0: RefCounted) -> EOSGRequest
@@ -1723,6 +1855,8 @@ func IEOS.titlestorage_interface_query_file(_unnamed_arg0: RefCounted) -> EOSGRe
 func IEOS.titlestorage_interface_query_file_list(_unnamed_arg0: RefCounted) -> EOSGRequest
 func IEOS.titlestorage_interface_read_file(_unnamed_arg0: RefCounted) -> EOSGTitleStorageFileTransferRequest
 func IEOS.ui_interface_acknowledge_event_id(_unnamed_arg0: RefCounted) -> int
+func IEOS.ui_interface_add_notify_display_settings_updated(_unnamed_arg0: RefCounted) -> int
+func IEOS.ui_interface_add_notify_memory_monitor(_unnamed_arg0: RefCounted) -> int
 func IEOS.ui_interface_add_notify_on_screen_keyboard_requested(_unnamed_arg0: RefCounted) -> int
 func IEOS.ui_interface_configure_on_screen_keyboard(_unnamed_arg0: RefCounted) -> int
 func IEOS.ui_interface_get_friends_exclusive_input(_unnamed_arg0: RefCounted) -> bool
@@ -1736,6 +1870,8 @@ func IEOS.ui_interface_is_valid_button_combination(_unnamed_arg0: int) -> bool
 func IEOS.ui_interface_is_valid_key_combination(_unnamed_arg0: int) -> bool
 func IEOS.ui_interface_pause_social_overlay(_unnamed_arg0: RefCounted) -> int
 func IEOS.ui_interface_pre_present(_unnamed_arg0: RefCounted) -> int
+func IEOS.ui_interface_remove_notify_display_settings_updated(_unnamed_arg0: int) -> void
+func IEOS.ui_interface_remove_notify_memory_monitor(_unnamed_arg0: int) -> void
 func IEOS.ui_interface_remove_notify_on_screen_keyboard_requested(_unnamed_arg0: int) -> void
 func IEOS.ui_interface_report_input_state(_unnamed_arg0: RefCounted) -> int
 func IEOS.ui_interface_set_display_preference(_unnamed_arg0: RefCounted) -> int
@@ -1901,6 +2037,7 @@ signal heos/hauth.gd.pin_grant_requested(pin_grant_info: Dictionary)
 signal heos/hplatform.gd.log_msg(msg: HLogMessage)
 signal heos/hplatform.gd.platform_created()
 signal heos/hplatform.gd.platform_initialized()
+static func EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: RefCounted = null) -> int
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id(options: RefCounted) -> Dictionary
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(options: RefCounted) -> Dictionary
 static func EOS.Achievements.AchievementsInterface.copy_player_achievement_by_achievement_id(options: RefCounted) -> Dictionary
@@ -1909,8 +2046,14 @@ static func EOS.Achievements.AchievementsInterface.get_achievement_definition_co
 static func EOS.Achievements.AchievementsInterface.get_player_achievement_count(options: RefCounted) -> int
 static func EOS.Achievements.AchievementsInterface.query_definitions(options: RefCounted) -> EOSGRequest
 static func EOS.Achievements.AchievementsInterface.query_player_achievements(options: RefCounted) -> EOSGRequest
+static func EOS.Achievements.AchievementsInterface.remove_notify_achievements_unlocked(notification_id: int) -> void
 static func EOS.Achievements.AchievementsInterface.unlock_achievements(options: RefCounted) -> EOSGRequest
 static func EOS.AntiCheatClient.AntiCheatClientInterface.add_external_integrity_catalog(options: RefCounted) -> EOS.Result
+static func EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_client_integrity_violated(options: RefCounted = null) -> int
+static func EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_message_to_peer(options: RefCounted = null) -> int
+static func EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_message_to_server(options: RefCounted = null) -> int
+static func EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_peer_action_required(options: RefCounted = null) -> int
+static func EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_peer_auth_status_changed(options: RefCounted = null) -> int
 static func EOS.AntiCheatClient.AntiCheatClientInterface.begin_session(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.end_session(options: RefCounted = null) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.get_module_build_id(options: RefCounted = null) -> Dictionary
@@ -1922,10 +2065,18 @@ static func EOS.AntiCheatClient.AntiCheatClientInterface.protect_message(options
 static func EOS.AntiCheatClient.AntiCheatClientInterface.receive_message_from_peer(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.receive_message_from_server(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.register_peer(options: RefCounted) -> EOS.Result
+static func EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_client_integrity_violated(notification_id: int) -> void
+static func EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_message_to_peer(notification_id: int) -> void
+static func EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_message_to_server(notification_id: int) -> void
+static func EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_peer_action_required(notification_id: int) -> void
+static func EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_peer_auth_status_changed(notification_id: int) -> void
 static func EOS.AntiCheatClient.AntiCheatClientInterface.reserved02(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.set_persistent_setting(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.unprotect_message(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatClient.AntiCheatClientInterface.unregister_peer(options: RefCounted) -> EOS.Result
+static func EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_action_required(options: RefCounted = null) -> int
+static func EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_auth_status_changed(options: RefCounted = null) -> int
+static func EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_message_to_client(options: RefCounted = null) -> int
 static func EOS.AntiCheatServer.AntiCheatServerInterface.begin_session(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.end_session(options: RefCounted = null) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.get_protect_message_output_length(options: RefCounted) -> Dictionary
@@ -1943,11 +2094,15 @@ static func EOS.AntiCheatServer.AntiCheatServerInterface.protect_message(options
 static func EOS.AntiCheatServer.AntiCheatServerInterface.receive_message_from_client(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.register_client(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.register_event(options: RefCounted) -> EOS.Result
+static func EOS.AntiCheatServer.AntiCheatServerInterface.remove_notify_client_action_required(notification_id: int) -> void
+static func EOS.AntiCheatServer.AntiCheatServerInterface.remove_notify_client_auth_status_changed(notification_id: int) -> void
+static func EOS.AntiCheatServer.AntiCheatServerInterface.remove_notify_message_to_client(notification_id: int) -> void
 static func EOS.AntiCheatServer.AntiCheatServerInterface.set_client_details(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.set_client_network_state(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.set_game_session_id(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatServer.AntiCheatServerInterface.unprotect_message(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatServer.AntiCheatServerInterface.unregister_client(options: RefCounted) -> EOS.Result
+static func EOS.Auth.AuthInterface.add_notify_login_status_changed(options: RefCounted = null) -> int
 static func EOS.Auth.AuthInterface.cancel_login(options: RefCounted = null) -> EOSGRequest
 static func EOS.Auth.AuthInterface.copy_id_token(options: RefCounted) -> Dictionary
 static func EOS.Auth.AuthInterface.copy_user_auth_token(options: RefCounted = null, local_user_id: String = null) -> Dictionary
@@ -1962,8 +2117,11 @@ static func EOS.Auth.AuthInterface.link_account(options: RefCounted) -> EOSGRequ
 static func EOS.Auth.AuthInterface.login(options: RefCounted) -> EOSGRequest
 static func EOS.Auth.AuthInterface.logout(options: RefCounted) -> EOSGRequest
 static func EOS.Auth.AuthInterface.query_id_token(options: RefCounted) -> EOSGRequest
+static func EOS.Auth.AuthInterface.remove_notify_login_status_changed(notification_id: int) -> void
 static func EOS.Auth.AuthInterface.verify_id_token(options: RefCounted) -> EOSGRequest
 static func EOS.Auth.AuthInterface.verify_user_auth(options: RefCounted) -> EOSGRequest
+static func EOS.Connect.ConnectInterface.add_notify_auth_expiration(options: RefCounted = null) -> int
+static func EOS.Connect.ConnectInterface.add_notify_login_status_changed(options: RefCounted = null) -> int
 static func EOS.Connect.ConnectInterface.copy_id_token(options: RefCounted) -> Dictionary
 static func EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_id(options: RefCounted) -> Dictionary
 static func EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_type(options: RefCounted) -> Dictionary
@@ -1983,13 +2141,31 @@ static func EOS.Connect.ConnectInterface.login(options: RefCounted) -> EOSGReque
 static func EOS.Connect.ConnectInterface.logout(options: RefCounted) -> EOSGRequest
 static func EOS.Connect.ConnectInterface.query_external_account_mappings(options: RefCounted) -> EOSGRequest
 static func EOS.Connect.ConnectInterface.query_product_user_id_mappings(options: RefCounted) -> EOSGRequest
+static func EOS.Connect.ConnectInterface.remove_notify_auth_expiration(notification_id: int) -> void
+static func EOS.Connect.ConnectInterface.remove_notify_login_status_changed(notification_id: int) -> void
 static func EOS.Connect.ConnectInterface.transfer_device_id_account(options: RefCounted) -> EOSGRequest
 static func EOS.Connect.ConnectInterface.unlink_account(options: RefCounted) -> EOSGRequest
 static func EOS.Connect.ConnectInterface.verify_id_token(options: RefCounted) -> EOSGRequest
 static func EOS.CustomInvites.CustomInvitesInterface.accept_request_to_join(options: RefCounted) -> EOSGRequest
+static func EOS.CustomInvites.CustomInvitesInterface.add_notify_custom_invite_accepted(options: RefCounted = null) -> int
+static func EOS.CustomInvites.CustomInvitesInterface.add_notify_custom_invite_received(options: RefCounted = null) -> int
+static func EOS.CustomInvites.CustomInvitesInterface.add_notify_custom_invite_rejected(options: RefCounted = null) -> int
+static func EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_accepted(options: RefCounted = null) -> int
+static func EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_received(options: RefCounted = null) -> int
+static func EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_rejected(options: RefCounted = null) -> int
+static func EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_response_received(options: RefCounted = null) -> int
+static func EOS.CustomInvites.CustomInvitesInterface.add_notify_send_custom_native_invite_requested(options: RefCounted = null) -> int
 static func EOS.CustomInvites.CustomInvitesInterface.disable_request_to_join(options: RefCounted = null) -> EOS.Result
 static func EOS.CustomInvites.CustomInvitesInterface.finalize_invite(options: RefCounted) -> EOS.Result
 static func EOS.CustomInvites.CustomInvitesInterface.reject_request_to_join(options: RefCounted) -> EOSGRequest
+static func EOS.CustomInvites.CustomInvitesInterface.remove_notify_custom_invite_accepted(notification_id: int) -> void
+static func EOS.CustomInvites.CustomInvitesInterface.remove_notify_custom_invite_received(notification_id: int) -> void
+static func EOS.CustomInvites.CustomInvitesInterface.remove_notify_custom_invite_rejected(notification_id: int) -> void
+static func EOS.CustomInvites.CustomInvitesInterface.remove_notify_request_to_join_accepted(notification_id: int) -> void
+static func EOS.CustomInvites.CustomInvitesInterface.remove_notify_request_to_join_received(notification_id: int) -> void
+static func EOS.CustomInvites.CustomInvitesInterface.remove_notify_request_to_join_rejected(notification_id: int) -> void
+static func EOS.CustomInvites.CustomInvitesInterface.remove_notify_request_to_join_response_received(notification_id: int) -> void
+static func EOS.CustomInvites.CustomInvitesInterface.remove_notify_send_custom_native_invite_requested(notification_id: int) -> void
 static func EOS.CustomInvites.CustomInvitesInterface.send_custom_invite(options: RefCounted) -> EOSGRequest
 static func EOS.CustomInvites.CustomInvitesInterface.send_request_to_join(options: RefCounted) -> EOSGRequest
 static func EOS.CustomInvites.CustomInvitesInterface.set_custom_invite(options: RefCounted) -> EOS.Result
@@ -2026,6 +2202,8 @@ static func EOS.Ecom.EcomInterface.query_ownership_by_sandbox_ids(options: RefCo
 static func EOS.Ecom.EcomInterface.query_ownership_token(options: RefCounted) -> EOSGRequest
 static func EOS.Ecom.EcomInterface.redeem_entitlements(options: RefCounted) -> EOSGRequest
 static func EOS.Friends.FriendsInterface.accept_invite(options: RefCounted) -> EOSGRequest
+static func EOS.Friends.FriendsInterface.add_notify_blocked_users_update(options: RefCounted = null) -> int
+static func EOS.Friends.FriendsInterface.add_notify_friends_update(options: RefCounted = null) -> int
 static func EOS.Friends.FriendsInterface.get_blocked_user_at_index(options: RefCounted) -> String
 static func EOS.Friends.FriendsInterface.get_blocked_users_count(options: RefCounted) -> int
 static func EOS.Friends.FriendsInterface.get_friend_at_index(options: RefCounted) -> String
@@ -2033,13 +2211,17 @@ static func EOS.Friends.FriendsInterface.get_friends_count(options: RefCounted) 
 static func EOS.Friends.FriendsInterface.get_status(options: RefCounted) -> EOS.Friends.FriendsStatus
 static func EOS.Friends.FriendsInterface.query_friends(options: RefCounted) -> EOSGRequest
 static func EOS.Friends.FriendsInterface.reject_invite(options: RefCounted) -> EOSGRequest
+static func EOS.Friends.FriendsInterface.remove_notify_blocked_users_update(notification_id: int) -> void
+static func EOS.Friends.FriendsInterface.remove_notify_friends_update(notification_id: int) -> void
 static func EOS.Friends.FriendsInterface.send_invite(options: RefCounted) -> EOSGRequest
+static func EOS.KWS.KWSInterface.add_notify_permissions_update_received(options: RefCounted = null) -> int
 static func EOS.KWS.KWSInterface.copy_permission_by_index(options: RefCounted) -> Dictionary
 static func EOS.KWS.KWSInterface.create_user(options: RefCounted) -> EOSGRequest
 static func EOS.KWS.KWSInterface.get_permission_by_key(options: RefCounted) -> Dictionary
 static func EOS.KWS.KWSInterface.get_permissions_count(options: RefCounted) -> int
 static func EOS.KWS.KWSInterface.query_age_gate(options: RefCounted = null) -> EOSGRequest
 static func EOS.KWS.KWSInterface.query_permissions(options: RefCounted) -> EOSGRequest
+static func EOS.KWS.KWSInterface.remove_notify_permissions_update_received(notification_id: int) -> void
 static func EOS.KWS.KWSInterface.request_permissions(options: RefCounted) -> EOSGRequest
 static func EOS.KWS.KWSInterface.update_parent_email(options: RefCounted) -> EOSGRequest
 static func EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_index(options: RefCounted) -> Dictionary
@@ -2054,6 +2236,16 @@ static func EOS.Leaderboards.LeaderboardsInterface.get_leaderboard_user_score_co
 static func EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(options: RefCounted) -> EOSGRequest
 static func EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_ranks(options: RefCounted) -> EOSGRequest
 static func EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_user_scores(options: RefCounted) -> EOSGRequest
+static func EOS.Lobby.LobbyInterface.add_notify_join_lobby_accepted(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_leave_lobby_requested(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_lobby_invite_accepted(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_lobby_invite_received(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_lobby_invite_rejected(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_lobby_member_status_received(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_lobby_member_update_received(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_lobby_update_received(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_rtc_room_connection_changed(options: RefCounted = null) -> int
+static func EOS.Lobby.LobbyInterface.add_notify_send_lobby_native_invite_requested(options: RefCounted = null) -> int
 static func EOS.Lobby.LobbyInterface.copy_lobby_details_handle(options: RefCounted) -> Dictionary
 static func EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(options: RefCounted) -> Dictionary
 static func EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_ui_event_id(options: RefCounted) -> Dictionary
@@ -2076,6 +2268,16 @@ static func EOS.Lobby.LobbyInterface.parse_connect_string(options: RefCounted) -
 static func EOS.Lobby.LobbyInterface.promote_member(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.query_invites(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.reject_invite(options: RefCounted) -> EOSGRequest
+static func EOS.Lobby.LobbyInterface.remove_notify_join_lobby_accepted(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_leave_lobby_requested(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_lobby_invite_accepted(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_lobby_invite_received(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_lobby_invite_rejected(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_lobby_member_status_received(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_lobby_member_update_received(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_lobby_update_received(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_rtc_room_connection_changed(notification_id: int) -> void
+static func EOS.Lobby.LobbyInterface.remove_notify_send_lobby_native_invite_requested(notification_id: int) -> void
 static func EOS.Lobby.LobbyInterface.send_invite(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.update_lobby(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.update_lobby_modification(options: RefCounted) -> Dictionary
@@ -2087,11 +2289,13 @@ static func EOS.Mods.ModsInterface.enumerate_mods(options: RefCounted) -> EOSGRe
 static func EOS.Mods.ModsInterface.install_mod(options: RefCounted) -> EOSGRequest
 static func EOS.Mods.ModsInterface.uninstall_mod(options: RefCounted) -> EOSGRequest
 static func EOS.Mods.ModsInterface.update_mod(options: RefCounted) -> EOSGRequest
+static func EOS.P2P.P2PInterface.add_notify_incoming_packet_queue_full(options: RefCounted = null) -> int
 static func EOS.P2P.P2PInterface.get_nat_type(options: RefCounted = null) -> Dictionary
 static func EOS.P2P.P2PInterface.get_packet_queue_info(options: RefCounted = null) -> Dictionary
 static func EOS.P2P.P2PInterface.get_port_range(options: RefCounted = null) -> Dictionary
 static func EOS.P2P.P2PInterface.get_relay_control(options: RefCounted = null) -> Dictionary
 static func EOS.P2P.P2PInterface.query_nat_type(options: RefCounted = null) -> EOSGRequest
+static func EOS.P2P.P2PInterface.remove_notify_incoming_packet_queue_full(notification_id: int) -> void
 static func EOS.P2P.P2PInterface.set_packet_queue_size(options: RefCounted) -> EOS.Result
 static func EOS.P2P.P2PInterface.set_port_range(options: RefCounted) -> EOS.Result
 static func EOS.P2P.P2PInterface.set_relay_control(options: RefCounted) -> EOS.Result
@@ -2102,6 +2306,7 @@ static func EOS.Platform.PlatformInterface.get_active_locale_code(local_user_id:
 static func EOS.Platform.PlatformInterface.get_application_status() -> EOS.Platform.ApplicationStatus
 static func EOS.Platform.PlatformInterface.get_desktop_crossplay_status_info() -> Dictionary
 static func EOS.Platform.PlatformInterface.get_network_status() -> EOS.Platform.NetworkStatus
+static func EOS.Platform.PlatformInterface.get_notification_ids() -> Dictionary
 static func EOS.Platform.PlatformInterface.get_override_country_code() -> Dictionary
 static func EOS.Platform.PlatformInterface.get_override_locale_code() -> Dictionary
 static func EOS.Platform.PlatformInterface.initialize(options: RefCounted) -> EOS.Result
@@ -2121,12 +2326,16 @@ static func EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file(options:
 static func EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(options: RefCounted) -> EOSGRequest
 static func EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file(options: RefCounted) -> EOSGPlayerDataStorageFileTransferRequest
 static func EOS.PlayerDataStorage.PlayerDataStorageInterface.write_file(options: RefCounted) -> EOSGPlayerDataStorageFileTransferRequest
+static func EOS.Presence.PresenceInterface.add_notify_join_game_accepted(options: RefCounted = null) -> int
+static func EOS.Presence.PresenceInterface.add_notify_on_presence_changed(options: RefCounted = null) -> int
 static func EOS.Presence.PresenceInterface.copy_presence(options: RefCounted) -> Dictionary
 static func EOS.Presence.PresenceInterface.create_presence_modification(options: RefCounted) -> Dictionary
 static func EOS.Presence.PresenceInterface.get_join_info(options: RefCounted) -> Dictionary
 static func EOS.Presence.PresenceInterface.has_explicit_presence(options: RefCounted) -> bool
 static func EOS.Presence.PresenceInterface.has_presence(options: RefCounted) -> bool
 static func EOS.Presence.PresenceInterface.query_presence(options: RefCounted) -> EOSGRequest
+static func EOS.Presence.PresenceInterface.remove_notify_join_game_accepted(notification_id: int) -> void
+static func EOS.Presence.PresenceInterface.remove_notify_on_presence_changed(notification_id: int) -> void
 static func EOS.Presence.PresenceInterface.set_presence(options: RefCounted) -> EOSGRequest
 static func EOS.ProgressionSnapshot.ProgressionSnapshotInterface.add_progression(options: RefCounted) -> EOS.Result
 static func EOS.ProgressionSnapshot.ProgressionSnapshotInterface.begin_snapshot(options: RefCounted) -> Dictionary
@@ -2153,6 +2362,7 @@ static func EOS.RTCAdmin.RTCAdminInterface.query_join_room_token(options: RefCou
 static func EOS.RTCAdmin.RTCAdminInterface.set_participant_hard_mute(options: RefCounted) -> EOSGRequest
 static func EOS.RTCAudio.RTCAudioInterface.add_notify_audio_before_render(options: RefCounted) -> int
 static func EOS.RTCAudio.RTCAudioInterface.add_notify_audio_before_send(options: RefCounted) -> int
+static func EOS.RTCAudio.RTCAudioInterface.add_notify_audio_devices_changed(options: RefCounted = null) -> int
 static func EOS.RTCAudio.RTCAudioInterface.add_notify_audio_input_state(options: RefCounted) -> int
 static func EOS.RTCAudio.RTCAudioInterface.add_notify_audio_output_state(options: RefCounted) -> int
 static func EOS.RTCAudio.RTCAudioInterface.add_notify_participant_updated(options: RefCounted) -> int
@@ -2165,6 +2375,7 @@ static func EOS.RTCAudio.RTCAudioInterface.query_output_devices_information(opti
 static func EOS.RTCAudio.RTCAudioInterface.register_platform_user(options: RefCounted) -> EOSGRequest
 static func EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_before_render(notification_id: int) -> void
 static func EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_before_send(notification_id: int) -> void
+static func EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_devices_changed(notification_id: int) -> void
 static func EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_input_state(notification_id: int) -> void
 static func EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_output_state(notification_id: int) -> void
 static func EOS.RTCAudio.RTCAudioInterface.remove_notify_participant_updated(notification_id: int) -> void
@@ -2189,6 +2400,12 @@ static func EOS.Sanctions.SanctionsInterface.copy_player_sanction_by_index(optio
 static func EOS.Sanctions.SanctionsInterface.create_player_sanction_appeal(options: RefCounted) -> EOSGRequest
 static func EOS.Sanctions.SanctionsInterface.get_player_sanction_count(options: RefCounted) -> int
 static func EOS.Sanctions.SanctionsInterface.query_active_player_sanctions(options: RefCounted) -> EOSGRequest
+static func EOS.Sessions.SessionsInterface.add_notify_join_session_accepted(options: RefCounted = null) -> int
+static func EOS.Sessions.SessionsInterface.add_notify_leave_session_requested(options: RefCounted = null) -> int
+static func EOS.Sessions.SessionsInterface.add_notify_send_session_native_invite_requested(options: RefCounted = null) -> int
+static func EOS.Sessions.SessionsInterface.add_notify_session_invite_accepted(options: RefCounted = null) -> int
+static func EOS.Sessions.SessionsInterface.add_notify_session_invite_received(options: RefCounted = null) -> int
+static func EOS.Sessions.SessionsInterface.add_notify_session_invite_rejected(options: RefCounted = null) -> int
 static func EOS.Sessions.SessionsInterface.copy_active_session_handle(options: RefCounted) -> Dictionary
 static func EOS.Sessions.SessionsInterface.copy_session_handle_by_invite_id(options: RefCounted) -> Dictionary
 static func EOS.Sessions.SessionsInterface.copy_session_handle_by_ui_event_id(options: RefCounted) -> Dictionary
@@ -2205,6 +2422,12 @@ static func EOS.Sessions.SessionsInterface.join_session(options: RefCounted) -> 
 static func EOS.Sessions.SessionsInterface.query_invites(options: RefCounted) -> EOSGRequest
 static func EOS.Sessions.SessionsInterface.register_players(options: RefCounted) -> EOSGRequest
 static func EOS.Sessions.SessionsInterface.reject_invite(options: RefCounted) -> EOSGRequest
+static func EOS.Sessions.SessionsInterface.remove_notify_join_session_accepted(notification_id: int) -> void
+static func EOS.Sessions.SessionsInterface.remove_notify_leave_session_requested(notification_id: int) -> void
+static func EOS.Sessions.SessionsInterface.remove_notify_send_session_native_invite_requested(notification_id: int) -> void
+static func EOS.Sessions.SessionsInterface.remove_notify_session_invite_accepted(notification_id: int) -> void
+static func EOS.Sessions.SessionsInterface.remove_notify_session_invite_received(notification_id: int) -> void
+static func EOS.Sessions.SessionsInterface.remove_notify_session_invite_rejected(notification_id: int) -> void
 static func EOS.Sessions.SessionsInterface.send_invite(options: RefCounted) -> EOSGRequest
 static func EOS.Sessions.SessionsInterface.start_session(options: RefCounted) -> EOSGRequest
 static func EOS.Sessions.SessionsInterface.unregister_players(options: RefCounted) -> EOSGRequest
@@ -2223,6 +2446,8 @@ static func EOS.TitleStorage.TitleStorageInterface.query_file(options: RefCounte
 static func EOS.TitleStorage.TitleStorageInterface.query_file_list(options: RefCounted) -> EOSGRequest
 static func EOS.TitleStorage.TitleStorageInterface.read_file(options: RefCounted) -> EOSGTitleStorageFileTransferRequest
 static func EOS.UI.UIInterface.acknowledge_event_id(options: RefCounted) -> EOS.Result
+static func EOS.UI.UIInterface.add_notify_display_settings_updated(options: RefCounted = null) -> int
+static func EOS.UI.UIInterface.add_notify_memory_monitor(options: RefCounted = null) -> int
 static func EOS.UI.UIInterface.add_notify_on_screen_keyboard_requested(options: RefCounted = null) -> int
 static func EOS.UI.UIInterface.configure_on_screen_keyboard(options: RefCounted) -> EOS.Result
 static func EOS.UI.UIInterface.get_friends_exclusive_input(options: RefCounted) -> bool
@@ -2236,6 +2461,8 @@ static func EOS.UI.UIInterface.is_valid_button_combination(button_combination: E
 static func EOS.UI.UIInterface.is_valid_key_combination(key_combination: EOS.UI.KeyCombination) -> bool
 static func EOS.UI.UIInterface.pause_social_overlay(options: RefCounted) -> EOS.Result
 static func EOS.UI.UIInterface.pre_present(options: RefCounted = null) -> EOS.Result
+static func EOS.UI.UIInterface.remove_notify_display_settings_updated(notification_id: int) -> void
+static func EOS.UI.UIInterface.remove_notify_memory_monitor(notification_id: int) -> void
 static func EOS.UI.UIInterface.remove_notify_on_screen_keyboard_requested(notification_id: int) -> void
 static func EOS.UI.UIInterface.report_input_state(options: RefCounted) -> EOS.Result
 static func EOS.UI.UIInterface.set_display_preference(options: RefCounted) -> EOS.Result

@@ -68,9 +68,21 @@ public static partial class UI
         public bool IsExclusiveInput => GetBool("is_exclusive_input");
     }
 
+    public sealed class AddNotifyDisplaySettingsUpdatedOptions : Options
+    {
+        public AddNotifyDisplaySettingsUpdatedOptions() : base("UI", "AddNotifyDisplaySettingsUpdatedOptions") { }
+        internal AddNotifyDisplaySettingsUpdatedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class MemoryMonitorInfo : Data
     {
         public MemoryMonitorInfo(GDictionary raw) : base(raw) { }
+    }
+
+    public sealed class AddNotifyMemoryMonitorOptions : Options
+    {
+        public AddNotifyMemoryMonitorOptions() : base("UI", "AddNotifyMemoryMonitorOptions") { }
+        internal AddNotifyMemoryMonitorOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class OnScreenKeyboardRequestedInfo : Data
@@ -252,7 +264,9 @@ public static partial class UI
     {
         public static Result AcknowledgeEventId(AcknowledgeEventIdOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "acknowledge_event_id", options.Native).AsInt64();
         public static event Action<DisplaySettingsUpdatedInfo> DisplaySettingsUpdated { add => Signals.Add("ui_interface_display_settings_updated", value, d => new DisplaySettingsUpdatedInfo(d)); remove => Signals.Remove("ui_interface_display_settings_updated", value); }
+        public static long AddNotifyDisplaySettingsUpdated(AddNotifyDisplaySettingsUpdatedOptions? options = null) => Native.CallStatic("UI", "UIInterface", "add_notify_display_settings_updated", (options ?? new AddNotifyDisplaySettingsUpdatedOptions()).Native).AsInt64();
         public static event Action<MemoryMonitorInfo> MemoryMonitor { add => Signals.Add("ui_interface_memory_monitor", value, d => new MemoryMonitorInfo(d)); remove => Signals.Remove("ui_interface_memory_monitor", value); }
+        public static long AddNotifyMemoryMonitor(AddNotifyMemoryMonitorOptions? options = null) => Native.CallStatic("UI", "UIInterface", "add_notify_memory_monitor", (options ?? new AddNotifyMemoryMonitorOptions()).Native).AsInt64();
         public static event Action<OnScreenKeyboardRequestedInfo> OnScreenKeyboardRequested { add => Signals.Add("ui_interface_on_screen_keyboard_requested", value, d => new OnScreenKeyboardRequestedInfo(d)); remove => Signals.Remove("ui_interface_on_screen_keyboard_requested", value); }
         public static long AddNotifyOnScreenKeyboardRequested(AddNotifyOnScreenKeyboardRequestedOptions? options = null) => Native.CallStatic("UI", "UIInterface", "add_notify_on_screen_keyboard_requested", (options ?? new AddNotifyOnScreenKeyboardRequestedOptions()).Native).AsInt64();
         public static Result ConfigureOnScreenKeyboard(ConfigureOnScreenKeyboardOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "configure_on_screen_keyboard", options.Native).AsInt64();
@@ -267,6 +281,8 @@ public static partial class UI
         public static bool IsValidKeyCombination(UI.KeyCombination keyCombination) => Native.CallStatic("UI", "UIInterface", "is_valid_key_combination", Convert.ToInt64(keyCombination)).AsBool();
         public static Result PauseSocialOverlay(PauseSocialOverlayOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "pause_social_overlay", options.Native).AsInt64();
         public static Result PrePresent(PrePresentOptions? options = null) => (Result)Native.CallStatic("UI", "UIInterface", "pre_present", (options ?? new PrePresentOptions()).Native).AsInt64();
+        public static void RemoveNotifyDisplaySettingsUpdated(long notificationId) => Native.CallStatic("UI", "UIInterface", "remove_notify_display_settings_updated", notificationId);
+        public static void RemoveNotifyMemoryMonitor(long notificationId) => Native.CallStatic("UI", "UIInterface", "remove_notify_memory_monitor", notificationId);
         public static void RemoveNotifyOnScreenKeyboardRequested(long notificationId) => Native.CallStatic("UI", "UIInterface", "remove_notify_on_screen_keyboard_requested", notificationId);
         public static Result ReportInputState(ReportInputStateOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "report_input_state", options.Native).AsInt64();
         public static Result SetDisplayPreference(SetDisplayPreferenceOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "set_display_preference", options.Native).AsInt64();

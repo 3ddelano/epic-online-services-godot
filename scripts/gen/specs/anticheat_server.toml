@@ -22,6 +22,9 @@ AntiCheatCommonPlayerTakeDamageType = "EOS_EAntiCheatCommonPlayerTakeDamageType"
 AddNotifyMessageToClient = { platform = true }
 AddNotifyClientActionRequired = { platform = true }
 AddNotifyClientAuthStatusChanged = { platform = true }
+RemoveNotifyMessageToClient = {}
+RemoveNotifyClientActionRequired = {}
+RemoveNotifyClientAuthStatusChanged = {}
 LogEvent = {}
 ProtectMessage = {}
 UnprotectMessage = {}

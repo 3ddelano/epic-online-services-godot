@@ -4,6 +4,8 @@ enums = ["EOS_EFriendsStatus"]
 [functions]
 AddNotifyFriendsUpdate = { platform = true }
 AddNotifyBlockedUsersUpdate = { platform = true }
+RemoveNotifyFriendsUpdate = {}
+RemoveNotifyBlockedUsersUpdate = {}
 AcceptInvite = { local_user_defaults = ["TargetUserId"] }
 GetBlockedUserAtIndex = {}
 GetBlockedUsersCount = {}

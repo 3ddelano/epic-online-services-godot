@@ -3,6 +3,7 @@ constants = { UNLOCK_TIME_UNDEFINED = "EOS_ACHIEVEMENTS_ACHIEVEMENT_UNLOCKTIME_U
 
 [functions]
 AddNotifyAchievementsUnlockedV2 = { platform = true }
+RemoveNotifyAchievementsUnlocked = {}
 CopyAchievementDefinitionV2ByAchievementId = {}
 CopyAchievementDefinitionV2ByIndex = {}
 CopyPlayerAchievementByAchievementId = { local_user_defaults = ["TargetUserId"] }

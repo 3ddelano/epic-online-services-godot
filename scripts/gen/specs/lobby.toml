@@ -23,6 +23,16 @@ AddNotifyJoinLobbyAccepted = { platform = true }
 AddNotifySendLobbyNativeInviteRequested = { platform = true }
 AddNotifyRTCRoomConnectionChanged = { platform = true }
 AddNotifyLeaveLobbyRequested = { platform = true }
+RemoveNotifyLobbyUpdateReceived = {}
+RemoveNotifyLobbyMemberUpdateReceived = {}
+RemoveNotifyLobbyMemberStatusReceived = {}
+RemoveNotifyLobbyInviteReceived = {}
+RemoveNotifyLobbyInviteAccepted = {}
+RemoveNotifyLobbyInviteRejected = {}
+RemoveNotifyJoinLobbyAccepted = {}
+RemoveNotifySendLobbyNativeInviteRequested = {}
+RemoveNotifyRTCRoomConnectionChanged = {}
+RemoveNotifyLeaveLobbyRequested = {}
 CopyLobbyDetailsHandle = {}
 CopyLobbyDetailsHandleByInviteId = {}
 CopyLobbyDetailsHandleByUiEventId = {}

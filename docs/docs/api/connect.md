@@ -14,6 +14,26 @@ GDScript: `EOS.Connect`. C#: `EOSG.Connect`. Generated from `scripts/gen/specs`.
 
 ## Functions
 
+### add_notify_auth_expiration
+
+```gdscript
+EOS.Connect.ConnectInterface.add_notify_auth_expiration(options: AddNotifyAuthExpirationOptions = new()) -> int
+```
+
+C#: `Connect.ConnectInterface.AddNotifyAuthExpiration` returns `long`.
+
+SDK: [EOS_Connect_AddNotifyAuthExpiration](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration)
+
+### add_notify_login_status_changed
+
+```gdscript
+EOS.Connect.ConnectInterface.add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = new()) -> int
+```
+
+C#: `Connect.ConnectInterface.AddNotifyLoginStatusChanged` returns `long`.
+
+SDK: [EOS_Connect_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed)
+
 ### copy_id_token
 
 ```gdscript
@@ -403,6 +423,26 @@ Completes with:
 | `result_code` | Result |
 | `local_user_id` | String |
 
+### remove_notify_auth_expiration
+
+```gdscript
+EOS.Connect.ConnectInterface.remove_notify_auth_expiration(notification_id: int) -> void
+```
+
+C#: `Connect.ConnectInterface.RemoveNotifyAuthExpiration` returns `void`.
+
+SDK: [EOS_Connect_RemoveNotifyAuthExpiration](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-remove-notify-auth-expiration)
+
+### remove_notify_login_status_changed
+
+```gdscript
+EOS.Connect.ConnectInterface.remove_notify_login_status_changed(notification_id: int) -> void
+```
+
+C#: `Connect.ConnectInterface.RemoveNotifyLoginStatusChanged` returns `void`.
+
+SDK: [EOS_Connect_RemoveNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-remove-notify-login-status-changed)
+
 ### transfer_device_id_account
 
 ```gdscript
@@ -491,7 +531,7 @@ Signal on `IEOS`. C#: event `Connect.ConnectInterface.AuthExpiration`.
 
 SDK: [EOS_Connect_AddNotifyAuthExpiration](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["connect_interface_auth_expiration"]`.
 
 | Key | Type |
 | --- | --- |
@@ -503,7 +543,7 @@ Signal on `IEOS`. C#: event `Connect.ConnectInterface.LoginStatusChanged`.
 
 SDK: [EOS_Connect_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["connect_interface_login_status_changed"]`.
 
 | Key | Type |
 | --- | --- |

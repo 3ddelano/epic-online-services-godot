@@ -22,6 +22,7 @@ manual = [
 
 [functions]
 AddNotifyIncomingPacketQueueFull = { platform = true }
+RemoveNotifyIncomingPacketQueueFull = {}
 GetNATType = {}
 GetPacketQueueInfo = {}
 GetPortRange = {}

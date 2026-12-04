@@ -41,6 +41,106 @@ SDK: [EOS_ELobbyRTCRoomJoinActionType](https://dev.epicgames.com/docs/api-ref/en
 
 ## Functions
 
+### add_notify_join_lobby_accepted
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_join_lobby_accepted(options: AddNotifyJoinLobbyAcceptedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyJoinLobbyAccepted` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyJoinLobbyAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted)
+
+### add_notify_leave_lobby_requested
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_leave_lobby_requested(options: AddNotifyLeaveLobbyRequestedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyLeaveLobbyRequested` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyLeaveLobbyRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested)
+
+### add_notify_lobby_invite_accepted
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_lobby_invite_accepted(options: AddNotifyLobbyInviteAcceptedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyLobbyInviteAccepted` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted)
+
+### add_notify_lobby_invite_received
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_lobby_invite_received(options: AddNotifyLobbyInviteReceivedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyLobbyInviteReceived` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received)
+
+### add_notify_lobby_invite_rejected
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_lobby_invite_rejected(options: AddNotifyLobbyInviteRejectedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyLobbyInviteRejected` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected)
+
+### add_notify_lobby_member_status_received
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_lobby_member_status_received(options: AddNotifyLobbyMemberStatusReceivedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyLobbyMemberStatusReceived` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyMemberStatusReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received)
+
+### add_notify_lobby_member_update_received
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_lobby_member_update_received(options: AddNotifyLobbyMemberUpdateReceivedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyLobbyMemberUpdateReceived` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyMemberUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received)
+
+### add_notify_lobby_update_received
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_lobby_update_received(options: AddNotifyLobbyUpdateReceivedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyLobbyUpdateReceived` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyLobbyUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received)
+
+### add_notify_rtc_room_connection_changed
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_rtc_room_connection_changed(options: AddNotifyRTCRoomConnectionChangedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifyRtcRoomConnectionChanged` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifyRTCRoomConnectionChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed)
+
+### add_notify_send_lobby_native_invite_requested
+
+```gdscript
+EOS.Lobby.LobbyInterface.add_notify_send_lobby_native_invite_requested(options: AddNotifySendLobbyNativeInviteRequestedOptions = new()) -> int
+```
+
+C#: `Lobby.LobbyInterface.AddNotifySendLobbyNativeInviteRequested` returns `long`.
+
+SDK: [EOS_Lobby_AddNotifySendLobbyNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested)
+
 ### copy_lobby_details_handle
 
 ```gdscript
@@ -559,6 +659,106 @@ Completes with:
 | `result_code` | Result |
 | `invite_id` | String |
 
+### remove_notify_join_lobby_accepted
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_join_lobby_accepted(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyJoinLobbyAccepted` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyJoinLobbyAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-join-lobby-accepted)
+
+### remove_notify_leave_lobby_requested
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_leave_lobby_requested(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyLeaveLobbyRequested` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyLeaveLobbyRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-leave-lobby-requested)
+
+### remove_notify_lobby_invite_accepted
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_lobby_invite_accepted(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyLobbyInviteAccepted` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyLobbyInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-accepted)
+
+### remove_notify_lobby_invite_received
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_lobby_invite_received(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyLobbyInviteReceived` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-received)
+
+### remove_notify_lobby_invite_rejected
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_lobby_invite_rejected(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyLobbyInviteRejected` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyLobbyInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-rejected)
+
+### remove_notify_lobby_member_status_received
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_lobby_member_status_received(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyLobbyMemberStatusReceived` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyLobbyMemberStatusReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-status-received)
+
+### remove_notify_lobby_member_update_received
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_lobby_member_update_received(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyLobbyMemberUpdateReceived` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyLobbyMemberUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-update-received)
+
+### remove_notify_lobby_update_received
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_lobby_update_received(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyLobbyUpdateReceived` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyLobbyUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-update-received)
+
+### remove_notify_rtc_room_connection_changed
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_rtc_room_connection_changed(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifyRtcRoomConnectionChanged` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifyRTCRoomConnectionChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-rtc-room-connection-changed)
+
+### remove_notify_send_lobby_native_invite_requested
+
+```gdscript
+EOS.Lobby.LobbyInterface.remove_notify_send_lobby_native_invite_requested(notification_id: int) -> void
+```
+
+C#: `Lobby.LobbyInterface.RemoveNotifySendLobbyNativeInviteRequested` returns `void`.
+
+SDK: [EOS_Lobby_RemoveNotifySendLobbyNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-send-lobby-native-invite-requested)
+
 ### send_invite
 
 ```gdscript
@@ -639,7 +839,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.JoinLobbyAccepted`.
 
 SDK: [EOS_Lobby_AddNotifyJoinLobbyAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_join_lobby_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -652,7 +852,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LeaveLobbyRequested`.
 
 SDK: [EOS_Lobby_AddNotifyLeaveLobbyRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_leave_lobby_requested"]`.
 
 | Key | Type |
 | --- | --- |
@@ -665,7 +865,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteAccepted`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -680,7 +880,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -694,7 +894,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteRejected`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_rejected"]`.
 
 | Key | Type |
 | --- | --- |
@@ -709,7 +909,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberStatusReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyMemberStatusReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_member_status_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -723,7 +923,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberUpdateReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyMemberUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_member_update_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -736,7 +936,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyUpdateReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_update_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -748,7 +948,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.RTCRoomConnectionChanged`.
 
 SDK: [EOS_Lobby_AddNotifyRTCRoomConnectionChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_rtc_room_connection_changed"]`.
 
 | Key | Type |
 | --- | --- |
@@ -763,7 +963,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.SendLobbyNativeInviteRequested
 
 SDK: [EOS_Lobby_AddNotifySendLobbyNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_send_lobby_native_invite_requested"]`.
 
 | Key | Type |
 | --- | --- |

@@ -22,6 +22,26 @@ SDK: [EOS_Presence_EStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-pre
 
 ## Functions
 
+### add_notify_join_game_accepted
+
+```gdscript
+EOS.Presence.PresenceInterface.add_notify_join_game_accepted(options: AddNotifyJoinGameAcceptedOptions = new()) -> int
+```
+
+C#: `Presence.PresenceInterface.AddNotifyJoinGameAccepted` returns `long`.
+
+SDK: [EOS_Presence_AddNotifyJoinGameAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted)
+
+### add_notify_on_presence_changed
+
+```gdscript
+EOS.Presence.PresenceInterface.add_notify_on_presence_changed(options: AddNotifyOnPresenceChangedOptions = new()) -> int
+```
+
+C#: `Presence.PresenceInterface.AddNotifyOnPresenceChanged` returns `long`.
+
+SDK: [EOS_Presence_AddNotifyOnPresenceChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed)
+
 ### copy_presence
 
 ```gdscript
@@ -151,6 +171,26 @@ Completes with:
 | `local_user_id` | String |
 | `target_user_id` | String |
 
+### remove_notify_join_game_accepted
+
+```gdscript
+EOS.Presence.PresenceInterface.remove_notify_join_game_accepted(notification_id: int) -> void
+```
+
+C#: `Presence.PresenceInterface.RemoveNotifyJoinGameAccepted` returns `void`.
+
+SDK: [EOS_Presence_RemoveNotifyJoinGameAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-remove-notify-join-game-accepted)
+
+### remove_notify_on_presence_changed
+
+```gdscript
+EOS.Presence.PresenceInterface.remove_notify_on_presence_changed(notification_id: int) -> void
+```
+
+C#: `Presence.PresenceInterface.RemoveNotifyOnPresenceChanged` returns `void`.
+
+SDK: [EOS_Presence_RemoveNotifyOnPresenceChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-remove-notify-on-presence-changed)
+
 ### set_presence
 
 ```gdscript
@@ -184,7 +224,7 @@ Signal on `IEOS`. C#: event `Presence.PresenceInterface.JoinGameAccepted`.
 
 SDK: [EOS_Presence_AddNotifyJoinGameAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["presence_interface_join_game_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -199,7 +239,7 @@ Signal on `IEOS`. C#: event `Presence.PresenceInterface.OnPresenceChanged`.
 
 SDK: [EOS_Presence_AddNotifyOnPresenceChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["presence_interface_on_presence_changed"]`.
 
 | Key | Type |
 | --- | --- |

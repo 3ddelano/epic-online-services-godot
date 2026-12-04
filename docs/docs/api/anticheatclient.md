@@ -68,6 +68,56 @@ Options: `AddExternalIntegrityCatalogOptions` ([EOS_AntiCheatClient_AddExternalI
 | --- | --- | --- |
 | `path_to_bin_file` | String |  |
 
+### add_notify_client_integrity_violated
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_client_integrity_violated(options: AddNotifyClientIntegrityViolatedOptions = new()) -> int
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.AddNotifyClientIntegrityViolated` returns `long`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyClientIntegrityViolated](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated)
+
+### add_notify_message_to_peer
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_message_to_peer(options: AddNotifyMessageToPeerOptions = new()) -> int
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.AddNotifyMessageToPeer` returns `long`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyMessageToPeer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer)
+
+### add_notify_message_to_server
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_message_to_server(options: AddNotifyMessageToServerOptions = new()) -> int
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.AddNotifyMessageToServer` returns `long`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyMessageToServer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server)
+
+### add_notify_peer_action_required
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_peer_action_required(options: AddNotifyPeerActionRequiredOptions = new()) -> int
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.AddNotifyPeerActionRequired` returns `long`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyPeerActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required)
+
+### add_notify_peer_auth_status_changed
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.add_notify_peer_auth_status_changed(options: AddNotifyPeerAuthStatusChangedOptions = new()) -> int
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.AddNotifyPeerAuthStatusChanged` returns `long`.
+
+SDK: [EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed)
+
 ### begin_session
 
 ```gdscript
@@ -231,6 +281,56 @@ Options: `RegisterPeerOptions` ([EOS_AntiCheatClient_RegisterPeerOptions](https:
 | `ip_address` | String | optional |
 | `peer_product_user_id` | String |  |
 
+### remove_notify_client_integrity_violated
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_client_integrity_violated(notification_id: int) -> void
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.RemoveNotifyClientIntegrityViolated` returns `void`.
+
+SDK: [EOS_AntiCheatClient_RemoveNotifyClientIntegrityViolated](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-client-integrity-violated)
+
+### remove_notify_message_to_peer
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_message_to_peer(notification_id: int) -> void
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.RemoveNotifyMessageToPeer` returns `void`.
+
+SDK: [EOS_AntiCheatClient_RemoveNotifyMessageToPeer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-message-to-peer)
+
+### remove_notify_message_to_server
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_message_to_server(notification_id: int) -> void
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.RemoveNotifyMessageToServer` returns `void`.
+
+SDK: [EOS_AntiCheatClient_RemoveNotifyMessageToServer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-message-to-server)
+
+### remove_notify_peer_action_required
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_peer_action_required(notification_id: int) -> void
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.RemoveNotifyPeerActionRequired` returns `void`.
+
+SDK: [EOS_AntiCheatClient_RemoveNotifyPeerActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-peer-action-required)
+
+### remove_notify_peer_auth_status_changed
+
+```gdscript
+EOS.AntiCheatClient.AntiCheatClientInterface.remove_notify_peer_auth_status_changed(notification_id: int) -> void
+```
+
+C#: `AntiCheatClient.AntiCheatClientInterface.RemoveNotifyPeerAuthStatusChanged` returns `void`.
+
+SDK: [EOS_AntiCheatClient_RemoveNotifyPeerAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-peer-auth-status-changed)
+
 ### reserved02
 
 ```gdscript
@@ -315,7 +415,7 @@ Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.ClientInte
 
 SDK: [EOS_AntiCheatClient_AddNotifyClientIntegrityViolated](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_client_interface_client_integrity_violated"]`.
 
 | Key | Type |
 | --- | --- |
@@ -328,7 +428,7 @@ Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToP
 
 SDK: [EOS_AntiCheatClient_AddNotifyMessageToPeer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_client_interface_message_to_peer"]`.
 
 | Key | Type |
 | --- | --- |
@@ -341,7 +441,7 @@ Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToS
 
 SDK: [EOS_AntiCheatClient_AddNotifyMessageToServer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_client_interface_message_to_server"]`.
 
 | Key | Type |
 | --- | --- |
@@ -353,7 +453,7 @@ Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.PeerAction
 
 SDK: [EOS_AntiCheatClient_AddNotifyPeerActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_client_interface_peer_action_required"]`.
 
 | Key | Type |
 | --- | --- |
@@ -368,7 +468,7 @@ Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.PeerAuthSt
 
 SDK: [EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_client_interface_peer_auth_status_changed"]`.
 
 | Key | Type |
 | --- | --- |

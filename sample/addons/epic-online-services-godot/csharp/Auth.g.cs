@@ -115,6 +115,12 @@ public static partial class Auth
         public LoginStatus CurrentStatus => GetEnum<LoginStatus>("current_status");
     }
 
+    public sealed class AddNotifyLoginStatusChangedOptions : Options
+    {
+        public AddNotifyLoginStatusChangedOptions() : base("Auth", "AddNotifyLoginStatusChangedOptions") { }
+        internal AddNotifyLoginStatusChangedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class CancelLoginOptions : Options
     {
         public CancelLoginOptions() : base("Auth", "CancelLoginOptions") { }
@@ -268,6 +274,7 @@ public static partial class Auth
     public static partial class AuthInterface
     {
         public static event Action<LoginStatusChangedInfo> LoginStatusChanged { add => Signals.Add("auth_interface_login_status_changed", value, d => new LoginStatusChangedInfo(d)); remove => Signals.Remove("auth_interface_login_status_changed", value); }
+        public static long AddNotifyLoginStatusChanged(AddNotifyLoginStatusChangedOptions? options = null) => Native.CallStatic("Auth", "AuthInterface", "add_notify_login_status_changed", (options ?? new AddNotifyLoginStatusChangedOptions()).Native).AsInt64();
         public static Request<CancelLoginResult> CancelLogin(CancelLoginOptions? options = null) => new Request<CancelLoginResult>(Native.CallStatic("Auth", "AuthInterface", "cancel_login", (options ?? new CancelLoginOptions()).Native), d => new CancelLoginResult(d));
         public static CopyIdTokenResult CopyIdToken(CopyIdTokenOptions options) => new CopyIdTokenResult(Native.CallStatic("Auth", "AuthInterface", "copy_id_token", options.Native).AsGodotDictionary());
         public static CopyUserAuthTokenResult CopyUserAuthToken(CopyUserAuthTokenOptions? options = null, string? localUserId = null) => new CopyUserAuthTokenResult(Native.CallStatic("Auth", "AuthInterface", "copy_user_auth_token", (options ?? new CopyUserAuthTokenOptions()).Native, localUserId ?? Runtime.LocalEpicAccountId).AsGodotDictionary());
@@ -282,6 +289,7 @@ public static partial class Auth
         public static Request<LoginResult> Login(LoginOptions options) => new Request<LoginResult>(Native.CallStatic("Auth", "AuthInterface", "login", options.Native), d => new LoginResult(d));
         public static Request<LogoutResult> Logout(LogoutOptions options) => new Request<LogoutResult>(Native.CallStatic("Auth", "AuthInterface", "logout", options.Native), d => new LogoutResult(d));
         public static Request<QueryIdTokenResult> QueryIdToken(QueryIdTokenOptions options) => new Request<QueryIdTokenResult>(Native.CallStatic("Auth", "AuthInterface", "query_id_token", options.Native), d => new QueryIdTokenResult(d));
+        public static void RemoveNotifyLoginStatusChanged(long notificationId) => Native.CallStatic("Auth", "AuthInterface", "remove_notify_login_status_changed", notificationId);
         public static Request<VerifyIdTokenResult> VerifyIdToken(VerifyIdTokenOptions options) => new Request<VerifyIdTokenResult>(Native.CallStatic("Auth", "AuthInterface", "verify_id_token", options.Native), d => new VerifyIdTokenResult(d));
         public static Request<VerifyUserAuthResult> VerifyUserAuth(VerifyUserAuthOptions options) => new Request<VerifyUserAuthResult>(Native.CallStatic("Auth", "AuthInterface", "verify_user_auth", options.Native), d => new VerifyUserAuthResult(d));
     }

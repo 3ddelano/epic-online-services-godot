@@ -378,12 +378,10 @@ def render(sdk, iface, shared):
         body += [*_data_class(names.struct_class(struct), _struct_members(names, struct)), ""]
     for name, element in iface.struct_classes:
         body += [*_struct_option_class(names, iface, name, element), ""]
-    functions = [f for f in sorted(iface.functions, key=lambda f: f.name) if not f.platform or f.kind == "notify"]
+    functions = sorted(iface.functions, key=lambda f: f.name)
     for function in functions:
         if function.kind == "notify":
             body += [*_data_class(_notify_name(function), _callback_members(names, function)), ""]
-            if function.platform:
-                continue
         if function.kind != "remove_notify" and function.args is None:
             body += [*_options_class(names, iface, function.options_class, function.options), ""]
         if function.kind == "async":
@@ -397,8 +395,6 @@ def render(sdk, iface, shared):
             event = pascal(function.name.removeprefix("AddNotify"))
             interface.append(f'{INDENT}public static event Action<{info}> {event} '
                              f'{{ add => Signals.Add("{function.signal}", value, d => new {info}(d)); remove => Signals.Remove("{function.signal}", value); }}')
-            if function.platform:
-                continue
         interface += [INDENT + line for line in _interface_function(names, iface, function)]
     body += [*interface, "}", ""]
     for handle in iface.handles:

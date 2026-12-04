@@ -12,6 +12,11 @@ class Widgets:
 		func _init():
 			super._init("AddNotifyWidgetChangedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-widget-deleted-options]EOS_Widgets_AddNotifyWidgetDeletedOptions[/url].
+	class AddNotifyWidgetDeletedOptions extends BaseClass:
+		func _init():
+			super._init("AddNotifyWidgetDeletedOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options]EOS_Widgets_CopyWidgetByIndexOptions[/url].
 	class CopyWidgetByIndexOptions extends BaseClass:
 		func _init():
@@ -65,6 +70,10 @@ class Widgets:
 		static func add_notify_widget_changed(options: AddNotifyWidgetChangedOptions = AddNotifyWidgetChangedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_changed(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-deleted]EOS_Widgets_AddNotifyWidgetDeleted[/url].
+		static func add_notify_widget_deleted(options: AddNotifyWidgetDeletedOptions = AddNotifyWidgetDeletedOptions.new()) -> int:
+			return IEOS.widgets_interface_add_notify_widget_deleted(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-by-index]EOS_Widgets_CopyWidgetByIndex[/url].
 		static func copy_widget_by_index(options: CopyWidgetByIndexOptions) -> Dictionary:
 			return IEOS.widgets_interface_copy_widget_by_index(options)
@@ -92,4 +101,8 @@ class Widgets:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-widget-changed]EOS_Widgets_RemoveNotifyWidgetChanged[/url].
 		static func remove_notify_widget_changed(notification_id: int) -> void:
 			IEOS.widgets_interface_remove_notify_widget_changed(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-widget-deleted]EOS_Widgets_RemoveNotifyWidgetDeleted[/url].
+		static func remove_notify_widget_deleted(notification_id: int) -> void:
+			IEOS.widgets_interface_remove_notify_widget_deleted(notification_id)
 #endregion

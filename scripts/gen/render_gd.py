@@ -168,10 +168,10 @@ def render(iface):
     for name, element in iface.struct_classes:
         lines += [*_struct_class(name, element), ""]
     for function in sorted(iface.functions, key=lambda f: f.name):
-        if function.kind != "remove_notify" and function.args is None and not function.platform:
+        if function.kind != "remove_notify" and function.args is None:
             lines += [*_options_class(function), ""]
     lines.append(f"\tclass {iface.gd_interface_class}:")
-    bodies = [(f.short_name, _interface_function(f)) for f in iface.functions if not f.platform]
+    bodies = [(f.short_name, _interface_function(f)) for f in iface.functions]
     bodies += [(name, _indent(body)) for name, body in iface.manual_functions]
     for i, (_, body) in enumerate(sorted(bodies)):
         lines += ([""] if i else []) + body

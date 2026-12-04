@@ -75,19 +75,8 @@ def _notify_body(function):
 
 def _register_notifications(iface, functions):
     lines = [f"void IEOS::{iface.godot_prefix}_register_notifications() {{", f"{INDENT}if ({iface.handle} == nullptr) {{",
-             f"{INDENT * 2}return;", f"{INDENT}}}"]
-    for function in functions:
-        lines += _indent([
-            "",
-            "{",
-            f"{INDENT}{function.options_struct} options;",
-            f"{INDENT}memset(&options, 0, sizeof(options));",
-            f"{INDENT}options.ApiVersion = {function.api_version};",
-            f"{INDENT}{function.eos_function}({iface.handle}, &options, nullptr, [](const {function.callback_info} *data) {{",
-            *_indent(_notify_body(function), 2),
-            f"{INDENT}}});",
-            "}",
-        ])
+             f"{INDENT * 2}return;", f"{INDENT}}}", ""]
+    lines += [f'{INDENT}_keep_platform_notification("{f.signal}", {f.godot_name}(Ref<RefCounted>()));' for f in functions]
     return [*lines, "}"]
 
 
@@ -498,15 +487,14 @@ def _handle_source(iface, handle):
 def render(iface, out_dir):
     prefix = iface.godot_prefix
     ctx = Ctx(iface.handle, anticheat_handles=iface.anticheat_handles)
-    bound = [f for f in iface.functions if not f.platform]
     lifetime = [f for f in iface.functions if f.platform]
-    blocks = [_function(ctx, f) for f in bound] + ([_register_notifications(iface, lifetime)] if lifetime else [])
+    blocks = [_function(ctx, f) for f in iface.functions] + ([_register_notifications(iface, lifetime)] if lifetime else [])
     source = ['#include "ieos.h"', "", "using namespace godot;", "", *_blocks(blocks)]
-    declarations = [_declaration(f) for f in bound] + ([f"void {prefix}_register_notifications();"] if lifetime else [])
+    declarations = [_declaration(f) for f in iface.functions] + ([f"void {prefix}_register_notifications();"] if lifetime else [])
     files = {
         out_dir / f"{prefix}.cpp": _file(source),
         out_dir / f"{prefix}_methods.h": _file(declarations),
-        out_dir / f"{prefix}_bind_methods.h": _file([f"IEOS_BIND_METHOD({f.godot_name});" for f in bound]),
+        out_dir / f"{prefix}_bind_methods.h": _file([f"IEOS_BIND_METHOD({f.godot_name});" for f in iface.functions]),
         out_dir / f"{prefix}_bind_signals.h": _file([f"IEOS_BIND_SIGNAL({s});" for s in iface.signal_names]),
         out_dir / f"{prefix}_utils.h": _file(_blocks([*(_converter(iface, s) for s in iface.structs), *(_wrapper_converter(o) for o in iface.wrappers)])),
     }
