@@ -5,7 +5,7 @@ extends Node
 
 #region Signals
 
-## Emitted when the user logs in to Epic Game Services. If [member auto_connect_account] is false, this will also be emitted when the user logs in to Epic Account Services
+## Emitted when the user logs in to Epic Game Services. If [member auto_connect_account] is false, this will also be emitted when the user logs in to Epic Account Services. Not emitted when HAuth refreshes the login, see [signal login_refreshed]
 signal logged_in
 
 ## Emitted when the user logs out of Epic Game Services
@@ -31,6 +31,9 @@ signal logged_out_connect
 
 ## Related to Epic Game Services
 signal login_connect_error(result_code: EOS.Result)
+
+## Emitted when HAuth refreshed the Epic Game Services login before it expired, which happens about once an hour after a device id or Epic account login. The user stays logged in with the same ids; [signal logged_in] is not emitted again
+signal login_refreshed
 
 ## Emitted when the Epic Game Services login is about to expire and HAuth cannot refresh it itself.
 ## This happens when the user logged in with [method login_game_services_async] using external credentials (Steam, OpenID, Apple, ...).
@@ -498,8 +501,8 @@ func _logout_async() -> EOS.Result:
 	return ret
 
 
-func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: String = "") -> EOS.Result:
-	_log.debug("Logging into Epic Game Services (ConnectInterface)...")
+func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: String = "", p_refresh: bool = false) -> EOS.Result:
+	_log.debug("Refreshing the Epic Game Services login..." if p_refresh else "Logging into Epic Game Services (ConnectInterface)...")
 	_last_connect_login_opts = opts
 	var login_ret: Dictionary = await EOS.Connect.ConnectInterface.login(opts).completed
 	var login_res: EOS.Result = login_ret.result_code
@@ -517,6 +520,10 @@ func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: 
 
 	if login_ret.local_user_id:
 		product_user_id = login_ret.local_user_id
+
+	if p_refresh:
+		login_refreshed.emit()
+		return EOS.Result.Success
 
 	if p_display_name:
 		display_name = p_display_name
@@ -602,9 +609,9 @@ func _on_connect_interface_auth_expiration(_data: Dictionary) -> void:
 
 	var credential_type: EOS.ExternalCredentialType = _last_connect_login_opts.credentials.type
 	if credential_type == EOS.ExternalCredentialType.Epic:
-		_connect_account_async()
+		_connect_account_async(true)
 	elif credential_type == EOS.ExternalCredentialType.DeviceidAccessToken:
-		_login_game_services_async(_last_connect_login_opts)
+		_login_game_services_async(_last_connect_login_opts, "", true)
 	else:
 		connect_auth_expiring.emit()
 
@@ -615,7 +622,7 @@ func _on_auth_login_pending(ret: Dictionary) -> void:
 		pin_grant_requested.emit(ret.pin_grant_info)
 
 
-func _connect_account_async() -> EOS.Result:
+func _connect_account_async(p_refresh: bool = false) -> EOS.Result:
 	_log.debug("Connecting account to Epic Game Services...")
 
 	var auth_token_ret: Dictionary = EOS.Auth.AuthInterface.copy_user_auth_token(EOS.Auth.CopyUserAuthTokenOptions.new(), epic_account_id)
@@ -631,7 +638,7 @@ func _connect_account_async() -> EOS.Result:
 	login_options.credentials.type = EOS.ExternalCredentialType.Epic
 	login_options.credentials.token = token.access_token
 
-	return await _login_game_services_async(login_options)
+	return await _login_game_services_async(login_options, "", p_refresh)
 
 
 func _continue_login_async(continuance_token: EOSGContinuanceToken) -> EOS.Result:

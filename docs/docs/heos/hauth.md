@@ -247,7 +247,7 @@ Returns the external account the product user `p_product_user_id` most recently 
 signal logged_in
 ```
 
-Emitted when the user logs in to Epic Game Services. If [`auto_connect_account`](#auto_connect_account) is false, this will also be emitted when the user logs in to Epic Account Services
+Emitted when the user logs in to Epic Game Services. If [`auto_connect_account`](#auto_connect_account) is false, this will also be emitted when the user logs in to Epic Account Services. Not emitted when HAuth refreshes the login, see [`login_refreshed`](#login_refreshed)
 
 ### logged_out {#logged_out}
 
@@ -312,6 +312,14 @@ signal login_connect_error(result_code: EOS.Result)
 ```
 
 Related to Epic Game Services
+
+### login_refreshed {#login_refreshed}
+
+```gdscript
+signal login_refreshed
+```
+
+Emitted when HAuth refreshed the Epic Game Services login before it expired, which happens about once an hour after a device id or Epic account login. The user stays logged in with the same ids; [`logged_in`](#logged_in) is not emitted again
 
 ### connect_auth_expiring {#connect_auth_expiring}
 
