@@ -1,6 +1,8 @@
 # Presence
 
-The `HPresence` autoload sets what the local player's friends see next to their name and reads a friend's presence. Presence is part of Epic Account Services, so the player must log in with an Epic account (`HAuth.login_account_portal_async()`, `HAuth.login_devtool_async()`, ...). With an anonymous or device id login, `HAuth.has_epic_account()` is `false` and every call fails with `EOS.Result.InvalidUser`.
+The `HPresence` autoload sets what the local player's friends see next to their name and reads a friend's presence. Presence is part of Epic Account Services, so the player must log in with an Epic account (`HAuth.login_account_portal_async()`, `HAuth.login_devtool_async()`, ...). With an anonymous or device id login, `HAuth.has_epic_account()` is `false` and every call fails with `EOS.Result.InvalidUser`. [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) lists the features that need an Epic account.
+
+## Quick start
 
 ```gdscript
 await HPresence.set_status_async(EOS.Presence.Status.Online)
@@ -14,8 +16,17 @@ HPresence.presence_changed.connect(func(epic_account_id: String) -> void:
 )
 ```
 
+## Set and read presence
+
 - `set_status_async(status)`, `set_rich_text_async(text)`, `set_data_async(data)` and `remove_data_async(keys)` each change one part of the presence and leave the rest as it was. Data keys and values are stored as strings.
 - `get_presence_async(epic_account_id)` returns an `HPresenceInfo` (status, rich text, data, product and platform). Presence is shared between friends only, so reading someone who is not a friend fails. Pass `HAuth.epic_account_id` to read your own.
 - `presence_changed(epic_account_id)` is emitted when the local player's or a friend's presence changes.
 
+## When a call fails
+
 A failed call returns `false` or `null`, `HPresence.last_result` holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HPresence.set_status_async"`).
+
+## Reference
+
+- [HPresence](../heos/hpresence.md) and [HPresenceInfo](../heos/hpresenceinfo.md)
+- The [Presence](../api/presence.md) interface of the low-level API

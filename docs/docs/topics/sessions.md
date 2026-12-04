@@ -2,7 +2,7 @@
 
 A session advertises a game, often one on a dedicated server, so players can find and join it. The `HSessions` autoload creates, searches and joins sessions, and returns each one as an `HSession`. Use a lobby (`HLobbies`) instead when players gather and chat before a match; use a session when players find a game by its attributes and connect to its `host_address`.
 
-Set up the platform and log in first (see [Initialization](./initialization.md)). A dedicated server uses `HPlatform.is_server` and no login.
+Sessions work with any login, also an anonymous one (see [Which login a feature needs](../getting-started.md#which-login-a-feature-needs)). A dedicated server sets `HPlatform.is_server` and doesn't log in.
 
 ## Create a session
 
@@ -70,4 +70,11 @@ EOS doesn't tell other players when the owner updates a session. Call `session.r
 
 `session.invite_async(product_user_id)` invites a player. Their game gets `HSessions.session_invite_received(invite_id, target_user_id)` and joins with `HSessions.join_by_invite_async(invite_id, "Match")`, or looks at the session first with `HSessions.get_session_by_invite_id(invite_id)`. EOS doesn't send the notification to every player (a player signed in with `HAuth.login_anonymous_async()` didn't get it), so also call `HSessions.query_invites_async()` for the invite ids.
 
+## When a call fails
+
 A failed call returns `false`, `null` or an empty array, `last_result` on `HSessions` or the `HSession` holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HSession.start_async"`).
+
+## Reference
+
+- [HSessions](../heos/hsessions.md) and [HSession](../heos/hsession.md)
+- The [Sessions](../api/sessions.md) interface of the low-level API

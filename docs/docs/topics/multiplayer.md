@@ -22,7 +22,7 @@ The other settings are `eosg/multiplayer/enet_port` (default `7777`) and `eosg/m
 
 ## Host and join
 
-On EOS, set up the platform and log in first (see [Initialization](./initialization.md)). On ENet, call these right away.
+On EOS, set up the platform and log in first; any login works, also an anonymous one (see [Getting started](../getting-started.md)). On ENet, call these right away.
 
 ```gdscript
 extends Node
@@ -62,4 +62,33 @@ func greet(text: String) -> void:
 - `get_peer_user_id(peer_id)` returns the product user id on EOS and an empty string on ENet.
 - `lobby` is the `HLobby` on EOS and `null` on ENet.
 
-Every call that fails sets `HMultiplayer.last_result` to an `EOS.Result`.
+## P2P network settings
+
+Over EOS, players connect peer to peer: directly when their routers allow it, and through Epic's relay servers otherwise. The `HP2P` autoload reads and changes how, for the whole game. The defaults suit most games; change them before hosting or joining.
+
+```gdscript
+var nat_type := await HP2P.get_nat_type_async()
+print("NAT type: ", EOS.P2P.NATType.find_key(nat_type))
+
+HP2P.set_relay_control(EOS.P2P.RelayControl.ForceRelays)
+HP2P.set_port_range(7777, 10)
+```
+
+- `get_nat_type_async()` returns the local player's NAT type: `Open`, `Moderate`, `Strict` or `Unknown`. A player with a `Strict` NAT often needs a relay to connect.
+- `set_relay_control(relay_control)` picks when relays are used: `AllowRelays` (the default) when a direct connection fails, `ForceRelays` always, which hides the players' IP addresses from each other, or `NoRelays` never.
+- `set_port_range(port, max_additional_ports_to_try)` sets the UDP port P2P uses first and how many ports above it it tries, for players behind a firewall. `get_port_range()` returns it as an `HP2PPortRange`.
+- `set_packet_queue_size(incoming_bytes, outgoing_bytes)` caps the memory of the packets waiting to be sent or received, and `get_packet_queue_info()` returns their current sizes as an `HP2PPacketQueueInfo`.
+
+## When a call fails
+
+A failed call returns `false`, `HMultiplayer.last_result` (or `HP2P.last_result`) holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HMultiplayer.join_async"`). `join_failed` is also emitted when joining fails. Common results:
+
+- `EOS.Result.NoConnection` on ENet: the port was busy, or the host could not be reached.
+- `EOS.Result.InvalidUser` on EOS: no player is logged in.
+- `EOS.Result.TimedOut`: the host didn't answer within `HMultiplayer.join_timeout` seconds.
+
+## Reference
+
+- [HMultiplayer](../heos/hmultiplayer.md), [HP2P](../heos/hp2p.md), [HP2PPortRange](../heos/hp2pportrange.md) and [HP2PPacketQueueInfo](../heos/hp2ppacketqueueinfo.md)
+- [Lobbies](./lobbies.md), for the EOS lobby `HMultiplayer` creates (`HMultiplayer.lobby`)
+- The [P2P](../api/p2p.md) interface of the low-level API
