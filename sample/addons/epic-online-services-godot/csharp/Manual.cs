@@ -16,8 +16,6 @@ public static partial class Platform
 
         public static Result Shutdown() => (Result)Native.CallStatic("Platform", "PlatformInterface", "shutdown").AsInt64();
 
-        public static Data GetDesktopCrossplayStatusInfo() => new(Native.CallStatic("Platform", "PlatformInterface", "get_desktop_crossplay_status_info").AsGodotDictionary());
-
         public static Godot.Collections.Dictionary<string, long> GetNotificationIds() => Native.CallStatic("Platform", "PlatformInterface", "get_notification_ids").AsGodotDictionary<string, long>();
     }
 

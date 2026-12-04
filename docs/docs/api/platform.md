@@ -87,6 +87,23 @@ C#: `Platform.PlatformInterface.GetApplicationStatus` returns `long`.
 
 SDK: [EOS_Platform_GetApplicationStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-application-status)
 
+### get_desktop_crossplay_status
+
+```gdscript
+EOS.Platform.PlatformInterface.get_desktop_crossplay_status(options: GetDesktopCrossplayStatusOptions = new()) -> Dictionary
+```
+
+C#: `Platform.PlatformInterface.GetDesktopCrossplayStatus` returns `GetDesktopCrossplayStatusResult`.
+
+SDK: [EOS_Platform_GetDesktopCrossplayStatus](https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-desktop-crossplay-status)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `desktop_crossplay_status_info` | Dictionary (EOS_Platform_DesktopCrossplayStatusInfo) |
+
 ### get_network_status
 
 ```gdscript

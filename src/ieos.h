@@ -84,7 +84,6 @@ public:
     static void tick();
 
     bool platform_interface_create(Ref<RefCounted> options);
-    Dictionary platform_interface_get_desktop_crossplay_status_info();
     Dictionary platform_interface_get_notification_ids();
     int platform_interface_initialize(Ref<RefCounted> options);
     void platform_interface_release();

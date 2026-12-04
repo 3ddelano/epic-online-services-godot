@@ -163,25 +163,6 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
     return static_cast<int>(res);
 }
 
-Dictionary IEOS::platform_interface_get_desktop_crossplay_status_info() {
-    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
-    EOS_Platform_GetDesktopCrossplayStatusOptions options;
-    memset(&options, 0, sizeof(options));
-    options.ApiVersion = EOS_PLATFORM_GETDESKTOPCROSSPLAYSTATUS_API_LATEST;
-    EOS_Platform_DesktopCrossplayStatusInfo outDesktopCrossplayStatusInfo;
-    EOS_EResult result = EOS_Platform_GetDesktopCrossplayStatus(s_platformInterface, &options, &outDesktopCrossplayStatusInfo);
-
-    Dictionary dict;
-    dict["result_code"] = static_cast<int>(result);
-    Dictionary desktopCrossplayStatus = Dictionary();
-    if (result == EOS_EResult::EOS_Success) {
-        desktopCrossplayStatus["status"] = static_cast<int>(outDesktopCrossplayStatusInfo.Status);
-        desktopCrossplayStatus["service_init_result"] = static_cast<int>(outDesktopCrossplayStatusInfo.ServiceInitResult);
-    }
-    dict["desktop_crossplay_status"] = desktopCrossplayStatus;
-    return dict;
-}
-
 void IEOS::_keep_platform_notification(const String &p_signal, int p_notification_id) {
     if (p_notification_id != static_cast<int>(EOS_INVALID_NOTIFICATIONID)) {
         platform_notification_ids[p_signal] = p_notification_id;

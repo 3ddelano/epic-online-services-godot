@@ -287,6 +287,7 @@ class EOS.P2P.SetPortRangeOptions extends BaseClass
 class EOS.P2P.SetRelayControlOptions extends BaseClass
 class EOS.Platform extends RefCounted
 class EOS.Platform.CreateOptions extends BaseClass
+class EOS.Platform.GetDesktopCrossplayStatusOptions extends BaseClass
 class EOS.Platform.InitializeOptions extends BaseClass
 class EOS.Platform.PlatformInterface extends RefCounted
 class EOS.Platform.RTCOptions extends BaseClass
@@ -1776,7 +1777,7 @@ func IEOS.platform_interface_create(_unnamed_arg0: RefCounted) -> bool
 func IEOS.platform_interface_get_active_country_code(_unnamed_arg0: String) -> Dictionary
 func IEOS.platform_interface_get_active_locale_code(_unnamed_arg0: String) -> Dictionary
 func IEOS.platform_interface_get_application_status() -> int
-func IEOS.platform_interface_get_desktop_crossplay_status_info() -> Dictionary
+func IEOS.platform_interface_get_desktop_crossplay_status(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.platform_interface_get_network_status() -> int
 func IEOS.platform_interface_get_notification_ids() -> Dictionary
 func IEOS.platform_interface_get_override_country_code() -> Dictionary
@@ -2367,7 +2368,7 @@ static func EOS.Platform.PlatformInterface.create(options: RefCounted) -> bool
 static func EOS.Platform.PlatformInterface.get_active_country_code(local_user_id: String = null) -> Dictionary
 static func EOS.Platform.PlatformInterface.get_active_locale_code(local_user_id: String = null) -> Dictionary
 static func EOS.Platform.PlatformInterface.get_application_status() -> EOS.Platform.ApplicationStatus
-static func EOS.Platform.PlatformInterface.get_desktop_crossplay_status_info() -> Dictionary
+static func EOS.Platform.PlatformInterface.get_desktop_crossplay_status(options: RefCounted = null) -> Dictionary
 static func EOS.Platform.PlatformInterface.get_network_status() -> EOS.Platform.NetworkStatus
 static func EOS.Platform.PlatformInterface.get_notification_ids() -> Dictionary
 static func EOS.Platform.PlatformInterface.get_override_country_code() -> Dictionary

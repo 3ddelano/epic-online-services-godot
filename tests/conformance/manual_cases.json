@@ -7,7 +7,6 @@
   {"binding": "is_operation_complete", "path": ["is_operation_complete"], "args": ["int"], "expected": {"bool": true}},
   {"binding": "lobby_interface_get_rtc_room_name", "path": ["Lobby", "LobbyInterface", "get_rtc_room_name"], "options": ["Lobby", "GetRtcRoomNameOptions"], "args": [], "expected": {"dict": "InvalidState"}},
   {"binding": "platform_interface_create", "skip": "creates the platform this test runs without"},
-  {"binding": "platform_interface_get_desktop_crossplay_status_info", "path": ["Platform", "PlatformInterface", "get_desktop_crossplay_status_info"], "args": [], "expected": {"dict": "InvalidState"}},
   {"binding": "platform_interface_get_notification_ids", "path": ["Platform", "PlatformInterface", "get_notification_ids"], "args": [], "expected": {"type": "Dictionary"}},
   {"binding": "platform_interface_initialize", "skip": "initializes the SDK, which the sample does once per process"},
   {"binding": "platform_interface_release", "skip": "releases the platform this test runs without"},

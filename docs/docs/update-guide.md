@@ -8,6 +8,25 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Platform desktop crossplay status uses its SDK name
+
+`EOS.Platform.PlatformInterface.get_desktop_crossplay_status_info()` is now generated as `get_desktop_crossplay_status()`, named after `EOS_Platform_GetDesktopCrossplayStatus`. It takes an optional `EOS.Platform.GetDesktopCrossplayStatusOptions` and returns the status under `desktop_crossplay_status_info`, named after the SDK out parameter. The value holds `status` (`EOS.Platform.DesktopCrossplayStatus`) and `service_init_result` as before, and is `null` instead of an empty Dictionary when `result_code` is not `EOS.Result.Success`.
+
+```gdscript
+# Before
+var status = EOS.Platform.PlatformInterface.get_desktop_crossplay_status_info().desktop_crossplay_status.status
+
+# After
+var status = EOS.Platform.PlatformInterface.get_desktop_crossplay_status().desktop_crossplay_status_info.status
+```
+
+| Before | After |
+| --- | --- |
+| `EOS.Platform.PlatformInterface.get_desktop_crossplay_status_info()` | `EOS.Platform.PlatformInterface.get_desktop_crossplay_status(options: EOS.Platform.GetDesktopCrossplayStatusOptions)` |
+| `get_desktop_crossplay_status_info()`: `desktop_crossplay_status` | `get_desktop_crossplay_status()`: `desktop_crossplay_status_info` |
+| `IEOS.platform_interface_get_desktop_crossplay_status_info()` | `IEOS.platform_interface_get_desktop_crossplay_status(options)` |
+| C#: `EOSG.Platform.PlatformInterface.GetDesktopCrossplayStatusInfo()` returning `Data` | `GetDesktopCrossplayStatus(Platform.GetDesktopCrossplayStatusOptions? options = null)` returning `Platform.GetDesktopCrossplayStatusResult` |
+
 ### Handle class methods take Options and an explicit attribute type
 
 Methods of the `EOSG*` handle classes (`EOSGLobbyModification`, `EOSGLobbySearch`, `EOSGLobbyDetails`, `EOSGSessionModification`, `EOSGSessionSearch`, `EOSGSessionDetails`, `EOSGActiveSession`, `EOSGPresenceModification` and `EOSGTransaction`) now take one Options object, like the `EOS.<Interface>.<Interface>Interface` functions, instead of positional arguments. Each Options class is named after the handle and the SDK function, in the class of the interface that owns the handle (`EOS.Lobby.LobbyModificationAddAttributeOptions` for `EOS_LobbyModification_AddAttributeOptions`), and its fields are the old parameter names. `local_user_id` in `LobbySearchFindOptions` and `SessionSearchFindOptions` defaults to the signed-in user.

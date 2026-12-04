@@ -1057,6 +1057,11 @@ class Platform:
 
 		var rtc_options: RTCOptions = RTCOptions.new()
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-platform-get-desktop-crossplay-status-options]EOS_Platform_GetDesktopCrossplayStatusOptions[/url].
+	class GetDesktopCrossplayStatusOptions extends BaseClass:
+		func _init():
+			super._init("GetDesktopCrossplayStatusOptions")
+
 	class PlatformInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-check-for-launcher-and-restart]EOS_Platform_CheckForLauncherAndRestart[/url].
 		static func check_for_launcher_and_restart() -> Result:
@@ -1077,8 +1082,9 @@ class Platform:
 		static func get_application_status() -> ApplicationStatus:
 			return IEOS.platform_interface_get_application_status()
 
-		static func get_desktop_crossplay_status_info() -> Dictionary:
-			return IEOS.platform_interface_get_desktop_crossplay_status_info()
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-desktop-crossplay-status]EOS_Platform_GetDesktopCrossplayStatus[/url].
+		static func get_desktop_crossplay_status(options: GetDesktopCrossplayStatusOptions = GetDesktopCrossplayStatusOptions.new()) -> Dictionary:
+			return IEOS.platform_interface_get_desktop_crossplay_status(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-network-status]EOS_Platform_GetNetworkStatus[/url].
 		static func get_network_status() -> NetworkStatus:

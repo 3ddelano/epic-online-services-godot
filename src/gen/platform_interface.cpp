@@ -41,6 +41,22 @@ int IEOS::platform_interface_get_application_status() {
     return static_cast<int>(EOS_Platform_GetApplicationStatus(s_platformInterface));
 }
 
+Dictionary IEOS::platform_interface_get_desktop_crossplay_status(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
+    EOS_Platform_GetDesktopCrossplayStatusOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_PLATFORM_GETDESKTOPCROSSPLAYSTATUS_API_LATEST;
+
+    EOS_Platform_DesktopCrossplayStatusInfo outDesktopCrossplayStatusInfo;
+    memset(&outDesktopCrossplayStatusInfo, 0, sizeof(outDesktopCrossplayStatusInfo));
+    EOS_EResult res = EOS_Platform_GetDesktopCrossplayStatus(s_platformInterface, &options, &outDesktopCrossplayStatusInfo);
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["desktop_crossplay_status_info"] = res == EOS_EResult::EOS_Success ? eosg_platform_desktop_crossplay_status_info_to_dict(&outDesktopCrossplayStatusInfo) : Variant();
+    return ret;
+}
+
 int IEOS::platform_interface_get_network_status() {
     ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_ENetworkStatus::EOS_NS_Online));
     return static_cast<int>(EOS_Platform_GetNetworkStatus(s_platformInterface));

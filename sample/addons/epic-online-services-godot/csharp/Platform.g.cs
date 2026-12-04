@@ -56,6 +56,13 @@ public static partial class Platform
         KeepRoomsAlive = 1,
     }
 
+    public sealed class DesktopCrossplayStatusInfo : Data
+    {
+        public DesktopCrossplayStatusInfo(GDictionary raw) : base(raw) { }
+        public Platform.DesktopCrossplayStatus Status => GetEnum<Platform.DesktopCrossplayStatus>("status");
+        public int ServiceInitResult => GetInt("service_init_result");
+    }
+
     public sealed class GetActiveCountryCodeResult : Data
     {
         public GetActiveCountryCodeResult(GDictionary raw) : base(raw) { }
@@ -66,6 +73,18 @@ public static partial class Platform
     {
         public GetActiveLocaleCodeResult(GDictionary raw) : base(raw) { }
         public string LocaleCode => GetString("locale_code");
+    }
+
+    public sealed class GetDesktopCrossplayStatusOptions : Options
+    {
+        public GetDesktopCrossplayStatusOptions() : base("Platform", "GetDesktopCrossplayStatusOptions") { }
+        internal GetDesktopCrossplayStatusOptions(GodotObject native) : base(native) { }
+    }
+
+    public sealed class GetDesktopCrossplayStatusResult : Data
+    {
+        public GetDesktopCrossplayStatusResult(GDictionary raw) : base(raw) { }
+        public DesktopCrossplayStatusInfo? DesktopCrossplayStatusInfo => GetStruct("desktop_crossplay_status_info", d => new DesktopCrossplayStatusInfo(d));
     }
 
     public sealed class GetOverrideCountryCodeResult : Data
@@ -86,6 +105,7 @@ public static partial class Platform
         public static GetActiveCountryCodeResult GetActiveCountryCode(string? localUserId = null) => new GetActiveCountryCodeResult(Native.CallStatic("Platform", "PlatformInterface", "get_active_country_code", localUserId ?? Runtime.LocalEpicAccountId).AsGodotDictionary());
         public static GetActiveLocaleCodeResult GetActiveLocaleCode(string? localUserId = null) => new GetActiveLocaleCodeResult(Native.CallStatic("Platform", "PlatformInterface", "get_active_locale_code", localUserId ?? Runtime.LocalEpicAccountId).AsGodotDictionary());
         public static Platform.ApplicationStatus GetApplicationStatus() => (Platform.ApplicationStatus)Native.CallStatic("Platform", "PlatformInterface", "get_application_status").AsInt64();
+        public static GetDesktopCrossplayStatusResult GetDesktopCrossplayStatus(GetDesktopCrossplayStatusOptions? options = null) => new GetDesktopCrossplayStatusResult(Native.CallStatic("Platform", "PlatformInterface", "get_desktop_crossplay_status", (options ?? new GetDesktopCrossplayStatusOptions()).Native).AsGodotDictionary());
         public static Platform.NetworkStatus GetNetworkStatus() => (Platform.NetworkStatus)Native.CallStatic("Platform", "PlatformInterface", "get_network_status").AsInt64();
         public static GetOverrideCountryCodeResult GetOverrideCountryCode() => new GetOverrideCountryCodeResult(Native.CallStatic("Platform", "PlatformInterface", "get_override_country_code").AsGodotDictionary());
         public static GetOverrideLocaleCodeResult GetOverrideLocaleCode() => new GetOverrideLocaleCodeResult(Native.CallStatic("Platform", "PlatformInterface", "get_override_locale_code").AsGodotDictionary());

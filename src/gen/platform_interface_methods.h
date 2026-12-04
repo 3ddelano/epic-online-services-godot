@@ -3,6 +3,7 @@ int platform_interface_check_for_launcher_and_restart();
 Dictionary platform_interface_get_active_country_code(const String &local_user_id);
 Dictionary platform_interface_get_active_locale_code(const String &local_user_id);
 int platform_interface_get_application_status();
+Dictionary platform_interface_get_desktop_crossplay_status(Ref<RefCounted> options);
 int platform_interface_get_network_status();
 Dictionary platform_interface_get_override_country_code();
 Dictionary platform_interface_get_override_locale_code();
