@@ -90,6 +90,7 @@ if not desert.is_empty():
 - A search returns at most `HLobbies.max_search_results` lobbies (25). A search result has the lobby's settings, `attributes` and `available_slots`; join it to follow its members and changes.
 - A new lobby can take a few seconds to show up in searches, so search again after a short wait before you host your own.
 - `join_async(lobby)` joins a search result and returns a new `HLobby` for the joined lobby. `join_by_id_async(lobby_id)` joins without a search, when the lobby was created with `allow_join_by_id`.
+- `HLobbies.get_joined_lobbies()` returns the lobbies the player created or joined and is still in, and `HLobbies.get_lobby(lobby_id)` one of them, as the same `HLobby` objects the calls returned. A lobby is dropped from them when it emits `left`.
 - Joined lobbies show in the player's Epic presence when `HLobbies.presence_enabled` is `true` and the player has an Epic account. Such a player can be in only one presence lobby at a time; set `HLobbies.presence_enabled = false` to join more. A player without an Epic account never gets presence, so they can be in several lobbies.
 
 ## Invites
