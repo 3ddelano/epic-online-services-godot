@@ -23,7 +23,7 @@ These names still work and forward to the new ones, so existing games keep runni
 
 ### HSessions returns `HSession` objects
 
-`HSessions` passed the SDK handles (`EOSGSessionModification`, `EOSGSessionDetails`, `EOSGActiveSession`) through and could not start, end, leave or destroy a session or register players. It now works like `HLobbies`: sessions are `HSession` objects with their info, attributes, `update_async()`, `start_async()`, `end_async()`, `register_players_async()`, `unregister_players_async()`, `invite_async()`, `refresh_async()`, `leave_async()`, `destroy_async()` and the `updated` and `left` signals. Searches return an `Array[HSession]`, empty when nothing matches or the search failed. See [Sessions](/docs/topics/sessions).
+`HSessions` passed the SDK handles (`EOSGSessionModification`, `EOSGSessionDetails`, `EOSGActiveSession`) through and could not start, end, leave or destroy a session or register players. It now works like `HLobbies`: sessions are `HSession` objects with their info, attributes, `update_async()`, `start_async()`, `end_async()`, `register_players_async()`, `unregister_players_async()`, `invite_async()`, `refresh_async()`, `leave_async()`, `destroy_async()` and the `updated` and `left(reason: HSession.LeaveReason)` signals. Searches return an `Array[HSession]`, empty when nothing matches or the search failed. See [Sessions](/docs/topics/sessions).
 
 ```gdscript
 # Before

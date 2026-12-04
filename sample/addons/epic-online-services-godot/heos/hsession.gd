@@ -9,8 +9,22 @@ extends BaseClass
 ## EOS doesn't tell other players when the owner changes a session, so call [method refresh_async] to see the owner's changes.
 signal updated
 
-## Emitted when the local player is no longer in the session: after [method leave_async] or [method destroy_async], or when the Epic overlay asks to leave it.
-signal left
+## Emitted once when the local player is no longer in the session, with the [enum LeaveReason]: after [method leave_async] or [method destroy_async], or when the social overlay asks to leave it.[br]
+## EOS doesn't tell other players when the owner destroys the session: for them [method refresh_async] returns [code]false[/code].
+signal left(reason: LeaveReason)
+
+#endregion
+
+
+#region Enums
+
+## Why the local player is no longer in the session. See [signal left].
+enum LeaveReason {
+	## The local player left with [method leave_async], or from the social overlay, and doesn't own the session.
+	LEFT,
+	## The local player destroyed the session with [method destroy_async], or the owner left it with [method leave_async], which destroys it.
+	DESTROYED,
+}
 
 #endregion
 
@@ -254,7 +268,8 @@ func refresh_async() -> bool:
 ## Leave the session. For the owner this destroys it, the same as [method destroy_async].[br]
 ## Returns [code]true[/code] if it worked
 func leave_async() -> bool:
-	return HUtil._report_result(self, "HSession.leave_async", await _destroy_async())
+	var reason := LeaveReason.DESTROYED if is_owner() else LeaveReason.LEFT
+	return HUtil._report_result(self, "HSession.leave_async", await _destroy_async(reason))
 
 
 ## Destroy the session for every player. Only the owner can destroy it; other players use [method leave_async].[br]
@@ -262,7 +277,7 @@ func leave_async() -> bool:
 func destroy_async() -> bool:
 	if is_active() and not is_owner():
 		return HUtil._report_result(self, "HSession.destroy_async", EOS.Result.SessionsNoPermission)
-	return HUtil._report_result(self, "HSession.destroy_async", await _destroy_async())
+	return HUtil._report_result(self, "HSession.destroy_async", await _destroy_async(LeaveReason.DESTROYED))
 
 #endregion
 
@@ -427,7 +442,7 @@ func _update_async() -> EOS.Result:
 	return EOS.Result.Success
 
 
-func _destroy_async() -> EOS.Result:
+func _destroy_async(reason: LeaveReason) -> EOS.Result:
 	if not is_active():
 		return EOS.Result.InvalidState
 	_log.debug("Destroying session: session_name=%s" % session_name)
@@ -440,7 +455,7 @@ func _destroy_async() -> EOS.Result:
 	session_name = ""
 	state = EOS.Sessions.OnlineSessionState.NoSession
 	registered_players.clear()
-	left.emit()
+	left.emit(reason)
 	return EOS.Result.Success
 
 

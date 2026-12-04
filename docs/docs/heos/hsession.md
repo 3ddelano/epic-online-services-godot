@@ -282,7 +282,23 @@ Emitted when the session's info, attributes or registered players change after a
 ### left {#left}
 
 ```gdscript
-signal left
+signal left(reason: LeaveReason)
 ```
 
-Emitted when the local player is no longer in the session: after [`leave_async()`](#leave_async) or [`destroy_async()`](#destroy_async), or when the Epic overlay asks to leave it.
+Emitted once when the local player is no longer in the session, with the [`LeaveReason`](#LeaveReason): after [`leave_async()`](#leave_async) or [`destroy_async()`](#destroy_async), or when the social overlay asks to leave it.<br /> EOS doesn't tell other players when the owner destroys the session: for them [`refresh_async()`](#refresh_async) returns `false`.
+
+## Enumerations
+
+### LeaveReason {#LeaveReason}
+
+```gdscript
+enum LeaveReason {
+	LEFT,
+	DESTROYED,
+}
+```
+
+Why the local player is no longer in the session. See [`left`](#left).
+
+- `LEFT` = `0`: The local player left with [`leave_async()`](#leave_async), or from the social overlay, and doesn't own the session.
+- `DESTROYED` = `1`: The local player destroyed the session with [`destroy_async()`](#destroy_async), or the owner left it with [`leave_async()`](#leave_async), which destroys it.

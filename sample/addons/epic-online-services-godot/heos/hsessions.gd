@@ -367,7 +367,7 @@ func _track(session: HSession) -> void:
 	session.left.connect(_on_session_left.bind(session.session_name, weakref(session)))
 
 
-func _on_session_left(session_name: String, session_ref: WeakRef) -> void:
+func _on_session_left(_reason: HSession.LeaveReason, session_name: String, session_ref: WeakRef) -> void:
 	if _sessions.get(session_name) == session_ref.get_ref():
 		_sessions.erase(session_name)
 
