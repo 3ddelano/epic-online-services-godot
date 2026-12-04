@@ -5,10 +5,13 @@ extends BaseClass
 
 #region Signals
 
-## Emitted when anything about the lobby changes. Except when kicked or lobby is destroyed. Connect to kicked_from_lobby for the latter.
+## Emitted when anything about the lobby changes, except when the local user stops being in it: see [signal left] for that.
 signal lobby_updated
 
-## Emitted when the current user is kicked from lobby or the lobby was destroyed
+## Emitted once when the local user stops being in the lobby, with the [enum LeaveReason]: after [method leave_async] or [method destroy_async], when the owner kicks them, the lobby is closed, or the connection to it is lost. [member lobby_id] is already empty when it is emitted
+signal left(reason: LeaveReason)
+
+## Deprecated: use [signal left] instead. Emitted when the local user is kicked, the lobby is closed or destroyed, or the connection to it is lost
 signal kicked_from_lobby
 
 ## Emitted when another member is promoted to the lobby owner. Use get_owner to get the new owner
@@ -18,6 +21,23 @@ signal lobby_owner_changed
 ## [param data] is the raw bytes sent with [method rtc_send_data_raw] (use [method @GlobalScope.bytes_to_var] for [method rtc_send_data]),
 ## and [param participant_id] is the product user id of the member who sent it.
 signal rtc_data_received(data: PackedByteArray, participant_id: String)
+
+#endregion
+
+
+#region Enums
+
+## Why the local user stopped being in the lobby. See [signal left].
+enum LeaveReason {
+	## The local user left with [method leave_async], or from the social overlay.
+	LEFT,
+	## The lobby owner kicked the local user.
+	KICKED,
+	## The lobby was destroyed, by the local user with [method destroy_async] or by its owner.
+	DESTROYED,
+	## The local user lost its connection to the lobby.
+	DISCONNECTED,
+}
 
 #endregion
 
@@ -55,6 +75,13 @@ var allowed_platform_ids: Array
 
 
 #region Private vars
+
+const _LEAVE_REASONS: Dictionary = {
+	EOS.Lobby.LobbyMemberStatus.Left: LeaveReason.LEFT,
+	EOS.Lobby.LobbyMemberStatus.Kicked: LeaveReason.KICKED,
+	EOS.Lobby.LobbyMemberStatus.Closed: LeaveReason.DESTROYED,
+	EOS.Lobby.LobbyMemberStatus.Disconnected: LeaveReason.DISCONNECTED,
+}
 
 var _log := HLog.logger("HLobby")
 
@@ -343,6 +370,7 @@ func _leave_async() -> EOS.Result:
 	_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
 	lobby_id = ""
 	_disconnect_from_signals()
+	left.emit(LeaveReason.LEFT)
 	return EOS.Result.Success
 
 
@@ -366,6 +394,7 @@ func _destroy_async() -> EOS.Result:
 	lobby_id = ""
 	_disconnect_from_signals()
 	kicked_from_lobby.emit()
+	left.emit(LeaveReason.DESTROYED)
 	return EOS.Result.Success
 
 
@@ -646,19 +675,18 @@ func _on_lobby_member_status_received(data: Dictionary) -> void:
 
 	_log.verbose("Got lobby member status: member_id=%s, status=%s" % [member_id, EOS.Lobby.LobbyMemberStatus.find_key(status)])
 
-	var update_lobby := true
-	if HAuth.product_user_id == data.target_user_id:
-		if status == EOS.Lobby.LobbyMemberStatus.Closed or status == EOS.Lobby.LobbyMemberStatus.Kicked or status == EOS.Lobby.LobbyMemberStatus.Disconnected:
-			_log.debug("Kicked from lobby: lobby_id=%s" % lobby_id)
-			lobby_id = ""
-			_disconnect_from_signals()
+	if HAuth.product_user_id == data.target_user_id and _LEAVE_REASONS.has(status):
+		_log.debug("Not in lobby anymore: lobby_id=%s, status=%s" % [lobby_id, EOS.Lobby.LobbyMemberStatus.find_key(status)])
+		lobby_id = ""
+		_disconnect_from_signals()
+		if status != EOS.Lobby.LobbyMemberStatus.Left:
 			kicked_from_lobby.emit()
-			update_lobby = false
+		left.emit(_LEAVE_REASONS[status])
+		return
 
-	if update_lobby:
-		_copy_lobby_data()
-		lobby_updated.emit()
-	
+	_copy_lobby_data()
+	lobby_updated.emit()
+
 	if status == EOS.Lobby.LobbyMemberStatus.Promoted:
 		_log.debug("Lobby owner changed: lobby_id=%s" % lobby_id)
 		lobby_owner_changed.emit()

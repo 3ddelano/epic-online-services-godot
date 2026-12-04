@@ -21,13 +21,21 @@ Result of the last call on HAchievements that talked to EOS: `EOS.Result.Success
 
 ## Methods
 
+### get_achievement_definitions_async {#get_achievement_definitions_async}
+
+```gdscript
+func get_achievement_definitions_async() -> Array[HAchievementData]
+```
+
+Returns the definitions of all the achievements in the game as an `Array` of [`HAchievementData`](./hachievementdata.md), or an empty `Array` on failure
+
 ### get_all_achievements_async {#get_all_achievements_async}
 
 ```gdscript
 func get_all_achievements_async() -> Array[HAchievementData]
 ```
 
-Returns an `Array` of [`HAchievementData`](./hachievementdata.md) representing all the achievements in the game
+Deprecated: use [`get_achievement_definitions_async()`](#get_achievement_definitions_async) instead.
 
 ### get_player_achievements_async {#get_player_achievements_async}
 
@@ -35,7 +43,7 @@ Returns an `Array` of [`HAchievementData`](./hachievementdata.md) representing a
 func get_player_achievements_async() -> Array[HAchievementData]
 ```
 
-Returns an `Array` of [`HAchievementData`](./hachievementdata.md) representing all the player's achievements. Queries the achievement definitions first when [`get_all_achievements_async()`](#get_all_achievements_async) wasn't called yet, so each result has its locked and unlocked texts, [`HAchievementData.is_hidden`](./hachievementdata.md#is_hidden) and the stat thresholds
+Returns an `Array` of [`HAchievementData`](./hachievementdata.md) representing all the player's achievements. Queries the achievement definitions first when [`get_achievement_definitions_async()`](#get_achievement_definitions_async) wasn't called yet, so each result has its locked and unlocked texts, [`HAchievementData.is_hidden`](./hachievementdata.md#is_hidden) and the stat thresholds
 
 ### unlock_achievement_async {#unlock_achievement_async}
 
