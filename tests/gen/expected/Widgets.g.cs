@@ -64,7 +64,7 @@ public static partial class Widgets
     public sealed class CopyWidgetByIndexResult : Data
     {
         public CopyWidgetByIndexResult(GDictionary raw) : base(raw) { }
-        public Widget? Widget => GetStruct("widget", d => new Widget(d));
+        public Widget? WidgetInfo => GetStruct("widget_info", d => new Widget(d));
     }
 
     public sealed class CopyWidgetDetailsHandleOptions : Options

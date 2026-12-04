@@ -44,7 +44,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `presence_info` | Dictionary (EOS_Presence_Info) |
+| `presence` | Dictionary (EOS_Presence_Info) |
 
 ### create_presence_modification
 

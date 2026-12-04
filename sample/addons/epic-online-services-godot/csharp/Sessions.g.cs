@@ -431,7 +431,7 @@ public static partial class Sessions
     public sealed class ActiveSessionCopyInfoResult : Data
     {
         public ActiveSessionCopyInfoResult(GDictionary raw) : base(raw) { }
-        public ActiveSessionInfo? Info => GetStruct("info", d => new ActiveSessionInfo(d));
+        public ActiveSessionInfo? ActiveSessionInfo => GetStruct("active_session_info", d => new ActiveSessionInfo(d));
     }
 
     public sealed class ActiveSession : Handle
@@ -445,19 +445,19 @@ public static partial class Sessions
     public sealed class SessionDetailsCopyInfoResult : Data
     {
         public SessionDetailsCopyInfoResult(GDictionary raw) : base(raw) { }
-        public SessionDetailsInfo? Info => GetStruct("info", d => new SessionDetailsInfo(d));
+        public SessionDetailsInfo? SessionInfo => GetStruct("session_info", d => new SessionDetailsInfo(d));
     }
 
     public sealed class SessionDetailsCopySessionAttributeByIndexResult : Data
     {
         public SessionDetailsCopySessionAttributeByIndexResult(GDictionary raw) : base(raw) { }
-        public SessionDetailsAttribute? Attribute => GetStruct("attribute", d => new SessionDetailsAttribute(d));
+        public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
     }
 
     public sealed class SessionDetailsCopySessionAttributeByKeyResult : Data
     {
         public SessionDetailsCopySessionAttributeByKeyResult(GDictionary raw) : base(raw) { }
-        public SessionDetailsAttribute? Attribute => GetStruct("attribute", d => new SessionDetailsAttribute(d));
+        public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
     }
 
     public sealed class SessionDetails : Handle

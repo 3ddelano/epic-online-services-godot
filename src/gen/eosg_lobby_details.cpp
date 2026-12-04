@@ -62,7 +62,7 @@ Dictionary EOSGLobbyDetails::copy_info() {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["lobby_details"] = eosg_lobby_lobby_details_info_to_dict_and_release(outLobbyDetailsInfo);
+    ret["lobby_details_info"] = eosg_lobby_lobby_details_info_to_dict_and_release(outLobbyDetailsInfo);
     return ret;
 }
 
@@ -119,7 +119,7 @@ Dictionary EOSGLobbyDetails::copy_member_info(const String &p_target_user_id) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["member_info"] = eosg_lobby_lobby_details_member_info_to_dict_and_release(outLobbyDetailsMemberInfo);
+    ret["lobby_details_member_info"] = eosg_lobby_lobby_details_member_info_to_dict_and_release(outLobbyDetailsMemberInfo);
     return ret;
 }
 

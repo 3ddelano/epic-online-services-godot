@@ -381,7 +381,7 @@ func _init_from_details(lobby_details: EOSGLobbyDetails):
 		_log.error("Failed to copy lobby info: result_code=%s" % EOS.result_str(copy_ret))
 		return
 
-	var details: Dictionary = copy_ret.lobby_details
+	var details: Dictionary = copy_ret.lobby_details_info
 
 	HLog._check_diff_and_set(self, "lobby_id", details.lobby_id)
 	HLog._check_diff_and_set(self, "owner_product_user_id", details.lobby_owner_user_id)

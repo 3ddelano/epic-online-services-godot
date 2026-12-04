@@ -33,7 +33,7 @@ GetConnectString = {}
 GetInviteCount = {}
 GetInviteIdByIndex = {}
 HardMuteMember = {}
-IsRTCRoomConnected = { key = "is_connected" }
+IsRTCRoomConnected = {}
 JoinLobby = { optional = ["LocalRTCOptions"] }
 JoinLobbyById = { optional = ["LocalRTCOptions"] }
 JoinRTCRoom = { optional = ["LocalRTCOptions"] }
@@ -51,10 +51,10 @@ UpdateLobbyModification = {}
 [handles.EOS_HLobbyDetails.functions]
 CopyAttributeByIndex = {}
 CopyAttributeByKey = {}
-CopyInfo = { key = "lobby_details" }
+CopyInfo = {}
 CopyMemberAttributeByIndex = {}
 CopyMemberAttributeByKey = {}
-CopyMemberInfo = { key = "member_info" }
+CopyMemberInfo = {}
 GetAttributeCount = {}
 GetLobbyOwner = {}
 GetMemberAttributeCount = {}

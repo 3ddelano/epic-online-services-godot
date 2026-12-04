@@ -18,7 +18,7 @@ Dictionary IEOS::mods_interface_copy_mod_info(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["mods"] = eosg_mods_mod_info_to_dict_and_release(outEnumeratedMods);
+    ret["enumerated_mods"] = eosg_mods_mod_info_to_dict_and_release(outEnumeratedMods);
     return ret;
 }
 

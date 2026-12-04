@@ -40,14 +40,14 @@ UpdateSession = {}
 UpdateSessionModification = {}
 
 [handles.EOS_HActiveSession.functions]
-CopyInfo = { key = "info" }
+CopyInfo = {}
 GetRegisteredPlayerByIndex = {}
 GetRegisteredPlayerCount = {}
 
 [handles.EOS_HSessionDetails.functions]
-CopyInfo = { key = "info" }
-CopySessionAttributeByIndex = { key = "attribute" }
-CopySessionAttributeByKey = { key = "attribute" }
+CopyInfo = {}
+CopySessionAttributeByIndex = {}
+CopySessionAttributeByKey = {}
 GetSessionAttributeCount = {}
 
 [handles.EOS_HSessionModification.functions]

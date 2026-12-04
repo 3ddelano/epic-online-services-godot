@@ -3,7 +3,7 @@ handle = "s_modsInterface"
 enums = ["EOS_EModEnumerationType"]
 
 [functions]
-CopyModInfo = { key = "mods" }
+CopyModInfo = {}
 EnumerateMods = {}
 InstallMod = {}
 UninstallMod = {}

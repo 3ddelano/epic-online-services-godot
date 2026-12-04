@@ -208,7 +208,7 @@ Dictionary IEOS::ecom_interface_copy_last_redeemed_entitlement_by_index(Ref<RefC
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["entitlement_id"] = EOSG_GET_STRING(outRedeemedEntitlementId);
+    ret["redeemed_entitlement_id"] = EOSG_GET_STRING(outRedeemedEntitlementId);
     return ret;
 }
 

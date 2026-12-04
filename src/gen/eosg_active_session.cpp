@@ -20,7 +20,7 @@ Dictionary EOSGActiveSession::copy_info() {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["info"] = eosg_sessions_active_session_info_to_dict_and_release(outActiveSessionInfo);
+    ret["active_session_info"] = eosg_sessions_active_session_info_to_dict_and_release(outActiveSessionInfo);
     return ret;
 }
 

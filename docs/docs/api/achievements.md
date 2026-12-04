@@ -35,7 +35,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `definition_v2` | Dictionary (EOS_Achievements_DefinitionV2) |
+| `definition` | Dictionary (EOS_Achievements_DefinitionV2) |
 
 ### copy_achievement_definition_v2_by_index
 
@@ -58,7 +58,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `definition_v2` | Dictionary (EOS_Achievements_DefinitionV2) |
+| `definition` | Dictionary (EOS_Achievements_DefinitionV2) |
 
 ### copy_player_achievement_by_achievement_id
 
@@ -83,7 +83,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `player_achievement` | Dictionary (EOS_Achievements_PlayerAchievement) |
+| `achievement` | Dictionary (EOS_Achievements_PlayerAchievement) |
 
 ### copy_player_achievement_by_index
 
@@ -108,7 +108,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `player_achievement` | Dictionary (EOS_Achievements_PlayerAchievement) |
+| `achievement` | Dictionary (EOS_Achievements_PlayerAchievement) |
 
 ### get_achievement_definition_count
 

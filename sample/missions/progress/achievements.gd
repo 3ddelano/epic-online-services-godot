@@ -59,7 +59,7 @@ func _load_definitions() -> void:
 		copy_opts.achievement_index = i
 		var copy_ret := EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(copy_opts)
 		if EOS.is_success(copy_ret):
-			definitions.append(copy_ret.definition_v2)
+			definitions.append(copy_ret.definition)
 	#endregion
 	if not ok(ret):
 		failed("definitions", ret)
@@ -87,7 +87,7 @@ func _load_progress() -> void:
 		copy_opts.achievement_index = i
 		var copy_ret := EOS.Achievements.AchievementsInterface.copy_player_achievement_by_index(copy_opts)
 		if EOS.is_success(copy_ret):
-			progress.append(copy_ret.player_achievement)
+			progress.append(copy_ret.achievement)
 	#endregion
 	if not ok(ret):
 		failed("player", ret)

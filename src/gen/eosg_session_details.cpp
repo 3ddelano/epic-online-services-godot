@@ -21,7 +21,7 @@ Dictionary EOSGSessionDetails::copy_info() {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["info"] = eosg_sessions_session_details_info_to_dict_and_release(outSessionInfo);
+    ret["session_info"] = eosg_sessions_session_details_info_to_dict_and_release(outSessionInfo);
     return ret;
 }
 
@@ -37,7 +37,7 @@ Dictionary EOSGSessionDetails::copy_session_attribute_by_index(int p_attr_index)
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["attribute"] = eosg_sessions_session_details_attribute_to_dict_and_release(outSessionAttribute);
+    ret["session_attribute"] = eosg_sessions_session_details_attribute_to_dict_and_release(outSessionAttribute);
     return ret;
 }
 
@@ -55,7 +55,7 @@ Dictionary EOSGSessionDetails::copy_session_attribute_by_key(const String &p_att
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["attribute"] = eosg_sessions_session_details_attribute_to_dict_and_release(outSessionAttribute);
+    ret["session_attribute"] = eosg_sessions_session_details_attribute_to_dict_and_release(outSessionAttribute);
     return ret;
 }
 

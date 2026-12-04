@@ -95,7 +95,7 @@ func _read(target: String) -> Dictionary:
 	var ret: Dictionary = await track(EOS.Presence.PresenceInterface.query_presence(query), "query_presence").completed
 	var copy := EOS.Presence.CopyPresenceOptions.new()
 	copy.target_user_id = target
-	var presence = EOS.Presence.PresenceInterface.copy_presence(copy).get("presence_info")
+	var presence = EOS.Presence.PresenceInterface.copy_presence(copy).get("presence")
 	#endregion
 	if not ok(ret):
 		return {error = result_text(ret)}

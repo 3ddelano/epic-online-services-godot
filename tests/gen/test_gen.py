@@ -100,6 +100,10 @@ class SpecErrorTest(unittest.TestCase):
         function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "GetWidgetName")
         self.assertEqual((function.out.c_type, function.out.key), ("EOS_WIDGETS_WIDGETNAME_MAX_LENGTH", "widget_name"))
 
+    def test_copy_key_comes_from_the_out_parameter(self):
+        function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "CopyWidgetByIndex")
+        self.assertEqual(function.out.key, "widget_info")
+
     def test_api_version_comes_from_the_apiversion_comment(self):
         function = next(f for f in self._load("GetWidgetCount = {}", "GetWidgetCount = {}").functions if f.name == "GetWidgetCount")
         self.assertEqual(function.api_version, "EOS_WIDGETS_COUNTWIDGETS_API_LATEST")

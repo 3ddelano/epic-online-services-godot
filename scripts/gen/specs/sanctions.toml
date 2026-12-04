@@ -2,7 +2,7 @@ name = "Sanctions"
 enums = ["EOS_ESanctionAppealReason"]
 
 [functions]
-CopyPlayerSanctionByIndex = { local_user_defaults = ["TargetUserId"], key = "sanction" }
+CopyPlayerSanctionByIndex = { local_user_defaults = ["TargetUserId"] }
 CreatePlayerSanctionAppeal = {}
 GetPlayerSanctionCount = { local_user_defaults = ["TargetUserId"] }
 QueryActivePlayerSanctions = { local_user_defaults = ["TargetUserId"] }

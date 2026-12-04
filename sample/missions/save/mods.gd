@@ -56,7 +56,7 @@ func _list(step_id: String, type: EOS.Mods.ModEnumerationType, target: DataTable
 		failed(step_id, "Failed: %s. %s" % [result_text(ret), EGS_HINT])
 		return
 	target.clear()
-	var mods: Array = info.get("mods", {}).get("mods", []) if info.get("mods") is Dictionary else []
+	var mods: Array = info.get("enumerated_mods", {}).get("mods", []) if info.get("enumerated_mods") is Dictionary else []
 	for m in mods:
 		target.add_row([m.title, m.version])
 	done(step_id, "%d mod%s." % [mods.size(), "" if mods.size() == 1 else "s"])

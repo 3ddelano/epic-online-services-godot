@@ -5,10 +5,10 @@ enums = ["EOS_ELeaderboardAggregation"]
 [functions]
 CopyLeaderboardDefinitionByIndex = {}
 CopyLeaderboardDefinitionByLeaderboardId = {}
-CopyLeaderboardRecordByIndex = { key = "record" }
-CopyLeaderboardRecordByUserId = { key = "record" }
-CopyLeaderboardUserScoreByIndex = { key = "user_score" }
-CopyLeaderboardUserScoreByUserId = { key = "user_score" }
+CopyLeaderboardRecordByIndex = {}
+CopyLeaderboardRecordByUserId = {}
+CopyLeaderboardUserScoreByIndex = {}
+CopyLeaderboardUserScoreByUserId = {}
 GetLeaderboardDefinitionCount = {}
 GetLeaderboardRecordCount = {}
 GetLeaderboardUserScoreCount = {}

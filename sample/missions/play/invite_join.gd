@@ -171,7 +171,7 @@ func _accept_if_ours(invite_id: String) -> void:
 	var copy_ret := EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(copy_opts)
 	if not ok(copy_ret):
 		return
-	var info: Dictionary = copy_ret.lobby_details.copy_info().lobby_details
+	var info: Dictionary = copy_ret.lobby_details.copy_info().lobby_details_info
 	if info.bucket_id != BUCKET:
 		return
 	_invite_id = invite_id

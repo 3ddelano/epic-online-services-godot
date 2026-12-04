@@ -3,8 +3,8 @@ prefix = "playerdatastorage"
 manual = ["ReadFile", "WriteFile"]
 
 [functions]
-CopyFileMetadataAtIndex = { key = "metadata" }
-CopyFileMetadataByFilename = { key = "metadata" }
+CopyFileMetadataAtIndex = {}
+CopyFileMetadataByFilename = {}
 DeleteCache = {}
 DeleteFile = {}
 DuplicateFile = {}

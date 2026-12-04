@@ -54,7 +54,7 @@ func _login_as_client(devusername: String):
 		_log("No session found within %s seconds" % SESSION_SEARCH_TIMEOUT_SEC)
 		return
 	
-	var session_info = session_details.copy_info().info
+	var session_info = session_details.copy_info().session_info
 	_log("Joining session: %s" % session_info)
 	
 	var join_success := await HSessions.join_async(session_details, "Party")

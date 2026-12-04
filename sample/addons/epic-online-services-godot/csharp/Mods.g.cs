@@ -32,7 +32,7 @@ public static partial class Mods
     public sealed class CopyModInfoResult : Data
     {
         public CopyModInfoResult(GDictionary raw) : base(raw) { }
-        public ModInfo? Mods => GetStruct("mods", d => new ModInfo(d));
+        public ModInfo? EnumeratedMods => GetStruct("enumerated_mods", d => new ModInfo(d));
     }
 
     public sealed class EnumerateModsOptions : Options

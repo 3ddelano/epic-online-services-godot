@@ -41,7 +41,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `mods` | Dictionary (EOS_Mods_ModInfo) |
+| `enumerated_mods` | Dictionary (EOS_Mods_ModInfo) |
 
 ### enumerate_mods
 

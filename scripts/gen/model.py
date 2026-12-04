@@ -633,6 +633,14 @@ def _union_option(field, by_name, enums, struct_name):
     return OptionField(field.name, "union", snake(field.name), None, None, None, tag=tag.name, union=tuple(members))
 
 
+def _out_key(name):
+    return snake(re.sub(r"^b?Out", "", name))
+
+
+def _buffer_key(name, buffer):
+    return snake(re.sub(r"By\w+$", "", name.removeprefix("Get"))) if buffer.name == "OutBuffer" else _out_key(buffer.name)
+
+
 def _handle_output(sdk, snake_name, c_type, var, key=None):
     wrapper = wrapper_class(sdk, c_type)
     short = snake(wrapper.removeprefix("EOSG"))
@@ -766,9 +774,6 @@ class _Structs:
         model = self.models[full_name]
         return model.release_converter if release else model.converter
 
-    def name(self, full_name):
-        return self.models[full_name].name
-
     def _model(self, full_name):
         sdk, iface_name = self.sdk, self.iface_name
         prefix = f"EOS_{iface_name}_"
@@ -878,7 +883,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         kind = "bool"
     elif declaration.result == "EOS_EResult" and _is_buffer(params[2:]):
         kind = "buffer"
-        key = key or snake(re.sub(r"By\w+$", "", name.removeprefix("Get")))
+        key = key or _buffer_key(name, params[2])
         buffer_length = _buffer_length(sdk, owner.eos_prefix, declaration, name, buffer_length, where)
         out = Output(None, lower_first(params[2].name), key, c_type=buffer_length, length_type=params[3].type[:-1])
     elif declaration.result == "EOS_EResult" and len(params) == 3 and wrapper_class(sdk, params[2].type[:-1]):
@@ -892,7 +897,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         kind = "copy"
         struct_name = params[-1].type[:-2]
         converter = structs.use(struct_name, release=True)
-        out = Output(struct_name, lower_first(params[-1].name), key or snake(structs.name(struct_name)), converter=converter)
+        out = Output(struct_name, lower_first(params[-1].name), key or _out_key(params[-1].name), converter=converter)
         extra_args = [Arg(snake(p.name), SCALARS[p.type], "local_user" if p.name == LOCAL_USER else None) for p in params[2:-1]]
         extra_args = [a if all(b.default for b in extra_args[i:]) else replace(a, default=None) for i, a in enumerate(extra_args)]
     elif (declaration.result == "EOS_EResult" and len(params) == 3 and params[2].type.endswith("*")
@@ -900,7 +905,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         kind = "fill"
         struct_name = params[2].type[:-1]
         converter = structs.use(struct_name, release=False, fill=True)
-        out = Output(struct_name, lower_first(params[2].name), key or snake(structs.name(struct_name)), converter=converter,
+        out = Output(struct_name, lower_first(params[2].name), key or _out_key(params[2].name), converter=converter,
                      api_version=structs.api_version(struct_name))
     elif declaration.result == "EOS_EResult" and len(params) >= 3 and all(_is_get_param(sdk, p) for p in params[2:]):
         kind = "get"
@@ -912,7 +917,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
             enum = enums.get(c_type)
             if enum is None and _unmapped_enum(sdk, c_type):
                 raise SpecError(f"{eos_name}.{param.name}: add {c_type} to the enums list of the spec")
-            outs.append(Output(None, lower_first(param.name), key or snake(param.name.removeprefix("Out")), enum, c_type))
+            outs.append(Output(None, lower_first(param.name), key or _out_key(param.name), enum, c_type))
         out = outs[0]
     elif (declaration.result == "EOS_EResult" and len(params) == 4 and params[2].type == "void*" and params[3].type == "uint32_t*"
           and sdk.struct(options_struct).field(f"{params[2].name}SizeBytes")):
@@ -1059,14 +1064,14 @@ def _args_function(sdk, owner, declaration, name, table, where, enums):
     if null_result is not None and (return_enum is None or null_result not in return_enum.c_names):
         raise SpecError(f"{where}: null_result must name a member of the enum the function returns")
     if buffer and declaration.result == "EOS_EResult":
-        key = key or (None if unwrap else snake(re.sub(r"By\w+$", "", name.removeprefix("Get"))))
+        key = key or (None if unwrap else _buffer_key(name, buffer))
         buffer_length = _buffer_length(sdk, owner.eos_prefix, declaration, name, buffer_length, where)
         kind, out = "buffer", Output(None, lower_first(buffer.name), key or "", c_type=buffer_length, length_type=length_type)
     elif buffer:
         raise SpecError(f"{where}: a string buffer needs an EOS_EResult return")
     elif out_id and declaration.result == "EOS_EResult":
         kind = "id_result"
-        out = Output(None, lower_first(out_id.name), snake(out_id.name.removeprefix("Out")), None, USER_ID_TYPES[out_id.type[:-1]])
+        out = Output(None, lower_first(out_id.name), _out_key(out_id.name), None, USER_ID_TYPES[out_id.type[:-1]])
     elif out_id:
         raise SpecError(f"{where}: an out user id needs an EOS_EResult return")
     elif declaration.result in COUNT_RESULTS or return_enum:

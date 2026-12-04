@@ -48,7 +48,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `definition` | Dictionary (EOS_Leaderboards_Definition) |
+| `leaderboard_definition` | Dictionary (EOS_Leaderboards_Definition) |
 
 ### copy_leaderboard_definition_by_leaderboard_id
 
@@ -71,7 +71,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `definition` | Dictionary (EOS_Leaderboards_Definition) |
+| `leaderboard_definition` | Dictionary (EOS_Leaderboards_Definition) |
 
 ### copy_leaderboard_record_by_index
 
@@ -94,7 +94,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `record` | Dictionary (EOS_Leaderboards_LeaderboardRecord) |
+| `leaderboard_record` | Dictionary (EOS_Leaderboards_LeaderboardRecord) |
 
 ### copy_leaderboard_record_by_user_id
 
@@ -117,7 +117,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `record` | Dictionary (EOS_Leaderboards_LeaderboardRecord) |
+| `leaderboard_record` | Dictionary (EOS_Leaderboards_LeaderboardRecord) |
 
 ### copy_leaderboard_user_score_by_index
 
@@ -141,7 +141,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `user_score` | Dictionary (EOS_Leaderboards_LeaderboardUserScore) |
+| `leaderboard_user_score` | Dictionary (EOS_Leaderboards_LeaderboardUserScore) |
 
 ### copy_leaderboard_user_score_by_user_id
 
@@ -165,7 +165,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `user_score` | Dictionary (EOS_Leaderboards_LeaderboardUserScore) |
+| `leaderboard_user_score` | Dictionary (EOS_Leaderboards_LeaderboardUserScore) |
 
 ### get_leaderboard_definition_count
 

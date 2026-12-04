@@ -66,7 +66,7 @@ func _set_status() -> void:
 	opts.session_name = SESSION_NAME
 	var ret := EOS.Sessions.SessionsInterface.copy_active_session_handle(opts)
 	var active: EOSGActiveSession = ret.get("active_session")
-	var info: Dictionary = active.copy_info().info if active else {}
+	var info: Dictionary = active.copy_info().active_session_info if active else {}
 	if info.is_empty():
 		label.text = "In %s." % SESSION_NAME
 		return
@@ -164,9 +164,9 @@ func _search() -> void:
 	var ret: Dictionary = await track(search.find(local_user_id()), "session_search_find").completed
 	for i in search.get_search_result_count():
 		var details: EOSGSessionDetails = search.copy_search_result_by_index(i).session_details
-		var info: Dictionary = details.copy_info().info
+		var info: Dictionary = details.copy_info().session_info
 		var map_attr := details.copy_session_attribute_by_key(MAP_KEY)
-		var map_name = map_attr.attribute.data.value if ok(map_attr) else "-"
+		var map_name = map_attr.session_attribute.data.value if ok(map_attr) else "-"
 		_results.add_row([short_id(info.session_id), map_name, info.num_open_public_connections, who(info.owner_user_id), small_button("Join", _join.bind(details))])
 	#endregion
 	if not ok(ret) and ret.get("result_code") != EOS.Result.NotFound:

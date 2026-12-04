@@ -527,7 +527,7 @@ func _connect_account_async() -> bool:
 		_emit_login_auth_error(auth_token_ret.result_code)
 		return false
 
-	var token = auth_token_ret.token
+	var token = auth_token_ret.user_auth_token
 
 	var login_options = EOS.Connect.LoginOptions.new()
 	login_options.credentials = EOS.Connect.Credentials.new()
