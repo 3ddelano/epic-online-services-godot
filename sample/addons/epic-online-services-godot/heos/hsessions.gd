@@ -98,7 +98,7 @@ func search_by_attribute_async(attributes):
 		var param_opts := EOS.Sessions.SessionSearchSetParameterOptions.new()
 		param_opts.key = attr.key
 		param_opts.value = attr.value
-		param_opts.value_type = _attribute_type(attr.value)
+		param_opts.value_type = HLog._attribute_type(attr.value)
 		param_opts.comparison_op = attr.get("comparison", EOS.ComparisonOp.Equal)
 		search.set_parameter(param_opts)
 
@@ -144,20 +144,5 @@ func search_async(session_search: EOSGSessionSearch):
 		sessions.append(details)
 	
 	return sessions
-
-#endregion
-
-
-#region Private methods
-
-func _attribute_type(value: Variant) -> EOS.AttributeType:
-	match typeof(value):
-		TYPE_BOOL:
-			return EOS.AttributeType.Boolean
-		TYPE_INT:
-			return EOS.AttributeType.Int64
-		TYPE_FLOAT:
-			return EOS.AttributeType.Double
-	return EOS.AttributeType.String
 
 #endregion

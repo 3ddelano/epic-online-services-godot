@@ -251,7 +251,7 @@ func update_async() -> bool:
 			var add_opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
 			add_opts.key = attr.key
 			add_opts.value = attr.value
-			add_opts.value_type = _attribute_type(attr.value)
+			add_opts.value_type = HLog._attribute_type(attr.value)
 			add_opts.visibility = attr.visibility
 			var add_ret = lobby_mod.add_attribute(add_opts)
 			if not EOS.is_success(add_ret):
@@ -269,7 +269,7 @@ func update_async() -> bool:
 			var add_opts := EOS.Lobby.LobbyModificationAddMemberAttributeOptions.new()
 			add_opts.key = attr.key
 			add_opts.value = attr.value
-			add_opts.value_type = _attribute_type(attr.value)
+			add_opts.value_type = HLog._attribute_type(attr.value)
 			add_opts.visibility = attr.visibility
 			var add_ret = lobby_mod.add_member_attribute(add_opts)
 			if not EOS.is_success(add_ret):
@@ -379,17 +379,6 @@ func rtc_send_data_raw(data: PackedByteArray) -> bool:
 
 
 #region Private methods
-
-static func _attribute_type(value: Variant) -> EOS.AttributeType:
-	match typeof(value):
-		TYPE_BOOL:
-			return EOS.AttributeType.Boolean
-		TYPE_INT:
-			return EOS.AttributeType.Int64
-		TYPE_FLOAT:
-			return EOS.AttributeType.Double
-	return EOS.AttributeType.String
-
 
 func _copy_lobby_data():
 	var copy_opts = EOS.Lobby.CopyLobbyDetailsHandleOptions.new()
