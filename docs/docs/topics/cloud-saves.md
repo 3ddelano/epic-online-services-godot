@@ -1,0 +1,23 @@
+# Cloud saves
+
+The `HStorage` autoload stores files per player in Player Data Storage and reads the files you publish in Title Storage. Sign in first, and create the platform with an `encryption_key`: EOS encrypts every file with it.
+
+```gdscript
+var progress := {"level": 3, "gold": 120, "position": Vector3(4, 0, 2)}
+if not await HStorage.save_async("save.dat", progress):
+	print("Save failed: ", EOS.result_str(HStorage.last_result))
+
+var loaded = await HStorage.load_async("save.dat")
+if loaded == null and HStorage.last_result == EOS.Result.NotFound:
+	print("No save yet")
+```
+
+- `save_async(file_name, data)` stores any built-in value (numbers, strings, vectors, arrays, dictionaries) with `var_to_bytes()`, and `load_async(file_name)` reads it back. Objects are not saved, and `load_async()` never decodes one, so a save file cannot run code.
+- `save_bytes_async()` and `load_bytes_async()` store and read raw bytes, for your own format.
+- `list_async()` returns the player's files as `HStorageFile` (name, size, MD5 hash, last modified time). `get_file_async()`, `exists_async()`, `copy_async()` and `delete_async()` work on one file.
+- `list_title_files_async(tags)` and `load_title_file_async(file_name)` read Title Storage files, which you upload in the Developer Portal.
+- Large files are sent in chunks of `HStorage.chunk_length_bytes`. `HStorage.transfer_progressed` reports the progress.
+
+A failed call returns `false`, `null`, an empty array or empty bytes, `HStorage.last_result` holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HStorage.save_async"`).
+
+A missing file is not a failure the game needs to hear about: the first time a player runs the game there is no save yet. `load_async()`, `load_bytes_async()` and `get_file_async()` on a missing file return `null` (empty bytes for `load_bytes_async()`) with `HStorage.last_result` set to `EOS.Result.NotFound`, but do not emit `HPlatform.operation_failed` and only log at debug level.

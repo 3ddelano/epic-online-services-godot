@@ -12,7 +12,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "You upload the files in the Developer Portal and give each one tags. The game asks for files by tag with [b]query_file_list[/b], copies the names and sizes from the cache, then downloads a file with [b]read_file[/b]. The download arrives in chunks through the request's [b]read_file_data[/b] signal.\n\nFiles can be encrypted with the deployment's encryption key, which is why the sample's platform is created with one. EOS keeps a local copy of what it downloaded; [b]delete_cache[/b] clears it."
+	return "You upload the files in the Developer Portal and give each one tags. The game asks for files by tag with [b]query_file_list[/b], copies the names and sizes from the cache, then downloads a file with [b]read_file[/b]. The download arrives in chunks through the request's [b]read_file_data[/b] signal.\n\nFiles can be encrypted with the deployment's encryption key, which is why the sample's platform is created with one. EOS keeps a local copy of what it downloaded; [b]delete_cache[/b] clears it.\n\nThis mission shows the SDK calls. In a game, [b]HStorage.list_title_files_async[/b] and [b]HStorage.load_title_file_async[/b] do the same in one call each."
 
 
 func docs() -> Array:

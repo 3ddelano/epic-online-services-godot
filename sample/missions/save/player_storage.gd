@@ -11,7 +11,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "Each player gets a private folder. Files are written and read in chunks: the plugin's [b]write_file[/b] takes the whole buffer and returns a transfer request that reports progress, and [b]read_file[/b] hands you the data piece by piece through its [b]read_file_data[/b] signal. The request completes when the transfer is done.\n\nListing works like the rest of EOS: [b]query_file_list[/b] fetches the file names and sizes into a cache, then [b]copy_file_metadata_at_index[/b] reads each one. EOS also caches file contents locally; [b]delete_cache[/b] clears that copy, not the cloud file."
+	return "Each player gets a private folder. Files are written and read in chunks: the plugin's [b]write_file[/b] takes the whole buffer and returns a transfer request that reports progress, and [b]read_file[/b] hands you the data piece by piece through its [b]read_file_data[/b] signal. The request completes when the transfer is done.\n\nListing works like the rest of EOS: [b]query_file_list[/b] fetches the file names and sizes into a cache, then [b]copy_file_metadata_at_index[/b] reads each one. EOS also caches file contents locally; [b]delete_cache[/b] clears that copy, not the cloud file.\n\nThis mission shows the SDK calls. In a game, the plugin's [b]HStorage[/b] autoload does each step in one call: [b]HStorage.save_async[/b] stores any value, [b]load_async[/b] reads it back, and [b]list_async[/b] and [b]delete_async[/b] manage the files."
 
 
 func docs() -> Array:

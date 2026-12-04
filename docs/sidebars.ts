@@ -9,7 +9,7 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: 'Topics',
-      items: ['topics/initialization', 'topics/authentication', 'topics/csharp'],
+      items: ['topics/initialization', 'topics/authentication', 'topics/cloud-saves', 'topics/csharp'],
       collapsed: false
     },
     {

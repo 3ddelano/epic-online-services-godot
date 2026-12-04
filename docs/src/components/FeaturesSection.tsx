@@ -24,6 +24,7 @@ const HIGH_LEVEL_CLASSES = [
   "HLeaderboards",
   "HLobbies",
   "HP2P",
+  "HStorage",
   "HLog",
 ];
 

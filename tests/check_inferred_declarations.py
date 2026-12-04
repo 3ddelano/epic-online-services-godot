@@ -20,7 +20,7 @@ def main():
         ["git", "ls-files", "-z", str(relative_addon)], cwd=repo
     ).decode().split("\0")
     autoloads = ["EOSGRuntime", "HPlatform", "HAuth", "HAchievements", "HFriends",
-                 "HStats", "HLeaderboards", "HLobbies", "HP2P", "HSessions"]
+                 "HStats", "HLeaderboards", "HLobbies", "HP2P", "HSessions", "HStorage"]
     with tempfile.TemporaryDirectory(prefix="eosg-inferred-declarations-") as directory:
         project = Path(directory)
         destination = project / "addons/epic-online-services-godot"

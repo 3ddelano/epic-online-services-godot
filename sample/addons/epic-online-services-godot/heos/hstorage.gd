@@ -1,0 +1,226 @@
+extends Node
+
+#region Signals
+
+## Emitted while a file is uploaded or downloaded by [method save_async], [method save_bytes_async], [method load_async], [method load_bytes_async] or [method load_title_file_async].[br]
+## [param total_bytes] is the size of the file as stored, which includes EOS's file header, so it is a little larger than the data
+signal transfer_progressed(file_name: String, bytes_transferred: int, total_bytes: int)
+
+#endregion
+
+
+#region Public vars
+
+## Result of the last call that talked to EOS. [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
+## Largest number of bytes sent or received per chunk. Files bigger than this are transferred in several chunks
+var chunk_length_bytes: int = 64 * 1024
+
+#endregion
+
+
+#region Private vars
+
+var _log = HLog.logger("HStorage")
+
+#endregion
+
+
+#region Public methods
+
+## Saves [param data] to the local player's cloud file [param file_name], replacing it if it exists. Returns [code]true[/code] when it worked.[br]
+## [param data] is stored with [method @GlobalScope.var_to_bytes], so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an [Object] fails with [code]EOS.Result.InvalidParameters[/code]. [method load_async] reads it back without allowing objects, so a file can never run code.
+func save_async(file_name: String, data: Variant) -> bool:
+	var operation := "HStorage.save_async"
+	if typeof(data) == TYPE_OBJECT:
+		return _report(operation, EOS.Result.InvalidParameters)
+	return _report(operation, await _write_async(file_name, var_to_bytes(data)))
+
+
+## Saves [param bytes] to the local player's cloud file [param file_name] as they are, replacing it if it exists. Returns [code]true[/code] when it worked
+func save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool:
+	return _report("HStorage.save_bytes_async", await _write_async(file_name, bytes))
+
+
+## Loads a value saved with [method save_async] from the local player's cloud file [param file_name].[br]
+## Returns [code]null[/code] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist and [code]EOS.Result.PlayerDataStorageDataInvalid[/code] when it does not hold a value saved with [method save_async]. A saved [code]null[/code] also returns [code]null[/code], with [member last_result] [code]EOS.Result.Success[/code].[br]
+## A missing file is expected (the first time a game runs), so it does not emit [signal HPlatform.operation_failed] and is not logged as an error.[br]
+## Objects are never decoded.
+func load_async(file_name: String) -> Variant:
+	var operation := "HStorage.load_async"
+	var ret: Dictionary = await _read_async(file_name)
+	if not _report_read(operation, file_name, ret.result_code):
+		return null
+	var bytes: PackedByteArray = ret.bytes
+	var value: Variant = null
+	if bytes.size() >= 4 and (bytes.decode_u32(0) & 0xFF) < TYPE_MAX:
+		value = bytes_to_var(bytes)
+	if var_to_bytes(value) != bytes:
+		_report(operation, EOS.Result.PlayerDataStorageDataInvalid)
+		return null
+	return value
+
+
+## Loads the local player's cloud file [param file_name] as raw bytes. Returns an empty [PackedByteArray] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist.[br]
+## A missing file is expected, so it does not emit [signal HPlatform.operation_failed] and is not logged as an error
+func load_bytes_async(file_name: String) -> PackedByteArray:
+	var ret: Dictionary = await _read_async(file_name)
+	if not _report_read("HStorage.load_bytes_async", file_name, ret.result_code):
+		return PackedByteArray()
+	return ret.bytes
+
+
+## Returns the local player's cloud file [param file_name], or [code]null[/code] on failure. [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist.[br]
+## A missing file is expected, so it does not emit [signal HPlatform.operation_failed] and is not logged as an error
+func get_file_async(file_name: String) -> HStorageFile:
+	var operation := "HStorage.get_file_async"
+	if not _report_read(operation, file_name, await _query_file_async(file_name)):
+		return null
+	var copy_opts := EOS.PlayerDataStorage.CopyFileMetadataByFilenameOptions.new()
+	copy_opts.filename = file_name
+	var copy_ret := EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_file_metadata_by_filename(copy_opts)
+	if not _report(operation, copy_ret.result_code):
+		return null
+	return HStorageFile.from_metadata(copy_ret.metadata)
+
+
+## Returns whether the local player has a cloud file named [param file_name]. [member last_result] is [code]EOS.Result.Success[/code] when the check worked, whether or not the file exists
+func exists_async(file_name: String) -> bool:
+	var result: EOS.Result = await _query_file_async(file_name)
+	if result == EOS.Result.NotFound:
+		last_result = EOS.Result.Success
+		return false
+	return _report("HStorage.exists_async", result)
+
+
+## Returns the local player's cloud files. The array is empty on failure; [member last_result] tells a failure from no files. A file whose details can't be read is skipped and logged
+func list_async() -> Array[HStorageFile]:
+	var operation := "HStorage.list_async"
+	var files: Array[HStorageFile] = []
+	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(EOS.PlayerDataStorage.QueryFileListOptions.new()).completed
+	if not _report(operation, ret.result_code):
+		return files
+	var count_ret := EOS.PlayerDataStorage.PlayerDataStorageInterface.get_file_metadata_count(EOS.PlayerDataStorage.GetFileMetadataCountOptions.new())
+	if not _report(operation, count_ret.result_code):
+		return files
+	for i: int in count_ret.file_metadata_count:
+		var copy_opts := EOS.PlayerDataStorage.CopyFileMetadataAtIndexOptions.new()
+		copy_opts.index = i
+		var copy_ret := EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_file_metadata_at_index(copy_opts)
+		if not EOS.is_success(copy_ret):
+			_log.error("Skipped a file in %s: result_code=%s" % [operation, EOS.result_str(copy_ret)])
+			continue
+		files.append(HStorageFile.from_metadata(copy_ret.metadata))
+	return files
+
+
+## Copies the local player's cloud file [param source_file_name] to [param destination_file_name], replacing it if it exists. Returns [code]true[/code] when it worked
+func copy_async(source_file_name: String, destination_file_name: String) -> bool:
+	var opts := EOS.PlayerDataStorage.DuplicateFileOptions.new()
+	opts.source_filename = source_file_name
+	opts.destination_filename = destination_file_name
+	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.duplicate_file(opts).completed
+	return _report("HStorage.copy_async", ret.result_code)
+
+
+## Deletes the local player's cloud file [param file_name]. Returns [code]true[/code] when it worked, including when the file did not exist
+func delete_async(file_name: String) -> bool:
+	var opts := EOS.PlayerDataStorage.DeleteFileOptions.new()
+	opts.filename = file_name
+	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_file(opts).completed
+	return _report("HStorage.delete_async", ret.result_code)
+
+
+## Returns the Title Storage files that have any of [param tags]. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; [member last_result] tells a failure from no files. A file whose details can't be read is skipped and logged
+func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
+	var operation := "HStorage.list_title_files_async"
+	var files: Array[HStorageFile] = []
+	var opts := EOS.TitleStorage.QueryFileListOptions.new()
+	opts.list_of_tags = Array(tags)
+	var ret: Dictionary = await EOS.TitleStorage.TitleStorageInterface.query_file_list(opts).completed
+	if not _report(operation, ret.result_code):
+		return files
+	var count := EOS.TitleStorage.TitleStorageInterface.get_file_metadata_count(EOS.TitleStorage.GetFileMetadataCountOptions.new())
+	for i: int in count:
+		var copy_opts := EOS.TitleStorage.CopyFileMetadataAtIndexOptions.new()
+		copy_opts.index = i
+		var copy_ret := EOS.TitleStorage.TitleStorageInterface.copy_file_metadata_at_index(copy_opts)
+		if not EOS.is_success(copy_ret):
+			_log.error("Skipped a file in %s: result_code=%s" % [operation, EOS.result_str(copy_ret)])
+			continue
+		files.append(HStorageFile.from_metadata(copy_ret.metadata))
+	return files
+
+
+## Downloads the Title Storage file [param file_name] as raw bytes. Returns an empty [PackedByteArray] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist.[br]
+## Use [method PackedByteArray.get_string_from_utf8] for a text file
+func load_title_file_async(file_name: String) -> PackedByteArray:
+	var opts := EOS.TitleStorage.ReadFileOptions.new()
+	opts.filename = file_name
+	opts.read_chunk_length_bytes = chunk_length_bytes
+	var ret: Dictionary = await _receive_async(EOS.TitleStorage.TitleStorageInterface.read_file(opts))
+	if not _report("HStorage.load_title_file_async", ret.result_code):
+		return PackedByteArray()
+	return ret.bytes
+
+#endregion
+
+
+#region Private methods
+
+func _write_async(file_name: String, bytes: PackedByteArray) -> EOS.Result:
+	var opts := EOS.PlayerDataStorage.WriteFileOptions.new()
+	opts.filename = file_name
+	opts.chunk_length_bytes = chunk_length_bytes
+	opts.data = bytes
+	var request := EOS.PlayerDataStorage.PlayerDataStorageInterface.write_file(opts)
+	request.file_transfer_progress.connect(_on_file_transfer_progress)
+	var ret: Dictionary = await request.completed
+	return ret.result_code
+
+
+func _read_async(file_name: String) -> Dictionary:
+	var opts := EOS.PlayerDataStorage.ReadFileOptions.new()
+	opts.filename = file_name
+	opts.read_chunk_length_bytes = chunk_length_bytes
+	return await _receive_async(EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file(opts))
+
+
+func _receive_async(request: EOSGFileTransferRequest) -> Dictionary:
+	var chunks: Array[PackedByteArray] = []
+	request.read_file_data.connect(func(data: Dictionary) -> void: chunks.append(data.data_chunk))
+	request.file_transfer_progress.connect(_on_file_transfer_progress)
+	var ret: Dictionary = await request.completed
+	var bytes := PackedByteArray()
+	if ret.result_code == EOS.Result.Success:
+		for chunk: PackedByteArray in chunks:
+			bytes.append_array(chunk)
+	return {result_code = ret.result_code, bytes = bytes}
+
+
+func _query_file_async(file_name: String) -> EOS.Result:
+	var opts := EOS.PlayerDataStorage.QueryFileOptions.new()
+	opts.filename = file_name
+	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file(opts).completed
+	return ret.result_code
+
+
+func _report(operation: String, result_code: EOS.Result) -> bool:
+	if result_code != EOS.Result.Success:
+		_log.error("%s failed: result_code=%s" % [operation, EOS.result_str(result_code)])
+	return HUtil._report_result(self, operation, result_code)
+
+
+func _report_read(operation: String, file_name: String, result_code: EOS.Result) -> bool:
+	if result_code == EOS.Result.NotFound:
+		_log.debug("%s: no file named %s" % [operation, file_name])
+		last_result = result_code
+		return false
+	return _report(operation, result_code)
+
+
+func _on_file_transfer_progress(data: Dictionary) -> void:
+	transfer_progressed.emit(data.filename, data.bytes_transferred, data.total_file_size_bytes)
+
+#endregion
