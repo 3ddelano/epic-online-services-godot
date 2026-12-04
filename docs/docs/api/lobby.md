@@ -39,6 +39,24 @@ SDK: [EOS_ELobbyRTCRoomJoinActionType](https://dev.epicgames.com/docs/api-ref/en
 | `AutomaticJoin` | 0 |
 | `ManualJoin` | 1 |
 
+### LobbyPermissionLevel
+
+SDK: [EOS_ELobbyPermissionLevel](https://dev.epicgames.com/docs/api-ref/enums/eos-e-lobby-permission-level)
+
+| Name | Value |
+| --- | --- |
+| `PublicAdvertised` | 0 |
+| `JoinViaPresence` | 1 |
+| `InviteOnly` | 2 |
+
+## Constants
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `SEARCH_BUCKET_ID` | String | `"bucket"` |
+| `SEARCH_MINCURRENT_MEMBERS` | String | `"mincurrentmembers"` |
+| `SEARCH_MINSLOTSAVAILABLE` | String | `"minslotsavailable"` |
+
 ## Functions
 
 ### add_notify_join_lobby_accepted

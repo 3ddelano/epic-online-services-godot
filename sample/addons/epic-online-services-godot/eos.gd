@@ -505,10 +505,11 @@ class Auth:
 		ExternalAuth = 7,
 	}
 
+	## Bit flags. See the [code]EOS_LF_*[/code] defines.
 	enum LoginFlags {
 		None = 0,
 		NoUserInterface = 1,
-		NoInternalRetry = 2
+		NoInternalRetry = 2,
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-credentials]EOS_Auth_Credentials[/url].
@@ -1000,22 +1001,24 @@ class Platform:
 		Online = 2,
 	}
 
-	enum PlatformFlags {
-		None = 0x0,
-		LoadingInEditor = 0x00001,
-		DisableOverlay = 0x00002,
-		DisableSocialOverlay = 0x00004,
-		Reserved1 = 0x00008,
-		WindowsEnableOverlayD3D9 = 0x00010,
-		WindowsEnableOverlayD3D10 = 0x00020,
-		WindowsEnableOverlayOpengl = 0x00040,
-		ConsoleEnableOverlayAutomaticUnloading = 0x00080,
-		EnableOverlayDebugLogging = 0x00100,
-	}
-
+	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-background-mode]EOS_ERTCBackgroundMode[/url].
 	enum RTCBackgroundMode {
 		LeaveRooms = 0,
 		KeepRoomsAlive = 1,
+	}
+
+	## Bit flags. See the [code]EOS_PF_*[/code] defines.
+	enum PlatformFlags {
+		None = 0,
+		LoadingInEditor = 1,
+		DisableOverlay = 2,
+		DisableSocialOverlay = 4,
+		Reserved1 = 8,
+		WindowsEnableOverlayD3D9 = 16,
+		WindowsEnableOverlayD3D10 = 32,
+		WindowsEnableOverlayOpengl = 64,
+		ConsoleEnableOverlayAutomaticUnloading = 128,
+		EnableOverlayDebugLogging = 256,
 	}
 
 	class InitializeOptions extends BaseClass:
@@ -2018,7 +2021,12 @@ class Lobby:
 		ManualJoin = 1,
 	}
 
-	enum LobbyPermissionLevel { PublicAdvertised = 0, JoinViaPresence = 1, InviteOnly = 2}
+	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-e-lobby-permission-level]EOS_ELobbyPermissionLevel[/url].
+	enum LobbyPermissionLevel {
+		PublicAdvertised = 0,
+		JoinViaPresence = 1,
+		InviteOnly = 2,
+	}
 
 	const SEARCH_BUCKET_ID: String = "bucket"
 	const SEARCH_MINCURRENT_MEMBERS: String = "mincurrentmembers"
@@ -3270,150 +3278,152 @@ class UI:
 		Search = 8,
 	}
 
-	const ModifierShift: int = 16
-	const KeyTypeMask: int = (1 << ModifierShift) - 1
-	const ModifierMask: int = ~KeyTypeMask
-	const Shift: int = 1 << ModifierShift
-	const Control_: int = 2 << ModifierShift
-	const Alt: int = 4 << ModifierShift
-	const Meta: int = 8 << ModifierShift
-	const AltGr: int = 16 << ModifierShift
-	const ValidModifierMask: int = Shift | Control_ | Alt | Meta | AltGr
-
+	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-ui-e-key-combination]EOS_UI_EKeyCombination[/url].
 	enum KeyCombination {
 		ModifierShift = 16,
-		KeyTypeMask = (1 << ModifierShift) - 1,
-		ModifierMask = ~KeyTypeMask,
-		Shift = 1 << ModifierShift,
-		Control_ = 2 << ModifierShift,
-		Alt = 4 << ModifierShift,
-		Meta = 8 << ModifierShift,
-		AltGr = 16 << ModifierShift,
-		ValidModifierMask = Shift | Control_ | Alt | Meta | AltGr,
+		KeyTypeMask = 65535,
+		ModifierMask = -65536,
+		Shift = 65536,
+		Control_ = 131072,
+		Alt = 262144,
+		Meta = 524288,
+		AltGr = 1048576,
+		ValidModifierMask = 2031616,
 		None = 0,
-		Space,
-		Backspace,
-		Tab,
-		Escape,
-		PageUp,
-		PageDown,
-		End,
-		Home,
-		Insert,
-		Delete,
-		Left,
-		Up,
-		Right,
-		Down,
-		Key0,
-		Key1,
-		Key2,
-		Key3,
-		Key4,
-		Key5,
-		Key6,
-		Key7,
-		Key8,
-		Key9,
-		KeyA,
-		KeyB,
-		KeyC,
-		KeyD,
-		KeyE,
-		KeyF,
-		KeyG,
-		KeyH,
-		KeyI,
-		KeyJ,
-		KeyK,
-		KeyL,
-		KeyM,
-		KeyN,
-		KeyO,
-		KeyP,
-		KeyQ,
-		KeyR,
-		KeyS,
-		KeyT,
-		KeyU,
-		KeyV,
-		KeyW,
-		KeyX,
-		KeyY,
-		KeyZ,
-		Numpad0,
-		Numpad1,
-		Numpad2,
-		Numpad3,
-		Numpad4,
-		Numpad5,
-		Numpad6,
-		Numpad7,
-		Numpad8,
-		Numpad9,
-		NumpadAsterisk,
-		NumpadPlus,
-		NumpadMinus,
-		NumpadPeriod,
-		NumpadDivide,
-		F1,
-		F2,
-		F3,
-		F4,
-		F5,
-		F6,
-		F7,
-		F8,
-		F9,
-		F10,
-		F11,
-		F12,
-		F13,
-		F14,
-		F15,
-		F16,
-		F17,
-		F18,
-		F19,
-		F20,
-		F21,
-		F22,
-		F23,
-		F24,
-		OemPlus,
-		OemComma,
-		OemMinus,
-		OemPeriod,
-		Oem1,
-		Oem2,
-		Oem3,
-		Oem4,
-		Oem5,
-		Oem6,
-		Oem7,
-		Oem8,
-		MaxKeyType
+		Space = 1,
+		Backspace = 2,
+		Tab = 3,
+		Escape = 4,
+		PageUp = 5,
+		PageDown = 6,
+		End = 7,
+		Home = 8,
+		Insert = 9,
+		Delete = 10,
+		Left = 11,
+		Up = 12,
+		Right = 13,
+		Down = 14,
+		Key0 = 15,
+		Key1 = 16,
+		Key2 = 17,
+		Key3 = 18,
+		Key4 = 19,
+		Key5 = 20,
+		Key6 = 21,
+		Key7 = 22,
+		Key8 = 23,
+		Key9 = 24,
+		KeyA = 25,
+		KeyB = 26,
+		KeyC = 27,
+		KeyD = 28,
+		KeyE = 29,
+		KeyF = 30,
+		KeyG = 31,
+		KeyH = 32,
+		KeyI = 33,
+		KeyJ = 34,
+		KeyK = 35,
+		KeyL = 36,
+		KeyM = 37,
+		KeyN = 38,
+		KeyO = 39,
+		KeyP = 40,
+		KeyQ = 41,
+		KeyR = 42,
+		KeyS = 43,
+		KeyT = 44,
+		KeyU = 45,
+		KeyV = 46,
+		KeyW = 47,
+		KeyX = 48,
+		KeyY = 49,
+		KeyZ = 50,
+		Numpad0 = 51,
+		Numpad1 = 52,
+		Numpad2 = 53,
+		Numpad3 = 54,
+		Numpad4 = 55,
+		Numpad5 = 56,
+		Numpad6 = 57,
+		Numpad7 = 58,
+		Numpad8 = 59,
+		Numpad9 = 60,
+		NumpadAsterisk = 61,
+		NumpadPlus = 62,
+		NumpadMinus = 63,
+		NumpadPeriod = 64,
+		NumpadDivide = 65,
+		F1 = 66,
+		F2 = 67,
+		F3 = 68,
+		F4 = 69,
+		F5 = 70,
+		F6 = 71,
+		F7 = 72,
+		F8 = 73,
+		F9 = 74,
+		F10 = 75,
+		F11 = 76,
+		F12 = 77,
+		F13 = 78,
+		F14 = 79,
+		F15 = 80,
+		F16 = 81,
+		F17 = 82,
+		F18 = 83,
+		F19 = 84,
+		F20 = 85,
+		F21 = 86,
+		F22 = 87,
+		F23 = 88,
+		F24 = 89,
+		OemPlus = 90,
+		OemComma = 91,
+		OemMinus = 92,
+		OemPeriod = 93,
+		Oem1 = 94,
+		Oem2 = 95,
+		Oem3 = 96,
+		Oem4 = 97,
+		Oem5 = 98,
+		Oem6 = 99,
+		Oem7 = 100,
+		Oem8 = 101,
+		MaxKeyType = 102,
 	}
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-ui-e-input-state-button-flags]EOS_UI_EInputStateButtonFlags[/url].
 	enum InputStateButtonFlags {
 		None = 0,
-		DPadLeft = (1 << 0),
-		DPadRight = (1 << 1),
-		DPadDown = (1 << 2),
-		DPadUp = (1 << 3),
-		FaceButtonLeft = (1 << 4),
-		FaceButtonRight = (1 << 5),
-		FaceButtonBottom = (1 << 6),
-		FaceButtonTop = (1 << 7),
-		LeftShoulder = (1 << 8),
-		RightShoulder = (1 << 9),
-		LeftTrigger = (1 << 10),
-		RightTrigger = (1 << 11),
-		SpecialLeft = (1 << 12),
-		SpecialRight = (1 << 13),
-		LeftThumbstick = (1 << 14),
-		RightThumbstick = (1 << 15),
+		DPadLeft = 1,
+		DPadRight = 2,
+		DPadDown = 4,
+		DPadUp = 8,
+		FaceButtonLeft = 16,
+		FaceButtonRight = 32,
+		FaceButtonBottom = 64,
+		FaceButtonTop = 128,
+		LeftShoulder = 256,
+		RightShoulder = 512,
+		LeftTrigger = 1024,
+		RightTrigger = 2048,
+		SpecialLeft = 4096,
+		SpecialRight = 8192,
+		LeftThumbstick = 16384,
+		RightThumbstick = 32768,
 	}
+
+	const ModifierShift: int = 16
+	const KeyTypeMask: int = 65535
+	const ModifierMask: int = -65536
+	const Shift: int = 65536
+	const Control_: int = 131072
+	const Alt: int = 262144
+	const Meta: int = 524288
+	const AltGr: int = 1048576
+	const ValidModifierMask: int = 2031616
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-acknowledge-event-id-options]EOS_UI_AcknowledgeEventIdOptions[/url].
 	class AcknowledgeEventIdOptions extends BaseClass:
@@ -4699,9 +4709,13 @@ class RTC:
 		Left = 1,
 	}
 
+	## Bit flags. See the [code]EOS_RTC_JOINROOMFLAGS_*[/code] defines.
 	enum JoinRoomFlags {
-		EnableEcho = 0x01,
-		EnableDataChannel = 0x04
+		None = 0,
+		EnableEcho = 1,
+		EnableDataChannel = 4,
+		ReservedVoiceFeature = 8,
+		ReservedVoiceFeature2 = 16,
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-disconnected-options]EOS_RTC_AddNotifyDisconnectedOptions[/url].
@@ -6449,9 +6463,8 @@ enum AntiCheatClientMode {
 	ClientServer = 1,
 	PeerToPeer = 2,
 }
-#endregion
 
-
+## See [url=https://dev.epicgames.com/docs/api-ref/enums/eos-e-comparison-op]EOS_EComparisonOp[/url].
 enum ComparisonOp {
 	Equal = 0,
 	NotEqual = 1,
@@ -6466,5 +6479,6 @@ enum ComparisonOp {
 	NotOneOf = 10,
 	Contains = 11,
 	RegexMatch = 12,
-	Size = 13
+	Size = 13,
 }
+#endregion

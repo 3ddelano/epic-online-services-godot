@@ -1,8 +1,24 @@
 name = "UI"
 prefix = "ui"
 handle = "s_uiInterface"
-enums = ["EOS_UI_ENotificationLocation", "EOS_UI_EOnScreenKeyboardBehavior", "EOS_UI_EOnScreenKeyboardType"]
-shared_enums = { InputStateButtonFlags = "EOS_UI_EInputStateButtonFlags", KeyCombination = "EOS_UI_EKeyCombination" }
+enums = [
+  "EOS_UI_ENotificationLocation",
+  "EOS_UI_EOnScreenKeyboardBehavior",
+  "EOS_UI_EOnScreenKeyboardType",
+  { type = "EOS_UI_EKeyCombination", rename = { EOS_UIK_Control = "Control_" } },
+  { type = "EOS_UI_EInputStateButtonFlags", join = true },
+]
+
+[constants]
+ModifierShift = "EOS_UIK_ModifierShift"
+KeyTypeMask = "EOS_UIK_KeyTypeMask"
+ModifierMask = "EOS_UIK_ModifierMask"
+Shift = "EOS_UIK_Shift"
+Control_ = "EOS_UIK_Control"
+Alt = "EOS_UIK_Alt"
+Meta = "EOS_UIK_Meta"
+AltGr = "EOS_UIK_AltGr"
+ValidModifierMask = "EOS_UIK_ValidModifierMask"
 
 [functions]
 AddNotifyDisplaySettingsUpdated = { platform = true }

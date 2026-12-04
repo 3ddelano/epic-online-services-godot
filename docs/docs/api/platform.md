@@ -45,6 +45,32 @@ SDK: [EOS_ENetworkStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-e-net
 | `Offline` | 1 |
 | `Online` | 2 |
 
+### RTCBackgroundMode
+
+SDK: [EOS_ERTCBackgroundMode](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-background-mode)
+
+| Name | Value |
+| --- | --- |
+| `LeaveRooms` | 0 |
+| `KeepRoomsAlive` | 1 |
+
+### PlatformFlags
+
+SDK: bit flags, the `EOS_PF_*` defines
+
+| Name | Value |
+| --- | --- |
+| `None` | 0 |
+| `LoadingInEditor` | 1 |
+| `DisableOverlay` | 2 |
+| `DisableSocialOverlay` | 4 |
+| `Reserved1` | 8 |
+| `WindowsEnableOverlayD3D9` | 16 |
+| `WindowsEnableOverlayD3D10` | 32 |
+| `WindowsEnableOverlayOpengl` | 64 |
+| `ConsoleEnableOverlayAutomaticUnloading` | 128 |
+| `EnableOverlayDebugLogging` | 256 |
+
 ## Functions
 
 ### check_for_launcher_and_restart

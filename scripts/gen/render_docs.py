@@ -186,7 +186,12 @@ def _handle(iface, handle):
 
 
 def _enum(enum):
-    sdk = f"{_code(enum.c_type)} and the {_code(enum.defines + '*')} defines" if enum.defines else _epic(enum.c_type, "enums")
+    if enum.flags:
+        sdk = f"bit flags, the {_code(enum.defines + '*')} defines"
+    elif enum.defines:
+        sdk = f"{_code(enum.c_type)} and the {_code(enum.defines + '*')} defines"
+    else:
+        sdk = _epic(enum.c_type, "enums")
     return [f"### {enum.name}", "", f"SDK: {sdk}", "", *_table(["Name", "Value"], [[_code(n), v] for n, v in enum.members])]
 
 

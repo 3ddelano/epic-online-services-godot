@@ -42,6 +42,15 @@ SDK: [EOS_ESessionAttributeAdvertisementType](https://dev.epicgames.com/docs/api
 | `DontAdvertise` | 0 |
 | `Advertise` | 1 |
 
+## Constants
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `SEARCH_BUCKET_ID` | String | `"bucket"` |
+| `SEARCH_EMPTY_SERVERS_ONLY` | String | `"emptyonly"` |
+| `SEARCH_NONEMPTY_SERVERS_ONLY` | String | `"nonemptyonly"` |
+| `SEARCH_MINSLOTSAVAILABLE` | String | `"minslotsavailable"` |
+
 ## Functions
 
 ### add_notify_join_session_accepted

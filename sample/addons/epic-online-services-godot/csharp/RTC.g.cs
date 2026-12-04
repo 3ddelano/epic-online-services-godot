@@ -16,8 +16,11 @@ public static partial class RTC
 
     public enum JoinRoomFlags : long
     {
-        EnableEcho = 0x01,
-        EnableDataChannel = 0x04,
+        None = 0,
+        EnableEcho = 1,
+        EnableDataChannel = 4,
+        ReservedVoiceFeature = 8,
+        ReservedVoiceFeature2 = 16,
     }
 
     public sealed class DisconnectedInfo : Data

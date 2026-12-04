@@ -173,7 +173,9 @@ def _indent(lines):
 
 
 def _enum(enum, indent="\t"):
-    if enum.defines:
+    if enum.flags:
+        reference = f"{indent}## Bit flags. See the [code]{enum.defines}*[/code] defines."
+    elif enum.defines:
         reference = f"{indent}## See [code]{enum.c_type}[/code] and the [code]{enum.defines}*[/code] defines."
     else:
         reference = _reference(enum.c_type, "enums", indent)

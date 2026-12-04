@@ -6,8 +6,17 @@ class Gadgets:
 		Loud = 100,
 	}
 
+	## Bit flags. See the [code]EOS_GF_*[/code] defines.
+	enum GadgetFlags {
+		None = 0,
+		NoSound = 1,
+		LowPowerUSB = 2,
+		WifiOnly = 4,
+	}
+
 	const VENDOR: String = "Gadget Works"
 	const MAJOR: int = 3
+	const LOUD: int = 100
 
 	class GadgetsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-gadgets-get-vendor]EOS_Gadgets_GetVendor[/url].

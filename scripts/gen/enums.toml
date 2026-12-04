@@ -21,4 +21,5 @@ enums = [
   "EOS_EAntiCheatCommonPlayerTakeDamageType",
   "EOS_EAntiCheatCommonPlayerTakeDamageResult",
   "EOS_EAntiCheatClientMode",
+  { type = "EOS_EComparisonOp", rename = { EOS_CO_NOTEQUAL = "NotEqual", EOS_CO_GREATERTHAN = "GreaterThan", EOS_CO_GREATERTHANOREQUAL = "GreaterThanOrEqual", EOS_CO_LESSTHAN = "LessThan", EOS_CO_LESSTHANOREQUAL = "LessThanOrEqual", EOS_CO_ANYOF = "AnyOf", EOS_CO_NOTANYOF = "NotAnyOf", EOS_CO_ONEOF = "OneOf", EOS_CO_NOTONEOF = "NotOneOf", EOS_CO_REGEXMATCH = "RegexMatch" } },
 ]
