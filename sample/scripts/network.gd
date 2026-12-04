@@ -151,6 +151,7 @@ func _show_map():
 	_mc.hide()
 	$"../Background".color = ARENA_BACKGROUND
 	_canvas_layer.show()
+	_set_orientation(DisplayServer.SCREEN_SENSOR_LANDSCAPE)
 	game_shown.emit()
 
 
@@ -160,7 +161,13 @@ func show_ui():
 	hide()
 	_canvas_layer.hide()
 	_mc.show()
+	_set_orientation(DisplayServer.SCREEN_SENSOR)
 	game_hidden.emit()
+
+
+func _set_orientation(orientation: DisplayServer.ScreenOrientation) -> void:
+	if OS.has_feature("mobile"):
+		DisplayServer.screen_set_orientation(orientation)
 
 
 func _fit_arena() -> void:
