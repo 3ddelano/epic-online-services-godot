@@ -13,7 +13,6 @@ void IEOS::_bind_methods() {
 #include "gen/interface_bind_methods.h"
     IEOS_BIND_METHOD(anticheat_client_interface_get_persistent_setting);
     IEOS_BIND_METHOD(anticheat_client_interface_get_system_requirement_status);
-    IEOS_BIND_METHOD(anticheat_client_interface_is_available);
     IEOS_BIND_METHOD(lobby_interface_get_rtc_room_name);
     IEOS_BIND_METHOD(logging_interface_set_log_level);
     IEOS_BIND_METHOD(platform_interface_create);

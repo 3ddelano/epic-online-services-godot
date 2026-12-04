@@ -226,7 +226,6 @@ class Function:
     eos_function: str = ""
     unwrap: bool = False
     extra_args: tuple = ()
-    result_class: str | None = None
     platform: bool = False
 
     @property
@@ -815,7 +814,7 @@ class _Structs:
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "key", "options_class", "default_options", "signal", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
-                 "result_class", "platform", "callback_skip")
+                 "platform", "callback_skip")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap")
 OPTIONS_ONLY_KEYS = ("local_user_defaults", "defaults", "docs", "options_class", "default_options", "classes")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
@@ -920,8 +919,6 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{where}: key only applies to functions with an out parameter")
     if signal and kind != "notify":
         raise SpecError(f"{where}: signal only applies to AddNotify functions")
-    if spec["result_class"] is not None and (kind != "copy" or owner.is_handle):
-        raise SpecError(f"{where}: result_class only applies to copy functions of an interface")
     if extra_args and owner.is_handle:
         raise SpecError(f"{where}: parameters after the Options struct are not supported in handle methods")
     if spec["platform"] is not None and (kind != "notify" or owner.is_handle or not isinstance(spec["platform"], bool)):
@@ -975,7 +972,6 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         outs=tuple(outs),
         eos_function=eos_name,
         extra_args=tuple(extra_args),
-        result_class=spec["result_class"],
         platform=bool(spec["platform"]),
     )
     if owner.is_handle:
@@ -1197,7 +1193,7 @@ def load(path, sdk, hand_written="", wired=()):
               for f, t in functions.items()]
     parsed_handles = tuple(_handle(sdk, name, snake_name, c, t, f"{where}.handles.{c}", structs, by_type, set(constants or {}))
                            for c, t in sorted(handles.items()))
-    _check_classes(parsed, where, structs)
+    _check_classes(parsed, where)
     manual_members, manual_functions = _manual(path.with_suffix(".gd"), name, parsed)
     getter = _getter(sdk, name)
     return Interface(
@@ -1240,7 +1236,7 @@ def _header(sdk, name, functions):
     return headers.pop()
 
 
-def _check_classes(functions, where, outputs):
+def _check_classes(functions, where):
     structs = {}
     options_classes = {f.options_class for f in functions}
     for function in functions:
@@ -1251,16 +1247,6 @@ def _check_classes(functions, where, outputs):
                 raise SpecError(f"{where}: class {option.struct_class} is also an Options class")
             if structs.setdefault(option.struct_class, option.element) != option.element:
                 raise SpecError(f"{where}: class {option.struct_class} names two different structs")
-    for function in functions:
-        if not function.result_class:
-            continue
-        element = structs.get(function.result_class)
-        if element is None or element.c_type != function.out.struct:
-            raise SpecError(f"{where}: result_class {function.result_class} of {function.name} is not a classes entry for {function.out.struct}")
-        keys = {f.key for f in outputs.models[function.out.struct].fields}
-        if keys != {f.name for f in element.fields}:
-            raise SpecError(f"{where}: result_class {function.result_class} has fields {sorted(f.name for f in element.fields)}, "
-                            f"but {function.name} returns {sorted(keys)}")
 
 
 def _trim(lines):

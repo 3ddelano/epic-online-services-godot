@@ -63,9 +63,7 @@ def _result_rows(function):
     outs = function.outs or ((function.out,) if function.out else ())
     rows = [[_code("result_code"), "Result"]]
     for out in outs:
-        if function.result_class:
-            rows.append([_code(out.key), function.result_class])
-        elif out.wrapper:
+        if out.wrapper:
             rows.append([_code(out.key), out.wrapper])
         elif out.struct:
             rows.append([_code(out.key), f"Dictionary ({out.struct})"])

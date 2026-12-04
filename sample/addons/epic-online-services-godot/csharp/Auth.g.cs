@@ -148,7 +148,7 @@ public static partial class Auth
     public sealed class CopyUserAuthTokenResult : Data
     {
         public CopyUserAuthTokenResult(GDictionary raw) : base(raw) { }
-        public Options? Token => GetOptions("token");
+        public TokenData? Token => GetStruct("token", d => new TokenData(d));
     }
 
     public sealed class DeletePersistentAuthOptions : Options

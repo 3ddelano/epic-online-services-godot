@@ -42,10 +42,11 @@ static func wait(request: EOSGRequest) -> Dictionary:
 ## Returns whether the operation was successful.[br]
 ## [code]p_result[/code] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
 static func is_success(p_result) -> bool:
-	if typeof(p_result) == TYPE_BOOL:
-		return p_result == true
 	if typeof(p_result) == TYPE_DICTIONARY:
 		p_result = p_result["result_code"]
+	if typeof(p_result) != TYPE_INT:
+		push_error("EOS.is_success expects a Result or a Dictionary with a result_code, got %s" % type_string(typeof(p_result)))
+		return false
 	return p_result == Result.Success
 
 
@@ -587,10 +588,7 @@ class Auth:
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-user-auth-token]EOS_Auth_CopyUserAuthToken[/url].
 		static func copy_user_auth_token(options: CopyUserAuthTokenOptions = CopyUserAuthTokenOptions.new(), local_user_id: String = EOSGRuntime.local_epic_account_id) -> Dictionary:
-			var ret: Dictionary = IEOS.auth_interface_copy_user_auth_token(options, local_user_id)
-			if ret.has("token"):
-				ret.token = Token.new().from_dict(ret.token if ret.token != null else {})
-			return ret
+			return IEOS.auth_interface_copy_user_auth_token(options, local_user_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-delete-persistent-auth]EOS_Auth_DeletePersistentAuth[/url].
 		static func delete_persistent_auth(options: DeletePersistentAuthOptions) -> EOSGRequest:
@@ -3187,24 +3185,6 @@ class Logging:
 		VeryVerbose = 600
 	}
 
-	class LogMessage extends BaseClass:
-		func _init():
-			super._init("LogMessage")
-
-		var category: String
-		var level: LogLevel
-		var message: String
-
-		static func from(msg_dict: Dictionary) -> LogMessage:
-			var msg = LogMessage.new()
-			msg.category = msg_dict.get("category")
-			msg.level = msg_dict.get("level")
-			msg.message = msg_dict.get("message")
-			return msg
-
-		func _to_string() -> String:
-			return "%s | %s | %s" % [category, level, message]
-
 	static func set_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> Result:
 		return IEOS.logging_interface_set_log_level(log_category, log_level)
 
@@ -4873,10 +4853,6 @@ class AntiCheatClient:
 		## Returns [code]result_code[/code], [code]requirement_status[/code] ([enum SystemRequirementStatus]) and [code]reason[/code]. Ask for one [enum AntiCheatCommonClientSystemConfig] flag at a time.
 		static func get_system_requirement_status(options: GetSystemRequirementStatusOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_system_requirement_status(options)
-
-		## False when the game was not started through the anti-cheat bootstrapper.
-		static func is_available() -> bool:
-			return IEOS.anticheat_client_interface_is_available()
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-protect-message]EOS_AntiCheatClient_ProtectMessage[/url].
 		static func protect_message(options: ProtectMessageOptions) -> Dictionary:

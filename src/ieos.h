@@ -122,7 +122,6 @@ public:
     Ref<EOSGRequest> rtc_audio_interface_query_output_devices_information(Ref<RefCounted> options);
     int rtc_audio_interface_send_audio(const Ref<RefCounted> &options);
 
-    bool anticheat_client_interface_is_available();
     Dictionary anticheat_client_interface_get_persistent_setting(Ref<RefCounted> options);
     Dictionary anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> options);
 

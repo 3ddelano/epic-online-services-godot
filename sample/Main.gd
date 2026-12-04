@@ -136,7 +136,7 @@ func _on_platform_initialized() -> void:
 	HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info)
 
 
-func _on_sdk_log(msg: EOS.Logging.LogMessage) -> void:
+func _on_sdk_log(msg: HLogMessage) -> void:
 	if PlayerLink.has_flag("--eos-logs-stdout"):
 		print("[%s] %s" % [msg.category, msg.message])
 

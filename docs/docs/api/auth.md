@@ -96,7 +96,7 @@ Returns:
 | Key | Type |
 | --- | --- |
 | `result_code` | Result |
-| `token` | Token |
+| `token` | Dictionary (EOS_Auth_Token) |
 
 ### delete_persistent_auth
 

@@ -81,7 +81,7 @@ func _on_logged_in():
 	print("Logged in successfully: product_user_id=%s" % HAuth.product_user_id)
 
 # This method is called when we get a log message from EOS SDK
-func _on_eos_log_msg(msg: EOS.Logging.LogMessage) -> void:
+func _on_eos_log_msg(msg: HLogMessage) -> void:
 	print("SDK %s | %s" % [msg.category, msg.message])
 ```
 

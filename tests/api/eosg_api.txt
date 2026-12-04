@@ -199,7 +199,6 @@ class EOS.Lobby.SendInviteOptions extends BaseClass
 class EOS.Lobby.UpdateLobbyModificationOptions extends BaseClass
 class EOS.Lobby.UpdateLobbyOptions extends BaseClass
 class EOS.Logging extends RefCounted
-class EOS.Logging.LogMessage extends BaseClass
 class EOS.Metrics extends RefCounted
 class EOS.Metrics.BeginPlayerSessionOptions extends BaseClass
 class EOS.Metrics.EndPlayerSessionOptions extends BaseClass
@@ -409,6 +408,7 @@ class HLobby extends BaseClass
 class HLobbyMember extends BaseClass
 class HLog extends RefCounted
 class HLog.HEOSLogger extends RefCounted
+class HLogMessage extends BaseClass
 class IEOS extends Object
 class android_export_plugin.gd extends EditorExportPlugin
 class export_plugin.gd extends EditorExportPlugin
@@ -1407,7 +1407,6 @@ func IEOS.anticheat_client_interface_get_persistent_setting(_unnamed_arg0: RefCo
 func IEOS.anticheat_client_interface_get_protect_message_output_length(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_client_interface_get_system_config(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_client_interface_get_system_requirement_status(_unnamed_arg0: RefCounted) -> Dictionary
-func IEOS.anticheat_client_interface_is_available() -> bool
 func IEOS.anticheat_client_interface_protect_message(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.anticheat_client_interface_receive_message_from_peer(_unnamed_arg0: RefCounted) -> int
 func IEOS.anticheat_client_interface_receive_message_from_server(_unnamed_arg0: RefCounted) -> int
@@ -1890,7 +1889,7 @@ signal heos/hauth.gd.login_auth_error(result_code: EOS.Result)
 signal heos/hauth.gd.login_connect_error(result_code: EOS.Result)
 signal heos/hauth.gd.login_error(result_code: EOS.Result)
 signal heos/hauth.gd.pin_grant_requested(pin_grant_info: Dictionary)
-signal heos/hplatform.gd.log_msg(msg: RefCounted)
+signal heos/hplatform.gd.log_msg(msg: HLogMessage)
 signal heos/hplatform.gd.platform_created()
 signal heos/hplatform.gd.platform_initialized()
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id(options: RefCounted) -> Dictionary
@@ -1910,7 +1909,6 @@ static func EOS.AntiCheatClient.AntiCheatClientInterface.get_persistent_setting(
 static func EOS.AntiCheatClient.AntiCheatClientInterface.get_protect_message_output_length(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatClient.AntiCheatClientInterface.get_system_config(options: RefCounted = null) -> Dictionary
 static func EOS.AntiCheatClient.AntiCheatClientInterface.get_system_requirement_status(options: RefCounted) -> Dictionary
-static func EOS.AntiCheatClient.AntiCheatClientInterface.is_available() -> bool
 static func EOS.AntiCheatClient.AntiCheatClientInterface.protect_message(options: RefCounted) -> Dictionary
 static func EOS.AntiCheatClient.AntiCheatClientInterface.receive_message_from_peer(options: RefCounted) -> EOS.Result
 static func EOS.AntiCheatClient.AntiCheatClientInterface.receive_message_from_server(options: RefCounted) -> EOS.Result
@@ -2072,7 +2070,6 @@ static func EOS.Lobby.LobbyInterface.reject_invite(options: RefCounted) -> EOSGR
 static func EOS.Lobby.LobbyInterface.send_invite(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.update_lobby(options: RefCounted) -> EOSGRequest
 static func EOS.Lobby.LobbyInterface.update_lobby_modification(options: RefCounted) -> Dictionary
-static func EOS.Logging.LogMessage.from(msg_dict: Dictionary) -> RefCounted
 static func EOS.Logging.set_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
 static func EOS.Metrics.MetricsInterface.begin_player_session(options: RefCounted) -> EOS.Result
 static func EOS.Metrics.MetricsInterface.end_player_session(options: RefCounted) -> EOS.Result
@@ -2645,9 +2642,6 @@ var EOS.Lobby.SendInviteOptions.target_user_id: String
 var EOS.Lobby.UpdateLobbyModificationOptions.lobby_id: String
 var EOS.Lobby.UpdateLobbyModificationOptions.local_user_id: Variant
 var EOS.Lobby.UpdateLobbyOptions.lobby_modification: EOSGLobbyModification
-var EOS.Logging.LogMessage.category: String
-var EOS.Logging.LogMessage.level: EOS.Logging.LogLevel
-var EOS.Logging.LogMessage.message: String
 var EOS.Metrics.BeginPlayerSessionOptions.account_id: String
 var EOS.Metrics.BeginPlayerSessionOptions.account_id_type: EOS.Metrics.MetricsAccountIdType
 var EOS.Metrics.BeginPlayerSessionOptions.controller_type: EOS.Metrics.UserControllerType
@@ -3005,6 +2999,9 @@ var HLobbyMember.epic_account_id: String
 var HLobbyMember.product_user_id: String
 var HLobbyMember.rtc_state: Variant
 var HLog.HEOSLogger.clazz_name: String
+var HLogMessage.category: String
+var HLogMessage.level: EOS.Logging.LogLevel
+var HLogMessage.message: String
 var heos/hauth.gd.auth_login_flags: int
 var heos/hauth.gd.auth_login_scope_flags: int
 var heos/hauth.gd.auto_connect_account: bool

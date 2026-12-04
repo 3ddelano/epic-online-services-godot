@@ -11,10 +11,6 @@ class GetPersistentSettingOptions extends BaseClass:
 	var setting: PersistentSetting
 
 class AntiCheatClientInterface:
-	## False when the game was not started through the anti-cheat bootstrapper.
-	static func is_available() -> bool:
-		return IEOS.anticheat_client_interface_is_available()
-
 	## Returns [code]result_code[/code], [code]requirement_status[/code] ([enum SystemRequirementStatus]) and [code]reason[/code]. Ask for one [enum AntiCheatCommonClientSystemConfig] flag at a time.
 	static func get_system_requirement_status(options: GetSystemRequirementStatusOptions) -> Dictionary:
 		return IEOS.anticheat_client_interface_get_system_requirement_status(options)
