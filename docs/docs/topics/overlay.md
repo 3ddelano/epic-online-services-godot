@@ -5,7 +5,7 @@ The `HUI` autoload drives the Epic social overlay, which draws friends, invites 
 ## Quick start
 
 ```gdscript
-HUI.overlay_visibility_changed.connect(func(visible: bool, exclusive_input: bool) -> void:
+HUI.overlay_visibility_changed.connect(func(_visible: bool, exclusive_input: bool) -> void:
 	get_tree().paused = exclusive_input
 )
 
@@ -19,7 +19,7 @@ if not HUI.is_friends_visible():
 ## Overlay calls and signals
 
 - `show_friends_async()` and `hide_friends_async()` open and close the friends list. `is_friends_visible()` tells whether it is open.
-- `overlay_visibility_changed(visible, exclusive_input)` is emitted when the overlay opens or closes, also when the player uses the toggle key. While `exclusive_input` is `true` the overlay takes all input, so pause the game's input. `is_overlay_visible()` and `is_exclusive_input()` return the last reported state.
+- `overlay_visibility_changed(visible, exclusive_input)` is emitted when the overlay opens or closes, also when the player uses the toggle key. While `exclusive_input` is `true` the overlay takes all input, so pause the game's input. `EOSGRuntime` keeps ticking EOS while the scene tree is paused, so the signal for the overlay closing still arrives and the game can unpause. `is_overlay_visible()` and `is_exclusive_input()` return the last reported state.
 - `get_toggle_friends_key()` and `set_toggle_friends_key(key_combination)` read and change the key that toggles the overlay: one `EOS.UI.KeyCombination` key, combined with modifiers (`Shift`, `Control_`, `Alt`, `Meta`).
 - `get_notification_location()` and `set_notification_location(location)` read and change the corner where notifications appear.
 

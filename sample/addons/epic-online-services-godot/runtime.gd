@@ -1,7 +1,7 @@
 # Copyright (c) 2023-present Delano Lourenco
 # https://github.com/3ddelano/epic-online-services-godot/
 # MIT License
-## Runtime controller for Epic Online Services. This is available as the EOSGRuntime autoload.
+## Runtime controller for Epic Online Services. This is available as the EOSGRuntime autoload. It ticks EOS every frame, also while the scene tree is paused.
 class_name EOSGRuntime_
 extends Node
 
@@ -14,6 +14,7 @@ var local_epic_account_id: String
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	IEOS.auth_interface_login_status_changed.connect(_on_auth_login_status_changed)
 	IEOS.connect_interface_login_status_changed.connect(_on_connect_login_status_changed)
 
