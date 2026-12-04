@@ -56,7 +56,7 @@ var _log = HLog.logger("HLobbyMember")
 
 #region Built-in methods
 
-func _init(p_lobby: BaseClass) -> void:
+func _init(p_lobby: HLobby) -> void:
 	super._init("HLobbyMember")
 
 	_lobby_ref = weakref(p_lobby)
@@ -95,7 +95,7 @@ func is_hard_muted() -> bool:
 
 ## Returns true if this member is the lobby owner
 func is_owner() -> bool:
-	var lobby = get_lobby()
+	var lobby := get_lobby()
 	return lobby != null and lobby.owner_product_user_id == product_user_id
 
 
@@ -106,7 +106,7 @@ func toggle_mute_member_async() -> bool:
 	var _is_muted = is_muted()
 	var action = "Unmuting" if _is_muted else "Muting"
 
-	var lobby = get_lobby()
+	var lobby := get_lobby()
 	if not lobby or not lobby.rtc_room_name:
 		return HUtil._report_result(self, "HLobbyMember.toggle_mute_member_async", EOS.Result.InvalidState)
 	
@@ -150,7 +150,7 @@ func toggle_mute_member_async() -> bool:
 
 ## Hard mute this member in the lobby, can't speak but can hear other members of the lobby
 func toggle_hard_mute_member_async() -> bool:
-	var lobby = get_lobby()
+	var lobby := get_lobby()
 	if not lobby:
 		return HUtil._report_result(self, "HLobbyMember.toggle_hard_mute_member_async", EOS.Result.InvalidState)
 	if not lobby.is_owner():
@@ -177,7 +177,7 @@ func toggle_hard_mute_member_async() -> bool:
 
 ## Kick this member from the lobby. Only lobby owner can kick a member.
 func kick_member_async() -> bool:
-	var lobby = get_lobby()
+	var lobby := get_lobby()
 	if not lobby:
 		return HUtil._report_result(self, "HLobbyMember.kick_member_async", EOS.Result.InvalidState)
 	if not lobby.is_owner():
@@ -201,7 +201,7 @@ func kick_member_async() -> bool:
 
 ## Promote another member to the lobby owner. Only the lobby owner can promote a member.
 func promote_member_async() -> bool:
-	var lobby = get_lobby()
+	var lobby := get_lobby()
 	if not lobby:
 		return HUtil._report_result(self, "HLobbyMember.promote_member_async", EOS.Result.InvalidState)
 	if not lobby.is_owner():
@@ -227,8 +227,8 @@ func is_self() -> bool:
 	return product_user_id == HAuth.product_user_id
 
 
-## Returns the [HLobby] this member belongs to, or [code]null[/code] if the lobby no longer exists. Typed as [BaseClass], so cast it with [code]as HLobby[/code] for typed access
-func get_lobby() -> BaseClass:
+## Returns the [HLobby] this member belongs to, or [code]null[/code] if the lobby no longer exists.
+func get_lobby() -> HLobby:
 	return _lobby_ref.get_ref()
 
 #endregion

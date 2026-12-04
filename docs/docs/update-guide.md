@@ -32,22 +32,6 @@ if not await HAuth.logout_async():
 | `HP2P.set_packet_queue_size(incoming, outgoing) -> EOS.Result` | `HP2P.set_packet_queue_size(incoming, outgoing) -> bool`, code in `HP2P.last_result` |
 | `HLobby.init_from_id(lobby_id)` returned nothing | Returns `true` when the lobby details were copied |
 
-### `HLobbyMember.get_lobby()` is typed as `BaseClass`
-
-`HLobbyMember.get_lobby()` still returns the member's `HLobby`, but its return type is now `BaseClass`, so `HLobbyMember` no longer names `HLobby` (`HLobby` names `HLobbyMember` back, and Godot 4.7 and older can leak scripts that name each other at exit). Untyped code and code that stores the result in an `HLobby` variable keep working. Where the static type matters (autocompletion, or the `unsafe_property_access` and `unsafe_method_access` warnings), cast it.
-
-```gdscript
-# Before
-var lobby := member.get_lobby()
-
-# After
-var lobby := member.get_lobby() as HLobby
-```
-
-| Before | After |
-| --- | --- |
-| `HLobbyMember.get_lobby() -> HLobby` | `HLobbyMember.get_lobby() -> BaseClass` |
-
 ### C# `UI.KeyCombination` and `UI.InputStateButtonFlags` have their SDK values
 
 In C#, `EOSG.UI.KeyCombination` had the wrong modifier values (`Shift` was `1` instead of `65536`, and `Control_`, `Alt`, `Meta`, `AltGr` and `ValidModifierMask` were wrong too) and no key members, and `EOSG.UI.InputStateButtonFlags` only had `None`. Both are now generated from the SDK, so they match `EOS.UI.KeyCombination` and `EOS.UI.InputStateButtonFlags` in GDScript. Code that compared a key combination against the old C# values must use the SDK values. C# also gains the `EOSG.UI` modifier constants (`Shift`, `Control_`, ...) and the `SEARCH_*` constants of `EOSG.Lobby` and `EOSG.Sessions`. GDScript names and values are unchanged; `EOS.RTC.JoinRoomFlags` adds `None`, `ReservedVoiceFeature` and `ReservedVoiceFeature2`.

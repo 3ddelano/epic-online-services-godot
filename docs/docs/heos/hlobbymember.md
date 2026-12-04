@@ -146,10 +146,10 @@ Returns true if the member is the current logged in user
 ### get_lobby {#get_lobby}
 
 ```gdscript
-func get_lobby() -> BaseClass
+func get_lobby() -> HLobby
 ```
 
-Returns the [`HLobby`](./hlobby.md) this member belongs to, or `null` if the lobby no longer exists. Typed as `BaseClass`, so cast it with `as HLobby` for typed access
+Returns the [`HLobby`](./hlobby.md) this member belongs to, or `null` if the lobby no longer exists.
 
 ## Signals
 
