@@ -23,6 +23,9 @@ var details: EOSGWidgetDetails
 ## Inferred from its value
 var ratio := 0.5
 
+## Read-only. The gadget it was made from, or [code]null[/code]
+var parent: HGadget
+
 
 func _init(p_label: String) -> void:
 	label = p_label

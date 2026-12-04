@@ -14,12 +14,12 @@ public static partial class HUI
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hui.gd";
     public static Godot.Node Node => Heos.Autoload("HUI");
 
-    public static event Action<bool, bool> OverlayVisibilityChanged { add => Heos.Connect(Node, "overlay_visibility_changed", value, Callable.From((Variant a0, Variant a1) => value(a0.AsBool(), a1.AsBool()))); remove => Heos.Disconnect(Node, "overlay_visibility_changed", value); }
+    public static event Action<bool, bool> OverlayVisibilityChanged { add => Heos.Connect(Node, "overlay_visibility_changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsBool(), a1.AsBool()); })); remove => Heos.Disconnect(Node, "overlay_visibility_changed", value); }
 
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
-    public static async Task<bool> ShowFriendsAsync() => (await Heos.Await(Node.Call("show_friends_async"))).AsBool();
-    public static async Task<bool> HideFriendsAsync() => (await Heos.Await(Node.Call("hide_friends_async"))).AsBool();
+    public static async Task<bool> ShowFriendsAsync() => (await Heos.Await(Node, Node.Call("show_friends_async"))).AsBool();
+    public static async Task<bool> HideFriendsAsync() => (await Heos.Await(Node, Node.Call("hide_friends_async"))).AsBool();
     public static bool IsFriendsVisible() => Node.Call("is_friends_visible").AsBool();
     public static bool IsOverlayVisible() => Node.Call("is_overlay_visible").AsBool();
     public static bool IsExclusiveInput() => Node.Call("is_exclusive_input").AsBool();

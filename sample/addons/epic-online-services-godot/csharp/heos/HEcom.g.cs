@@ -14,11 +14,11 @@ public static partial class HEcom
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hecom.gd";
     public static Godot.Node Node => Heos.Autoload("HEcom");
 
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
-    public static async Task<IReadOnlyList<string>> OwnsAsync(IEnumerable<string> itemIds) => Heos.List(await Heos.Await(Node.Call("owns_async", Heos.Typed(Variant.Type.String, itemIds, v => v))), e => e.AsString());
-    public static async Task<bool> OwnsItemAsync(string itemId) => (await Heos.Await(Node.Call("owns_item_async", itemId))).AsBool();
-    public static async Task<IReadOnlyList<HEntitlement>> GetEntitlementsAsync(bool includeRedeemed = false, IEnumerable<string>? entitlementNames = null) => Heos.Objects(await Heos.Await(Node.Call("get_entitlements_async", includeRedeemed, Heos.Typed(Variant.Type.String, entitlementNames ?? Array.Empty<string>(), v => v))), o => new HEntitlement(o));
-    public static async Task<bool> RedeemEntitlementsAsync(IEnumerable<string> entitlementIds) => (await Heos.Await(Node.Call("redeem_entitlements_async", Heos.Typed(Variant.Type.String, entitlementIds, v => v)))).AsBool();
-    public static async Task<bool> CheckoutAsync(IEnumerable<string> offerIds) => (await Heos.Await(Node.Call("checkout_async", Heos.Typed(Variant.Type.String, offerIds, v => v)))).AsBool();
+    public static async Task<IReadOnlyList<string>> OwnsAsync(IEnumerable<string> itemIds) => Heos.List(await Heos.Await(Node, Node.Call("owns_async", Heos.Typed(Variant.Type.String, itemIds, v => v))), e => e.AsString());
+    public static async Task<bool> OwnsItemAsync(string itemId) => (await Heos.Await(Node, Node.Call("owns_item_async", itemId))).AsBool();
+    public static async Task<IReadOnlyList<HEntitlement>> GetEntitlementsAsync(bool includeRedeemed = false, IEnumerable<string>? entitlementNames = null) => Heos.Objects(await Heos.Await(Node, Node.Call("get_entitlements_async", includeRedeemed, Heos.Typed(Variant.Type.String, entitlementNames ?? Array.Empty<string>(), v => v))), o => new HEntitlement(o));
+    public static async Task<bool> RedeemEntitlementsAsync(IEnumerable<string> entitlementIds) => (await Heos.Await(Node, Node.Call("redeem_entitlements_async", Heos.Typed(Variant.Type.String, entitlementIds, v => v)))).AsBool();
+    public static async Task<bool> CheckoutAsync(IEnumerable<string> offerIds) => (await Heos.Await(Node, Node.Call("checkout_async", Heos.Typed(Variant.Type.String, offerIds, v => v)))).AsBool();
 }

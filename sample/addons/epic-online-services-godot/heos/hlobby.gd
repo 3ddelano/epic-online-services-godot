@@ -44,30 +44,40 @@ enum LeaveReason {
 
 #region Public vars
 
-## Result of the last call on this lobby that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on this lobby that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
+## Read-only. The id of the lobby, empty once it was left or destroyed
 var lobby_id: String
+## Read-only. The product user id of the lobby owner
 var owner_product_user_id: String
 var bucket_id: String
 
 var max_members: int
+## Read-only. The number of free member slots
 var available_slots: int
 var members: Array[HLobbyMember] = []
 var allow_invites: bool
 var permission_level: EOS.Lobby.LobbyPermissionLevel
 
+## Read-only. Whether the lobby shows in its members' presence
 var presence_enabled: bool
+## Read-only. Whether another member becomes the owner when the owner leaves
 var allow_host_migration: bool
 
 ## [Array] of [Dictionary] having {"key": String, "value": Variant, "visibility": [enum EOS.Lobby.LobbyAttributeVisibility] }
 var attributes: Array[Dictionary] = []
 
+## Read-only. Whether the lobby has a voice chat room
 var rtc_room_enabled: bool
+## Read-only. The name of the lobby's voice chat room, empty when it has none
 var rtc_room_name: String
+## Read-only. Whether the local user is connected to the lobby's voice chat room
 var rtc_room_connected: bool
 
+## Read-only. Whether players can join the lobby with its id
 var allow_join_by_id: bool
+## Read-only. Whether a kicked member needs an invite to join again
 var rejoin_after_kick_requires_invite: bool
 var allowed_platform_ids: Array
 

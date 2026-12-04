@@ -57,7 +57,7 @@ The local player's name shown to other players by [`get_peer_display_name()`](#g
 var lobby: HLobby
 ```
 
-The EOS lobby of the current game, or `null` on ENet or when no game is running.
+Read-only. The EOS lobby of the current game, or `null` on ENet or when no game is running.
 
 ### last_result {#last_result}
 
@@ -65,7 +65,7 @@ The EOS lobby of the current game, or `null` on ENet or when no game is running.
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-The result of the last public call, `EOS.Result.Success` when it worked. Failures are also reported through [`HPlatform.operation_failed`](./hplatform.md#operation_failed). On ENet, `EOS.Result.NoConnection` means the port was busy or the host could not be reached, and `EOS.Result.InvalidUser` on EOS means no user is logged in.
+Read-only. The result of the last public call, `EOS.Result.Success` when it worked. Failures are also reported through [`HPlatform.operation_failed`](./hplatform.md#operation_failed). On ENet, `EOS.Result.NoConnection` means the port was busy or the host could not be reached, and `EOS.Result.InvalidUser` on EOS means no user is logged in.
 
 ## Methods
 

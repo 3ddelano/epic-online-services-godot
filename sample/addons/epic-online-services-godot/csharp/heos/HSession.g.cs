@@ -21,24 +21,24 @@ public sealed partial class HSession : HObject
         Destroyed = 1,
     }
 
-    public event Action Updated { add => Heos.Connect(Native, "updated", value, Callable.From(() => value())); remove => Heos.Disconnect(Native, "updated", value); }
-    public event Action<LeaveReason> Left { add => Heos.Connect(Native, "left", value, Callable.From((Variant a0) => value((LeaveReason)a0.AsInt64()))); remove => Heos.Disconnect(Native, "left", value); }
+    public event Action Updated { add => Heos.Connect(Native, "updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Native, "updated", value); }
+    public event Action<LeaveReason> Left { add => Heos.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Heos.Disconnect(Native, "left", value); }
 
-    public EOSG.Result LastResult { get => (EOSG.Result)Native.Get("last_result").AsInt64(); set => Native.Set("last_result", (long)value); }
-    public string SessionName { get => Native.Get("session_name").AsString(); set => Native.Set("session_name", value); }
-    public string SessionId { get => Native.Get("session_id").AsString(); set => Native.Set("session_id", value); }
-    public string OwnerProductUserId { get => Native.Get("owner_product_user_id").AsString(); set => Native.Set("owner_product_user_id", value); }
-    public string OwnerServerClientId { get => Native.Get("owner_server_client_id").AsString(); set => Native.Set("owner_server_client_id", value); }
+    public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
+    public string SessionName => Native.Get("session_name").AsString();
+    public string SessionId => Native.Get("session_id").AsString();
+    public string OwnerProductUserId => Native.Get("owner_product_user_id").AsString();
+    public string OwnerServerClientId => Native.Get("owner_server_client_id").AsString();
     public string HostAddress { get => Native.Get("host_address").AsString(); set => Native.Set("host_address", value); }
     public string BucketId { get => Native.Get("bucket_id").AsString(); set => Native.Set("bucket_id", value); }
     public long MaxPlayers { get => Native.Get("max_players").AsInt64(); set => Native.Set("max_players", value); }
-    public long OpenSlots { get => Native.Get("open_slots").AsInt64(); set => Native.Set("open_slots", value); }
+    public long OpenSlots => Native.Get("open_slots").AsInt64();
     public EOSG.Sessions.OnlineSessionPermissionLevel PermissionLevel { get => (EOSG.Sessions.OnlineSessionPermissionLevel)Native.Get("permission_level").AsInt64(); set => Native.Set("permission_level", (long)value); }
     public bool AllowJoinInProgress { get => Native.Get("allow_join_in_progress").AsBool(); set => Native.Set("allow_join_in_progress", value); }
     public bool AllowInvites { get => Native.Get("allow_invites").AsBool(); set => Native.Set("allow_invites", value); }
-    public bool SanctionsEnabled { get => Native.Get("sanctions_enabled").AsBool(); set => Native.Set("sanctions_enabled", value); }
+    public bool SanctionsEnabled => Native.Get("sanctions_enabled").AsBool();
     public GArray AllowedPlatformIds { get => Native.Get("allowed_platform_ids").AsGodotArray(); set => Native.Set("allowed_platform_ids", value); }
-    public EOSG.Sessions.OnlineSessionState State { get => (EOSG.Sessions.OnlineSessionState)Native.Get("state").AsInt64(); set => Native.Set("state", (long)value); }
+    public EOSG.Sessions.OnlineSessionState State => (EOSG.Sessions.OnlineSessionState)Native.Get("state").AsInt64();
     public IReadOnlyList<string> RegisteredPlayers => Heos.List(Native.Get("registered_players"), e => e.AsString());
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
 
@@ -48,13 +48,13 @@ public sealed partial class HSession : HObject
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
     public bool SetAttribute(string key, Variant value, EOSG.Sessions.SessionAttributeAdvertisementType advertisementType = EOSG.Sessions.SessionAttributeAdvertisementType.Advertise) => Native.Call("set_attribute", key, value, (long)advertisementType).AsBool();
     public bool RemoveAttribute(string key) => Native.Call("remove_attribute", key).AsBool();
-    public async Task<bool> UpdateAsync() => (await Heos.Await(Native.Call("update_async"))).AsBool();
-    public async Task<bool> StartAsync() => (await Heos.Await(Native.Call("start_async"))).AsBool();
-    public async Task<bool> EndAsync() => (await Heos.Await(Native.Call("end_async"))).AsBool();
-    public async Task<bool> RegisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native.Call("register_players_async", Heos.Typed(Variant.Type.String, productUserIds, v => v)))).AsBool();
-    public async Task<bool> UnregisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native.Call("unregister_players_async", Heos.Typed(Variant.Type.String, productUserIds, v => v)))).AsBool();
-    public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native.Call("invite_async", productUserId))).AsBool();
-    public async Task<bool> RefreshAsync() => (await Heos.Await(Native.Call("refresh_async"))).AsBool();
-    public async Task<bool> LeaveAsync() => (await Heos.Await(Native.Call("leave_async"))).AsBool();
-    public async Task<bool> DestroyAsync() => (await Heos.Await(Native.Call("destroy_async"))).AsBool();
+    public async Task<bool> UpdateAsync() => (await Heos.Await(Native, Native.Call("update_async"))).AsBool();
+    public async Task<bool> StartAsync() => (await Heos.Await(Native, Native.Call("start_async"))).AsBool();
+    public async Task<bool> EndAsync() => (await Heos.Await(Native, Native.Call("end_async"))).AsBool();
+    public async Task<bool> RegisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("register_players_async", Heos.Typed(Variant.Type.String, productUserIds, v => v)))).AsBool();
+    public async Task<bool> UnregisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("unregister_players_async", Heos.Typed(Variant.Type.String, productUserIds, v => v)))).AsBool();
+    public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native, Native.Call("invite_async", productUserId))).AsBool();
+    public async Task<bool> RefreshAsync() => (await Heos.Await(Native, Native.Call("refresh_async"))).AsBool();
+    public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();
+    public async Task<bool> DestroyAsync() => (await Heos.Await(Native, Native.Call("destroy_async"))).AsBool();
 }

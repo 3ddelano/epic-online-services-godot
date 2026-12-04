@@ -17,7 +17,7 @@ Autoload for the Epic social overlay: opens and hides the friends list, reports 
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HUI that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HUI that talked to EOS: `EOS.Result.Success` when it worked
 
 ## Methods
 

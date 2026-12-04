@@ -14,12 +14,12 @@ public static partial class HAchievements
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hachievements.gd";
     public static Godot.Node Node => Heos.Autoload("HAchievements");
 
-    public static event Action<GDictionary> AchievementUnlocked { add => Heos.Connect(Node, "achievement_unlocked", value, Callable.From((Variant a0) => value(a0.AsGodotDictionary()))); remove => Heos.Disconnect(Node, "achievement_unlocked", value); }
+    public static event Action<GDictionary> AchievementUnlocked { add => Heos.Connect(Node, "achievement_unlocked", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsGodotDictionary()); })); remove => Heos.Disconnect(Node, "achievement_unlocked", value); }
 
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
-    public static async Task<IReadOnlyList<HAchievementData>> GetAchievementDefinitionsAsync() => Heos.Objects(await Heos.Await(Node.Call("get_achievement_definitions_async")), o => new HAchievementData(o));
-    public static async Task<IReadOnlyList<HAchievementData>> GetPlayerAchievementsAsync() => Heos.Objects(await Heos.Await(Node.Call("get_player_achievements_async")), o => new HAchievementData(o));
-    public static async Task<bool> UnlockAchievementAsync(string achievementId) => (await Heos.Await(Node.Call("unlock_achievement_async", achievementId))).AsBool();
-    public static async Task<bool> UnlockAchievementsAsync(IEnumerable<string> achievementIds) => (await Heos.Await(Node.Call("unlock_achievements_async", Heos.Typed(Variant.Type.String, achievementIds, v => v)))).AsBool();
+    public static async Task<IReadOnlyList<HAchievementData>> GetAchievementDefinitionsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_achievement_definitions_async")), o => new HAchievementData(o));
+    public static async Task<IReadOnlyList<HAchievementData>> GetPlayerAchievementsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_player_achievements_async")), o => new HAchievementData(o));
+    public static async Task<bool> UnlockAchievementAsync(string achievementId) => (await Heos.Await(Node, Node.Call("unlock_achievement_async", achievementId))).AsBool();
+    public static async Task<bool> UnlockAchievementsAsync(IEnumerable<string> achievementIds) => (await Heos.Await(Node, Node.Call("unlock_achievements_async", Heos.Typed(Variant.Type.String, achievementIds, v => v)))).AsBool();
 }

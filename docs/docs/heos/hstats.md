@@ -17,7 +17,7 @@ Autoload that ingests the local user's stats and reads any player's stats.
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HStats that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HStats that talked to EOS: `EOS.Result.Success` when it worked
 
 ## Methods
 

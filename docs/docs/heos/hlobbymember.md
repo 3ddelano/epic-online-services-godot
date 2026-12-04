@@ -17,7 +17,7 @@ A high-level lobby member wrapper for EOSG
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on this member that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on this member that talked to EOS: `EOS.Result.Success` when it worked
 
 ### product_user_id {#product_user_id}
 
@@ -25,13 +25,15 @@ Result of the last call on this member that talked to EOS: `EOS.Result.Success` 
 var product_user_id: String
 ```
 
+Read-only. The member's product user id
+
 ### epic_account_id {#epic_account_id}
 
 ```gdscript
 var epic_account_id: String
 ```
 
-The member's Epic account id, or empty if they have no linked Epic account.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
+Read-only. The member's Epic account id, or empty if they have no linked Epic account.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
 
 ### display_name {#display_name}
 
@@ -39,7 +41,7 @@ The member's Epic account id, or empty if they have no linked Epic account.<br /
 var display_name: String
 ```
 
-The member's display name, or empty if they have none.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
+Read-only. The member's display name, or empty if they have none.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
 
 ### attributes {#attributes}
 
@@ -61,7 +63,7 @@ var rtc_state: Dictionary = {
 }
 ```
 
-The member's voice state: `is_in_rtc_room`, `is_talking`, `is_locally_muted`, `is_hard_muted` and `is_audio_output_disabled` (`bool` each)
+Read-only. The member's voice state: `is_in_rtc_room`, `is_talking`, `is_locally_muted`, `is_hard_muted` and `is_audio_output_disabled` (`bool` each)
 
 ## Methods
 

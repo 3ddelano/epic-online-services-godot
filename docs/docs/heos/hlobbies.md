@@ -17,7 +17,7 @@ Autoload that creates, searches and joins lobbies, which it returns as [`HLobby`
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HLobbies that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HLobbies that talked to EOS: `EOS.Result.Success` when it worked
 
 ### max_search_results {#max_search_results}
 

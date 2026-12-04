@@ -23,28 +23,28 @@ public sealed partial class HLobby : HObject
         Disconnected = 3,
     }
 
-    public event Action LobbyUpdated { add => Heos.Connect(Native, "lobby_updated", value, Callable.From(() => value())); remove => Heos.Disconnect(Native, "lobby_updated", value); }
-    public event Action<LeaveReason> Left { add => Heos.Connect(Native, "left", value, Callable.From((Variant a0) => value((LeaveReason)a0.AsInt64()))); remove => Heos.Disconnect(Native, "left", value); }
-    public event Action LobbyOwnerChanged { add => Heos.Connect(Native, "lobby_owner_changed", value, Callable.From(() => value())); remove => Heos.Disconnect(Native, "lobby_owner_changed", value); }
-    public event Action<byte[], string> RtcDataReceived { add => Heos.Connect(Native, "rtc_data_received", value, Callable.From((Variant a0, Variant a1) => value(a0.AsByteArray(), a1.AsString()))); remove => Heos.Disconnect(Native, "rtc_data_received", value); }
+    public event Action LobbyUpdated { add => Heos.Connect(Native, "lobby_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Native, "lobby_updated", value); }
+    public event Action<LeaveReason> Left { add => Heos.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Heos.Disconnect(Native, "left", value); }
+    public event Action LobbyOwnerChanged { add => Heos.Connect(Native, "lobby_owner_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Native, "lobby_owner_changed", value); }
+    public event Action<byte[], string> RtcDataReceived { add => Heos.Connect(Native, "rtc_data_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsByteArray(), a1.AsString()); })); remove => Heos.Disconnect(Native, "rtc_data_received", value); }
 
-    public EOSG.Result LastResult { get => (EOSG.Result)Native.Get("last_result").AsInt64(); set => Native.Set("last_result", (long)value); }
-    public string LobbyId { get => Native.Get("lobby_id").AsString(); set => Native.Set("lobby_id", value); }
-    public string OwnerProductUserId { get => Native.Get("owner_product_user_id").AsString(); set => Native.Set("owner_product_user_id", value); }
+    public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
+    public string LobbyId => Native.Get("lobby_id").AsString();
+    public string OwnerProductUserId => Native.Get("owner_product_user_id").AsString();
     public string BucketId { get => Native.Get("bucket_id").AsString(); set => Native.Set("bucket_id", value); }
     public long MaxMembers { get => Native.Get("max_members").AsInt64(); set => Native.Set("max_members", value); }
-    public long AvailableSlots { get => Native.Get("available_slots").AsInt64(); set => Native.Set("available_slots", value); }
+    public long AvailableSlots => Native.Get("available_slots").AsInt64();
     public IReadOnlyList<HLobbyMember> Members => Heos.Objects(Native.Get("members"), o => new HLobbyMember(o));
     public bool AllowInvites { get => Native.Get("allow_invites").AsBool(); set => Native.Set("allow_invites", value); }
     public EOSG.Lobby.LobbyPermissionLevel PermissionLevel { get => (EOSG.Lobby.LobbyPermissionLevel)Native.Get("permission_level").AsInt64(); set => Native.Set("permission_level", (long)value); }
-    public bool PresenceEnabled { get => Native.Get("presence_enabled").AsBool(); set => Native.Set("presence_enabled", value); }
-    public bool AllowHostMigration { get => Native.Get("allow_host_migration").AsBool(); set => Native.Set("allow_host_migration", value); }
+    public bool PresenceEnabled => Native.Get("presence_enabled").AsBool();
+    public bool AllowHostMigration => Native.Get("allow_host_migration").AsBool();
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
-    public bool RtcRoomEnabled { get => Native.Get("rtc_room_enabled").AsBool(); set => Native.Set("rtc_room_enabled", value); }
-    public string RtcRoomName { get => Native.Get("rtc_room_name").AsString(); set => Native.Set("rtc_room_name", value); }
-    public bool RtcRoomConnected { get => Native.Get("rtc_room_connected").AsBool(); set => Native.Set("rtc_room_connected", value); }
-    public bool AllowJoinById { get => Native.Get("allow_join_by_id").AsBool(); set => Native.Set("allow_join_by_id", value); }
-    public bool RejoinAfterKickRequiresInvite { get => Native.Get("rejoin_after_kick_requires_invite").AsBool(); set => Native.Set("rejoin_after_kick_requires_invite", value); }
+    public bool RtcRoomEnabled => Native.Get("rtc_room_enabled").AsBool();
+    public string RtcRoomName => Native.Get("rtc_room_name").AsString();
+    public bool RtcRoomConnected => Native.Get("rtc_room_connected").AsBool();
+    public bool AllowJoinById => Native.Get("allow_join_by_id").AsBool();
+    public bool RejoinAfterKickRequiresInvite => Native.Get("rejoin_after_kick_requires_invite").AsBool();
     public GArray AllowedPlatformIds { get => Native.Get("allowed_platform_ids").AsGodotArray(); set => Native.Set("allowed_platform_ids", value); }
 
     public bool IsValid() => Native.Call("is_valid").AsBool();
@@ -64,11 +64,11 @@ public sealed partial class HLobby : HObject
     public bool RemoveCurrentMemberAttribute(string key) => Native.Call("remove_current_member_attribute", key).AsBool();
     public bool AddCurrentMemberAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Native.Call("add_current_member_attribute", key, value, (long)visibility).AsBool();
     public static GDictionary MakeAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Heos.Script(ScriptPath).Call("make_attribute", key, value, (long)visibility).AsGodotDictionary();
-    public async Task<bool> UpdateAsync() => (await Heos.Await(Native.Call("update_async"))).AsBool();
-    public async Task<bool> LeaveAsync() => (await Heos.Await(Native.Call("leave_async"))).AsBool();
-    public async Task<bool> DestroyAsync() => (await Heos.Await(Native.Call("destroy_async"))).AsBool();
+    public async Task<bool> UpdateAsync() => (await Heos.Await(Native, Native.Call("update_async"))).AsBool();
+    public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();
+    public async Task<bool> DestroyAsync() => (await Heos.Await(Native, Native.Call("destroy_async"))).AsBool();
     public bool CanInvite(string productUserId) => Native.Call("can_invite", productUserId).AsBool();
-    public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native.Call("invite_async", productUserId))).AsBool();
+    public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native, Native.Call("invite_async", productUserId))).AsBool();
     public bool RtcSendData(Variant data) => Native.Call("rtc_send_data", data).AsBool();
     public bool RtcSendDataRaw(byte[] data) => Native.Call("rtc_send_data_raw", data).AsBool();
 }

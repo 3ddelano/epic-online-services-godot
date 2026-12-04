@@ -17,7 +17,7 @@ Autoload for the P2P interface settings: NAT type, relay control, port range and
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HP2P that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HP2P that talked to EOS: `EOS.Result.Success` when it worked
 
 ## Methods
 

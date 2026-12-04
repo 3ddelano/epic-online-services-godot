@@ -17,7 +17,7 @@ A high-level lobby wrapper for EOSG
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on this lobby that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on this lobby that talked to EOS: `EOS.Result.Success` when it worked
 
 ### lobby_id {#lobby_id}
 
@@ -25,11 +25,15 @@ Result of the last call on this lobby that talked to EOS: `EOS.Result.Success` w
 var lobby_id: String
 ```
 
+Read-only. The id of the lobby, empty once it was left or destroyed
+
 ### owner_product_user_id {#owner_product_user_id}
 
 ```gdscript
 var owner_product_user_id: String
 ```
+
+Read-only. The product user id of the lobby owner
 
 ### bucket_id {#bucket_id}
 
@@ -48,6 +52,8 @@ var max_members: int
 ```gdscript
 var available_slots: int
 ```
+
+Read-only. The number of free member slots
 
 ### members {#members}
 
@@ -73,11 +79,15 @@ var permission_level: EOS.Lobby.LobbyPermissionLevel
 var presence_enabled: bool
 ```
 
+Read-only. Whether the lobby shows in its members' presence
+
 ### allow_host_migration {#allow_host_migration}
 
 ```gdscript
 var allow_host_migration: bool
 ```
+
+Read-only. Whether another member becomes the owner when the owner leaves
 
 ### attributes {#attributes}
 
@@ -93,11 +103,15 @@ var attributes: Array[Dictionary] = []
 var rtc_room_enabled: bool
 ```
 
+Read-only. Whether the lobby has a voice chat room
+
 ### rtc_room_name {#rtc_room_name}
 
 ```gdscript
 var rtc_room_name: String
 ```
+
+Read-only. The name of the lobby's voice chat room, empty when it has none
 
 ### rtc_room_connected {#rtc_room_connected}
 
@@ -105,17 +119,23 @@ var rtc_room_name: String
 var rtc_room_connected: bool
 ```
 
+Read-only. Whether the local user is connected to the lobby's voice chat room
+
 ### allow_join_by_id {#allow_join_by_id}
 
 ```gdscript
 var allow_join_by_id: bool
 ```
 
+Read-only. Whether players can join the lobby with its id
+
 ### rejoin_after_kick_requires_invite {#rejoin_after_kick_requires_invite}
 
 ```gdscript
 var rejoin_after_kick_requires_invite: bool
 ```
+
+Read-only. Whether a kicked member needs an invite to join again
 
 ### allowed_platform_ids {#allowed_platform_ids}
 

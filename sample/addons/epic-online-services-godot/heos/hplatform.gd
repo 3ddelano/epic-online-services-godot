@@ -43,7 +43,7 @@ const CREATE_RETRY_DElAY_SEC: float = CREATE_RETRY_DELAY_SEC
 
 #region Public vars
 
-## Result of the last call on HPlatform that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on HPlatform that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
 ## Absolute path to the folder that is going to be used for caching temporary data

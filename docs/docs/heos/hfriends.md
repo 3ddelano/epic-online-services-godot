@@ -17,7 +17,7 @@ Autoload that gets the friends list of the logged in Epic account.
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HFriends that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HFriends that talked to EOS: `EOS.Result.Success` when it worked
 
 ### friends {#friends}
 

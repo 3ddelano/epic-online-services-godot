@@ -19,12 +19,12 @@ public static partial class HPlatform
     public const long CreateRetryCount = 10;
     public const double CreateRetryDelaySec = 0.2;
 
-    public static event Action PlatformInitialized { add => Heos.Connect(Node, "platform_initialized", value, Callable.From(() => value())); remove => Heos.Disconnect(Node, "platform_initialized", value); }
-    public static event Action PlatformCreated { add => Heos.Connect(Node, "platform_created", value, Callable.From(() => value())); remove => Heos.Disconnect(Node, "platform_created", value); }
-    public static event Action<HLogMessage?> LogMsg { add => Heos.Connect(Node, "log_msg", value, Callable.From((Variant a0) => value(Heos.Object(a0, o => new HLogMessage(o))))); remove => Heos.Disconnect(Node, "log_msg", value); }
-    public static event Action<string, EOSG.Result> OperationFailed { add => Heos.Connect(Node, "operation_failed", value, Callable.From((Variant a0, Variant a1) => value(a0.AsString(), (EOSG.Result)a1.AsInt64()))); remove => Heos.Disconnect(Node, "operation_failed", value); }
+    public static event Action PlatformInitialized { add => Heos.Connect(Node, "platform_initialized", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "platform_initialized", value); }
+    public static event Action PlatformCreated { add => Heos.Connect(Node, "platform_created", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "platform_created", value); }
+    public static event Action<HLogMessage?> LogMsg { add => Heos.Connect(Node, "log_msg", value, live => Callable.From((Variant a0) => { if (live()) value(Heos.Object(a0, o => new HLogMessage(o))); })); remove => Heos.Disconnect(Node, "log_msg", value); }
+    public static event Action<string, EOSG.Result> OperationFailed { add => Heos.Connect(Node, "operation_failed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), (EOSG.Result)a1.AsInt64()); })); remove => Heos.Disconnect(Node, "operation_failed", value); }
 
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
     public static string CacheDirectory { get => Node.Get("cache_directory").AsString(); set => Node.Set("cache_directory", value); }
     public static long Flags { get => Node.Get("flags").AsInt64(); set => Node.Set("flags", value); }
     public static bool IsServer { get => Node.Get("is_server").AsBool(); set => Node.Set("is_server", value); }
@@ -34,10 +34,10 @@ public static partial class HPlatform
     public static double TaskNetworkTimeoutSeconds { get => Node.Get("task_network_timeout_seconds").AsDouble(); set => Node.Set("task_network_timeout_seconds", value); }
     public static EOSG.Platform.RTCBackgroundMode RtcOptionsBackgroundMode { get => (EOSG.Platform.RTCBackgroundMode)Node.Get("rtc_options_background_mode").AsInt64(); set => Node.Set("rtc_options_background_mode", (long)value); }
 
-    public static async Task<bool> SetupEosAsync(HCredentials? creds = null) => (await Heos.Await(Node.Call("setup_eos_async", Heos.From(creds)))).AsBool();
-    public static async Task<bool> InitializeAsync(EOSG.Options opts) => (await Heos.Await(Node.Call("initialize_async", Heos.From(opts)))).AsBool();
+    public static async Task<bool> SetupEosAsync(HCredentials? creds = null) => (await Heos.Await(Node, Node.Call("setup_eos_async", Heos.From(creds)))).AsBool();
+    public static async Task<bool> InitializeAsync(EOSG.Options opts) => (await Heos.Await(Node, Node.Call("initialize_async", Heos.From(opts)))).AsBool();
     public static bool SetEosLogLevel(EOSG.Logging.LogCategory logCategory, EOSG.Logging.LogLevel logLevel) => Node.Call("set_eos_log_level", (long)logCategory, (long)logLevel).AsBool();
-    public static async Task<bool> CreatePlatformAsync(EOSG.Options opts) => (await Heos.Await(Node.Call("create_platform_async", Heos.From(opts)))).AsBool();
+    public static async Task<bool> CreatePlatformAsync(EOSG.Options opts) => (await Heos.Await(Node, Node.Call("create_platform_async", Heos.From(opts)))).AsBool();
     public static bool IsReady() => Node.Call("is_ready").AsBool();
     public static bool SetNetworkStatus(EOSG.Platform.NetworkStatus status) => Node.Call("set_network_status", (long)status).AsBool();
     public static EOSG.Platform.NetworkStatus GetNetworkStatus() => (EOSG.Platform.NetworkStatus)Node.Call("get_network_status").AsInt64();

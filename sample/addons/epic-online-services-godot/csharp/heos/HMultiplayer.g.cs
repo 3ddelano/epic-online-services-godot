@@ -37,25 +37,25 @@ public static partial class HMultiplayer
     public const string DefaultBucket = "eosg:game";
     public const long DefaultMaxPlayers = 4;
 
-    public static event Action Hosted { add => Heos.Connect(Node, "hosted", value, Callable.From(() => value())); remove => Heos.Disconnect(Node, "hosted", value); }
-    public static event Action Joined { add => Heos.Connect(Node, "joined", value, Callable.From(() => value())); remove => Heos.Disconnect(Node, "joined", value); }
-    public static event Action JoinFailed { add => Heos.Connect(Node, "join_failed", value, Callable.From(() => value())); remove => Heos.Disconnect(Node, "join_failed", value); }
-    public static event Action<long> PeerJoined { add => Heos.Connect(Node, "peer_joined", value, Callable.From((Variant a0) => value(a0.AsInt64()))); remove => Heos.Disconnect(Node, "peer_joined", value); }
-    public static event Action<long> PeerLeft { add => Heos.Connect(Node, "peer_left", value, Callable.From((Variant a0) => value(a0.AsInt64()))); remove => Heos.Disconnect(Node, "peer_left", value); }
-    public static event Action<EndReason> Ended { add => Heos.Connect(Node, "ended", value, Callable.From((Variant a0) => value((EndReason)a0.AsInt64()))); remove => Heos.Disconnect(Node, "ended", value); }
+    public static event Action Hosted { add => Heos.Connect(Node, "hosted", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "hosted", value); }
+    public static event Action Joined { add => Heos.Connect(Node, "joined", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "joined", value); }
+    public static event Action JoinFailed { add => Heos.Connect(Node, "join_failed", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "join_failed", value); }
+    public static event Action<long> PeerJoined { add => Heos.Connect(Node, "peer_joined", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Heos.Disconnect(Node, "peer_joined", value); }
+    public static event Action<long> PeerLeft { add => Heos.Connect(Node, "peer_left", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Heos.Disconnect(Node, "peer_left", value); }
+    public static event Action<EndReason> Ended { add => Heos.Connect(Node, "ended", value, live => Callable.From((Variant a0) => { if (live()) value((EndReason)a0.AsInt64()); })); remove => Heos.Disconnect(Node, "ended", value); }
 
     public static TransportEnum Transport { get => (TransportEnum)Node.Get("transport").AsInt64(); set => Node.Set("transport", (long)value); }
     public static long EnetPort { get => Node.Get("enet_port").AsInt64(); set => Node.Set("enet_port", value); }
     public static string EosSocketName { get => Node.Get("eos_socket_name").AsString(); set => Node.Set("eos_socket_name", value); }
     public static double JoinTimeout { get => Node.Get("join_timeout").AsDouble(); set => Node.Set("join_timeout", value); }
     public static string DisplayName { get => Node.Get("display_name").AsString(); set => Node.Set("display_name", value); }
-    public static HLobby? Lobby { get => Heos.Object(Node.Get("lobby"), o => new HLobby(o)); set => Node.Set("lobby", Heos.From(value)); }
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static HLobby? Lobby => Heos.Object(Node.Get("lobby"), o => new HLobby(o));
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
-    public static async Task<bool> HostAsync(GDictionary? settings = null) => (await Heos.Await(Node.Call("host_async", settings ?? new GDictionary()))).AsBool();
-    public static async Task<bool> JoinAsync(Variant target = default) => (await Heos.Await(Node.Call("join_async", target))).AsBool();
-    public static async Task<bool> QuickJoinAsync(GDictionary? settings = null) => (await Heos.Await(Node.Call("quick_join_async", settings ?? new GDictionary()))).AsBool();
-    public static async Task<bool> LeaveAsync() => (await Heos.Await(Node.Call("leave_async"))).AsBool();
+    public static async Task<bool> HostAsync(GDictionary? settings = null) => (await Heos.Await(Node, Node.Call("host_async", settings ?? new GDictionary()))).AsBool();
+    public static async Task<bool> JoinAsync(Variant target = default) => (await Heos.Await(Node, Node.Call("join_async", target))).AsBool();
+    public static async Task<bool> QuickJoinAsync(GDictionary? settings = null) => (await Heos.Await(Node, Node.Call("quick_join_async", settings ?? new GDictionary()))).AsBool();
+    public static async Task<bool> LeaveAsync() => (await Heos.Await(Node, Node.Call("leave_async"))).AsBool();
     public static bool IsActive() => Node.Call("is_active").AsBool();
     public static bool IsHost() => Node.Call("is_host").AsBool();
     public static string GetPeerUserId(long peerId) => Node.Call("get_peer_user_id", peerId).AsString();

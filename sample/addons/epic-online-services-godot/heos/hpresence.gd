@@ -11,7 +11,7 @@ signal presence_changed(epic_account_id: String)
 
 #region Public vars
 
-## Result of the last call on HPresence that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on HPresence that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
 #endregion

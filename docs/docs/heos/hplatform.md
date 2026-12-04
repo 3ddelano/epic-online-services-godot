@@ -19,7 +19,7 @@ Autoload that sets up the EOS platform: initializes the SDK, creates the platfor
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HPlatform that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HPlatform that talked to EOS: `EOS.Result.Success` when it worked
 
 ### cache_directory {#cache_directory}
 

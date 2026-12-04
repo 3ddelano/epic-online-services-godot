@@ -14,10 +14,10 @@ public static partial class HLeaderboards
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hleaderboards.gd";
     public static Godot.Node Node => Heos.Autoload("HLeaderboards");
 
-    public static EOSG.Result LastResult { get => (EOSG.Result)Node.Get("last_result").AsInt64(); set => Node.Set("last_result", (long)value); }
+    public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
-    public static async Task<IReadOnlyList<HLeaderboard>> GetLeaderboardDefinitionsAsync() => Heos.Objects(await Heos.Await(Node.Call("get_leaderboard_definitions_async")), o => new HLeaderboard(o));
-    public static async Task<IReadOnlyList<HLeaderboardRecord>> GetLeaderboardRecordsAsync(string leaderboardId, long limit = 0) => Heos.Objects(await Heos.Await(Node.Call("get_leaderboard_records_async", leaderboardId, limit)), o => new HLeaderboardRecord(o));
-    public static async Task<HLeaderboardRecord?> GetUserRankAsync(string leaderboardId, string productUserId = "") => Heos.Object(await Heos.Await(Node.Call("get_user_rank_async", leaderboardId, productUserId)), o => new HLeaderboardRecord(o));
-    public static async Task<IReadOnlyList<HLeaderboardUserScore>> GetUserScoresAsync(string leaderboardId, IEnumerable<string>? productUserIds = null) => Heos.Objects(await Heos.Await(Node.Call("get_user_scores_async", leaderboardId, Heos.Typed(Variant.Type.String, productUserIds ?? Array.Empty<string>(), v => v))), o => new HLeaderboardUserScore(o));
+    public static async Task<IReadOnlyList<HLeaderboard>> GetLeaderboardDefinitionsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_leaderboard_definitions_async")), o => new HLeaderboard(o));
+    public static async Task<IReadOnlyList<HLeaderboardRecord>> GetLeaderboardRecordsAsync(string leaderboardId, long limit = 0) => Heos.Objects(await Heos.Await(Node, Node.Call("get_leaderboard_records_async", leaderboardId, limit)), o => new HLeaderboardRecord(o));
+    public static async Task<HLeaderboardRecord?> GetUserRankAsync(string leaderboardId, string productUserId = "") => Heos.Object(await Heos.Await(Node, Node.Call("get_user_rank_async", leaderboardId, productUserId)), o => new HLeaderboardRecord(o));
+    public static async Task<IReadOnlyList<HLeaderboardUserScore>> GetUserScoresAsync(string leaderboardId, IEnumerable<string>? productUserIds = null) => Heos.Objects(await Heos.Await(Node, Node.Call("get_user_scores_async", leaderboardId, Heos.Typed(Variant.Type.String, productUserIds ?? Array.Empty<string>(), v => v))), o => new HLeaderboardUserScore(o));
 }

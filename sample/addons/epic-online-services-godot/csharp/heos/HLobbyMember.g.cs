@@ -14,24 +14,24 @@ public sealed partial class HLobbyMember : HObject
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hlobbymember.gd";
     public HLobbyMember(GodotObject native) : base(native) { }
 
-    public event Action RtcStateUpdated { add => Heos.Connect(Native, "rtc_state_updated", value, Callable.From(() => value())); remove => Heos.Disconnect(Native, "rtc_state_updated", value); }
+    public event Action RtcStateUpdated { add => Heos.Connect(Native, "rtc_state_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Native, "rtc_state_updated", value); }
 
-    public EOSG.Result LastResult { get => (EOSG.Result)Native.Get("last_result").AsInt64(); set => Native.Set("last_result", (long)value); }
-    public string ProductUserId { get => Native.Get("product_user_id").AsString(); set => Native.Set("product_user_id", value); }
-    public string EpicAccountId { get => Native.Get("epic_account_id").AsString(); set => Native.Set("epic_account_id", value); }
-    public string DisplayName { get => Native.Get("display_name").AsString(); set => Native.Set("display_name", value); }
+    public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
+    public string ProductUserId => Native.Get("product_user_id").AsString();
+    public string EpicAccountId => Native.Get("epic_account_id").AsString();
+    public string DisplayName => Native.Get("display_name").AsString();
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
-    public GDictionary RtcState { get => Native.Get("rtc_state").AsGodotDictionary(); set => Native.Set("rtc_state", value); }
+    public GDictionary RtcState => Native.Get("rtc_state").AsGodotDictionary();
 
     public GDictionary GetAttribute(string key) => Native.Call("get_attribute", key).AsGodotDictionary();
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
     public bool IsMuted() => Native.Call("is_muted").AsBool();
     public bool IsHardMuted() => Native.Call("is_hard_muted").AsBool();
     public bool IsOwner() => Native.Call("is_owner").AsBool();
-    public async Task<bool> SetMutedAsync(bool muted) => (await Heos.Await(Native.Call("set_muted_async", muted))).AsBool();
-    public async Task<bool> SetHardMutedAsync(bool muted) => (await Heos.Await(Native.Call("set_hard_muted_async", muted))).AsBool();
-    public async Task<bool> KickAsync() => (await Heos.Await(Native.Call("kick_async"))).AsBool();
-    public async Task<bool> PromoteAsync() => (await Heos.Await(Native.Call("promote_async"))).AsBool();
+    public async Task<bool> SetMutedAsync(bool muted) => (await Heos.Await(Native, Native.Call("set_muted_async", muted))).AsBool();
+    public async Task<bool> SetHardMutedAsync(bool muted) => (await Heos.Await(Native, Native.Call("set_hard_muted_async", muted))).AsBool();
+    public async Task<bool> KickAsync() => (await Heos.Await(Native, Native.Call("kick_async"))).AsBool();
+    public async Task<bool> PromoteAsync() => (await Heos.Await(Native, Native.Call("promote_async"))).AsBool();
     public bool IsSelf() => Native.Call("is_self").AsBool();
     public HLobby? GetLobby() => Heos.Object(Native.Call("get_lobby"), o => new HLobby(o));
 }

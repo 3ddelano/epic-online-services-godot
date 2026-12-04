@@ -77,31 +77,31 @@ enum AutoLoginMode {
 
 #region Public vars
 
-## The epic account id of the logged in user (Used for Epic Account Services). Stored in [code]EOSGRuntime.local_epic_account_id[/code], so it also follows logins and logouts made through [code]EOS.Auth[/code] directly
+## Read-only. The epic account id of the logged in user (Used for Epic Account Services). Stored in [code]EOSGRuntime.local_epic_account_id[/code], so it also follows logins and logouts made through [code]EOS.Auth[/code] directly
 var epic_account_id: String:
 	get:
 		return EOSGRuntime.local_epic_account_id
 	set(value):
 		EOSGRuntime.local_epic_account_id = value
 
-## The product user id of the logged in user (Used for Epic Game Services). Stored in [code]EOSGRuntime.local_product_user_id[/code], so it also follows logins and logouts made through [code]EOS.Connect[/code] directly
+## Read-only. The product user id of the logged in user (Used for Epic Game Services). Stored in [code]EOSGRuntime.local_product_user_id[/code], so it also follows logins and logouts made through [code]EOS.Connect[/code] directly
 var product_user_id: String:
 	get:
 		return EOSGRuntime.local_product_user_id
 	set(value):
 		EOSGRuntime.local_product_user_id = value
 
-## The display name of the logged in user
+## Read-only. The display name of the logged in user
 var display_name: String
 
-## Result of the last call on HAuth that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+## Read-only. Result of the last call on HAuth that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
 
 ## Whether to automatically fetch the external account linked with Epic Game Services (default true)
 var auto_fetch_external_account: bool = true
 
-## The external account the logged in user last logged in to Epic Game Services with, or [code]null[/code]. Filled after a login with external credentials when [member auto_fetch_external_account] is true. See [signal external_account_info_changed]
+## Read-only. The external account the logged in user last logged in to Epic Game Services with, or [code]null[/code]. Filled after a login with external credentials when [member auto_fetch_external_account] is true. See [signal external_account_info_changed]
 var external_account_info: HExternalAccount
 
 

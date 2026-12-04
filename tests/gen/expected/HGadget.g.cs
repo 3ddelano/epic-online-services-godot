@@ -20,15 +20,16 @@ public sealed partial class HGadget : HObject
         Running = 1,
     }
 
-    public event Action<long, EOSG.Widgets.WidgetShape> Spun { add => Heos.Connect(Native, "spun", value, Callable.From((Variant a0, Variant a1) => value(a0.AsInt64(), (EOSG.Widgets.WidgetShape)a1.AsInt64()))); remove => Heos.Disconnect(Native, "spun", value); }
+    public event Action<long, EOSG.Widgets.WidgetShape> Spun { add => Heos.Connect(Native, "spun", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsInt64(), (EOSG.Widgets.WidgetShape)a1.AsInt64()); })); remove => Heos.Disconnect(Native, "spun", value); }
 
     public string Label { get => Native.Get("label").AsString(); set => Native.Set("label", value); }
     public ModeEnum Mode { get => (ModeEnum)Native.Get("mode").AsInt64(); set => Native.Set("mode", (long)value); }
     public IReadOnlyList<HGadget> Children => Heos.Objects(Native.Get("children"), o => new HGadget(o));
     public EOSG.Widgets.WidgetDetails? Details { get => Heos.Object(Native.Get("details"), o => new EOSG.Widgets.WidgetDetails(o)); set => Native.Set("details", Heos.From(value)); }
     public double Ratio { get => Native.Get("ratio").AsDouble(); set => Native.Set("ratio", value); }
+    public HGadget? Parent => Heos.Object(Native.Get("parent"), o => new HGadget(o));
 
     public bool Spin(long times = 1) => Native.Call("spin", times).AsBool();
-    public async Task<IReadOnlyList<HGadget>> FindAsync(IEnumerable<string>? names = null, EOSG.Widgets.WidgetShape shape = EOSG.Widgets.WidgetShape.Round, string? ownerId = null) => Heos.Objects(await Heos.Await(Heos.Call(Native, "find_async", (Variant?)Heos.Typed(Variant.Type.String, names ?? Array.Empty<string>(), v => v), (Variant?)(long)shape, ownerId is { } ownerIdValue ? (Variant?)ownerIdValue : null)), o => new HGadget(o));
+    public async Task<IReadOnlyList<HGadget>> FindAsync(IEnumerable<string>? names = null, EOSG.Widgets.WidgetShape shape = EOSG.Widgets.WidgetShape.Round, string? ownerId = null) => Heos.Objects(await Heos.Await(Native, Heos.Call(Native, "find_async", (Variant?)Heos.Typed(Variant.Type.String, names ?? Array.Empty<string>(), v => v), (Variant?)(long)shape, ownerId is { } ownerIdValue ? (Variant?)ownerIdValue : null)), o => new HGadget(o));
     public static EOSG.Result Build(EOSG.Widgets.CreateWidgetOptions opts, Variant? settings = null, HWidgets.Kind modeHint = HWidgets.Kind.Fancy) => (EOSG.Result)Heos.Script(ScriptPath).Call("build", Heos.From(opts), settings ?? (Variant)new GDictionary(), (long)modeHint).AsInt64();
 }

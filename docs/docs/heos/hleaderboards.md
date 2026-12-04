@@ -17,7 +17,7 @@ Autoload that queries leaderboard definitions and records.
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Result of the last call on HLeaderboards that talked to EOS: `EOS.Result.Success` when it worked
+Read-only. Result of the last call on HLeaderboards that talked to EOS: `EOS.Result.Success` when it worked
 
 ## Methods
 
