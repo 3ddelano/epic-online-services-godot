@@ -78,6 +78,13 @@ func _native_class(name: String) -> void:
 		_lines.append("%s %s.%s(%s) -> %s" % [prefix, name, method.name, _args(method), _return(method)])
 	for signal_info in ClassDB.class_get_signal_list(name, true):
 		_lines.append("signal %s.%s(%s)" % [name, signal_info.name, _args(signal_info)])
+	for constant in ClassDB.class_get_integer_constant_list(name, true):
+		var value := var_to_str(ClassDB.class_get_integer_constant(name, constant))
+		var enum_name := ClassDB.class_get_integer_constant_enum(name, constant, true)
+		if enum_name:
+			_lines.append("enum %s.%s.%s = %s" % [name, enum_name, constant, value])
+		else:
+			_lines.append("const %s.%s: int = %s" % [name, constant, value])
 
 
 func _script_class(script: Script, name: String, top_level: bool) -> void:
