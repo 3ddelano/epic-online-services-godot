@@ -1,0 +1,1794 @@
+{
+ "cases": [
+  {
+   "case": "HAchievementData.get_description",
+   "class": "HAchievementData",
+   "method": "get_description",
+   "args": [],
+   "returns": "String",
+   "script": "res://addons/epic-online-services-godot/heos/hachievement_data.gd"
+  },
+  {
+   "case": "HAchievementData.get_display_name",
+   "class": "HAchievementData",
+   "method": "get_display_name",
+   "args": [],
+   "returns": "String",
+   "script": "res://addons/epic-online-services-godot/heos/hachievement_data.gd"
+  },
+  {
+   "case": "HAchievementData.get_icon_url",
+   "class": "HAchievementData",
+   "method": "get_icon_url",
+   "args": [],
+   "returns": "String",
+   "script": "res://addons/epic-online-services-godot/heos/hachievement_data.gd"
+  },
+  {
+   "case": "HAchievementData.is_unlocked",
+   "class": "HAchievementData",
+   "method": "is_unlocked",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hachievement_data.gd"
+  },
+  {
+   "case": "HAchievementData.update_stat",
+   "class": "HAchievementData",
+   "method": "update_stat",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "void",
+   "script": "res://addons/epic-online-services-godot/heos/hachievement_data.gd"
+  },
+  {
+   "case": "HAchievements.get_achievement_definitions_async",
+   "class": "HAchievements",
+   "method": "get_achievement_definitions_async",
+   "args": [],
+   "returns": "Array[HAchievementData]",
+   "autoload": true
+  },
+  {
+   "case": "HAchievements.get_all_achievements_async",
+   "class": "HAchievements",
+   "method": "get_all_achievements_async",
+   "args": [],
+   "returns": "Array[HAchievementData]",
+   "autoload": true,
+   "deprecated": true
+  },
+  {
+   "case": "HAchievements.get_player_achievements_async",
+   "class": "HAchievements",
+   "method": "get_player_achievements_async",
+   "args": [],
+   "returns": "Array[HAchievementData]",
+   "autoload": true
+  },
+  {
+   "case": "HAchievements.unlock_achievement_async",
+   "class": "HAchievements",
+   "method": "unlock_achievement_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAchievements.unlock_achievements_async",
+   "class": "HAchievements",
+   "method": "unlock_achievements_async",
+   "args": [
+    "PackedStringArray"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.delete_device_id_async",
+   "class": "HAuth",
+   "method": "delete_device_id_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.delete_persistent_auth_async",
+   "class": "HAuth",
+   "method": "delete_persistent_auth_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.get_external_account_by_type_async",
+   "class": "HAuth",
+   "method": "get_external_account_by_type_async",
+   "args": [
+    "EOS.ExternalAccountType"
+   ],
+   "returns": "HExternalAccount",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.get_external_accounts_async",
+   "class": "HAuth",
+   "method": "get_external_accounts_async",
+   "args": [],
+   "returns": "Array[HExternalAccount]",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.get_product_user_info_async",
+   "class": "HAuth",
+   "method": "get_product_user_info_async",
+   "args": [],
+   "returns": "HExternalAccount",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.get_user_info_async",
+   "class": "HAuth",
+   "method": "get_user_info_async",
+   "args": [],
+   "returns": "HUserInfo",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.has_epic_account",
+   "class": "HAuth",
+   "method": "has_epic_account",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.is_logged_in",
+   "class": "HAuth",
+   "method": "is_logged_in",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.login_account_portal_async",
+   "class": "HAuth",
+   "method": "login_account_portal_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.login_anonymous_async",
+   "class": "HAuth",
+   "method": "login_anonymous_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.login_async",
+   "class": "HAuth",
+   "method": "login_async",
+   "args": [
+    "EOS.Auth.LoginOptions"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.login_auto_async",
+   "class": "HAuth",
+   "method": "login_auto_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.login_devtool_async",
+   "class": "HAuth",
+   "method": "login_devtool_async",
+   "args": [
+    "String",
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.login_game_services_async",
+   "class": "HAuth",
+   "method": "login_game_services_async",
+   "args": [
+    "EOS.Connect.LoginOptions"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.login_launcher_async",
+   "class": "HAuth",
+   "method": "login_launcher_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.login_persistent_auth_async",
+   "class": "HAuth",
+   "method": "login_persistent_auth_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HAuth.logout_async",
+   "class": "HAuth",
+   "method": "logout_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HCredentials.from_project_settings",
+   "class": "HCredentials",
+   "method": "from_project_settings",
+   "args": [],
+   "returns": "HCredentials",
+   "script": "res://addons/epic-online-services-godot/heos/hcredentials.gd",
+   "static": true
+  },
+  {
+   "case": "HEcom.checkout_async",
+   "class": "HEcom",
+   "method": "checkout_async",
+   "args": [
+    "PackedStringArray"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HEcom.get_entitlements_async",
+   "class": "HEcom",
+   "method": "get_entitlements_async",
+   "args": [],
+   "returns": "Array[HEntitlement]",
+   "autoload": true
+  },
+  {
+   "case": "HEcom.owns_async",
+   "class": "HEcom",
+   "method": "owns_async",
+   "args": [
+    "PackedStringArray"
+   ],
+   "returns": "Array[String]",
+   "autoload": true
+  },
+  {
+   "case": "HEcom.owns_item_async",
+   "class": "HEcom",
+   "method": "owns_item_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HEcom.redeem_entitlements_async",
+   "class": "HEcom",
+   "method": "redeem_entitlements_async",
+   "args": [
+    "PackedStringArray"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HEntitlement.from_entitlement",
+   "class": "HEntitlement",
+   "method": "from_entitlement",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HEntitlement",
+   "script": "res://addons/epic-online-services-godot/heos/hentitlement.gd",
+   "static": true
+  },
+  {
+   "case": "HExternalAccount.from_external_account_info",
+   "class": "HExternalAccount",
+   "method": "from_external_account_info",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HExternalAccount",
+   "script": "res://addons/epic-online-services-godot/heos/hexternal_account.gd",
+   "static": true
+  },
+  {
+   "case": "HFriends.accept_invite_async",
+   "class": "HFriends",
+   "method": "accept_invite_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HFriends.get_friends_async",
+   "class": "HFriends",
+   "method": "get_friends_async",
+   "args": [],
+   "returns": "Array[HUserInfo]",
+   "autoload": true
+  },
+  {
+   "case": "HFriends.reject_invite_async",
+   "class": "HFriends",
+   "method": "reject_invite_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HFriends.send_invite_async",
+   "class": "HFriends",
+   "method": "send_invite_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HLeaderboard.from_definition",
+   "class": "HLeaderboard",
+   "method": "from_definition",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HLeaderboard",
+   "script": "res://addons/epic-online-services-godot/heos/hleaderboard.gd",
+   "static": true
+  },
+  {
+   "case": "HLeaderboardRecord.from_record",
+   "class": "HLeaderboardRecord",
+   "method": "from_record",
+   "args": [
+    "String",
+    "Dictionary"
+   ],
+   "returns": "HLeaderboardRecord",
+   "script": "res://addons/epic-online-services-godot/heos/hleaderboard_record.gd",
+   "static": true
+  },
+  {
+   "case": "HLeaderboardUserScore.from_user_score",
+   "class": "HLeaderboardUserScore",
+   "method": "from_user_score",
+   "args": [
+    "String",
+    "String",
+    "Dictionary"
+   ],
+   "returns": "HLeaderboardUserScore",
+   "script": "res://addons/epic-online-services-godot/heos/hleaderboard_user_score.gd",
+   "static": true
+  },
+  {
+   "case": "HLeaderboards.get_leaderboard_definitions_async",
+   "class": "HLeaderboards",
+   "method": "get_leaderboard_definitions_async",
+   "args": [],
+   "returns": "Array[HLeaderboard]",
+   "autoload": true
+  },
+  {
+   "case": "HLeaderboards.get_leaderboard_records_async",
+   "class": "HLeaderboards",
+   "method": "get_leaderboard_records_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Array[HLeaderboardRecord]",
+   "autoload": true
+  },
+  {
+   "case": "HLeaderboards.get_user_rank_async",
+   "class": "HLeaderboards",
+   "method": "get_user_rank_async",
+   "args": [
+    "String"
+   ],
+   "returns": "HLeaderboardRecord",
+   "autoload": true
+  },
+  {
+   "case": "HLeaderboards.get_user_scores_async",
+   "class": "HLeaderboards",
+   "method": "get_user_scores_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Array[HLeaderboardUserScore]",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.create_lobby_async",
+   "class": "HLobbies",
+   "method": "create_lobby_async",
+   "args": [],
+   "returns": "HLobby",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.create_search",
+   "class": "HLobbies",
+   "method": "create_search",
+   "args": [
+    "EOS.Lobby.CreateLobbySearchOptions"
+   ],
+   "returns": "EOSGLobbySearch",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.get_joined_lobbies",
+   "class": "HLobbies",
+   "method": "get_joined_lobbies",
+   "args": [],
+   "returns": "Array[HLobby]",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.get_lobby",
+   "class": "HLobbies",
+   "method": "get_lobby",
+   "args": [
+    "String"
+   ],
+   "returns": "HLobby",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.get_lobby_by_invite_id",
+   "class": "HLobbies",
+   "method": "get_lobby_by_invite_id",
+   "args": [
+    "String"
+   ],
+   "returns": "HLobby",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.join_async",
+   "class": "HLobbies",
+   "method": "join_async",
+   "args": [
+    "HLobby"
+   ],
+   "returns": "HLobby",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.join_by_id_async",
+   "class": "HLobbies",
+   "method": "join_by_id_async",
+   "args": [
+    "String"
+   ],
+   "returns": "HLobby",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.join_by_invite_async",
+   "class": "HLobbies",
+   "method": "join_by_invite_async",
+   "args": [
+    "String"
+   ],
+   "returns": "HLobby",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.query_invites_async",
+   "class": "HLobbies",
+   "method": "query_invites_async",
+   "args": [],
+   "returns": "Array[String]",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.search_async",
+   "class": "HLobbies",
+   "method": "search_async",
+   "args": [
+    "EOSGLobbySearch"
+   ],
+   "returns": "Array[HLobby]",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.search_by_attribute_async",
+   "class": "HLobbies",
+   "method": "search_by_attribute_async",
+   "args": [
+    "Variant"
+   ],
+   "returns": "Array[HLobby]",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.search_by_bucket_id_async",
+   "class": "HLobbies",
+   "method": "search_by_bucket_id_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Array[HLobby]",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.search_by_lobby_id_async",
+   "class": "HLobbies",
+   "method": "search_by_lobby_id_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Array[HLobby]",
+   "autoload": true
+  },
+  {
+   "case": "HLobbies.search_by_product_user_id_async",
+   "class": "HLobbies",
+   "method": "search_by_product_user_id_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Array[HLobby]",
+   "autoload": true
+  },
+  {
+   "case": "HLobby.add_attribute",
+   "class": "HLobby",
+   "method": "add_attribute",
+   "args": [
+    "String",
+    "Variant"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.add_current_member_attribute",
+   "class": "HLobby",
+   "method": "add_current_member_attribute",
+   "args": [
+    "String",
+    "Variant"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.can_invite",
+   "class": "HLobby",
+   "method": "can_invite",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.destroy_async",
+   "class": "HLobby",
+   "method": "destroy_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.get_attribute",
+   "class": "HLobby",
+   "method": "get_attribute",
+   "args": [
+    "String"
+   ],
+   "returns": "Dictionary",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.get_attribute_value",
+   "class": "HLobby",
+   "method": "get_attribute_value",
+   "args": [
+    "String"
+   ],
+   "returns": "Variant",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.get_current_member",
+   "class": "HLobby",
+   "method": "get_current_member",
+   "args": [],
+   "returns": "HLobbyMember",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.get_current_member_attribute",
+   "class": "HLobby",
+   "method": "get_current_member_attribute",
+   "args": [
+    "String"
+   ],
+   "returns": "Dictionary",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.get_current_member_attribute_value",
+   "class": "HLobby",
+   "method": "get_current_member_attribute_value",
+   "args": [
+    "String"
+   ],
+   "returns": "Variant",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.get_member_by_product_user_id",
+   "class": "HLobby",
+   "method": "get_member_by_product_user_id",
+   "args": [
+    "String"
+   ],
+   "returns": "HLobbyMember",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.get_owner",
+   "class": "HLobby",
+   "method": "get_owner",
+   "args": [],
+   "returns": "HLobbyMember",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.init_from_id",
+   "class": "HLobby",
+   "method": "init_from_id",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.invite_async",
+   "class": "HLobby",
+   "method": "invite_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.is_owner",
+   "class": "HLobby",
+   "method": "is_owner",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.is_valid",
+   "class": "HLobby",
+   "method": "is_valid",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.leave_async",
+   "class": "HLobby",
+   "method": "leave_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.make_attribute",
+   "class": "HLobby",
+   "method": "make_attribute",
+   "args": [
+    "String",
+    "Variant"
+   ],
+   "returns": "Dictionary",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd",
+   "static": true
+  },
+  {
+   "case": "HLobby.remove_attribute",
+   "class": "HLobby",
+   "method": "remove_attribute",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.remove_current_member_attribute",
+   "class": "HLobby",
+   "method": "remove_current_member_attribute",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.rtc_send_data",
+   "class": "HLobby",
+   "method": "rtc_send_data",
+   "args": [
+    "Variant"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.rtc_send_data_raw",
+   "class": "HLobby",
+   "method": "rtc_send_data_raw",
+   "args": [
+    "PackedByteArray"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.set_attribute",
+   "class": "HLobby",
+   "method": "set_attribute",
+   "args": [
+    "String",
+    "Variant"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.set_current_member_attribute",
+   "class": "HLobby",
+   "method": "set_current_member_attribute",
+   "args": [
+    "String",
+    "Variant"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobby.update_async",
+   "class": "HLobby",
+   "method": "update_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobby.gd"
+  },
+  {
+   "case": "HLobbyMember.get_attribute",
+   "class": "HLobbyMember",
+   "method": "get_attribute",
+   "args": [
+    "String"
+   ],
+   "returns": "Dictionary",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.get_attribute_value",
+   "class": "HLobbyMember",
+   "method": "get_attribute_value",
+   "args": [
+    "String"
+   ],
+   "returns": "Variant",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.get_lobby",
+   "class": "HLobbyMember",
+   "method": "get_lobby",
+   "args": [],
+   "returns": "HLobby",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.is_hard_muted",
+   "class": "HLobbyMember",
+   "method": "is_hard_muted",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.is_muted",
+   "class": "HLobbyMember",
+   "method": "is_muted",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.is_owner",
+   "class": "HLobbyMember",
+   "method": "is_owner",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.is_self",
+   "class": "HLobbyMember",
+   "method": "is_self",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.kick_async",
+   "class": "HLobbyMember",
+   "method": "kick_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.kick_member_async",
+   "class": "HLobbyMember",
+   "method": "kick_member_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ],
+   "deprecated": true
+  },
+  {
+   "case": "HLobbyMember.promote_async",
+   "class": "HLobbyMember",
+   "method": "promote_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.promote_member_async",
+   "class": "HLobbyMember",
+   "method": "promote_member_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ],
+   "deprecated": true
+  },
+  {
+   "case": "HLobbyMember.set_hard_muted_async",
+   "class": "HLobbyMember",
+   "method": "set_hard_muted_async",
+   "args": [
+    "bool"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.set_muted_async",
+   "class": "HLobbyMember",
+   "method": "set_muted_async",
+   "args": [
+    "bool"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ]
+  },
+  {
+   "case": "HLobbyMember.toggle_hard_mute_member_async",
+   "class": "HLobbyMember",
+   "method": "toggle_hard_mute_member_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ],
+   "deprecated": true
+  },
+  {
+   "case": "HLobbyMember.toggle_mute_member_async",
+   "class": "HLobbyMember",
+   "method": "toggle_mute_member_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hlobbymember.gd",
+   "init": [
+    "HLobby"
+   ],
+   "deprecated": true
+  },
+  {
+   "case": "HLog.logger",
+   "class": "HLog",
+   "method": "logger",
+   "args": [
+    "String"
+   ],
+   "returns": "HEOSLogger",
+   "script": "res://addons/epic-online-services-godot/heos/hlog.gd",
+   "static": true
+  },
+  {
+   "case": "HMultiplayer.get_peer_display_name",
+   "class": "HMultiplayer",
+   "method": "get_peer_display_name",
+   "args": [
+    "int"
+   ],
+   "returns": "String",
+   "autoload": true
+  },
+  {
+   "case": "HMultiplayer.get_peer_ids",
+   "class": "HMultiplayer",
+   "method": "get_peer_ids",
+   "args": [],
+   "returns": "Array[int]",
+   "autoload": true
+  },
+  {
+   "case": "HMultiplayer.get_peer_user_id",
+   "class": "HMultiplayer",
+   "method": "get_peer_user_id",
+   "args": [
+    "int"
+   ],
+   "returns": "String",
+   "autoload": true
+  },
+  {
+   "case": "HMultiplayer.host_async",
+   "class": "HMultiplayer",
+   "method": "host_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HMultiplayer.is_active",
+   "class": "HMultiplayer",
+   "method": "is_active",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HMultiplayer.is_host",
+   "class": "HMultiplayer",
+   "method": "is_host",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HMultiplayer.join_async",
+   "class": "HMultiplayer",
+   "method": "join_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HMultiplayer.leave_async",
+   "class": "HMultiplayer",
+   "method": "leave_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HMultiplayer.quick_join_async",
+   "class": "HMultiplayer",
+   "method": "quick_join_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HP2P.get_nat_type_async",
+   "class": "HP2P",
+   "method": "get_nat_type_async",
+   "args": [],
+   "returns": "EOS.P2P.NATType",
+   "autoload": true
+  },
+  {
+   "case": "HP2P.get_packet_queue_info",
+   "class": "HP2P",
+   "method": "get_packet_queue_info",
+   "args": [],
+   "returns": "HP2PPacketQueueInfo",
+   "autoload": true
+  },
+  {
+   "case": "HP2P.get_port_range",
+   "class": "HP2P",
+   "method": "get_port_range",
+   "args": [],
+   "returns": "HP2PPortRange",
+   "autoload": true
+  },
+  {
+   "case": "HP2P.get_relay_control",
+   "class": "HP2P",
+   "method": "get_relay_control",
+   "args": [],
+   "returns": "EOS.P2P.RelayControl",
+   "autoload": true
+  },
+  {
+   "case": "HP2P.set_packet_queue_size",
+   "class": "HP2P",
+   "method": "set_packet_queue_size",
+   "args": [
+    "int",
+    "int"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HP2P.set_port_range",
+   "class": "HP2P",
+   "method": "set_port_range",
+   "args": [
+    "int",
+    "int"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HP2P.set_relay_control",
+   "class": "HP2P",
+   "method": "set_relay_control",
+   "args": [
+    "EOS.P2P.RelayControl"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HP2PPacketQueueInfo.from_packet_queue_info",
+   "class": "HP2PPacketQueueInfo",
+   "method": "from_packet_queue_info",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HP2PPacketQueueInfo",
+   "script": "res://addons/epic-online-services-godot/heos/hp2p_packet_queue_info.gd",
+   "static": true
+  },
+  {
+   "case": "HPlatform.create_platform_async",
+   "class": "HPlatform",
+   "method": "create_platform_async",
+   "args": [
+    "EOS.Platform.CreateOptions"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPlatform.get_network_status",
+   "class": "HPlatform",
+   "method": "get_network_status",
+   "args": [],
+   "returns": "EOS.Platform.NetworkStatus",
+   "autoload": true
+  },
+  {
+   "case": "HPlatform.initialize_async",
+   "class": "HPlatform",
+   "method": "initialize_async",
+   "args": [
+    "EOS.Platform.InitializeOptions"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPlatform.is_anticheat_client_available",
+   "class": "HPlatform",
+   "method": "is_anticheat_client_available",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPlatform.is_ready",
+   "class": "HPlatform",
+   "method": "is_ready",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPlatform.set_eos_log_level",
+   "class": "HPlatform",
+   "method": "set_eos_log_level",
+   "args": [
+    "EOS.Logging.LogCategory",
+    "EOS.Logging.LogLevel"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPlatform.set_network_status",
+   "class": "HPlatform",
+   "method": "set_network_status",
+   "args": [
+    "EOS.Platform.NetworkStatus"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPlatform.setup_eos_async",
+   "class": "HPlatform",
+   "method": "setup_eos_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPresence.get_presence_async",
+   "class": "HPresence",
+   "method": "get_presence_async",
+   "args": [
+    "String"
+   ],
+   "returns": "HPresenceInfo",
+   "autoload": true
+  },
+  {
+   "case": "HPresence.remove_data_async",
+   "class": "HPresence",
+   "method": "remove_data_async",
+   "args": [
+    "PackedStringArray"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPresence.set_data_async",
+   "class": "HPresence",
+   "method": "set_data_async",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPresence.set_presence_async",
+   "class": "HPresence",
+   "method": "set_presence_async",
+   "args": [
+    "EOS.Presence.Status",
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPresence.set_rich_text_async",
+   "class": "HPresence",
+   "method": "set_rich_text_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPresence.set_status_async",
+   "class": "HPresence",
+   "method": "set_status_async",
+   "args": [
+    "EOS.Presence.Status"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HPresenceInfo.from_presence",
+   "class": "HPresenceInfo",
+   "method": "from_presence",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HPresenceInfo",
+   "script": "res://addons/epic-online-services-godot/heos/hpresence_info.gd",
+   "static": true
+  },
+  {
+   "case": "HSession.destroy_async",
+   "class": "HSession",
+   "method": "destroy_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.end_async",
+   "class": "HSession",
+   "method": "end_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.get_attribute",
+   "class": "HSession",
+   "method": "get_attribute",
+   "args": [
+    "String"
+   ],
+   "returns": "Dictionary",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.get_attribute_value",
+   "class": "HSession",
+   "method": "get_attribute_value",
+   "args": [
+    "String"
+   ],
+   "returns": "Variant",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.invite_async",
+   "class": "HSession",
+   "method": "invite_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.is_active",
+   "class": "HSession",
+   "method": "is_active",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.is_owner",
+   "class": "HSession",
+   "method": "is_owner",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.leave_async",
+   "class": "HSession",
+   "method": "leave_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.refresh_async",
+   "class": "HSession",
+   "method": "refresh_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.register_players_async",
+   "class": "HSession",
+   "method": "register_players_async",
+   "args": [
+    "PackedStringArray"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.remove_attribute",
+   "class": "HSession",
+   "method": "remove_attribute",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.set_attribute",
+   "class": "HSession",
+   "method": "set_attribute",
+   "args": [
+    "String",
+    "Variant"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.start_async",
+   "class": "HSession",
+   "method": "start_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.unregister_players_async",
+   "class": "HSession",
+   "method": "unregister_players_async",
+   "args": [
+    "PackedStringArray"
+   ],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSession.update_async",
+   "class": "HSession",
+   "method": "update_async",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hsession.gd"
+  },
+  {
+   "case": "HSessions.create_search",
+   "class": "HSessions",
+   "method": "create_search",
+   "args": [
+    "EOS.Sessions.CreateSessionSearchOptions"
+   ],
+   "returns": "EOSGSessionSearch",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.create_session_async",
+   "class": "HSessions",
+   "method": "create_session_async",
+   "args": [
+    "String"
+   ],
+   "returns": "HSession",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.get_session",
+   "class": "HSessions",
+   "method": "get_session",
+   "args": [
+    "String"
+   ],
+   "returns": "HSession",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.get_session_by_invite_id",
+   "class": "HSessions",
+   "method": "get_session_by_invite_id",
+   "args": [
+    "String"
+   ],
+   "returns": "HSession",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.join_async",
+   "class": "HSessions",
+   "method": "join_async",
+   "args": [
+    "HSession",
+    "String"
+   ],
+   "returns": "HSession",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.join_by_invite_async",
+   "class": "HSessions",
+   "method": "join_by_invite_async",
+   "args": [
+    "String",
+    "String"
+   ],
+   "returns": "HSession",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.query_invites_async",
+   "class": "HSessions",
+   "method": "query_invites_async",
+   "args": [],
+   "returns": "Array[String]",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.search_async",
+   "class": "HSessions",
+   "method": "search_async",
+   "args": [
+    "EOSGSessionSearch"
+   ],
+   "returns": "Array[HSession]",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.search_by_attribute_async",
+   "class": "HSessions",
+   "method": "search_by_attribute_async",
+   "args": [
+    "Variant"
+   ],
+   "returns": "Array[HSession]",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.search_by_bucket_id_async",
+   "class": "HSessions",
+   "method": "search_by_bucket_id_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Array[HSession]",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.search_by_product_user_id_async",
+   "class": "HSessions",
+   "method": "search_by_product_user_id_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Array[HSession]",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.search_by_session_id_async",
+   "class": "HSessions",
+   "method": "search_by_session_id_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Array[HSession]",
+   "autoload": true
+  },
+  {
+   "case": "HStat.from_stat",
+   "class": "HStat",
+   "method": "from_stat",
+   "args": [
+    "String",
+    "Dictionary"
+   ],
+   "returns": "HStat",
+   "script": "res://addons/epic-online-services-godot/heos/hstat.gd",
+   "static": true
+  },
+  {
+   "case": "HStats.get_stat_async",
+   "class": "HStats",
+   "method": "get_stat_async",
+   "args": [
+    "String"
+   ],
+   "returns": "HStat",
+   "autoload": true
+  },
+  {
+   "case": "HStats.get_stats_async",
+   "class": "HStats",
+   "method": "get_stats_async",
+   "args": [],
+   "returns": "Array[HStat]",
+   "autoload": true
+  },
+  {
+   "case": "HStats.ingest_async",
+   "class": "HStats",
+   "method": "ingest_async",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HStats.ingest_stat_async",
+   "class": "HStats",
+   "method": "ingest_stat_async",
+   "args": [
+    "String",
+    "int"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.copy_async",
+   "class": "HStorage",
+   "method": "copy_async",
+   "args": [
+    "String",
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.delete_async",
+   "class": "HStorage",
+   "method": "delete_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.exists_async",
+   "class": "HStorage",
+   "method": "exists_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.get_file_async",
+   "class": "HStorage",
+   "method": "get_file_async",
+   "args": [
+    "String"
+   ],
+   "returns": "HStorageFile",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.list_async",
+   "class": "HStorage",
+   "method": "list_async",
+   "args": [],
+   "returns": "Array[HStorageFile]",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.list_title_files_async",
+   "class": "HStorage",
+   "method": "list_title_files_async",
+   "args": [
+    "PackedStringArray"
+   ],
+   "returns": "Array[HStorageFile]",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.load_async",
+   "class": "HStorage",
+   "method": "load_async",
+   "args": [
+    "String"
+   ],
+   "returns": "Variant",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.load_bytes_async",
+   "class": "HStorage",
+   "method": "load_bytes_async",
+   "args": [
+    "String"
+   ],
+   "returns": "PackedByteArray",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.load_title_file_async",
+   "class": "HStorage",
+   "method": "load_title_file_async",
+   "args": [
+    "String"
+   ],
+   "returns": "PackedByteArray",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.save_async",
+   "class": "HStorage",
+   "method": "save_async",
+   "args": [
+    "String",
+    "Variant"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HStorage.save_bytes_async",
+   "class": "HStorage",
+   "method": "save_bytes_async",
+   "args": [
+    "String",
+    "PackedByteArray"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HStorageFile.from_metadata",
+   "class": "HStorageFile",
+   "method": "from_metadata",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HStorageFile",
+   "script": "res://addons/epic-online-services-godot/heos/hstorage_file.gd",
+   "static": true
+  },
+  {
+   "case": "HUI.get_notification_location",
+   "class": "HUI",
+   "method": "get_notification_location",
+   "args": [],
+   "returns": "EOS.UI.NotificationLocation",
+   "autoload": true
+  },
+  {
+   "case": "HUI.get_toggle_friends_key",
+   "class": "HUI",
+   "method": "get_toggle_friends_key",
+   "args": [],
+   "returns": "EOS.UI.KeyCombination",
+   "autoload": true
+  },
+  {
+   "case": "HUI.hide_friends_async",
+   "class": "HUI",
+   "method": "hide_friends_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HUI.is_exclusive_input",
+   "class": "HUI",
+   "method": "is_exclusive_input",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HUI.is_friends_visible",
+   "class": "HUI",
+   "method": "is_friends_visible",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HUI.is_overlay_visible",
+   "class": "HUI",
+   "method": "is_overlay_visible",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HUI.set_notification_location",
+   "class": "HUI",
+   "method": "set_notification_location",
+   "args": [
+    "EOS.UI.NotificationLocation"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HUI.set_toggle_friends_key",
+   "class": "HUI",
+   "method": "set_toggle_friends_key",
+   "args": [
+    "EOS.UI.KeyCombination"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HUI.show_friends_async",
+   "class": "HUI",
+   "method": "show_friends_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
+   "case": "HUserInfo.from_user_info",
+   "class": "HUserInfo",
+   "method": "from_user_info",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HUserInfo",
+   "script": "res://addons/epic-online-services-godot/heos/huser_info.gd",
+   "static": true
+  }
+ ]
+}

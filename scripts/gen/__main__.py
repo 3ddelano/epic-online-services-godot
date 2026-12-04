@@ -16,6 +16,7 @@ import render_cs_heos
 import render_docs
 import render_gd
 import render_heos
+import render_heos_tests
 import render_sdk
 import render_tests
 
@@ -44,7 +45,7 @@ def _hand_written():
     return "\n".join(_read(p) for p in sources)
 
 
-EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit, render_cs.emit, render_docs.emit, render_heos.emit, render_cs_heos.emit)
+EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit, render_cs.emit, render_docs.emit, render_heos.emit, render_heos_tests.emit, render_cs_heos.emit)
 
 
 def outputs(sdk_include):

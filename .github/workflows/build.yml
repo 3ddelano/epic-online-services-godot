@@ -328,6 +328,9 @@ jobs:
           cp sample/.env.example sample/.env
           python scripts/conformance.py --godot ./godot
 
+      - name: Check heos smoke test
+        run: python scripts/heos_smoke.py --godot ./godot
+
   merge-platforms:
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest

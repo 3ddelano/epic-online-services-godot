@@ -4,7 +4,7 @@ GDExtension wrapping the EOS C SDK (`src/`), shipped as a Godot plugin with a sa
 
 ## Task completion
 
-Before pushing, run `python3 scripts/ci-axi`. It runs the Lint workflow's checks and the generated-bindings check in a few seconds, with the same commands as CI, and prints what failed and how to fix it. `python3 scripts/ci-axi all` also builds the plugin and runs the public API and conformance checks. Run `python3 scripts/ci-axi setup` once to install libclang and clang-format 16, and `python3 scripts/ci-axi fix` to apply clang-format and regenerate the bindings. A check that can't run here is listed under `not_verified`, and CI still runs it. The checks it covers:
+Before pushing, run `python3 scripts/ci-axi`. It runs the Lint workflow's checks and the generated-bindings check in a few seconds, with the same commands as CI, and prints what failed and how to fix it. `python3 scripts/ci-axi all` also builds the plugin and runs the public API, conformance and heos smoke checks. Run `python3 scripts/ci-axi setup` once to install libclang and clang-format 16, and `python3 scripts/ci-axi fix` to apply clang-format and regenerate the bindings. A check that can't run here is listed under `not_verified`, and CI still runs it. The checks it covers:
 
 - `scons dev_build=yes` passes (run from repo root). Output goes to `sample/addons/epic-online-services-godot/bin/<platform>/`.
 - iOS builds use `./build-ios.sh` instead.
@@ -48,6 +48,8 @@ Adding an EOS interface is one new spec in `scripts/gen/specs/` and a run of `py
 No unit tests. The sample project is the integration test: use the `verify-eosg` skill (`.agents/skills/verify-eosg/`) to launch it, drive the UI, and capture evidence.
 
 `python3 scripts/conformance.py` (after `scons dev_build=yes`) runs headless without a platform or login: it calls every binding through `eos.gd` and every `EOSG*` handle method, checks each returns its documented failure value, and fails on any engine error other than the expected null-handle ones. Generated bindings' cases come from `scripts/gen` (`tests/conformance/cases.json`); hand-written ones are listed in `tests/conformance/manual_cases.json`, and a binding with no case fails the run. CI runs it with `scripts/api_check.py`.
+
+`python3 scripts/heos_smoke.py` (after `scons dev_build=yes`) does the same for the high-level API (`adr/0028-heos-smoke-test.md`): it calls every public `H*` method before the platform exists and again after a setup with dummy credentials, without a login, and checks the return type, that a failure emits one `HPlatform.operation_failed` matching `last_result`, and that no engine or script error is printed. The cases (`tests/heos_smoke/cases.json`) come from `scripts/gen`. Calls with side effects are skipped in `tests/heos_smoke/manual.json` with a reason, and known failures are listed there under their open issue; a listed failure that passes fails the run, so remove its entry in the PR that fixes it.
 
 ## Pull requests
 
