@@ -7,7 +7,8 @@ The `HFriends` autoload reads the local player's friend list and reports changes
 ```gdscript
 var friends := await HFriends.get_friends_async()
 for friend in friends:
-	print(friend.display_name)
+	if friend.is_friend():
+		print(friend.display_name)
 
 HFriends.friends_updated.connect(func(epic_account_id: String, previous_status: EOS.Friends.FriendsStatus, current_status: EOS.Friends.FriendsStatus) -> void:
 	if current_status == EOS.Friends.FriendsStatus.InviteReceived:
@@ -17,8 +18,8 @@ HFriends.friends_updated.connect(func(epic_account_id: String, previous_status: 
 
 ## Friend list and friend requests
 
-- `get_friends_async()` returns each friend as an `HUserInfo` (`user_id`, `display_name`, ...) and stores the list in `HFriends.friends`.
-- `HFriends.friends` stays up to date: when the list changes, the entry is added or removed before `friends_updated` is emitted. It is cleared on logout.
+- `get_friends_async()` returns each friend as an `HUserInfo` (`user_id`, `display_name`, ...) and stores the list in `HFriends.friends`. The list also has pending friend requests: `friend_status` is `Friends` for a friend, `InviteSent` for a request the player sent and `InviteReceived` for one they received. `is_friend()` checks for a friend.
+- `HFriends.friends` stays up to date: when the list changes, the entry is added, removed or gets its new `friend_status` before `friends_updated` is emitted. It is cleared on logout.
 - `friends_updated(epic_account_id, previous_status, current_status)` is emitted for every change: a request sent (`InviteSent`) or received (`InviteReceived`), accepted (`Friends`), rejected or a friend removed (`NotFriends`).
 - `send_invite_async(epic_account_id)`, `accept_invite_async(epic_account_id)` and `reject_invite_async(epic_account_id)` manage friend requests. Players can also manage them in the Epic Games Launcher and the social overlay; the changes arrive through `friends_updated` either way.
 

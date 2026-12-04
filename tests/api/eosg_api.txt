@@ -1591,6 +1591,7 @@ func HSession.set_attribute(key: String, value: Variant, advertisement_type: EOS
 func HSession.start_async() -> bool
 func HSession.unregister_players_async(product_user_ids: PackedStringArray) -> bool
 func HSession.update_async() -> bool
+func HUserInfo.is_friend() -> bool
 func IEOS.achievements_interface_add_notify_achievements_unlocked_v2(_unnamed_arg0: RefCounted) -> int
 func IEOS.achievements_interface_copy_achievement_definition_v2_by_achievement_id(_unnamed_arg0: RefCounted) -> Dictionary
 func IEOS.achievements_interface_copy_achievement_definition_v2_by_index(_unnamed_arg0: RefCounted) -> Dictionary
@@ -3623,6 +3624,7 @@ var HStorageFile.size_bytes: int
 var HUserInfo.country: String
 var HUserInfo.display_name: String
 var HUserInfo.display_name_sanitized: String
+var HUserInfo.friend_status: EOS.Friends.FriendsStatus
 var HUserInfo.nickname: String
 var HUserInfo.preferred_language: String
 var HUserInfo.user_id: String
