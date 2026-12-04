@@ -12,7 +12,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "You never write presence directly. You create a [b]presence modification[/b], set the parts you want to change on it (status, rich text, join info, custom key/value data), then hand it to [b]set_presence[/b]. Anything you did not set stays as it was.\n\nReading works like the rest of the SDK: [b]query_presence[/b] fetches a user's presence, [b]copy_presence[/b] reads it from the cache. Presence is shared with friends only, so querying someone who is not your friend fails.\n\nEvery change to a presence you can see raises [code]presence_changed[/code]."
+	return "You never write presence directly. You create a [b]presence modification[/b], set the parts you want to change on it (status, rich text, join info, custom key/value data), then hand it to [b]set_presence[/b]. Anything you did not set stays as it was.\n\nReading works like the rest of the SDK: [b]query_presence[/b] fetches a user's presence, [b]copy_presence[/b] reads it from the cache. Presence is shared with friends only, so querying someone who is not your friend fails.\n\nEvery change to a presence you can see raises [code]presence_changed[/code].\n\nThis mission shows the SDK calls. In a game, the plugin's [b]HPresence[/b] autoload does each step in one call: [b]HPresence.set_status_async[/b], [b]set_rich_text_async[/b] and [b]set_data_async[/b] publish a change, [b]get_presence_async[/b] reads a friend's presence, and its [b]presence_changed[/b] signal reports changes."
 
 
 func docs() -> Array:

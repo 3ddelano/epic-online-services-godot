@@ -29,6 +29,7 @@ func _enable_plugin():
 	add_autoload_singleton("HLobbies", "res://addons/epic-online-services-godot/heos/hlobbies.gd")
 	add_autoload_singleton("HP2P", "res://addons/epic-online-services-godot/heos/hp2p.gd")
 	add_autoload_singleton("HSessions", "res://addons/epic-online-services-godot/heos/hsessions.gd")
+	add_autoload_singleton("HPresence", "res://addons/epic-online-services-godot/heos/hpresence.gd")
 	add_autoload_singleton("HStorage", "res://addons/epic-online-services-godot/heos/hstorage.gd")
 
 
@@ -43,4 +44,5 @@ func _disable_plugin():
 	remove_autoload_singleton("HLobbies")
 	remove_autoload_singleton("HP2P")
 	remove_autoload_singleton("HSessions")
+	remove_autoload_singleton("HPresence")
 	remove_autoload_singleton("HStorage")

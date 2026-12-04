@@ -20,6 +20,7 @@ const HIGH_LEVEL_CLASSES = [
   "HAuth",
   "HAchievements",
   "HFriends",
+  "HPresence",
   "HStats",
   "HLeaderboards",
   "HLobbies",

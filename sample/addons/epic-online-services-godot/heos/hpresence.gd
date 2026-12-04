@@ -1,0 +1,128 @@
+extends Node
+
+#region Signals
+
+## Emitted when the presence of the local user or one of their friends changes. Call [method get_presence_async] to read it
+signal presence_changed(epic_account_id: String)
+
+#endregion
+
+
+#region Public vars
+
+## Result of the last call on HPresence that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
+#endregion
+
+
+#region Private vars
+
+var _log = HLog.logger("HPresence")
+
+#endregion
+
+
+#region Built-in methods
+
+func _ready() -> void:
+	IEOS.presence_interface_on_presence_changed.connect(_on_presence_interface_on_presence_changed)
+
+#endregion
+
+
+#region Public methods
+
+## Sets the local user's online status, which their friends see. Returns [code]true[/code] when it worked.[br]
+## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+func set_status_async(status: EOS.Presence.Status) -> bool:
+	var change := func(modification: EOSGPresenceModification) -> int:
+		var opts := EOS.Presence.PresenceModificationSetStatusOptions.new()
+		opts.status = status
+		return modification.set_status(opts)
+	return _report("HPresence.set_status_async", await _modify_async(change))
+
+
+## Sets the local user's rich text, a short line like [code]"Racing in Margao"[/code] that their friends see. Returns [code]true[/code] when it worked.[br]
+## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+func set_rich_text_async(text: String) -> bool:
+	var change := func(modification: EOSGPresenceModification) -> int:
+		var opts := EOS.Presence.PresenceModificationSetRawRichTextOptions.new()
+		opts.rich_text = text
+		return modification.set_raw_rich_text(opts)
+	return _report("HPresence.set_rich_text_async", await _modify_async(change))
+
+
+## Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as [String]s, other values are converted with [method @GlobalScope.str]. Keys not in [param data] keep their values. Returns [code]true[/code] when it worked.[br]
+## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+func set_data_async(data: Dictionary) -> bool:
+	var records := {}
+	for key: Variant in data:
+		records[str(key)] = str(data[key])
+	var change := func(modification: EOSGPresenceModification) -> int:
+		var opts := EOS.Presence.PresenceModificationSetDataOptions.new()
+		opts.records = records
+		return modification.set_data(opts)
+	return _report("HPresence.set_data_async", await _modify_async(change))
+
+
+## Removes the custom data [param keys] from the local user's presence. Returns [code]true[/code] when it worked.[br]
+## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+func remove_data_async(keys: PackedStringArray) -> bool:
+	var change := func(modification: EOSGPresenceModification) -> int:
+		var opts := EOS.Presence.PresenceModificationDeleteDataOptions.new()
+		opts.records = Array(keys)
+		return modification.delete_data(opts)
+	return _report("HPresence.remove_data_async", await _modify_async(change))
+
+
+## Returns the presence of the user with [param epic_account_id], or [code]null[/code] on failure. Pass [member HAuth.epic_account_id] for the local user.[br]
+## Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+func get_presence_async(epic_account_id: String) -> HPresenceInfo:
+	var operation := "HPresence.get_presence_async"
+	if not HAuth.has_epic_account():
+		_report(operation, EOS.Result.InvalidUser)
+		return null
+	var query_opts := EOS.Presence.QueryPresenceOptions.new()
+	query_opts.target_user_id = epic_account_id
+	var ret: Dictionary = await EOS.Presence.PresenceInterface.query_presence(query_opts).completed
+	if not _report(operation, ret.result_code):
+		return null
+	var copy_opts := EOS.Presence.CopyPresenceOptions.new()
+	copy_opts.target_user_id = epic_account_id
+	var copy_ret: Dictionary = EOS.Presence.PresenceInterface.copy_presence(copy_opts)
+	if not _report(operation, copy_ret.result_code):
+		return null
+	return HPresenceInfo.from_presence(copy_ret.presence)
+
+#endregion
+
+
+#region Private methods
+
+func _modify_async(change: Callable) -> EOS.Result:
+	if not HAuth.has_epic_account():
+		return EOS.Result.InvalidUser
+	var create_ret: Dictionary = EOS.Presence.PresenceInterface.create_presence_modification(EOS.Presence.CreatePresenceModificationOptions.new())
+	if not EOS.is_success(create_ret):
+		return create_ret.result_code
+	var modification: EOSGPresenceModification = create_ret.presence_modification
+	var change_result: int = change.call(modification)
+	if change_result != EOS.Result.Success:
+		return change_result as EOS.Result
+	var opts := EOS.Presence.SetPresenceOptions.new()
+	opts.presence_modification = modification
+	var ret: Dictionary = await EOS.Presence.PresenceInterface.set_presence(opts).completed
+	return ret.result_code
+
+
+func _report(operation: String, result_code: EOS.Result) -> bool:
+	if result_code != EOS.Result.Success:
+		_log.error("%s failed: result_code=%s" % [operation, EOS.result_str(result_code)])
+	return HUtil._report_result(self, operation, result_code)
+
+
+func _on_presence_interface_on_presence_changed(data: Dictionary) -> void:
+	presence_changed.emit(data.get("presence_user_id", ""))
+
+#endregion

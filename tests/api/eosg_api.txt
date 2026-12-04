@@ -518,6 +518,7 @@ class HLobbyMember extends BaseClass
 class HLog extends RefCounted
 class HLog.HEOSLogger extends RefCounted
 class HLogMessage extends BaseClass
+class HPresenceInfo extends BaseClass
 class HStorageFile extends BaseClass
 class HUtil extends RefCounted
 class IEOS extends Object
@@ -530,6 +531,7 @@ class heos/hleaderboards.gd extends Node
 class heos/hlobbies.gd extends Node
 class heos/hp2p.gd extends Node
 class heos/hplatform.gd extends Node
+class heos/hpresence.gd extends Node
 class heos/hsessions.gd extends Node
 class heos/hstats.gd extends Node
 class heos/hstorage.gd extends Node
@@ -2018,6 +2020,11 @@ func heos/hplatform.gd.is_anticheat_client_available() -> bool
 func heos/hplatform.gd.is_ready() -> bool
 func heos/hplatform.gd.set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
 func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials) -> bool
+func heos/hpresence.gd.get_presence_async(epic_account_id: String) -> HPresenceInfo
+func heos/hpresence.gd.remove_data_async(keys: PackedStringArray) -> bool
+func heos/hpresence.gd.set_data_async(data: Dictionary) -> bool
+func heos/hpresence.gd.set_rich_text_async(text: String) -> bool
+func heos/hpresence.gd.set_status_async(status: EOS.Presence.Status) -> bool
 func heos/hsessions.gd.create_search(opts: RefCounted) -> EOSGSessionSearch
 func heos/hsessions.gd.create_session(opts: RefCounted) -> EOSGSessionModification
 func heos/hsessions.gd.get_active_session(p_session_name: String) -> EOSGActiveSession
@@ -2132,6 +2139,7 @@ signal heos/hplatform.gd.log_msg(msg: HLogMessage)
 signal heos/hplatform.gd.operation_failed(operation: String, result_code: EOS.Result)
 signal heos/hplatform.gd.platform_created()
 signal heos/hplatform.gd.platform_initialized()
+signal heos/hpresence.gd.presence_changed(epic_account_id: String)
 signal heos/hstorage.gd.transfer_progressed(file_name: String, bytes_transferred: int, total_bytes: int)
 static func EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: RefCounted = null) -> int
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id(options: RefCounted) -> Dictionary
@@ -2588,6 +2596,7 @@ static func EOS.wait(request: EOSGRequest) -> Dictionary
 static func EOSGMultiplayerPeer.get_local_user_id() -> String
 static func HLobby.make_attribute(key: String, value: Variant, visibility: Variant = 0) -> Dictionary
 static func HLog.logger(clazz_name: String) -> RefCounted
+static func HPresenceInfo.from_presence(presence: Dictionary) -> HPresenceInfo
 static func HStorageFile.from_metadata(metadata: Dictionary) -> HStorageFile
 static func IEOS.tick() -> void
 var EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions.achievement_id: String
@@ -3407,6 +3416,14 @@ var HLog.HEOSLogger.clazz_name: String
 var HLogMessage.category: String
 var HLogMessage.level: EOS.Logging.LogLevel
 var HLogMessage.message: String
+var HPresenceInfo.data: Dictionary
+var HPresenceInfo.epic_account_id: String
+var HPresenceInfo.platform: String
+var HPresenceInfo.product_id: String
+var HPresenceInfo.product_name: String
+var HPresenceInfo.product_version: String
+var HPresenceInfo.rich_text: String
+var HPresenceInfo.status: EOS.Presence.Status
 var HStorageFile.file_name: String
 var HStorageFile.last_modified_time: int
 var HStorageFile.md5_hash: String
@@ -3438,6 +3455,7 @@ var heos/hplatform.gd.override_locale_code: String
 var heos/hplatform.gd.rtc_options_background_mode: Variant
 var heos/hplatform.gd.task_network_timeout_seconds: Variant
 var heos/hplatform.gd.tick_budget_in_milliseconds: int
+var heos/hpresence.gd.last_result: EOS.Result
 var heos/hsessions.gd.last_result: EOS.Result
 var heos/hsessions.gd.max_search_results: Variant
 var heos/hstats.gd.last_result: EOS.Result
