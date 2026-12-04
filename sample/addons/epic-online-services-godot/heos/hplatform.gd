@@ -118,6 +118,20 @@ func is_ready() -> bool:
 	return _platform_created
 
 
+## Tell EOS whether the game can reach the internet. Backend calls wait for [code]Online[/code] (up to [member task_network_timeout_seconds]) while the status is [code]Offline[/code] or [code]Disabled[/code]. Desktop platforms start [code]Online[/code]; on consoles, and when the game knows the connection dropped, set it yourself. Returns [code]true[/code] when it worked; fails with [code]EOS.Result.NotConfigured[/code] before [method setup_eos_async]
+func set_network_status(status: EOS.Platform.NetworkStatus) -> bool:
+	if not _platform_created:
+		return HUtil._report_result(self, "HPlatform.set_network_status", EOS.Result.NotConfigured)
+	return HUtil._report_result(self, "HPlatform.set_network_status", EOS.Platform.PlatformInterface.set_network_status(status))
+
+
+## The network status EOS last got from [method set_network_status]. Returns [code]Disabled[/code] before [method setup_eos_async]
+func get_network_status() -> EOS.Platform.NetworkStatus:
+	if not _platform_created:
+		return EOS.Platform.NetworkStatus.Disabled
+	return EOS.Platform.PlatformInterface.get_network_status()
+
+
 ## Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an [code]EOS.AntiCheatClient[/code] function, this logs no error when the interface is missing. It reads the anti-cheat client subscriptions in [method EOS.Platform.PlatformInterface.get_notification_ids], so it returns [code]false[/code] after the game removes all of them.
 func is_anticheat_client_available() -> bool:
 	for signal_name: String in EOS.Platform.PlatformInterface.get_notification_ids():

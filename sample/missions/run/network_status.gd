@@ -8,7 +8,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "The platform keeps a [b]network status[/b] (Disabled, Offline or Online) and an [b]application status[/b] (Foreground or one of the background states). Desktop builds start Online and in the Foreground. On consoles and phones you must report changes yourself with [b]set_network_status[/b] and [b]set_application_status[/b], for example when the OS says the connection is gone or the app was suspended.\n\nWhile the status is Offline, calls that need the backend fail fast instead of waiting for timeouts. Set it back to Online and they work again."
+	return "The platform keeps a [b]network status[/b] (Disabled, Offline or Online) and an [b]application status[/b] (Foreground or one of the background states). Desktop builds start Online and in the Foreground. Report network changes with [b]HPlatform.set_network_status[/b], for example when the OS says the connection is gone. On Android and iOS the [b]EOSGRuntime[/b] autoload sets the application status when the OS suspends and resumes the app; [b]set_application_status[/b] sets it by hand.\n\nWhile the status is Offline, calls that need the backend wait for the network and fail with TimedOut after 30 seconds. Set it back to Online and they work again."
 
 
 func docs() -> Array:
@@ -35,13 +35,13 @@ func build() -> void:
 
 func cleanup() -> void:
 	if Playground.platform_ready:
-		EOS.Platform.PlatformInterface.set_network_status(EOS.Platform.NetworkStatus.Online)
+		HPlatform.set_network_status(EOS.Platform.NetworkStatus.Online)
 		EOS.Platform.PlatformInterface.set_application_status(EOS.Platform.ApplicationStatus.Foreground)
 
 
 func _read() -> void:
 	#region read
-	var network := EOS.Platform.PlatformInterface.get_network_status()
+	var network := HPlatform.get_network_status()
 	var application := EOS.Platform.PlatformInterface.get_application_status()
 	#endregion
 	_show(network, application)
@@ -50,20 +50,22 @@ func _read() -> void:
 
 func _go_offline() -> void:
 	#region offline
-	var result := EOS.Platform.PlatformInterface.set_network_status(EOS.Platform.NetworkStatus.Offline)
+	HPlatform.set_network_status(EOS.Platform.NetworkStatus.Offline)
 	#endregion
+	var result := HPlatform.last_result
 	record("set_network_status", result, "Offline")
 	_refresh()
 	if ok(result):
-		done("offline", "The platform is offline. Backend calls fail right away until you go back online.")
+		done("offline", "The platform is offline. Backend calls wait for the network until you go back online.")
 	else:
 		failed("offline", result)
 
 
 func _go_online() -> void:
 	#region online
-	var result := EOS.Platform.PlatformInterface.set_network_status(EOS.Platform.NetworkStatus.Online)
+	HPlatform.set_network_status(EOS.Platform.NetworkStatus.Online)
 	#endregion
+	var result := HPlatform.last_result
 	record("set_network_status", result, "Online")
 	_refresh()
 	if ok(result):
@@ -88,7 +90,7 @@ func _background() -> void:
 
 
 func _refresh() -> void:
-	_show(EOS.Platform.PlatformInterface.get_network_status(), EOS.Platform.PlatformInterface.get_application_status())
+	_show(HPlatform.get_network_status(), EOS.Platform.PlatformInterface.get_application_status())
 
 
 func _show(network: int, application: int) -> void:

@@ -46,6 +46,12 @@ public static class Runtime
     public static string LocalProductUserId => Node?.Get("local_product_user_id").AsString() ?? "";
 
     public static string LocalEpicAccountId => Node?.Get("local_epic_account_id").AsString() ?? "";
+
+    public static bool HandleApplicationStatus
+    {
+        get => Node?.Get("handle_application_status").AsBool() ?? true;
+        set => Node?.Set("handle_application_status", value);
+    }
 }
 
 public static class Results

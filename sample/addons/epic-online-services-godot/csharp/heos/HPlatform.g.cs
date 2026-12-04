@@ -39,5 +39,7 @@ public static partial class HPlatform
     public static bool SetEosLogLevel(EOSG.Logging.LogCategory logCategory, EOSG.Logging.LogLevel logLevel) => Node.Call("set_eos_log_level", (long)logCategory, (long)logLevel).AsBool();
     public static async Task<bool> CreatePlatformAsync(EOSG.Options opts) => (await Heos.Await(Node.Call("create_platform_async", Heos.From(opts)))).AsBool();
     public static bool IsReady() => Node.Call("is_ready").AsBool();
+    public static bool SetNetworkStatus(EOSG.Platform.NetworkStatus status) => Node.Call("set_network_status", (long)status).AsBool();
+    public static EOSG.Platform.NetworkStatus GetNetworkStatus() => (EOSG.Platform.NetworkStatus)Node.Call("get_network_status").AsInt64();
     public static bool IsAnticheatClientAvailable() => Node.Call("is_anticheat_client_available").AsBool();
 }
