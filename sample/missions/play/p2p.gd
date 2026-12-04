@@ -4,6 +4,7 @@ const BUCKET := "eosg-sample:p2p"
 const JOIN_GAME := 2
 
 var _lobby: HLobby
+var _host_id := ""
 var _map: OptionButton
 var _results: DataTable
 var _overlay: CanvasLayer
@@ -51,10 +52,12 @@ func build_guest() -> void:
 	find.add_action("Search", _find, true)
 	find.repeatable = true
 	add_step("wait", "Wait for the match to start", "Player 1's start message arrives over the lobby's data channel.", "start")
-	add_step("connected", "Connect over P2P", "This completes when multiplayer.connected_to_server fires.")
+	var connected := add_step("connected", "Connect over P2P", "This completes when multiplayer.connected_to_server fires.")
+	connected.add_action("Connect again", _connect, true)
 	var back := add_step("back", "Back to the playground", "Leave the match and the lobby. Esc in the match does the same.")
 	back.add_action("Leave match", _end, true)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 	_build_overlay()
 
@@ -175,11 +178,21 @@ func _on_rtc_data(raw: PackedByteArray, _participant_id: String) -> void:
 	if not guest or not data is Dictionary or data.get("t") != JOIN_GAME:
 		return
 	#region start
-	Store.network.join_game.call_deferred(_lobby.owner_product_user_id)
+	_host_id = _lobby.owner_product_user_id
+	#endregion
+	done("wait", "Start message received over the data channel.")
+	_connect()
+
+
+func _connect() -> void:
+	if _lobby == null or _host_id == "":
+		toast("Wait for Player 1 to start the match.")
+		return
+	#region start
+	Store.network.join_game.call_deferred(_host_id)
 	#endregion
 	_in_match = true
 	_overlay.show()
-	done("wait", "Start message received over the data channel.")
 	waiting("connected", "Connecting to Player 1 over P2P")
 
 
@@ -191,6 +204,13 @@ func _on_connected_to_server() -> void:
 	print("Connected to the host as peer ", peer.get_unique_id())
 	#endregion
 	done("connected", "Connected to Player 1 over EOS P2P as peer %d." % multiplayer.get_unique_id())
+
+
+func _on_connection_failed() -> void:
+	if not _in_match:
+		return
+	_leave_match()
+	failed("connected", "Could not reach Player 1 over P2P. Connect again while their match is running.")
 
 
 func _on_server_disconnected() -> void:
@@ -212,6 +232,7 @@ func _end() -> void:
 	_in_match = false
 	_overlay.hide()
 	_lobby = null
+	_host_id = ""
 	Store.current_lobby = null
 	done("back", "Match closed." if closed else "Match closed. The lobby call failed; see Activity.")
 
