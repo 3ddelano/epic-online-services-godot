@@ -48,6 +48,8 @@ public static partial class HMultiplayer
     public static long EnetPort { get => Node.Get("enet_port").AsInt64(); set => Node.Set("enet_port", value); }
     public static string EosSocketName { get => Node.Get("eos_socket_name").AsString(); set => Node.Set("eos_socket_name", value); }
     public static double JoinTimeout { get => Node.Get("join_timeout").AsDouble(); set => Node.Set("join_timeout", value); }
+    public static long QuickJoinMaxAttempts { get => Node.Get("quick_join_max_attempts").AsInt64(); set => Node.Set("quick_join_max_attempts", value); }
+    public static double QuickJoinTimeout { get => Node.Get("quick_join_timeout").AsDouble(); set => Node.Set("quick_join_timeout", value); }
     public static string DisplayName { get => Node.Get("display_name").AsString(); set => Node.Set("display_name", value); }
     public static HLobby? Lobby => Heos.Object(Node.Get("lobby"), o => new HLobby(o));
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();

@@ -73,6 +73,7 @@ const DEFAULT_BUCKET: String = "eosg:game"
 const DEFAULT_MAX_PLAYERS: int = 4
 
 const _MAX_NAME_LENGTH: int = 64
+const _QUIT_LEAVE_TIMEOUT: float = 2.0
 
 #endregion
 
@@ -90,6 +91,12 @@ var eos_socket_name: String = DEFAULT_EOS_SOCKET_NAME
 
 ## Seconds [method join_async] waits for the host to answer before it fails with [constant EOS.Result.TimedOut].
 var join_timeout: float = 10.0
+
+## EOS only: the most lobbies [method quick_join_async] tries to join before it hosts, so lobbies left behind by a host that crashed or lost its connection don't block it.
+var quick_join_max_attempts: int = 3
+
+## EOS only: seconds [method quick_join_async] spends searching and trying lobbies before it hosts. Each try waits at most [member join_timeout] seconds, and less when this time is almost up.
+var quick_join_timeout: float = 15.0
 
 ## The local player's name shown to other players by [method get_peer_display_name]. When empty, it is [member HAuth.display_name] on EOS and [code]Player <peer id>[/code] otherwise.
 var display_name: String = ""
@@ -127,6 +134,11 @@ func _ready() -> void:
 	enet_port = int(ProjectSettings.get_setting(SETTING_ENET_PORT, DEFAULT_ENET_PORT))
 	eos_socket_name = str(ProjectSettings.get_setting(SETTING_EOS_SOCKET_NAME, DEFAULT_EOS_SOCKET_NAME))
 	transport = _transport_from_settings()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and (is_active() or _starting) and get_tree().auto_accept_quit:
+		_leave_before_quit()
 
 #endregion
 
@@ -167,7 +179,7 @@ func join_async(target: Variant = null) -> bool:
 
 ## Join any game with free slots, or host one when there is none.[br]
 ## On ENet it hosts when the port is free and otherwise joins [code]127.0.0.1[/code], so two local instances find each other.[br]
-## On EOS it searches the bucket for lobbies with free slots whose attributes equal [code]settings.attributes[/code], joins the first that works, and hosts when none does. Two players that call it at the same moment can both end up hosting.[br]
+## On EOS it searches the bucket for lobbies with free slots whose attributes equal [code]settings.attributes[/code], joins the first that works, and hosts when none does. It tries at most [member quick_join_max_attempts] lobbies within [member quick_join_timeout] seconds. Two players that call it at the same moment can both end up hosting.[br]
 ## [param settings] takes the same keys as [method host_async]. Returns [code]true[/code] and emits [signal hosted] or [signal joined] when hosting or connected, otherwise emits [signal join_failed].
 func quick_join_async(settings: Dictionary = {}) -> bool:
 	var operation: String = "HMultiplayer.quick_join_async"
@@ -181,6 +193,7 @@ func quick_join_async(settings: Dictionary = {}) -> bool:
 
 
 ## Leave the game. Closes the connection and emits [signal ended] with [constant EndReason.LEFT], then destroys the host's lobby or leaves a client's.[br]
+## It is also called when the game window is closed ([constant Node.NOTIFICATION_WM_CLOSE_REQUEST]) while [member SceneTree.auto_accept_quit] is [code]true[/code]: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.[br]
 ## Called while [method host_async], [method join_async] or [method quick_join_async] runs, it cancels that call, which returns [code]false[/code] with [constant EOS.Result.Canceled] in [member last_result] (and emits [signal join_failed] for a join), and [signal ended] is not emitted.[br]
 ## Returns [code]true[/code] when there was a game or call to stop and its lobby call (if any) worked.
 func leave_async() -> bool:
@@ -292,7 +305,7 @@ func _host(settings: Dictionary, operation: String) -> bool:
 func _join(target: Variant, operation: String) -> bool:
 	if transport == Transport.ENET:
 		return await _join_enet(target, operation)
-	return await _join_eos(target, operation)
+	return await _join_eos(target, operation, true, join_timeout)
 
 
 func _quick_join(settings: Dictionary, operation: String) -> bool:
@@ -302,15 +315,19 @@ func _quick_join(settings: Dictionary, operation: String) -> bool:
 			return true
 		return await _join("127.0.0.1:%d" % port, operation)
 
+	var deadline: int = Time.get_ticks_msec() + int(quick_join_timeout * 1000.0)
 	var found: Dictionary = await HLobbies._try_search_by_attribute_async(_search_filters(settings))
 	if found.result_code != EOS.Result.Success:
 		return _fail(operation, found.result_code)
+	var attempts: int = 0
 	for candidate: HLobby in found.lobbies:
-		if _cancelled:
+		var seconds_left: float = (deadline - Time.get_ticks_msec()) / 1000.0
+		if _cancelled or attempts >= quick_join_max_attempts or seconds_left <= 0.0:
 			break
 		if candidate.available_slots <= 0 or candidate.is_owner():
 			continue
-		if await _join_eos(candidate, operation, false):
+		attempts += 1
+		if await _join_eos(candidate, operation, false, minf(join_timeout, seconds_left)):
 			return true
 	if _cancelled:
 		return _fail(operation, EOS.Result.Canceled)
@@ -345,7 +362,7 @@ func _join_enet(target: Variant, operation: String) -> bool:
 		_log.error("Failed to join %s:%d over ENet: %s" % [address, port, error_string(err)])
 		return _fail(operation, EOS.Result.NoConnection)
 	_start_peer(peer, false)
-	return await _await_connection(operation, EOS.Result.NoConnection, true)
+	return await _await_connection(operation, EOS.Result.NoConnection, true, join_timeout)
 
 
 func _is_port_free(port: int) -> bool:
@@ -383,7 +400,7 @@ func _host_eos(settings: Dictionary, operation: String) -> bool:
 	return HUtil._report_result(self, operation, EOS.Result.Success)
 
 
-func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
+func _join_eos(target: Variant, operation: String, report: bool, timeout: float) -> bool:
 	var found: HLobby = null
 	if target is HLobby:
 		found = target
@@ -429,7 +446,7 @@ func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
 		return _fail(operation, EOS.Result.InvalidParameters, report)
 	_use_lobby(joined_lobby)
 	_start_peer(peer, false)
-	return await _await_connection(operation, EOS.Result.TimedOut, report)
+	return await _await_connection(operation, EOS.Result.TimedOut, report, timeout)
 
 
 func _search_filters(settings: Dictionary) -> Array:
@@ -440,9 +457,9 @@ func _search_filters(settings: Dictionary) -> Array:
 	return filters
 
 
-func _await_connection(operation: String, timeout_result: EOS.Result, report: bool) -> bool:
+func _await_connection(operation: String, timeout_result: EOS.Result, report: bool, timeout: float) -> bool:
 	_connecting = true
-	var timer: SceneTreeTimer = get_tree().create_timer(join_timeout)
+	var timer: SceneTreeTimer = get_tree().create_timer(timeout)
 	timer.timeout.connect(_on_connect_timeout)
 	var success: bool = await _connection_settled
 	if timer.timeout.is_connected(_on_connect_timeout):
@@ -529,6 +546,14 @@ func _close_lobby_async(left_lobby: HLobby, was_host: bool) -> EOS.Result:
 	if was_host:
 		return await left_lobby._destroy_async()
 	return await left_lobby._leave_async()
+
+
+func _leave_before_quit() -> void:
+	var tree: SceneTree = get_tree()
+	tree.auto_accept_quit = false
+	tree.create_timer(_QUIT_LEAVE_TIMEOUT).timeout.connect(tree.quit)
+	await leave_async()
+	tree.quit()
 
 
 func _local_display_name() -> String:

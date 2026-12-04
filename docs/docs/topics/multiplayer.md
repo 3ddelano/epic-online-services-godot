@@ -54,10 +54,10 @@ func greet(text: String) -> void:
 	print(text)
 ```
 
-- `quick_join_async(settings)` joins a game with free slots or hosts one. On ENet it hosts when the port is free and otherwise joins `127.0.0.1`. On EOS it searches the lobby bucket.
+- `quick_join_async(settings)` joins a game with free slots or hosts one. On ENet it hosts when the port is free and otherwise joins `127.0.0.1`. On EOS it searches the lobby bucket and tries at most `quick_join_max_attempts` lobbies (default 3) within `quick_join_timeout` seconds (default 15) before it hosts, so lobbies left behind by a host that crashed or lost its connection don't hold it up for long.
 - `host_async(settings)` hosts. `settings` takes `max_players`, `port` (ENet), `bucket` and `attributes` (EOS lobby).
 - `join_async(target)` joins: an address such as `"192.168.1.5:7777"` on ENet (empty joins `127.0.0.1`), an `HLobby` or a lobby id on EOS.
-- `leave_async()` leaves. The host's lobby is destroyed. Called while `host_async`, `join_async` or `quick_join_async` is still running, it cancels that call, which returns `false` with `EOS.Result.Canceled`.
+- `leave_async()` leaves. The host's lobby is destroyed. `HMultiplayer` also leaves when the game window is closed, and quits once that is done; a game that quits with `get_tree().quit()` should await `leave_async()` first. Called while `host_async`, `join_async` or `quick_join_async` is still running, it cancels that call, which returns `false` with `EOS.Result.Canceled`.
 - `get_peer_display_name(peer_id)` works on both networks. Set `HMultiplayer.display_name` to choose the local player's name; on EOS it defaults to the logged in user's display name.
 - `get_peer_user_id(peer_id)` returns the product user id on EOS and an empty string on ENet.
 - `lobby` is the `HLobby` on EOS and `null` on ENet.
