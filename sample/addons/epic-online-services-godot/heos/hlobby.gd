@@ -49,15 +49,20 @@ var last_result: EOS.Result = EOS.Result.Success
 
 ## Read-only. The id of the lobby, empty once it was left or destroyed
 var lobby_id: String
-## Read-only. The product user id of the lobby owner
+## Read-only. The product user id of the lobby owner. See [method is_owner] and [method get_owner].
 var owner_product_user_id: String
+## The bucket the lobby is in, searched with [method HLobbies.search_by_bucket_id_async]. The owner can change it and send it with [method update_async].
 var bucket_id: String
 
+## The most members the lobby allows. The owner can change it and send it with [method update_async].
 var max_members: int
 ## Read-only. The number of free member slots
 var available_slots: int
+## Read-only. The members of the lobby, the local player included
 var members: Array[HLobbyMember] = []
+## Whether members can invite other players with [method invite_async]. The owner can change it and send it with [method update_async].
 var allow_invites: bool
+## Who can find and join the lobby. The owner can change it and send it with [method update_async].
 var permission_level: EOS.Lobby.LobbyPermissionLevel
 
 ## Read-only. Whether the lobby shows in its members' presence
@@ -65,7 +70,7 @@ var presence_enabled: bool
 ## Read-only. Whether another member becomes the owner when the owner leaves
 var allow_host_migration: bool
 
-## [Array] of [Dictionary] having {"key": String, "value": Variant, "visibility": [enum EOS.Lobby.LobbyAttributeVisibility] }
+## Read-only. The lobby attributes, an [Array] of [Dictionary] having {"key": String, "value": Variant, "visibility": [enum EOS.Lobby.LobbyAttributeVisibility] }. Change them with [method set_attribute] and [method remove_attribute].
 var attributes: Array[Dictionary] = []
 
 ## Read-only. Whether the lobby has a voice chat room
@@ -79,6 +84,7 @@ var rtc_room_connected: bool
 var allow_join_by_id: bool
 ## Read-only. Whether a kicked member needs an invite to join again
 var rejoin_after_kick_requires_invite: bool
+## The platform ids that can join, or empty for every platform. The owner can set a non-empty list and send it with [method update_async].
 var allowed_platform_ids: Array
 
 #endregion
@@ -182,10 +188,12 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 	return attr.value if attr else default
 
 
-## Set a lobby attribute, replacing any earlier value for [param key]. Only the lobby owner can set lobby attributes.[br]
-## [param value] is a [bool], [int], [float] or [String]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if [param key] is empty or [param value] has another type
+## Set a lobby attribute, replacing any earlier value for [param key]. Call [method update_async] to send the change.[br]
+## [param value] is a [bool], [int], [float] or [String].[br]
+## Returns [code]false[/code] if [param key] is empty or [param value] has another type. Only the lobby owner can set lobby attributes: for anyone else it fails with [code]EOS.Result.LobbyNotOwner[/code] in [member last_result].
 func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
+	if not HUtil._report_result(self, "HLobby.set_attribute", _owner_write_result()):
+		return false
 	var attr := _checked_attribute(key, value, visibility)
 	if attr.is_empty():
 		return false
@@ -194,9 +202,11 @@ func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttri
 	return true
 
 
-## Remove the lobby attribute [param key]. Only the lobby owner can remove lobby attributes. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if [param key] is empty
+## Remove the lobby attribute [param key]. Call [method update_async] to send the change.[br]
+## Returns [code]false[/code] if [param key] is empty. Only the lobby owner can remove lobby attributes: for anyone else it fails with [code]EOS.Result.LobbyNotOwner[/code] in [member last_result].
 func remove_attribute(key: String) -> bool:
+	if not HUtil._report_result(self, "HLobby.remove_attribute", _owner_write_result()):
+		return false
 	if key.is_empty():
 		return false
 	_attributes_to_add.erase(key.to_upper())
@@ -268,8 +278,9 @@ static func make_attribute(key: String, value: Variant, visibility: EOS.Lobby.Lo
 	}
 
 
-## Send the pending changes to the lobby. Returns [code]true[/code] if it worked.[br]
-## If any change fails, e.g. an attribute key longer than 64 characters, nothing is sent, [member last_result] holds the first failing result and the changes stay pending.
+## Send the pending changes to the lobby: the local member's attributes, and for the owner the lobby attributes and the current [member max_members], [member bucket_id], [member permission_level], [member allow_invites] and [member allowed_platform_ids]. Returns [code]true[/code] if it worked.[br]
+## If any change fails, e.g. an attribute key longer than 64 characters, nothing is sent, [member last_result] holds the first failing result and the changes stay pending.[br]
+## If a member who is not the owner changed one of those settings, it fails with [code]EOS.Result.LobbyNotOwner[/code], nothing is sent and the settings go back to the lobby's values.
 func update_async() -> bool:
 	return HUtil._report_result(self, "HLobby.update_async", await _update_async())
 
@@ -474,6 +485,9 @@ func _update_async() -> EOS.Result:
 
 	else:
 		_log.debug("Updating lobby as user...")
+		if _restore_owner_settings():
+			_log.error("Only the lobby owner can change the lobby settings: lobby_id=%s" % lobby_id)
+			return EOS.Result.LobbyNotOwner
 
 	var member: HLobbyMember = get_current_member()
 	if member:
@@ -500,6 +514,32 @@ func _update_async() -> EOS.Result:
 	lobby_updated.emit()
 
 	return EOS.Result.Success
+
+
+func _owner_write_result() -> EOS.Result:
+	if not is_valid():
+		return EOS.Result.InvalidState
+	if not is_owner():
+		return EOS.Result.LobbyNotOwner
+	return EOS.Result.Success
+
+
+func _restore_owner_settings() -> bool:
+	if _lobby_details == null:
+		return false
+	var info_ret: Dictionary = _lobby_details.copy_info()
+	if not EOS.is_success(info_ret):
+		return false
+	var info: Dictionary = info_ret.lobby_details_info
+	var lobby_platform_ids: Array = Array(info.allowed_platform_ids)
+	var changed: bool = max_members != info.max_members or bucket_id != info.bucket_id or permission_level != info.permission_level or allow_invites != info.allow_invites or allowed_platform_ids != lobby_platform_ids
+	if changed:
+		max_members = info.max_members
+		bucket_id = info.bucket_id
+		permission_level = info.permission_level
+		allow_invites = info.allow_invites
+		allowed_platform_ids = lobby_platform_ids
+	return changed
 
 
 static func _checked_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility) -> Dictionary:
