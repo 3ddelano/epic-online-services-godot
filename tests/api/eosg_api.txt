@@ -410,6 +410,7 @@ class HLobbyMember extends BaseClass
 class HLog extends RefCounted
 class HLog.HEOSLogger extends RefCounted
 class IEOS extends Object
+class android_export_plugin.gd extends EditorExportPlugin
 class export_plugin.gd extends EditorExportPlugin
 class heos/hachievements.gd extends Node
 class heos/hauth.gd extends Node
@@ -443,6 +444,16 @@ const EOS.UI.ModifierMask: int = -65536
 const EOS.UI.ModifierShift: int = 16
 const EOS.UI.Shift: int = 65536
 const EOS.UI.ValidModifierMask: int = 2031616
+const android_export_plugin.gd.CLIENT_ID_OPTION: String = "epic_online_services/client_id"
+const android_export_plugin.gd.DEPENDENCIES: PackedStringArray = PackedStringArray("androidx.appcompat:appcompat:1.5.1", "androidx.constraintlayout:constraintlayout:2.1.4", "androidx.security:security-crypto:1.0.0", "androidx.browser:browser:1.4.0", "androidx.webkit:webkit:1.7.0")
+const android_export_plugin.gd.DESUGAR_LIBRARY: String = "com.android.tools:desugar_jdk_libs:2.0.3"
+const android_export_plugin.gd.EOS_SDK_AAR: String = "bin/android/eossdk-StaticSTDC-release.aar"
+const android_export_plugin.gd.JAVA_PLUGIN: String = "android/EOSGAndroidPlugin.java"
+const android_export_plugin.gd.JAVA_PLUGIN_CLASS: String = "com.godot.game.EOSGAndroidPlugin"
+const android_export_plugin.gd.MANUAL_SETUP_MARKERS: PackedStringArray = PackedStringArray("eossdk-StaticSTDC-release.aar", "EOSSDK.init")
+const android_export_plugin.gd.MIN_SDK: int = 23
+const android_export_plugin.gd.PERMISSIONS: PackedStringArray = PackedStringArray("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.ACCESS_WIFI_STATE")
+const android_export_plugin.gd.RESOURCE_FILE: String = "res/values/eosg.xml"
 const heos/hplatform.gd.CREATE_RETRY_COUNT: int = 10
 const heos/hplatform.gd.CREATE_RETRY_DElAY_SEC: float = 0.2
 const heos/hplatform.gd.INITIALIZE_RETRY_COUNT: int = 10
