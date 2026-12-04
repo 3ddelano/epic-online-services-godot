@@ -1,387 +1,155 @@
-# Epic Online Services Godot (EOSG)
-
-<img alt="Project Logo" src="./_media/logo.png" height="150">
-
-### Easiest way to use Epic Online Services in Godot 4.2+ (includes demo project)
-
-<img alt="Godot3" src="https://img.shields.io/badge/-Godot 4.2+-478CBF?style=for-the-badge&logo=godotengine&logoWidth=20&logoColor=white" />
-&nbsp;&nbsp;&nbsp;<img alt="Epic Online Services 1.20.1.2" src="https://img.shields.io/badge/-Epic Online Services 1.20.1.2-313131?style=for-the-badge&logo=epic-games&logoWidth=20&logoColor=white" />
-
-> Supports Windows x64, Linux x64/arm64, Android x64/arm64, MacOS, iOS arm64 (iphone/simulator)
->
-> Android requires Godot 4.5+. All other platforms work with Godot 4.2+.
-
-> Disclaimer: This project is NOT affiliated with Epic Games Inc or Godot Engine. It doesn't endorse Epic Online
-> Services. This project and sample Godot scenes are provided solely for educational purposes and may or may not comply
-> with Epic Games' Design Guidelines, if you plan to release a game make sure you read
-> the [Guidelines](https://dev.epicgames.com/docs/services/en-US/EpicAccountServices/DesignGuidelines/index.html) and
-> any
-> other steps needed to release a public game like asking for user consent, option to delete user data, website with
-> privacy policy and license, etc.
-
-## This plugin has two main systems:
-
-- ### High Level EOS (Recommended)
-
-  The High Level Epic Online Services provides easy to use methods and signals to interact with EOS recommended for
-  beginners.
-
-- ### GDExtension EOS
-  The GDExtension EOS provides advanced EOS usage not recommended for beginners. See `EOS` and `IEOS` classes.
-
-## [🚀 Check out out GDAI MCP from the creator of EOSG](https://gdaimcp.com?ref=eosg-readme)
-
-<a href="https://gdaimcp.com?ref=eosg-readme" target="_blank">
-<img src="https://gdaimcp.com/images/og/gdai-mcp.png" width="400" />
+<a href="https://3ddelano.github.io/epic-online-services-godot/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./_media/banner-dark.png" />
+    <img src="./_media/banner-light.png" width="100%" alt="Epic Online Services Godot: auth, lobbies, P2P, voice and more in Godot 4.2+" />
+  </picture>
 </a>
 
-Supercharge your Godot 4.2+ workflow with GDAI MCP – the ultimate Godot MCP server that lets AI tools like Claude,
-Cursor, Windsurf, VSCode and more automate scene creation, node editing, reading godot errors, creating scripts,
-debugging, and more.
+<p align="center">
+  <a href="https://3ddelano.github.io/epic-online-services-godot/docs/introduction"><strong>Docs</strong></a> ·
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="https://3ddelano.github.io/epic-online-services-godot/docs/sample-project"><strong>Sample project</strong></a> ·
+  <a href="https://3ddelano.github.io/epic-online-services-godot/showcase"><strong>Showcase</strong></a> ·
+  <a href="https://discord.gg/FZY9TqW"><strong>Discord</strong></a>
+</p>
 
-Vibe code like never before!
+<p align="center">
+  <a href="https://godotengine.org/download"><img alt="Godot 4.2+" src="https://img.shields.io/badge/Godot-4.2%2B-478CBF?logo=godotengine&logoColor=white" /></a>
+  <a href="https://dev.epicgames.com/docs"><img alt="EOS SDK 1.20.1.2" src="https://img.shields.io/badge/EOS%20SDK-1.20.1.2-313131?logo=epicgames&logoColor=white" /></a>
+  <a href="https://github.com/3ddelano/epic-online-services-godot/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/3ddelano/epic-online-services-godot?color=3b82f6" /></a>
+  <a href="./LICENSE.md"><img alt="MIT license" src="https://img.shields.io/github/license/3ddelano/epic-online-services-godot" /></a>
+</p>
 
-### 🔗 **[https://gdaimcp.com](https://gdaimcp.com?ref=eosg-readme)**
-
-# High Level Epic Online Services
-
-Following are the main classes in High Level Epic Online Services. They also have documentation in the Godot Editor:
-
-- ### HPlatform
-- ### HAuth
-- ### HAchievements
-- ### HFriends
-- ### HStats
-- ### HLeaderboards
-- ### HLobbies
-- ### HP2P
-- ### HLog
-
-A basic example of using High Level EOS:
-
-```GDScript
-# In main script
-extends Node
-
-func _ready() -> void:
-	# Setup HEOS Logs
-	HLog.log_level = HLog.LogLevel.INFO
-
-	var credentials = HCredentials.new()
-	credentials.product_name = "PRODUCT_NAME_NAME"
-	credentials.product_version = "PRODUCT_VERSION_HERE"
-	credentials.product_id = "PRODUCT_ID_HERE"
-	credentials.sandbox_id = "SANDBOX_ID_HERE"
-	credentials.deployment_id = "DEPLOYMENT_ID_HERE"
-	credentials.client_id = "CLIENT_ID_HERE"
-	credentials.client_secret = "CLIENT_SECRET_HERE"
-	# optional
-	#credentials.encryption_key = "ENCRYPTION_KEY_HERE"
-
-	var setup_success := await HPlatform.setup_eos_async(credentials)
-	if not setup_success:
-	    printerr("Failed to setup EOS. See logs for more details")
-	    return
-
-	# Setup Logs from EOS
-	HPlatform.log_msg.connect(_on_eos_log_msg)
-	var log_res := HPlatform.set_eos_log_level(EOS.Logging.LogCategory.AllCategories, EOS.Logging.LogLevel.Info)
-	if not EOS.is_success(log_res):
-		printerr("Failed to set logging level")
-		return
-
-	HAuth.logged_in.connect(_on_logged_in)
-
-	# During development use the devauth tool to login
-	HAuth.login_devtool_async("localhost:4545", "CREDENTIAL_NAME_HERE")
-
-	# Or login without any credentials
-	# await HAuth.login_anonymous_async()
-
-
-func _on_logged_in():
-	print("Logged in successfully: product_user_id=%s" % HAuth.product_user_id)
-
-	# Example: Get top records for a leaderboard
-	var records := await HLeaderboards.get_leaderboard_records_async("LEADERBOARD_ID_HERE")
-	print(records)
-
-
-func _on_eos_log_msg(msg: EOS.Logging.LogMessage) -> void:
-	print("SDK %s | %s" % [msg.category, msg.message])
-
-```
-
-# GDextension Epic Online Services
+**EOSG** brings [Epic Online Services](https://dev.epicgames.com/en-US/services) to Godot 4. It's a GDExtension over the EOS C SDK with an easy high-level API on top, for GDScript and C#. EOS is free for any game, on any store.
 
 ## Features
 
-- Authentication (Epic Games, Steam, Discord, Anonymous etc)
-- Social Overlay on Windows
-- Achievements
-- Stats & Leaderboards
-- Lobby, Sessions and Multiplayer
-- Voice
-- Metrics
-- Mods
-- Player/Title data storage
-- Progression Snapshot
-- Reports and Sanctions
-- Ecommerce (Ecom Epic Games Store)
-- AntiCheat
+<table>
+<tr>
+<td width="33%" valign="top">
 
-#### [View Current Project Status](#current-project-status)
+### Accounts
+Epic accounts, device IDs, and external accounts like Steam and Discord, linked to one Product User ID.
 
-## Simple P2P Example
+</td>
+<td width="33%" valign="top">
 
-A simple demo showcasing P2P multiplayer using Epic Online
-Services: [Click Here](https://github.com/3ddelano/EOSGP2PInterfaceTestGame)
+### Multiplayer
+Lobbies, sessions and P2P. `EOSGMultiplayerPeer` runs Godot's RPCs over EOS, with NAT traversal and relays.
 
-## Support Development
+</td>
+<td width="33%" valign="top">
 
-#### Making this project took a lot of time and effort, reading the Epic Online Services documentation countless times and testing each method in Godot. I would really appreciate if you could support the project in any way.
+### Voice
+Voice chat in lobbies, with mute and volume per player.
 
-<a href="https://www.buymeacoffee.com/3ddelano" target="_blank"><img height="41" width="174" src="https://cdn.buymeacoffee.com/buttons/v2/default-red.png" alt="Buy Me A Coffee" width="150" ></a>
-<br>
-<a href="https://github.com/sponsors/3ddelano" target="_blank">Github Sponsor</a>
+</td>
+</tr>
+<tr>
+<td valign="top">
 
-#### Want to support in other ways? Contact me on Discord: `@3ddelano`
+### Social
+Friends, presence, custom invites and the Epic overlay.
 
-Join the Discord server for discussing suggestions or bugs: [3ddelano Cafe](https://discord.gg/FZY9TqW)
+</td>
+<td valign="top">
 
-## [Demo Video (Youtube)](https://www.youtube.com/watch?v=ENyvF4yVjKg)
+### Progress
+Achievements, stats, leaderboards and progression snapshots.
 
-[Watch the playlist](https://www.youtube.com/playlist?list=PL5t0hR7ADzun5JYF4e2a2FtZEWYHxK83_)
+</td>
+<td valign="top">
 
-[![Epic Online Services Tutorial series](https://img.youtube.com/vi/ENyvF4yVjKg/0.jpg)](https://www.youtube.com/playlist?list=PL5t0hR7ADzun5JYF4e2a2FtZEWYHxK83_)
+### Store & safety
+Player and title storage, Epic Games Store purchases, reports, sanctions and Easy Anti-Cheat.
 
-## [Website](https://3ddelano.github.io/epic-online-services-godot/)
+</td>
+</tr>
+</table>
 
-## [Docs](https://3ddelano.github.io/epic-online-services-godot/docs/introduction)
+## Install
 
-## [AI Generated Docs](https://3ddelano-epic-online-services-godot.mintlify.app/introduction)
+1. In the editor's **AssetLib** tab, search **EOSG** and install it. Or download the [latest release](https://github.com/3ddelano/epic-online-services-godot/releases/latest) and copy `addons/epic-online-services-godot` into your project.
+2. Enable it in **Project Settings > Plugins** and restart the editor.
+3. Create a free product on the [Epic Developer Portal](https://dev.epicgames.com/portal) and copy its IDs.
 
-## Screenshots
+EOSG needs Godot 4.2 or newer, or 4.5 or newer for Android.
 
-The [sample project](https://3ddelano.github.io/epic-online-services-godot/docs/sample-project) on each platform.
+## Quick start
 
-- Windows
-  <img src="./_media/windows_playground.png" alt="The sample on Windows in the dark theme, with the Open the overlay mission completed">
+```gdscript
+extends Node
 
-- macOS
-  <img src="./_media/mac_playground.png" alt="The sample on macOS, with the Invite and join mission completed with Player 2">
+func _ready() -> void:
+	var creds := HCredentials.new()
+	creds.product_name = "My Game"
+	creds.product_version = "1.0"
+	creds.product_id = "PRODUCT_ID"
+	creds.sandbox_id = "SANDBOX_ID"
+	creds.deployment_id = "DEPLOYMENT_ID"
+	creds.client_id = "CLIENT_ID"
+	creds.client_secret = "CLIENT_SECRET"
 
-- Linux
-  <img src="./_media/linux_playground.png" alt="The sample on Linux, with the Invite and join mission completed with Player 2">
+	if not await HPlatform.setup_eos_async(creds):
+		return
 
-- iOS and Android
-  <p>
-    <img src="./_media/ios_phone_mission.png" width="250" alt="The Talk over voice mission on an iPhone">
-    <img src="./_media/ios_pairing.png" width="250" alt="An iPhone paired with a Mac as Player 2, in the dark theme">
-    <img src="./_media/android_phone_mission.png" width="250" alt="The Talk over voice mission on an Android phone">
-  </p>
+	await HAuth.login_anonymous_async("Player")
+	print("Signed in as ", HAuth.product_user_id)
 
-- P2P match on Android
-  <img src="./_media/android_p2p_game.png" alt="The P2P match mission on Android with two players">
-
-## How does it work
-
-This project uses GDExtension to wrap the `Epic Online Services C SDK` so that it can be easily used in Godot using
-GDScript, C#, etc with similar class hierarchy and static type support. It makes use of signals for sending events like
-user login, logout, achievement unlock, etc.
-
-## Installation
-
-This is a regular plugin for `Godot 4.2+`. To install the plugin follow the steps below:
-
-#### **Method 1: Install from Asset Library**
-
-1. Asset Library link: [View the plugin on Godot Asset Library](https://godotengine.org/asset-library/asset/2453)
-2. In the Godot editor, navigate to the `AssetLib` tab, and in the search bar type `EOSG`.
-3. Click on the plugin with name `Epic Online Services Godot (EOSG)` by `3ddelano`
-4. In the popup that opens, click the `Download` button.
-5. Once the download is done, click the `Install` button.
-6. Goto `Project->Project Settings->Plugins` and enable the `Epic Online Services Godot 4.2+ (EOSG)` plugin.
-7. Restart the godot editor.
-8. You can now use the plugin. Head to the [Documentation](#) for more information on how to use the plugin.
-
-#### **Method 2: Install from GitHub**
-
-1. Goto the Releases section and download
-   the [latest release](https://github.com/3ddelano/epic-online-services-godot/releases/latest)
-2. Extract the zip file and copy the `addons/epic-online-services-godot` folder into the `res://addons/` folder of your
-   project. If the `res://addons` does not exist, create it.
-3. In the Godot editor, goto `Project->Project Settings->Plugins` and enable the
-   `Epic Online Services Godot 4.2+ (EOSG)` plugin.
-4. Restart the godot editor.
-5. You can now use the plugin. Head to the [Documentation](#) for more information on how to use the plugin.
-
-## Development Setup
-
-#### Pre-requisites
-
-- Godot Engine 4.2+, or 4.5+ when exporting for Android (Get it here [Godot Engine Download](https://godotengine.org/download/))
-- Epic Online Services C SDK (Download from [Epic Developer Portal](https://dev.epicgames.com/portal/sdk))
-- Make sure you have accepted the Terms and Conditions
-  for [Epic Online Services](https://www.epicgames.com/site/en-US/tos?lang=en-US)
-- A product registered with Epic Games Services (Make one for
-  free [Epic Developer Portal](https://dev.epicgames.com/portal))
-
-To develop this plugin, follow the below steps:
-
-1. Download/clone the repository.
-
-1. Run the command:
-  ```bash
-  git submodule update --init godot-cpp
-  ```
-
-1. Extract the `EOS C SDK` zip downloaded from Epic Games, rename it to `eos-sdk` and paste it in the `thirdparty/`
-   folder. Refer to the below folder structure.
-
-   <img src="./_media/eos_folder_structure.png">
-
-1. Build the GDExtension plugin in debug mode (With debug symbols)
-
-   ```shell
-   # In root folder
-   scons platform=<platform> target=template_debug dev_build=yes
-   ```
-
-   Eg. `scons platform=windows target=template_debug dev_build=yes`
-
-1. Build the GDExtension plugin for release (Optimized)
-
-   ```shell
-   # In root folder
-   scons platform=windows target=template_release
-   ```
-
-1. The built GDExtension library will be in the `res://addons/epic-online-services-godot/bin/` folder of the sample
-   project.
-
-## Debugging GDExtension on MacOS
-
-If you get an error `Not allowed to attach to process` trying to debug GDExtension on MacOS using LLDB. Run the below
-command:
-
-```bash
-codesign --entitlements debug-entitlements.plist -f -s - /Applications/Godot.app/Contents/MacOS/Godot
+	await HAchievements.unlock_achievement_async("first_win")
 ```
 
-### How to run the sample project?
+Next: [Initialization](https://3ddelano.github.io/epic-online-services-godot/docs/topics/initialization) covers logging, the overlay, and Windows, Android and iOS setup. [Authentication](https://3ddelano.github.io/epic-online-services-godot/docs/topics/authentication) covers every login type.
 
-> The sample Godot project is located in the **sample** folder
->
-> The sample project is made with Godot 4.7 and needs Godot 4.7 or newer. The plugin itself supports Godot 4.2+.
+## Try the sample
 
-1. Clone/Download the repo.
-2. Download the [latest release](https://github.com/3ddelano/epic-online-services-godot/releases/latest) from the
-   Releases section and replace the existing `/addons/epic-online-services-godot` with the one from the Release (this
-   includes the built shared libraries).
-3. Copy `sample/.env.example` to `sample/.env` and fill in the credentials (`Product Id`, `Sandbox Id`,
-   `Deployment Id`, `Client Id`, `Client Secret`) of your Epic Games "Product" from the Epic Games Dev Portal. The
-   `SERVER_CLIENT_*` values are only needed for the dedicated server example. The encryption key is a random 64
-   character long string. `sample/.env` is gitignored; never commit it. In your own game, keep these credentials as
-   private as possible. One way is to encrypt all scripts when exporting the final game. (
-   See [Compiling with script key encryption](https://docs.godotengine.org/en/stable/development/compiling/compiling_with_script_encryption_key.html))
+The [sample project](https://3ddelano.github.io/epic-online-services-godot/docs/sample-project) is a playground of short missions that call the plugin for real: sign in, invite a friend, join a lobby, talk over voice, play a P2P match. Add a second player in another window, or pair a phone with a 6-digit code.
 
-4. Configure your Product on the EOS Dev Portal with the following configuration:
+## Made with EOSG
 
-- In the `Client Policies` section in `Product Settings`, for the Client policy type choose `Custom policy`, enable the
-  `User is required` and enable every features and action except `Connect` (Trusted Server Required). This will allow
-  the sample to access the different services provided by Epic Online Services. In your actual game, the client policy
-  is important and you should give minimal permissions to features.
-- In the `Permissions` section of `Epic Account Services`, enable all three: `Basic Profile`, `Online Presence` and
-  `Friends`.
-- (Optional if you want some pre-made achievements)
-  In the `Achievements` section in `Game Services`, use the `Bulk Import` option and import the `HelloProduct.zip` file
-  located at `res://HelloProduct.zip`
+<p align="center">
+  <a href="https://store.epicgames.com/en-US/p/kamaeru-0c301e"><img src="./docs/static/img/showcase/kamaeru-logo.png" height="64" alt="Kamaeru: A Frog Refuge" /></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://play.google.com/store/apps/details?id=com.kitchentogether"><img src="./docs/static/img/showcase/kitchen-together-logo.webp" height="64" alt="Kitchen Together" /></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://2wheelerdev.itch.io/hamsteria"><img src="./docs/static/img/showcase/hamsteria-logo.webp" height="64" alt="Hamsteria" /></a>
+</p>
 
-### Bootstrapping Godot executable with Epic Online Services
+<p align="center">Shipped a game with EOSG? <a href="https://discord.gg/FZY9TqW">Tell us on Discord</a> to get it in the <a href="https://3ddelano.github.io/epic-online-services-godot/showcase">showcase</a>.</p>
 
-If you want to use the `Account Portal` login option in Epic Online Services, you need to bootstrap the Godot/Game
-executable as needed by `EOS-SDK 1.15` and greater.
-See [Redistributable Installer](https://dev.epicgames.com/docs/services/en-US/EpicAccountServices/Crossplayacrossplatforms/RedistributableInstaller/index.html)
+<details>
+<summary><strong>Supported EOS interfaces</strong></summary>
 
-A sample of the generated `.ini` file for the Godot Editor is shown below (during game development):
+| Area | Interfaces |
+| --- | --- |
+| Accounts | Auth, Connect, UserInfo, KWS |
+| Social | Friends, Presence, CustomInvites, UI |
+| Progress | Achievements, Stats, Leaderboards, ProgressionSnapshot |
+| Multiplayer | Lobby, Sessions, P2P, RTC, RTCAudio |
+| Data | PlayerDataStorage, TitleStorage, Mods |
+| Store and safety | Ecom, Reports, Sanctions, AntiCheatClient, AntiCheatServer |
+| Other | Metrics, Version |
 
-```
-ApplicationPath=Godot_v4.2.0-stable_win64.exe
-WorkingDirectory=
-WaitForExit=0
-NoOperation=0
-```
+Not yet: Integrated Platform.
 
-Follow the instructions
-in [Running the service for local development](https://dev.epicgames.com/docs/services/en-US/EpicAccountServices/Crossplayacrossplatforms/RedistributableInstaller/index.html#runningtheserviceforlocaldevelopment)
-and:
+</details>
 
-- During game development
+<details>
+<summary><strong>Build from source</strong></summary>
 
-  Bootstrap the Godot Editor executable (eg. `Godot_v4.2.0-stable_win64.exe`) to test the `Account Portal` login
+1. Clone the repo and run `git submodule update --init godot-cpp`.
+2. Download the [EOS C SDK](https://dev.epicgames.com/portal/sdk) and extract it so `thirdparty/eos-sdk/SDK/` exists.
+3. Run `scons platform=<platform> target=template_debug dev_build=yes` from the repo root. iOS uses `./build-ios.sh`.
 
-- After exporting the game
+The libraries go to `sample/addons/epic-online-services-godot/bin/`. To attach a debugger on macOS, re-sign Godot first: `codesign --entitlements debug-entitlements.plist -f -s - <Godot.app>/Contents/MacOS/Godot`.
 
-  Bootstrap the exported game executable (eg. `My Amazing Game.exe`)
+</details>
 
-## Exporting for Android
+## Support
 
-Android exports need Godot 4.5 or newer.
+<a href="https://github.com/sponsors/3ddelano"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/Sponsor-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" /></a>
+<a href="https://www.buymeacoffee.com/3ddelano"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" /></a>
 
-1. In Godot, use **Project > Install Android Build Template**. This creates the Gradle project in `res://android/build`.
-2. In **Project > Export**, add an Android preset. Under **Epic Online Services**, set **Client ID** to your product's Client ID from the [EOS Developer Portal](https://dev.epicgames.com/portal).
-3. Export the project.
+Also from the author: **[GDAI MCP](https://gdaimcp.com?ref=eosg-readme)**, a Godot MCP server for Claude, Cursor, VS Code and more.
 
-The plugin's export plugin sets up the Gradle build for the EOS SDK on every Android export:
-
-- It turns on **Use Gradle Build**, which the EOS SDK needs.
-- It adds the EOS SDK library (`bin/android/eossdk-StaticSTDC-release.aar`) and the AndroidX libraries it depends on.
-- It turns on core library desugaring in `res://android/build/build.gradle`, which the EOS SDK requires.
-- It adds the `eos_login_protocol_scheme` string (`eos.<client id>`), so Account Portal sign-in can return to your game.
-- It adds a small Godot Android plugin, `EOSGAndroidPlugin.java`, that loads the EOS SDK library and calls `EOSSDK.init` when the app starts.
-- It adds the `INTERNET`, `ACCESS_NETWORK_STATE` and `ACCESS_WIFI_STATE` permissions.
-
-If your Android build template still has the manual EOS setup from an older version of the plugin, the export stops with an error. Delete the `res://android` folder and install the Android build template again.
-
-## Exporting for iOS
-
-Export the project from Godot editor for iOS target. You might get a build error during this process, ignore it. Open
-the generated iOS project in XCode and build the project. The build should be successful. EOSG has support for iOS arm64
-device and iOS arm64 simulator.
-
-## Current Project Status
-
-- Completed with sample
-  - Auth Interface
-  - Achievements Interface
-  - Connect Interface
-  - CustomInvites Interface
-  - Friends Interface
-  - Stats Interface
-  - UserInfo Interface
-  - Leaderboards Interface
-  - Metrics Interface
-  - Mods Interface
-  - Presence Interface
-  - ProgressionSnapshot Interface
-  - Reports Interface
-  - UI Interface
-  - Lobby Interface (Also sample for manual audio input/output)
-  - RTC Interface
-  - RTCAudio Interface
-  - P2P Interface
-  - Version Interface
-
-- Completed without sample
-  - KWS Interface
-  - PlayerDataStorage Interface
-  - Sanctions Interface
-  - Sessions Interface
-  - TitleStorage Interface
-  - Ecom Interface
-  - AntiCheatServer Interface
-  - AntiCheatClient Interface
-
-- Not completed
-  - Integrated Platform Interface
+<sub>MIT licensed. Not affiliated with Epic Games or the Godot Foundation. Read Epic's [Design Guidelines](https://dev.epicgames.com/docs/services/en-US/EpicAccountServices/DesignGuidelines/index.html) before releasing a game.</sub>
