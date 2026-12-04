@@ -62,7 +62,7 @@ func _on_left(reason: HLobby.LeaveReason) -> void:
 | `permission_level` | `EOS.Lobby.LobbyPermissionLevel`: `PublicAdvertised` (anyone can find it), `JoinViaPresence` (friends) or `InviteOnly` | `PublicAdvertised` |
 | `allow_invites` | `bool` | `true` |
 | `presence_enabled` | `bool`, show the lobby in the player's Epic presence (needs an Epic account) | `HLobbies.presence_enabled` with an Epic account, else `false` |
-| `allow_join_by_id` | `bool`, let `join_by_id_async()` join it | `false` |
+| `allow_join_by_id` | `bool`, let `join_by_id_async()` join an `InviteOnly` lobby, e.g. for a platform's own invites. Other lobbies can always be joined by id. | `false` |
 | `rtc_room_enabled` | `bool`, give the lobby a voice room and data channel (see [Voice and data](#voice-and-data)) | `false` |
 | `allow_host_migration` | `bool`, make another member the owner when the owner leaves | `true` |
 | `rejoin_after_kick_requires_invite` | `bool` | `false` |
@@ -89,7 +89,7 @@ if not desert.is_empty():
 - `search_by_bucket_id_async(bucket_id)` finds the lobbies in a bucket, `search_by_attribute_async(filters)` the lobbies whose attributes match every filter (each a Dictionary with `key`, `value` and an optional `comparison`, an `EOS.ComparisonOp`), `search_by_lobby_id_async(lobby_id)` one known lobby, and `search_by_product_user_id_async(product_user_id)` the public lobbies a player is in.
 - A search returns at most `HLobbies.max_search_results` lobbies (25). A search result has the lobby's settings, `attributes` and `available_slots`; join it to follow its members and changes.
 - A new lobby can take a few seconds to show up in searches, so search again after a short wait before you host your own.
-- `join_async(lobby)` joins a search result and returns a new `HLobby` for the joined lobby. `join_by_id_async(lobby_id)` joins without a search, when the lobby was created with `allow_join_by_id`.
+- `join_async(lobby)` joins a search result and returns a new `HLobby` for the joined lobby. `join_by_id_async(lobby_id)` joins without a search. EOS allows it for any lobby that isn't `InviteOnly`, whatever its `allow_join_by_id`, and for an `InviteOnly` lobby only when it was created with `allow_join_by_id`. To keep players who only know the id out, make the lobby `InviteOnly`.
 - `HLobbies.get_joined_lobbies()` returns the lobbies the player created or joined and is still in, and `HLobbies.get_lobby(lobby_id)` one of them, as the same `HLobby` objects the calls returned. A lobby is dropped from them when it emits `left`.
 - Joined lobbies show in the player's Epic presence when `HLobbies.presence_enabled` is `true` and the player has an Epic account. Such a player can be in only one presence lobby at a time; set `HLobbies.presence_enabled = false` to join more. A player without an Epic account never gets presence, so they can be in several lobbies.
 

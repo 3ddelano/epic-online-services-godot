@@ -80,7 +80,7 @@ var rtc_room_name: String
 ## Read-only. Whether the local user is connected to the lobby's voice chat room
 var rtc_room_connected: bool
 
-## Read-only. Whether players can join the lobby with its id
+## Read-only. Whether players can join the lobby with [method HLobbies.join_by_id_async]. EOS reports [code]true[/code] for every lobby that isn't [code]InviteOnly[/code], whatever [code]allow_join_by_id[/code] it was created with.
 var allow_join_by_id: bool
 ## Read-only. Whether a kicked member needs an invite to join again
 var rejoin_after_kick_requires_invite: bool

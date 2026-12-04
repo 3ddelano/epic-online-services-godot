@@ -137,7 +137,7 @@ Read-only. Whether the local user is connected to the lobby's voice chat room
 var allow_join_by_id: bool
 ```
 
-Read-only. Whether players can join the lobby with its id
+Read-only. Whether players can join the lobby with [`HLobbies.join_by_id_async()`](./hlobbies.md#join_by_id_async). EOS reports `true` for every lobby that isn't `InviteOnly`, whatever `allow_join_by_id` it was created with.
 
 ### rejoin_after_kick_requires_invite {#rejoin_after_kick_requires_invite}
 

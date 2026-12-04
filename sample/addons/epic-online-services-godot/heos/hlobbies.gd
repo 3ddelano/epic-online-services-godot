@@ -74,7 +74,7 @@ func _ready() -> void:
 ## - permission_level: [enum EOS.Lobby.LobbyPermissionLevel] (default [code]PublicAdvertised[/code])[br]
 ## - allow_invites: [bool] (default [code]true[/code])[br]
 ## - presence_enabled: [bool], show the lobby in the player's Epic presence (default [member presence_enabled] when the player has an Epic account, else [code]false[/code])[br]
-## - allow_join_by_id: [bool], let [method join_by_id_async] join it (default [code]false[/code])[br]
+## - allow_join_by_id: [bool], let [method join_by_id_async] join an [code]InviteOnly[/code] lobby, e.g. to support a platform's own invites (default [code]false[/code]). It doesn't keep players out of other lobbies: EOS lets anyone with the id join a lobby that isn't [code]InviteOnly[/code].[br]
 ## - rtc_room_enabled: [bool], create a voice and data room for the lobby, joined with [member local_rtc_options] (default [code]false[/code])[br]
 ## - allow_host_migration: [bool] (default [code]true[/code])[br]
 ## - rejoin_after_kick_requires_invite: [bool] (default [code]false[/code])[br]
@@ -101,8 +101,7 @@ func get_lobby(lobby_id: String) -> HLobby:
 	return _lobbies.get(lobby_id)
 
 
-## Join an existing lobby by id. It should only be used if the lobby has had Join-by-ID enabled.
-## Additionally, Join-by-ID should only be enabled to support native invites on an integrated platform.
+## Join a lobby by its id, without a search. EOS allows it for any lobby that isn't [code]InviteOnly[/code], and for an [code]InviteOnly[/code] lobby only when it was created with [code]allow_join_by_id[/code]; otherwise it fails with [code]EOS.Result.LobbyNoPermission[/code].[br]
 ## Returns [HLobby] or [code]null[/code]
 func join_by_id_async(lobby_id: String) -> HLobby:
 	_log.debug("Joining lobby by id: lobby_id=%s" % lobby_id)
