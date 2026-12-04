@@ -8,6 +8,12 @@ namespace EOSG;
 
 public static partial class Presence
 {
+    public enum PresenceModificationTemplateType : long
+    {
+        Int = 1,
+        String = 2,
+    }
+
     public enum Status : long
     {
         Offline = 0,
@@ -162,15 +168,66 @@ public static partial class Presence
         public static Request<SetPresenceResult> SetPresence(SetPresenceOptions options) => new Request<SetPresenceResult>(Native.CallStatic("Presence", "PresenceInterface", "set_presence", options.Native), d => new SetPresenceResult(d));
     }
 
+    public sealed class PresenceModificationDeleteDataOptions : Options
+    {
+        public PresenceModificationDeleteDataOptions() : base("Presence", "PresenceModificationDeleteDataOptions") { }
+        internal PresenceModificationDeleteDataOptions(GodotObject native) : base(native) { }
+        public string[] Records { get => GetStrings("records"); set => Set("records", value); }
+    }
+
+    public sealed class PresenceModificationSetDataOptions : Options
+    {
+        public PresenceModificationSetDataOptions() : base("Presence", "PresenceModificationSetDataOptions") { }
+        internal PresenceModificationSetDataOptions(GodotObject native) : base(native) { }
+        public GDictionary Records { get => GetDictionary("records"); set => Set("records", value); }
+    }
+
+    public sealed class PresenceModificationSetJoinInfoOptions : Options
+    {
+        public PresenceModificationSetJoinInfoOptions() : base("Presence", "PresenceModificationSetJoinInfoOptions") { }
+        internal PresenceModificationSetJoinInfoOptions(GodotObject native) : base(native) { }
+        public string JoinInfo { get => GetString("join_info"); set => Set("join_info", value); }
+    }
+
+    public sealed class PresenceModificationSetRawRichTextOptions : Options
+    {
+        public PresenceModificationSetRawRichTextOptions() : base("Presence", "PresenceModificationSetRawRichTextOptions") { }
+        internal PresenceModificationSetRawRichTextOptions(GodotObject native) : base(native) { }
+        public string RichText { get => GetString("rich_text"); set => Set("rich_text", value); }
+    }
+
+    public sealed class PresenceModificationSetStatusOptions : Options
+    {
+        public PresenceModificationSetStatusOptions() : base("Presence", "PresenceModificationSetStatusOptions") { }
+        internal PresenceModificationSetStatusOptions(GodotObject native) : base(native) { }
+        public Presence.Status Status { get => GetEnum<Presence.Status>("status"); set => SetEnum("status", value); }
+    }
+
+    public sealed class PresenceModificationSetTemplateDataOptions : Options
+    {
+        public PresenceModificationSetTemplateDataOptions() : base("Presence", "PresenceModificationSetTemplateDataOptions") { }
+        internal PresenceModificationSetTemplateDataOptions(GodotObject native) : base(native) { }
+        public string Key { get => GetString("key"); set => Set("key", value); }
+        public Variant Value { get => GetVariant("value"); set => Set("value", value); }
+        public Presence.PresenceModificationTemplateType ValueType { get => GetEnum<Presence.PresenceModificationTemplateType>("value_type"); set => SetEnum("value_type", value); }
+    }
+
+    public sealed class PresenceModificationSetTemplateIdOptions : Options
+    {
+        public PresenceModificationSetTemplateIdOptions() : base("Presence", "PresenceModificationSetTemplateIdOptions") { }
+        internal PresenceModificationSetTemplateIdOptions(GodotObject native) : base(native) { }
+        public string TemplateId { get => GetString("template_id"); set => Set("template_id", value); }
+    }
+
     public sealed class PresenceModification : Handle
     {
         public PresenceModification(GodotObject native) : base(native) { }
-        public Result DeleteData(GDictionary[] records) => (Result)Call("delete_data", EOSG.Native.ToArray(records)).AsInt64();
-        public Result SetData(GDictionary[] records) => (Result)Call("set_data", EOSG.Native.ToArray(records)).AsInt64();
-        public Result SetJoinInfo(string joinInfo) => (Result)Call("set_join_info", joinInfo).AsInt64();
-        public Result SetRawRichText(string richText) => (Result)Call("set_raw_rich_text", richText).AsInt64();
-        public Result SetStatus(Presence.Status status) => (Result)Call("set_status", Convert.ToInt64(status)).AsInt64();
-        public Result SetTemplateData(string key, Variant value) => (Result)Call("set_template_data", key, value).AsInt64();
-        public Result SetTemplateId(string templateId) => (Result)Call("set_template_id", templateId).AsInt64();
+        public Result DeleteData(PresenceModificationDeleteDataOptions options) => (Result)Call("delete_data", options.Native).AsInt64();
+        public Result SetData(PresenceModificationSetDataOptions options) => (Result)Call("set_data", options.Native).AsInt64();
+        public Result SetJoinInfo(PresenceModificationSetJoinInfoOptions options) => (Result)Call("set_join_info", options.Native).AsInt64();
+        public Result SetRawRichText(PresenceModificationSetRawRichTextOptions options) => (Result)Call("set_raw_rich_text", options.Native).AsInt64();
+        public Result SetStatus(PresenceModificationSetStatusOptions options) => (Result)Call("set_status", options.Native).AsInt64();
+        public Result SetTemplateData(PresenceModificationSetTemplateDataOptions options) => (Result)Call("set_template_data", options.Native).AsInt64();
+        public Result SetTemplateId(PresenceModificationSetTemplateIdOptions options) => (Result)Call("set_template_id", options.Native).AsInt64();
     }
 }

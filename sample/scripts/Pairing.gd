@@ -51,7 +51,12 @@ func host() -> void:
 	if modification == null:
 		_fail("Could not edit the pairing lobby.")
 		return
-	modification.add_attribute(CODE_KEY, code, EOS.Lobby.LobbyAttributeVisibility.Public)
+	var code_opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
+	code_opts.key = CODE_KEY
+	code_opts.value = code
+	code_opts.value_type = EOS.AttributeType.String
+	code_opts.visibility = EOS.Lobby.LobbyAttributeVisibility.Public
+	modification.add_attribute(code_opts)
 	_add_member_info(modification)
 	var update := EOS.Lobby.UpdateLobbyOptions.new()
 	update.lobby_modification = modification
@@ -71,13 +76,20 @@ func join(entered_code: String) -> void:
 	var search_opts := EOS.Lobby.CreateLobbySearchOptions.new()
 	search_opts.max_results = 1
 	var search: EOSGLobbySearch = EOS.Lobby.LobbyInterface.create_lobby_search(search_opts).lobby_search
-	search.set_parameter(EOS.Lobby.SEARCH_BUCKET_ID, BUCKET, EOS.ComparisonOp.Equal)
-	search.set_parameter(CODE_KEY, wanted, EOS.ComparisonOp.Equal)
-	var found: Dictionary = await Activity.track(search.find(HAuth.product_user_id), "lobby_search_find", "pairing code").completed
+	for param in [[EOS.Lobby.SEARCH_BUCKET_ID, BUCKET], [CODE_KEY, wanted]]:
+		var param_opts := EOS.Lobby.LobbySearchSetParameterOptions.new()
+		param_opts.key = param[0]
+		param_opts.value = param[1]
+		param_opts.value_type = EOS.AttributeType.String
+		param_opts.comparison_op = EOS.ComparisonOp.Equal
+		search.set_parameter(param_opts)
+	var find_opts := EOS.Lobby.LobbySearchFindOptions.new()
+	find_opts.local_user_id = HAuth.product_user_id
+	var found: Dictionary = await Activity.track(search.find(find_opts), "lobby_search_find", "pairing code").completed
 	if search.get_search_result_count() == 0:
 		_fail("No device is waiting with that code. Check the code, and that both devices use the same product." if EOS.is_success(found.result_code) or found.result_code == EOS.Result.NotFound else "Search failed: %s" % EOS.result_str(found.result_code))
 		return
-	var details: EOSGLobbyDetails = search.copy_search_result_by_index(0).lobby_details
+	var details: EOSGLobbyDetails = search.copy_search_result_by_index(EOS.Lobby.LobbySearchCopySearchResultByIndexOptions.new()).lobby_details
 	var opts := EOS.Lobby.JoinLobbyOptions.new()
 	opts.lobby_details = details
 	opts.presence_enabled = false
@@ -132,9 +144,13 @@ func _publish_member() -> void:
 
 
 func _add_member_info(modification: EOSGLobbyModification) -> void:
-	modification.add_member_attribute(NAME_KEY, HAuth.display_name, EOS.Lobby.LobbyAttributeVisibility.Public)
-	modification.add_member_attribute(MISSION_KEY, Playground.current_mission, EOS.Lobby.LobbyAttributeVisibility.Public)
-	modification.add_member_attribute(EPIC_KEY, HAuth.epic_account_id, EOS.Lobby.LobbyAttributeVisibility.Public)
+	for attr in [[NAME_KEY, HAuth.display_name], [MISSION_KEY, Playground.current_mission], [EPIC_KEY, HAuth.epic_account_id]]:
+		var opts := EOS.Lobby.LobbyModificationAddMemberAttributeOptions.new()
+		opts.key = attr[0]
+		opts.value = attr[1]
+		opts.value_type = EOS.AttributeType.String
+		opts.visibility = EOS.Lobby.LobbyAttributeVisibility.Public
+		modification.add_member_attribute(opts)
 
 
 func _modification() -> EOSGLobbyModification:
@@ -159,13 +175,18 @@ func _read_partner() -> void:
 	var details := _details()
 	if details == null:
 		return
+	var member_opts := EOS.Lobby.LobbyDetailsGetMemberByIndexOptions.new()
+	var attr_opts := EOS.Lobby.LobbyDetailsCopyMemberAttributeByKeyOptions.new()
 	for i in details.get_member_count():
-		var member := details.get_member_by_index(i)
+		member_opts.member_index = i
+		var member := details.get_member_by_index(member_opts)
 		if member == HAuth.product_user_id:
 			continue
 		var info := {product_user_id = member}
+		attr_opts.target_user_id = member
 		for pair in [[NAME_KEY, "name"], [MISSION_KEY, "mission"], [EPIC_KEY, "epic_account_id"]]:
-			var attr := details.copy_member_attribute_by_key(member, pair[0])
+			attr_opts.attr_key = pair[0]
+			var attr := details.copy_member_attribute_by_key(attr_opts)
 			if EOS.is_success(attr.result_code):
 				info[pair[1]] = str(attr.attribute.data.value)
 		PlayerLink.set_remote(2 if _owner else 1, info)

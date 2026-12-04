@@ -1,12 +1,11 @@
 from cpp import (INDENT, USER_ID_C_TYPES, VECTOR_TYPES, _dict_get, _element_value, _fail_msg, _fail_null, _from_variant, _id_value, _indent,
-                 _struct_get, _variant_assignments)
+                 _struct_get, _variant_assignments, explicit_tags)
 from model import NUMBERS
-from naming import plural
+from naming import plural, snake
 
 
 class Kind:
     names = ()
-    declarations = {}
 
     def locals(self, ctx, option, function):
         return []
@@ -17,24 +16,15 @@ class Kind:
     def assign(self, ctx, option, function):
         raise ValueError(f"no option assignment for {option.type!r}")
 
-    def declaration(self, param):
-        if param.type not in self.declarations:
-            raise ValueError(f"{param.type!r} cannot be a plain parameter")
-        return self.declarations[param.type]
-
 
 class Number(Kind):
     names = (*NUMBERS, "bool", "result", "enum")
-    declarations = {"int32": "int", "uint32": "int", "uint16": "int", "uint8": "int", "enum": "int", "result": "int", "int64": "int64_t",
-                    "uint64": "int64_t", "bool": "bool", "float": "double", "double": "double"}
 
     def assign(self, ctx, option, function):
         return [f"options.{option.field} = {_from_variant(option.type, ctx.get(option.name), option.enum)};"]
 
 
 class Text(Kind):
-    declarations = {"string": "const String &", "product_user_id": "const String &", "epic_account_id": "const String &",
-                    "anticheat_handle": "const String &", "union": "const String &"}
 
     def locals(self, ctx, option, function):
         return [f"CharString {option.name} = VARIANT_TO_CHARSTRING({ctx.get(option.name)});"]
@@ -82,22 +72,21 @@ class AntiCheatHandle(Text):
 
 class Variant(Kind):
     names = ("variant",)
-    declarations = {"variant": "const Variant &"}
 
     def assign(self, ctx, option, function):
-        return _variant_assignments(function, "options", option.field, option.variant, ctx.get(option.name), f"{option.name}_string")
+        tag = ctx.get(snake(option.variant.tag)) if option.variant.explicit else None
+        return _variant_assignments(function, "options", option.field, option.variant, ctx.get(option.name), f"{option.name}_string", tag_source=tag,
+                                    local=option.name)
 
 
 class Vector(Kind):
     names = tuple(VECTOR_TYPES)
-    declarations = {name: "const Variant &" for name in VECTOR_TYPES}
 
     def locals(self, ctx, option, function):
         n = option.name
         c_type, helper = VECTOR_TYPES[option.type]
         if option.optional:
-            declare = [] if ctx.params else [f"Variant p_{n} = {ctx.get(n)};"]
-            return [*declare, f"{c_type} {n} = {helper}(p_{n});"]
+            return [f"Variant p_{n} = {ctx.get(n)};", f"{c_type} {n} = {helper}(p_{n});"]
         return [f"{c_type} {n} = {helper}({ctx.get(n)});"]
 
     def assign(self, ctx, option, function):
@@ -109,7 +98,6 @@ class Vector(Kind):
 
 class Bytes(Kind):
     names = ("bytes",)
-    declarations = {"bytes": "const PackedByteArray &"}
 
     def locals(self, ctx, option, function):
         return [f"PackedByteArray {option.name} = {ctx.get(option.name)};"]
@@ -139,7 +127,7 @@ class Struct(Kind):
 
     def locals(self, ctx, option, function):
         n = option.name
-        lines = [] if ctx.params else [f'{"Variant" if option.struct_class else "Dictionary"} p_{n} = {ctx.get(n)};']
+        lines = [] if ctx.flat else [f'{"Variant" if option.struct_class else "Dictionary"} p_{n} = {ctx.get(n)};']
         if option.optional and option.struct_class:
             filled = " || ".join(f"{_struct_get(ctx, option, f.name)}.booleanize()" for f in option.element.fields)
             lines.append(f"bool has_{n} = {filled};")
@@ -159,8 +147,11 @@ class Struct(Kind):
         lines = [f"{element.c_type} {n};", f"memset(&{n}, 0, sizeof({n}));"]
         if element.api_version:
             lines.append(f"{n}.ApiVersion = {element.api_version};")
+        tags = explicit_tags(element.fields)
         for field in element.fields:
             local = f"{n}_{field.name}"
+            if field.field in tags:
+                continue
             if field.optional:
                 lines += [f"if ({local}.length() != 0) {{", f"{INDENT}{n}.{field.field} = {_id_value(field.type, local)};", "}"]
                 continue
@@ -173,7 +164,9 @@ class Struct(Kind):
             elif field.type in VECTOR_TYPES:
                 value = f"&{local}"
             elif field.type == "variant":
-                lines += _variant_assignments(function, n, field.field, field.variant, _struct_get(ctx, option, field.name), f"{local}_string")
+                tag = _struct_get(ctx, option, snake(field.variant.tag)) if field.variant.explicit else None
+                lines += _variant_assignments(function, n, field.field, field.variant, _struct_get(ctx, option, field.name), f"{local}_string",
+                                              tag_source=tag, local=local)
                 continue
             else:
                 value = _element_value(field, _struct_get(ctx, option, field.name))
@@ -192,8 +185,7 @@ class Array(Kind):
 
     def locals(self, ctx, option, function):
         n = option.name
-        declare = [] if ctx.params else [f"Array p_{n} = {ctx.get(n)};"]
-        return [*declare, f"int {n}_count = p_{n}.size();"]
+        return [f'{"Dictionary" if option.shape == "map" else "Array"} p_{n} = {ctx.get(n)};', f"int {n}_count = p_{n}.size();"]
 
     def assign(self, ctx, option, function):
         n, target, value = option.name, f"options.{option.field}", self.pointer.format(option.name)
@@ -206,7 +198,6 @@ class Array(Kind):
 
 class StringArray(Array):
     names = ("string_array",)
-    declarations = {"string_array": "const Array &"}
     pointer = "{}"
 
     def setup(self, ctx, option, function):
@@ -221,7 +212,6 @@ class StringArray(Array):
 
 class UserIdArray(Array):
     names = ("product_user_id_array",)
-    declarations = {"product_user_id_array": "const Array &"}
 
     def setup(self, ctx, option, function):
         n = option.name
@@ -236,7 +226,6 @@ class UserIdArray(Array):
 
 class Uint32Array(Array):
     names = ("uint32_array",)
-    declarations = {"uint32_array": "const Array &"}
 
     def setup(self, ctx, option, function):
         n = option.name
@@ -251,9 +240,6 @@ class Uint32Array(Array):
 
 class StructArray(Array):
     names = ("struct_array",)
-
-    def declaration(self, param):
-        return "const Dictionary &" if param.shape == "map" else "const Array &"
 
     def setup(self, ctx, option, function):
         n, item, element = option.name, f"p_{option.item}", option.element
@@ -272,10 +258,15 @@ class StructArray(Array):
         loop += [f'PERSISTENT_CHAR_ARRAY_SET({plural(f.name)}, {f.name}_charstrings, i, {sources[f.name]});' for f in strings]
         if element.api_version:
             loop.append(f"{n}[i].ApiVersion = {element.api_version};")
+        tags = explicit_tags(element.fields)
         for field in element.fields:
+            if field.field in tags:
+                continue
             if field.type == "variant":
                 holder = f"{n}_{field.name}_strings.write[i]"
-                loop += _variant_assignments(function, f"{n}[i]", field.field, field.variant, sources[field.name], holder, declare=False)
+                tag = sources[snake(field.variant.tag)] if field.variant.explicit else None
+                loop += _variant_assignments(function, f"{n}[i]", field.field, field.variant, sources[field.name], holder, declare=False,
+                                             tag_source=tag, local=f"{n}_{field.name}")
                 continue
             value = f"{plural(field.name)}[i]" if field.type == "string" else _element_value(field, sources[field.name])
             loop.append(f"{n}[i].{field.field} = {value};")
@@ -305,6 +296,3 @@ def kind(name):
     return KINDS[name]
 
 
-def param_declaration(param, prefix):
-    declaration = kind(param.type).declaration(param)
-    return f"{declaration}{'' if declaration.endswith('&') else ' '}{prefix}{param.name}"

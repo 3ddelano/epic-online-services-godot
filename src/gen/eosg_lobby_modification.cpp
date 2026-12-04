@@ -4,90 +4,97 @@
 using namespace godot;
 
 void EOSGLobbyModification::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("add_attribute", "key", "value", "visibility"), &EOSGLobbyModification::add_attribute);
-    ClassDB::bind_method(D_METHOD("add_member_attribute", "key", "value", "visibility"), &EOSGLobbyModification::add_member_attribute);
-    ClassDB::bind_method(D_METHOD("remove_attribute", "key"), &EOSGLobbyModification::remove_attribute);
-    ClassDB::bind_method(D_METHOD("remove_member_attribute", "key"), &EOSGLobbyModification::remove_member_attribute);
-    ClassDB::bind_method(D_METHOD("set_allowed_platform_ids", "allowed_platform_ids"), &EOSGLobbyModification::set_allowed_platform_ids);
-    ClassDB::bind_method(D_METHOD("set_bucket_id", "bucket_id"), &EOSGLobbyModification::set_bucket_id);
-    ClassDB::bind_method(D_METHOD("set_invites_allowed", "invites_allowed"), &EOSGLobbyModification::set_invites_allowed);
-    ClassDB::bind_method(D_METHOD("set_max_members", "max_members"), &EOSGLobbyModification::set_max_members);
-    ClassDB::bind_method(D_METHOD("set_permission_level", "permission_level"), &EOSGLobbyModification::set_permission_level);
+    ClassDB::bind_method(D_METHOD("add_attribute", "options"), &EOSGLobbyModification::add_attribute);
+    ClassDB::bind_method(D_METHOD("add_member_attribute", "options"), &EOSGLobbyModification::add_member_attribute);
+    ClassDB::bind_method(D_METHOD("remove_attribute", "options"), &EOSGLobbyModification::remove_attribute);
+    ClassDB::bind_method(D_METHOD("remove_member_attribute", "options"), &EOSGLobbyModification::remove_member_attribute);
+    ClassDB::bind_method(D_METHOD("set_allowed_platform_ids", "options"), &EOSGLobbyModification::set_allowed_platform_ids);
+    ClassDB::bind_method(D_METHOD("set_bucket_id", "options"), &EOSGLobbyModification::set_bucket_id);
+    ClassDB::bind_method(D_METHOD("set_invites_allowed", "options"), &EOSGLobbyModification::set_invites_allowed);
+    ClassDB::bind_method(D_METHOD("set_max_members", "options"), &EOSGLobbyModification::set_max_members);
+    ClassDB::bind_method(D_METHOD("set_permission_level", "options"), &EOSGLobbyModification::set_permission_level);
 }
 
-int EOSGLobbyModification::add_attribute(const String &p_key, const Variant &p_value, int p_visibility) {
+int EOSGLobbyModification::add_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString attribute_key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString attribute_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Lobby_AttributeData attribute;
     memset(&attribute, 0, sizeof(attribute));
     attribute.ApiVersion = EOS_LOBBY_ATTRIBUTEDATA_API_LATEST;
     attribute.Key = attribute_key.get_data();
     CharString attribute_value_string;
-    if (p_value.get_type() == Variant::INT) {
+    Variant attribute_value = p_options->get("value");
+    int attribute_value_type = static_cast<int>(p_options->get("value_type"));
+    if (attribute_value_type == static_cast<int>(EOS_ELobbyAttributeType::EOS_AT_INT64) && attribute_value.get_type() == Variant::INT) {
         attribute.ValueType = EOS_ELobbyAttributeType::EOS_AT_INT64;
-        attribute.Value.AsInt64 = static_cast<int64_t>(p_value);
-    } else if (p_value.get_type() == Variant::FLOAT) {
+        attribute.Value.AsInt64 = static_cast<int64_t>(attribute_value);
+    } else if (attribute_value_type == static_cast<int>(EOS_ELobbyAttributeType::EOS_AT_DOUBLE) && (attribute_value.get_type() == Variant::FLOAT || attribute_value.get_type() == Variant::INT)) {
         attribute.ValueType = EOS_ELobbyAttributeType::EOS_AT_DOUBLE;
-        attribute.Value.AsDouble = static_cast<double>(p_value);
-    } else if (p_value.get_type() == Variant::BOOL) {
+        attribute.Value.AsDouble = static_cast<double>(attribute_value);
+    } else if (attribute_value_type == static_cast<int>(EOS_ELobbyAttributeType::EOS_AT_BOOLEAN) && attribute_value.get_type() == Variant::BOOL) {
         attribute.ValueType = EOS_ELobbyAttributeType::EOS_AT_BOOLEAN;
-        attribute.Value.AsBool = static_cast<bool>(p_value) ? EOS_TRUE : EOS_FALSE;
-    } else if (p_value.get_type() == Variant::STRING || p_value.get_type() == Variant::STRING_NAME) {
+        attribute.Value.AsBool = static_cast<bool>(attribute_value) ? EOS_TRUE : EOS_FALSE;
+    } else if (attribute_value_type == static_cast<int>(EOS_ELobbyAttributeType::EOS_AT_STRING) && (attribute_value.get_type() == Variant::STRING || attribute_value.get_type() == Variant::STRING_NAME)) {
         attribute.ValueType = EOS_ELobbyAttributeType::EOS_AT_STRING;
-        attribute_value_string = VARIANT_TO_CHARSTRING(p_value);
+        attribute_value_string = VARIANT_TO_CHARSTRING(attribute_value);
         attribute.Value.AsUtf8 = attribute_value_string.get_data();
     } else {
-        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must be int, float, bool or String.");
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must match value_type: int for Int64, float or int for Double, bool for Boolean, String for String.");
     }
 
     EOS_LobbyModification_AddAttributeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_ADDATTRIBUTE_API_LATEST;
     options.Attribute = &attribute;
-    options.Visibility = static_cast<EOS_ELobbyAttributeVisibility>(static_cast<int>(p_visibility));
+    options.Visibility = static_cast<EOS_ELobbyAttributeVisibility>(static_cast<int>(p_options->get("visibility")));
 
     return static_cast<int>(EOS_LobbyModification_AddAttribute(m_internal, &options));
 }
 
-int EOSGLobbyModification::add_member_attribute(const String &p_key, const Variant &p_value, int p_visibility) {
+int EOSGLobbyModification::add_member_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString attribute_key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString attribute_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Lobby_AttributeData attribute;
     memset(&attribute, 0, sizeof(attribute));
     attribute.ApiVersion = EOS_LOBBY_ATTRIBUTEDATA_API_LATEST;
     attribute.Key = attribute_key.get_data();
     CharString attribute_value_string;
-    if (p_value.get_type() == Variant::INT) {
+    Variant attribute_value = p_options->get("value");
+    int attribute_value_type = static_cast<int>(p_options->get("value_type"));
+    if (attribute_value_type == static_cast<int>(EOS_ELobbyAttributeType::EOS_AT_INT64) && attribute_value.get_type() == Variant::INT) {
         attribute.ValueType = EOS_ELobbyAttributeType::EOS_AT_INT64;
-        attribute.Value.AsInt64 = static_cast<int64_t>(p_value);
-    } else if (p_value.get_type() == Variant::FLOAT) {
+        attribute.Value.AsInt64 = static_cast<int64_t>(attribute_value);
+    } else if (attribute_value_type == static_cast<int>(EOS_ELobbyAttributeType::EOS_AT_DOUBLE) && (attribute_value.get_type() == Variant::FLOAT || attribute_value.get_type() == Variant::INT)) {
         attribute.ValueType = EOS_ELobbyAttributeType::EOS_AT_DOUBLE;
-        attribute.Value.AsDouble = static_cast<double>(p_value);
-    } else if (p_value.get_type() == Variant::BOOL) {
+        attribute.Value.AsDouble = static_cast<double>(attribute_value);
+    } else if (attribute_value_type == static_cast<int>(EOS_ELobbyAttributeType::EOS_AT_BOOLEAN) && attribute_value.get_type() == Variant::BOOL) {
         attribute.ValueType = EOS_ELobbyAttributeType::EOS_AT_BOOLEAN;
-        attribute.Value.AsBool = static_cast<bool>(p_value) ? EOS_TRUE : EOS_FALSE;
-    } else if (p_value.get_type() == Variant::STRING || p_value.get_type() == Variant::STRING_NAME) {
+        attribute.Value.AsBool = static_cast<bool>(attribute_value) ? EOS_TRUE : EOS_FALSE;
+    } else if (attribute_value_type == static_cast<int>(EOS_ELobbyAttributeType::EOS_AT_STRING) && (attribute_value.get_type() == Variant::STRING || attribute_value.get_type() == Variant::STRING_NAME)) {
         attribute.ValueType = EOS_ELobbyAttributeType::EOS_AT_STRING;
-        attribute_value_string = VARIANT_TO_CHARSTRING(p_value);
+        attribute_value_string = VARIANT_TO_CHARSTRING(attribute_value);
         attribute.Value.AsUtf8 = attribute_value_string.get_data();
     } else {
-        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must be int, float, bool or String.");
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must match value_type: int for Int64, float or int for Double, bool for Boolean, String for String.");
     }
 
     EOS_LobbyModification_AddMemberAttributeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_ADDMEMBERATTRIBUTE_API_LATEST;
     options.Attribute = &attribute;
-    options.Visibility = static_cast<EOS_ELobbyAttributeVisibility>(static_cast<int>(p_visibility));
+    options.Visibility = static_cast<EOS_ELobbyAttributeVisibility>(static_cast<int>(p_options->get("visibility")));
 
     return static_cast<int>(EOS_LobbyModification_AddMemberAttribute(m_internal, &options));
 }
 
-int EOSGLobbyModification::remove_attribute(const String &p_key) {
+int EOSGLobbyModification::remove_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_LobbyModification_RemoveAttributeOptions options;
     memset(&options, 0, sizeof(options));
@@ -97,9 +104,10 @@ int EOSGLobbyModification::remove_attribute(const String &p_key) {
     return static_cast<int>(EOS_LobbyModification_RemoveAttribute(m_internal, &options));
 }
 
-int EOSGLobbyModification::remove_member_attribute(const String &p_key) {
+int EOSGLobbyModification::remove_member_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_LobbyModification_RemoveMemberAttributeOptions options;
     memset(&options, 0, sizeof(options));
@@ -109,8 +117,10 @@ int EOSGLobbyModification::remove_member_attribute(const String &p_key) {
     return static_cast<int>(EOS_LobbyModification_RemoveMemberAttribute(m_internal, &options));
 }
 
-int EOSGLobbyModification::set_allowed_platform_ids(const Array &p_allowed_platform_ids) {
+int EOSGLobbyModification::set_allowed_platform_ids(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
     int allowed_platform_ids_count = p_allowed_platform_ids.size();
 
     LocalVector<uint32_t> allowed_platform_ids;
@@ -128,9 +138,10 @@ int EOSGLobbyModification::set_allowed_platform_ids(const Array &p_allowed_platf
     return static_cast<int>(EOS_LobbyModification_SetAllowedPlatformIds(m_internal, &options));
 }
 
-int EOSGLobbyModification::set_bucket_id(const String &p_bucket_id) {
+int EOSGLobbyModification::set_bucket_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString bucket_id = VARIANT_TO_CHARSTRING(p_bucket_id);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
 
     EOS_LobbyModification_SetBucketIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -140,32 +151,35 @@ int EOSGLobbyModification::set_bucket_id(const String &p_bucket_id) {
     return static_cast<int>(EOS_LobbyModification_SetBucketId(m_internal, &options));
 }
 
-int EOSGLobbyModification::set_invites_allowed(bool p_invites_allowed) {
+int EOSGLobbyModification::set_invites_allowed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_LobbyModification_SetInvitesAllowedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETINVITESALLOWED_API_LATEST;
-    options.bInvitesAllowed = static_cast<bool>(p_invites_allowed) ? EOS_TRUE : EOS_FALSE;
+    options.bInvitesAllowed = static_cast<bool>(p_options->get("invites_allowed")) ? EOS_TRUE : EOS_FALSE;
 
     return static_cast<int>(EOS_LobbyModification_SetInvitesAllowed(m_internal, &options));
 }
 
-int EOSGLobbyModification::set_max_members(int p_max_members) {
+int EOSGLobbyModification::set_max_members(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_LobbyModification_SetMaxMembersOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETMAXMEMBERS_API_LATEST;
-    options.MaxMembers = static_cast<uint32_t>(static_cast<int>(p_max_members));
+    options.MaxMembers = static_cast<uint32_t>(static_cast<int>(p_options->get("max_members")));
 
     return static_cast<int>(EOS_LobbyModification_SetMaxMembers(m_internal, &options));
 }
 
-int EOSGLobbyModification::set_permission_level(int p_permission_level) {
+int EOSGLobbyModification::set_permission_level(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_LobbyModification_SetPermissionLevelOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETPERMISSIONLEVEL_API_LATEST;
-    options.PermissionLevel = static_cast<EOS_ELobbyPermissionLevel>(static_cast<int>(p_permission_level));
+    options.PermissionLevel = static_cast<EOS_ELobbyPermissionLevel>(static_cast<int>(p_options->get("permission_level")));
 
     return static_cast<int>(EOS_LobbyModification_SetPermissionLevel(m_internal, &options));
 }

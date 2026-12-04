@@ -543,17 +543,30 @@ public static partial class Ecom
         public static Request<RedeemEntitlementsResult> RedeemEntitlements(RedeemEntitlementsOptions options) => new Request<RedeemEntitlementsResult>(Native.CallStatic("Ecom", "EcomInterface", "redeem_entitlements", options.Native), d => new RedeemEntitlementsResult(d));
     }
 
+    public sealed class TransactionCopyEntitlementByIndexOptions : Options
+    {
+        public TransactionCopyEntitlementByIndexOptions() : base("Ecom", "TransactionCopyEntitlementByIndexOptions") { }
+        internal TransactionCopyEntitlementByIndexOptions(GodotObject native) : base(native) { }
+        public long EntitlementIndex { get => GetLong("entitlement_index"); set => Set("entitlement_index", value); }
+    }
+
     public sealed class TransactionCopyEntitlementByIndexResult : Data
     {
         public TransactionCopyEntitlementByIndexResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
     }
 
+    public sealed class TransactionGetEntitlementsCountOptions : Options
+    {
+        public TransactionGetEntitlementsCountOptions() : base("Ecom", "TransactionGetEntitlementsCountOptions") { }
+        internal TransactionGetEntitlementsCountOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class Transaction : Handle
     {
         public Transaction(GodotObject native) : base(native) { }
-        public TransactionCopyEntitlementByIndexResult CopyEntitlementByIndex(long entitlementIndex) => new TransactionCopyEntitlementByIndexResult(Call("copy_entitlement_by_index", entitlementIndex).AsGodotDictionary());
-        public long GetEntitlementsCount() => Call("get_entitlements_count").AsInt64();
+        public TransactionCopyEntitlementByIndexResult CopyEntitlementByIndex(TransactionCopyEntitlementByIndexOptions options) => new TransactionCopyEntitlementByIndexResult(Call("copy_entitlement_by_index", options.Native).AsGodotDictionary());
+        public long GetEntitlementsCount(TransactionGetEntitlementsCountOptions? options = null) => Call("get_entitlements_count", (options ?? new TransactionGetEntitlementsCountOptions()).Native).AsInt64();
         public string GetTransactionId() => Call("get_transaction_id").AsString();
     }
 }

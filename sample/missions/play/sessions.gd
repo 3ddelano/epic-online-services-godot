@@ -71,8 +71,10 @@ func _set_status() -> void:
 		label.text = "In %s." % SESSION_NAME
 		return
 	var players: PackedStringArray = []
+	var player_opts := EOS.Sessions.ActiveSessionGetRegisteredPlayerByIndexOptions.new()
 	for i in active.get_registered_player_count():
-		players.append(who(active.get_registered_player_by_index(i)))
+		player_opts.player_index = i
+		players.append(who(active.get_registered_player_by_index(player_opts)))
 	label.text = "%s is %s, %d of %d slots open. Registered players: %s." % [SESSION_NAME, EOS.Sessions.OnlineSessionState.find_key(info.state), info.session_details.num_open_public_connections, info.session_details.settings.num_public_connections, ", ".join(players) if players.size() > 0 else "none"]
 
 
@@ -84,10 +86,19 @@ func _create() -> void:
 	create_opts.bucket_id = BUCKET
 	create_opts.max_players = 4
 	var modification: EOSGSessionModification = EOS.Sessions.SessionsInterface.create_session_modification(create_opts).session_modification
-	modification.set_permission_level(EOS.Sessions.OnlineSessionPermissionLevel.PublicAdvertised)
-	modification.set_join_in_progress_allowed(true)
-	modification.add_attribute(EOS.Sessions.SEARCH_BUCKET_ID, BUCKET, EOS.Sessions.SessionAttributeAdvertisementType.Advertise)
-	modification.add_attribute(MAP_KEY, "Margao", EOS.Sessions.SessionAttributeAdvertisementType.Advertise)
+	var permission_opts := EOS.Sessions.SessionModificationSetPermissionLevelOptions.new()
+	permission_opts.permission_level = EOS.Sessions.OnlineSessionPermissionLevel.PublicAdvertised
+	modification.set_permission_level(permission_opts)
+	var join_opts := EOS.Sessions.SessionModificationSetJoinInProgressAllowedOptions.new()
+	join_opts.allow_join_in_progress = true
+	modification.set_join_in_progress_allowed(join_opts)
+	for attr in [[EOS.Sessions.SEARCH_BUCKET_ID, BUCKET], [MAP_KEY, "Margao"]]:
+		var attr_opts := EOS.Sessions.SessionModificationAddAttributeOptions.new()
+		attr_opts.key = attr[0]
+		attr_opts.value = attr[1]
+		attr_opts.value_type = EOS.AttributeType.String
+		attr_opts.advertisement_type = EOS.Sessions.SessionAttributeAdvertisementType.Advertise
+		modification.add_attribute(attr_opts)
 	var update_opts := EOS.Sessions.UpdateSessionOptions.new()
 	update_opts.session_modification = modification
 	var ret: Dictionary = await track(EOS.Sessions.SessionsInterface.update_session(update_opts), "update_session").completed
@@ -160,12 +171,23 @@ func _search() -> void:
 	var search_opts := EOS.Sessions.CreateSessionSearchOptions.new()
 	search_opts.max_search_results = 10
 	var search: EOSGSessionSearch = EOS.Sessions.SessionsInterface.create_session_search(search_opts).session_search
-	search.set_parameter(EOS.Sessions.SEARCH_BUCKET_ID, BUCKET, EOS.ComparisonOp.Equal)
-	var ret: Dictionary = await track(search.find(local_user_id()), "session_search_find").completed
+	var param_opts := EOS.Sessions.SessionSearchSetParameterOptions.new()
+	param_opts.key = EOS.Sessions.SEARCH_BUCKET_ID
+	param_opts.value = BUCKET
+	param_opts.value_type = EOS.AttributeType.String
+	param_opts.comparison_op = EOS.ComparisonOp.Equal
+	search.set_parameter(param_opts)
+	var find_opts := EOS.Sessions.SessionSearchFindOptions.new()
+	find_opts.local_user_id = local_user_id()
+	var ret: Dictionary = await track(search.find(find_opts), "session_search_find").completed
+	var result_opts := EOS.Sessions.SessionSearchCopySearchResultByIndexOptions.new()
+	var map_opts := EOS.Sessions.SessionDetailsCopySessionAttributeByKeyOptions.new()
+	map_opts.attr_key = MAP_KEY
 	for i in search.get_search_result_count():
-		var details: EOSGSessionDetails = search.copy_search_result_by_index(i).session_details
+		result_opts.session_index = i
+		var details: EOSGSessionDetails = search.copy_search_result_by_index(result_opts).session_details
 		var info: Dictionary = details.copy_info().session_info
-		var map_attr := details.copy_session_attribute_by_key(MAP_KEY)
+		var map_attr := details.copy_session_attribute_by_key(map_opts)
 		var map_name = map_attr.session_attribute.data.value if ok(map_attr) else "-"
 		_results.add_row([short_id(info.session_id), map_name, info.num_open_public_connections, who(info.owner_user_id), small_button("Join", _join.bind(details))])
 	#endregion

@@ -16,15 +16,15 @@ protected:
     static void _bind_methods();
 
 public:
-    int add_attribute(const String &p_key, const Variant &p_value, int p_visibility);
-    int add_member_attribute(const String &p_key, const Variant &p_value, int p_visibility);
-    int remove_attribute(const String &p_key);
-    int remove_member_attribute(const String &p_key);
-    int set_allowed_platform_ids(const Array &p_allowed_platform_ids);
-    int set_bucket_id(const String &p_bucket_id);
-    int set_invites_allowed(bool p_invites_allowed);
-    int set_max_members(int p_max_members);
-    int set_permission_level(int p_permission_level);
+    int add_attribute(Ref<RefCounted> options);
+    int add_member_attribute(Ref<RefCounted> options);
+    int remove_attribute(Ref<RefCounted> options);
+    int remove_member_attribute(Ref<RefCounted> options);
+    int set_allowed_platform_ids(Ref<RefCounted> options);
+    int set_bucket_id(Ref<RefCounted> options);
+    int set_invites_allowed(Ref<RefCounted> options);
+    int set_max_members(Ref<RefCounted> options);
+    int set_permission_level(Ref<RefCounted> options);
 
     ~EOSGLobbyModification() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {

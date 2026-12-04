@@ -4,12 +4,12 @@
 using namespace godot;
 
 void EOSGActiveSession::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("copy_info"), &EOSGActiveSession::copy_info);
-    ClassDB::bind_method(D_METHOD("get_registered_player_by_index", "player_index"), &EOSGActiveSession::get_registered_player_by_index);
-    ClassDB::bind_method(D_METHOD("get_registered_player_count"), &EOSGActiveSession::get_registered_player_count);
+    ClassDB::bind_method(D_METHOD("copy_info", "options"), &EOSGActiveSession::copy_info, DEFVAL(Variant()));
+    ClassDB::bind_method(D_METHOD("get_registered_player_by_index", "options"), &EOSGActiveSession::get_registered_player_by_index);
+    ClassDB::bind_method(D_METHOD("get_registered_player_count", "options"), &EOSGActiveSession::get_registered_player_count, DEFVAL(Variant()));
 }
 
-Dictionary EOSGActiveSession::copy_info() {
+Dictionary EOSGActiveSession::copy_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
     EOS_ActiveSession_CopyInfoOptions options;
     memset(&options, 0, sizeof(options));
@@ -24,17 +24,18 @@ Dictionary EOSGActiveSession::copy_info() {
     return ret;
 }
 
-String EOSGActiveSession::get_registered_player_by_index(int p_player_index) {
+String EOSGActiveSession::get_registered_player_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, "");
+    ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
     EOS_ActiveSession_GetRegisteredPlayerByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACTIVESESSION_GETREGISTEREDPLAYERBYINDEX_API_LATEST;
-    options.PlayerIndex = static_cast<uint32_t>(static_cast<int>(p_player_index));
+    options.PlayerIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("player_index")));
 
     return eosg_product_user_id_to_string(EOS_ActiveSession_GetRegisteredPlayerByIndex(m_internal, &options));
 }
 
-int EOSGActiveSession::get_registered_player_count() {
+int EOSGActiveSession::get_registered_player_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, 0);
     EOS_ActiveSession_GetRegisteredPlayerCountOptions options;
     memset(&options, 0, sizeof(options));

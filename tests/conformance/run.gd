@@ -23,12 +23,12 @@ func _run() -> void:
 			print("CASE skip %s: %s" % [case.binding, case.skip])
 			continue
 		var args: Array = case.args.map(_default)
+		if case.has("options"):
+			args.push_front(_constant(eos, case.options).new())
 		var result
 		if case.has("handle"):
 			result = ClassDB.instantiate(case.handle).callv(case.method, args)
 		else:
-			if case.has("options"):
-				args.push_front(_constant(eos, case.options).new())
 			result = _constant(eos, case.path.slice(0, -1)).callv(case.path[-1], args)
 		var problem := _problem(case.expected, result, eos)
 		print("CASE %s %s%s" % ["ok" if problem.is_empty() else "fail", case.binding, "" if problem.is_empty() else ": " + problem])

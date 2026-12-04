@@ -4,17 +4,19 @@
 using namespace godot;
 
 void EOSGPresenceModification::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("delete_data", "records"), &EOSGPresenceModification::delete_data);
-    ClassDB::bind_method(D_METHOD("set_data", "records"), &EOSGPresenceModification::set_data);
-    ClassDB::bind_method(D_METHOD("set_join_info", "join_info"), &EOSGPresenceModification::set_join_info);
-    ClassDB::bind_method(D_METHOD("set_raw_rich_text", "rich_text"), &EOSGPresenceModification::set_raw_rich_text);
-    ClassDB::bind_method(D_METHOD("set_status", "status"), &EOSGPresenceModification::set_status);
-    ClassDB::bind_method(D_METHOD("set_template_data", "key", "value"), &EOSGPresenceModification::set_template_data);
-    ClassDB::bind_method(D_METHOD("set_template_id", "template_id"), &EOSGPresenceModification::set_template_id);
+    ClassDB::bind_method(D_METHOD("delete_data", "options"), &EOSGPresenceModification::delete_data);
+    ClassDB::bind_method(D_METHOD("set_data", "options"), &EOSGPresenceModification::set_data);
+    ClassDB::bind_method(D_METHOD("set_join_info", "options"), &EOSGPresenceModification::set_join_info);
+    ClassDB::bind_method(D_METHOD("set_raw_rich_text", "options"), &EOSGPresenceModification::set_raw_rich_text);
+    ClassDB::bind_method(D_METHOD("set_status", "options"), &EOSGPresenceModification::set_status);
+    ClassDB::bind_method(D_METHOD("set_template_data", "options"), &EOSGPresenceModification::set_template_data);
+    ClassDB::bind_method(D_METHOD("set_template_id", "options"), &EOSGPresenceModification::set_template_id);
 }
 
-int EOSGPresenceModification::delete_data(const Array &p_records) {
+int EOSGPresenceModification::delete_data(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    Array p_records = p_options->get("records");
     int records_count = p_records.size();
 
     LocalVector<EOS_PresenceModification_DataRecordId> records;
@@ -35,8 +37,10 @@ int EOSGPresenceModification::delete_data(const Array &p_records) {
     return static_cast<int>(EOS_PresenceModification_DeleteData(m_internal, &options));
 }
 
-int EOSGPresenceModification::set_data(const Dictionary &p_records) {
+int EOSGPresenceModification::set_data(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    Dictionary p_records = p_options->get("records");
     int records_count = p_records.size();
 
     Array records_keys = p_records.keys();
@@ -61,9 +65,10 @@ int EOSGPresenceModification::set_data(const Dictionary &p_records) {
     return static_cast<int>(EOS_PresenceModification_SetData(m_internal, &options));
 }
 
-int EOSGPresenceModification::set_join_info(const String &p_join_info) {
+int EOSGPresenceModification::set_join_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString join_info = VARIANT_TO_CHARSTRING(p_join_info);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString join_info = VARIANT_TO_CHARSTRING(p_options->get("join_info"));
 
     EOS_PresenceModification_SetJoinInfoOptions options;
     memset(&options, 0, sizeof(options));
@@ -73,9 +78,10 @@ int EOSGPresenceModification::set_join_info(const String &p_join_info) {
     return static_cast<int>(EOS_PresenceModification_SetJoinInfo(m_internal, &options));
 }
 
-int EOSGPresenceModification::set_raw_rich_text(const String &p_rich_text) {
+int EOSGPresenceModification::set_raw_rich_text(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString rich_text = VARIANT_TO_CHARSTRING(p_rich_text);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString rich_text = VARIANT_TO_CHARSTRING(p_options->get("rich_text"));
 
     EOS_PresenceModification_SetRawRichTextOptions options;
     memset(&options, 0, sizeof(options));
@@ -85,42 +91,47 @@ int EOSGPresenceModification::set_raw_rich_text(const String &p_rich_text) {
     return static_cast<int>(EOS_PresenceModification_SetRawRichText(m_internal, &options));
 }
 
-int EOSGPresenceModification::set_status(int p_status) {
+int EOSGPresenceModification::set_status(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_PresenceModification_SetStatusOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PRESENCEMODIFICATION_SETSTATUS_API_LATEST;
-    options.Status = static_cast<EOS_Presence_EStatus>(static_cast<int>(p_status));
+    options.Status = static_cast<EOS_Presence_EStatus>(static_cast<int>(p_options->get("status")));
 
     return static_cast<int>(EOS_PresenceModification_SetStatus(m_internal, &options));
 }
 
-int EOSGPresenceModification::set_template_data(const String &p_key, const Variant &p_value) {
+int EOSGPresenceModification::set_template_data(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_PresenceModification_SetTemplateDataOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PRESENCEMODIFICATION_SETTEMPLATEDATA_API_LATEST;
     options.Key = key.get_data();
     CharString value_string;
-    if (p_value.get_type() == Variant::INT) {
+    Variant value = p_options->get("value");
+    int value_type = static_cast<int>(p_options->get("value_type"));
+    if (value_type == static_cast<int>(EOS_EPresenceModificationTemplateType::EOS_PMT_INT) && value.get_type() == Variant::INT) {
         options.ValueType = EOS_EPresenceModificationTemplateType::EOS_PMT_INT;
-        options.Value.AsInt32 = static_cast<int32_t>(static_cast<int>(p_value));
-    } else if (p_value.get_type() == Variant::STRING || p_value.get_type() == Variant::STRING_NAME) {
+        options.Value.AsInt32 = static_cast<int32_t>(static_cast<int>(value));
+    } else if (value_type == static_cast<int>(EOS_EPresenceModificationTemplateType::EOS_PMT_STRING) && (value.get_type() == Variant::STRING || value.get_type() == Variant::STRING_NAME)) {
         options.ValueType = EOS_EPresenceModificationTemplateType::EOS_PMT_STRING;
-        value_string = VARIANT_TO_CHARSTRING(p_value);
+        value_string = VARIANT_TO_CHARSTRING(value);
         options.Value.AsStringId = value_string.get_data();
     } else {
-        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must be int or String.");
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must match value_type: int for Int, String for String.");
     }
 
     return static_cast<int>(EOS_PresenceModification_SetTemplateData(m_internal, &options));
 }
 
-int EOSGPresenceModification::set_template_id(const String &p_template_id) {
+int EOSGPresenceModification::set_template_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString template_id = VARIANT_TO_CHARSTRING(p_template_id);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString template_id = VARIANT_TO_CHARSTRING(p_options->get("template_id"));
 
     EOS_PresenceModification_SetTemplateIdOptions options;
     memset(&options, 0, sizeof(options));

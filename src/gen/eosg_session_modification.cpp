@@ -4,55 +4,59 @@
 using namespace godot;
 
 void EOSGSessionModification::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("add_attribute", "key", "value", "advertisement_type"), &EOSGSessionModification::add_attribute);
-    ClassDB::bind_method(D_METHOD("remove_attribute", "key"), &EOSGSessionModification::remove_attribute);
-    ClassDB::bind_method(D_METHOD("set_allowed_platform_ids", "allowed_platform_ids"), &EOSGSessionModification::set_allowed_platform_ids);
-    ClassDB::bind_method(D_METHOD("set_bucket_id", "bucket_id"), &EOSGSessionModification::set_bucket_id);
-    ClassDB::bind_method(D_METHOD("set_host_address", "host_address"), &EOSGSessionModification::set_host_address);
-    ClassDB::bind_method(D_METHOD("set_invites_allowed", "invites_allowed"), &EOSGSessionModification::set_invites_allowed);
-    ClassDB::bind_method(D_METHOD("set_join_in_progress_allowed", "allow_join_in_progress"), &EOSGSessionModification::set_join_in_progress_allowed);
-    ClassDB::bind_method(D_METHOD("set_max_players", "max_players"), &EOSGSessionModification::set_max_players);
-    ClassDB::bind_method(D_METHOD("set_permission_level", "permission_level"), &EOSGSessionModification::set_permission_level);
+    ClassDB::bind_method(D_METHOD("add_attribute", "options"), &EOSGSessionModification::add_attribute);
+    ClassDB::bind_method(D_METHOD("remove_attribute", "options"), &EOSGSessionModification::remove_attribute);
+    ClassDB::bind_method(D_METHOD("set_allowed_platform_ids", "options"), &EOSGSessionModification::set_allowed_platform_ids);
+    ClassDB::bind_method(D_METHOD("set_bucket_id", "options"), &EOSGSessionModification::set_bucket_id);
+    ClassDB::bind_method(D_METHOD("set_host_address", "options"), &EOSGSessionModification::set_host_address);
+    ClassDB::bind_method(D_METHOD("set_invites_allowed", "options"), &EOSGSessionModification::set_invites_allowed);
+    ClassDB::bind_method(D_METHOD("set_join_in_progress_allowed", "options"), &EOSGSessionModification::set_join_in_progress_allowed);
+    ClassDB::bind_method(D_METHOD("set_max_players", "options"), &EOSGSessionModification::set_max_players);
+    ClassDB::bind_method(D_METHOD("set_permission_level", "options"), &EOSGSessionModification::set_permission_level);
 }
 
-int EOSGSessionModification::add_attribute(const String &p_key, const Variant &p_value, int p_advertisement_type) {
+int EOSGSessionModification::add_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString session_attribute_key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString session_attribute_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Sessions_AttributeData session_attribute;
     memset(&session_attribute, 0, sizeof(session_attribute));
     session_attribute.ApiVersion = EOS_SESSIONS_ATTRIBUTEDATA_API_LATEST;
     session_attribute.Key = session_attribute_key.get_data();
     CharString session_attribute_value_string;
-    if (p_value.get_type() == Variant::INT) {
+    Variant session_attribute_value = p_options->get("value");
+    int session_attribute_value_type = static_cast<int>(p_options->get("value_type"));
+    if (session_attribute_value_type == static_cast<int>(EOS_ESessionAttributeType::EOS_AT_INT64) && session_attribute_value.get_type() == Variant::INT) {
         session_attribute.ValueType = EOS_ESessionAttributeType::EOS_AT_INT64;
-        session_attribute.Value.AsInt64 = static_cast<int64_t>(p_value);
-    } else if (p_value.get_type() == Variant::FLOAT) {
+        session_attribute.Value.AsInt64 = static_cast<int64_t>(session_attribute_value);
+    } else if (session_attribute_value_type == static_cast<int>(EOS_ESessionAttributeType::EOS_AT_DOUBLE) && (session_attribute_value.get_type() == Variant::FLOAT || session_attribute_value.get_type() == Variant::INT)) {
         session_attribute.ValueType = EOS_ESessionAttributeType::EOS_AT_DOUBLE;
-        session_attribute.Value.AsDouble = static_cast<double>(p_value);
-    } else if (p_value.get_type() == Variant::BOOL) {
+        session_attribute.Value.AsDouble = static_cast<double>(session_attribute_value);
+    } else if (session_attribute_value_type == static_cast<int>(EOS_ESessionAttributeType::EOS_AT_BOOLEAN) && session_attribute_value.get_type() == Variant::BOOL) {
         session_attribute.ValueType = EOS_ESessionAttributeType::EOS_AT_BOOLEAN;
-        session_attribute.Value.AsBool = static_cast<bool>(p_value) ? EOS_TRUE : EOS_FALSE;
-    } else if (p_value.get_type() == Variant::STRING || p_value.get_type() == Variant::STRING_NAME) {
+        session_attribute.Value.AsBool = static_cast<bool>(session_attribute_value) ? EOS_TRUE : EOS_FALSE;
+    } else if (session_attribute_value_type == static_cast<int>(EOS_ESessionAttributeType::EOS_AT_STRING) && (session_attribute_value.get_type() == Variant::STRING || session_attribute_value.get_type() == Variant::STRING_NAME)) {
         session_attribute.ValueType = EOS_ESessionAttributeType::EOS_AT_STRING;
-        session_attribute_value_string = VARIANT_TO_CHARSTRING(p_value);
+        session_attribute_value_string = VARIANT_TO_CHARSTRING(session_attribute_value);
         session_attribute.Value.AsUtf8 = session_attribute_value_string.get_data();
     } else {
-        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must be int, float, bool or String.");
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must match value_type: int for Int64, float or int for Double, bool for Boolean, String for String.");
     }
 
     EOS_SessionModification_AddAttributeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_ADDATTRIBUTE_API_LATEST;
     options.SessionAttribute = &session_attribute;
-    options.AdvertisementType = static_cast<EOS_ESessionAttributeAdvertisementType>(static_cast<int>(p_advertisement_type));
+    options.AdvertisementType = static_cast<EOS_ESessionAttributeAdvertisementType>(static_cast<int>(p_options->get("advertisement_type")));
 
     return static_cast<int>(EOS_SessionModification_AddAttribute(m_internal, &options));
 }
 
-int EOSGSessionModification::remove_attribute(const String &p_key) {
+int EOSGSessionModification::remove_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_SessionModification_RemoveAttributeOptions options;
     memset(&options, 0, sizeof(options));
@@ -62,8 +66,10 @@ int EOSGSessionModification::remove_attribute(const String &p_key) {
     return static_cast<int>(EOS_SessionModification_RemoveAttribute(m_internal, &options));
 }
 
-int EOSGSessionModification::set_allowed_platform_ids(const Array &p_allowed_platform_ids) {
+int EOSGSessionModification::set_allowed_platform_ids(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
     int allowed_platform_ids_count = p_allowed_platform_ids.size();
 
     LocalVector<uint32_t> allowed_platform_ids;
@@ -81,9 +87,10 @@ int EOSGSessionModification::set_allowed_platform_ids(const Array &p_allowed_pla
     return static_cast<int>(EOS_SessionModification_SetAllowedPlatformIds(m_internal, &options));
 }
 
-int EOSGSessionModification::set_bucket_id(const String &p_bucket_id) {
+int EOSGSessionModification::set_bucket_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString bucket_id = VARIANT_TO_CHARSTRING(p_bucket_id);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
 
     EOS_SessionModification_SetBucketIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -93,9 +100,10 @@ int EOSGSessionModification::set_bucket_id(const String &p_bucket_id) {
     return static_cast<int>(EOS_SessionModification_SetBucketId(m_internal, &options));
 }
 
-int EOSGSessionModification::set_host_address(const String &p_host_address) {
+int EOSGSessionModification::set_host_address(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString host_address = VARIANT_TO_CHARSTRING(p_host_address);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString host_address = VARIANT_TO_CHARSTRING(p_options->get("host_address"));
 
     EOS_SessionModification_SetHostAddressOptions options;
     memset(&options, 0, sizeof(options));
@@ -105,42 +113,46 @@ int EOSGSessionModification::set_host_address(const String &p_host_address) {
     return static_cast<int>(EOS_SessionModification_SetHostAddress(m_internal, &options));
 }
 
-int EOSGSessionModification::set_invites_allowed(bool p_invites_allowed) {
+int EOSGSessionModification::set_invites_allowed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_SessionModification_SetInvitesAllowedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETINVITESALLOWED_API_LATEST;
-    options.bInvitesAllowed = static_cast<bool>(p_invites_allowed) ? EOS_TRUE : EOS_FALSE;
+    options.bInvitesAllowed = static_cast<bool>(p_options->get("invites_allowed")) ? EOS_TRUE : EOS_FALSE;
 
     return static_cast<int>(EOS_SessionModification_SetInvitesAllowed(m_internal, &options));
 }
 
-int EOSGSessionModification::set_join_in_progress_allowed(bool p_allow_join_in_progress) {
+int EOSGSessionModification::set_join_in_progress_allowed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_SessionModification_SetJoinInProgressAllowedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETJOININPROGRESSALLOWED_API_LATEST;
-    options.bAllowJoinInProgress = static_cast<bool>(p_allow_join_in_progress) ? EOS_TRUE : EOS_FALSE;
+    options.bAllowJoinInProgress = static_cast<bool>(p_options->get("allow_join_in_progress")) ? EOS_TRUE : EOS_FALSE;
 
     return static_cast<int>(EOS_SessionModification_SetJoinInProgressAllowed(m_internal, &options));
 }
 
-int EOSGSessionModification::set_max_players(int p_max_players) {
+int EOSGSessionModification::set_max_players(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_SessionModification_SetMaxPlayersOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETMAXPLAYERS_API_LATEST;
-    options.MaxPlayers = static_cast<uint32_t>(static_cast<int>(p_max_players));
+    options.MaxPlayers = static_cast<uint32_t>(static_cast<int>(p_options->get("max_players")));
 
     return static_cast<int>(EOS_SessionModification_SetMaxPlayers(m_internal, &options));
 }
 
-int EOSGSessionModification::set_permission_level(int p_permission_level) {
+int EOSGSessionModification::set_permission_level(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_SessionModification_SetPermissionLevelOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETPERMISSIONLEVEL_API_LATEST;
-    options.PermissionLevel = static_cast<EOS_EOnlineSessionPermissionLevel>(static_cast<int>(p_permission_level));
+    options.PermissionLevel = static_cast<EOS_EOnlineSessionPermissionLevel>(static_cast<int>(p_options->get("permission_level")));
 
     return static_cast<int>(EOS_SessionModification_SetPermissionLevel(m_internal, &options));
 }

@@ -8,6 +8,81 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Handle class methods take Options and an explicit attribute type
+
+Methods of the `EOSG*` handle classes (`EOSGLobbyModification`, `EOSGLobbySearch`, `EOSGLobbyDetails`, `EOSGSessionModification`, `EOSGSessionSearch`, `EOSGSessionDetails`, `EOSGActiveSession`, `EOSGPresenceModification` and `EOSGTransaction`) now take one Options object, like the `EOS.<Interface>.<Interface>Interface` functions, instead of positional arguments. Each Options class is named after the handle and the SDK function, in the class of the interface that owns the handle (`EOS.Lobby.LobbyModificationAddAttributeOptions` for `EOS_LobbyModification_AddAttributeOptions`), and its fields are the old parameter names. `local_user_id` in `LobbySearchFindOptions` and `SessionSearchFindOptions` defaults to the signed-in user.
+
+Attribute values no longer pick their type from the Variant. `LobbyModificationAddAttributeOptions`, `LobbyModificationAddMemberAttributeOptions`, `SessionModificationAddAttributeOptions`, `LobbySearchSetParameterOptions` and `SessionSearchSetParameterOptions` have a `value_type` (`EOS.AttributeType`), and `PresenceModificationSetTemplateDataOptions` has a `value_type` (`EOS.Presence.PresenceModificationTemplateType`). The value is sent as that type, so `5` with `value_type = EOS.AttributeType.Double` is `5.0`. A value that does not fit (a String for `Int64`) fails with `EOS.Result.InvalidParameters`. `value_type` defaults to `Boolean`, so set it for every other value. `heos/` keeps picking the type from the value: `HLobby.add_attribute()`, `HLobby.add_current_member_attribute()`, `HLobbies.search_by_attribute_async()` and `HSessions.search_by_attribute_async()` send an `int` as `Int64`, a `float` as `Double`, a `bool` as `Boolean` and a `String` as `String`, as before.
+
+```gdscript
+# Before
+modification.add_attribute("level", 5, EOS.Lobby.LobbyAttributeVisibility.Public)
+
+# After
+var opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
+opts.key = "level"
+opts.value = 5
+opts.value_type = EOS.AttributeType.Int64
+opts.visibility = EOS.Lobby.LobbyAttributeVisibility.Public
+modification.add_attribute(opts)
+```
+
+Methods whose SDK Options struct has no fields take `options` as an optional argument and are called as before: `copy_info()`, `get_attribute_count()`, `get_lobby_owner()`, `get_member_count()`, `get_search_result_count()`, `get_registered_player_count()`, `get_session_attribute_count()` and `get_entitlements_count()`. `EOSGTransaction.get_transaction_id()` has no SDK Options struct and is unchanged. In C#, each handle method takes the matching Options class (`Lobby.LobbyModificationAddAttributeOptions`), and `PresenceModificationSetDataOptions.Records` is a `Godot.Collections.Dictionary` and `PresenceModificationDeleteDataOptions.Records` a `string[]`.
+
+| Before | After |
+| --- | --- |
+| `EOSGActiveSession.get_registered_player_by_index(player_index)` | `get_registered_player_by_index(options: EOS.Sessions.ActiveSessionGetRegisteredPlayerByIndexOptions)` |
+| `EOSGLobbyDetails.copy_attribute_by_index(attr_index)` | `copy_attribute_by_index(options: EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions)` |
+| `EOSGLobbyDetails.copy_attribute_by_key(attr_key)` | `copy_attribute_by_key(options: EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions)` |
+| `EOSGLobbyDetails.copy_member_attribute_by_index(target_user_id, attr_index)` | `copy_member_attribute_by_index(options: EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions)` |
+| `EOSGLobbyDetails.copy_member_attribute_by_key(target_user_id, attr_key)` | `copy_member_attribute_by_key(options: EOS.Lobby.LobbyDetailsCopyMemberAttributeByKeyOptions)` |
+| `EOSGLobbyDetails.copy_member_info(target_user_id)` | `copy_member_info(options: EOS.Lobby.LobbyDetailsCopyMemberInfoOptions)` |
+| `EOSGLobbyDetails.get_member_attribute_count(target_user_id)` | `get_member_attribute_count(options: EOS.Lobby.LobbyDetailsGetMemberAttributeCountOptions)` |
+| `EOSGLobbyDetails.get_member_by_index(member_index)` | `get_member_by_index(options: EOS.Lobby.LobbyDetailsGetMemberByIndexOptions)` |
+| `EOSGLobbyModification.add_attribute(key, value, visibility)` | `add_attribute(options: EOS.Lobby.LobbyModificationAddAttributeOptions)` |
+| `EOSGLobbyModification.add_member_attribute(key, value, visibility)` | `add_member_attribute(options: EOS.Lobby.LobbyModificationAddMemberAttributeOptions)` |
+| `EOSGLobbyModification.remove_attribute(key)` | `remove_attribute(options: EOS.Lobby.LobbyModificationRemoveAttributeOptions)` |
+| `EOSGLobbyModification.remove_member_attribute(key)` | `remove_member_attribute(options: EOS.Lobby.LobbyModificationRemoveMemberAttributeOptions)` |
+| `EOSGLobbyModification.set_allowed_platform_ids(allowed_platform_ids)` | `set_allowed_platform_ids(options: EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions)` |
+| `EOSGLobbyModification.set_bucket_id(bucket_id)` | `set_bucket_id(options: EOS.Lobby.LobbyModificationSetBucketIdOptions)` |
+| `EOSGLobbyModification.set_invites_allowed(invites_allowed)` | `set_invites_allowed(options: EOS.Lobby.LobbyModificationSetInvitesAllowedOptions)` |
+| `EOSGLobbyModification.set_max_members(max_members)` | `set_max_members(options: EOS.Lobby.LobbyModificationSetMaxMembersOptions)` |
+| `EOSGLobbyModification.set_permission_level(permission_level)` | `set_permission_level(options: EOS.Lobby.LobbyModificationSetPermissionLevelOptions)` |
+| `EOSGLobbySearch.copy_search_result_by_index(lobby_index)` | `copy_search_result_by_index(options: EOS.Lobby.LobbySearchCopySearchResultByIndexOptions)` |
+| `EOSGLobbySearch.find(local_user_id)` | `find(options: EOS.Lobby.LobbySearchFindOptions)` |
+| `EOSGLobbySearch.remove_parameter(key, comparison_op)` | `remove_parameter(options: EOS.Lobby.LobbySearchRemoveParameterOptions)` |
+| `EOSGLobbySearch.set_lobby_id(lobby_id)` | `set_lobby_id(options: EOS.Lobby.LobbySearchSetLobbyIdOptions)` |
+| `EOSGLobbySearch.set_max_results(max_results)` | `set_max_results(options: EOS.Lobby.LobbySearchSetMaxResultsOptions)` |
+| `EOSGLobbySearch.set_parameter(key, value, comparison_op)` | `set_parameter(options: EOS.Lobby.LobbySearchSetParameterOptions)` |
+| `EOSGLobbySearch.set_target_user_id(target_user_id)` | `set_target_user_id(options: EOS.Lobby.LobbySearchSetTargetUserIdOptions)` |
+| `EOSGPresenceModification.delete_data(records)` | `delete_data(options: EOS.Presence.PresenceModificationDeleteDataOptions)` |
+| `EOSGPresenceModification.set_data(records)` | `set_data(options: EOS.Presence.PresenceModificationSetDataOptions)` |
+| `EOSGPresenceModification.set_join_info(join_info)` | `set_join_info(options: EOS.Presence.PresenceModificationSetJoinInfoOptions)` |
+| `EOSGPresenceModification.set_raw_rich_text(rich_text)` | `set_raw_rich_text(options: EOS.Presence.PresenceModificationSetRawRichTextOptions)` |
+| `EOSGPresenceModification.set_status(status)` | `set_status(options: EOS.Presence.PresenceModificationSetStatusOptions)` |
+| `EOSGPresenceModification.set_template_data(key, value)` | `set_template_data(options: EOS.Presence.PresenceModificationSetTemplateDataOptions)` |
+| `EOSGPresenceModification.set_template_id(template_id)` | `set_template_id(options: EOS.Presence.PresenceModificationSetTemplateIdOptions)` |
+| `EOSGSessionDetails.copy_session_attribute_by_index(attr_index)` | `copy_session_attribute_by_index(options: EOS.Sessions.SessionDetailsCopySessionAttributeByIndexOptions)` |
+| `EOSGSessionDetails.copy_session_attribute_by_key(attr_key)` | `copy_session_attribute_by_key(options: EOS.Sessions.SessionDetailsCopySessionAttributeByKeyOptions)` |
+| `EOSGSessionModification.add_attribute(key, value, advertisement_type)` | `add_attribute(options: EOS.Sessions.SessionModificationAddAttributeOptions)` |
+| `EOSGSessionModification.remove_attribute(key)` | `remove_attribute(options: EOS.Sessions.SessionModificationRemoveAttributeOptions)` |
+| `EOSGSessionModification.set_allowed_platform_ids(allowed_platform_ids)` | `set_allowed_platform_ids(options: EOS.Sessions.SessionModificationSetAllowedPlatformIdsOptions)` |
+| `EOSGSessionModification.set_bucket_id(bucket_id)` | `set_bucket_id(options: EOS.Sessions.SessionModificationSetBucketIdOptions)` |
+| `EOSGSessionModification.set_host_address(host_address)` | `set_host_address(options: EOS.Sessions.SessionModificationSetHostAddressOptions)` |
+| `EOSGSessionModification.set_invites_allowed(invites_allowed)` | `set_invites_allowed(options: EOS.Sessions.SessionModificationSetInvitesAllowedOptions)` |
+| `EOSGSessionModification.set_join_in_progress_allowed(allow_join_in_progress)` | `set_join_in_progress_allowed(options: EOS.Sessions.SessionModificationSetJoinInProgressAllowedOptions)` |
+| `EOSGSessionModification.set_max_players(max_players)` | `set_max_players(options: EOS.Sessions.SessionModificationSetMaxPlayersOptions)` |
+| `EOSGSessionModification.set_permission_level(permission_level)` | `set_permission_level(options: EOS.Sessions.SessionModificationSetPermissionLevelOptions)` |
+| `EOSGSessionSearch.copy_search_result_by_index(session_index)` | `copy_search_result_by_index(options: EOS.Sessions.SessionSearchCopySearchResultByIndexOptions)` |
+| `EOSGSessionSearch.find(local_user_id)` | `find(options: EOS.Sessions.SessionSearchFindOptions)` |
+| `EOSGSessionSearch.remove_parameter(key, comparison_op)` | `remove_parameter(options: EOS.Sessions.SessionSearchRemoveParameterOptions)` |
+| `EOSGSessionSearch.set_max_results(max_search_results)` | `set_max_results(options: EOS.Sessions.SessionSearchSetMaxResultsOptions)` |
+| `EOSGSessionSearch.set_parameter(key, value, comparison_op)` | `set_parameter(options: EOS.Sessions.SessionSearchSetParameterOptions)` |
+| `EOSGSessionSearch.set_session_id(session_id)` | `set_session_id(options: EOS.Sessions.SessionSearchSetSessionIdOptions)` |
+| `EOSGSessionSearch.set_target_user_id(target_user_id)` | `set_target_user_id(options: EOS.Sessions.SessionSearchSetTargetUserIdOptions)` |
+| `EOSGTransaction.copy_entitlement_by_index(entitlement_index)` | `copy_entitlement_by_index(options: EOS.Ecom.TransactionCopyEntitlementByIndexOptions)` |
+
+
 ### Options no longer default to the local user as a target or turn on lobby features
 
 These Options fields defaulted to a value the SDK does not pick. They now start like a zeroed SDK struct: an empty user id or `false`. `local_user_id` still defaults to the signed-in user in every Options class, and so do target user ids where reading your own data is a usual call, such as `EOS.Stats.QueryStatsOptions.target_user_id`. Field types follow the other user id fields: the user ids below are now typed `String`. C# options follow the GDScript defaults, and `Connect.ConnectInterface.GetProductUserExternalAccountCount(options)` also needs its `options`.
@@ -308,7 +383,7 @@ The result Dictionary is the same, except for the removed keys below. Other chan
 | `client_data` on Options and in results | Removed. Each request only reports its own result, so there is nothing to match |
 | `HRequest.tag()` and `HRequest.wait_async()` | Removed with `HRequest`. Use `await call(opts).completed` |
 | `success` and `pending` keys in the Auth and Connect login results | Removed. Connect to `progressed` to see a pending login, such as a PIN grant |
-| `lobby_search.find()` and `session_search.find()` emitted `IEOS.lobby_search_find_callback` and `IEOS.session_search_find_callback` with the search under `lobby_search`/`session_search` | They return a request: `await lobby_search.find(user_id).completed` |
+| `lobby_search.find()` and `session_search.find()` emitted `IEOS.lobby_search_find_callback` and `IEOS.session_search_find_callback` with the search under `lobby_search`/`session_search` | They return a request: `await lobby_search.find(opts).completed`, with `opts` an `EOS.Lobby.LobbySearchFindOptions` (see [Handle class methods take Options and an explicit attribute type](#handle-class-methods-take-options-and-an-explicit-attribute-type)) |
 | `delete_cache()` returned a `Result` and then emitted a signal | Returns a request, completed with the error right away when the SDK rejects the call |
 | `read_file()` and `write_file()` returned `EOSGFileTransferRequest` and also emitted `IEOS.*_read_file_data_callback`, `*_file_transfer_progress_callback` and `*_read_file_callback` | Only the request's `read_file_data`, `write_file_data`, `file_transfer_progress` and `completed` signals remain |
 | A call made while the platform or interface was missing logged an error and never reported a result | The request completes with `EOS.Result.InvalidState` |

@@ -4,22 +4,23 @@
 using namespace godot;
 
 void EOSGSessionSearch::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("copy_search_result_by_index", "session_index"), &EOSGSessionSearch::copy_search_result_by_index);
-    ClassDB::bind_method(D_METHOD("find", "local_user_id"), &EOSGSessionSearch::find);
-    ClassDB::bind_method(D_METHOD("get_search_result_count"), &EOSGSessionSearch::get_search_result_count);
-    ClassDB::bind_method(D_METHOD("remove_parameter", "key", "comparison_op"), &EOSGSessionSearch::remove_parameter);
-    ClassDB::bind_method(D_METHOD("set_max_results", "max_search_results"), &EOSGSessionSearch::set_max_results);
-    ClassDB::bind_method(D_METHOD("set_parameter", "key", "value", "comparison_op"), &EOSGSessionSearch::set_parameter);
-    ClassDB::bind_method(D_METHOD("set_session_id", "session_id"), &EOSGSessionSearch::set_session_id);
-    ClassDB::bind_method(D_METHOD("set_target_user_id", "target_user_id"), &EOSGSessionSearch::set_target_user_id);
+    ClassDB::bind_method(D_METHOD("copy_search_result_by_index", "options"), &EOSGSessionSearch::copy_search_result_by_index);
+    ClassDB::bind_method(D_METHOD("find", "options"), &EOSGSessionSearch::find);
+    ClassDB::bind_method(D_METHOD("get_search_result_count", "options"), &EOSGSessionSearch::get_search_result_count, DEFVAL(Variant()));
+    ClassDB::bind_method(D_METHOD("remove_parameter", "options"), &EOSGSessionSearch::remove_parameter);
+    ClassDB::bind_method(D_METHOD("set_max_results", "options"), &EOSGSessionSearch::set_max_results);
+    ClassDB::bind_method(D_METHOD("set_parameter", "options"), &EOSGSessionSearch::set_parameter);
+    ClassDB::bind_method(D_METHOD("set_session_id", "options"), &EOSGSessionSearch::set_session_id);
+    ClassDB::bind_method(D_METHOD("set_target_user_id", "options"), &EOSGSessionSearch::set_target_user_id);
 }
 
-Dictionary EOSGSessionSearch::copy_search_result_by_index(int p_session_index) {
+Dictionary EOSGSessionSearch::copy_search_result_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     EOS_SessionSearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
-    options.SessionIndex = static_cast<uint32_t>(static_cast<int>(p_session_index));
+    options.SessionIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("session_index")));
 
     EOS_HSessionDetails outSessionHandle = nullptr;
     EOS_EResult res = EOS_SessionSearch_CopySearchResultByIndex(m_internal, &options, &outSessionHandle);
@@ -30,9 +31,10 @@ Dictionary EOSGSessionSearch::copy_search_result_by_index(int p_session_index) {
     return ret;
 }
 
-Ref<EOSGRequest> EOSGSessionSearch::find(const String &p_local_user_id) {
+Ref<EOSGRequest> EOSGSessionSearch::find(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
-    CharString local_user_id = VARIANT_TO_CHARSTRING(p_local_user_id);
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_SessionSearch_FindOptions options;
     memset(&options, 0, sizeof(options));
@@ -52,7 +54,7 @@ Ref<EOSGRequest> EOSGSessionSearch::find(const String &p_local_user_id) {
     return request;
 }
 
-int EOSGSessionSearch::get_search_result_count() {
+int EOSGSessionSearch::get_search_result_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, 0);
     EOS_SessionSearch_GetSearchResultCountOptions options;
     memset(&options, 0, sizeof(options));
@@ -61,67 +63,73 @@ int EOSGSessionSearch::get_search_result_count() {
     return static_cast<int>(EOS_SessionSearch_GetSearchResultCount(m_internal, &options));
 }
 
-int EOSGSessionSearch::remove_parameter(const String &p_key, int p_comparison_op) {
+int EOSGSessionSearch::remove_parameter(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_SessionSearch_RemoveParameterOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_REMOVEPARAMETER_API_LATEST;
     options.Key = key.get_data();
-    options.ComparisonOp = static_cast<EOS_EOnlineComparisonOp>(static_cast<int>(p_comparison_op));
+    options.ComparisonOp = static_cast<EOS_EOnlineComparisonOp>(static_cast<int>(p_options->get("comparison_op")));
 
     return static_cast<int>(EOS_SessionSearch_RemoveParameter(m_internal, &options));
 }
 
-int EOSGSessionSearch::set_max_results(int p_max_search_results) {
+int EOSGSessionSearch::set_max_results(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     EOS_SessionSearch_SetMaxResultsOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_SETMAXSEARCHRESULTS_API_LATEST;
-    options.MaxSearchResults = static_cast<uint32_t>(static_cast<int>(p_max_search_results));
+    options.MaxSearchResults = static_cast<uint32_t>(static_cast<int>(p_options->get("max_search_results")));
 
     return static_cast<int>(EOS_SessionSearch_SetMaxResults(m_internal, &options));
 }
 
-int EOSGSessionSearch::set_parameter(const String &p_key, const Variant &p_value, int p_comparison_op) {
+int EOSGSessionSearch::set_parameter(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString parameter_key = VARIANT_TO_CHARSTRING(p_key);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString parameter_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Sessions_AttributeData parameter;
     memset(&parameter, 0, sizeof(parameter));
     parameter.ApiVersion = EOS_SESSIONS_ATTRIBUTEDATA_API_LATEST;
     parameter.Key = parameter_key.get_data();
     CharString parameter_value_string;
-    if (p_value.get_type() == Variant::INT) {
+    Variant parameter_value = p_options->get("value");
+    int parameter_value_type = static_cast<int>(p_options->get("value_type"));
+    if (parameter_value_type == static_cast<int>(EOS_ESessionAttributeType::EOS_AT_INT64) && parameter_value.get_type() == Variant::INT) {
         parameter.ValueType = EOS_ESessionAttributeType::EOS_AT_INT64;
-        parameter.Value.AsInt64 = static_cast<int64_t>(p_value);
-    } else if (p_value.get_type() == Variant::FLOAT) {
+        parameter.Value.AsInt64 = static_cast<int64_t>(parameter_value);
+    } else if (parameter_value_type == static_cast<int>(EOS_ESessionAttributeType::EOS_AT_DOUBLE) && (parameter_value.get_type() == Variant::FLOAT || parameter_value.get_type() == Variant::INT)) {
         parameter.ValueType = EOS_ESessionAttributeType::EOS_AT_DOUBLE;
-        parameter.Value.AsDouble = static_cast<double>(p_value);
-    } else if (p_value.get_type() == Variant::BOOL) {
+        parameter.Value.AsDouble = static_cast<double>(parameter_value);
+    } else if (parameter_value_type == static_cast<int>(EOS_ESessionAttributeType::EOS_AT_BOOLEAN) && parameter_value.get_type() == Variant::BOOL) {
         parameter.ValueType = EOS_ESessionAttributeType::EOS_AT_BOOLEAN;
-        parameter.Value.AsBool = static_cast<bool>(p_value) ? EOS_TRUE : EOS_FALSE;
-    } else if (p_value.get_type() == Variant::STRING || p_value.get_type() == Variant::STRING_NAME) {
+        parameter.Value.AsBool = static_cast<bool>(parameter_value) ? EOS_TRUE : EOS_FALSE;
+    } else if (parameter_value_type == static_cast<int>(EOS_ESessionAttributeType::EOS_AT_STRING) && (parameter_value.get_type() == Variant::STRING || parameter_value.get_type() == Variant::STRING_NAME)) {
         parameter.ValueType = EOS_ESessionAttributeType::EOS_AT_STRING;
-        parameter_value_string = VARIANT_TO_CHARSTRING(p_value);
+        parameter_value_string = VARIANT_TO_CHARSTRING(parameter_value);
         parameter.Value.AsUtf8 = parameter_value_string.get_data();
     } else {
-        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must be int, float, bool or String.");
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must match value_type: int for Int64, float or int for Double, bool for Boolean, String for String.");
     }
 
     EOS_SessionSearch_SetParameterOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_SETPARAMETER_API_LATEST;
     options.Parameter = &parameter;
-    options.ComparisonOp = static_cast<EOS_EOnlineComparisonOp>(static_cast<int>(p_comparison_op));
+    options.ComparisonOp = static_cast<EOS_EOnlineComparisonOp>(static_cast<int>(p_options->get("comparison_op")));
 
     return static_cast<int>(EOS_SessionSearch_SetParameter(m_internal, &options));
 }
 
-int EOSGSessionSearch::set_session_id(const String &p_session_id) {
+int EOSGSessionSearch::set_session_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString session_id = VARIANT_TO_CHARSTRING(p_session_id);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString session_id = VARIANT_TO_CHARSTRING(p_options->get("session_id"));
 
     EOS_SessionSearch_SetSessionIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -131,9 +139,10 @@ int EOSGSessionSearch::set_session_id(const String &p_session_id) {
     return static_cast<int>(EOS_SessionSearch_SetSessionId(m_internal, &options));
 }
 
-int EOSGSessionSearch::set_target_user_id(const String &p_target_user_id) {
+int EOSGSessionSearch::set_target_user_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
-    CharString target_user_id = VARIANT_TO_CHARSTRING(p_target_user_id);
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_SessionSearch_SetTargetUserIdOptions options;
     memset(&options, 0, sizeof(options));

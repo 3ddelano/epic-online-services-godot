@@ -76,7 +76,12 @@ func _set_map() -> void:
 	mod_opts.lobby_id = _lobby_id
 	var mod_ret := EOS.Lobby.LobbyInterface.update_lobby_modification(mod_opts)
 	var modification: EOSGLobbyModification = mod_ret.lobby_modification
-	modification.add_attribute(MAP_KEY, map_name, EOS.Lobby.LobbyAttributeVisibility.Public)
+	var attr_opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
+	attr_opts.key = MAP_KEY
+	attr_opts.value = map_name
+	attr_opts.value_type = EOS.AttributeType.String
+	attr_opts.visibility = EOS.Lobby.LobbyAttributeVisibility.Public
+	modification.add_attribute(attr_opts)
 	var update_opts := EOS.Lobby.UpdateLobbyOptions.new()
 	update_opts.lobby_modification = modification
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.update_lobby(update_opts), "update_lobby").completed
@@ -94,13 +99,24 @@ func _search() -> void:
 	var search_opts := EOS.Lobby.CreateLobbySearchOptions.new()
 	search_opts.max_results = 10
 	var search: EOSGLobbySearch = EOS.Lobby.LobbyInterface.create_lobby_search(search_opts).lobby_search
-	search.set_parameter(EOS.Lobby.SEARCH_BUCKET_ID, _bucket.text.strip_edges(), EOS.ComparisonOp.Equal)
-	var ret: Dictionary = await track(search.find(local_user_id()), "lobby_search_find").completed
+	var param_opts := EOS.Lobby.LobbySearchSetParameterOptions.new()
+	param_opts.key = EOS.Lobby.SEARCH_BUCKET_ID
+	param_opts.value = _bucket.text.strip_edges()
+	param_opts.value_type = EOS.AttributeType.String
+	param_opts.comparison_op = EOS.ComparisonOp.Equal
+	search.set_parameter(param_opts)
+	var find_opts := EOS.Lobby.LobbySearchFindOptions.new()
+	find_opts.local_user_id = local_user_id()
+	var ret: Dictionary = await track(search.find(find_opts), "lobby_search_find").completed
 	var found := false
+	var result_opts := EOS.Lobby.LobbySearchCopySearchResultByIndexOptions.new()
+	var map_opts := EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions.new()
+	map_opts.attr_key = MAP_KEY
 	for i in search.get_search_result_count():
-		var details: EOSGLobbyDetails = search.copy_search_result_by_index(i).lobby_details
+		result_opts.lobby_index = i
+		var details: EOSGLobbyDetails = search.copy_search_result_by_index(result_opts).lobby_details
 		var info: Dictionary = details.copy_info().lobby_details_info
-		var map_attr: Dictionary = details.copy_attribute_by_key(MAP_KEY)
+		var map_attr: Dictionary = details.copy_attribute_by_key(map_opts)
 		var map_name = map_attr.attribute.data.value if ok(map_attr) else "-"
 		var members := "%d / %d" % [info.max_members - info.available_slots, info.max_members]
 		_results.add_row([short_id(info.lobby_id), map_name, members, who(info.lobby_owner_user_id)])

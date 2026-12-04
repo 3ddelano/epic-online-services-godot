@@ -731,50 +731,416 @@ Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterfa
 
 C#: `ActiveSession`. Released with [EOS_ActiveSession_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-release).
 
-| Method | SDK |
+### EOSGActiveSession.copy_info
+
+```gdscript
+copy_info(options: EOS.Sessions.ActiveSessionCopyInfoOptions = null) -> Dictionary
+```
+
+C#: `ActiveSession.CopyInfo` returns `ActiveSessionCopyInfoResult`.
+
+SDK: [EOS_ActiveSession_CopyInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-copy-info)
+
+Returns:
+
+| Key | Type |
 | --- | --- |
-| `copy_info() -> Dictionary` | [EOS_ActiveSession_CopyInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-copy-info) |
-| `get_registered_player_by_index(player_index: int) -> String` | [EOS_ActiveSession_GetRegisteredPlayerByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-get-registered-player-by-index) |
-| `get_registered_player_count() -> int` | [EOS_ActiveSession_GetRegisteredPlayerCount](https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-get-registered-player-count) |
+| `result_code` | Result |
+| `active_session_info` | Dictionary (EOS_ActiveSession_Info) |
+
+### EOSGActiveSession.get_registered_player_by_index
+
+```gdscript
+get_registered_player_by_index(options: EOS.Sessions.ActiveSessionGetRegisteredPlayerByIndexOptions) -> String
+```
+
+C#: `ActiveSession.GetRegisteredPlayerByIndex` returns `string`.
+
+SDK: [EOS_ActiveSession_GetRegisteredPlayerByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-get-registered-player-by-index)
+
+Options: `ActiveSessionGetRegisteredPlayerByIndexOptions` ([EOS_ActiveSession_GetRegisteredPlayerByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `player_index` | int |  |
+
+### EOSGActiveSession.get_registered_player_count
+
+```gdscript
+get_registered_player_count(options: EOS.Sessions.ActiveSessionGetRegisteredPlayerCountOptions = null) -> int
+```
+
+C#: `ActiveSession.GetRegisteredPlayerCount` returns `long`.
+
+SDK: [EOS_ActiveSession_GetRegisteredPlayerCount](https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-get-registered-player-count)
 
 ## EOSGSessionDetails
 
 C#: `SessionDetails`. Released with [EOS_SessionDetails_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-release).
 
-| Method | SDK |
+### EOSGSessionDetails.copy_info
+
+```gdscript
+copy_info(options: EOS.Sessions.SessionDetailsCopyInfoOptions = null) -> Dictionary
+```
+
+C#: `SessionDetails.CopyInfo` returns `SessionDetailsCopyInfoResult`.
+
+SDK: [EOS_SessionDetails_CopyInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-info)
+
+Returns:
+
+| Key | Type |
 | --- | --- |
-| `copy_info() -> Dictionary` | [EOS_SessionDetails_CopyInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-info) |
-| `copy_session_attribute_by_index(attr_index: int) -> Dictionary` | [EOS_SessionDetails_CopySessionAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-index) |
-| `copy_session_attribute_by_key(attr_key: String) -> Dictionary` | [EOS_SessionDetails_CopySessionAttributeByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-key) |
-| `get_session_attribute_count() -> int` | [EOS_SessionDetails_GetSessionAttributeCount](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-get-session-attribute-count) |
+| `result_code` | Result |
+| `session_info` | Dictionary (EOS_SessionDetails_Info) |
+
+### EOSGSessionDetails.copy_session_attribute_by_index
+
+```gdscript
+copy_session_attribute_by_index(options: EOS.Sessions.SessionDetailsCopySessionAttributeByIndexOptions) -> Dictionary
+```
+
+C#: `SessionDetails.CopySessionAttributeByIndex` returns `SessionDetailsCopySessionAttributeByIndexResult`.
+
+SDK: [EOS_SessionDetails_CopySessionAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-index)
+
+Options: `SessionDetailsCopySessionAttributeByIndexOptions` ([EOS_SessionDetails_CopySessionAttributeByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `attr_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `session_attribute` | Dictionary (EOS_SessionDetails_Attribute) |
+
+### EOSGSessionDetails.copy_session_attribute_by_key
+
+```gdscript
+copy_session_attribute_by_key(options: EOS.Sessions.SessionDetailsCopySessionAttributeByKeyOptions) -> Dictionary
+```
+
+C#: `SessionDetails.CopySessionAttributeByKey` returns `SessionDetailsCopySessionAttributeByKeyResult`.
+
+SDK: [EOS_SessionDetails_CopySessionAttributeByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-key)
+
+Options: `SessionDetailsCopySessionAttributeByKeyOptions` ([EOS_SessionDetails_CopySessionAttributeByKeyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-key-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `attr_key` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `session_attribute` | Dictionary (EOS_SessionDetails_Attribute) |
+
+### EOSGSessionDetails.get_session_attribute_count
+
+```gdscript
+get_session_attribute_count(options: EOS.Sessions.SessionDetailsGetSessionAttributeCountOptions = null) -> int
+```
+
+C#: `SessionDetails.GetSessionAttributeCount` returns `long`.
+
+SDK: [EOS_SessionDetails_GetSessionAttributeCount](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-get-session-attribute-count)
 
 ## EOSGSessionModification
 
 C#: `SessionModification`. Released with [EOS_SessionModification_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-release).
 
-| Method | SDK |
-| --- | --- |
-| `add_attribute(key: String, value: Variant, advertisement_type: SessionAttributeAdvertisementType) -> Result` | [EOS_SessionModification_AddAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-add-attribute) |
-| `remove_attribute(key: String) -> Result` | [EOS_SessionModification_RemoveAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-remove-attribute) |
-| `set_allowed_platform_ids(allowed_platform_ids: Array) -> Result` | [EOS_SessionModification_SetAllowedPlatformIds](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-allowed-platform-ids) |
-| `set_bucket_id(bucket_id: String) -> Result` | [EOS_SessionModification_SetBucketId](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-bucket-id) |
-| `set_host_address(host_address: String) -> Result` | [EOS_SessionModification_SetHostAddress](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-host-address) |
-| `set_invites_allowed(invites_allowed: bool) -> Result` | [EOS_SessionModification_SetInvitesAllowed](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-invites-allowed) |
-| `set_join_in_progress_allowed(allow_join_in_progress: bool) -> Result` | [EOS_SessionModification_SetJoinInProgressAllowed](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-join-in-progress-allowed) |
-| `set_max_players(max_players: int) -> Result` | [EOS_SessionModification_SetMaxPlayers](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-max-players) |
-| `set_permission_level(permission_level: OnlineSessionPermissionLevel) -> Result` | [EOS_SessionModification_SetPermissionLevel](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-permission-level) |
+### EOSGSessionModification.add_attribute
+
+```gdscript
+add_attribute(options: EOS.Sessions.SessionModificationAddAttributeOptions) -> Result
+```
+
+C#: `SessionModification.AddAttribute` returns `Result`.
+
+SDK: [EOS_SessionModification_AddAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-add-attribute)
+
+Options: `SessionModificationAddAttributeOptions` ([EOS_SessionModification_AddAttributeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-add-attribute-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+| `value` | Variant | matching `value_type` |
+| `value_type` | AttributeType |  |
+| `advertisement_type` | SessionAttributeAdvertisementType |  |
+
+### EOSGSessionModification.remove_attribute
+
+```gdscript
+remove_attribute(options: EOS.Sessions.SessionModificationRemoveAttributeOptions) -> Result
+```
+
+C#: `SessionModification.RemoveAttribute` returns `Result`.
+
+SDK: [EOS_SessionModification_RemoveAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-remove-attribute)
+
+Options: `SessionModificationRemoveAttributeOptions` ([EOS_SessionModification_RemoveAttributeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-remove-attribute-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+
+### EOSGSessionModification.set_allowed_platform_ids
+
+```gdscript
+set_allowed_platform_ids(options: EOS.Sessions.SessionModificationSetAllowedPlatformIdsOptions) -> Result
+```
+
+C#: `SessionModification.SetAllowedPlatformIds` returns `Result`.
+
+SDK: [EOS_SessionModification_SetAllowedPlatformIds](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-allowed-platform-ids)
+
+Options: `SessionModificationSetAllowedPlatformIdsOptions` ([EOS_SessionModification_SetAllowedPlatformIdsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-allowed-platform-ids-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `allowed_platform_ids` | Array |  |
+
+### EOSGSessionModification.set_bucket_id
+
+```gdscript
+set_bucket_id(options: EOS.Sessions.SessionModificationSetBucketIdOptions) -> Result
+```
+
+C#: `SessionModification.SetBucketId` returns `Result`.
+
+SDK: [EOS_SessionModification_SetBucketId](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-bucket-id)
+
+Options: `SessionModificationSetBucketIdOptions` ([EOS_SessionModification_SetBucketIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-bucket-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `bucket_id` | String |  |
+
+### EOSGSessionModification.set_host_address
+
+```gdscript
+set_host_address(options: EOS.Sessions.SessionModificationSetHostAddressOptions) -> Result
+```
+
+C#: `SessionModification.SetHostAddress` returns `Result`.
+
+SDK: [EOS_SessionModification_SetHostAddress](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-host-address)
+
+Options: `SessionModificationSetHostAddressOptions` ([EOS_SessionModification_SetHostAddressOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-host-address-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `host_address` | String |  |
+
+### EOSGSessionModification.set_invites_allowed
+
+```gdscript
+set_invites_allowed(options: EOS.Sessions.SessionModificationSetInvitesAllowedOptions) -> Result
+```
+
+C#: `SessionModification.SetInvitesAllowed` returns `Result`.
+
+SDK: [EOS_SessionModification_SetInvitesAllowed](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-invites-allowed)
+
+Options: `SessionModificationSetInvitesAllowedOptions` ([EOS_SessionModification_SetInvitesAllowedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-invites-allowed-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `invites_allowed` | bool |  |
+
+### EOSGSessionModification.set_join_in_progress_allowed
+
+```gdscript
+set_join_in_progress_allowed(options: EOS.Sessions.SessionModificationSetJoinInProgressAllowedOptions) -> Result
+```
+
+C#: `SessionModification.SetJoinInProgressAllowed` returns `Result`.
+
+SDK: [EOS_SessionModification_SetJoinInProgressAllowed](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-join-in-progress-allowed)
+
+Options: `SessionModificationSetJoinInProgressAllowedOptions` ([EOS_SessionModification_SetJoinInProgressAllowedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-join-in-progress-allowed-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `allow_join_in_progress` | bool |  |
+
+### EOSGSessionModification.set_max_players
+
+```gdscript
+set_max_players(options: EOS.Sessions.SessionModificationSetMaxPlayersOptions) -> Result
+```
+
+C#: `SessionModification.SetMaxPlayers` returns `Result`.
+
+SDK: [EOS_SessionModification_SetMaxPlayers](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-max-players)
+
+Options: `SessionModificationSetMaxPlayersOptions` ([EOS_SessionModification_SetMaxPlayersOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-max-players-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `max_players` | int |  |
+
+### EOSGSessionModification.set_permission_level
+
+```gdscript
+set_permission_level(options: EOS.Sessions.SessionModificationSetPermissionLevelOptions) -> Result
+```
+
+C#: `SessionModification.SetPermissionLevel` returns `Result`.
+
+SDK: [EOS_SessionModification_SetPermissionLevel](https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-permission-level)
+
+Options: `SessionModificationSetPermissionLevelOptions` ([EOS_SessionModification_SetPermissionLevelOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-permission-level-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `permission_level` | OnlineSessionPermissionLevel |  |
 
 ## EOSGSessionSearch
 
 C#: `SessionSearch`. Released with [EOS_SessionSearch_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-release).
 
-| Method | SDK |
+### EOSGSessionSearch.copy_search_result_by_index
+
+```gdscript
+copy_search_result_by_index(options: EOS.Sessions.SessionSearchCopySearchResultByIndexOptions) -> Dictionary
+```
+
+C#: `SessionSearch.CopySearchResultByIndex` returns `SessionSearchCopySearchResultByIndexResult`.
+
+SDK: [EOS_SessionSearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-copy-search-result-by-index)
+
+Options: `SessionSearchCopySearchResultByIndexOptions` ([EOS_SessionSearch_CopySearchResultByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `session_index` | int |  |
+
+Returns:
+
+| Key | Type |
 | --- | --- |
-| `copy_search_result_by_index(session_index: int) -> Dictionary` | [EOS_SessionSearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-copy-search-result-by-index) |
-| `find(local_user_id: String) -> EOSGRequest` | [EOS_SessionSearch_Find](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-find) |
-| `get_search_result_count() -> int` | [EOS_SessionSearch_GetSearchResultCount](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-get-search-result-count) |
-| `remove_parameter(key: String, comparison_op: ComparisonOp) -> Result` | [EOS_SessionSearch_RemoveParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-remove-parameter) |
-| `set_max_results(max_search_results: int) -> Result` | [EOS_SessionSearch_SetMaxResults](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-max-results) |
-| `set_parameter(key: String, value: Variant, comparison_op: ComparisonOp) -> Result` | [EOS_SessionSearch_SetParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-parameter) |
-| `set_session_id(session_id: String) -> Result` | [EOS_SessionSearch_SetSessionId](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-session-id) |
-| `set_target_user_id(target_user_id: String) -> Result` | [EOS_SessionSearch_SetTargetUserId](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-target-user-id) |
+| `result_code` | Result |
+| `session_details` | EOSGSessionDetails |
+
+### EOSGSessionSearch.find
+
+```gdscript
+find(options: EOS.Sessions.SessionSearchFindOptions) -> EOSGRequest
+```
+
+C#: `SessionSearch.Find` returns `Request<SessionSearchFindResult>`.
+
+SDK: [EOS_SessionSearch_Find](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-find)
+
+Options: `SessionSearchFindOptions` ([EOS_SessionSearch_FindOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-find-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+
+### EOSGSessionSearch.get_search_result_count
+
+```gdscript
+get_search_result_count(options: EOS.Sessions.SessionSearchGetSearchResultCountOptions = null) -> int
+```
+
+C#: `SessionSearch.GetSearchResultCount` returns `long`.
+
+SDK: [EOS_SessionSearch_GetSearchResultCount](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-get-search-result-count)
+
+### EOSGSessionSearch.remove_parameter
+
+```gdscript
+remove_parameter(options: EOS.Sessions.SessionSearchRemoveParameterOptions) -> Result
+```
+
+C#: `SessionSearch.RemoveParameter` returns `Result`.
+
+SDK: [EOS_SessionSearch_RemoveParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-remove-parameter)
+
+Options: `SessionSearchRemoveParameterOptions` ([EOS_SessionSearch_RemoveParameterOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-remove-parameter-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+| `comparison_op` | ComparisonOp |  |
+
+### EOSGSessionSearch.set_max_results
+
+```gdscript
+set_max_results(options: EOS.Sessions.SessionSearchSetMaxResultsOptions) -> Result
+```
+
+C#: `SessionSearch.SetMaxResults` returns `Result`.
+
+SDK: [EOS_SessionSearch_SetMaxResults](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-max-results)
+
+Options: `SessionSearchSetMaxResultsOptions` ([EOS_SessionSearch_SetMaxResultsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-max-results-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `max_search_results` | int |  |
+
+### EOSGSessionSearch.set_parameter
+
+```gdscript
+set_parameter(options: EOS.Sessions.SessionSearchSetParameterOptions) -> Result
+```
+
+C#: `SessionSearch.SetParameter` returns `Result`.
+
+SDK: [EOS_SessionSearch_SetParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-parameter)
+
+Options: `SessionSearchSetParameterOptions` ([EOS_SessionSearch_SetParameterOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-parameter-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+| `value` | Variant | matching `value_type` |
+| `value_type` | AttributeType |  |
+| `comparison_op` | ComparisonOp |  |
+
+### EOSGSessionSearch.set_session_id
+
+```gdscript
+set_session_id(options: EOS.Sessions.SessionSearchSetSessionIdOptions) -> Result
+```
+
+C#: `SessionSearch.SetSessionId` returns `Result`.
+
+SDK: [EOS_SessionSearch_SetSessionId](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-session-id)
+
+Options: `SessionSearchSetSessionIdOptions` ([EOS_SessionSearch_SetSessionIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-session-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `session_id` | String |  |
+
+### EOSGSessionSearch.set_target_user_id
+
+```gdscript
+set_target_user_id(options: EOS.Sessions.SessionSearchSetTargetUserIdOptions) -> Result
+```
+
+C#: `SessionSearch.SetTargetUserId` returns `Result`.
+
+SDK: [EOS_SessionSearch_SetTargetUserId](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-target-user-id)
+
+Options: `SessionSearchSetTargetUserIdOptions` ([EOS_SessionSearch_SetTargetUserIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-target-user-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String |  |

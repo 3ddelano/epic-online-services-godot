@@ -977,47 +977,495 @@ Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterfa
 
 C#: `LobbyDetails`. Released with [EOS_LobbyDetails_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-release).
 
-| Method | SDK |
+### EOSGLobbyDetails.copy_attribute_by_index
+
+```gdscript
+copy_attribute_by_index(options: EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions) -> Dictionary
+```
+
+C#: `LobbyDetails.CopyAttributeByIndex` returns `LobbyDetailsCopyAttributeByIndexResult`.
+
+SDK: [EOS_LobbyDetails_CopyAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-index)
+
+Options: `LobbyDetailsCopyAttributeByIndexOptions` ([EOS_LobbyDetails_CopyAttributeByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `attr_index` | int |  |
+
+Returns:
+
+| Key | Type |
 | --- | --- |
-| `copy_attribute_by_index(attr_index: int) -> Dictionary` | [EOS_LobbyDetails_CopyAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-index) |
-| `copy_attribute_by_key(attr_key: String) -> Dictionary` | [EOS_LobbyDetails_CopyAttributeByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-key) |
-| `copy_info() -> Dictionary` | [EOS_LobbyDetails_CopyInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-info) |
-| `copy_member_attribute_by_index(target_user_id: String, attr_index: int) -> Dictionary` | [EOS_LobbyDetails_CopyMemberAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-index) |
-| `copy_member_attribute_by_key(target_user_id: String, attr_key: String) -> Dictionary` | [EOS_LobbyDetails_CopyMemberAttributeByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-key) |
-| `copy_member_info(target_user_id: String) -> Dictionary` | [EOS_LobbyDetails_CopyMemberInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-info) |
-| `get_attribute_count() -> int` | [EOS_LobbyDetails_GetAttributeCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-attribute-count) |
-| `get_lobby_owner() -> String` | [EOS_LobbyDetails_GetLobbyOwner](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-lobby-owner) |
-| `get_member_attribute_count(target_user_id: String) -> int` | [EOS_LobbyDetails_GetMemberAttributeCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-attribute-count) |
-| `get_member_by_index(member_index: int) -> String` | [EOS_LobbyDetails_GetMemberByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-by-index) |
-| `get_member_count() -> int` | [EOS_LobbyDetails_GetMemberCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-count) |
+| `result_code` | Result |
+| `attribute` | Dictionary (EOS_Lobby_Attribute) |
+
+### EOSGLobbyDetails.copy_attribute_by_key
+
+```gdscript
+copy_attribute_by_key(options: EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions) -> Dictionary
+```
+
+C#: `LobbyDetails.CopyAttributeByKey` returns `LobbyDetailsCopyAttributeByKeyResult`.
+
+SDK: [EOS_LobbyDetails_CopyAttributeByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-key)
+
+Options: `LobbyDetailsCopyAttributeByKeyOptions` ([EOS_LobbyDetails_CopyAttributeByKeyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-key-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `attr_key` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `attribute` | Dictionary (EOS_Lobby_Attribute) |
+
+### EOSGLobbyDetails.copy_info
+
+```gdscript
+copy_info(options: EOS.Lobby.LobbyDetailsCopyInfoOptions = null) -> Dictionary
+```
+
+C#: `LobbyDetails.CopyInfo` returns `LobbyDetailsCopyInfoResult`.
+
+SDK: [EOS_LobbyDetails_CopyInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-info)
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_details_info` | Dictionary (EOS_LobbyDetails_Info) |
+
+### EOSGLobbyDetails.copy_member_attribute_by_index
+
+```gdscript
+copy_member_attribute_by_index(options: EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions) -> Dictionary
+```
+
+C#: `LobbyDetails.CopyMemberAttributeByIndex` returns `LobbyDetailsCopyMemberAttributeByIndexResult`.
+
+SDK: [EOS_LobbyDetails_CopyMemberAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-index)
+
+Options: `LobbyDetailsCopyMemberAttributeByIndexOptions` ([EOS_LobbyDetails_CopyMemberAttributeByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String |  |
+| `attr_index` | int |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `attribute` | Dictionary (EOS_Lobby_Attribute) |
+
+### EOSGLobbyDetails.copy_member_attribute_by_key
+
+```gdscript
+copy_member_attribute_by_key(options: EOS.Lobby.LobbyDetailsCopyMemberAttributeByKeyOptions) -> Dictionary
+```
+
+C#: `LobbyDetails.CopyMemberAttributeByKey` returns `LobbyDetailsCopyMemberAttributeByKeyResult`.
+
+SDK: [EOS_LobbyDetails_CopyMemberAttributeByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-key)
+
+Options: `LobbyDetailsCopyMemberAttributeByKeyOptions` ([EOS_LobbyDetails_CopyMemberAttributeByKeyOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-key-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String |  |
+| `attr_key` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `attribute` | Dictionary (EOS_Lobby_Attribute) |
+
+### EOSGLobbyDetails.copy_member_info
+
+```gdscript
+copy_member_info(options: EOS.Lobby.LobbyDetailsCopyMemberInfoOptions) -> Dictionary
+```
+
+C#: `LobbyDetails.CopyMemberInfo` returns `LobbyDetailsCopyMemberInfoResult`.
+
+SDK: [EOS_LobbyDetails_CopyMemberInfo](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-info)
+
+Options: `LobbyDetailsCopyMemberInfoOptions` ([EOS_LobbyDetails_CopyMemberInfoOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-info-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `lobby_details_member_info` | Dictionary (EOS_LobbyDetails_MemberInfo) |
+
+### EOSGLobbyDetails.get_attribute_count
+
+```gdscript
+get_attribute_count(options: EOS.Lobby.LobbyDetailsGetAttributeCountOptions = null) -> int
+```
+
+C#: `LobbyDetails.GetAttributeCount` returns `long`.
+
+SDK: [EOS_LobbyDetails_GetAttributeCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-attribute-count)
+
+### EOSGLobbyDetails.get_lobby_owner
+
+```gdscript
+get_lobby_owner(options: EOS.Lobby.LobbyDetailsGetLobbyOwnerOptions = null) -> String
+```
+
+C#: `LobbyDetails.GetLobbyOwner` returns `string`.
+
+SDK: [EOS_LobbyDetails_GetLobbyOwner](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-lobby-owner)
+
+### EOSGLobbyDetails.get_member_attribute_count
+
+```gdscript
+get_member_attribute_count(options: EOS.Lobby.LobbyDetailsGetMemberAttributeCountOptions) -> int
+```
+
+C#: `LobbyDetails.GetMemberAttributeCount` returns `long`.
+
+SDK: [EOS_LobbyDetails_GetMemberAttributeCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-attribute-count)
+
+Options: `LobbyDetailsGetMemberAttributeCountOptions` ([EOS_LobbyDetails_GetMemberAttributeCountOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-attribute-count-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String |  |
+
+### EOSGLobbyDetails.get_member_by_index
+
+```gdscript
+get_member_by_index(options: EOS.Lobby.LobbyDetailsGetMemberByIndexOptions) -> String
+```
+
+C#: `LobbyDetails.GetMemberByIndex` returns `string`.
+
+SDK: [EOS_LobbyDetails_GetMemberByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-by-index)
+
+Options: `LobbyDetailsGetMemberByIndexOptions` ([EOS_LobbyDetails_GetMemberByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `member_index` | int |  |
+
+### EOSGLobbyDetails.get_member_count
+
+```gdscript
+get_member_count(options: EOS.Lobby.LobbyDetailsGetMemberCountOptions = null) -> int
+```
+
+C#: `LobbyDetails.GetMemberCount` returns `long`.
+
+SDK: [EOS_LobbyDetails_GetMemberCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-count)
 
 ## EOSGLobbyModification
 
 C#: `LobbyModification`. Released with [EOS_LobbyModification_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-release).
 
-| Method | SDK |
-| --- | --- |
-| `add_attribute(key: String, value: Variant, visibility: LobbyAttributeVisibility) -> Result` | [EOS_LobbyModification_AddAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-add-attribute) |
-| `add_member_attribute(key: String, value: Variant, visibility: LobbyAttributeVisibility) -> Result` | [EOS_LobbyModification_AddMemberAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-add-member-attribute) |
-| `remove_attribute(key: String) -> Result` | [EOS_LobbyModification_RemoveAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-remove-attribute) |
-| `remove_member_attribute(key: String) -> Result` | [EOS_LobbyModification_RemoveMemberAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-remove-member-attribute) |
-| `set_allowed_platform_ids(allowed_platform_ids: Array) -> Result` | [EOS_LobbyModification_SetAllowedPlatformIds](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-allowed-platform-ids) |
-| `set_bucket_id(bucket_id: String) -> Result` | [EOS_LobbyModification_SetBucketId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-bucket-id) |
-| `set_invites_allowed(invites_allowed: bool) -> Result` | [EOS_LobbyModification_SetInvitesAllowed](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-invites-allowed) |
-| `set_max_members(max_members: int) -> Result` | [EOS_LobbyModification_SetMaxMembers](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-max-members) |
-| `set_permission_level(permission_level: LobbyPermissionLevel) -> Result` | [EOS_LobbyModification_SetPermissionLevel](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-permission-level) |
+### EOSGLobbyModification.add_attribute
+
+```gdscript
+add_attribute(options: EOS.Lobby.LobbyModificationAddAttributeOptions) -> Result
+```
+
+C#: `LobbyModification.AddAttribute` returns `Result`.
+
+SDK: [EOS_LobbyModification_AddAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-add-attribute)
+
+Options: `LobbyModificationAddAttributeOptions` ([EOS_LobbyModification_AddAttributeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-attribute-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+| `value` | Variant | matching `value_type` |
+| `value_type` | AttributeType |  |
+| `visibility` | LobbyAttributeVisibility |  |
+
+### EOSGLobbyModification.add_member_attribute
+
+```gdscript
+add_member_attribute(options: EOS.Lobby.LobbyModificationAddMemberAttributeOptions) -> Result
+```
+
+C#: `LobbyModification.AddMemberAttribute` returns `Result`.
+
+SDK: [EOS_LobbyModification_AddMemberAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-add-member-attribute)
+
+Options: `LobbyModificationAddMemberAttributeOptions` ([EOS_LobbyModification_AddMemberAttributeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-member-attribute-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+| `value` | Variant | matching `value_type` |
+| `value_type` | AttributeType |  |
+| `visibility` | LobbyAttributeVisibility |  |
+
+### EOSGLobbyModification.remove_attribute
+
+```gdscript
+remove_attribute(options: EOS.Lobby.LobbyModificationRemoveAttributeOptions) -> Result
+```
+
+C#: `LobbyModification.RemoveAttribute` returns `Result`.
+
+SDK: [EOS_LobbyModification_RemoveAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-remove-attribute)
+
+Options: `LobbyModificationRemoveAttributeOptions` ([EOS_LobbyModification_RemoveAttributeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-attribute-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+
+### EOSGLobbyModification.remove_member_attribute
+
+```gdscript
+remove_member_attribute(options: EOS.Lobby.LobbyModificationRemoveMemberAttributeOptions) -> Result
+```
+
+C#: `LobbyModification.RemoveMemberAttribute` returns `Result`.
+
+SDK: [EOS_LobbyModification_RemoveMemberAttribute](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-remove-member-attribute)
+
+Options: `LobbyModificationRemoveMemberAttributeOptions` ([EOS_LobbyModification_RemoveMemberAttributeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-member-attribute-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+
+### EOSGLobbyModification.set_allowed_platform_ids
+
+```gdscript
+set_allowed_platform_ids(options: EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions) -> Result
+```
+
+C#: `LobbyModification.SetAllowedPlatformIds` returns `Result`.
+
+SDK: [EOS_LobbyModification_SetAllowedPlatformIds](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-allowed-platform-ids)
+
+Options: `LobbyModificationSetAllowedPlatformIdsOptions` ([EOS_LobbyModification_SetAllowedPlatformIdsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-allowed-platform-ids-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `allowed_platform_ids` | Array |  |
+
+### EOSGLobbyModification.set_bucket_id
+
+```gdscript
+set_bucket_id(options: EOS.Lobby.LobbyModificationSetBucketIdOptions) -> Result
+```
+
+C#: `LobbyModification.SetBucketId` returns `Result`.
+
+SDK: [EOS_LobbyModification_SetBucketId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-bucket-id)
+
+Options: `LobbyModificationSetBucketIdOptions` ([EOS_LobbyModification_SetBucketIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-bucket-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `bucket_id` | String |  |
+
+### EOSGLobbyModification.set_invites_allowed
+
+```gdscript
+set_invites_allowed(options: EOS.Lobby.LobbyModificationSetInvitesAllowedOptions) -> Result
+```
+
+C#: `LobbyModification.SetInvitesAllowed` returns `Result`.
+
+SDK: [EOS_LobbyModification_SetInvitesAllowed](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-invites-allowed)
+
+Options: `LobbyModificationSetInvitesAllowedOptions` ([EOS_LobbyModification_SetInvitesAllowedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-invites-allowed-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `invites_allowed` | bool |  |
+
+### EOSGLobbyModification.set_max_members
+
+```gdscript
+set_max_members(options: EOS.Lobby.LobbyModificationSetMaxMembersOptions) -> Result
+```
+
+C#: `LobbyModification.SetMaxMembers` returns `Result`.
+
+SDK: [EOS_LobbyModification_SetMaxMembers](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-max-members)
+
+Options: `LobbyModificationSetMaxMembersOptions` ([EOS_LobbyModification_SetMaxMembersOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-max-members-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `max_members` | int |  |
+
+### EOSGLobbyModification.set_permission_level
+
+```gdscript
+set_permission_level(options: EOS.Lobby.LobbyModificationSetPermissionLevelOptions) -> Result
+```
+
+C#: `LobbyModification.SetPermissionLevel` returns `Result`.
+
+SDK: [EOS_LobbyModification_SetPermissionLevel](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-permission-level)
+
+Options: `LobbyModificationSetPermissionLevelOptions` ([EOS_LobbyModification_SetPermissionLevelOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-permission-level-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `permission_level` | LobbyPermissionLevel |  |
 
 ## EOSGLobbySearch
 
 C#: `LobbySearch`. Released with [EOS_LobbySearch_Release](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-release).
 
-| Method | SDK |
+### EOSGLobbySearch.copy_search_result_by_index
+
+```gdscript
+copy_search_result_by_index(options: EOS.Lobby.LobbySearchCopySearchResultByIndexOptions) -> Dictionary
+```
+
+C#: `LobbySearch.CopySearchResultByIndex` returns `LobbySearchCopySearchResultByIndexResult`.
+
+SDK: [EOS_LobbySearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index)
+
+Options: `LobbySearchCopySearchResultByIndexOptions` ([EOS_LobbySearch_CopySearchResultByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `lobby_index` | int |  |
+
+Returns:
+
+| Key | Type |
 | --- | --- |
-| `copy_search_result_by_index(lobby_index: int) -> Dictionary` | [EOS_LobbySearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index) |
-| `find(local_user_id: String) -> EOSGRequest` | [EOS_LobbySearch_Find](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-find) |
-| `get_search_result_count() -> int` | [EOS_LobbySearch_GetSearchResultCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-get-search-result-count) |
-| `remove_parameter(key: String, comparison_op: ComparisonOp) -> Result` | [EOS_LobbySearch_RemoveParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-remove-parameter) |
-| `set_lobby_id(lobby_id: String) -> Result` | [EOS_LobbySearch_SetLobbyId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-lobby-id) |
-| `set_max_results(max_results: int) -> Result` | [EOS_LobbySearch_SetMaxResults](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-max-results) |
-| `set_parameter(key: String, value: Variant, comparison_op: ComparisonOp) -> Result` | [EOS_LobbySearch_SetParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-parameter) |
-| `set_target_user_id(target_user_id: String) -> Result` | [EOS_LobbySearch_SetTargetUserId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-target-user-id) |
+| `result_code` | Result |
+| `lobby_details` | EOSGLobbyDetails |
+
+### EOSGLobbySearch.find
+
+```gdscript
+find(options: EOS.Lobby.LobbySearchFindOptions) -> EOSGRequest
+```
+
+C#: `LobbySearch.Find` returns `Request<LobbySearchFindResult>`.
+
+SDK: [EOS_LobbySearch_Find](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-find)
+
+Options: `LobbySearchFindOptions` ([EOS_LobbySearch_FindOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-find-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+
+Completes with:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+
+### EOSGLobbySearch.get_search_result_count
+
+```gdscript
+get_search_result_count(options: EOS.Lobby.LobbySearchGetSearchResultCountOptions = null) -> int
+```
+
+C#: `LobbySearch.GetSearchResultCount` returns `long`.
+
+SDK: [EOS_LobbySearch_GetSearchResultCount](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-get-search-result-count)
+
+### EOSGLobbySearch.remove_parameter
+
+```gdscript
+remove_parameter(options: EOS.Lobby.LobbySearchRemoveParameterOptions) -> Result
+```
+
+C#: `LobbySearch.RemoveParameter` returns `Result`.
+
+SDK: [EOS_LobbySearch_RemoveParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-remove-parameter)
+
+Options: `LobbySearchRemoveParameterOptions` ([EOS_LobbySearch_RemoveParameterOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-remove-parameter-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+| `comparison_op` | ComparisonOp |  |
+
+### EOSGLobbySearch.set_lobby_id
+
+```gdscript
+set_lobby_id(options: EOS.Lobby.LobbySearchSetLobbyIdOptions) -> Result
+```
+
+C#: `LobbySearch.SetLobbyId` returns `Result`.
+
+SDK: [EOS_LobbySearch_SetLobbyId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-lobby-id)
+
+Options: `LobbySearchSetLobbyIdOptions` ([EOS_LobbySearch_SetLobbyIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-lobby-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `lobby_id` | String |  |
+
+### EOSGLobbySearch.set_max_results
+
+```gdscript
+set_max_results(options: EOS.Lobby.LobbySearchSetMaxResultsOptions) -> Result
+```
+
+C#: `LobbySearch.SetMaxResults` returns `Result`.
+
+SDK: [EOS_LobbySearch_SetMaxResults](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-max-results)
+
+Options: `LobbySearchSetMaxResultsOptions` ([EOS_LobbySearch_SetMaxResultsOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-max-results-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `max_results` | int |  |
+
+### EOSGLobbySearch.set_parameter
+
+```gdscript
+set_parameter(options: EOS.Lobby.LobbySearchSetParameterOptions) -> Result
+```
+
+C#: `LobbySearch.SetParameter` returns `Result`.
+
+SDK: [EOS_LobbySearch_SetParameter](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-parameter)
+
+Options: `LobbySearchSetParameterOptions` ([EOS_LobbySearch_SetParameterOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-parameter-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | String |  |
+| `value` | Variant | matching `value_type` |
+| `value_type` | AttributeType |  |
+| `comparison_op` | ComparisonOp |  |
+
+### EOSGLobbySearch.set_target_user_id
+
+```gdscript
+set_target_user_id(options: EOS.Lobby.LobbySearchSetTargetUserIdOptions) -> Result
+```
+
+C#: `LobbySearch.SetTargetUserId` returns `Result`.
+
+SDK: [EOS_LobbySearch_SetTargetUserId](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-target-user-id)
+
+Options: `LobbySearchSetTargetUserIdOptions` ([EOS_LobbySearch_SetTargetUserIdOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-target-user-id-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `target_user_id` | String |  |

@@ -1,6 +1,9 @@
 name = "Widgets"
 enums = ["EOS_EWidgetShape"]
 
+[shared_enums]
+AttributeType = "EOS_EWidgetAttributeType"
+
 [functions]
 AddNotifyWidgetChanged = {}
 AddNotifyWidgetDeleted = { platform = true, callback_skip = ["Report"] }
@@ -16,4 +19,5 @@ RemoveNotifyWidgetDeleted = {}
 [handles.EOS_HWidgetDetails.functions]
 AddParts = {}
 GetPartCount = {}
+SetAttribute = {}
 SetLabel = {}

@@ -4,17 +4,18 @@
 using namespace godot;
 
 void EOSGTransaction::_bind_methods() {
-    ClassDB::bind_method(D_METHOD("copy_entitlement_by_index", "entitlement_index"), &EOSGTransaction::copy_entitlement_by_index);
-    ClassDB::bind_method(D_METHOD("get_entitlements_count"), &EOSGTransaction::get_entitlements_count);
+    ClassDB::bind_method(D_METHOD("copy_entitlement_by_index", "options"), &EOSGTransaction::copy_entitlement_by_index);
+    ClassDB::bind_method(D_METHOD("get_entitlements_count", "options"), &EOSGTransaction::get_entitlements_count, DEFVAL(Variant()));
     ClassDB::bind_method(D_METHOD("get_transaction_id"), &EOSGTransaction::get_transaction_id);
 }
 
-Dictionary EOSGTransaction::copy_entitlement_by_index(int p_entitlement_index) {
+Dictionary EOSGTransaction::copy_entitlement_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     EOS_Ecom_Transaction_CopyEntitlementByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_TRANSACTION_COPYENTITLEMENTBYINDEX_API_LATEST;
-    options.EntitlementIndex = static_cast<uint32_t>(static_cast<int>(p_entitlement_index));
+    options.EntitlementIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("entitlement_index")));
 
     EOS_Ecom_Entitlement *outEntitlement = nullptr;
     EOS_EResult res = EOS_Ecom_Transaction_CopyEntitlementByIndex(m_internal, &options, &outEntitlement);
@@ -25,7 +26,7 @@ Dictionary EOSGTransaction::copy_entitlement_by_index(int p_entitlement_index) {
     return ret;
 }
 
-int EOSGTransaction::get_entitlements_count() {
+int EOSGTransaction::get_entitlements_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(m_internal, 0);
     EOS_Ecom_Transaction_GetEntitlementsCountOptions options;
     memset(&options, 0, sizeof(options));

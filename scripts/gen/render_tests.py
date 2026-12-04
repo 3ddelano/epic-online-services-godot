@@ -1,7 +1,5 @@
 import json
 
-from kinds import kind
-
 
 FREE_TYPES = {"string": "String", "result": "int", "count": "int", "bool": "bool", "id": "String", "buffer": "Dictionary", "id_result": "Dictionary"}
 
@@ -28,11 +26,6 @@ def expected(function):
     return {"void": None}
 
 
-def _param_kind(param):
-    declaration = kind(param.type).declaration(param)
-    return declaration.removeprefix("const ").removesuffix(" &").strip()
-
-
 def _arg_kind(arg):
     return "int" if arg.type in ("int32", "uint32", "enum") else "String"
 
@@ -53,9 +46,13 @@ def render(ifaces):
             cases.append(case)
         for handle in iface.handles:
             for function in handle.functions:
-                args = [_arg_kind(a) for a in function.args] if function.args is not None else [_param_kind(p) for p in function.params]
-                cases.append({"binding": f"{handle.wrapper}.{function.godot_name}", "handle": handle.wrapper, "method": function.godot_name,
-                              "args": args, "expected": expected(function)})
+                case = {"binding": f"{handle.wrapper}.{function.godot_name}", "handle": handle.wrapper, "method": function.godot_name}
+                if function.args is not None:
+                    case["args"] = [_arg_kind(a) for a in function.args]
+                else:
+                    case["options"] = [iface.name, function.options_class]
+                    case["args"] = []
+                cases.append({**case, "expected": expected(function)})
     return json.dumps({"cases": sorted(cases, key=lambda c: c["binding"])}, indent=1) + "\n"
 
 

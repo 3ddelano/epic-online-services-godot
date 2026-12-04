@@ -8,6 +8,7 @@ enums = [
 ]
 
 [shared_enums]
+AttributeType = "EOS_ESessionAttributeType"
 ComparisonOp = "EOS_EOnlineComparisonOp"
 
 [functions]

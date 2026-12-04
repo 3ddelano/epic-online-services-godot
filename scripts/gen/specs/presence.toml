@@ -1,5 +1,5 @@
 name = "Presence"
-enums = ["EOS_Presence_EStatus"]
+enums = ["EOS_EPresenceModificationTemplateType", "EOS_Presence_EStatus"]
 
 [functions]
 AddNotifyOnPresenceChanged = { platform = true }

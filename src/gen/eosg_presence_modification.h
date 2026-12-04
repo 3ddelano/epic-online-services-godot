@@ -16,13 +16,13 @@ protected:
     static void _bind_methods();
 
 public:
-    int delete_data(const Array &p_records);
-    int set_data(const Dictionary &p_records);
-    int set_join_info(const String &p_join_info);
-    int set_raw_rich_text(const String &p_rich_text);
-    int set_status(int p_status);
-    int set_template_data(const String &p_key, const Variant &p_value);
-    int set_template_id(const String &p_template_id);
+    int delete_data(Ref<RefCounted> options);
+    int set_data(Ref<RefCounted> options);
+    int set_join_info(Ref<RefCounted> options);
+    int set_raw_rich_text(Ref<RefCounted> options);
+    int set_status(Ref<RefCounted> options);
+    int set_template_data(Ref<RefCounted> options);
+    int set_template_id(Ref<RefCounted> options);
 
     ~EOSGPresenceModification() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {

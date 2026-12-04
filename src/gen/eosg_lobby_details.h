@@ -16,17 +16,17 @@ protected:
     static void _bind_methods();
 
 public:
-    Dictionary copy_attribute_by_index(int p_attr_index);
-    Dictionary copy_attribute_by_key(const String &p_attr_key);
-    Dictionary copy_info();
-    Dictionary copy_member_attribute_by_index(const String &p_target_user_id, int p_attr_index);
-    Dictionary copy_member_attribute_by_key(const String &p_target_user_id, const String &p_attr_key);
-    Dictionary copy_member_info(const String &p_target_user_id);
-    int get_attribute_count();
-    String get_lobby_owner();
-    int get_member_attribute_count(const String &p_target_user_id);
-    String get_member_by_index(int p_member_index);
-    int get_member_count();
+    Dictionary copy_attribute_by_index(Ref<RefCounted> options);
+    Dictionary copy_attribute_by_key(Ref<RefCounted> options);
+    Dictionary copy_info(Ref<RefCounted> options);
+    Dictionary copy_member_attribute_by_index(Ref<RefCounted> options);
+    Dictionary copy_member_attribute_by_key(Ref<RefCounted> options);
+    Dictionary copy_member_info(Ref<RefCounted> options);
+    int get_attribute_count(Ref<RefCounted> options);
+    String get_lobby_owner(Ref<RefCounted> options);
+    int get_member_attribute_count(Ref<RefCounted> options);
+    String get_member_by_index(Ref<RefCounted> options);
+    int get_member_count(Ref<RefCounted> options);
 
     ~EOSGLobbyDetails() {
         if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {
