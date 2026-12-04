@@ -24,12 +24,12 @@ Scripts in the shipped addon and the sample don't form reference loops through v
 - A script doesn't read or write its own static variables by name, and doesn't use its own `class_name` in an expression. `HLog.log_level` is a static property whose getter and setter store the level in `Engine` metadata, so `HLog.log_level = HLog.LogLevel.INFO` keeps working. `Palette` keeps its static colors, and `use()` sets them through the script object it gets from `new().get_script()`, which is not a compiled-in constant. `Snippets` is an instance with a per-page cache instead of static state.
 - An inner class doesn't name its outer class. `HEOSLogger` reads the outer constants (`LogLevel`, the metadata key), which are plain values, and uses `LogLevel.find_key()` for the level name.
 
-Type annotations count as naming a script too. Two loops were made only of them, and each is broken on the side that is cheaper to untype:
+Type annotations count as naming a script too. Two loops were made only of them:
 
-- `Mission` and `MissionPage`: `Mission.page` is untyped. Missions call only `update_flow()`, `add_step()` and `add_extra()` on it.
-- `HLobby` and `HLobbyMember`: `HLobby` keeps its typed `members` and member getters, and `HLobbyMember` doesn't name `HLobby`. It holds its lobby as a `BaseClass`, and `get_lobby()` returns `BaseClass`, which callers can cast with `as HLobby`.
+- `Mission` and `MissionPage`: broken on the cheaper side, `Mission.page` is untyped. Missions call only `update_flow()`, `add_step()` and `add_extra()` on it.
+- `HLobby` and `HLobbyMember` keep their loop of type annotations: `HLobby.members` is `Array[HLobbyMember]` and `HLobbyMember.get_lobby()` returns `HLobby`. Typed access to a member's lobby is worth more to users of the high-level API than the risk, and this loop has not leaked on Godot 4.7.2 in the game, the editor, or a run that loads `hlobbymember.gd` first. A `preload` of the other script would form the same loop, so it is no way around it.
 
-No loop stays in the addon or the sample.
+No other loop stays in the addon or the sample.
 
 ## Consequences
 
