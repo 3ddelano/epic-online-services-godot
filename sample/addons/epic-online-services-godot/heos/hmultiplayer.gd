@@ -9,7 +9,7 @@ signal hosted
 ## Emitted when [method join_async] or [method quick_join_async] connected to a host.
 signal joined
 
-## Emitted when [method join_async] or [method quick_join_async] could not connect to a host. [member last_result] tells why.
+## Emitted when [method join_async] or [method quick_join_async] returns [code]false[/code]: it could not connect to a host or host a game, was called while a game runs, or was cancelled by [method leave_async]. [member last_result] tells why.
 signal join_failed
 
 ## Emitted when another player is connected and has introduced itself, so [method get_peer_display_name] and [method get_peer_user_id] already work for [param peer_id].
@@ -18,10 +18,11 @@ signal peer_joined(peer_id: int)
 ## Emitted when a player that emitted [signal peer_joined] disconnects, and for every remaining player when the game ends. [method get_peer_display_name] and [method get_peer_user_id] still work for [param peer_id] while it is emitted.
 signal peer_left(peer_id: int)
 
-## Emitted once when the game ends, with the [enum EndReason], right after the connection closes and before the lobby is left.
+## Emitted once when a game that emitted [signal hosted] or [signal joined] ends, with the [enum EndReason], right after the connection closes and before the lobby is left.
 signal ended(reason: EndReason)
 
 signal _connection_settled(success: bool)
+signal _start_finished
 
 #endregion
 
@@ -114,6 +115,7 @@ var _hosting: bool = false
 var _local_id: int = 0
 var _connecting: bool = false
 var _starting: bool = false
+var _cancelled: bool = false
 var _ending: bool = false
 
 #endregion
@@ -139,11 +141,12 @@ func _ready() -> void:
 ## - [code]attributes[/code]: [Dictionary] of lobby attributes, EOS only[br]
 ## Returns [code]true[/code] and emits [signal hosted] when the game is hosted.
 func host_async(settings: Dictionary = {}) -> bool:
-	if not _can_start("HMultiplayer.host_async"):
+	var operation: String = "HMultiplayer.host_async"
+	if not _can_start(operation):
 		return false
 	_starting = true
-	var success: bool = await _host(settings, "HMultiplayer.host_async")
-	_starting = false
+	var success: bool = await _host(settings, operation)
+	_finish_start(success, false)
 	return success
 
 
@@ -152,35 +155,48 @@ func host_async(settings: Dictionary = {}) -> bool:
 ## On EOS [param target] is an [HLobby] (e.g. from [method HLobbies.search_by_bucket_id_async]) or a lobby id [String]. It joins the lobby and connects to its owner over P2P.[br]
 ## Returns [code]true[/code] and emits [signal joined] when connected, otherwise emits [signal join_failed].
 func join_async(target: Variant = null) -> bool:
-	if not _can_start("HMultiplayer.join_async"):
+	var operation: String = "HMultiplayer.join_async"
+	if not _can_start(operation):
+		join_failed.emit()
 		return false
 	_starting = true
-	var success: bool = await _join(target, "HMultiplayer.join_async")
-	_starting = false
+	var success: bool = await _join(target, operation)
+	_finish_start(success, true)
 	return success
 
 
 ## Join any game with free slots, or host one when there is none.[br]
 ## On ENet it hosts when the port is free and otherwise joins [code]127.0.0.1[/code], so two local instances find each other.[br]
 ## On EOS it searches the bucket for lobbies with free slots whose attributes equal [code]settings.attributes[/code], joins the first that works, and hosts when none does. Two players that call it at the same moment can both end up hosting.[br]
-## [param settings] takes the same keys as [method host_async]. Returns [code]true[/code] when hosting or connected.
+## [param settings] takes the same keys as [method host_async]. Returns [code]true[/code] and emits [signal hosted] or [signal joined] when hosting or connected, otherwise emits [signal join_failed].
 func quick_join_async(settings: Dictionary = {}) -> bool:
-	if not _can_start("HMultiplayer.quick_join_async"):
+	var operation: String = "HMultiplayer.quick_join_async"
+	if not _can_start(operation):
+		join_failed.emit()
 		return false
 	_starting = true
-	var success: bool = await _quick_join(settings)
-	_starting = false
+	var success: bool = await _quick_join(settings, operation)
+	_finish_start(success, true)
 	return success
 
 
 ## Leave the game. Closes the connection and emits [signal ended] with [constant EndReason.LEFT], then destroys the host's lobby or leaves a client's.[br]
-## Returns [code]true[/code] when there was a game and its lobby call (if any) worked.
+## Called while [method host_async], [method join_async] or [method quick_join_async] runs, it cancels that call, which returns [code]false[/code] with [constant EOS.Result.Canceled] in [member last_result] (and emits [signal join_failed] for a join), and [signal ended] is not emitted.[br]
+## Returns [code]true[/code] when there was a game or call to stop and its lobby call (if any) worked.
 func leave_async() -> bool:
+	var operation: String = "HMultiplayer.leave_async"
+	if _starting:
+		_cancelled = true
+		_on_connection_failed()
+		if _starting:
+			await _start_finished
+		if not is_active():
+			return HUtil._report_result(self, operation, EOS.Result.Success)
 	if not is_active() or _ending:
-		return _fail("HMultiplayer.leave_async", EOS.Result.InvalidState)
+		return _fail(operation, EOS.Result.InvalidState)
 	var was_host: bool = is_host()
 	var left_lobby: HLobby = _stop(EndReason.LEFT)
-	return HUtil._report_result(self, "HMultiplayer.leave_async", await _close_lobby_async(left_lobby, was_host))
+	return HUtil._report_result(self, operation, await _close_lobby_async(left_lobby, was_host))
 
 
 ## Returns whether a game is hosted or joined.
@@ -255,46 +271,49 @@ func _can_start(operation: String) -> bool:
 	return true
 
 
-func _host(settings: Dictionary, operation: String) -> bool:
-	var success: bool
-	if transport == Transport.ENET:
-		success = _host_enet(settings, operation)
-	else:
-		success = await _host_eos(settings, operation)
-	if success:
+func _finish_start(success: bool, is_join: bool) -> void:
+	_starting = false
+	_cancelled = false
+	if success and _hosting:
 		hosted.emit()
-	return success
+	elif success:
+		joined.emit()
+	elif is_join:
+		join_failed.emit()
+	_start_finished.emit()
+
+
+func _host(settings: Dictionary, operation: String) -> bool:
+	if transport == Transport.ENET:
+		return _host_enet(settings, operation)
+	return await _host_eos(settings, operation)
 
 
 func _join(target: Variant, operation: String) -> bool:
-	var success: bool
 	if transport == Transport.ENET:
-		success = await _join_enet(target, operation)
-	else:
-		success = await _join_eos(target, operation)
-	if success:
-		joined.emit()
-	else:
-		join_failed.emit()
-	return success
+		return await _join_enet(target, operation)
+	return await _join_eos(target, operation)
 
 
-func _quick_join(settings: Dictionary) -> bool:
-	var operation: String = "HMultiplayer.quick_join_async"
+func _quick_join(settings: Dictionary, operation: String) -> bool:
 	if transport == Transport.ENET:
 		var port: int = int(settings.get("port", enet_port))
 		if _is_port_free(port) and _host_enet(settings, operation, false):
-			hosted.emit()
 			return true
 		return await _join("127.0.0.1:%d" % port, operation)
 
-	var lobbies: Array[HLobby] = await _find_lobbies_eos(settings, operation)
-	if last_result != EOS.Result.Success:
-		return false
-	for found: HLobby in lobbies:
-		if await _join_eos(found, operation, false):
-			joined.emit()
+	var found: Dictionary = await HLobbies._try_search_by_attribute_async(_search_filters(settings))
+	if found.result_code != EOS.Result.Success:
+		return _fail(operation, found.result_code)
+	for candidate: HLobby in found.lobbies:
+		if _cancelled:
+			break
+		if candidate.available_slots <= 0 or candidate.is_owner():
+			continue
+		if await _join_eos(candidate, operation, false):
 			return true
+	if _cancelled:
+		return _fail(operation, EOS.Result.Canceled)
 	return await _host(settings, operation)
 
 
@@ -337,17 +356,20 @@ func _is_port_free(port: int) -> bool:
 
 
 func _host_eos(settings: Dictionary, operation: String) -> bool:
-	var new_lobby: HLobby = await HLobbies._create_lobby_async({
+	var created: Dictionary = await HLobbies._try_create_lobby_async({
 		bucket_id = str(settings.get("bucket", DEFAULT_BUCKET)),
 		max_members = int(settings.get("max_players", DEFAULT_MAX_PLAYERS)),
 		permission_level = EOS.Lobby.LobbyPermissionLevel.PublicAdvertised,
 		presence_enabled = false,
 		allow_host_migration = false,
 		attributes = settings.get("attributes", {}),
-	}, operation)
-	if new_lobby == null:
-		last_result = HLobbies.last_result
-		return false
+	})
+	if created.result_code != EOS.Result.Success:
+		return _fail(operation, created.result_code)
+	var new_lobby: HLobby = created.lobby
+	if _cancelled:
+		await new_lobby._destroy_async()
+		return _fail(operation, EOS.Result.Canceled)
 
 	var peer: EOSGMultiplayerPeer = EOSGMultiplayerPeer.new()
 	var err: int = peer.create_server(eos_socket_name)
@@ -366,13 +388,14 @@ func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
 	if target is HLobby:
 		found = target
 	elif target is String and target != "":
-		var results: Array[HLobby] = await HLobbies._search_by_lobby_id_async(target, operation)
-		if HLobbies.last_result != EOS.Result.Success:
-			last_result = HLobbies.last_result
-			return false
-		if results.is_empty():
+		var search: Dictionary = await HLobbies._try_search_by_lobby_id_async(target)
+		if search.result_code != EOS.Result.Success:
+			return _fail(operation, search.result_code, report)
+		if _cancelled:
+			return _fail(operation, EOS.Result.Canceled, report)
+		if search.lobbies.is_empty():
 			return _fail(operation, EOS.Result.NotFound, report)
-		found = results[0]
+		found = search.lobbies[0]
 	if found == null or found._lobby_details == null:
 		return _fail(operation, EOS.Result.InvalidParameters, report)
 
@@ -386,6 +409,8 @@ func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
 	var init_result: EOS.Result = joined_lobby._init_from_id(ret.lobby_id)
 	if init_result == EOS.Result.Success and (joined_lobby.owner_product_user_id == "" or joined_lobby.is_owner()):
 		init_result = EOS.Result.InvalidState
+	if init_result == EOS.Result.Success and _cancelled:
+		init_result = EOS.Result.Canceled
 	if init_result != EOS.Result.Success:
 		if joined_lobby.is_valid():
 			await joined_lobby._leave_async()
@@ -407,18 +432,12 @@ func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
 	return await _await_connection(operation, EOS.Result.TimedOut, report)
 
 
-func _find_lobbies_eos(settings: Dictionary, operation: String) -> Array[HLobby]:
-	var ret: Array[HLobby] = []
+func _search_filters(settings: Dictionary) -> Array:
 	var filters: Array = [{key = EOS.Lobby.SEARCH_BUCKET_ID, value = str(settings.get("bucket", DEFAULT_BUCKET))}]
 	var attributes: Dictionary = settings.get("attributes", {})
 	for key: String in attributes:
 		filters.append({key = key, value = attributes[key]})
-	var results: Array[HLobby] = await HLobbies._search_by_attribute_async(filters, operation)
-	last_result = HLobbies.last_result
-	for found: HLobby in results:
-		if found.available_slots > 0 and not found.is_owner():
-			ret.append(found)
-	return ret
+	return filters
 
 
 func _await_connection(operation: String, timeout_result: EOS.Result, report: bool) -> bool:
@@ -436,7 +455,7 @@ func _await_connection(operation: String, timeout_result: EOS.Result, report: bo
 		lobby = null
 		if failed_lobby:
 			await failed_lobby._leave_async()
-	return _fail(operation, timeout_result, report)
+	return _fail(operation, EOS.Result.Canceled if _cancelled else timeout_result, report)
 
 
 func _start_peer(peer: MultiplayerPeer, hosting: bool) -> void:
@@ -587,7 +606,10 @@ func _on_connect_timeout() -> void:
 
 
 func _on_server_disconnected() -> void:
-	_end(EndReason.HOST_LEFT)
+	if _connecting:
+		_on_connection_failed()
+	else:
+		_end(EndReason.HOST_LEFT)
 
 
 func _on_lobby_member_status_received(data: Dictionary) -> void:
