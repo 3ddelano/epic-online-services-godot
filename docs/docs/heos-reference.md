@@ -22,6 +22,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | [HPresence](./heos/hpresence.md) | Autoload that sets the local user's presence (status, rich text and custom data) and reads the presence of their friends. Needs an Epic account login. |
 | [HStorage](./heos/hstorage.md) | Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files. |
 | [HMultiplayer](./heos/hmultiplayer.md) | Autoload that hosts, joins and leaves multiplayer games with the same calls over Godot's ENet or over EOS P2P (an EOS lobby and `EOSGMultiplayerPeer`), picked by the `eosg/multiplayer/transport` Project Setting. |
+| [HEcom](./heos/hecom.md) | Autoload that checks what the local user owns in the Epic Games Store, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login. |
 
 ## Classes
 
@@ -29,6 +30,7 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | --- | --- |
 | [HAchievementData](./heos/hachievementdata.md) | Achievement data from Epic Online Services |
 | [HCredentials](./heos/hcredentials.md) | Credentials required by Epic Online Services. Get these values from the [Dev Portal](https://dev.epicgames.com/portal/en-US/).<br /> [`HPlatform.setup_eos_async()`](./heos/hplatform.md#setup_eos_async) reads them from the `eosg/credentials/*` Project Settings when no [`HCredentials`](./heos/hcredentials.md) is passed. See [`from_project_settings()`](./heos/hcredentials.md#from_project_settings) |
+| [HEntitlement](./heos/hentitlement.md) | An entitlement the local user owns, returned by [`HEcom.get_entitlements_async()`](./heos/hecom.md#get_entitlements_async) |
 | [HExternalAccount](./heos/hexternalaccount.md) | An external account linked to a product user, returned by `HAuth` |
 | [HLeaderboard](./heos/hleaderboard.md) | A leaderboard definition, returned by `HLeaderboards.get_leaderboard_definitions_async` |
 | [HLeaderboardRecord](./heos/hleaderboardrecord.md) | A player's ranked record on a leaderboard, returned by `HLeaderboards` |

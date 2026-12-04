@@ -1,6 +1,6 @@
 ---
 title: HP2PPacketQueueInfo
-sidebar_position: 23
+sidebar_position: 25
 ---
 
 # HP2PPacketQueueInfo
