@@ -3674,6 +3674,7 @@ var heos/hmultiplayer.gd.join_timeout: float
 var heos/hmultiplayer.gd.last_result: EOS.Result
 var heos/hmultiplayer.gd.lobby: HLobby
 var heos/hmultiplayer.gd.quick_join_max_attempts: int
+var heos/hmultiplayer.gd.quick_join_recheck_time: float
 var heos/hmultiplayer.gd.quick_join_timeout: float
 var heos/hmultiplayer.gd.transport: res://addons/epic-online-services-godot/heos/hmultiplayer.gd.Transport
 var heos/hp2p.gd.last_result: EOS.Result

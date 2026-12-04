@@ -74,6 +74,8 @@ const DEFAULT_MAX_PLAYERS: int = 4
 
 const _MAX_NAME_LENGTH: int = 64
 const _QUIT_LEAVE_TIMEOUT: float = 2.0
+const _RECHECK_INTERVAL: float = 1.0
+const _RECHECK_JOIN_TIMEOUT: float = 5.0
 
 #endregion
 
@@ -97,6 +99,9 @@ var quick_join_max_attempts: int = 3
 
 ## EOS only: seconds [method quick_join_async] spends searching and trying lobbies before it hosts. Each try waits at most [member join_timeout] seconds, and less when this time is almost up.
 var quick_join_timeout: float = 15.0
+
+## EOS only: the most seconds [method quick_join_async] keeps searching after it hosted, to find a player who hosted at the same moment. Of two such players, the one whose product user id sorts higher leaves its lobby and joins the other's. It stops early when another player joins, or one search after its own lobby shows up in the results. [code]0[/code] turns this off, so [method quick_join_async] returns right after hosting.
+var quick_join_recheck_time: float = 10.0
 
 ## The local player's name shown to other players by [method get_peer_display_name]. When empty, it is [member HAuth.display_name] on EOS and [code]Player <peer id>[/code] otherwise.
 var display_name: String = ""
@@ -179,7 +184,7 @@ func join_async(target: Variant = null) -> bool:
 
 ## Join any game with free slots, or host one when there is none.[br]
 ## On ENet it hosts when the port is free and otherwise joins [code]127.0.0.1[/code], so two local instances find each other.[br]
-## On EOS it searches the bucket for lobbies with free slots whose attributes equal [code]settings.attributes[/code], joins the first that works, and hosts when none does. It tries at most [member quick_join_max_attempts] lobbies within [member quick_join_timeout] seconds. Two players that call it at the same moment can both end up hosting.[br]
+## On EOS it searches the bucket for lobbies with free slots whose attributes equal [code]settings.attributes[/code], joins the first that works, and hosts when none does. It tries at most [member quick_join_max_attempts] lobbies within [member quick_join_timeout] seconds. After hosting it searches again for up to [member quick_join_recheck_time] seconds, so two players that call it at the same moment end up in one game: the one whose product user id sorts higher joins the other's lobby.[br]
 ## [param settings] takes the same keys as [method host_async]. Returns [code]true[/code] and emits [signal hosted] or [signal joined] when hosting or connected, otherwise emits [signal join_failed].
 func quick_join_async(settings: Dictionary = {}) -> bool:
 	var operation: String = "HMultiplayer.quick_join_async"
@@ -293,7 +298,17 @@ func _finish_start(success: bool, is_join: bool) -> void:
 		joined.emit()
 	elif is_join:
 		join_failed.emit()
+	if success:
+		_emit_held_peer_joined()
 	_start_finished.emit()
+
+
+func _emit_held_peer_joined() -> void:
+	for peer_id: int in _peers.keys():
+		var info: Dictionary = _peers[peer_id]
+		if info.has("display_name") and not info.joined:
+			info.joined = true
+			peer_joined.emit(peer_id)
 
 
 func _host(settings: Dictionary, operation: String) -> bool:
@@ -320,6 +335,9 @@ func _quick_join(settings: Dictionary, operation: String) -> bool:
 	if found.result_code != EOS.Result.Success:
 		return _fail(operation, found.result_code)
 	var attempts: int = 0
+	var known_lobby_ids: Array[String] = []
+	for candidate: HLobby in found.lobbies:
+		known_lobby_ids.append(candidate.lobby_id)
 	for candidate: HLobby in found.lobbies:
 		var seconds_left: float = (deadline - Time.get_ticks_msec()) / 1000.0
 		if _cancelled or attempts >= quick_join_max_attempts or seconds_left <= 0.0:
@@ -331,7 +349,74 @@ func _quick_join(settings: Dictionary, operation: String) -> bool:
 			return true
 	if _cancelled:
 		return _fail(operation, EOS.Result.Canceled)
-	return await _host(settings, operation)
+	if not await _host(settings, operation):
+		return false
+	return await _recheck_after_hosting(settings, operation, known_lobby_ids)
+
+
+func _recheck_after_hosting(settings: Dictionary, operation: String, known_lobby_ids: Array[String]) -> bool:
+	var deadline: int = Time.get_ticks_msec() + int(quick_join_recheck_time * 1000.0)
+	var seen_own_lobby: bool = false
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().create_timer(_RECHECK_INTERVAL).timeout
+		if _cancelled or not is_host():
+			break
+		if _has_other_players():
+			return true
+		var found: Dictionary = await HLobbies._try_search_by_attribute_async(_search_filters(settings))
+		if _cancelled or not is_host():
+			break
+		if _has_other_players():
+			return true
+		if found.result_code != EOS.Result.Success:
+			continue
+		var winner: HLobby = _tie_break_winner(found.lobbies, known_lobby_ids)
+		if winner == null:
+			if seen_own_lobby:
+				break
+			seen_own_lobby = _has_lobby(found.lobbies, _lobby_id)
+			continue
+		_log.debug("Another player hosted at the same time, joining lobby %s" % winner.lobby_id)
+		await _abandon_start()
+		if await _join_eos(winner, operation, false, minf(join_timeout, _RECHECK_JOIN_TIMEOUT)):
+			return true
+		if _cancelled:
+			return _fail(operation, EOS.Result.Canceled)
+		return await _host(settings, operation)
+	if is_host() and not _cancelled:
+		return true
+	await _abandon_start()
+	return _fail(operation, EOS.Result.Canceled if _cancelled else EOS.Result.NoConnection)
+
+
+func _has_lobby(lobbies: Array, lobby_id: String) -> bool:
+	for candidate: HLobby in lobbies:
+		if candidate.lobby_id == lobby_id:
+			return true
+	return false
+
+
+func _has_other_players() -> bool:
+	return not _peers.is_empty() or (lobby != null and lobby.members.size() > 1)
+
+
+func _tie_break_winner(lobbies: Array, known_lobby_ids: Array[String]) -> HLobby:
+	var winner: HLobby = null
+	for candidate: HLobby in lobbies:
+		var owner_id: String = candidate.owner_product_user_id
+		if candidate.lobby_id == _lobby_id or candidate.lobby_id in known_lobby_ids or candidate.available_slots <= 0 or owner_id == "" or owner_id >= HAuth.product_user_id:
+			continue
+		if winner == null or owner_id < winner.owner_product_user_id:
+			winner = candidate
+	return winner
+
+
+func _abandon_start() -> void:
+	var was_host: bool = is_host()
+	var own_lobby: HLobby = lobby
+	_close_peer()
+	lobby = null
+	await _close_lobby_async(own_lobby, was_host)
 
 
 func _host_enet(settings: Dictionary, operation: String, report: bool = true) -> bool:
@@ -525,6 +610,9 @@ func _use_lobby(p_lobby: HLobby) -> void:
 func _end(reason: EndReason) -> void:
 	if _ending or not is_active():
 		return
+	if _starting:
+		await _abandon_start()
+		return
 	var was_host: bool = is_host()
 	var left_lobby: HLobby = _stop(reason)
 	await _close_lobby_async(left_lobby, was_host)
@@ -588,7 +676,7 @@ func _introduce(p_display_name: String, p_user_id: String) -> void:
 	info.display_name = p_display_name.strip_edges().left(_MAX_NAME_LENGTH)
 	info.user_id = p_user_id.left(_MAX_NAME_LENGTH)
 	_peers[peer_id] = info
-	if not info.joined:
+	if not info.joined and not _starting:
 		info.joined = true
 		_log.debug("Peer joined: %d" % peer_id)
 		peer_joined.emit(peer_id)
