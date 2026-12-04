@@ -4,6 +4,7 @@ from render_gd import GD_DEFAULTS, GD_TYPES, RETURN_TYPES
 
 DOCS_DIR = ("docs", "docs", "api")
 EPIC = "https://dev.epicgames.com/docs/api-ref"
+SHARED_PAGE = "enums.md"
 RESULT_KINDS = ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out")
 
 
@@ -142,6 +143,25 @@ def _handle(handle):
     return lines + _table(["Method", "SDK"], rows)
 
 
+def _enum(enum):
+    sdk = f"{_code(enum.c_type)} and the {_code(enum.defines + '*')} defines" if enum.defines else _epic(enum.c_type, "enums")
+    return [f"### {enum.name}", "", f"SDK: {sdk}", "", *_table(["Name", "Value"], [[_code(n), v] for n, v in enum.members])]
+
+
+def render_shared(shared):
+    lines = ["---", "title: Shared enums", "---", "", "# Shared enums", ""]
+    lines += ["Enums used by several interfaces, generated from `scripts/gen/enums.toml`. "
+              "SDK enums link to Epic's API reference.", ""]
+    lines += ["## Top level", "", "GDScript: `EOS.<Enum>`. C#: `EOSG.<Enum>`.", ""]
+    for enum in shared.enums:
+        lines += _enum(enum)
+    for cls, enums in shared.classes:
+        lines += [f"## {cls}", "", f"GDScript: `EOS.{cls}.<Enum>`. C#: `EOSG.{cls}.<Enum>`.", ""]
+        for enum in enums:
+            lines += _enum(enum)
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
 def render(iface):
     lines = ["---", f"title: {iface.name}", "---", "", f"# {iface.name}", ""]
     lines += [f"GDScript: `EOS.{iface.name}`. C#: `EOSG.{iface.name}`. Generated from `scripts/gen/specs`. "
@@ -150,8 +170,7 @@ def render(iface):
     if enums:
         lines += ["## Enums", ""]
         for enum in enums:
-            lines += [f"### {enum.name}", "", f"SDK: {_epic(enum.c_type, 'enums')}", ""]
-            lines += _table(["Name", "Value"], [[_code(n), v] for n, v in enum.members])
+            lines += _enum(enum)
     functions = sorted((f for f in iface.functions if not f.platform), key=lambda f: f.short_name)
     if functions:
         lines += ["## Functions", ""]
@@ -172,12 +191,13 @@ def render_index(ifaces):
              "Every generated binding, by interface. Hand-written calls (platform creation, logging, file transfers and a few others) are "
              "documented in the topics and in `eos.gd`. For what each call does in the SDK, follow the links to Epic's API reference.", ""]
     lines += [f"- [{i.name}](./api/{i.name.lower()}.md)" for i in sorted(ifaces, key=lambda i: i.name)]
+    lines.append(f"- [Shared enums](./api/{SHARED_PAGE})")
     return "\n".join(lines) + "\n"
 
 
-def emit(sdk, ifaces, repo):
+def emit(sdk, ifaces, repo, shared):
     out_dir = repo.joinpath(*DOCS_DIR)
-    files = {out_dir.parent / "api-reference.md": render_index(ifaces)}
+    files = {out_dir.parent / "api-reference.md": render_index(ifaces), out_dir / SHARED_PAGE: render_shared(shared)}
     for iface in ifaces:
         files[out_dir / f"{iface.name.lower()}.md"] = render(iface)
     return files

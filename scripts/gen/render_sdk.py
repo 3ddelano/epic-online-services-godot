@@ -28,5 +28,5 @@ def render(sdk):
     return "\n".join(lines) + "\n"
 
 
-def emit(sdk, ifaces, repo):
+def emit(sdk, ifaces, repo, shared):
     return {repo / "scripts" / "gen" / "sdk_manifest.txt": render(sdk)}

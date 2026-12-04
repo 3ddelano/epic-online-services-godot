@@ -8,6 +8,44 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Result, LogCategory and the shared enums follow the SDK
+
+`EOS.Result`, `EOS.Logging.LogCategory`, `EOS.Logging.LogLevel` and the top-level enums of `eos.gd` (`ExternalAccountType`, `ExternalCredentialType`, `OnlinePlatformType`, `LoginStatus`, `AttributeType`, `AntiCheatCommon*`, `AntiCheatClientMode`) are generated from the EOS SDK headers. A few members had drifted from the SDK names and are renamed: every `Result` member now keeps its SDK group (`EOS_UI_SocialOverlayLoadError` is `UISocialOverlayLoadError`, like `EOS_Auth_InvalidToken` is `AuthInvalidToken`). `EOS.Result` also gains the SDK's deprecated `MissingParametersDeprecated` (25) and `ConnectLinkAccountFailedMissingNintendoIdAccountDeprecated` (7008). C# uses the same names.
+
+| Before | After |
+| --- | --- |
+| `EOS.Logging.LogCategory.Ui` | `EOS.Logging.LogCategory.UI` |
+| `EOS.Logging.LogCategory.Kws` | `EOS.Logging.LogCategory.KWS` |
+| `EOS.Logging.LogCategory.Rtc` | `EOS.Logging.LogCategory.RTC` |
+| `EOS.Logging.LogCategory.Http` | `EOS.Logging.LogCategory.HTTP` |
+| `EOS.Result.SocialOverlayLoadError` | `EOS.Result.UISocialOverlayLoadError` |
+| `EOS.Result.InconsistentVirtualMemoryFunctions` | `EOS.Result.UIInconsistentVirtualMemoryFunctions` |
+| `EOS.Result.TooManyParticipants` | `EOS.Result.RTCTooManyParticipants` |
+| `EOS.Result.RoomAlreadyExists` | `EOS.Result.RTCRoomAlreadyExists` |
+| `EOS.Result.UserKicked` | `EOS.Result.RTCUserKicked` |
+| `EOS.Result.UserBanned` | `EOS.Result.RTCUserBanned` |
+| `EOS.Result.RoomWasLeft` | `EOS.Result.RTCRoomWasLeft` |
+| `EOS.Result.ReconnectionTimegateExpired` | `EOS.Result.RTCReconnectionTimegateExpired` |
+| `EOS.Result.ShutdownInvoked` | `EOS.Result.RTCShutdownInvoked` |
+| `EOS.Result.UserIsInBlocklist` | `EOS.Result.RTCUserIsInBlocklist` |
+| `EOS.Result.AllocationFailed` | `EOS.Result.RTCAllocationFailed` |
+| `EOS.Result.VoiceModerationModeMismatch` | `EOS.Result.RTCVoiceModerationModeMismatch` |
+| `EOS.Result.EmptyRecord` | `EOS.Result.RTCEmptyRecord` |
+| `EOS.Result.RoomOptionsMismatch` | `EOS.Result.RTCRoomOptionsMismatch` |
+| `EOS.Result.RoomNotFound` | `EOS.Result.RTCRoomNotFound` |
+| `EOS.Result.DuplicateSession` | `EOS.Result.RTCDuplicateSession` |
+| `EOS.Result.ParentEmailMissing` | `EOS.Result.KWSParentEmailMissing` |
+| `EOS.Result.UserGraduated` | `EOS.Result.KWSUserGraduated` |
+| `EOS.Result.ReservedMustReferenceLocalVM` | `EOS.Result.AndroidReservedMustReferenceLocalVM` |
+| `EOS.Result.ReservedMustBeNull` | `EOS.Result.AndroidReservedMustBeNull` |
+| `EOS.Result.OnNetworkRequestedDeprecatedCallbackNotSet` | `EOS.Result.ConsoleInitOnNetworkRequestedDeprecatedCallbackNotSet` |
+| `EOS.Result.CacheStorageSizeKBNotMultipleOf16` | `EOS.Result.ConsoleInitCacheStorageSizeKBNotMultipleOf16` |
+| `EOS.Result.CacheStorageSizeKBBelowMinimumSize` | `EOS.Result.ConsoleInitCacheStorageSizeKBBelowMinimumSize` |
+| `EOS.Result.CacheStorageSizeKBExceedsMaximumSize` | `EOS.Result.ConsoleInitCacheStorageSizeKBExceedsMaximumSize` |
+| `EOS.Result.CacheStorageIndexOutOfRangeRange` | `EOS.Result.ConsoleInitCacheStorageIndexOutOfRangeRange` |
+| `EOS.ExternalCredentialType.None` | Removed, it is not in the SDK. `EOS.Connect.Credentials.type` now defaults to `0` (`Epic`) like a zeroed SDK struct instead of `-1`: set it to the credential type you log in with |
+| C#: `EOSG.Logging.SetLogLevel(long category, long level)` | `SetLogLevel(Logging.LogCategory category, Logging.LogLevel level)` |
+
 ### Non-SDK helpers moved out of `eos.gd`
 
 The low-level API now only has EOS SDK calls and shapes:

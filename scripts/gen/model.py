@@ -185,6 +185,7 @@ class Enum:
     members: tuple
     c_names: tuple = ()
     shared: bool = False
+    defines: str | None = None
 
 
 @dataclass(frozen=True)
@@ -1148,18 +1149,83 @@ def _enum_value(text, previous, where):
     return int(text, 0)
 
 
-def _enum(sdk, name, c_type, where):
-    members = sdk.enum(c_type)
-    prefix = os.path.commonprefix([m.name for m in members])
+def _member_names(c_names):
+    prefix = os.path.commonprefix(c_names)
     prefix = prefix[:prefix.rfind("_") + 1]
-    names = [m.name[len(prefix):] for m in members]
+    names = [n[len(prefix):] for n in c_names]
     if all(n == n.upper() for n in names):
         names = ["".join(word.capitalize() for word in n.split("_")) for n in names]
+    return names
+
+
+def _joined(name):
+    return re.sub(r"_DEPRECATED$", "Deprecated", name).replace("_", "")
+
+
+def _enum(sdk, name, c_type, where, join=False, rename=None):
+    members = sdk.enum(c_type)
+    c_names = [m.name for m in members]
+    names = _member_names(c_names)
+    if join:
+        names = [_joined(n) for n in names]
+    rename = rename or {}
+    unknown = sorted(set(rename) - set(c_names))
+    if unknown:
+        raise SpecError(f"{where}.{name}.rename: {unknown} are not members of {c_type}")
+    names = [rename.get(c, n) for c, n in zip(c_names, names)]
     result, value = [], -1
     for member, member_name in zip(members, names):
         value = _enum_value(member.value, value, f"{where}.{name}.{member.name}")
         result.append((member_name, value))
     return Enum(name, c_type, tuple(result), tuple(m.name for m in members))
+
+
+def _define_enum(sdk, name, c_type, prefix, where):
+    if sdk.typedefs.get(c_type) not in SHARED_ENUM_BASES:
+        raise SpecError(f"{where}.{name}: {c_type} is not an integer typedef")
+    c_names = [d for d in sdk.defines if d.startswith(prefix)]
+    if not c_names:
+        raise SpecError(f"{where}.{name}: no defines start with {prefix}")
+    values = [_enum_value(sdk.defines[d], 0, f"{where}.{name}.{d}") for d in c_names]
+    return Enum(name, c_type, tuple(zip(_member_names(c_names), values)), tuple(c_names), defines=prefix)
+
+
+@dataclass(frozen=True)
+class SharedEnums:
+    enums: tuple
+    classes: tuple
+
+    def all(self):
+        return (*self.enums, *(e for _, enums in self.classes for e in enums))
+
+
+def _shared_table(sdk, table, where):
+    if not isinstance(table, dict):
+        raise SpecError(f"{where}: expected a table")
+    result = []
+    for name, value in table.items():
+        if isinstance(value, str):
+            result.append(_enum(sdk, name, value, where))
+            continue
+        c_type, prefix, join, rename = _take(value, f"{where}.{name}", ("type",), ("defines", "join", "rename"))
+        if prefix is None:
+            result.append(_enum(sdk, name, c_type, where, bool(join), rename))
+        elif join or rename:
+            raise SpecError(f"{where}.{name}: join and rename only apply to SDK enums")
+        else:
+            result.append(_define_enum(sdk, name, c_type, prefix, where))
+    return tuple(result)
+
+
+def load_shared(path, sdk):
+    with open(path, "rb") as f:
+        table = tomllib.load(f)
+    where = path.name
+    enums, classes = _take(table, where, (), ("enums", "classes"))
+    if not isinstance(classes or {}, dict):
+        raise SpecError(f"{where}.classes: expected a table")
+    nested = tuple((c, _shared_table(sdk, t, f"{where}.classes.{c}")) for c, t in (classes or {}).items())
+    return SharedEnums(_shared_table(sdk, enums or {}, f"{where}.enums"), nested)
 
 
 def _shared_enum(sdk, name, c_type, where):

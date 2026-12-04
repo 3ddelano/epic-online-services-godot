@@ -33,6 +33,7 @@ public enum Result : long
     LimitExceeded = 22,
     Disabled = 23,
     DuplicateNotAllowed = 24,
+    MissingParametersDeprecated = 25,
     InvalidSandboxId = 26,
     TimedOut = 27,
     PartialResult = 28,
@@ -165,8 +166,9 @@ public enum Result : long
     ConnectLinkAccountFailed = 7005,
     ConnectExternalServiceUnavailable = 7006,
     ConnectExternalServiceConfigurationFailure = 7007,
-    SocialOverlayLoadError = 8000,
-    InconsistentVirtualMemoryFunctions = 8001,
+    ConnectLinkAccountFailedMissingNintendoIdAccountDeprecated = 7008,
+    UISocialOverlayLoadError = 8000,
+    UIInconsistentVirtualMemoryFunctions = 8001,
     LobbyNotOwner = 9000,
     LobbyInvalidLock = 9001,
     LobbyLobbyAlreadyExists = 9002,
@@ -221,26 +223,26 @@ public enum Result : long
     AntiCheatPeerNotProtected = 12009,
     AntiCheatClientDeploymentIdMismatch = 12010,
     AntiCheatDeviceIdAuthIsNotSupported = 12011,
-    TooManyParticipants = 13000,
-    RoomAlreadyExists = 13001,
-    UserKicked = 13002,
-    UserBanned = 13003,
-    RoomWasLeft = 13004,
-    ReconnectionTimegateExpired = 13005,
-    ShutdownInvoked = 13006,
-    UserIsInBlocklist = 13007,
-    AllocationFailed = 13009,
-    VoiceModerationModeMismatch = 13010,
-    EmptyRecord = 13011,
-    RoomOptionsMismatch = 13012,
-    RoomNotFound = 13014,
-    DuplicateSession = 13015,
+    RTCTooManyParticipants = 13000,
+    RTCRoomAlreadyExists = 13001,
+    RTCUserKicked = 13002,
+    RTCUserBanned = 13003,
+    RTCRoomWasLeft = 13004,
+    RTCReconnectionTimegateExpired = 13005,
+    RTCShutdownInvoked = 13006,
+    RTCUserIsInBlocklist = 13007,
+    RTCAllocationFailed = 13009,
+    RTCVoiceModerationModeMismatch = 13010,
+    RTCEmptyRecord = 13011,
+    RTCRoomOptionsMismatch = 13012,
+    RTCRoomNotFound = 13014,
+    RTCDuplicateSession = 13015,
     ProgressionSnapshotSnapshotIdUnavailable = 14000,
-    ParentEmailMissing = 15000,
-    UserGraduated = 15001,
+    KWSParentEmailMissing = 15000,
+    KWSUserGraduated = 15001,
     AndroidJavaVMNotStored = 17000,
-    ReservedMustReferenceLocalVM = 17001,
-    ReservedMustBeNull = 17002,
+    AndroidReservedMustReferenceLocalVM = 17001,
+    AndroidReservedMustBeNull = 17002,
     PermissionRequiredPatchAvailable = 18000,
     PermissionRequiredSystemUpdate = 18001,
     PermissionAgeRestrictionFailure = 18002,
@@ -254,12 +256,12 @@ public enum Result : long
     DesktopCrossplayServiceNotRunning = 19003,
     CustomInvitesInviteFailed = 20000,
     UserInfoBestDisplayNameIndeterminate = 22000,
-    OnNetworkRequestedDeprecatedCallbackNotSet = 23000,
-    CacheStorageSizeKBNotMultipleOf16 = 23001,
-    CacheStorageSizeKBBelowMinimumSize = 23002,
-    CacheStorageSizeKBExceedsMaximumSize = 23003,
-    CacheStorageIndexOutOfRangeRange = 23004,
-    UnexpectedError = 0x7FFFFFFF,
+    ConsoleInitOnNetworkRequestedDeprecatedCallbackNotSet = 23000,
+    ConsoleInitCacheStorageSizeKBNotMultipleOf16 = 23001,
+    ConsoleInitCacheStorageSizeKBBelowMinimumSize = 23002,
+    ConsoleInitCacheStorageSizeKBExceedsMaximumSize = 23003,
+    ConsoleInitCacheStorageIndexOutOfRangeRange = 23004,
+    UnexpectedError = 2147483647,
 }
 
 public enum ExternalAccountType : long
@@ -283,7 +285,6 @@ public enum ExternalAccountType : long
 
 public enum ExternalCredentialType : long
 {
-    None = -1,
     Epic = 0,
     SteamAppTicket = 1,
     PsnIdToken = 2,
@@ -329,24 +330,6 @@ public enum AttributeType : long
     Int64 = 1,
     Double = 2,
     String = 3,
-}
-
-public enum ComparisonOp : long
-{
-    Equal = 0,
-    NotEqual = 1,
-    GreaterThan = 2,
-    GreaterThanOrEqual = 3,
-    LessThan = 4,
-    LessThanOrEqual = 5,
-    Distance = 6,
-    AnyOf = 7,
-    NotAnyOf = 8,
-    OneOf = 9,
-    NotOneOf = 10,
-    Contains = 11,
-    RegexMatch = 12,
-    Size = 13,
 }
 
 public enum AntiCheatCommonClientType : long
@@ -422,6 +405,7 @@ public enum AntiCheatCommonClientSystemConfig : long
 public enum AntiCheatCommonClientFlags : long
 {
     None = 0,
+    Admin = 1,
 }
 
 public enum AntiCheatCommonClientInput : long
@@ -496,4 +480,74 @@ public enum AntiCheatClientMode : long
     Invalid = 0,
     ClientServer = 1,
     PeerToPeer = 2,
+}
+
+public enum ComparisonOp : long
+{
+    Equal = 0,
+    NotEqual = 1,
+    GreaterThan = 2,
+    GreaterThanOrEqual = 3,
+    LessThan = 4,
+    LessThanOrEqual = 5,
+    Distance = 6,
+    AnyOf = 7,
+    NotAnyOf = 8,
+    OneOf = 9,
+    NotOneOf = 10,
+    Contains = 11,
+    RegexMatch = 12,
+    Size = 13,
+}
+
+public static partial class Logging
+{
+    public enum LogCategory : long
+    {
+        Core = 0,
+        Auth = 1,
+        Friends = 2,
+        Presence = 3,
+        UserInfo = 4,
+        HttpSerialization = 5,
+        Ecom = 6,
+        P2P = 7,
+        Sessions = 8,
+        RateLimiter = 9,
+        PlayerDataStorage = 10,
+        Analytics = 11,
+        Messaging = 12,
+        Connect = 13,
+        Overlay = 14,
+        Achievements = 15,
+        Stats = 16,
+        UI = 17,
+        Lobby = 18,
+        Leaderboards = 19,
+        Keychain = 20,
+        IntegratedPlatform = 21,
+        TitleStorage = 22,
+        Mods = 23,
+        AntiCheat = 24,
+        Reports = 25,
+        Sanctions = 26,
+        ProgressionSnapshots = 27,
+        KWS = 28,
+        RTC = 29,
+        RTCAdmin = 30,
+        CustomInvites = 31,
+        HTTP = 41,
+        AllCategories = 2147483647,
+    }
+
+    public enum LogLevel : long
+    {
+        Off = 0,
+        Fatal = 100,
+        Error = 200,
+        Warning = 300,
+        Info = 400,
+        Verbose = 500,
+        VeryVerbose = 600,
+    }
 }

@@ -417,18 +417,30 @@ def render(sdk, iface, shared):
     return "\n".join(lines) + "\n"
 
 
-def render_enums(enums):
+def top_enums(eos_gd, shared):
+    enums = {e.name: [(n, str(v)) for n, v in e.members] for e in shared.enums}
+    for name, members in _top_enums(eos_gd).items():
+        enums.setdefault(name, members)
+    return enums
+
+
+def render_enums(enums, shared):
     body = []
     for name, members in enums.items():
         body += [*_enum_lines(name, members), ""]
+    for cls, class_enums in shared.classes:
+        nested = []
+        for enum in class_enums:
+            nested += [*_enum_lines(enum.name, enum.members), ""]
+        body += [f"public static partial class {cls}", "{", *(INDENT + line if line else "" for line in nested[:-1]), "}", ""]
     return "\n".join([*HEADER, *body[:-1]]) + "\n"
 
 
-def emit(sdk, ifaces, repo):
+def emit(sdk, ifaces, repo, shared):
     out_dir = repo.joinpath(*CS_DIR)
     eos_gd = (repo / "sample" / "addons" / "epic-online-services-godot" / "eos.gd").read_text(encoding="utf-8")
-    shared = _top_enums(eos_gd)
-    files = {out_dir / "Enums.g.cs": render_enums(shared)}
+    enums = top_enums(eos_gd, shared)
+    files = {out_dir / "Enums.g.cs": render_enums(enums, shared)}
     for iface in ifaces:
-        files[out_dir / f"{iface.name}.g.cs"] = render(sdk, iface, shared)
+        files[out_dir / f"{iface.name}.g.cs"] = render(sdk, iface, enums)
     return files

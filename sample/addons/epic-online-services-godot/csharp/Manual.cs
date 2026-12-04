@@ -94,9 +94,9 @@ public static partial class Lobby
     }
 }
 
-public static class Logging
+public static partial class Logging
 {
-    public static Result SetLogLevel(long category, long level) => (Result)Native.IEOS.Call("logging_interface_set_log_level", category, level).AsInt64();
+    public static Result SetLogLevel(LogCategory category, LogLevel level) => (Result)Native.IEOS.Call("logging_interface_set_log_level", (long)category, (long)level).AsInt64();
 }
 
 public static class Version
