@@ -106,7 +106,7 @@ def main():
                                      description="Check the public API manifest in tests/api/eosg_api.txt against the built plugin.")
     parser.add_argument("--godot", default=os.environ.get("EOSG_GODOT", "godot4.7"), help="Godot binary matching sample/project.godot")
     parser.add_argument("--update", action="store_true", help="rewrite the manifest instead of checking it")
-    parser.add_argument("--base-ref", help="git ref whose manifest is the previous API, to report breaking changes against")
+    parser.add_argument("--base-ref", help="git ref whose manifest, at its merge base with HEAD, is the previous API to report breaking changes against")
     parser.add_argument("--title", default=os.environ.get("PR_TITLE", ""), help="PR title; breaking changes need a conventional commit '!'")
     args = parser.parse_args()
     current = dump(args.godot)
@@ -122,7 +122,9 @@ def main():
         print("error: the public API differs from tests/api/eosg_api.txt, run: python3 scripts/api_check.py --update", file=sys.stderr)
         status = 1
     if args.base_ref:
-        base = subprocess.run(["git", "show", f"{args.base_ref}:tests/api/eosg_api.txt"], cwd=REPO, capture_output=True, text=True)
+        merge_base = subprocess.run(["git", "merge-base", "HEAD", args.base_ref], cwd=REPO, capture_output=True, text=True)
+        base_commit = merge_base.stdout.strip() if merge_base.returncode == 0 else args.base_ref
+        base = subprocess.run(["git", "show", f"{base_commit}:tests/api/eosg_api.txt"], cwd=REPO, capture_output=True, text=True)
         if base.returncode != 0:
             print(f"no manifest at {args.base_ref}, skipping the breaking change check")
         else:
