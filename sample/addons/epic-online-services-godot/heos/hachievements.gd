@@ -3,8 +3,10 @@ extends Node
 
 #region Signals
 
-## Emitted when an achievement is unlocked
-## data has the following keys: achievement_id:String, unlock_time:int, user_id:String
+## Emitted when the local player unlocks the achievement [param achievement_id], also when a stat unlocked it. [param unlock_time] is a Unix timestamp
+signal unlocked(achievement_id: String, unlock_time: int)
+
+## Deprecated: use [signal unlocked] instead.
 signal achievement_unlocked(data: Dictionary)
 
 #endregion
@@ -211,5 +213,6 @@ func _on_auth_logged_out() -> void:
 func _on_achievements_interface_achievements_unlocked_v2(data: Dictionary) -> void:
 	_log.verbose("Got Achievement unlocked v2 callback")
 	achievement_unlocked.emit(data)
+	unlocked.emit(str(data.get("achievement_id", "")), int(data.get("unlock_time", EOS.Achievements.UNLOCK_TIME_UNDEFINED)))
 
 #endregion

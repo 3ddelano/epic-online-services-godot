@@ -14,7 +14,7 @@ public static partial class HAchievements
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hachievements.gd";
     public static Godot.Node Node => Heos.Autoload("HAchievements");
 
-    public static event Action<GDictionary> AchievementUnlocked { add => Heos.Connect(Node, "achievement_unlocked", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsGodotDictionary()); })); remove => Heos.Disconnect(Node, "achievement_unlocked", value); }
+    public static event Action<string, long> Unlocked { add => Heos.Connect(Node, "unlocked", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsInt64()); })); remove => Heos.Disconnect(Node, "unlocked", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 

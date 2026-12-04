@@ -1546,7 +1546,7 @@ func HLobby.get_member_by_product_user_id(product_user_id: String) -> HLobbyMemb
 func HLobby.get_owner() -> HLobbyMember
 func HLobby.init_from_id(p_lobby_id: String) -> bool
 func HLobby.invite_async(product_user_id: String) -> bool
-func HLobby.is_owner(product_user_id: String = null) -> bool
+func HLobby.is_owner(product_user_id: String = "") -> bool
 func HLobby.is_valid() -> bool
 func HLobby.leave_async() -> bool
 func HLobby.remove_attribute(key: String) -> bool
@@ -1582,7 +1582,7 @@ func HSession.get_attribute(key: String) -> Dictionary
 func HSession.get_attribute_value(key: String, default: Variant = null) -> Variant
 func HSession.invite_async(product_user_id: String) -> bool
 func HSession.is_active() -> bool
-func HSession.is_owner(product_user_id: String = null) -> bool
+func HSession.is_owner(product_user_id: String = "") -> bool
 func HSession.leave_async() -> bool
 func HSession.refresh_async() -> bool
 func HSession.register_players_async(product_user_ids: PackedStringArray) -> bool
@@ -2115,6 +2115,7 @@ func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials = null) -> bool
 func heos/hpresence.gd.get_presence_async(epic_account_id: String) -> HPresenceInfo
 func heos/hpresence.gd.remove_data_async(keys: PackedStringArray) -> bool
 func heos/hpresence.gd.set_data_async(data: Dictionary) -> bool
+func heos/hpresence.gd.set_presence_async(status: EOS.Presence.Status, rich_text: String, data: Dictionary = null) -> bool
 func heos/hpresence.gd.set_rich_text_async(text: String) -> bool
 func heos/hpresence.gd.set_status_async(status: EOS.Presence.Status) -> bool
 func heos/hsessions.gd.create_search(opts: RefCounted) -> EOSGSessionSearch
@@ -2129,6 +2130,7 @@ func heos/hsessions.gd.search_by_attribute_async(attributes: Variant) -> Array
 func heos/hsessions.gd.search_by_bucket_id_async(bucket_id: String) -> Array
 func heos/hsessions.gd.search_by_product_user_id_async(product_user_id: String) -> Array
 func heos/hsessions.gd.search_by_session_id_async(session_id: String) -> Array
+func heos/hstats.gd.get_stat_async(stat_name: String, product_user_id: String = "") -> HStat
 func heos/hstats.gd.get_stats_async(product_user_id: String = "", stat_names: PackedStringArray = null) -> Array
 func heos/hstats.gd.ingest_async(stats: Dictionary) -> bool
 func heos/hstats.gd.ingest_stat_async(stat_name: String, ingest_amount: int) -> bool
@@ -2231,6 +2233,7 @@ signal IEOS.ui_interface_display_settings_updated(callback_data: Dictionary)
 signal IEOS.ui_interface_memory_monitor(callback_data: Dictionary)
 signal IEOS.ui_interface_on_screen_keyboard_requested(callback_data: Dictionary)
 signal heos/hachievements.gd.achievement_unlocked(data: Dictionary)
+signal heos/hachievements.gd.unlocked(achievement_id: String, unlock_time: int)
 signal heos/hauth.gd.connect_auth_expiring()
 signal heos/hauth.gd.display_name_changed()
 signal heos/hauth.gd.external_account_info_changed()

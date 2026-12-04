@@ -168,10 +168,10 @@ Check whether the lobby is valid
 ### is_owner {#is_owner}
 
 ```gdscript
-func is_owner(product_user_id: String = HAuth.product_user_id) -> bool
+func is_owner(product_user_id: String = "") -> bool
 ```
 
-Returns `true` if `product_user_id` owns the lobby. By default it checks the local player, so it is `false` when nobody is logged in.
+Returns `true` if `product_user_id` owns the lobby. Empty means the local player, so it is `false` when nobody is logged in.
 
 ### get_member_by_product_user_id {#get_member_by_product_user_id}
 

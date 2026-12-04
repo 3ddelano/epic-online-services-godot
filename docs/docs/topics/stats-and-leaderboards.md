@@ -26,13 +26,14 @@ func end_match(kills: int, won: bool) -> void:
 
 ```gdscript
 var mine := await HStats.get_stats_async()
-var their_wins := await HStats.get_stats_async(other_product_user_id, ["wins"])
-if not their_wins.is_empty():
-	print("Wins: ", their_wins[0].value)
+var their_wins := await HStats.get_stat_async("wins", other_product_user_id)
+if their_wins:
+	print("Wins: ", their_wins.value)
 ```
 
 - `get_stats_async(product_user_id, stat_names)` returns a player's stats as `HStat` (`name`, `value`, `product_user_id`). Leave `product_user_id` empty for the local player, and `stat_names` empty for every stat.
-- A stat the player has no value for yet is left out. A name in `stat_names` that is not a stat of the game makes the call fail with `EOS.Result.NotFound`.
+- `get_stat_async(stat_name, product_user_id)` returns one stat as an `HStat`, or `null`. When the player has no value for it yet, `last_result` is `EOS.Result.NotFound` and `HPlatform.operation_failed` is not emitted.
+- A stat the player has no value for yet is left out of `get_stats_async`. A name in `stat_names` that is not a stat of the game makes the call fail with `EOS.Result.NotFound`.
 - Reading another player's stats depends on the client policy in the Developer Portal.
 
 ## Leaderboards

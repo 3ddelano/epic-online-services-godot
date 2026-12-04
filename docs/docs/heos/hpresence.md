@@ -21,6 +21,14 @@ Read-only. Result of the last call on HPresence that talked to EOS: `EOS.Result.
 
 ## Methods
 
+### set_presence_async {#set_presence_async}
+
+```gdscript
+func set_presence_async(status: EOS.Presence.Status, rich_text: String, data: Dictionary = {}) -> bool
+```
+
+Sets the local user's online `status` and `rich_text` in one request, and adds or replaces the custom `data` like [`set_data_async()`](#set_data_async). Returns `true` when it worked.<br /> An empty `rich_text` clears the rich text. Data keys not in `data` keep their values.<br /> Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
+
 ### set_status_async {#set_status_async}
 
 ```gdscript

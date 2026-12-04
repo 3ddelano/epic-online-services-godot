@@ -29,6 +29,14 @@ func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray
 
 Returns the stats of a player as an `Array` of [`HStat`](./hstat.md), or an empty `Array` on failure.<br /> `product_user_id` is the player to read; empty means the local player. Whether a game client can read another player's stats depends on the client policy in the Developer Portal.<br /> `stat_names` limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with `EOS.Result.NotFound`.
 
+### get_stat_async {#get_stat_async}
+
+```gdscript
+func get_stat_async(stat_name: String, product_user_id: String = "") -> HStat
+```
+
+Returns the stat `stat_name` of a player as an [`HStat`](./hstat.md), or `null`.<br /> `product_user_id` is the player to read; empty means the local player.<br /> Returns `null` with [`last_result`](#last_result) `EOS.Result.NotFound` when the player has no value for the stat yet. That is expected, so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed). A name that is not a stat of this product fails the same way as in [`get_stats_async()`](#get_stats_async).
+
 ### ingest_async {#ingest_async}
 
 ```gdscript
