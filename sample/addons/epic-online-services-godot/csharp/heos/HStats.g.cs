@@ -17,6 +17,7 @@ public static partial class HStats
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
     public static async Task<IReadOnlyList<HStat>> GetStatsAsync(string productUserId = "", IEnumerable<string>? statNames = null) => Heos.Objects(await Heos.Await(Node, Node.Call("get_stats_async", productUserId, Heos.Strings(statNames ?? Array.Empty<string>()))), o => new HStat(o));
+    public static async Task<HStat?> GetStatAsync(string statName, string productUserId = "") => Heos.Object(await Heos.Await(Node, Node.Call("get_stat_async", statName, productUserId)), o => new HStat(o));
     public static async Task<bool> IngestAsync(GDictionary stats) => (await Heos.Await(Node, Node.Call("ingest_async", stats))).AsBool();
     public static async Task<bool> IngestStatAsync(string statName, long ingestAmount) => (await Heos.Await(Node, Node.Call("ingest_stat_async", statName, ingestAmount))).AsBool();
 }

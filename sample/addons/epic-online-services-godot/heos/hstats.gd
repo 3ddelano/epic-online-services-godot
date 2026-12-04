@@ -38,19 +38,8 @@ func _ready() -> void:
 ## [param stat_names] limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with [code]EOS.Result.NotFound[/code].
 func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray = PackedStringArray()) -> Array[HStat]:
 	var operation := "HStats.get_stats_async"
-	if not HAuth.is_logged_in():
-		HUtil._report_result(self, operation, EOS.Result.InvalidUser)
-		return []
 	var target_user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
-
-	_log.debug("Getting stats for user...")
-	var query_opts := EOS.Stats.QueryStatsOptions.new()
-	query_opts.target_user_id = target_user_id
-	query_opts.stat_names = Array(stat_names)
-	var ret: Dictionary = await EOS.Stats.StatsInterface.query_stats(query_opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to query stats: result_code=%s" % EOS.result_str(ret))
-		HUtil._report_result(self, operation, ret.result_code)
+	if not await _query_stats_async(operation, target_user_id, stat_names):
 		return []
 
 	var stats: Array[HStat] = []
@@ -85,6 +74,30 @@ func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray
 	return stats
 
 
+## Returns the stat [param stat_name] of a player as an [HStat], or [code]null[/code].[br]
+## [param product_user_id] is the player to read; empty means the local player.[br]
+## Returns [code]null[/code] with [member last_result] [code]EOS.Result.NotFound[/code] when the player has no value for the stat yet. That is expected, so it does not emit [signal HPlatform.operation_failed]. A name that is not a stat of this product fails the same way as in [method get_stats_async].
+func get_stat_async(stat_name: String, product_user_id: String = "") -> HStat:
+	var operation := "HStats.get_stat_async"
+	var target_user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
+	if not await _query_stats_async(operation, target_user_id, PackedStringArray([stat_name])):
+		return null
+	var name_opts := EOS.Stats.CopyStatByNameOptions.new()
+	name_opts.target_user_id = target_user_id
+	name_opts.name = stat_name
+	var name_ret: Dictionary = EOS.Stats.StatsInterface.copy_stat_by_name(name_opts)
+	if name_ret.result_code == EOS.Result.NotFound:
+		_log.debug("Player has no value for stat: stat_name=%s" % stat_name)
+		last_result = EOS.Result.NotFound
+		return null
+	if not EOS.is_success(name_ret):
+		_log.error("Failed to copy stat: result_code=%s" % EOS.result_str(name_ret))
+		HUtil._report_result(self, operation, name_ret.result_code)
+		return null
+	HUtil._report_result(self, operation, EOS.Result.Success)
+	return HStat.from_stat(target_user_id, name_ret.stat)
+
+
 ## Ingest several stats for the local player in one request. Returns true if it worked.[br]
 ## [param stats] maps each stat name ([String]) to the amount to ingest ([int]), e.g. [code]{"kills": 1, "wins": 1}[/code]. EOS applies each stat's aggregation to the amount.
 func ingest_async(stats: Dictionary) -> bool:
@@ -100,6 +113,22 @@ func ingest_stat_async(stat_name: String, ingest_amount: int) -> bool:
 
 
 #region Private methods
+
+func _query_stats_async(operation: String, target_user_id: String, stat_names: PackedStringArray) -> bool:
+	if not HAuth.is_logged_in():
+		HUtil._report_result(self, operation, EOS.Result.InvalidUser)
+		return false
+	_log.debug("Getting stats for user...")
+	var query_opts := EOS.Stats.QueryStatsOptions.new()
+	query_opts.target_user_id = target_user_id
+	query_opts.stat_names = Array(stat_names)
+	var ret: Dictionary = await EOS.Stats.StatsInterface.query_stats(query_opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to query stats: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, operation, ret.result_code)
+		return false
+	return true
+
 
 func _ingest_async(stats: Dictionary) -> EOS.Result:
 	if not HAuth.is_logged_in():

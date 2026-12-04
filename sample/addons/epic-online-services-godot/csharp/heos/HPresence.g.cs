@@ -18,6 +18,7 @@ public static partial class HPresence
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    public static async Task<bool> SetPresenceAsync(EOSG.Presence.Status status, string richText, GDictionary? data = null) => (await Heos.Await(Node, Node.Call("set_presence_async", (long)status, richText, data ?? new GDictionary()))).AsBool();
     public static async Task<bool> SetStatusAsync(EOSG.Presence.Status status) => (await Heos.Await(Node, Node.Call("set_status_async", (long)status))).AsBool();
     public static async Task<bool> SetRichTextAsync(string text) => (await Heos.Await(Node, Node.Call("set_rich_text_async", text))).AsBool();
     public static async Task<bool> SetDataAsync(GDictionary data) => (await Heos.Await(Node, Node.Call("set_data_async", data))).AsBool();

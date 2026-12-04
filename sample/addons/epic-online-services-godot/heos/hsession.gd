@@ -116,9 +116,10 @@ func is_active() -> bool:
 	return session_name != ""
 
 
-## Returns [code]true[/code] if [param product_user_id] owns the session. By default it checks the local player, so it is [code]false[/code] when nobody is logged in.
-func is_owner(product_user_id: String = HAuth.product_user_id) -> bool:
-	return product_user_id != "" and owner_product_user_id == product_user_id
+## Returns [code]true[/code] if [param product_user_id] owns the session. Empty means the local player, so it is [code]false[/code] when nobody is logged in.
+func is_owner(product_user_id: String = "") -> bool:
+	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
+	return user_id != "" and owner_product_user_id == user_id
 
 
 ## Returns the session attribute [param key] as a [Dictionary] with [code]key[/code], [code]value[/code] and [code]advertisement_type[/code], or an empty [Dictionary] if the session has none.[br]

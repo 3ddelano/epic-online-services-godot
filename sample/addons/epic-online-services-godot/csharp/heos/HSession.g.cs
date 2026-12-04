@@ -43,7 +43,7 @@ public sealed partial class HSession : HObject
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
 
     public bool IsActive() => Native.Call("is_active").AsBool();
-    public bool IsOwner(string? productUserId = null) => Heos.Call(Native, "is_owner", productUserId is { } productUserIdValue ? (Variant?)productUserIdValue : null).AsBool();
+    public bool IsOwner(string productUserId = "") => Native.Call("is_owner", productUserId).AsBool();
     public GDictionary GetAttribute(string key) => Native.Call("get_attribute", key).AsGodotDictionary();
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
     public bool SetAttribute(string key, Variant value, EOSG.Sessions.SessionAttributeAdvertisementType advertisementType = EOSG.Sessions.SessionAttributeAdvertisementType.Advertise) => Native.Call("set_attribute", key, value, (long)advertisementType).AsBool();

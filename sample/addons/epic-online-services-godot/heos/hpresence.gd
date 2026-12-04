@@ -34,6 +34,28 @@ func _ready() -> void:
 
 #region Public methods
 
+## Sets the local user's online [param status] and [param rich_text] in one request, and adds or replaces the custom [param data] like [method set_data_async]. Returns [code]true[/code] when it worked.[br]
+## An empty [param rich_text] clears the rich text. Data keys not in [param data] keep their values.[br]
+## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+func set_presence_async(status: EOS.Presence.Status, rich_text: String, data: Dictionary = {}) -> bool:
+	var records := _records(data)
+	var change := func(modification: EOSGPresenceModification) -> int:
+		var status_opts := EOS.Presence.PresenceModificationSetStatusOptions.new()
+		status_opts.status = status
+		var result: int = modification.set_status(status_opts)
+		if result != EOS.Result.Success:
+			return result
+		var text_opts := EOS.Presence.PresenceModificationSetRawRichTextOptions.new()
+		text_opts.rich_text = rich_text
+		result = modification.set_raw_rich_text(text_opts)
+		if result != EOS.Result.Success or records.is_empty():
+			return result
+		var data_opts := EOS.Presence.PresenceModificationSetDataOptions.new()
+		data_opts.records = records
+		return modification.set_data(data_opts)
+	return _report("HPresence.set_presence_async", await _modify_async(change))
+
+
 ## Sets the local user's online status, which their friends see. Returns [code]true[/code] when it worked.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_status_async(status: EOS.Presence.Status) -> bool:
@@ -57,9 +79,7 @@ func set_rich_text_async(text: String) -> bool:
 ## Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as [String]s, other values are converted with [method @GlobalScope.str]. Keys not in [param data] keep their values. Returns [code]true[/code] when it worked.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_data_async(data: Dictionary) -> bool:
-	var records := {}
-	for key: Variant in data:
-		records[str(key)] = str(data[key])
+	var records := _records(data)
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationSetDataOptions.new()
 		opts.records = records
@@ -115,6 +135,13 @@ func _modify_async(change: Callable) -> EOS.Result:
 	opts.presence_modification = modification
 	var ret: Dictionary = await EOS.Presence.PresenceInterface.set_presence(opts).completed
 	return ret.result_code
+
+
+func _records(data: Dictionary) -> Dictionary:
+	var records := {}
+	for key: Variant in data:
+		records[str(key)] = str(data[key])
+	return records
 
 
 func _report(operation: String, result_code: EOS.Result) -> bool:

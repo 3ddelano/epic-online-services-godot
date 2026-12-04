@@ -5,9 +5,7 @@ The `HPresence` autoload sets what the local player's friends see next to their 
 ## Quick start
 
 ```gdscript
-await HPresence.set_status_async(EOS.Presence.Status.Online)
-await HPresence.set_rich_text_async("Racing in Margao")
-await HPresence.set_data_async({"map": "margao", "lap": 2})
+await HPresence.set_presence_async(EOS.Presence.Status.Online, "Racing in Margao", {"map": "margao", "lap": 2})
 
 HPresence.presence_changed.connect(func(epic_account_id: String) -> void:
 	var info := await HPresence.get_presence_async(epic_account_id)
@@ -18,6 +16,7 @@ HPresence.presence_changed.connect(func(epic_account_id: String) -> void:
 
 ## Set and read presence
 
+- `set_presence_async(status, rich_text, data)` sets the status and rich text and adds the data in one request. An empty `rich_text` clears it.
 - `set_status_async(status)`, `set_rich_text_async(text)`, `set_data_async(data)` and `remove_data_async(keys)` each change one part of the presence and leave the rest as it was. Data keys and values are stored as strings.
 - `get_presence_async(epic_account_id)` returns an `HPresenceInfo` (status, rich text, data, product and platform). Presence is shared between friends only, so reading someone who is not a friend fails. Pass `HAuth.epic_account_id` to read your own.
 - `presence_changed(epic_account_id)` is emitted when the local player's or a friend's presence changes.

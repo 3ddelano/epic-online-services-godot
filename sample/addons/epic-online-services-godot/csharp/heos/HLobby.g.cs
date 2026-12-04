@@ -48,7 +48,7 @@ public sealed partial class HLobby : HObject
     public GArray AllowedPlatformIds { get => Native.Get("allowed_platform_ids").AsGodotArray(); set => Native.Set("allowed_platform_ids", value); }
 
     public bool IsValid() => Native.Call("is_valid").AsBool();
-    public bool IsOwner(string? productUserId = null) => Heos.Call(Native, "is_owner", productUserId is { } productUserIdValue ? (Variant?)productUserIdValue : null).AsBool();
+    public bool IsOwner(string productUserId = "") => Native.Call("is_owner", productUserId).AsBool();
     public HLobbyMember? GetMemberByProductUserId(string productUserId) => Heos.Object(Native.Call("get_member_by_product_user_id", productUserId), o => new HLobbyMember(o));
     public HLobbyMember? GetCurrentMember() => Heos.Object(Native.Call("get_current_member"), o => new HLobbyMember(o));
     public HLobbyMember? GetOwner() => Heos.Object(Native.Call("get_owner"), o => new HLobbyMember(o));

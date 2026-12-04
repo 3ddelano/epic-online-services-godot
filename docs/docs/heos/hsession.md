@@ -160,10 +160,10 @@ Returns `true` if the local player is in this session, `false` for a search resu
 ### is_owner {#is_owner}
 
 ```gdscript
-func is_owner(product_user_id: String = HAuth.product_user_id) -> bool
+func is_owner(product_user_id: String = "") -> bool
 ```
 
-Returns `true` if `product_user_id` owns the session. By default it checks the local player, so it is `false` when nobody is logged in.
+Returns `true` if `product_user_id` owns the session. Empty means the local player, so it is `false` when nobody is logged in.
 
 ### get_attribute {#get_attribute}
 

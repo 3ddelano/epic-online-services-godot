@@ -8,7 +8,7 @@ The `HAchievements` autoload unlocks achievements, reads their definitions and r
 
 ```gdscript
 func _ready() -> void:
-	HAchievements.achievement_unlocked.connect(_on_achievement_unlocked)
+	HAchievements.unlocked.connect(_on_achievement_unlocked)
 
 
 func win_first_match() -> void:
@@ -16,14 +16,14 @@ func win_first_match() -> void:
 		print("Could not unlock: ", EOS.result_str(HAchievements.last_result))
 
 
-func _on_achievement_unlocked(data: Dictionary) -> void:
-	print("Unlocked ", data.achievement_id)
+func _on_achievement_unlocked(achievement_id: String, unlock_time: int) -> void:
+	print("Unlocked ", achievement_id)
 ```
 
 ## Unlock achievements
 
 - `unlock_achievement_async(achievement_id)` unlocks one achievement for the local player, and `unlock_achievements_async(achievement_ids)` several at once.
-- `achievement_unlocked(data)` is emitted for every achievement the local player unlocks, also when a stat unlocked it. `data` has `achievement_id`, `unlock_time` (a Unix timestamp) and `user_id` (the player's product user id).
+- `unlocked(achievement_id, unlock_time)` is emitted for every achievement the local player unlocks, also when a stat unlocked it. `unlock_time` is a Unix timestamp.
 
 ## Show the player's achievements
 
@@ -45,7 +45,7 @@ for achievement in achievements:
 
 ## Unlock achievements with stats
 
-In the Developer Portal, an achievement can unlock when stats reach thresholds, like 100 kills. Ingest the stat with `HStats` and EOS unlocks the achievement; `achievement_unlocked` is emitted when it does:
+In the Developer Portal, an achievement can unlock when stats reach thresholds, like 100 kills. Ingest the stat with `HStats` and EOS unlocks the achievement; `unlocked` is emitted when it does:
 
 ```gdscript
 await HStats.ingest_stat_async("kills", 1)

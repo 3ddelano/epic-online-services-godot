@@ -138,9 +138,10 @@ func is_valid() -> bool:
 	return lobby_id != ""
 
 
-## Returns [code]true[/code] if [param product_user_id] owns the lobby. By default it checks the local player, so it is [code]false[/code] when nobody is logged in.
-func is_owner(product_user_id: String = HAuth.product_user_id) -> bool:
-	return product_user_id != "" and owner_product_user_id == product_user_id
+## Returns [code]true[/code] if [param product_user_id] owns the lobby. Empty means the local player, so it is [code]false[/code] when nobody is logged in.
+func is_owner(product_user_id: String = "") -> bool:
+	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
+	return user_id != "" and owner_product_user_id == user_id
 
 
 ## Returns a [HLobbyMember] based on product user id or null
@@ -439,7 +440,7 @@ func _update_async() -> EOS.Result:
 	var sent_member_attributes: Dictionary = {}
 	var sent_member_removals: Array[String] = []
 
-	if is_owner(HAuth.product_user_id):
+	if is_owner():
 		_log.debug("Updating lobby as owner...")
 		sent_attributes = _attributes_to_add.duplicate()
 		sent_removals = _attributes_to_remove.duplicate()

@@ -63,10 +63,18 @@ Unlock several achievements for the logged in user. Returns true if it worked
 
 ## Signals
 
+### unlocked {#unlocked}
+
+```gdscript
+signal unlocked(achievement_id: String, unlock_time: int)
+```
+
+Emitted when the local player unlocks the achievement `achievement_id`, also when a stat unlocked it. `unlock_time` is a Unix timestamp
+
 ### achievement_unlocked {#achievement_unlocked}
 
 ```gdscript
 signal achievement_unlocked(data: Dictionary)
 ```
 
-Emitted when an achievement is unlocked data has the following keys: achievement\_id:String, unlock\_time:int, user\_id:String
+Deprecated: use [`unlocked`](#unlocked) instead.
