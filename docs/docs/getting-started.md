@@ -38,9 +38,9 @@ func _ready() -> void:
 	HPlatform.operation_failed.connect(_on_operation_failed)
 	if not await HPlatform.setup_eos_async():
 		return
-	if not await HAuth.login_auto_async("Player"):
+	if not await HAuth.login_anonymous_async("Player"):
 		return
-	print("Logged in, with an Epic account: ", HAuth.has_epic_account())
+	print("Logged in: ", HAuth.is_logged_in())
 
 
 func _on_operation_failed(operation: String, result_code: EOS.Result) -> void:
@@ -48,7 +48,7 @@ func _on_operation_failed(operation: String, result_code: EOS.Result) -> void:
 ```
 
 - `HPlatform.setup_eos_async()` initializes the SDK and creates the platform from the Project Settings.
-- `HAuth.login_auto_async()` logs in with the Epic account stored on the device. Without one it opens the Epic Account Portal in the browser on desktop, and logs in anonymously with the device id on mobile. For a game that doesn't use Epic accounts, set `HAuth.auto_login_mode = HAuth.AutoLoginMode.ANONYMOUS` before the call. See [Authentication](./topics/authentication.md) for the other ways to log in.
+- `HAuth.login_anonymous_async()` logs the player in with an id EOS stores on the device, so they need no account and you need no extra setup in the Developer Portal. The player keeps the same product user id on this device. Lobbies, multiplayer, sessions, cloud saves, achievements, stats and leaderboards work with this login; see [Which login a feature needs](#which-login-a-feature-needs).
 - `HPlatform.operation_failed` is emitted once for every high-level call that fails, with the call's name and the `EOS.Result`, so one handler can log or show every error. See [Handling failures](#handling-failures).
 
 ## 5. Use a feature
@@ -69,7 +69,27 @@ func load_progress() -> int:
 	return saved.get("level", 1)
 ```
 
-Next, pick a guide for what your game needs:
+## 6. Optional: log in with Epic accounts
+
+Friends, presence, the social overlay and the store need the player to log in with an Epic account. That needs an Epic Account Services application for your product, which the anonymous login doesn't:
+
+1. In the Developer Portal, open your product's **Epic Account Services** and create an application. See Epic's [Get started with Epic Account Services](https://dev.epicgames.com/docs/epic-online-services/accounts-and-social/eos-epic-account-services/getting-started).
+2. Under **Permissions**, enable what the game asks for. `HAuth` asks for Basic Profile, Online Presence and Friends (`HAuth.auth_login_scope_flags`), so enable all three or remove the ones you don't use from `HAuth.auth_login_scope_flags`.
+3. Under **Linked Clients**, link the client whose id and secret you put in the credentials.
+4. Players outside your organization can only log in once the application has passed Epic's brand review. You and your organization's members can log in before that.
+
+Then log in with `HAuth.login_auto_async()` instead of `login_anonymous_async()`:
+
+```gdscript
+if await HAuth.login_auto_async("Player"):
+	print("Logged in, with an Epic account: ", HAuth.has_epic_account())
+```
+
+It logs in with the Epic account stored on the device by an earlier login. Without one it opens the Epic Account Portal in the browser on desktop, and logs in anonymously on mobile. On Windows, the Account Portal login needs the EOS bootstrapper; see [Initialization on Windows](./topics/initialization.md#initialization-on-windows). To test with several Epic accounts on one computer, use the Dev Auth Tool; see [Test with two players](./topics/authentication.md#test-with-two-players). [Authentication](./topics/authentication.md) lists every way to log in.
+
+## Next steps
+
+Pick a guide for what your game needs:
 
 - [Lobbies](./topics/lobbies.md): gather players, with attributes, invites, voice and chat data.
 - [Multiplayer](./topics/multiplayer.md): host and join a game with `@rpc`, over Godot's ENet while you develop and over EOS P2P when you ship.

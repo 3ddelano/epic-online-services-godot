@@ -49,7 +49,7 @@ func _ready() -> void:
 	await HAuth.login_auto_async("DISPLAY_NAME_HERE")
 ```
 
-`setup_eos_async()` fails with `EOS.Result.InvalidParameters` when the product, sandbox, deployment or client id or the client secret is empty. To read the credentials from somewhere else (an `.env` file, like the sample project, or your own config), build an `HCredentials` and pass it: `await HPlatform.setup_eos_async(credentials)`. `HCredentials.from_project_settings()` returns the values of the settings above.
+Called without arguments, `setup_eos_async()` fails with `EOS.Result.InvalidParameters` when the product, sandbox, deployment or client id or the client secret setting is empty. To read the credentials from somewhere else (an `.env` file, like the sample project, or your own config), build an `HCredentials` and pass it: `await HPlatform.setup_eos_async(credentials)`. `HCredentials.from_project_settings()` returns the values of the settings above. With `HCredentials`, only an empty `product_name` fails with `InvalidParameters`; an empty id makes the platform creation fail with `EOS.Result.UnexpectedError`.
 
 The editor hides the client secret and encryption key in the Project Settings dialog, but they are stored as plain text in `project.godot` and are exported with the game, like any value set in a script. Every EOS game ships its client credentials; set up the client policy in the Developer Portal to allow only what the game needs.
 
@@ -78,7 +78,6 @@ func _ready() -> void:
 
 	# Enable Social Overlay on Windows
 	if OS.get_name() == "Windows":
-		HAuth.auth_login_flags = EOS.Auth.LoginFlags.None
 		create_opts.flags = EOS.Platform.PlatformFlags.WindowsEnableOverlayOpengl
 
 	# Initialize the SDK
@@ -163,11 +162,11 @@ func _on_connection_restored() -> void:
 
 ## Initialization on Windows
 
-To use the `Account Portal` login option on Windows, you need to bootstrap Godot with EOS. See the steps below.
+On Windows, the Account Portal login (`HAuth.login_account_portal_async()`, and `HAuth.login_auto_async()` when it opens the Account Portal), logins with an external account through Epic Account Services, and the [social overlay](./overlay.md) need the EOS overlay. The EOS redistributable installs and updates it, and the game has to be started through the EOS bootstrapper, which makes sure the redistributable is installed. A game started from the Epic Games Launcher or the Epic Games Store already has it. The anonymous login and the Epic Game Services features don't need it.
 
 ### Bootstrapping Godot with EOS for Windows
 
-Follow the tutorial at [Redistributable Installer](https://dev.epicgames.com/docs/services/en-US/EpicAccountServices/Crossplayacrossplatforms/RedistributableInstaller/index.html) and also see the below steps.
+Follow Epic's [Redistributable Installer](https://dev.epicgames.com/docs/epic-online-services/accounts-and-social/crossplay/redistributable-installer) guide and also see the below steps.
 
 A sample of the generated `.ini` file for the Godot Editor is shown below (during game development):
 ```
