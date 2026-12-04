@@ -1987,8 +1987,11 @@ func heos/hleaderboards.gd.get_leaderboard_definitions_async() -> Array
 func heos/hleaderboards.gd.get_leaderboard_records_async(leaderboard_id: String) -> Array
 func heos/hlobbies.gd.create_lobby_async(opts: RefCounted) -> HLobby
 func heos/hlobbies.gd.create_search(opts: RefCounted) -> Variant
+func heos/hlobbies.gd.get_lobby_by_invite_id(invite_id: String) -> HLobby
 func heos/hlobbies.gd.join_async(lobby: HLobby) -> Variant
 func heos/hlobbies.gd.join_by_id_async(lobby_id: String) -> HLobby
+func heos/hlobbies.gd.join_by_invite_async(invite_id: String) -> HLobby
+func heos/hlobbies.gd.query_invites_async() -> Variant
 func heos/hlobbies.gd.search_async(lobby_search: EOSGLobbySearch) -> Variant
 func heos/hlobbies.gd.search_by_attribute_async(attributes: Variant) -> Variant
 func heos/hlobbies.gd.search_by_bucket_id_async(bucket_id: String) -> Variant
@@ -2104,6 +2107,7 @@ signal heos/hauth.gd.login_auth_error(result_code: EOS.Result)
 signal heos/hauth.gd.login_connect_error(result_code: EOS.Result)
 signal heos/hauth.gd.login_error(result_code: EOS.Result)
 signal heos/hauth.gd.pin_grant_requested(pin_grant_info: Dictionary)
+signal heos/hlobbies.gd.lobby_invite_received(invite_id: String, target_user_id: String)
 signal heos/hplatform.gd.log_msg(msg: HLogMessage)
 signal heos/hplatform.gd.platform_created()
 signal heos/hplatform.gd.platform_initialized()
