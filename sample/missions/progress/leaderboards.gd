@@ -12,7 +12,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "Each leaderboard points at a stat and an aggregation (sum, max, min or latest), so it updates on its own when players ingest that stat. There is no call to submit a score.\n\nAs with stats, reading is query then copy: [b]query_leaderboard_ranks[/b] loads the top records into the SDK cache, [b]copy_leaderboard_record_by_index[/b] reads them in rank order, and [b]copy_leaderboard_record_by_user_id[/b] finds one player's row if they are in the loaded range."
+	return "Each leaderboard points at a stat and an aggregation (sum, max, min or latest), so it updates on its own when players ingest that stat. There is no call to submit a score.\n\nAs with stats, reading is query then copy: [b]query_leaderboard_ranks[/b] loads the top records into the SDK cache, [b]copy_leaderboard_record_by_index[/b] reads them in rank order, and [b]copy_leaderboard_record_by_user_id[/b] finds one player's row if they are in the loaded range. [b]query_leaderboard_user_scores[/b] reads any player's score for a stat, ranked or not.\n\nThe high-level [code]HLeaderboards[/code] wraps these as [code]get_leaderboard_records_async()[/code], [code]get_user_rank_async()[/code] and [code]get_user_scores_async()[/code]."
 
 
 func docs() -> Array:
