@@ -7,9 +7,14 @@ const SEPARATOR := "[color=#6b7480]   —   [/color]"
 
 func _ready() -> void:
 	Store.player_score_changed.connect(_on_players_score_changed)
+	HMultiplayer.peer_left.connect(_refresh)
 
 
 func _on_players_score_changed():
+	_refresh(0)
+
+
+func _refresh(left_peer_id: int) -> void:
 	text = ""
 	if not HMultiplayer.is_active():
 		return
@@ -18,6 +23,8 @@ func _on_players_score_changed():
 	players.sort_custom(func(a: Player, b: Player): return a.peer_id < b.peer_id)
 	var entries: PackedStringArray = []
 	for player: Player in players:
+		if player.peer_id == left_peer_id or player.is_queued_for_deletion():
+			continue
 		var display_name := HMultiplayer.get_peer_display_name(player.peer_id)
 		if display_name == "":
 			display_name = "User"
