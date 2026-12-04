@@ -16,9 +16,8 @@ signal friends_updated(epic_account_id: String, previous_status: EOS.Friends.Fri
 ## Result of the last call on HFriends that talked to EOS: [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
-## The local user's friend list as user info [Dictionary]s, the same entries [method get_friends_async] returns. Filled by [method get_friends_async], then kept up to date as [signal friends_updated] is emitted, and cleared on logout.[br]
-## See [method HAuth.get_user_info_async] for the keys of a user info [Dictionary]
-var friends: Array[Dictionary] = []
+## The local user's friend list as [HUserInfo], the same entries [method get_friends_async] returns. Filled by [method get_friends_async], then kept up to date as [signal friends_updated] is emitted, and cleared on logout
+var friends: Array[HUserInfo] = []
 
 #endregion
 
@@ -41,10 +40,9 @@ func _ready() -> void:
 
 #region Public methods
 
-## Returns an [Array] of user info [Dictionary] representing all the user's friends, in the SDK's friend order, and stores it in [member friends].
+## Returns the user's friends as an [Array] of [HUserInfo], in the SDK's friend order, and stores it in [member friends]. Returns an empty [Array] on failure.[br]
 ## The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
-## See [method HAuth.get_user_info_async] for the return type of user info
-func get_friends_async() -> Array[Dictionary]:
+func get_friends_async() -> Array[HUserInfo]:
 	_log.debug("Getting friends...")
 
 	var query_opts := EOS.Friends.QueryFriendsOptions.new()
@@ -68,7 +66,7 @@ func get_friends_async() -> Array[Dictionary]:
 		friend_ids.append(friend_epic_account_id)
 		requests.append(HAuth._query_user_info(friend_epic_account_id))
 
-	var user_infos: Array[Dictionary] = []
+	var user_infos: Array[HUserInfo] = []
 	for i: int in requests.size():
 		var request: EOSGRequest = requests[i]
 		var query_ret: Dictionary = request.get_result() if request.is_done() else await request.completed
@@ -116,7 +114,7 @@ func _report(operation: String, result_code: EOS.Result) -> bool:
 
 func _find_friend(epic_account_id: String) -> int:
 	for i: int in friends.size():
-		if friends[i].get("user_id", "") == epic_account_id:
+		if friends[i].user_id == epic_account_id:
 			return i
 	return -1
 

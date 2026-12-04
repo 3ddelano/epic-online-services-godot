@@ -54,19 +54,19 @@ func set_relay_control(relay_control: EOS.P2P.RelayControl) -> bool:
 	return HUtil._report_result(self, "HP2P.set_relay_control", EOS.P2P.P2PInterface.set_relay_control(opts))
 
 
-## Get the current chosen port and the amount of other ports to try above the chosen port if the chosen port is unavailable.
-## Returns a [Dictionary] with the following keys:
-##   - result_code: EOS.Result
-##   - port: int
-##   - max_additional_ports_to_try: int
-func get_port_range() -> Dictionary:
+## Returns the port P2P tries first and how many ports above it it tries when that port is unavailable, as an [HP2PPortRange], or [code]null[/code] on failure
+func get_port_range() -> HP2PPortRange:
 	var ret: Dictionary = EOS.P2P.P2PInterface.get_port_range()
-	HUtil._report_result(self, "HP2P.get_port_range", ret.result_code)
-	return {
-		result_code = ret.result_code,
-		port = ret.port if ret.port != null else 0,
-		max_additional_ports_to_try = ret.num_additional_ports_to_try if ret.num_additional_ports_to_try != null else 0,
-	}
+	if not EOS.is_success(ret):
+		_log.error("Failed to get port range: %s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HP2P.get_port_range", ret.result_code)
+		return null
+
+	var port_range := HP2PPortRange.new()
+	port_range.port = ret.port
+	port_range.max_additional_ports_to_try = ret.num_additional_ports_to_try
+	HUtil._report_result(self, "HP2P.get_port_range", EOS.Result.Success)
+	return port_range
 
 
 ## Set configuration options related to network ports. Returns true if it worked
@@ -77,28 +77,16 @@ func set_port_range(port: int, max_additional_ports_to_try: int) -> bool:
 	return HUtil._report_result(self, "HP2P.set_port_range", EOS.P2P.P2PInterface.set_port_range(opts))
 
 
-## Gets the current cached information related to the incoming and outgoing packet queues
-## Returns a [Dictionary] with the following keys:
-##   - result_code: EOS.Result
-##   - incoming_packet_queue_current_packet_count: int
-##   - incoming_packet_queue_current_size_bytes: int
-##   - incoming_packet_queue_max_size_bytes: int
-##   - outgoing_packet_queue_current_packet_count: int
-##   - outgoing_packet_queue_current_size_bytes: int
-##   - outgoing_packet_queue_max_size_bytes: int
-func get_packet_queue_info() -> Dictionary:
+## Returns the current sizes of the incoming and outgoing packet queues as an [HP2PPacketQueueInfo], or [code]null[/code] on failure
+func get_packet_queue_info() -> HP2PPacketQueueInfo:
 	var ret: Dictionary = EOS.P2P.P2PInterface.get_packet_queue_info()
-	HUtil._report_result(self, "HP2P.get_packet_queue_info", ret.result_code)
-	var info: Dictionary = ret.packet_queue_info if ret.packet_queue_info != null else {}
-	return {
-		result_code = ret.result_code,
-		incoming_packet_queue_current_packet_count = info.get("incoming_packet_queue_current_packet_count", 0),
-		incoming_packet_queue_current_size_bytes = info.get("incoming_packet_queue_current_size_bytes", 0),
-		incoming_packet_queue_max_size_bytes = info.get("incoming_packet_queue_max_size_bytes", 0),
-		outgoing_packet_queue_current_packet_count = info.get("outgoing_packet_queue_current_packet_count", 0),
-		outgoing_packet_queue_current_size_bytes = info.get("outgoing_packet_queue_current_size_bytes", 0),
-		outgoing_packet_queue_max_size_bytes = info.get("outgoing_packet_queue_max_size_bytes", 0),
-	}
+	if not EOS.is_success(ret) or ret.packet_queue_info == null:
+		_log.error("Failed to get packet queue info: %s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HP2P.get_packet_queue_info", ret.result_code if not EOS.is_success(ret) else EOS.Result.UnexpectedError)
+		return null
+
+	HUtil._report_result(self, "HP2P.get_packet_queue_info", EOS.Result.Success)
+	return HP2PPacketQueueInfo.from_packet_queue_info(ret.packet_queue_info)
 
 
 ## Sets the maximum packet queue sizes that packets waiting to be sent or received can use. Returns true if it worked

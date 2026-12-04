@@ -29,11 +29,17 @@ The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with 
 | --- | --- |
 | [HAchievementData](./heos/hachievementdata.md) | Achievement data from Epic Online Services |
 | [HCredentials](./heos/hcredentials.md) | Credentials required by Epic Online Services. Get these values from the [Dev Portal](https://dev.epicgames.com/portal/en-US/).<br /> [`HPlatform.setup_eos_async()`](./heos/hplatform.md#setup_eos_async) reads them from the `eosg/credentials/*` Project Settings when no [`HCredentials`](./heos/hcredentials.md) is passed. See [`from_project_settings()`](./heos/hcredentials.md#from_project_settings) |
+| [HExternalAccount](./heos/hexternalaccount.md) | An external account linked to a product user, returned by `HAuth` |
+| [HLeaderboard](./heos/hleaderboard.md) | A leaderboard definition, returned by `HLeaderboards.get_leaderboard_definitions_async` |
 | [HLeaderboardRecord](./heos/hleaderboardrecord.md) | A player's ranked record on a leaderboard, returned by `HLeaderboards` |
 | [HLeaderboardUserScore](./heos/hleaderboarduserscore.md) | A player's score on a leaderboard, returned by `HLeaderboards`. Unlike [`HLeaderboardRecord`](./heos/hleaderboardrecord.md) it has no rank |
 | [HLobby](./heos/hlobby.md) | A high-level lobby wrapper for EOSG |
 | [HLobbyMember](./heos/hlobbymember.md) | A high-level lobby member wrapper for EOSG |
 | [HLog](./heos/hlog.md) | Used for logging by HEOS classes |
 | [HLogMessage](./heos/hlogmessage.md) | A log message from the EOS SDK, emitted by [`HPlatform.log_msg`](./heos/hplatform.md#log_msg) |
+| [HP2PPacketQueueInfo](./heos/hp2ppacketqueueinfo.md) | The P2P packet queue sizes, returned by `HP2P.get_packet_queue_info` |
+| [HP2PPortRange](./heos/hp2pportrange.md) | The P2P port range, returned by `HP2P.get_port_range` |
 | [HPresenceInfo](./heos/hpresenceinfo.md) | A user's presence, returned by `HPresence.get_presence_async` |
+| [HStat](./heos/hstat.md) | A player's stat, returned by `HStats.get_stats_async` |
 | [HStorageFile](./heos/hstoragefile.md) | A file in Player Data Storage or Title Storage, returned by `HStorage` |
+| [HUserInfo](./heos/huserinfo.md) | An Epic account's user info, returned by `HAuth.get_user_info_async` and `HFriends` |

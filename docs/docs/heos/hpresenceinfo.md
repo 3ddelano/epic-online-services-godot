@@ -1,6 +1,6 @@
 ---
 title: HPresenceInfo
-sidebar_position: 21
+sidebar_position: 25
 ---
 
 # HPresenceInfo

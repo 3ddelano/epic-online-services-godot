@@ -24,26 +24,18 @@ Result of the last call on HLeaderboards that talked to EOS: `EOS.Result.Success
 ### get_leaderboard_definitions_async {#get_leaderboard_definitions_async}
 
 ```gdscript
-func get_leaderboard_definitions_async() -> Array[Dictionary]
+func get_leaderboard_definitions_async() -> Array[HLeaderboard]
 ```
 
-Returns an `Array` of `Dictionary` of all the leaderboards. Each leaderboard has the following data:
-
-```gdscript
-leaderboard_id: String - unique id
-stat_name: String - name of stat used to rank the leaderboard
-aggregation: EOS.Leaderboards.LeaderboardAggregation - aggregation used to sort the leaderboard
-start_time: int - unix timestamp for the start time or EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED
-end_time: int - unix timestamp for the end time or EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED
-```
+Returns all the leaderboards of the game as an `Array` of [`HLeaderboard`](./hleaderboard.md), or an empty `Array` on failure
 
 ### get_leaderboard_records_async {#get_leaderboard_records_async}
 
 ```gdscript
-func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array[Dictionary]
+func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array[HLeaderboardRecord]
 ```
 
-Returns an `Array` of `Dictionary` of top records in the leaderboard, best first. `limit` caps the number of records returned; `0` returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying. Each record has the following data: leaderboard\_id: String - unique id user\_id: String - product user id of user associated with this record rank: int - sorted position in the leaderboard score: int - leaderboard score user\_display\_name: String - latest display name for the user or empty string if the user doesn't have one
+Returns the top records of the leaderboard `leaderboard_id` as an `Array` of [`HLeaderboardRecord`](./hleaderboardrecord.md), best first, or an empty `Array` on failure.<br /> `limit` caps the number of records returned; `0` returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying.
 
 ### get_user_rank_async {#get_user_rank_async}
 

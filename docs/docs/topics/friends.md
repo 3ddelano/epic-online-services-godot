@@ -13,7 +13,7 @@ HFriends.friends_updated.connect(func(epic_account_id: String, previous_status: 
 )
 ```
 
-- `get_friends_async()` returns each friend's user info (`user_id`, `display_name`, ...) and stores the list in `HFriends.friends`.
+- `get_friends_async()` returns each friend as an `HUserInfo` (`user_id`, `display_name`, ...) and stores the list in `HFriends.friends`.
 - `HFriends.friends` stays up to date: when the list changes, the entry is added or removed before `friends_updated` is emitted. It is cleared on logout.
 - `friends_updated(epic_account_id, previous_status, current_status)` is emitted for every change: a request sent (`InviteSent`) or received (`InviteReceived`), accepted (`Friends`), rejected or a friend removed (`NotFriends`).
 - `send_invite_async(epic_account_id)`, `accept_invite_async(epic_account_id)` and `reject_invite_async(epic_account_id)` manage friend requests. Players can also manage them in the Epic Games Launcher and the social overlay; the changes arrive through `friends_updated` either way.

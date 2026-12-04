@@ -98,18 +98,18 @@ Easy setup for EOS: initializes the SDK and creates the platform. Returns true i
 ### initialize_async {#initialize_async}
 
 ```gdscript
-func initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result
+func initialize_async(opts: EOS.Platform.InitializeOptions) -> bool
 ```
 
-Initialize the EOS SDK. Returns `EOS.Result.AlreadyConfigured` when it was already initialized, which [`last_result`](#last_result) counts as `EOS.Result.Success`
+Initialize the EOS SDK. Returns `true` when it worked, also when the SDK was already initialized
 
 ### set_eos_log_level {#set_eos_log_level}
 
 ```gdscript
-func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
+func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> bool
 ```
 
-Set the logging level for the EOS SDK
+Set the logging level for the EOS SDK. Returns `true` when it worked
 
 ### create_platform_async {#create_platform_async}
 
