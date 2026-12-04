@@ -513,6 +513,7 @@ class EOSGTitleStorageFileTransferRequest extends EOSGFileTransferRequest
 class EOSGTransaction extends RefCounted
 class HAchievementData extends BaseClass
 class HCredentials extends BaseClass
+class HEntitlement extends BaseClass
 class HExternalAccount extends BaseClass
 class HLeaderboard extends BaseClass
 class HLeaderboardRecord extends BaseClass
@@ -535,6 +536,7 @@ class android_export_plugin.gd extends EditorExportPlugin
 class export_plugin.gd extends EditorExportPlugin
 class heos/hachievements.gd extends Node
 class heos/hauth.gd extends Node
+class heos/hecom.gd extends Node
 class heos/hfriends.gd extends Node
 class heos/hleaderboards.gd extends Node
 class heos/hlobbies.gd extends Node
@@ -2056,6 +2058,11 @@ func heos/hauth.gd.login_game_services_async(opts: RefCounted) -> bool
 func heos/hauth.gd.login_launcher_async() -> bool
 func heos/hauth.gd.login_persistent_auth_async() -> bool
 func heos/hauth.gd.logout_async() -> bool
+func heos/hecom.gd.checkout_async(offer_ids: Array) -> bool
+func heos/hecom.gd.get_entitlements_async(include_redeemed: bool = false, entitlement_names: Array = null) -> Array
+func heos/hecom.gd.owns_async(item_ids: Array) -> Array
+func heos/hecom.gd.owns_item_async(item_id: String) -> bool
+func heos/hecom.gd.redeem_entitlements_async(entitlement_ids: Array) -> bool
 func heos/hfriends.gd.accept_invite_async(epic_account_id: String) -> bool
 func heos/hfriends.gd.get_friends_async() -> Array
 func heos/hfriends.gd.reject_invite_async(epic_account_id: String) -> bool
@@ -2690,6 +2697,7 @@ static func EOS.result_str(p_result: Variant) -> String
 static func EOS.wait(request: EOSGRequest) -> Dictionary
 static func EOSGMultiplayerPeer.get_local_user_id() -> String
 static func HCredentials.from_project_settings() -> HCredentials
+static func HEntitlement.from_entitlement(entitlement: Dictionary) -> HEntitlement
 static func HExternalAccount.from_external_account_info(info: Dictionary) -> HExternalAccount
 static func HLeaderboard.from_definition(definition: Dictionary) -> HLeaderboard
 static func HLeaderboardRecord.from_record(p_leaderboard_id: String, record: Dictionary) -> HLeaderboardRecord
@@ -3491,6 +3499,12 @@ var HCredentials.product_id: String
 var HCredentials.product_name: String
 var HCredentials.product_version: String
 var HCredentials.sandbox_id: String
+var HEntitlement.catalog_item_id: String
+var HEntitlement.end_timestamp: int
+var HEntitlement.entitlement_id: String
+var HEntitlement.entitlement_name: String
+var HEntitlement.redeemed: bool
+var HEntitlement.server_index: int
 var HExternalAccount.account_id: String
 var HExternalAccount.account_id_type: EOS.ExternalAccountType
 var HExternalAccount.display_name: String
@@ -3598,6 +3612,7 @@ var heos/hauth.gd.epic_account_id: String
 var heos/hauth.gd.external_account_info: HExternalAccount
 var heos/hauth.gd.last_result: EOS.Result
 var heos/hauth.gd.product_user_id: String
+var heos/hecom.gd.last_result: EOS.Result
 var heos/hfriends.gd.friends: Array
 var heos/hfriends.gd.last_result: EOS.Result
 var heos/hleaderboards.gd.last_result: EOS.Result

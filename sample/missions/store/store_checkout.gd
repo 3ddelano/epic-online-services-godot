@@ -11,7 +11,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "[b]checkout[/b] hands one or more offers to the Epic overlay, which takes the payment. The request completes when the player finishes or closes the purchase. That needs the overlay, so it only works on Windows with the Epic Games Launcher and a product set up for the store.\n\nAfter a purchase the player owns [b]entitlements[/b]. [b]query_entitlements[/b] loads them, and [b]redeem_entitlements[/b] marks consumable ones as used so they are not granted twice."
+	return "[b]checkout[/b] hands one or more offers to the Epic overlay, which takes the payment. The request completes when the player finishes or closes the purchase. That needs the overlay, so it only works on Windows with the Epic Games Launcher and a product set up for the store.\n\nAfter a purchase the player owns [b]entitlements[/b]. [b]query_entitlements[/b] loads them, and [b]redeem_entitlements[/b] marks consumable ones as used so they are not granted twice.\n\nThis mission shows the SDK calls. In a game, the plugin's [b]HEcom[/b] autoload does each step in one call: [b]HEcom.checkout_async[/b] buys offers, [b]get_entitlements_async[/b] reads entitlements, [b]redeem_entitlements_async[/b] redeems them, and [b]owns_item_async[/b] checks ownership of an item."
 
 
 func docs() -> Array:
