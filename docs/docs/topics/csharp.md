@@ -43,14 +43,16 @@ Notifications are C# events with a typed payload:
 Lobby.LobbyInterface.LobbyUpdateReceived += info => GD.Print(info.LobbyId);
 ```
 
-## Calls without a typed wrapper
+## File transfers
 
-A few hand-written bindings take generic `EOSG.Options`, indexed by the GDScript field names: `EOSG.Platform.PlatformInterface.Create` and the file transfers of `PlayerDataStorage` and `TitleStorage`. File transfers return a `FileTransferRequest` with `OnReadFileData`, `OnWriteFileData` and `OnFileTransferProgress`.
+`PlayerDataStorage` and `TitleStorage` file transfers take typed Options like the other calls and return a `FileTransferRequest<T>`, a `Request<T>` with `OnReadFileData`, `OnWriteFileData` and `OnFileTransferProgress` for the chunk and progress Dictionaries.
 
 ```csharp
-var read = PlayerDataStorage.NewReadFileOptions();
-read["filename"] = "save.json";
-var request = PlayerDataStorage.PlayerDataStorageInterface.ReadFile(read);
+var request = PlayerDataStorage.PlayerDataStorageInterface.ReadFile(new PlayerDataStorage.ReadFileOptions { Filename = "save.json" });
 request.OnReadFileData(chunk => GD.Print(chunk["data_chunk"].AsByteArray().Length));
 var result = await request;
 ```
+
+## Calls without a typed wrapper
+
+`EOSG.Platform.PlatformInterface.Create` and `Initialize` are hand-written and take generic `EOSG.Options` (`Platform.NewCreateOptions()`, `Platform.NewInitializeOptions()`), indexed by the GDScript field names.

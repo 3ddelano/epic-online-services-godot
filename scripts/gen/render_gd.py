@@ -15,6 +15,19 @@ RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary",
                 "bytes_out": "Dictionary", "string": "String"}
 
 
+def return_type(function):
+    if function.return_enum:
+        return function.return_enum.name
+    if function.kind == "transfer":
+        return function.out.wrapper
+    return RETURN_TYPES[function.return_kind]
+
+
+def _signals(function):
+    names = [f"[code]{c.signal}[/code]" for c in function.chunks]
+    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+
+
 class SpliceError(Exception):
     pass
 
@@ -118,7 +131,10 @@ def _reference(c_name, kind, indent):
 
 
 def _interface_function(function):
-    return [_reference(function.eos_function, "functions", "\t\t"), *_function_body(function)]
+    lines = [_reference(function.eos_function, "functions", "\t\t")]
+    if function.kind == "transfer":
+        lines.append(f"\t\t## The returned request emits {_signals(function)} during the transfer, then [signal EOSGRequest.completed] once with the result.")
+    return [*lines, *_function_body(function)]
 
 
 def _function_body(function):
@@ -127,7 +143,7 @@ def _function_body(function):
             f"\t\tstatic func {function.short_name}(notification_id: int) -> void:",
             f"\t\t\tIEOS.{function.godot_name}(notification_id)",
         ]
-    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
+    result = return_type(function)
     if function.args is not None:
         params = ", ".join(f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.args)
         return [
@@ -139,7 +155,7 @@ def _function_body(function):
     default = not function.options and all(a.default for a in function.extra_args)
     params = [f"options: {options_class}" + (f" = {options_class}.new()" if default else "")]
     params += [f"{a.name}: {GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.extra_args]
-    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
+    result = return_type(function)
     return [
         f"\t\tstatic func {function.short_name}({', '.join(params)}) -> {result}:",
         f"\t\t\treturn {call}",

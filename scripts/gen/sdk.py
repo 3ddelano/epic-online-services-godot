@@ -30,6 +30,13 @@ class Function:
 
 
 @dataclass(frozen=True)
+class Signature:
+    result: str
+    info: str
+    params: tuple
+
+
+@dataclass(frozen=True)
 class Struct:
     name: str
     fields: tuple
@@ -54,6 +61,7 @@ class Sdk:
     enums: dict
     typedefs: dict
     macro_enums: frozenset = frozenset()
+    signatures: dict = field(default_factory=dict)
 
     def function(self, name):
         if name not in self.functions:
@@ -154,7 +162,7 @@ def load(include_dir):
     errors = [str(d) for d in tu.diagnostics if d.severity >= cindex.Diagnostic.Error]
     if errors:
         raise SdkError("the EOS SDK headers did not parse: " + "; ".join(errors[:5]))
-    functions, structs, callbacks, defines, enums, typedefs = {}, {}, {}, {}, {}, {}
+    functions, structs, callbacks, defines, enums, typedefs, signatures = {}, {}, {}, {}, {}, {}, {}
     for cursor in tu.cursor.get_children():
         location = cursor.location.file
         if location is None or Path(location.name).resolve().parent != include_dir:
@@ -184,13 +192,15 @@ def load(include_dir):
             elif underlying.get_canonical().kind == cindex.TypeKind.POINTER and underlying.get_canonical().get_pointee().kind == cindex.TypeKind.FUNCTIONPROTO:
                 proto = underlying.get_canonical().get_pointee()
                 args = [a.spelling for a in proto.argument_types()]
-                if proto.get_result().kind == cindex.TypeKind.VOID and len(args) == 1:
-                    info = next(iter(c.type.spelling for c in cursor.get_children() if c.kind == cindex.CursorKind.PARM_DECL), None)
-                    match = CALLBACK_INFO.match(info or "")
-                    if match:
-                        callbacks[name] = match.group(1)
+                params = [c for c in cursor.get_children() if c.kind == cindex.CursorKind.PARM_DECL]
+                match = CALLBACK_INFO.match(params[0].type.spelling if params else "")
+                if proto.get_result().kind == cindex.TypeKind.VOID and len(args) == 1 and match:
+                    callbacks[name] = match.group(1)
+                if match:
+                    result = normalize_type(underlying.get_pointee().get_result().spelling)
+                    signatures[name] = Signature(result, match.group(1), tuple(Variable(_type(p.type), p.spelling) for p in params[1:]))
             else:
                 spelling = normalize_type(underlying.spelling)
                 if (re.fullmatch(r"\w+", spelling) or spelling == "const char*") and spelling != name and not spelling.startswith("struct"):
                     typedefs[name] = spelling
-    return Sdk(functions, structs, callbacks, defines, enums, typedefs, frozenset())
+    return Sdk(functions, structs, callbacks, defines, enums, typedefs, frozenset(), signatures)

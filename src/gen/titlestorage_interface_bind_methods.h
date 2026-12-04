@@ -5,3 +5,4 @@ IEOS_BIND_METHOD(titlestorage_interface_delete_cache);
 IEOS_BIND_METHOD(titlestorage_interface_get_file_metadata_count);
 IEOS_BIND_METHOD(titlestorage_interface_query_file);
 IEOS_BIND_METHOD(titlestorage_interface_query_file_list);
+IEOS_BIND_METHOD(titlestorage_interface_read_file);

@@ -7,3 +7,5 @@ Ref<EOSGRequest> playerdatastorage_interface_duplicate_file(Ref<RefCounted> opti
 Dictionary playerdatastorage_interface_get_file_metadata_count(Ref<RefCounted> options);
 Ref<EOSGRequest> playerdatastorage_interface_query_file(Ref<RefCounted> options);
 Ref<EOSGRequest> playerdatastorage_interface_query_file_list(Ref<RefCounted> options);
+Ref<EOSGPlayerDataStorageFileTransferRequest> playerdatastorage_interface_read_file(Ref<RefCounted> options);
+Ref<EOSGPlayerDataStorageFileTransferRequest> playerdatastorage_interface_write_file(Ref<RefCounted> options);

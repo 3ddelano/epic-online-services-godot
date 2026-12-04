@@ -206,9 +206,9 @@ public class Request<T>
     public TaskAwaiter<T> GetAwaiter() => Completed().GetAwaiter();
 }
 
-public sealed class FileTransferRequest : Request<Data>
+public sealed class FileTransferRequest<T> : Request<T>
 {
-    public FileTransferRequest(Variant native) : base(native, result => new Data(result)) { }
+    public FileTransferRequest(Variant native, Func<GDictionary, T> make) : base(native, make) { }
 
     public void OnReadFileData(Action<GDictionary> handler) => Native.Connect("read_file_data", Callable.From(handler));
 

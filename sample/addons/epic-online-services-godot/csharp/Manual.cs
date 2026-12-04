@@ -24,20 +24,6 @@ public static partial class Platform
     public static Options NewCreateOptions() => new("Platform", "CreateOptions");
 }
 
-public static partial class PlayerDataStorage
-{
-    public static partial class PlayerDataStorageInterface
-    {
-        public static FileTransferRequest ReadFile(Options options) => new(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "read_file", options.Native));
-
-        public static FileTransferRequest WriteFile(Options options) => new(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "write_file", options.Native));
-    }
-
-    public static Options NewReadFileOptions() => new("PlayerDataStorage", "ReadFileOptions");
-
-    public static Options NewWriteFileOptions() => new("PlayerDataStorage", "WriteFileOptions");
-}
-
 public static partial class AntiCheatClient
 {
     public static partial class AntiCheatClientInterface
@@ -56,16 +42,6 @@ public static partial class AntiCheatClient
             return new Data(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_persistent_setting", options.Native).AsGodotDictionary());
         }
     }
-}
-
-public static partial class TitleStorage
-{
-    public static partial class TitleStorageInterface
-    {
-        public static FileTransferRequest ReadFile(Options options) => new(Native.CallStatic("TitleStorage", "TitleStorageInterface", "read_file", options.Native));
-    }
-
-    public static Options NewReadFileOptions() => new("TitleStorage", "ReadFileOptions");
 }
 
 public static partial class RTCAudio

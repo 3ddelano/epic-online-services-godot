@@ -7,3 +7,5 @@ IEOS_BIND_METHOD(playerdatastorage_interface_duplicate_file);
 IEOS_BIND_METHOD(playerdatastorage_interface_get_file_metadata_count);
 IEOS_BIND_METHOD(playerdatastorage_interface_query_file);
 IEOS_BIND_METHOD(playerdatastorage_interface_query_file_list);
+IEOS_BIND_METHOD(playerdatastorage_interface_read_file);
+IEOS_BIND_METHOD(playerdatastorage_interface_write_file);

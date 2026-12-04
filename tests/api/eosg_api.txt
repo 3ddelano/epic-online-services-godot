@@ -3036,12 +3036,11 @@ var EOS.PlayerDataStorage.QueryFileOptions.filename: String
 var EOS.PlayerDataStorage.QueryFileOptions.local_user_id: Variant
 var EOS.PlayerDataStorage.ReadFileOptions.filename: String
 var EOS.PlayerDataStorage.ReadFileOptions.local_user_id: Variant
-var EOS.PlayerDataStorage.ReadFileOptions.read_chunk_length_bytes: Variant
-var EOS.PlayerDataStorage.WriteFileOptions.chunk_length_bytes: Variant
+var EOS.PlayerDataStorage.ReadFileOptions.read_chunk_length_bytes: int
+var EOS.PlayerDataStorage.WriteFileOptions.chunk_length_bytes: int
 var EOS.PlayerDataStorage.WriteFileOptions.data: PackedByteArray
 var EOS.PlayerDataStorage.WriteFileOptions.filename: String
 var EOS.PlayerDataStorage.WriteFileOptions.local_user_id: Variant
-var EOS.PlayerDataStorage.WriteFileOptions.written_buffer_length_bytes: Variant
 var EOS.Presence.CopyPresenceOptions.local_user_id: Variant
 var EOS.Presence.CopyPresenceOptions.target_user_id: Variant
 var EOS.Presence.CreatePresenceModificationOptions.local_user_id: Variant
@@ -3268,7 +3267,7 @@ var EOS.TitleStorage.QueryFileOptions.filename: String
 var EOS.TitleStorage.QueryFileOptions.local_user_id: Variant
 var EOS.TitleStorage.ReadFileOptions.filename: String
 var EOS.TitleStorage.ReadFileOptions.local_user_id: Variant
-var EOS.TitleStorage.ReadFileOptions.read_chunk_length_bytes: Variant
+var EOS.TitleStorage.ReadFileOptions.read_chunk_length_bytes: int
 var EOS.UI.AcknowledgeEventIdOptions.result: EOS.Result
 var EOS.UI.AcknowledgeEventIdOptions.ui_event_id: int
 var EOS.UI.ConfigureOnScreenKeyboardOptions.behavior: EOS.UI.OnScreenKeyboardBehavior

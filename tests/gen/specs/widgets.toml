@@ -14,8 +14,10 @@ GetWidgetCount = {}
 GetRoomName = { buffer_length = 64 }
 GetSecret = { buffer_length = "EOS_WIDGETS_SECRET_BYTES" }
 GetWidgetName = {}
+ReadWidget = { defaults = { ReadChunkLengthBytes = 4096 } }
 RemoveNotifyWidgetChanged = {}
 RemoveNotifyWidgetDeleted = {}
+WriteWidget = {}
 
 [handles.EOS_HWidgetDetails.functions]
 AddParts = {}

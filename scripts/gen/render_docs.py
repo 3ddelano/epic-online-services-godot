@@ -1,7 +1,7 @@
 from model import ElementField
 from naming import epic_slug, snake
 from render_cs import _notify_name, _result_name, pascal, wrapper_name
-from render_gd import GD_DEFAULTS, GD_TYPES, RETURN_TYPES
+from render_gd import GD_DEFAULTS, GD_TYPES, return_type
 
 DOCS_DIR = ("docs", "docs", "api")
 EPIC = "https://dev.epicgames.com/docs/api-ref"
@@ -59,7 +59,7 @@ def _table(headers, rows):
 
 
 def _result_rows(function):
-    if function.kind in ("async", "notify"):
+    if function.kind in ("async", "notify", "transfer"):
         rows = [[_code("result_code"), "Result"]] if function.callback_result else []
         return rows + [[_code(f.name), _callback_type(f)] for f in function.callback]
     outs = function.outs or ((function.out,) if function.out else ())
@@ -83,7 +83,7 @@ def _result_rows(function):
 
 
 def _gd_signature(iface, function):
-    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
+    result = return_type(function)
     if function.kind == "remove_notify":
         return f"{function.short_name}(notification_id: int) -> void"
     if function.args is not None:
@@ -99,6 +99,8 @@ def _cs_return(function, result_cls):
     kind = function.return_kind
     if kind == "async":
         return f"Request<{result_cls}>"
+    if kind == "transfer":
+        return f"FileTransferRequest<{result_cls}>"
     if kind in RESULT_KINDS:
         return result_cls
     return {"result": "Result", "count": "long", "notify": "long", "id": "string", "string": "string", "bool": "bool"}.get(kind, "void")
@@ -115,7 +117,9 @@ def _function(iface, function):
     if rows:
         lines += [f"Options: {_code(function.options_class)} ({_epic(function.options_struct, 'structs')})", ""]
         lines += _table(["Field", "Type", "Notes"], rows)
-    if function.kind == "async":
+    for chunk in function.chunks:
+        lines += [f"Emits {_code(chunk.signal)} on the request:", ""] + _table(["Key", "Type"], [[_code(f.name), _callback_type(f)] for f in chunk.fields])
+    if function.kind in ("async", "transfer"):
         lines += ["Completes with:", ""] + _table(["Key", "Type"], _result_rows(function))
     elif function.return_kind in RESULT_KINDS:
         lines += ["Returns:", ""] + _table(["Key", "Type"], _result_rows(function))
@@ -147,7 +151,7 @@ def _field_note(field):
 
 
 def _handle_method(iface, handle, function):
-    result = function.return_enum.name if function.return_enum else RETURN_TYPES[function.return_kind]
+    result = return_type(function)
     if function.args is not None:
         params = ", ".join(f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" for a in function.args)
     else:
@@ -220,7 +224,7 @@ def render(iface):
 
 def render_index(ifaces):
     lines = ["---", "title: API reference", "---", "", "# API reference", "",
-             "Every generated binding, by interface. Hand-written calls (platform creation, file transfers and a few others) are "
+             "Every generated binding, by interface. Hand-written calls (platform creation and a few others) are "
              "documented in the topics and in `eos.gd`. For what each call does in the SDK, follow the links to Epic's API reference.", ""]
     lines += [f"- [{i.name}](./api/{i.name.lower()}.md)" for i in sorted(ifaces, key=lambda i: i.name)]
     lines.append(f"- [Shared enums](./api/{SHARED_PAGE})")

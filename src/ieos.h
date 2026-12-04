@@ -33,6 +33,8 @@ public:
     struct PendingRequest {
         Ref<RefCounted> options;
         Ref<EOSGRequest> request;
+        PackedByteArray upload;
+        int64_t uploaded = 0;
     };
 
 protected:
@@ -74,10 +76,10 @@ public:
         call_deferred("emit_signal", p_signal, p_args...);
     }
 
-    void *begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGRequest> &p_request);
+    void *begin_request(const Ref<RefCounted> &p_options, const Ref<EOSGRequest> &p_request, const PackedByteArray &p_upload = PackedByteArray());
     PendingRequest get_request(void *p_client_data) const;
-    void emit_request_signal(void *p_client_data, const StringName &p_signal, const Dictionary &p_data) const;
     PendingRequest finish_request(void *p_client_data, EOS_EResult p_result_code);
+    bool next_upload_chunk(void *p_client_data, void *r_buffer, uint32_t p_capacity, uint32_t *r_written);
     void drop_requests();
     void detach_requests();
     void detach_requests_on_tree_exit();
@@ -104,11 +106,6 @@ public:
     void _p2p_remove_notify_peer_connection_interrupted(EOS_NotificationId callback_id);
     void _p2p_remove_notify_peer_connection_request(EOS_NotificationId callback_id);
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
-
-    Ref<EOSGPlayerDataStorageFileTransferRequest> playerdatastorage_interface_read_file(Ref<RefCounted> options);
-    Ref<EOSGPlayerDataStorageFileTransferRequest> playerdatastorage_interface_write_file(Ref<RefCounted> options);
-
-    Ref<EOSGTitleStorageFileTransferRequest> titlestorage_interface_read_file(Ref<RefCounted> options);
 
     int rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> options);
     int rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> options);

@@ -1,6 +1,5 @@
 name = "PlayerDataStorage"
 prefix = "playerdatastorage"
-manual = ["ReadFile", "WriteFile"]
 
 [functions]
 CopyFileMetadataAtIndex = {}
@@ -11,3 +10,5 @@ DuplicateFile = {}
 GetFileMetadataCount = {}
 QueryFile = {}
 QueryFileList = {}
+ReadFile = { defaults = { ReadChunkLengthBytes = 4096 } }
+WriteFile = { defaults = { ChunkLengthBytes = 4096 } }

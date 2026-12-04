@@ -21,7 +21,7 @@ VARIANT_KINDS = {"EOS_AntiCheatCommon_Vec3f": "vec3f", "EOS_AntiCheatCommon_Quat
 GODOT_TYPES = {"string": "String", "bool": "bool", "result": "Result", "product_user_id": "String", "epic_account_id": "String",
                "anticheat_handle": "String", "union": "String", "vec3f": "Vector3", "quat": "Quaternion", "float": "float", "double": "float",
                **{k: "int" for k in NUMBERS if k not in ("float", "double")}, "bytes": "PackedByteArray", "struct": "Dictionary",
-               "variant": "Variant", **{k: "Array" for k in ("string_array", "struct_array", "product_user_id_array", "uint32_array")}}
+               "variant": "Variant", "upload": "PackedByteArray", **{k: "Array" for k in ("string_array", "struct_array", "product_user_id_array", "uint32_array")}}
 
 
 def _kind(sdk, c_type, allowed, table=SCALARS):
@@ -60,6 +60,9 @@ UNBOUND_HANDLES = {"EOS_HIntegratedPlatform": "the Integrated Platform interface
                    "EOS_HIntegratedPlatformOptionsContainer": "the Integrated Platform interface is not wrapped",
                    "EOS_HPlayerDataStorageFileTransferRequest": "wrapped by the hand-written EOSGPlayerDataStorageFileTransferRequest",
                    "EOS_HTitleStorageFileTransferRequest": "wrapped by the hand-written EOSGTitleStorageFileTransferRequest"}
+CHUNK_SUFFIX = "Callback"
+UPLOAD_PARAMS = ("void*", "uint32_t*")
+UPLOAD_DOC = "The bytes to send. The call keeps the bytes it was given, so changing this field later does not affect the transfer."
 BUFFER_SIZE = re.compile(r"\bEOS_\w+_(?:MAX_LENGTH|MAX_LENGTH_BYTES|BUFFER_SIZE|SIZE|LENGTH)\b")
 DEPRECATED = re.compile(r"^DEPRECATED!|\bThis API is deprecated\b")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
@@ -209,6 +212,20 @@ class Output:
 
 
 @dataclass(frozen=True)
+class Chunk:
+    field: str
+    signal: str
+    info: str
+    fields: tuple
+    params: tuple = ()
+    result: str | None = None
+    proceed: str | None = None
+    stop: str | None = None
+    complete: str | None = None
+    capacity: str | None = None
+
+
+@dataclass(frozen=True)
 class Function:
     name: str
     kind: str
@@ -235,6 +252,7 @@ class Function:
     extra_args: tuple = ()
     platform: bool = False
     free: bool = False
+    chunks: tuple = ()
 
     @property
     def return_kind(self):
@@ -668,13 +686,14 @@ def _handle_output(sdk, snake_name, c_type, var, key=None):
     return Output(None, var, key or short, c_type=c_type, wrapper=wrapper, converter=f"eosg_{snake_name}_{short}_to_wrapper")
 
 
-def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None, skip=(), where=""):
+def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None, skip=(), where="", lengths_kept=False):
     struct = sdk.struct(info_name)
     unknown = sorted(set(skip) - {f.name for f in struct.fields})
     if unknown:
         raise SpecError(f"{where}: callback_skip {unknown} are not fields of {info_name}")
     fields = [f for f in struct.fields if f.name not in SKIPPED_CALLBACK_FIELDS and not f.name.endswith("_DEPRECATED") and f.name not in skip]
-    fields, lengths = _pair_bytes(fields, info_name)
+    paired, lengths = _pair_bytes(fields, info_name)
+    fields = fields if lengths_kept else paired
     element = lambda f: _struct_pointer(sdk, f.type)
     struct_arrays = _counted_structs(sdk, fields)
     is_array = lambda f: _kind(sdk, f.type, OUTPUT_ARRAY_KINDS, ARRAYS) or f.name in struct_arrays
@@ -711,6 +730,47 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None, skip=(
             raise SpecError(f"{info_name}.{field.name}: unsupported callback type {field.type!r}")
         result.append(CallbackField(field.name, kind, snake(field.name), handle_map=f"{snake_name}_handles" if kind == "anticheat_handle" else None))
     return tuple(result)
+
+
+def _chunk_member(sdk, enum, test, label, where):
+    c_names = [m.name for m in sdk.enum(enum)]
+    found = [c for c, name in zip(c_names, _member_names(c_names)) if test(name)]
+    if len(found) != 1:
+        raise SpecError(f"{where}: expected one {label} member in {enum}, found {len(found)}")
+    return found[0]
+
+
+def _chunks(sdk, iface_name, snake_name, struct_name, enums, where):
+    chunks = []
+    for field in sdk.struct(struct_name).fields:
+        signature = sdk.signatures.get(field.type)
+        if signature is None:
+            continue
+        at = f"{where}.{field.name}"
+        if not field.name.endswith(CHUNK_SUFFIX):
+            raise SpecError(f"{at}: expected a callback field named *{CHUNK_SUFFIX}")
+        fields = _callback(sdk, iface_name, snake_name, signature.info, enums, where=at, lengths_kept=True)
+        chunk = Chunk(field.name, snake(field.name.removesuffix(CHUNK_SUFFIX)), signature.info, fields,
+                      tuple((p.type, lower_first(p.name)) for p in signature.params))
+        types = tuple(p.type for p in signature.params)
+        if signature.result == "void" and not types:
+            chunks.append(chunk)
+            continue
+        if signature.result not in sdk.enums or types not in ((), UPLOAD_PARAMS):
+            raise SpecError(f"{at}: unsupported chunk callback {field.type}, expected no result, or an SDK enum result and "
+                            f"either no extra parameters or {UPLOAD_PARAMS}")
+        member = lambda test, label: _chunk_member(sdk, signature.result, test, label, at)
+        chunk = replace(chunk, result=signature.result, proceed=member(lambda n: n.startswith("Continue"), "Continue*"),
+                        stop=member(lambda n: n == "CancelRequest", "CancelRequest"))
+        if types:
+            capacity = [f for f in sdk.struct(signature.info).fields if f.name.endswith("LengthBytes") and f.type == "uint32_t"]
+            if len(capacity) != 1:
+                raise SpecError(f"{at}: expected one uint32_t *LengthBytes field in {signature.info} for the buffer size")
+            chunk = replace(chunk, complete=member(lambda n: n == "CompleteRequest", "CompleteRequest"), capacity=capacity[0].name)
+        chunks.append(chunk)
+    if sum(1 for c in chunks if c.complete) > 1:
+        raise SpecError(f"{where}: {struct_name} has several callbacks that fill an upload buffer, expected at most one")
+    return tuple(chunks)
 
 
 def _variant_unions(sdk, fields, where, explicit=False):
@@ -893,7 +953,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{where}: classes does not apply to handle methods, whose Options flatten struct fields")
     options_struct = params[1].type[len("const "):-1]
     api_version = _api_version(sdk, owner.eos_prefix.removeprefix("EOS_"), options_struct, "Options")
-    out, callback, callback_info, return_enum, outs, extra_args = None, (), None, None, [], []
+    out, callback, callback_info, return_enum, outs, extra_args, chunks = None, (), None, None, [], [], ()
     if (declaration.result in COUNT_RESULTS or declaration.result in enums) and len(params) == 2:
         kind = "count"
         return_enum = enums.get(declaration.result)
@@ -950,6 +1010,14 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         callback_info = sdk.callbacks[params[3].type.removeprefix("const ")]
         inputs = {(f.name, f.type) for f in sdk.struct(options_struct).fields} if kind == "async" and not owner.is_handle else set()
         callback = _callback(sdk, iface_name, snake_name, callback_info, enums, inputs, tuple(spec["callback_skip"] or ()), where)
+    elif (wrapper_class(sdk, declaration.result) and not owner.is_handle and len(params) == 4 and params[2].type == "void*"
+          and params[3].type.removeprefix("const ") in sdk.callbacks
+          and (chunks := _chunks(sdk, iface_name, snake_name, options_struct, enums, where))):
+        kind = "transfer"
+        callback_info = sdk.callbacks[params[3].type.removeprefix("const ")]
+        inputs = {(f.name, f.type) for f in sdk.struct(options_struct).fields}
+        callback = _callback(sdk, iface_name, snake_name, callback_info, enums, inputs, tuple(spec["callback_skip"] or ()), where)
+        out = Output(None, "request_handle", "", c_type=declaration.result, wrapper=wrapper_class(sdk, declaration.result))
     else:
         raise SpecError(f"{eos_name}: unsupported signature {declaration.result} ({declaration.params_text})")
     if spec["buffer_length"] and kind != "buffer":
@@ -960,13 +1028,17 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{where}: parameters after the Options struct are not supported in handle methods")
     if spec["platform"] is not None and (kind != "notify" or owner.is_handle or not isinstance(spec["platform"], bool)):
         raise SpecError(f"{where}: platform must be true or false, and only applies to AddNotify functions of an interface")
-    if spec["callback_skip"] is not None and kind not in ("async", "notify"):
+    if spec["callback_skip"] is not None and kind not in ("async", "notify", "transfer"):
         raise SpecError(f"{where}: callback_skip only applies to functions with a callback")
     if kind == "notify" and (owner.is_handle or not name.startswith("AddNotify")):
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify* and to belong to an interface")
     options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
-                       tuple(spec["optional"] or ()), spec["docs"] or {}, constants, enums, where, tuple(spec["skip"] or ()),
-                       spec["classes"], tuple(spec["nullable"] or ()), owner.is_handle)
+                       tuple(spec["optional"] or ()), spec["docs"] or {}, constants, enums, where,
+                       (*(spec["skip"] or ()), *(c.field for c in chunks)), spec["classes"], tuple(spec["nullable"] or ()), owner.is_handle)
+    if any(c.complete for c in chunks):
+        if any(o.name == "data" for o in options):
+            raise SpecError(f"{where}: {options_struct} already has a data field, which would hide the bytes to upload")
+        options = (*options, OptionField("Data", "upload", "data", None, None, None, doc=UPLOAD_DOC))
     if spec["platform"] and options:
         raise SpecError(f"{where}: platform only applies to notifications whose Options struct has no fields to fill")
     options = _shaped(options, owner.is_handle)
@@ -1003,13 +1075,14 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         options_class=spec["options_class"] or f"{owner.wrapper.removeprefix('EOSG') if owner.is_handle else ''}{name}Options",
         async_result=kind == "async" and declaration.result == "EOS_EResult",
         signal=signal,
-        callback_result=kind == "async" or "ResultCode" in callback_fields,
+        callback_result=kind in ("async", "transfer") or "ResultCode" in callback_fields,
         off_thread=kind == "notify" and OFF_THREAD_NOTE in " ".join(declaration.doc),
         release_handle=released.name if released else None,
         outs=tuple(outs),
         eos_function=eos_name,
         extra_args=tuple(extra_args),
         platform=bool(spec["platform"]),
+        chunks=chunks,
     )
     if owner.is_handle:
         names = [p.name for p in function.params]

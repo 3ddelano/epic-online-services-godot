@@ -12,6 +12,12 @@ RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary",
                 "bytes_out": "Dictionary", "string": "String"}
 
 
+def _return_type(function):
+    if function.kind == "transfer":
+        return f"Ref<{function.out.wrapper}>"
+    return RETURN_TYPES[function.return_kind]
+
+
 def _file(lines):
     return "\n".join([MARKER, *lines]) + "\n"
 
@@ -182,6 +188,8 @@ def _call_and_return(ctx, function):
         *fields,
         "pending.request->complete(ret);",
     ]
+    if function.kind == "transfer":
+        return _transfer(ctx, function, body)
     request_object = "Ref<RefCounted>(this)" if ctx.ieos else "p_options"
     start = ["", "Ref<EOSGRequest> request;", "request.instantiate();"]
     if not function.async_result:
@@ -200,6 +208,43 @@ def _call_and_return(ctx, function):
         f'{INDENT}ret["result_code"] = static_cast<int>(res);',
         f"{INDENT}request->complete(ret);",
         "}",
+        "",
+        "return request;",
+    ]
+
+
+def _chunk(chunk):
+    params = [f"const {chunk.info} *data", *(f"{type_.removesuffix('*')} *{name}" for type_, name in chunk.params)]
+    stop = f"{chunk.result}::{chunk.stop}" if chunk.result else None
+    body = [
+        "IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);",
+        f"ERR_FAIL_NULL_V(pending.request, {stop});" if stop else "ERR_FAIL_NULL(pending.request);",
+        "Dictionary ret;",
+        *(line for f in chunk.fields for line in _callback_lines(f)),
+        f'pending.request->emit_signal_deferred("{chunk.signal}", ret);',
+    ]
+    if chunk.complete:
+        buffer, written = (name for _, name in chunk.params)
+        more = f"IEOS::get_singleton()->next_upload_chunk(data->ClientData, {buffer}, data->{chunk.capacity}, {written})"
+        body.append(f"return {more} ? {chunk.result}::{chunk.proceed} : {chunk.result}::{chunk.complete};")
+    elif chunk.result:
+        body.append(f"return {chunk.result}::{chunk.proceed};")
+    return [f"options.{chunk.field} = []({', '.join(params)}) {{", *_indent(body), "};"]
+
+
+def _transfer(ctx, function, body):
+    out = function.out
+    upload = "".join(f", {o.name}" for o in function.options if o.type == "upload")
+    call = f"{out.c_type} {out.var} = {function.eos_function}({ctx.handle}, &options, begin_request(p_options, request{upload}), [](const {function.callback_info} *data) {{"
+    return [
+        *(line for chunk in function.chunks for line in _chunk(chunk)),
+        "",
+        f"Ref<{out.wrapper}> request;",
+        "request.instantiate();",
+        call,
+        *_indent(body),
+        "});",
+        f"request->set_internal({out.var});",
         "",
         "return request;",
     ]
@@ -232,7 +277,7 @@ def _params(function, prefix=""):
 
 
 def _declaration(function):
-    return f"{RETURN_TYPES[function.return_kind]} {function.godot_name}({_params(function)});"
+    return f"{_return_type(function)} {function.godot_name}({_params(function)});"
 
 
 def _buffer_returns(function, leading):
@@ -313,7 +358,7 @@ def _args_function(ctx, function):
         returns = [f"return {result};"]
     guard = [] if function.free else [_guard(ctx, function)]
     body = [*guard, *locals_, *([""] if locals_ else []), *returns]
-    signature = f"{RETURN_TYPES[function.return_kind]} {ctx.cls}::{function.godot_name}({_params(function, 'p_')}) {{"
+    signature = f"{_return_type(function)} {ctx.cls}::{function.godot_name}({_params(function, 'p_')}) {{"
     return [signature, *_indent(body), "}"]
 
 
@@ -342,7 +387,7 @@ def _function(ctx, function):
         *[line for option in function.options if option.type == "union" for line in _union_assignments(option)],
         *_call_and_return(ctx, function),
     ]
-    signature = f"{RETURN_TYPES[function.return_kind]} {ctx.cls}::{function.godot_name}({_params(function, 'p_')}) {{"
+    signature = f"{_return_type(function)} {ctx.cls}::{function.godot_name}({_params(function, 'p_')}) {{"
     return [signature, *_indent(body), "}"]
 
 

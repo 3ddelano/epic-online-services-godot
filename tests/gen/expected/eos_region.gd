@@ -73,6 +73,26 @@ class Widgets:
 
 		var widget_id: String
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-read-widget-options]EOS_Widgets_ReadWidgetOptions[/url].
+	class ReadWidgetOptions extends BaseClass:
+		func _init():
+			super._init("ReadWidgetOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var filename: String
+		var read_chunk_length_bytes: int = 4096
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-write-widget-options]EOS_Widgets_WriteWidgetOptions[/url].
+	class WriteWidgetOptions extends BaseClass:
+		func _init():
+			super._init("WriteWidgetOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var filename: String
+		var chunk_length_bytes: int
+		## The bytes to send. The call keeps the bytes it was given, so changing this field later does not affect the transfer.
+		var data: PackedByteArray
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-add-parts-options]EOS_WidgetDetails_AddPartsOptions[/url].
 	class WidgetDetailsAddPartsOptions extends BaseClass:
 		func _init():
@@ -142,6 +162,11 @@ class Widgets:
 		static func get_widget_name(options: GetWidgetNameOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_widget_name(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-read-widget]EOS_Widgets_ReadWidget[/url].
+		## The returned request emits [code]read_widget_data[/code] and [code]transfer_progress[/code] during the transfer, then [signal EOSGRequest.completed] once with the result.
+		static func read_widget(options: ReadWidgetOptions) -> EOSGWidgetTransfer:
+			return IEOS.widgets_interface_read_widget(options)
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-widget-changed]EOS_Widgets_RemoveNotifyWidgetChanged[/url].
 		static func remove_notify_widget_changed(notification_id: int) -> void:
 			IEOS.widgets_interface_remove_notify_widget_changed(notification_id)
@@ -149,4 +174,9 @@ class Widgets:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-widget-deleted]EOS_Widgets_RemoveNotifyWidgetDeleted[/url].
 		static func remove_notify_widget_deleted(notification_id: int) -> void:
 			IEOS.widgets_interface_remove_notify_widget_deleted(notification_id)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-write-widget]EOS_Widgets_WriteWidget[/url].
+		## The returned request emits [code]write_widget_data[/code] and [code]transfer_progress[/code] during the transfer, then [signal EOSGRequest.completed] once with the result.
+		static func write_widget(options: WriteWidgetOptions) -> EOSGWidgetTransfer:
+			return IEOS.widgets_interface_write_widget(options)
 #endregion

@@ -107,6 +107,16 @@ class Bytes(Kind):
         return [f"options.{option.field} = {n}.ptr();", f"options.{option.count} = static_cast<uint32_t>({n}.size());"]
 
 
+class Upload(Kind):
+    names = ("upload",)
+
+    def locals(self, ctx, option, function):
+        return [f"PackedByteArray {option.name} = {ctx.get(option.name)};"]
+
+    def assign(self, ctx, option, function):
+        return []
+
+
 class Handle(Kind):
     names = ("handle",)
 
@@ -286,7 +296,7 @@ class StructArray(Array):
         return super().assign(ctx, option, function)
 
 
-KINDS = {name: kind for kind in (Number(), String(), UserId(), Union(), AntiCheatHandle(), Variant(), Vector(), Bytes(), Handle(),
+KINDS = {name: kind for kind in (Number(), String(), UserId(), Union(), AntiCheatHandle(), Variant(), Vector(), Bytes(), Upload(), Handle(),
                                  Struct(), StringArray(), UserIdArray(), Uint32Array(), StructArray()) for name in kind.names}
 
 

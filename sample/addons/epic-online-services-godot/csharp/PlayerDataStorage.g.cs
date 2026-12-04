@@ -129,6 +129,39 @@ public static partial class PlayerDataStorage
         public long FileCount => GetLong("file_count");
     }
 
+    public sealed class ReadFileOptions : Options
+    {
+        public ReadFileOptions() : base("PlayerDataStorage", "ReadFileOptions") { }
+        internal ReadFileOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string Filename { get => GetString("filename"); set => Set("filename", value); }
+        public long ReadChunkLengthBytes { get => GetLong("read_chunk_length_bytes"); set => Set("read_chunk_length_bytes", value); }
+    }
+
+    public sealed class ReadFileResult : Data
+    {
+        public ReadFileResult(GDictionary raw) : base(raw) { }
+        public string LocalUserId => GetString("local_user_id");
+        public string Filename => GetString("filename");
+    }
+
+    public sealed class WriteFileOptions : Options
+    {
+        public WriteFileOptions() : base("PlayerDataStorage", "WriteFileOptions") { }
+        internal WriteFileOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string Filename { get => GetString("filename"); set => Set("filename", value); }
+        public long ChunkLengthBytes { get => GetLong("chunk_length_bytes"); set => Set("chunk_length_bytes", value); }
+        public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
+    }
+
+    public sealed class WriteFileResult : Data
+    {
+        public WriteFileResult(GDictionary raw) : base(raw) { }
+        public string LocalUserId => GetString("local_user_id");
+        public string Filename => GetString("filename");
+    }
+
     public static partial class PlayerDataStorageInterface
     {
         public static CopyFileMetadataAtIndexResult CopyFileMetadataAtIndex(CopyFileMetadataAtIndexOptions options) => new CopyFileMetadataAtIndexResult(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "copy_file_metadata_at_index", options.Native).AsGodotDictionary());
@@ -139,5 +172,7 @@ public static partial class PlayerDataStorage
         public static GetFileMetadataCountResult GetFileMetadataCount(GetFileMetadataCountOptions options) => new GetFileMetadataCountResult(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "get_file_metadata_count", options.Native).AsGodotDictionary());
         public static Request<QueryFileResult> QueryFile(QueryFileOptions options) => new Request<QueryFileResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "query_file", options.Native), d => new QueryFileResult(d));
         public static Request<QueryFileListResult> QueryFileList(QueryFileListOptions options) => new Request<QueryFileListResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "query_file_list", options.Native), d => new QueryFileListResult(d));
+        public static FileTransferRequest<ReadFileResult> ReadFile(ReadFileOptions options) => new FileTransferRequest<ReadFileResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "read_file", options.Native), d => new ReadFileResult(d));
+        public static FileTransferRequest<WriteFileResult> WriteFile(WriteFileOptions options) => new FileTransferRequest<WriteFileResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "write_file", options.Native), d => new WriteFileResult(d));
     }
 }

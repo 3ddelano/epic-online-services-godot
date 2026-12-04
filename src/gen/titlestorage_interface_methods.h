@@ -5,3 +5,4 @@ Ref<EOSGRequest> titlestorage_interface_delete_cache(Ref<RefCounted> options);
 int titlestorage_interface_get_file_metadata_count(Ref<RefCounted> options);
 Ref<EOSGRequest> titlestorage_interface_query_file(Ref<RefCounted> options);
 Ref<EOSGRequest> titlestorage_interface_query_file_list(Ref<RefCounted> options);
+Ref<EOSGTitleStorageFileTransferRequest> titlestorage_interface_read_file(Ref<RefCounted> options);

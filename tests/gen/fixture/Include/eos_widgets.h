@@ -14,6 +14,8 @@
 #define EOS_WIDGETS_ADDNOTIFYWIDGETDELETED_API_LATEST 1
 #define EOS_WIDGETS_WIDGETNAME_MAX_LENGTH 32
 #define EOS_WIDGETS_GETROOMNAME_API_LATEST 1
+#define EOS_WIDGETS_READWIDGET_API_LATEST 1
+#define EOS_WIDGETS_WRITEWIDGET_API_LATEST 1
 #define EOS_WIDGETDETAILS_GETPARTCOUNT_API_LATEST 1
 #define EOS_WIDGETDETAILS_SETLABEL_API_LATEST 1
 #define EOS_WIDGETDETAILS_ADDPARTS_API_LATEST 1
@@ -23,6 +25,7 @@
 typedef struct EOS_PlatformHandle *EOS_HPlatform;
 typedef struct EOS_WidgetsHandle *EOS_HWidgets;
 typedef struct EOS_WidgetDetailsHandle *EOS_HWidgetDetails;
+typedef struct EOS_WidgetTransferHandle *EOS_HWidgetTransfer;
 typedef const char *EOS_WidgetId;
 
 EOS_ENUM(EOS_EAttributeType,
@@ -88,6 +91,41 @@ EOS_STRUCT(EOS_Widgets_GetWidgetNameOptions, (int32_t ApiVersion; EOS_WidgetId W
 
 EOS_STRUCT(EOS_Widgets_GetRoomNameOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId; const char *RoomId;));
 
+EOS_ENUM(EOS_Widgets_EReadResult,
+        EOS_WRR_ContinueReading = 1,
+        EOS_WRR_FailRequest = 2,
+        EOS_WRR_CancelRequest = 3);
+
+EOS_ENUM(EOS_Widgets_EWriteResult,
+        EOS_WWR_ContinueWriting = 1,
+        EOS_WWR_CompleteRequest = 2,
+        EOS_WWR_FailRequest = 3,
+        EOS_WWR_CancelRequest = 4);
+
+EOS_STRUCT(EOS_Widgets_ReadWidgetDataCallbackInfo, (void *ClientData; EOS_ProductUserId LocalUserId; const char *Filename; EOS_Bool bIsLastChunk; uint32_t DataChunkLengthBytes; const void *DataChunk;));
+
+EOS_DECLARE_CALLBACK_RETVALUE(EOS_Widgets_EReadResult, EOS_Widgets_OnReadWidgetDataCallback, const EOS_Widgets_ReadWidgetDataCallbackInfo *Data);
+
+EOS_STRUCT(EOS_Widgets_WriteWidgetDataCallbackInfo, (void *ClientData; EOS_ProductUserId LocalUserId; uint32_t DataBufferLengthBytes;));
+
+EOS_DECLARE_CALLBACK_RETVALUE(EOS_Widgets_EWriteResult, EOS_Widgets_OnWriteWidgetDataCallback, const EOS_Widgets_WriteWidgetDataCallbackInfo *Data, void *OutDataBuffer, uint32_t *OutDataWritten);
+
+EOS_STRUCT(EOS_Widgets_TransferProgressCallbackInfo, (void *ClientData; uint32_t BytesTransferred; uint32_t TotalFileSizeBytes;));
+
+EOS_DECLARE_CALLBACK(EOS_Widgets_OnTransferProgressCallback, const EOS_Widgets_TransferProgressCallbackInfo *Data);
+
+EOS_STRUCT(EOS_Widgets_ReadWidgetOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId; const char *Filename; uint32_t ReadChunkLengthBytes; EOS_Widgets_OnReadWidgetDataCallback ReadWidgetDataCallback; EOS_Widgets_OnTransferProgressCallback TransferProgressCallback;));
+
+EOS_STRUCT(EOS_Widgets_ReadWidgetCallbackInfo, (EOS_EResult ResultCode; void *ClientData; EOS_ProductUserId LocalUserId; const char *Filename;));
+
+EOS_DECLARE_CALLBACK(EOS_Widgets_OnReadWidgetCompleteCallback, const EOS_Widgets_ReadWidgetCallbackInfo *Data);
+
+EOS_STRUCT(EOS_Widgets_WriteWidgetOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId; const char *Filename; uint32_t ChunkLengthBytes; EOS_Widgets_OnWriteWidgetDataCallback WriteWidgetDataCallback; EOS_Widgets_OnTransferProgressCallback TransferProgressCallback;));
+
+EOS_STRUCT(EOS_Widgets_WriteWidgetCallbackInfo, (EOS_EResult ResultCode; void *ClientData; EOS_ProductUserId LocalUserId; const char *Filename;));
+
+EOS_DECLARE_CALLBACK(EOS_Widgets_OnWriteWidgetCompleteCallback, const EOS_Widgets_WriteWidgetCallbackInfo *Data);
+
 EOS_STRUCT(EOS_Widgets_CopyWidgetDetailsHandleOptions, (int32_t ApiVersion; EOS_WidgetId WidgetId;));
 
 EOS_STRUCT(EOS_Widgets_OldThingOptions, (int32_t ApiVersion;));
@@ -130,6 +168,12 @@ EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_GetRoomName(EOS_HWidgets Handle, const EOS_Widgets_GetRoomNameOptions *Options, char *OutBuffer, uint32_t *InOutBufferLength);
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_CopyWidgetDetailsHandle(EOS_HWidgets Handle, const EOS_Widgets_CopyWidgetDetailsHandleOptions *Options, EOS_HWidgetDetails *OutWidgetDetailsHandle);
+EOS_DECLARE_FUNC(EOS_HWidgetTransfer)
+EOS_Widgets_ReadWidget(EOS_HWidgets Handle, const EOS_Widgets_ReadWidgetOptions *ReadOptions, void *ClientData, const EOS_Widgets_OnReadWidgetCompleteCallback CompletionCallback);
+EOS_DECLARE_FUNC(EOS_HWidgetTransfer)
+EOS_Widgets_WriteWidget(EOS_HWidgets Handle, const EOS_Widgets_WriteWidgetOptions *WriteOptions, void *ClientData, const EOS_Widgets_OnWriteWidgetCompleteCallback CompletionCallback);
+EOS_DECLARE_FUNC(void)
+EOS_WidgetTransfer_Release(EOS_HWidgetTransfer Handle);
 /** DEPRECATED! Use EOS_Widgets_GetWidgetCount instead. */
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_OldThing(EOS_HWidgets Handle, const EOS_Widgets_OldThingOptions *Options);

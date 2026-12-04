@@ -72,12 +72,16 @@ def _failure(function):
         return "static_cast<int>(EOS_INVALID_NOTIFICATIONID)"
     if function.kind == "async":
         return "EOSGRequest::failed(EOS_EResult::EOS_InvalidState)"
+    if function.kind == "transfer":
+        return f"EOSGRequest::failed<{function.out.wrapper}>(EOS_EResult::EOS_InvalidState)"
     return None
 
 
 def _invalid_parameters(function):
     if function.kind == "async":
         return "EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters)"
+    if function.kind == "transfer":
+        return f"EOSGRequest::failed<{function.out.wrapper}>(EOS_EResult::EOS_InvalidParameters)"
     if function.return_kind == "result":
         return "static_cast<int>(EOS_EResult::EOS_InvalidParameters)"
     return _failure(function)
