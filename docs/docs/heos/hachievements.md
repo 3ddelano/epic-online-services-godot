@@ -27,7 +27,7 @@ Result of the last call on HAchievements that talked to EOS: `EOS.Result.Success
 func get_achievement_definitions_async() -> Array[HAchievementData]
 ```
 
-Returns the definitions of all the achievements in the game as an `Array` of [`HAchievementData`](./hachievementdata.md), or an empty `Array` on failure
+Returns the definitions of all the achievements in the game as an `Array` of [`HAchievementData`](./hachievementdata.md), or an empty `Array` on failure. Each call returns new objects, without the player's progress
 
 ### get_all_achievements_async {#get_all_achievements_async}
 
@@ -43,7 +43,7 @@ Deprecated: use [`get_achievement_definitions_async()`](#get_achievement_definit
 func get_player_achievements_async() -> Array[HAchievementData]
 ```
 
-Returns an `Array` of [`HAchievementData`](./hachievementdata.md) representing all the player's achievements. Queries the achievement definitions first when [`get_achievement_definitions_async()`](#get_achievement_definitions_async) wasn't called yet, so each result has its locked and unlocked texts, [`HAchievementData.is_hidden`](./hachievementdata.md#is_hidden) and the stat thresholds
+Returns an `Array` of [`HAchievementData`](./hachievementdata.md) representing all the player's achievements. Each call returns new objects. Queries the achievement definitions first when [`get_achievement_definitions_async()`](#get_achievement_definitions_async) wasn't called yet, so each result has its locked and unlocked texts, [`HAchievementData.is_hidden`](./hachievementdata.md#is_hidden) and the stat thresholds
 
 ### unlock_achievement_async {#unlock_achievement_async}
 
