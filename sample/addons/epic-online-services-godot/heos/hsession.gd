@@ -70,7 +70,8 @@ var allow_invites: bool = true
 ## Read-only. Whether players sanctioned by Epic are kept out of the session
 var sanctions_enabled: bool = false
 
-## The platforms that can join, or empty for every platform
+## The platforms that can join, or empty for every platform.[br]
+## After the session is created, platforms can be added but not removed: EOS adds the ids it gets to the session's list instead of replacing it. [method update_async] sends only the ids added since the session was last read, and returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if an id was removed or the list was cleared, setting this back to the session's list.
 var allowed_platform_ids: Array = []
 
 ## Read-only. The state of the session for the local player. [code]NoSession[/code] for a search result.
@@ -90,6 +91,7 @@ var attributes: Array[Dictionary] = []
 var _log := HLog.logger("HSession")
 
 var _session_details: EOSGSessionDetails
+var _known_allowed_platform_ids: Array = []
 var _attributes_to_add: Dictionary = {}
 var _attributes_to_remove: Array[String] = []
 
@@ -144,8 +146,8 @@ func remove_attribute(key: String) -> bool:
 	return HUtil._queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key)
 
 
-## Send the pending attribute changes and the current [member bucket_id], [member max_players], [member permission_level], [member allow_join_in_progress], [member allow_invites], [member host_address] and [member allowed_platform_ids]. Only the owner can update a session.[br]
-## Returns [code]true[/code] if it worked
+## Send the pending attribute changes and the current [member bucket_id], [member max_players], [member permission_level], [member allow_join_in_progress], [member allow_invites], [member host_address], and the platforms added to [member allowed_platform_ids]. Only the owner can update a session.[br]
+## Returns [code]true[/code] if it worked, [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if a platform was removed from [member allowed_platform_ids], which EOS can't do, and then nothing is sent
 func update_async() -> bool:
 	if not HUtil._check_ready(self, "HSession.update_async", HUtil._NEEDS_PLATFORM):
 		return false
@@ -347,7 +349,8 @@ func _set_info(info: Dictionary) -> void:
 	permission_level = settings.permission_level
 	allow_invites = settings.invites_allowed
 	sanctions_enabled = settings.sanctions_enabled
-	allowed_platform_ids = settings.allowed_platform_ids
+	_known_allowed_platform_ids = settings.allowed_platform_ids.duplicate()
+	allowed_platform_ids = settings.allowed_platform_ids.duplicate()
 
 
 func _refresh_async() -> EOS.Result:
@@ -389,6 +392,15 @@ func _refresh_async() -> EOS.Result:
 func _update_async() -> EOS.Result:
 	if not is_active():
 		return EOS.Result.InvalidState
+	for platform_id: Variant in _known_allowed_platform_ids:
+		if not platform_id in allowed_platform_ids:
+			_log.error("Failed to update session: platforms can't be removed from allowed_platform_ids after the session is created")
+			allowed_platform_ids = _known_allowed_platform_ids.duplicate()
+			return EOS.Result.InvalidParameters
+	var added_platform_ids: Array = []
+	for platform_id: Variant in allowed_platform_ids:
+		if not platform_id in _known_allowed_platform_ids and not platform_id in added_platform_ids:
+			added_platform_ids.append(platform_id)
 	_log.debug("Updating session: session_name=%s" % session_name)
 	var mod_opts := EOS.Sessions.UpdateSessionModificationOptions.new()
 	mod_opts.session_name = session_name
@@ -405,7 +417,7 @@ func _update_async() -> EOS.Result:
 		allow_join_in_progress = allow_join_in_progress,
 		allow_invites = allow_invites,
 		host_address = host_address,
-		allowed_platform_ids = allowed_platform_ids,
+		allowed_platform_ids = added_platform_ids,
 	})
 	if res != EOS.Result.Success:
 		return res

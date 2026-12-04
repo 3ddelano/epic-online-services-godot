@@ -52,7 +52,8 @@ await session.destroy_async()
 
 - `register_players_async()` and `unregister_players_async()` track who is in the game, e.g. when players connect to and leave your server. Registered players fill `open_slots` and can be found with `search_by_product_user_id_async()`.
 - `start_async()` and `end_async()` move `state` to `InProgress` and `Ended`. Players can join a started session only if `allow_join_in_progress` is `true`.
-- `update_async()` sends attribute changes and the current `bucket_id`, `max_players`, `permission_level`, `allow_join_in_progress`, `allow_invites` and `host_address`.
+- `update_async()` sends attribute changes and the current `bucket_id`, `max_players`, `permission_level`, `allow_join_in_progress`, `allow_invites` and `host_address`, and the platforms added to `allowed_platform_ids`.
+- `allowed_platform_ids` is fixed when the session is created, except that platforms can be added: EOS adds the ids an update sends to the session's list instead of replacing it. `update_async()` sends only the added ids. If an id was removed or the list was cleared, it returns `false` with `EOS.Result.InvalidParameters`, sends nothing and sets `allowed_platform_ids` back to the session's list. To open a restricted session to every platform, create a new one.
 - `leave_async()` leaves the session; for the owner it destroys it. `destroy_async()` is owner-only. Both emit `left(reason)` with an `HSession.LeaveReason`: `LEFT` when a player who doesn't own the session left (also from the social overlay), `DESTROYED` when the session was destroyed.
 
 ```gdscript
