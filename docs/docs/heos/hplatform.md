@@ -127,6 +127,22 @@ func is_ready() -> bool
 
 Whether the EOS platform is set up: [`setup_eos_async()`](#setup_eos_async) or [`create_platform_async()`](#create_platform_async) created it. Other HEOS calls need it
 
+### set_network_status {#set_network_status}
+
+```gdscript
+func set_network_status(status: EOS.Platform.NetworkStatus) -> bool
+```
+
+Tell EOS whether the game can reach the internet. Backend calls wait for `Online` (up to [`task_network_timeout_seconds`](#task_network_timeout_seconds)) while the status is `Offline` or `Disabled`. Desktop platforms start `Online`; on consoles, and when the game knows the connection dropped, set it yourself. Returns `true` when it worked; fails with `EOS.Result.NotConfigured` before [`setup_eos_async()`](#setup_eos_async)
+
+### get_network_status {#get_network_status}
+
+```gdscript
+func get_network_status() -> EOS.Platform.NetworkStatus
+```
+
+The network status EOS last got from [`set_network_status()`](#set_network_status). Returns `Disabled` before [`setup_eos_async()`](#setup_eos_async)
+
 ### is_anticheat_client_available {#is_anticheat_client_available}
 
 ```gdscript

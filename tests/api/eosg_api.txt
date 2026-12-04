@@ -2103,10 +2103,12 @@ func heos/hp2p.gd.set_packet_queue_size(incoming_packet_queue_max_size_bytes: in
 func heos/hp2p.gd.set_port_range(port: int, max_additional_ports_to_try: int) -> bool
 func heos/hp2p.gd.set_relay_control(relay_control: EOS.P2P.RelayControl) -> bool
 func heos/hplatform.gd.create_platform_async(opts: RefCounted) -> bool
+func heos/hplatform.gd.get_network_status() -> EOS.Platform.NetworkStatus
 func heos/hplatform.gd.initialize_async(opts: RefCounted) -> bool
 func heos/hplatform.gd.is_anticheat_client_available() -> bool
 func heos/hplatform.gd.is_ready() -> bool
 func heos/hplatform.gd.set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> bool
+func heos/hplatform.gd.set_network_status(status: EOS.Platform.NetworkStatus) -> bool
 func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials = null) -> bool
 func heos/hpresence.gd.get_presence_async(epic_account_id: String) -> HPresenceInfo
 func heos/hpresence.gd.remove_data_async(keys: PackedStringArray) -> bool
@@ -3490,6 +3492,7 @@ var EOS.UserInfo.QueryUserInfoByExternalAccountOptions.external_account_id: Stri
 var EOS.UserInfo.QueryUserInfoByExternalAccountOptions.local_user_id: Variant
 var EOS.UserInfo.QueryUserInfoOptions.local_user_id: Variant
 var EOS.UserInfo.QueryUserInfoOptions.target_user_id: Variant
+var EOSGRuntime_.handle_application_status: bool
 var EOSGRuntime_.local_epic_account_id: String
 var EOSGRuntime_.local_product_user_id: String
 var HAchievementData.achievement_id: String
