@@ -229,6 +229,8 @@ opts.enable_join_by_id = true
 var lobby: HLobby = await HLobbies.create_lobby_async(opts)
 ```
 
+`HLobbies.create_lobby_async` also takes a Dictionary of settings with defaults, such as `{max_members = 4, bucket_id = "my_bucket", allow_invites = true}`. Its `presence_enabled` defaults to `true` for a player with an Epic account and `allow_invites` to `true`.
+
 ### Notifications subscribed at platform creation can be removed
 
 No change is needed. EOSG still subscribes to the notifications it always did (Auth and Connect login status, Lobby, Sessions, CustomInvites, Friends, Presence, UI, AntiCheat and the others) when the platform is created, and their `IEOS` signals fire once per SDK notification as before.

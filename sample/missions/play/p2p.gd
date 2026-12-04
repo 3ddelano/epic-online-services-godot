@@ -66,22 +66,19 @@ func _open() -> void:
 	waiting("open", "Opening the lobby")
 	var map_name: String = MyNetwork.Maps.keys()[_map.selected]
 	#region open
-	var opts := EOS.Lobby.CreateLobbyOptions.new()
-	opts.bucket_id = BUCKET
-	opts.max_lobby_members = 4
-	opts.permission_level = EOS.Lobby.LobbyPermissionLevel.PublicAdvertised
-	opts.presence_enabled = false
-	opts.enable_rtc_room = true
-	opts.local_rtc_options = {flags = EOS.RTC.JoinRoomFlags.EnableDataChannel}
-	var lobby: HLobby = await HLobbies.create_lobby_async(opts)
+	var lobby: HLobby = await HLobbies.create_lobby_async({
+		bucket_id = BUCKET,
+		max_members = 4,
+		presence_enabled = false,
+		rtc_room_enabled = true,
+		attributes = {MyNetwork.MAP_ATTRIBUTE_KEY: map_name},
+		member_attributes = {MyNetwork.USERNAME_ATTRIBUTE_KEY: PlayerLink.display_name()},
+	})
 	#endregion
 	if lobby == null:
 		failed("open", "Could not create the lobby. The Activity panel has the result.")
 		return
 	#region open
-	lobby.add_attribute(MyNetwork.MAP_ATTRIBUTE_KEY, map_name)
-	lobby.add_current_member_attribute(MyNetwork.USERNAME_ATTRIBUTE_KEY, PlayerLink.display_name())
-	await lobby.update_async()
 	Store.network.create_server()
 	#endregion
 	_use_lobby(lobby)
@@ -109,7 +106,7 @@ func _check_partner() -> void:
 func _start() -> void:
 	waiting("start", "Starting")
 	#region start
-	var map_name: String = _lobby.get_attribute(MyNetwork.MAP_ATTRIBUTE_KEY).value
+	var map_name: String = _lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, "")
 	Store.network.start_game(MyNetwork.Maps[map_name])
 	var sent := _lobby.rtc_send_data({t = JOIN_GAME})
 	#endregion
@@ -146,8 +143,7 @@ func _find() -> void:
 	for lobby: HLobby in lobbies if lobbies else []:
 		if lobby.bucket_id != BUCKET:
 			continue
-		var map_attr = lobby.get_attribute(MyNetwork.MAP_ATTRIBUTE_KEY)
-		_results.add_row([short_id(lobby.lobby_id), map_attr.value if map_attr else "-", "%d / %d" % [lobby.max_members - lobby.available_slots, lobby.max_members], small_button("Join", _join.bind(lobby))])
+		_results.add_row([short_id(lobby.lobby_id), lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, "-"), "%d / %d" % [lobby.max_members - lobby.available_slots, lobby.max_members], small_button("Join", _join.bind(lobby))])
 	#endregion
 	if _results.row_count() == 0:
 		failed("find", "No match lobby from Player 1 yet. Open one in Player 1's window, then search again.")
@@ -165,7 +161,7 @@ func _join(found: HLobby) -> void:
 		failed("find", "Could not join. The Activity panel has the result.")
 		return
 	#region find
-	lobby.add_current_member_attribute(MyNetwork.USERNAME_ATTRIBUTE_KEY, PlayerLink.display_name())
+	lobby.set_current_member_attribute(MyNetwork.USERNAME_ATTRIBUTE_KEY, PlayerLink.display_name())
 	await lobby.update_async()
 	#endregion
 	_use_lobby(lobby)

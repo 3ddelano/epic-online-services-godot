@@ -58,7 +58,8 @@ var allowed_platform_ids: Array
 
 var _log = HLog.logger("HLobby")
 
-var _attributes_to_add = []
+var _attributes_to_add: Dictionary = {}
+var _attributes_to_remove: Array[String] = []
 var _lobby_details: EOSGLobbyDetails
 
 var _connected_to_lobby_events = false
@@ -127,41 +128,97 @@ func init_from_id(p_lobby_id: String) -> bool:
 	return HUtil._report_result(self, "HLobby.init_from_id", _init_from_id(p_lobby_id))
 
 
-## Returns [Dictionary] or empty [Dictionary] if not found.
+## Returns the lobby attribute [param key] as a [Dictionary] with [code]key[/code], [code]value[/code] and [code]visibility[/code], or an empty [Dictionary] if the lobby has none.[br]
+## Keys are case-insensitive: EOS sends them to other players in upper case, so [code]"map"[/code] arrives as [code]"MAP"[/code].
 func get_attribute(key: String):
 	for attr in attributes:
-		if attr.key == key:
+		if attr.key.nocasecmp_to(key) == 0:
 			return attr
 	return {}
 
 
-## Add an attribute to this lobby. Make sure to call update_async to actually update the lobby. Returns true if success.
-func add_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
-	var attr = make_attribute(key, value, visibility)
-	_attributes_to_add.append(attr)
+## Returns the value of the lobby attribute [param key], or [param default] if the lobby has none.[br]
+## A change made with [method set_attribute] or [method remove_attribute] shows here after [method update_async].
+func get_attribute_value(key: String, default: Variant = null) -> Variant:
+	var attr: Dictionary = get_attribute(key)
+	return attr.value if attr else default
+
+
+## Set a lobby attribute, replacing any earlier value for [param key]. Only the lobby owner can set lobby attributes.[br]
+## [param value] is a [bool], [int], [float] or [String]. Call [method update_async] to send the change.[br]
+## Returns [code]false[/code] if [param key] is empty or [param value] has another type
+func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
+	var attr := _checked_attribute(key, value, visibility)
+	if attr.is_empty():
+		return false
+	_attributes_to_remove.erase(key.to_upper())
+	_attributes_to_add[key.to_upper()] = attr
 	return true
 
 
-## Returns the current user's attribute as [Dictionary] or empty [Dictionary] if not found.
+## Remove the lobby attribute [param key]. Only the lobby owner can remove lobby attributes. Call [method update_async] to send the change.[br]
+## Returns [code]false[/code] if [param key] is empty
+func remove_attribute(key: String) -> bool:
+	if key.is_empty():
+		return false
+	_attributes_to_add.erase(key.to_upper())
+	if not key.to_upper() in _attributes_to_remove:
+		_attributes_to_remove.append(key.to_upper())
+	return true
+
+
+## Same as [method set_attribute], kept for existing code
+func add_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
+	return set_attribute(key, value, visibility)
+
+
+## Returns the local member's attribute [param key] as a [Dictionary], or an empty [Dictionary] if not found
 func get_current_member_attribute(key: String):
-	var member = get_member_by_product_user_id(HAuth.product_user_id)
+	var member = get_current_member()
 	if not member:
 		return {}
-	for attr in member.attributes:
-		if attr.key == key:
-			return attr
-	return {}
+	return member.get_attribute(key)
 
 
-## Add an attribute to the current user in the lobby. Make sure to call update_async to actually update the lobby. Returns true if success.
-func add_current_member_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
-	var member = get_member_by_product_user_id(HAuth.product_user_id)
+## Returns the value of the local member's attribute [param key], or [param default] if it has none.[br]
+## A change made with [method set_current_member_attribute] or [method remove_current_member_attribute] shows here after [method update_async].
+func get_current_member_attribute_value(key: String, default: Variant = null) -> Variant:
+	var member = get_current_member()
+	if not member:
+		return default
+	return member.get_attribute_value(key, default)
+
+
+## Set an attribute on the local member, replacing any earlier value for [param key].[br]
+## [param value] is a [bool], [int], [float] or [String]. Call [method update_async] to send the change.[br]
+## Returns [code]false[/code] if the local user is not in the lobby, [param key] is empty or [param value] has another type
+func set_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
+	var member = get_current_member()
 	if not member:
 		return false
-	
-	var attr = make_attribute(key, value, visibility)
-	member._attributes_to_add.append(attr)
+	var attr := _checked_attribute(key, value, visibility)
+	if attr.is_empty():
+		return false
+	member._attributes_to_remove.erase(key.to_upper())
+	member._attributes_to_add[key.to_upper()] = attr
 	return true
+
+
+## Remove the local member's attribute [param key]. Call [method update_async] to send the change.[br]
+## Returns [code]false[/code] if the local user is not in the lobby or [param key] is empty
+func remove_current_member_attribute(key: String) -> bool:
+	var member = get_current_member()
+	if not member or key.is_empty():
+		return false
+	member._attributes_to_add.erase(key.to_upper())
+	if not key.to_upper() in member._attributes_to_remove:
+		member._attributes_to_remove.append(key.to_upper())
+	return true
+
+
+## Same as [method set_current_member_attribute], kept for existing code
+func add_current_member_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
+	return set_current_member_attribute(key, value, visibility)
 
 
 ## Helper function to create an attribute with key, value and visibility
@@ -320,11 +377,15 @@ func _update_async() -> EOS.Result:
 		return lobby_mod_ret.result_code
 	
 	var lobby_mod: EOSGLobbyModification = lobby_mod_ret.lobby_modification
-	var sent_attribute_count := 0
-	var sent_member_attribute_count := 0
+	var sent_attributes: Dictionary = {}
+	var sent_removals: Array[String] = []
+	var sent_member_attributes: Dictionary = {}
+	var sent_member_removals: Array[String] = []
 
 	if is_owner(HAuth.product_user_id):
 		_log.debug("Updating lobby as owner...")
+		sent_attributes = _attributes_to_add.duplicate()
+		sent_removals = _attributes_to_remove.duplicate()
 		if allowed_platform_ids.size() > 0:
 			var platform_ids_opts := EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions.new()
 			platform_ids_opts.allowed_platform_ids = allowed_platform_ids
@@ -361,36 +422,16 @@ func _update_async() -> EOS.Result:
 			_log.error("Failed to set permission level on lobby modification: result_code=%s" % EOS.result_str(set_perm_ret))
 			return set_perm_ret
 
-		var new_attrs = attributes.duplicate(true)
-		new_attrs.append_array(_attributes_to_add)
-		sent_attribute_count = _attributes_to_add.size()
-		for attr in new_attrs:
-			var add_opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
-			add_opts.key = attr.key
-			add_opts.value = attr.value
-			add_opts.value_type = HUtil._attribute_type(attr.value)
-			add_opts.visibility = attr.visibility
-			var add_ret = lobby_mod.add_attribute(add_opts)
-			if not EOS.is_success(add_ret):
-				_log.error("Failed to add attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility])
-	
+		_apply_attribute_changes(lobby_mod, attributes, sent_attributes, sent_removals, false)
+
 	else:
 		_log.debug("Updating lobby as user...")
 
-	var member: HLobbyMember = get_member_by_product_user_id(HAuth.product_user_id)
+	var member: HLobbyMember = get_current_member()
 	if member:
-		var mem_attrs = member.attributes.duplicate(true)
-		mem_attrs.append_array(member._attributes_to_add)
-		sent_member_attribute_count = member._attributes_to_add.size()
-		for attr in mem_attrs:
-			var add_opts := EOS.Lobby.LobbyModificationAddMemberAttributeOptions.new()
-			add_opts.key = attr.key
-			add_opts.value = attr.value
-			add_opts.value_type = HUtil._attribute_type(attr.value)
-			add_opts.visibility = attr.visibility
-			var add_ret = lobby_mod.add_member_attribute(add_opts)
-			if not EOS.is_success(add_ret):
-				_log.error("Failed to add member attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility])
+		sent_member_attributes = member._attributes_to_add.duplicate()
+		sent_member_removals = member._attributes_to_remove.duplicate()
+		_apply_attribute_changes(lobby_mod, member.attributes, sent_member_attributes, sent_member_removals, true)
 
 	var update_opts = EOS.Lobby.UpdateLobbyOptions.new()
 	update_opts.lobby_modification = lobby_mod
@@ -401,14 +442,70 @@ func _update_async() -> EOS.Result:
 	
 	_log.debug("Lobby updated successfully: lobby_id=%s" % lobby_id)
 
-	_attributes_to_add = _attributes_to_add.slice(sent_attribute_count)
+	_clear_sent_attribute_changes(_attributes_to_add, _attributes_to_remove, sent_attributes, sent_removals)
 	if member:
-		member._attributes_to_add = member._attributes_to_add.slice(sent_member_attribute_count)
+		_clear_sent_attribute_changes(member._attributes_to_add, member._attributes_to_remove, sent_member_attributes, sent_member_removals)
 
 	_copy_lobby_data()
 	lobby_updated.emit()
 
 	return EOS.Result.Success
+
+
+static func _checked_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility) -> Dictionary:
+	if key.is_empty():
+		return {}
+	if value is StringName:
+		value = String(value)
+	if not typeof(value) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
+		return {}
+	return make_attribute(key, value, visibility)
+
+
+func _apply_attribute_changes(lobby_mod: EOSGLobbyModification, current: Array, to_add: Dictionary, to_remove: Array[String], for_member: bool) -> void:
+	var changes: Array = []
+	var current_keys: Array[String] = []
+	for attr in current:
+		var upper_key: String = attr.key.to_upper()
+		current_keys.append(upper_key)
+		if not to_add.has(upper_key) and not upper_key in to_remove:
+			changes.append(attr)
+	changes.append_array(to_add.values())
+
+	for attr in changes:
+		var add_opts
+		if for_member:
+			add_opts = EOS.Lobby.LobbyModificationAddMemberAttributeOptions.new()
+		else:
+			add_opts = EOS.Lobby.LobbyModificationAddAttributeOptions.new()
+		add_opts.key = attr.key
+		add_opts.value = attr.value
+		add_opts.value_type = HUtil._attribute_type(attr.value)
+		add_opts.visibility = attr.visibility
+		var add_ret = lobby_mod.add_member_attribute(add_opts) if for_member else lobby_mod.add_attribute(add_opts)
+		if not EOS.is_success(add_ret):
+			_log.error("Failed to add attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, value=%s, visibility=%s, member=%s" % [EOS.result_str(add_ret), attr.key, attr.value, attr.visibility, for_member])
+
+	for key in to_remove:
+		if not key in current_keys:
+			continue
+		var remove_opts
+		if for_member:
+			remove_opts = EOS.Lobby.LobbyModificationRemoveMemberAttributeOptions.new()
+		else:
+			remove_opts = EOS.Lobby.LobbyModificationRemoveAttributeOptions.new()
+		remove_opts.key = key
+		var remove_ret = lobby_mod.remove_member_attribute(remove_opts) if for_member else lobby_mod.remove_attribute(remove_opts)
+		if not EOS.is_success(remove_ret):
+			_log.error("Failed to remove attribute on lobby modification. Skipping this attribute: result_code=%s, key=%s, member=%s" % [EOS.result_str(remove_ret), key, for_member])
+
+
+static func _clear_sent_attribute_changes(to_add: Dictionary, to_remove: Array[String], sent: Dictionary, sent_removals: Array[String]) -> void:
+	for key in sent:
+		if to_add.get(key) == sent[key]:
+			to_add.erase(key)
+	for key in sent_removals:
+		to_remove.erase(key)
 
 
 func _rtc_send_data_raw(data: PackedByteArray) -> EOS.Result:
