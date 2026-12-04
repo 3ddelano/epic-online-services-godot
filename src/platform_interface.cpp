@@ -57,24 +57,24 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     memset(&windowsRTCOptions, 0, sizeof(windowsRTCOptions));
     windowsRTCOptions.ApiVersion = EOS_WINDOWS_RTCOPTIONS_API_LATEST;
     CharString xAudio29DllPath;
-    if (OS::get_singleton()->has_feature("editor")) {
-        xAudio29DllPath = ProjectSettings::get_singleton()->globalize_path("res://addons/epic-online-services-godot/bin/windows/x64/xaudio2_9redist.dll").utf8();
-        windowsRTCOptions.XAudio29DllPath = xAudio29DllPath.get_data();
-    } else {
-        xAudio29DllPath = OS::get_singleton()->get_executable_path().get_base_dir().path_join("xaudio2_9redist.dll").utf8();
-        windowsRTCOptions.XAudio29DllPath = xAudio29DllPath.get_data();
-    }
-    rtcOptions.PlatformSpecificOptions = &windowsRTCOptions;
-#else
-    rtcOptions.PlatformSpecificOptions = nullptr;
 #endif
     Ref<RefCounted> p_rtc_options = p_options->get("rtc_options");
-    if (p_rtc_options->get("background_mode").get_type() != Variant::NIL) {
-        int backgroundMode = p_rtc_options->get("background_mode");
-        rtcOptions.BackgroundMode = static_cast<EOS_ERTCBackgroundMode>(backgroundMode);
+    if (p_rtc_options.is_valid()) {
+#ifdef _WIN32
+        if (OS::get_singleton()->has_feature("editor")) {
+            xAudio29DllPath = ProjectSettings::get_singleton()->globalize_path("res://addons/epic-online-services-godot/bin/windows/x64/xaudio2_9redist.dll").utf8();
+        } else {
+            xAudio29DllPath = OS::get_singleton()->get_executable_path().get_base_dir().path_join("xaudio2_9redist.dll").utf8();
+        }
+        windowsRTCOptions.XAudio29DllPath = xAudio29DllPath.get_data();
+        rtcOptions.PlatformSpecificOptions = &windowsRTCOptions;
+#endif
+        if (p_rtc_options->get("background_mode").get_type() != Variant::NIL) {
+            int backgroundMode = p_rtc_options->get("background_mode");
+            rtcOptions.BackgroundMode = static_cast<EOS_ERTCBackgroundMode>(backgroundMode);
+        }
+        platformOptions.RTCOptions = &rtcOptions;
     }
-
-    platformOptions.RTCOptions = &rtcOptions;
 
     double p_taskNetworkTimeoutSeconds = taskNetworkTimeoutSeconds;
     if (taskNetworkTimeoutSeconds.get_type() != Variant::NIL) {
