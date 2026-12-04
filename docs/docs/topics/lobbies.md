@@ -1,0 +1,232 @@
+# Lobbies
+
+A lobby is a group of up to 64 players who are together before or during a match. Everyone in it sees its members and its attributes (key and value pairs like the map or the game mode), one member owns it and can kick or promote the others, and it can have a voice room and a data channel. Players find a lobby with a search or join it from an invite.
+
+The `HLobbies` autoload creates, searches and joins lobbies, and returns each one as an `HLobby`. The `HLobby` keeps itself up to date and emits signals when something changes, and its `members` are `HLobbyMember` objects. To play a game over a lobby with `@rpc`, use [Multiplayer](./multiplayer.md), which creates and joins the lobby for you.
+
+Lobbies work with any login, also an anonymous one (see [Which login a feature needs](../getting-started.md#which-login-a-feature-needs)). Two copies of the game on one machine log in as the same anonymous player; see [Authentication](./authentication.md#test-with-two-players) to test with two.
+
+## Quick start
+
+```gdscript
+extends Node
+
+var lobby: HLobby
+
+
+func host() -> void:
+	lobby = await HLobbies.create_lobby_async({
+		max_members = 4,
+		bucket_id = "deathmatch",
+		attributes = {map = "desert", mode = "ffa"},
+	})
+	if not lobby:
+		printerr("Could not create the lobby: ", EOS.result_str(HLobbies.last_result))
+		return
+	_watch(lobby)
+
+
+func join_any() -> void:
+	var found := await HLobbies.search_by_bucket_id_async("deathmatch")
+	if found.is_empty():
+		print("No lobby found")
+		return
+	lobby = await HLobbies.join_async(found[0])
+	if lobby:
+		_watch(lobby)
+
+
+func _watch(p_lobby: HLobby) -> void:
+	p_lobby.lobby_updated.connect(_on_lobby_updated)
+	p_lobby.left.connect(_on_left)
+
+
+func _on_lobby_updated() -> void:
+	for member in lobby.members:
+		print(member.display_name, " owner: ", member.is_owner())
+
+
+func _on_left(reason: HLobby.LeaveReason) -> void:
+	print("Not in the lobby anymore: ", HLobby.LeaveReason.find_key(reason))
+	lobby = null
+```
+
+## Create a lobby
+
+`HLobbies.create_lobby_async(settings)` creates a lobby, joins it and returns the `HLobby`, or `null`. `settings` is a Dictionary; every key is optional:
+
+| Key | Type | Default |
+| --- | --- | --- |
+| `max_members` | `int` | `4` |
+| `bucket_id` | `String`, the group searched by `search_by_bucket_id_async()` | `"default"` |
+| `permission_level` | `EOS.Lobby.LobbyPermissionLevel`: `PublicAdvertised` (anyone can find it), `JoinViaPresence` (friends) or `InviteOnly` | `PublicAdvertised` |
+| `allow_invites` | `bool` | `true` |
+| `presence_enabled` | `bool`, show the lobby in the player's Epic presence (needs an Epic account) | `HLobbies.presence_enabled` with an Epic account, else `false` |
+| `allow_join_by_id` | `bool`, let `join_by_id_async()` join it | `false` |
+| `rtc_room_enabled` | `bool`, give the lobby a voice room and data channel (see [Voice and data](#voice-and-data)) | `false` |
+| `allow_host_migration` | `bool`, make another member the owner when the owner leaves | `true` |
+| `rejoin_after_kick_requires_invite` | `bool` | `false` |
+| `allowed_platform_ids` | `Array` of `int` | every platform |
+| `attributes` | `Dictionary` of lobby attributes, key to value | none |
+| `member_attributes` | `Dictionary` of the local member's attributes | none |
+
+Attribute values are `bool`, `int`, `float` or `String`. The returned lobby already has the attributes; when setting them fails, the lobby is destroyed and `null` is returned. For an option this table doesn't have, pass an `EOS.Lobby.CreateLobbyOptions` instead of the Dictionary.
+
+## Find and join a lobby
+
+```gdscript
+var in_bucket := await HLobbies.search_by_bucket_id_async("deathmatch")
+var desert := await HLobbies.search_by_attribute_async([
+	{key = "map", value = "desert"},
+	{key = EOS.Lobby.SEARCH_MINSLOTSAVAILABLE, value = 1, comparison = EOS.ComparisonOp.GreaterThanOrEqual},
+])
+for result in desert:
+	print(result.get_attribute_value("mode"), " ", result.available_slots, " free")
+if not desert.is_empty():
+	var joined := await HLobbies.join_async(desert[0])
+```
+
+- `search_by_bucket_id_async(bucket_id)` finds the lobbies in a bucket, `search_by_attribute_async(filters)` the lobbies whose attributes match every filter (each a Dictionary with `key`, `value` and an optional `comparison`, an `EOS.ComparisonOp`), `search_by_lobby_id_async(lobby_id)` one known lobby, and `search_by_product_user_id_async(product_user_id)` the public lobbies a player is in.
+- A search returns at most `HLobbies.max_search_results` lobbies (25). A search result has the lobby's settings, `attributes` and `available_slots`; join it to follow its members and changes.
+- A new lobby can take a few seconds to show up in searches, so search again after a short wait before you host your own.
+- `join_async(lobby)` joins a search result and returns a new `HLobby` for the joined lobby. `join_by_id_async(lobby_id)` joins without a search, when the lobby was created with `allow_join_by_id`.
+
+## Invites
+
+```gdscript
+func invite(product_user_id: String) -> void:
+	if lobby.can_invite(product_user_id):
+		await lobby.invite_async(product_user_id)
+
+
+func _ready() -> void:
+	HLobbies.lobby_invite_received.connect(_on_lobby_invite_received)
+
+
+func _on_lobby_invite_received(invite_id: String, sender_product_user_id: String) -> void:
+	var invited := HLobbies.get_lobby_by_invite_id(invite_id)
+	if invited:
+		print("Invited to a lobby with ", invited.max_members - invited.available_slots, " players")
+		lobby = await HLobbies.join_by_invite_async(invite_id)
+```
+
+- `lobby.invite_async(product_user_id)` invites a player by their product user id, for example a member of another lobby or a player your game server knows. The lobby must allow invites.
+- The invited player's game gets `HLobbies.lobby_invite_received(invite_id, sender_product_user_id)`. `HLobbies.get_lobby_by_invite_id(invite_id)` reads the lobby without joining it, and `HLobbies.join_by_invite_async(invite_id)` joins it.
+- An invite sent before the player logged in, or within about a quarter of a second after, doesn't emit `lobby_invite_received`. Call `HLobbies.query_invites_async()` after login, and again when you show the player their invites; it returns the invite ids.
+
+## Attributes
+
+The owner sets the lobby's attributes, and every member sets its own member attributes, like a ready flag or a chosen character. Changes are sent together with `update_async()`:
+
+```gdscript
+if lobby.is_owner():
+	lobby.set_attribute("map", "snow")
+	lobby.remove_attribute("mode")
+lobby.set_current_member_attribute("ready", true)
+if not await lobby.update_async():
+	print("Could not update: ", EOS.result_str(lobby.last_result))
+
+print(lobby.get_attribute_value("map"))
+for member in lobby.members:
+	print(member.display_name, " ready: ", member.get_attribute_value("ready", false))
+```
+
+- `set_attribute(key, value, visibility)` and `remove_attribute(key)` change a lobby attribute; only the owner can send them. `set_current_member_attribute()` and `remove_current_member_attribute()` change the local member's.
+- `visibility` is `EOS.Lobby.LobbyAttributeVisibility.Public` (the default; searchable) or `Private` (only members see it).
+- `get_attribute_value(key, default)` on an `HLobby` or `HLobbyMember` reads a value, or `default` when there is none. Keys are case-insensitive: EOS sends them to other players in upper case.
+- When another member changes something, the `HLobby` reads the lobby again and emits `lobby_updated`.
+
+## Members
+
+- `lobby.members` is an `Array[HLobbyMember]`, the local player included. `lobby.get_current_member()` is the local player, `lobby.get_owner()` the owner, and `lobby.get_member_by_product_user_id(product_user_id)` any member.
+- An `HLobbyMember` has `product_user_id`, `display_name` and `epic_account_id` (empty without an Epic account), its `attributes`, and `is_owner()` and `is_self()`. The display name arrives a moment after the member joins, with another `lobby_updated`.
+- `lobby_updated` is emitted when a member joins, leaves or changes an attribute, and when the lobby changes.
+
+## Kick and promote
+
+Only the owner can kick or promote a member:
+
+```gdscript
+var member := lobby.get_member_by_product_user_id(product_user_id)
+if lobby.is_owner() and member and not member.is_self():
+	if not await member.kick_async():
+		print("Could not kick: ", EOS.result_str(member.last_result))
+```
+
+- `member.kick_async()` removes the member from the lobby. Their `HLobby` emits `left` with `LeaveReason.KICKED`. When the lobby has `rejoin_after_kick_requires_invite`, they can only come back with an invite.
+- `member.promote_async()` makes the member the owner. Every member's `HLobby` emits `lobby_owner_changed`; `lobby.get_owner()` returns the new owner.
+- When the owner leaves a lobby with `allow_host_migration`, EOS makes another member the owner, and `lobby_owner_changed` is emitted.
+
+## Leave a lobby
+
+`lobby.leave_async()` leaves the lobby, and the owner can close it for everyone with `lobby.destroy_async()`. However the player stops being in the lobby, its `HLobby` emits `left(reason)` once, with an `HLobby.LeaveReason`:
+
+| Reason | When |
+| --- | --- |
+| `LEFT` | The player called `leave_async()`, or left from the social overlay |
+| `KICKED` | The owner kicked the player |
+| `DESTROYED` | The owner destroyed the lobby, also when that was the local player |
+| `DISCONNECTED` | The player lost the connection to the lobby |
+
+```gdscript
+func _on_left(reason: HLobby.LeaveReason) -> void:
+	match reason:
+		HLobby.LeaveReason.KICKED:
+			print("You were kicked")
+		HLobby.LeaveReason.DESTROYED:
+			print("The lobby was closed")
+		HLobby.LeaveReason.DISCONNECTED:
+			print("Lost the connection to the lobby")
+	lobby = null
+```
+
+After `left`, `lobby.lobby_id` is empty and `lobby.is_valid()` is `false`, so drop the `HLobby`.
+
+## Voice and data
+
+A lobby created with `rtc_room_enabled = true` has a voice room, and every member joins it when they join the lobby. The room also has a data channel to send small messages to every member, for chat or game events.
+
+```gdscript
+func host_with_voice() -> void:
+	lobby = await HLobbies.create_lobby_async({max_members = 4, rtc_room_enabled = true})
+	if not lobby:
+		return
+	lobby.rtc_data_received.connect(_on_rtc_data_received)
+
+
+func send_chat(text: String) -> void:
+	lobby.rtc_send_data({"chat": text})
+
+
+func _on_rtc_data_received(data: PackedByteArray, participant_id: String) -> void:
+	var message: Variant = bytes_to_var(data)
+	if not message is Dictionary:
+		return
+	var fields: Dictionary = message
+	var sender := lobby.get_member_by_product_user_id(participant_id)
+	print("%s: %s" % [sender.display_name if sender else "?", fields.get("chat", "")])
+
+
+func mute(member: HLobbyMember, muted: bool) -> void:
+	await member.set_muted_async(muted)
+```
+
+- `lobby.rtc_room_connected` is `true` while the local player is in the voice room. Each member's `rtc_state` Dictionary has `is_in_rtc_room`, `is_talking`, `is_locally_muted`, `is_hard_muted` and `is_audio_output_disabled`; the member emits `rtc_state_updated` (and the lobby `lobby_updated`) when it changes, for example to show who is talking.
+- `member.set_muted_async(muted)` on the local member stops or resumes sending their microphone; on another member it stops or resumes playing their voice on this device only. `member.set_hard_muted_async(muted)` mutes a member for everyone; only the owner can do it.
+- `lobby.rtc_send_data(value)` sends any built-in value (no objects) to the other members, and `rtc_send_data_raw(bytes)` sends raw bytes. A message is at most `EOS.RTCData.MAX_PACKET_SIZE_BYTES` bytes. The other members get `rtc_data_received(data, participant_id)`; decode a value sent with `rtc_send_data()` with `bytes_to_var()`.
+- `HLobbies.local_rtc_options` sets how the local player joins the voice room, for example `local_audio_device_input_starts_muted = true` to join muted. Set it before creating or joining the lobby. Its default `flags`, `EOS.RTC.JoinRoomFlags.EnableDataChannel`, turn on the data channel; keep that flag when you change it.
+- The microphone and speakers are the system defaults. To list and pick devices, use `EOS.RTCAudio.RTCAudioInterface` from the [low-level API](../api/rtcaudio.md).
+
+## When a call fails
+
+A failed call returns `false`, `null` or an empty array. `last_result` on `HLobbies`, the `HLobby` or the `HLobbyMember` that made the call holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HLobbyMember.kick_async"`). Common results:
+
+- `EOS.Result.InvalidUser`: no player is logged in.
+- `EOS.Result.LobbyNotOwner`: a call only the owner can make, like `destroy_async()` or `kick_async()`.
+- `EOS.Result.InvalidState`: the `HLobby` is not a lobby the player is in, for example a search result or a lobby that emitted `left`.
+- `EOS.Result.LobbyLobbyAlreadyExists` or `EOS.Result.LobbyTooManyPlayers` when joining.
+
+## Reference
+
+- [HLobbies](../heos/hlobbies.md), [HLobby](../heos/hlobby.md) and [HLobbyMember](../heos/hlobbymember.md)
+- The [Lobby](../api/lobby.md), [RTC](../api/rtc.md), [RTC Audio](../api/rtcaudio.md) and [RTC Data](../api/rtcdata.md) interfaces of the low-level API

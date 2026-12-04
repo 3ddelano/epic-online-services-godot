@@ -31,5 +31,5 @@ The GDExtension EOS provides low-level access to the Epic Online Services SDK. T
 
 Here's the next steps;
 
-- To get started with using the plugin, check out the [Installation](/docs/installation) guide.
+- To get started with using the plugin, check out the [Installation](/docs/installation) guide, then [Getting started](/docs/getting-started).
 - Checkout the [Games Showcase](/showcase)

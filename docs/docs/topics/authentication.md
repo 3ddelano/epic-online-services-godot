@@ -1,5 +1,27 @@
 # Authentication
 
+Every online feature acts for a logged in player. The `HAuth` autoload logs the player in and out, holds their ids and display name, and emits signals when the login changes. Set up the platform first (see [Initialization](./initialization.md)).
+
+EOS has two kinds of login. Any login gives the player a product user id (`HAuth.product_user_id`), which lobbies, sessions, P2P, cloud saves, stats and achievements need; `HAuth.is_logged_in()` tells whether there is one. A login with an Epic account also gives an Epic account id (`HAuth.epic_account_id`), which friends, presence, the store and user info need; `HAuth.has_epic_account()` tells whether there is one. [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) lists every feature.
+
+## Quick start
+
+```gdscript
+func _ready() -> void:
+	HAuth.logged_in.connect(_on_logged_in)
+	HAuth.logged_out.connect(_on_logged_out)
+	if not await HAuth.login_auto_async("Player 1"):
+		print("Could not log in: ", EOS.result_str(HAuth.last_result))
+
+
+func _on_logged_in() -> void:
+	print("Logged in as ", HAuth.display_name, ", Epic account: ", HAuth.has_epic_account())
+
+
+func _on_logged_out() -> void:
+	print("Logged out")
+```
+
 ## Log in without picking a method
 
 `HAuth.login_auto_async(display_name)` logs in the way that fits the platform:
@@ -18,4 +40,47 @@ if await HAuth.login_auto_async("Player 1"):
 	print("Epic account: ", HAuth.has_epic_account())
 ```
 
-An anonymous login has no Epic account, so Friends, Presence and user info don't work with it. The other login functions (`login_account_portal_async`, `login_persistent_auth_async`, `login_anonymous_async`, `login_devtool_async`, ...) are still there for games that pick the method themselves.
+## Other ways to log in
+
+| Call | Epic account | Use it for |
+| --- | --- | --- |
+| `login_anonymous_async(display_name)` | No | Players without an Epic account. The device id keeps the same product user id on this device until `delete_device_id_async()` |
+| `login_account_portal_async()` | Yes | Logging in through the Epic Account Portal in the browser. The login is stored on the device for next time |
+| `login_persistent_auth_async()` | Yes | Logging in with the login stored by an earlier Account Portal login, without a browser |
+| `login_launcher_async()` | Yes | A game started from the Epic Games Launcher or the Epic Games Store |
+| `login_devtool_async(server_url, credential_name)` | Yes | Development: logs in with a credential of the Dev Auth Tool |
+| `login_async(opts)` | Yes | Any Epic Account Services login, with an `EOS.Auth.LoginOptions` |
+| `login_game_services_async(opts)` | No | Any login with external credentials (Steam, PlayStation, Apple, OpenID, ...), with an `EOS.Connect.LoginOptions` |
+
+After an Epic account login, `HAuth` also logs the player in to Epic Game Services, so they get a product user id too. `logout_async()` logs out of both.
+
+## Test with two players
+
+An anonymous login uses the device id, which is stored for the user account of the computer. Two copies of the game on one computer therefore log in as the same player and can't see each other as two players in a lobby. To test with two players on one computer, use the Dev Auth Tool:
+
+1. Run the Dev Auth Tool from the EOS SDK (`SDK/Tools/EOS_DevAuthTool`) on port `4545` and log in to two Epic accounts in it, with the credential names `Player1` and `Player2`.
+2. Log in each copy of the game with its own credential:
+
+```gdscript
+var credential := "Player2" if "--player2" in OS.get_cmdline_user_args() else "Player1"
+await HAuth.login_devtool_async("localhost:4545", credential)
+```
+
+To test networked gameplay without any login, use the ENet transport of [Multiplayer](./multiplayer.md).
+
+## Login state and signals
+
+- `logged_in` is emitted when the player has logged in to Epic Game Services, and `logged_out` when they logged out. `login_error(result_code)` is emitted when a login failed.
+- `display_name_changed` is emitted when `HAuth.display_name` arrives after a login, and when it is cleared on logout.
+- `HAuth.product_user_id` and `HAuth.epic_account_id` are empty while nobody is logged in. They follow logins made with `EOS.Connect` and `EOS.Auth` directly too.
+- `get_user_info_async(epic_account_id)` returns an Epic account's `HUserInfo` (display name, nickname, country, preferred language). It needs an Epic account login.
+- `get_external_accounts_async(product_user_id)` returns the external accounts (Epic, Steam, ...) linked to a product user, as `HExternalAccount`.
+
+## When a call fails
+
+A failed login returns `false`, `HAuth.last_result` holds the `EOS.Result`, `HAuth.login_error` is emitted, and `HPlatform.operation_failed` is emitted with the call's name (`"HAuth.login_account_portal_async"`). A failed `login_auto_async()` attempt at the stored login is expected and not reported.
+
+## Reference
+
+- [HAuth](../heos/hauth.md), [HUserInfo](../heos/huserinfo.md) and [HExternalAccount](../heos/hexternalaccount.md)
+- The [Auth](../api/auth.md) and [Connect](../api/connect.md) interfaces of the low-level API

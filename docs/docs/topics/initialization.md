@@ -2,7 +2,7 @@ import ReactPlayer from 'react-player'
 
 # Initialization
 
-Follow the steps below to initialize and use the plugin.
+The `HPlatform` autoload sets up EOS: it initializes the SDK and creates the platform, which every other call needs. This page covers the credentials, the options, the SDK log and the setup for each platform. For the shortest path from a new project to a logged in player, see [Getting started](../getting-started.md).
 
 Check out the below video for a quick walkthrough.
 
@@ -197,3 +197,8 @@ Both fields are ignored on other platforms.
 ## Initialization on iOS
 
 Export the project from Godot editor for iOS target. **You might get a build error during this process, ignore it.** Open the generated iOS project in XCode and build the project. The build should be successful. EOSG has support for `iOS arm64 device` and `iOS arm64 simulator`.
+
+## Reference
+
+- [HPlatform](../heos/hplatform.md), [HCredentials](../heos/hcredentials.md), [HLog](../heos/hlog.md) and [HLogMessage](../heos/hlogmessage.md)
+- The [Platform](../api/platform.md) and [Logging](../api/logging.md) interfaces of the low-level API
