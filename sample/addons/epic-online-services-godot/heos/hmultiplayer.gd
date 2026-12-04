@@ -395,6 +395,7 @@ func _join_eos(target: Variant, operation: String, report: bool = true) -> bool:
 			await EOS.Lobby.LobbyInterface.leave_lobby(leave_opts).completed
 		return _fail(operation, init_result, report)
 
+	HLobbies._track(joined_lobby)
 	var peer: EOSGMultiplayerPeer = EOSGMultiplayerPeer.new()
 	var err: int = peer.create_client(eos_socket_name, joined_lobby.owner_product_user_id)
 	if err != OK:

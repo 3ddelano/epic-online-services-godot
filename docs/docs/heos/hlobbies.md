@@ -55,6 +55,22 @@ func create_lobby_async(settings: Variant = {}) -> HLobby
 
 Create a new lobby and join it. Returns [`HLobby`](./hlobby.md) or `null`.<br /> `settings` is a `Dictionary` with any of these keys, or an `EOS.Lobby.CreateLobbyOptions` passed to the SDK as is:<br /> - max\_members: `int` (default `4`)<br /> - bucket\_id: `String`, used to find the lobby with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)<br /> - permission\_level: `EOS.Lobby.LobbyPermissionLevel` (default `PublicAdvertised`)<br /> - allow\_invites: `bool` (default `true`)<br /> - presence\_enabled: `bool`, show the lobby in the player's Epic presence (default [`presence_enabled`](#presence_enabled) when the player has an Epic account, else `false`)<br /> - allow\_join\_by\_id: `bool`, let [`join_by_id_async()`](#join_by_id_async) join it (default `false`)<br /> - rtc\_room\_enabled: `bool`, create a voice and data room for the lobby, joined with [`local_rtc_options`](#local_rtc_options) (default `false`)<br /> - allow\_host\_migration: `bool` (default `true`)<br /> - rejoin\_after\_kick\_requires\_invite: `bool` (default `false`)<br /> - allowed\_platform\_ids: `Array` of `int` (default empty, every platform)<br /> - attributes: `Dictionary` of public lobby attributes, key to value (`bool`, `int`, `float` or `String`)<br /> - member\_attributes: `Dictionary` of public attributes for the local member, key to value<br /> The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and `null` is returned.<br /> Example: `await HLobbies.create_lobby_async({max_members = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})`
 
+### get_joined_lobbies {#get_joined_lobbies}
+
+```gdscript
+func get_joined_lobbies() -> Array[HLobby]
+```
+
+Returns the lobbies the local player created or joined through [`HLobbies`](./hlobbies.md) and is still in. A lobby is forgotten when it emits [`HLobby.left`](./hlobby.md#left).<br /> It returns the same [`HLobby`](./hlobby.md) objects the create and join calls returned, so a game can drop its own reference and get the lobby back here.
+
+### get_lobby {#get_lobby}
+
+```gdscript
+func get_lobby(lobby_id: String) -> HLobby
+```
+
+Returns the lobby with `lobby_id` that the local player created or joined and is still in, or `null`. See [`get_joined_lobbies()`](#get_joined_lobbies).
+
 ### join_by_id_async {#join_by_id_async}
 
 ```gdscript

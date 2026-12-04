@@ -46,6 +46,7 @@ const _LOBBY_SETTING_KEYS: Array[String] = ["max_members", "bucket_id", "permiss
 
 var _log := HLog.logger("HLobbies")
 
+var _lobbies: Dictionary = {}
 var _member_infos: Dictionary = {}
 var _member_info_queue: Array[String] = []
 var _member_info_in_flight: Dictionary = {}
@@ -86,6 +87,20 @@ func create_lobby_async(settings: Variant = {}) -> HLobby:
 	return await _create_lobby_async(settings, "HLobbies.create_lobby_async")
 
 
+## Returns the lobbies the local player created or joined through [HLobbies] and is still in. A lobby is forgotten when it emits [signal HLobby.left].[br]
+## It returns the same [HLobby] objects the create and join calls returned, so a game can drop its own reference and get the lobby back here.
+func get_joined_lobbies() -> Array[HLobby]:
+	var lobbies: Array[HLobby] = []
+	for lobby: HLobby in _lobbies.values():
+		lobbies.append(lobby)
+	return lobbies
+
+
+## Returns the lobby with [param lobby_id] that the local player created or joined and is still in, or [code]null[/code]. See [method get_joined_lobbies].
+func get_lobby(lobby_id: String) -> HLobby:
+	return _lobbies.get(lobby_id)
+
+
 ## Join an existing lobby by id. It should only be used if the lobby has had Join-by-ID enabled.
 ## Additionally, Join-by-ID should only be enabled to support native invites on an integrated platform.
 ## Returns [HLobby] or [code]null[/code]
@@ -106,6 +121,7 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 
 	var lobby := HLobby.new()
 	lobby._init_from_id(lobby_id)
+	_track(lobby)
 	HUtil._report_result(self, "HLobbies.join_by_id_async", EOS.Result.Success)
 	return lobby
 
@@ -251,6 +267,7 @@ func _create_lobby_async(settings: Variant, operation: String) -> HLobby:
 	var lobby := HLobby.new()
 	lobby._init_from_id(ret.lobby_id)
 	if attributes.is_empty() and member_attributes.is_empty():
+		_track(lobby)
 		HUtil._report_result(self, operation, EOS.Result.Success)
 		return lobby
 
@@ -269,6 +286,7 @@ func _create_lobby_async(settings: Variant, operation: String) -> HLobby:
 		HUtil._report_result(self, operation, update_result)
 		return null
 
+	_track(lobby)
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return lobby
 
@@ -400,6 +418,7 @@ func _join_async(lobby: HLobby, operation: String) -> HLobby:
 
 	var new_lobby := HLobby.new()
 	new_lobby._init_from_id(ret.lobby_id)
+	_track(new_lobby)
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return new_lobby
 
@@ -417,6 +436,18 @@ func _get_lobby_by_invite_id(invite_id: String, operation: String) -> HLobby:
 	lobby._init_from_details(ret.lobby_details)
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return lobby
+
+
+func _track(lobby: HLobby) -> void:
+	if not lobby.is_valid():
+		return
+	_lobbies[lobby.lobby_id] = lobby
+	lobby.left.connect(_on_lobby_left.bind(lobby.lobby_id, weakref(lobby)))
+
+
+func _on_lobby_left(_reason: HLobby.LeaveReason, lobby_id: String, lobby_ref: WeakRef) -> void:
+	if _lobbies.get(lobby_id) == lobby_ref.get_ref():
+		_lobbies.erase(lobby_id)
 
 
 func _fill_member_info(lobby: HLobby) -> void:

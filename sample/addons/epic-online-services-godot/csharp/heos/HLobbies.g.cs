@@ -22,6 +22,8 @@ public static partial class HLobbies
     public static GDictionary LocalRtcOptions { get => Node.Get("local_rtc_options").AsGodotDictionary(); set => Node.Set("local_rtc_options", value); }
 
     public static async Task<HLobby?> CreateLobbyAsync(Variant? settings = null) => Heos.Object(await Heos.Await(Node, Node.Call("create_lobby_async", settings ?? (Variant)new GDictionary())), o => new HLobby(o));
+    public static IReadOnlyList<HLobby> GetJoinedLobbies() => Heos.Objects(Node.Call("get_joined_lobbies"), o => new HLobby(o));
+    public static HLobby? GetLobby(string lobbyId) => Heos.Object(Node.Call("get_lobby", lobbyId), o => new HLobby(o));
     public static async Task<HLobby?> JoinByIdAsync(string lobbyId) => Heos.Object(await Heos.Await(Node, Node.Call("join_by_id_async", lobbyId)), o => new HLobby(o));
     public static async Task<HLobby?> JoinAsync(HLobby lobby) => Heos.Object(await Heos.Await(Node, Node.Call("join_async", Heos.From(lobby))), o => new HLobby(o));
     public static async Task<IReadOnlyList<string>> QueryInvitesAsync() => Heos.List(await Heos.Await(Node, Node.Call("query_invites_async")), e => e.AsString());
