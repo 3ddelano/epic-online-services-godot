@@ -237,20 +237,35 @@ def _declaration(function):
 
 def _buffer_returns(function, leading):
     out = function.out
-    call = f"{function.eos_function}({', '.join([*leading, out.var, '&' + out.var + 'Length'])})"
-    lines = [
-        f"char {out.var}[{out.c_type} + 1] = {{}};",
-        f"{out.length_type} {out.var}Length = sizeof({out.var});",
-        f"EOS_EResult res = {call};",
-    ]
+    buffer = f"{out.var}.ptr()" if out.retry else out.var
+    call = f"{function.eos_function}({', '.join([*leading, buffer, '&' + out.var + 'Length'])})"
+    if out.retry:
+        lines = [
+            f"{out.length_type} {out.var}Length = {out.c_type};",
+            f"LocalVector<char> {out.var};",
+            f"{out.var}.resize({out.var}Length);",
+            f"EOS_EResult res = {call};",
+            "if (res == EOS_EResult::EOS_LimitExceeded) {",
+            f"{INDENT}{out.var}.resize({out.var}Length);",
+            f"{INDENT}res = {call};",
+            "}",
+        ]
+        value = f"res == EOS_EResult::EOS_Success ? EOSG_GET_STRING({buffer}) : String()"
+    else:
+        lines = [
+            f"char {out.var}[{out.c_type} + 1] = {{}};",
+            f"{out.length_type} {out.var}Length = sizeof({out.var});",
+            f"EOS_EResult res = {call};",
+        ]
+        value = f"EOSG_GET_STRING({out.var})"
     if function.unwrap:
-        return [*lines, "", f"return res == EOS_EResult::EOS_Success ? EOSG_GET_STRING({out.var}) : String();"]
+        return [*lines, "", f"return res == EOS_EResult::EOS_Success ? EOSG_GET_STRING({buffer}) : String();"]
     return [
         *lines,
         "",
         "Dictionary ret;",
         'ret["result_code"] = static_cast<int>(res);',
-        f'ret["{out.key}"] = EOSG_GET_STRING({out.var});',
+        f'ret["{out.key}"] = {value};',
         "return ret;",
     ]
 

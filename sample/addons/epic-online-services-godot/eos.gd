@@ -2024,13 +2024,6 @@ class Lobby:
 	const SEARCH_MINCURRENT_MEMBERS: String = "mincurrentmembers"
 	const SEARCH_MINSLOTSAVAILABLE: String = "minslotsavailable"
 
-	class GetRtcRoomNameOptions extends BaseClass:
-		func _init():
-			super._init("GetRtcRoomNameOptions")
-
-		var local_user_id = EOSGRuntime.local_product_user_id
-		var lobby_id: String
-
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-join-lobby-accepted-options]EOS_Lobby_AddNotifyJoinLobbyAcceptedOptions[/url].
 	class AddNotifyJoinLobbyAcceptedOptions extends BaseClass:
 		func _init():
@@ -2163,6 +2156,14 @@ class Lobby:
 
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var index: int
+
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options]EOS_Lobby_GetRTCRoomNameOptions[/url].
+	class GetRtcRoomNameOptions extends BaseClass:
+		func _init():
+			super._init("GetRtcRoomNameOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var lobby_id: String
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-hard-mute-member-options]EOS_Lobby_HardMuteMemberOptions[/url].
 	class HardMuteMemberOptions extends BaseClass:
@@ -2577,6 +2578,7 @@ class Lobby:
 		static func get_invite_id_by_index(options: GetInviteIdByIndexOptions) -> Dictionary:
 			return IEOS.lobby_interface_get_invite_id_by_index(options)
 
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-rtc-room-name]EOS_Lobby_GetRTCRoomName[/url].
 		static func get_rtc_room_name(options: GetRtcRoomNameOptions) -> Dictionary:
 			return IEOS.lobby_interface_get_rtc_room_name(options)
 

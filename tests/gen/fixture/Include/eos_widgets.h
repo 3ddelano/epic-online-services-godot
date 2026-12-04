@@ -13,6 +13,7 @@
 #define EOS_WIDGETS_OLDTHING_API_LATEST 1
 #define EOS_WIDGETS_ADDNOTIFYWIDGETDELETED_API_LATEST 1
 #define EOS_WIDGETS_WIDGETNAME_MAX_LENGTH 32
+#define EOS_WIDGETS_GETROOMNAME_API_LATEST 1
 #define EOS_WIDGETDETAILS_GETPARTCOUNT_API_LATEST 1
 #define EOS_WIDGETDETAILS_SETLABEL_API_LATEST 1
 #define EOS_WIDGETDETAILS_ADDPARTS_API_LATEST 1
@@ -85,6 +86,8 @@ EOS_DECLARE_CALLBACK(EOS_Widgets_OnWidgetChangedCallback, const EOS_Widgets_Widg
 
 EOS_STRUCT(EOS_Widgets_GetWidgetNameOptions, (int32_t ApiVersion; EOS_WidgetId WidgetId;));
 
+EOS_STRUCT(EOS_Widgets_GetRoomNameOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId; const char *RoomId;));
+
 EOS_STRUCT(EOS_Widgets_CopyWidgetDetailsHandleOptions, (int32_t ApiVersion; EOS_WidgetId WidgetId;));
 
 EOS_STRUCT(EOS_Widgets_OldThingOptions, (int32_t ApiVersion;));
@@ -123,6 +126,8 @@ EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_GetSecret(EOS_HWidgets Handle, const EOS_Widgets_GetSecretOptions *Options, char *OutBuffer, int32_t *InOutBufferLength);
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_GetWidgetName(EOS_HWidgets Handle, const EOS_Widgets_GetWidgetNameOptions *Options, char *OutBuffer, int32_t *InOutBufferLength);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_Widgets_GetRoomName(EOS_HWidgets Handle, const EOS_Widgets_GetRoomNameOptions *Options, char *OutBuffer, uint32_t *InOutBufferLength);
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_CopyWidgetDetailsHandle(EOS_HWidgets Handle, const EOS_Widgets_CopyWidgetDetailsHandleOptions *Options, EOS_HWidgetDetails *OutWidgetDetailsHandle);
 /** DEPRECATED! Use EOS_Widgets_GetWidgetCount instead. */

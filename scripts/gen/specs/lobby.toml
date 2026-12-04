@@ -1,6 +1,5 @@
 name = "Lobby"
 prefix = "lobby"
-manual = ["GetRTCRoomName"]
 
 enums = [
   "EOS_ELobbyAttributeVisibility",
@@ -43,6 +42,7 @@ DestroyLobby = {}
 GetConnectString = {}
 GetInviteCount = {}
 GetInviteIdByIndex = {}
+GetRTCRoomName = { buffer_length = 256, options_class = "GetRtcRoomNameOptions" }
 HardMuteMember = {}
 IsRTCRoomConnected = {}
 JoinLobby = { optional = ["LocalRTCOptions"] }

@@ -159,6 +159,22 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_room_name",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_room_name"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "GetRoomNameOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_get_secret",
    "path": [
     "Widgets",

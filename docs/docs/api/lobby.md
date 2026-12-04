@@ -359,6 +359,30 @@ Returns:
 | `result_code` | Result |
 | `invite_id` | String |
 
+### get_rtc_room_name
+
+```gdscript
+EOS.Lobby.LobbyInterface.get_rtc_room_name(options: GetRtcRoomNameOptions) -> Dictionary
+```
+
+C#: `Lobby.LobbyInterface.GetRtcRoomName` returns `GetRtcRoomNameResult`.
+
+SDK: [EOS_Lobby_GetRTCRoomName](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-rtc-room-name)
+
+Options: `GetRtcRoomNameOptions` ([EOS_Lobby_GetRTCRoomNameOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options))
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `local_user_id` | String | defaults to the local user |
+| `lobby_id` | String |  |
+
+Returns:
+
+| Key | Type |
+| --- | --- |
+| `result_code` | Result |
+| `rtc_room_name` | String |
+
 ### hard_mute_member
 
 ```gdscript

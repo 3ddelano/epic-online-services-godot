@@ -89,8 +89,6 @@ public:
     void platform_interface_release();
     int platform_interface_shutdown();
 
-    Dictionary lobby_interface_get_rtc_room_name(Ref<RefCounted> options);
-
     EOS_EResult _p2p_accept_connection(const EOS_P2P_AcceptConnectionOptions *options);
     EOS_NotificationId _p2p_add_notify_peer_connection_closed(const EOS_P2P_AddNotifyPeerConnectionClosedOptions *options, EOS_P2P_OnRemoteConnectionClosedCallback callback);
     EOS_NotificationId _p2p_add_notify_peer_connection_established(const EOS_P2P_AddNotifyPeerConnectionEstablishedOptions *options, EOS_P2P_OnPeerConnectionEstablishedCallback callback);

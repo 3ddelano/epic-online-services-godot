@@ -84,12 +84,7 @@ public static partial class Lobby
 {
     public static partial class LobbyInterface
     {
-        public static Data GetRtcRoomName(string lobbyId, string? localUserId = null)
-        {
-            var options = new Options("Lobby", "GetRtcRoomNameOptions");
-            options["lobby_id"] = lobbyId;
-            options["local_user_id"] = localUserId ?? Runtime.LocalProductUserId;
-            return new Data(Native.CallStatic("Lobby", "LobbyInterface", "get_rtc_room_name", options.Native).AsGodotDictionary());
-        }
+        public static GetRtcRoomNameResult GetRtcRoomName(string lobbyId, string? localUserId = null) =>
+            GetRtcRoomName(new GetRtcRoomNameOptions { LobbyId = lobbyId, LocalUserId = localUserId ?? Runtime.LocalProductUserId });
     }
 }

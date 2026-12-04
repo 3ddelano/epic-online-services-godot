@@ -135,6 +135,32 @@ Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options
     return request;
 }
 
+Dictionary IEOS::widgets_interface_get_room_name(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString room_id = VARIANT_TO_CHARSTRING(p_options->get("room_id"));
+
+    EOS_Widgets_GetRoomNameOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_WIDGETS_GETROOMNAME_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.RoomId = room_id.get_data();
+
+    uint32_t outBufferLength = 64;
+    LocalVector<char> outBuffer;
+    outBuffer.resize(outBufferLength);
+    EOS_EResult res = EOS_Widgets_GetRoomName(s_widgetsInterface, &options, outBuffer.ptr(), &outBufferLength);
+    if (res == EOS_EResult::EOS_LimitExceeded) {
+        outBuffer.resize(outBufferLength);
+        res = EOS_Widgets_GetRoomName(s_widgetsInterface, &options, outBuffer.ptr(), &outBufferLength);
+    }
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["room_name"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outBuffer.ptr()) : String();
+    return ret;
+}
+
 Dictionary IEOS::widgets_interface_get_secret(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     EOS_Widgets_GetSecretOptions options;

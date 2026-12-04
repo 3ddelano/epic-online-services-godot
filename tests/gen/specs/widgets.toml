@@ -11,6 +11,7 @@ CopyWidgetByIndex = {}
 CopyWidgetDetailsHandle = {}
 CreateWidget = { optional = ["Name"] }
 GetWidgetCount = {}
+GetRoomName = { buffer_length = 64 }
 GetSecret = { buffer_length = "EOS_WIDGETS_SECRET_BYTES" }
 GetWidgetName = {}
 RemoveNotifyWidgetChanged = {}
