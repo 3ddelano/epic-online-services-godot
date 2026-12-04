@@ -1,3 +1,4 @@
+## Autoload that queries leaderboard definitions and records.
 extends Node
 
 #region Signals
@@ -31,12 +32,13 @@ func _ready() -> void:
 #region Public methods
 
 ## Returns an [Array] of [Dictionary] of all the leaderboards.
-## Each leaderboard has the following data:
-##   leaderboard_id: String - unique id
-##   stat_name: String - name of stat used to rank the leaderboard
-##   aggregation: EOS.Leaderboards.LeaderboardAggregation - aggregation used to sort the leaderboard
-##   start_time: int - unix timestamp for the start time or [EOS.Leaderboard.LEADERBOARD_TIME_UNDEFINED]
-##   end_time: int - unix timestamp for the end time or [EOS.Leaderboard.LEADERBOARD_TIME_UNDEFINED]
+## Each leaderboard has the following data:[codeblock]
+## leaderboard_id: String - unique id
+## stat_name: String - name of stat used to rank the leaderboard
+## aggregation: EOS.Leaderboards.LeaderboardAggregation - aggregation used to sort the leaderboard
+## start_time: int - unix timestamp for the start time or EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED
+## end_time: int - unix timestamp for the end time or EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED
+## [/codeblock]
 func get_leaderboard_definitions_async() -> Array:
 	_log.debug("Getting leaderboards...")
 	var query_opts = EOS.Leaderboards.QueryLeaderboardDefinitionsOptions.new()

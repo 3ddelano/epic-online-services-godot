@@ -1,3 +1,4 @@
+## Autoload that sets the local user's presence (status, rich text and custom data) and reads the presence of their friends. Needs an Epic account login.
 extends Node
 
 #region Signals

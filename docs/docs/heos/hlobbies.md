@@ -1,0 +1,154 @@
+---
+title: HLobbies
+sidebar_position: 7
+---
+
+# HLobbies
+
+Autoload, defined in `heos/hlobbies.gd`, extends `Node`. Generated from the script's `##` comments.
+
+Autoload that creates, searches and joins lobbies, which it returns as [`HLobby`](./hlobby.md) objects, and handles lobby invites.
+
+## Properties
+
+### last_result {#last_result}
+
+```gdscript
+var last_result: EOS.Result = EOS.Result.Success
+```
+
+Result of the last call on HLobbies that talked to EOS: `EOS.Result.Success` when it worked
+
+### max_search_results {#max_search_results}
+
+```gdscript
+var max_search_results = 25
+```
+
+The maximum number of lobbies to return in search calls.<br /> Except for [`create_search()`](#create_search) and [`search_async()`](#search_async)
+
+### presence_enabled {#presence_enabled}
+
+```gdscript
+var presence_enabled = true
+```
+
+Whether to show the lobby in the user's presence
+
+### local_rtc_options {#local_rtc_options}
+
+```gdscript
+var local_rtc_options = {
+	flags = EOS.RTC.JoinRoomFlags.EnableDataChannel
+}
+```
+
+Local RTC options for the lobby<br /> (Optional) You can override any of the below keys.<br /> A `Dictionary` with keys:<br /> - flags: A bitwise-or union of `EOS.RTC.JoinRoomFlags`<br /> - use\_manual\_audio\_input: `bool`<br /> - use\_manual\_audio\_output: `bool`<br /> - local\_audio\_device\_input\_starts\_muted: `bool`
+
+## Methods
+
+### create_lobby_async {#create_lobby_async}
+
+```gdscript
+func create_lobby_async(settings: Variant = {}) -> HLobby
+```
+
+Create a new lobby and join it. Returns [`HLobby`](./hlobby.md) or `null`.<br /> `settings` is a `Dictionary` with any of these keys, or an `EOS.Lobby.CreateLobbyOptions` passed to the SDK as is:<br /> - max\_members: `int` (default `4`)<br /> - bucket\_id: `String`, used to find the lobby with [`search_by_bucket_id_async()`](#search_by_bucket_id_async) (default `"default"`)<br /> - permission\_level: `EOS.Lobby.LobbyPermissionLevel` (default `PublicAdvertised`)<br /> - allow\_invites: `bool` (default `true`)<br /> - presence\_enabled: `bool`, show the lobby in the player's Epic presence (default [`presence_enabled`](#presence_enabled) when the player has an Epic account, else `false`)<br /> - allow\_join\_by\_id: `bool`, let [`join_by_id_async()`](#join_by_id_async) join it (default `false`)<br /> - rtc\_room\_enabled: `bool`, create a voice and data room for the lobby, joined with [`local_rtc_options`](#local_rtc_options) (default `false`)<br /> - allow\_host\_migration: `bool` (default `true`)<br /> - rejoin\_after\_kick\_requires\_invite: `bool` (default `false`)<br /> - allowed\_platform\_ids: `Array` of `int` (default empty, every platform)<br /> - attributes: `Dictionary` of public lobby attributes, key to value (`bool`, `int`, `float` or `String`)<br /> - member\_attributes: `Dictionary` of public attributes for the local member, key to value<br /> The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and `null` is returned.<br /> Example: `await HLobbies.create_lobby_async({max_members = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})`
+
+### join_by_id_async {#join_by_id_async}
+
+```gdscript
+func join_by_id_async(lobby_id: String) -> HLobby
+```
+
+Join an existing lobby by id. It should only be used if the lobby has had Join-by-ID enabled. Additionally, Join-by-ID should only be enabled to support native invites on an integrated platform. Returns [`HLobby`](./hlobby.md) or `null`
+
+### join_async {#join_async}
+
+```gdscript
+func join_async(lobby: HLobby)
+```
+
+Join an existing lobby e.g. one returned from search. Returns [`HLobby`](./hlobby.md) or `null`
+
+### query_invites_async {#query_invites_async}
+
+```gdscript
+func query_invites_async()
+```
+
+Query the lobby invites the local user has received.<br /> Call it after sign-in: an invite sent before sign-in or within about 0.25 s of it is stored without emitting [`lobby_invite_received`](#lobby_invite_received). Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.<br /> Returns `Array` of invite ids (`String`) or null
+
+### get_lobby_by_invite_id {#get_lobby_by_invite_id}
+
+```gdscript
+func get_lobby_by_invite_id(invite_id: String) -> HLobby
+```
+
+Get the lobby an invite is for, without joining it, like a search result. Use [`join_async()`](#join_async) or [`join_by_invite_async()`](#join_by_invite_async) to join it.<br /> Returns [`HLobby`](./hlobby.md) or `null`
+
+### join_by_invite_async {#join_by_invite_async}
+
+```gdscript
+func join_by_invite_async(invite_id: String) -> HLobby
+```
+
+Join the lobby an invite is for, e.g. one from [`lobby_invite_received`](#lobby_invite_received) or [`query_invites_async()`](#query_invites_async).<br /> Returns [`HLobby`](./hlobby.md) or `null`
+
+### search_by_product_user_id_async {#search_by_product_user_id_async}
+
+```gdscript
+func search_by_product_user_id_async(product_user_id: String)
+```
+
+Search for public lobbies that a user is in. Returns `Array` of [`HLobby`](./hlobby.md) or null
+
+### search_by_attribute_async {#search_by_attribute_async}
+
+```gdscript
+func search_by_attribute_async(attributes)
+```
+
+Search for public lobbies based on attributes.<br /> The input argument can either be a `Dictionary` or an `Array` of `Dictionary`.<br /> (Note there is an implicit AND operation if multiple search attributes are provided)<br /> Each search attribute is a Dictionary having the keys:<br /> - key: `String` - the key of the attribute<br /> - value: `String` - the value of the attribute<br /> - comparison: `EOS.ComparisonOp` - Type of comparison to make (default is EOS.ComparisonOp.Equal)<br /> Returns `Array` of [`HLobby`](./hlobby.md) or null
+
+### search_by_lobby_id_async {#search_by_lobby_id_async}
+
+```gdscript
+func search_by_lobby_id_async(lobby_id: String)
+```
+
+Search for lobby by id. At most will return one lobby. Returns `Array` of [`HLobby`](./hlobby.md) or null
+
+### search_by_bucket_id_async {#search_by_bucket_id_async}
+
+```gdscript
+func search_by_bucket_id_async(bucket_id: String)
+```
+
+Search for lobby by bucket id. Returns `Array` of [`HLobby`](./hlobby.md) or null
+
+### create_search {#create_search}
+
+```gdscript
+func create_search(opts: EOS.Lobby.CreateLobbySearchOptions)
+```
+
+(Advanced) Create a new lobby search. Returns `EOSGLobbySearch` or `null`. Use [`search_async()`](#search_async) to perform the search.
+
+### search_async {#search_async}
+
+```gdscript
+func search_async(lobby_search: EOSGLobbySearch)
+```
+
+(Advanced) Perform the lobby search. Returns `Array` of [`HLobby`](./hlobby.md) or null
+
+## Signals
+
+### lobby_invite_received {#lobby_invite_received}
+
+```gdscript
+signal lobby_invite_received(invite_id: String, target_user_id: String)
+```
+
+Emitted when the local user receives a lobby invite.<br /> `invite_id` is passed to [`join_by_invite_async()`](#join_by_invite_async) or [`get_lobby_by_invite_id()`](#get_lobby_by_invite_id).<br /> `target_user_id` is the product user id of the player who sent the invite.<br /> An invite sent within about 0.25 s of sign-in is stored without emitting this signal, so also call [`query_invites_async()`](#query_invites_async) after sign-in.

@@ -1,3 +1,6 @@
+## Autoload that sets up the EOS platform: initializes the SDK, creates the platform from [HCredentials] and forwards the SDK log.
+##
+## [signal operation_failed] reports every failed HEOS call in one place.
 extends Node
 
 #region Signals

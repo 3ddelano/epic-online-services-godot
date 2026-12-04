@@ -8,12 +8,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts" / "gen"))
 
+import gdscript
 import model
 import naming
 import render_cpp
 import render_cs
 import render_docs
 import render_gd
+import render_heos
 import render_tests
 import sdk as eos_sdk
 
@@ -23,6 +25,16 @@ FREE_SPEC = HERE / "specs" / "gadgets.toml"
 SHARED = HERE / "enums.toml"
 SHARED_TEMPLATE = "class Widgets:\n\tconst Size = 1\n"
 EXPECTED = HERE / "expected"
+HEOS = HERE / "fixture" / "heos"
+
+
+def _heos_sources():
+    return {p.name: p.read_text(encoding="utf-8") for p in sorted(HEOS.glob("h*.gd"))}
+
+
+def _heos_outputs():
+    autoloads = render_heos.read_autoloads((HEOS / "plugin.gd").read_text(encoding="utf-8"))
+    return {path.replace("/", "_"): text for path, text in render_heos.render(_heos_sources(), autoloads).items()}
 
 
 def _outputs(sdk, spec=SPEC):
@@ -41,6 +53,7 @@ def _outputs(sdk, spec=SPEC):
     files["shared_enums.gd"] = render_gd.splice_shared(SHARED_TEMPLATE, shared)
     files["Enums.g.cs"] = render_cs.render_enums(render_cs.top_enums(files["shared_enums.gd"], shared))
     files["enums.md"] = render_docs.render_shared(shared)
+    files.update(_heos_outputs())
     return files
 
 
@@ -55,6 +68,49 @@ class GoldenTest(unittest.TestCase):
         for name, text in files.items():
             with self.subTest(file=name):
                 self.assertEqual(text, (EXPECTED / name).read_text(encoding="utf-8"))
+
+
+class HeosDocTest(unittest.TestCase):
+    def _render(self, file, old, new, autoloads=None):
+        sources = _heos_sources()
+        self.assertIn(old, sources[file])
+        sources[file] = sources[file].replace(old, new, 1)
+        return render_heos.render(sources, {"hwidgets.gd": "HWidgets"} if autoloads is None else autoloads)
+
+    def assertDocError(self, file, old, new, message, autoloads=None):
+        with self.assertRaises(gdscript.GdScriptError) as raised:
+            self._render(file, old, new, autoloads)
+        self.assertIn(message, str(raised.exception))
+
+    def test_bare_reference_to_a_value_fails(self):
+        self.assertDocError("hgadget.gd", "Label shown", "Label or [null]", "hgadget.gd:5: [null] is not a class")
+        self.assertDocError("hgadget.gd", "Label shown", "Label or [EOS.Widgets.MAX_COUNT]", "is not a class")
+
+    def test_reference_to_a_missing_member_fails(self):
+        self.assertDocError("hgadget.gd", "Label shown", "See [method missing]", "[method missing] does not name a public method of HGadget")
+        self.assertDocError("hgadget.gd", "Label shown", "See [member HWidgets.missing]", "does not name a public member of HWidgets")
+        self.assertDocError("hgadget.gd", "Label shown", "See [method _private]", "does not name a public method")
+
+    def test_param_must_belong_to_the_member(self):
+        self.assertDocError("hgadget.gd", "Spins it", "Spins [param count]", "[param count] is not a parameter here")
+
+    def test_unknown_or_unclosed_tags_fail(self):
+        self.assertDocError("hgadget.gd", "Label shown", "[color=red]Label[/color]", "[color=red] is not a supported BBCode tag")
+        self.assertDocError("hgadget.gd", "Spins it", "[code]Spins it", "[code] is never closed")
+        self.assertDocError("hgadget.gd", "Label shown", "[b]Label", "[b] is never closed")
+
+    def test_unregistered_script_without_class_name_fails(self):
+        self.assertDocError("hgadget.gd", "class_name HGadget\n", "", "neither a class_name script nor an autoload")
+
+    def test_page_needs_a_class_description(self):
+        self.assertDocError("hgadget.gd", "## A gadget made by [signal HWidgets.changed]\n", "", "heos/hgadget.gd: add a ## class description")
+
+    def test_qualified_reference_to_another_class_is_plain_code(self):
+        files = self._render("hgadget.gd", "Label shown", "See [method EOS.Widgets.get_widget]")
+        self.assertIn("See `EOS.Widgets.get_widget()`", files["heos/hgadget.md"])
+
+    def test_script_without_public_members_gets_no_page(self):
+        self.assertNotIn("heos_hinternal.md", _heos_outputs())
 
 
 class SpecErrorTest(unittest.TestCase):

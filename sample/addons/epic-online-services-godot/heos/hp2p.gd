@@ -1,3 +1,4 @@
+## Autoload for the P2P interface settings: NAT type, relay control, port range and packet queue size.
 extends Node
 
 

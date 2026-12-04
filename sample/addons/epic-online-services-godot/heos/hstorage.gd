@@ -1,3 +1,4 @@
+## Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files.
 extends Node
 
 #region Signals

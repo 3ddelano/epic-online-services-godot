@@ -36,7 +36,7 @@ var is_hidden: bool
 ## Progress towards completing this achievement (as a percentage).
 var progress: float = 0.0
 
-## Either [EOS.Achievements.UNLOCK_TIME_UNDEFINED] if not unlocked or the unix timestamp of when the achievement was unlocked by the user
+## Either [constant EOS.Achievements.UNLOCK_TIME_UNDEFINED] if not unlocked or the unix timestamp of when the achievement was unlocked by the user
 var unlock_time: int = EOS.Achievements.UNLOCK_TIME_UNDEFINED
 
 ## Array of [Dictionary] having keys: name:String, current_value:int, threshold_value:int.

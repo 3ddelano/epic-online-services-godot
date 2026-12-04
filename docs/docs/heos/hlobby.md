@@ -1,0 +1,352 @@
+---
+title: HLobby
+sidebar_position: 16
+---
+
+# HLobby
+
+Class, defined in `heos/hlobby.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+
+A high-level lobby wrapper for EOSG
+
+## Properties
+
+### last_result {#last_result}
+
+```gdscript
+var last_result: EOS.Result = EOS.Result.Success
+```
+
+Result of the last call on this lobby that talked to EOS: `EOS.Result.Success` when it worked
+
+### lobby_id {#lobby_id}
+
+```gdscript
+var lobby_id: String
+```
+
+### owner_product_user_id {#owner_product_user_id}
+
+```gdscript
+var owner_product_user_id: String
+```
+
+### bucket_id {#bucket_id}
+
+```gdscript
+var bucket_id: String
+```
+
+### max_members {#max_members}
+
+```gdscript
+var max_members: int
+```
+
+### available_slots {#available_slots}
+
+```gdscript
+var available_slots: int
+```
+
+### members {#members}
+
+```gdscript
+var members: Array[HLobbyMember] = []
+```
+
+### allow_invites {#allow_invites}
+
+```gdscript
+var allow_invites: bool
+```
+
+### permission_level {#permission_level}
+
+```gdscript
+var permission_level: EOS.Lobby.LobbyPermissionLevel
+```
+
+### presence_enabled {#presence_enabled}
+
+```gdscript
+var presence_enabled: bool
+```
+
+### allow_host_migration {#allow_host_migration}
+
+```gdscript
+var allow_host_migration: bool
+```
+
+### attributes {#attributes}
+
+```gdscript
+var attributes = []
+```
+
+`Array` of `Dictionary` having \{"key": String, "value": Variant, "visibility": `EOS.Lobby.LobbyAttributeVisibility` \}
+
+### rtc_room_enabled {#rtc_room_enabled}
+
+```gdscript
+var rtc_room_enabled: bool
+```
+
+### rtc_room_name {#rtc_room_name}
+
+```gdscript
+var rtc_room_name: String
+```
+
+### rtc_room_connected {#rtc_room_connected}
+
+```gdscript
+var rtc_room_connected: bool
+```
+
+### allow_join_by_id {#allow_join_by_id}
+
+```gdscript
+var allow_join_by_id: bool
+```
+
+### rejoin_after_kick_requires_invite {#rejoin_after_kick_requires_invite}
+
+```gdscript
+var rejoin_after_kick_requires_invite: bool
+```
+
+### allowed_platform_ids {#allowed_platform_ids}
+
+```gdscript
+var allowed_platform_ids: Array
+```
+
+## Methods
+
+### is_valid {#is_valid}
+
+```gdscript
+func is_valid() -> bool
+```
+
+Check whether the lobby is valid
+
+### is_owner {#is_owner}
+
+```gdscript
+func is_owner(product_user_id = HAuth.product_user_id) -> bool
+```
+
+Check whether a user is the lobby owner By default it will check the current logged in user
+
+### get_member_by_product_user_id {#get_member_by_product_user_id}
+
+```gdscript
+func get_member_by_product_user_id(product_user_id: String) -> HLobbyMember
+```
+
+Returns a [`HLobbyMember`](./hlobbymember.md) based on product user id or null
+
+### get_current_member {#get_current_member}
+
+```gdscript
+func get_current_member() -> HLobbyMember
+```
+
+Returns the current lobby member [`HLobbyMember`](./hlobbymember.md) or null
+
+### get_owner {#get_owner}
+
+```gdscript
+func get_owner() -> HLobbyMember
+```
+
+Returns [`HLobbyMember`](./hlobbymember.md) or null
+
+### init_from_id {#init_from_id}
+
+```gdscript
+func init_from_id(p_lobby_id: String) -> bool
+```
+
+Intialize the lobby from a lobby\_id. Returns true if it worked
+
+### get_attribute {#get_attribute}
+
+```gdscript
+func get_attribute(key: String)
+```
+
+Returns the lobby attribute `key` as a `Dictionary` with `key`, `value` and `visibility`, or an empty `Dictionary` if the lobby has none.<br /> Keys are case-insensitive: EOS sends them to other players in upper case, so `"map"` arrives as `"MAP"`.
+
+### get_attribute_value {#get_attribute_value}
+
+```gdscript
+func get_attribute_value(key: String, default: Variant = null) -> Variant
+```
+
+Returns the value of the lobby attribute `key`, or `default` if the lobby has none.<br /> A change made with [`set_attribute()`](#set_attribute) or [`remove_attribute()`](#remove_attribute) shows here after [`update_async()`](#update_async).
+
+### set_attribute {#set_attribute}
+
+```gdscript
+func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
+```
+
+Set a lobby attribute, replacing any earlier value for `key`. Only the lobby owner can set lobby attributes.<br /> `value` is a `bool`, `int`, `float` or `String`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty or `value` has another type
+
+### remove_attribute {#remove_attribute}
+
+```gdscript
+func remove_attribute(key: String) -> bool
+```
+
+Remove the lobby attribute `key`. Only the lobby owner can remove lobby attributes. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty
+
+### add_attribute {#add_attribute}
+
+```gdscript
+func add_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
+```
+
+Same as [`set_attribute()`](#set_attribute), kept for existing code
+
+### get_current_member_attribute {#get_current_member_attribute}
+
+```gdscript
+func get_current_member_attribute(key: String)
+```
+
+Returns the local member's attribute `key` as a `Dictionary`, or an empty `Dictionary` if not found
+
+### get_current_member_attribute_value {#get_current_member_attribute_value}
+
+```gdscript
+func get_current_member_attribute_value(key: String, default: Variant = null) -> Variant
+```
+
+Returns the value of the local member's attribute `key`, or `default` if it has none.<br /> A change made with [`set_current_member_attribute()`](#set_current_member_attribute) or [`remove_current_member_attribute()`](#remove_current_member_attribute) shows here after [`update_async()`](#update_async).
+
+### set_current_member_attribute {#set_current_member_attribute}
+
+```gdscript
+func set_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
+```
+
+Set an attribute on the local member, replacing any earlier value for `key`.<br /> `value` is a `bool`, `int`, `float` or `String`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if the local user is not in the lobby, `key` is empty or `value` has another type
+
+### remove_current_member_attribute {#remove_current_member_attribute}
+
+```gdscript
+func remove_current_member_attribute(key: String) -> bool
+```
+
+Remove the local member's attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if the local user is not in the lobby or `key` is empty
+
+### add_current_member_attribute {#add_current_member_attribute}
+
+```gdscript
+func add_current_member_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
+```
+
+Same as [`set_current_member_attribute()`](#set_current_member_attribute), kept for existing code
+
+### make_attribute {#make_attribute}
+
+```gdscript
+static func make_attribute(key: String, value: Variant, visibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> Dictionary
+```
+
+Helper function to create an attribute with key, value and visibility
+
+### update_async {#update_async}
+
+```gdscript
+func update_async() -> bool
+```
+
+Update the lobby, if any changes are pending. Returns true if it worked
+
+### leave_async {#leave_async}
+
+```gdscript
+func leave_async() -> bool
+```
+
+Leave the lobby Returns true if the leave was successful
+
+### destroy_async {#destroy_async}
+
+```gdscript
+func destroy_async() -> bool
+```
+
+Destroy the lobby. Only the owner can call this. Returns true if the destroy was successful
+
+### can_invite {#can_invite}
+
+```gdscript
+func can_invite(p_product_user_id: String) -> bool
+```
+
+Returns true if the current user can invite another user p\_product\_user\_id: The product user id of the user to invite
+
+### invite_async {#invite_async}
+
+```gdscript
+func invite_async(product_user_id: String) -> bool
+```
+
+Invite another player to this lobby. The lobby must allow invites (see [`allow_invites`](#allow_invites)).<br /> `product_user_id` is the product user id of the player to invite. Their game gets [`HLobbies.lobby_invite_received`](./hlobbies.md#lobby_invite_received) and joins with [`HLobbies.join_by_invite_async()`](./hlobbies.md#join_by_invite_async).<br /> Returns `true` if EOS sent the invite.
+
+### rtc_send_data {#rtc_send_data}
+
+```gdscript
+func rtc_send_data(data: Variant) -> bool
+```
+
+Send data as a Variant to all users in the lobby's RTC data channel. Note: max packet size is `EOS.RTCData.MAX_PACKET_SIZE_BYTES` bytes This does not encode objects by default. Use rtc\_send\_data\_raw to encode arbitary data.
+
+### rtc_send_data_raw {#rtc_send_data_raw}
+
+```gdscript
+func rtc_send_data_raw(data: PackedByteArray) -> bool
+```
+
+Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel Note: max packet size is `EOS.RTCData.MAX_PACKET_SIZE_BYTES` bytes
+
+## Signals
+
+### lobby_updated {#lobby_updated}
+
+```gdscript
+signal lobby_updated
+```
+
+Emitted when anything about the lobby changes. Except when kicked or lobby is destroyed. Connect to kicked\_from\_lobby for the latter.
+
+### kicked_from_lobby {#kicked_from_lobby}
+
+```gdscript
+signal kicked_from_lobby
+```
+
+Emitted when the current user is kicked from lobby or the lobby was destroyed
+
+### lobby_owner_changed {#lobby_owner_changed}
+
+```gdscript
+signal lobby_owner_changed
+```
+
+Emitted when another member is promoted to the lobby owner. Use get\_owner to get the new owner
+
+### rtc_data_received {#rtc_data_received}
+
+```gdscript
+signal rtc_data_received(data: PackedByteArray, participant_id: String)
+```
+
+Emitted when the current user in the lobby receives data through the RTC data channel.<br /> `data` is the raw bytes sent with [`rtc_send_data_raw()`](#rtc_send_data_raw) (use `@GlobalScope.bytes_to_var()` for [`rtc_send_data()`](#rtc_send_data)), and `participant_id` is the product user id of the member who sent it.

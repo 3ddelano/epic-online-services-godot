@@ -1,3 +1,4 @@
+## Autoload that gets the friends list of the logged in Epic account.
 extends Node
 
 #region Signals

@@ -1,0 +1,388 @@
+---
+title: HAuth
+sidebar_position: 2
+---
+
+# HAuth
+
+Autoload, defined in `heos/hauth.gd`, extends `Node`. Generated from the script's `##` comments.
+
+Autoload that logs the local user in and out: anonymously with a device id, with an Epic account, or with an external identity provider.
+
+Holds the logged in user's ids and display name, and emits signals when the login state changes.
+
+## Properties
+
+### epic_account_id {#epic_account_id}
+
+```gdscript
+var epic_account_id: String
+```
+
+The epic account id of the logged in user (Used for Epic Account Services). Stored in `EOSGRuntime.local_epic_account_id`, so it also follows logins and logouts made through `EOS.Auth` directly
+
+### product_user_id {#product_user_id}
+
+```gdscript
+var product_user_id: String
+```
+
+The product user id of the logged in user (Used for Epic Game Services). Stored in `EOSGRuntime.local_product_user_id`, so it also follows logins and logouts made through `EOS.Connect` directly
+
+### display_name {#display_name}
+
+```gdscript
+var display_name: String
+```
+
+The display name of the logged in user
+
+### last_result {#last_result}
+
+```gdscript
+var last_result: EOS.Result = EOS.Result.Success
+```
+
+Result of the last call on HAuth that talked to EOS: `EOS.Result.Success` when it worked
+
+### auto_fetch_external_account {#auto_fetch_external_account}
+
+```gdscript
+var auto_fetch_external_account: bool = true
+```
+
+Whether to automatically fetch the external account linked with Epic Game Services (default true)
+
+### external_account_info {#external_account_info}
+
+```gdscript
+var external_account_info: Dictionary = {}
+```
+
+The external account linked with Epic Game Services See [`get_external_account_by_type_async()`](#get_external_account_by_type_async) for return type
+
+### auto_link_account {#auto_link_account}
+
+```gdscript
+var auto_link_account: bool = true
+```
+
+Whether to automatically link an epic account for external identity provider (default true)
+
+### auto_connect_account {#auto_connect_account}
+
+```gdscript
+var auto_connect_account: bool = true
+```
+
+Whether to automatically login to Epic Game Services after logging in to Epic Account Services (default true)
+
+### auth_login_scope_flags {#auth_login_scope_flags}
+
+```gdscript
+var auth_login_scope_flags: int = EOS.Auth.AuthScopeFlags.BasicProfile | EOS.Auth.AuthScopeFlags.Presence | EOS.Auth.AuthScopeFlags.FriendsList
+```
+
+Default scope flags used when logging in with Epic Account Services<br /> Flags from `EOS.Auth.AuthScopeFlags`
+
+### auth_login_flags {#auth_login_flags}
+
+```gdscript
+var auth_login_flags: int = EOS.Auth.LoginFlags.None
+```
+
+Default login flags used when logging in with Epic Account Services.<br /> Flags from `EOS.Auth.LoginFlags`
+
+### auto_login_mode {#auto_login_mode}
+
+```gdscript
+var auto_login_mode: AutoLoginMode = AutoLoginMode.EPIC_ACCOUNT_IF_STORED if OS.has_feature("mobile") else AutoLoginMode.EPIC_ACCOUNT
+```
+
+How [`login_auto_async()`](#login_auto_async) logs in when no Epic login is stored: [`AutoLoginMode.EPIC_ACCOUNT`](#AutoLoginMode) on desktop, [`AutoLoginMode.EPIC_ACCOUNT_IF_STORED`](#AutoLoginMode) on mobile
+
+## Methods
+
+### is_logged_in {#is_logged_in}
+
+```gdscript
+func is_logged_in() -> bool
+```
+
+Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. Same as `product_user_id != ""`
+
+### has_epic_account {#has_epic_account}
+
+```gdscript
+func has_epic_account() -> bool
+```
+
+Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none
+
+### login_auto_async {#login_auto_async}
+
+```gdscript
+func login_auto_async(p_display_name: String = "") -> bool
+```
+
+Log in the way that fits the platform, without picking a login function. Returns `true` when the user is logged in, also when they already were.<br /> It tries the Epic login stored by an earlier Epic Account Portal login first (see [`login_persistent_auth_async()`](#login_persistent_auth_async)). Without one it follows [`auto_login_mode`](#auto_login_mode): the Epic Account Portal on desktop, or an anonymous device id login on mobile or for games without Epic accounts.<br /> `p_display_name` is the name for an anonymous login, `"Player"` when empty. A failed attempt at the stored login is expected and is not reported through [`login_error`](#login_error) or [`HPlatform.operation_failed`](./hplatform.md#operation_failed); a stored login the SDK rejects is deleted.
+
+### login_devtool_async {#login_devtool_async}
+
+```gdscript
+func login_devtool_async(server_url: String, credential_name: String) -> bool
+```
+
+Login using the Epic Dev Auth tool
+
+### login_account_portal_async {#login_account_portal_async}
+
+```gdscript
+func login_account_portal_async() -> bool
+```
+
+Login using Epic Account Portal
+
+### login_launcher_async {#login_launcher_async}
+
+```gdscript
+func login_launcher_async() -> bool
+```
+
+Login using credentials provided by the Epic Games Launcher<br /> To test this locally provide the cli argument -AUTH\_PASSWORD=&lt;exchange\_code&gt; when running your game like `godot4 . -AUTH_PASSWORD=1234`<br /> You can generate an exchange code by using the DevAuthTool and accessing the following link on a browser: `http://localhost:<PORT>/<credential_name>/exchange_code`
+
+### login_async {#login_async}
+
+```gdscript
+func login_async(opts: EOS.Auth.LoginOptions) -> bool
+```
+
+Login using EOS Auth by either using an Identity provider or Epic games Account. Allows you to use Epic Account Services: Friends, Presence, Social Overlay, ECom, etc. This is the recommended way of logging in as you get many additional features compared to [`login_game_services_async()`](#login_game_services_async)
+
+### logout_async {#logout_async}
+
+```gdscript
+func logout_async() -> bool
+```
+
+Logout from EOS Auth and or EOS Connect. Returns true when it logged out. Returns false with [`last_result`](#last_result) `EOS.Result.InvalidAuth` when no user is logged in
+
+### login_game_services_async {#login_game_services_async}
+
+```gdscript
+func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool
+```
+
+Login with EOS Connect by using external credentials
+
+### login_persistent_auth_async {#login_persistent_auth_async}
+
+```gdscript
+func login_persistent_auth_async() -> bool
+```
+
+Login automatically if an Epic refresh token is stored by a previous login with Epic Account Portal
+
+### delete_persistent_auth_async {#delete_persistent_auth_async}
+
+```gdscript
+func delete_persistent_auth_async(refresh_token: String = "") -> bool
+```
+
+Delete the internally stored Epic refresh token
+
+### login_anonymous_async {#login_anonymous_async}
+
+```gdscript
+func login_anonymous_async(p_user_display_name: String) -> bool
+```
+
+Login to Epic Game Services without any credentials. You must provide a user display name.<br /> The same Product User ID is used on every login from this device, until the device id is deleted with [`delete_device_id_async()`](#delete_device_id_async).
+
+### delete_device_id_async {#delete_device_id_async}
+
+```gdscript
+func delete_device_id_async() -> bool
+```
+
+Delete the device id stored on this device. The next [`login_anonymous_async()`](#login_anonymous_async) will create a new device id and a new Product User ID.
+
+### get_user_info_async {#get_user_info_async}
+
+```gdscript
+func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Dictionary
+```
+
+Get the user info from epic account id.<br /> Returns a `Dictionary` with the following keys or empty dictionary if error occurred:
+
+```gdscript
+user_id: String
+country: String
+display_name: String
+display_name_sanitized: String
+preferred_language: String
+nickname: String
+```
+
+### get_external_account_by_type_async {#get_external_account_by_type_async}
+
+```gdscript
+func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> Dictionary
+```
+
+Get the external user account linked with Epic Game Services<br /> Returns a `Dictionary` with the following keys or empty dictionary if error occurred:
+
+```gdscript
+product_user_id: String - the product user ID of the external account
+display_name: String - external account display name or empty string
+account_id: String - external account id
+account_id_type: EOS.ExternalAccountType - type of external account
+last_login_time: int - unix timestamp when the user last logged in or -1
+```
+
+### get_external_accounts_async {#get_external_accounts_async}
+
+```gdscript
+func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array
+```
+
+Get all external accounts linked with Epic Games Services<br /> Returns a `Dictionary` with same keys as [`get_external_account_by_type_async()`](#get_external_account_by_type_async)<br />
+
+### get_product_user_info_async {#get_product_user_info_async}
+
+```gdscript
+func get_product_user_info_async(p_product_user_id: String = product_user_id)
+```
+
+Get the external account linked with Epic Game Services that the user most recently logged in with.<br /> Returns a `Dictionary` with same keys as [`get_external_account_by_type_async()`](#get_external_account_by_type_async)
+
+## Signals
+
+### logged_in {#logged_in}
+
+```gdscript
+signal logged_in
+```
+
+Emitted when the user logs in to Epic Game Services. If [`auto_connect_account`](#auto_connect_account) is false, this will also be emitted when the user logs in to Epic Account Services
+
+### logged_out {#logged_out}
+
+```gdscript
+signal logged_out
+```
+
+Emitted when the user logs out of Epic Game Services
+
+### login_error {#login_error}
+
+```gdscript
+signal login_error(result_code: EOS.Result)
+```
+
+Emitted when an error occurs while loggin in
+
+### logged_in_auth {#logged_in_auth}
+
+```gdscript
+signal logged_in_auth
+```
+
+Related to Epic Account Services
+
+### logged_out_auth {#logged_out_auth}
+
+```gdscript
+signal logged_out_auth
+```
+
+Related to Epic Account Services
+
+### login_auth_error {#login_auth_error}
+
+```gdscript
+signal login_auth_error(result_code: EOS.Result)
+```
+
+Related to Epic Account Services
+
+### logged_in_connect {#logged_in_connect}
+
+```gdscript
+signal logged_in_connect
+```
+
+Related to Epic Game Services
+
+### logged_out_connect {#logged_out_connect}
+
+```gdscript
+signal logged_out_connect
+```
+
+Related to Epic Game Services
+
+### login_connect_error {#login_connect_error}
+
+```gdscript
+signal login_connect_error(result_code: EOS.Result)
+```
+
+Related to Epic Game Services
+
+### connect_auth_expiring {#connect_auth_expiring}
+
+```gdscript
+signal connect_auth_expiring
+```
+
+Emitted when the Epic Game Services login is about to expire and HAuth cannot refresh it itself. This happens when the user logged in with [`login_game_services_async()`](#login_game_services_async) using external credentials (Steam, OpenID, Apple, ...). Get fresh credentials from the identity provider and call [`login_game_services_async()`](#login_game_services_async) again to keep the session.
+
+### pin_grant_requested {#pin_grant_requested}
+
+```gdscript
+signal pin_grant_requested(pin_grant_info: Dictionary)
+```
+
+Emitted while logging in to Epic Account Services when the user has to finish the login on another device (PIN grant, used on consoles). Show the code and the URL to the user. The pending [`login_async()`](#login_async) call returns once they complete it, or with an error when it expires.<br /> `pin_grant_info` has the following keys:
+
+```gdscript
+user_code: String - code the user enters on the other device
+verification_uri: String - URL where the user enters the code
+verification_uri_complete: String - URL with the code already filled in
+expires_in: int - seconds the user has to complete the login
+```
+
+### display_name_changed {#display_name_changed}
+
+```gdscript
+signal display_name_changed
+```
+
+Emitted when the display name is changed. Get the display name using HAuth.display\_name. When user logs in, this event will be emitted when we receive the user's display name. When user logs out, this event will be emitted as display name will be empty string.
+
+### external_account_info_changed {#external_account_info_changed}
+
+```gdscript
+signal external_account_info_changed
+```
+
+Emitted when the external account info is changed. When user logs in, this event will be emitted when we receive the user's external account info. When user logs out, this event will be emitted as external account info will be empty.
+
+## Enumerations
+
+### AutoLoginMode {#AutoLoginMode}
+
+```gdscript
+enum AutoLoginMode {
+	EPIC_ACCOUNT,
+	EPIC_ACCOUNT_IF_STORED,
+	ANONYMOUS,
+}
+```
+
+How [`login_auto_async()`](#login_auto_async) logs in when no Epic login is stored on the device
+
+- `EPIC_ACCOUNT` = `0`: Log in with the stored Epic login, else open the Epic Account Portal in the browser. The default on desktop
+- `EPIC_ACCOUNT_IF_STORED` = `1`: Log in with the stored Epic login, else log in anonymously with the device id. The default on mobile
+- `ANONYMOUS` = `2`: Always log in anonymously with the device id, for games that don't use Epic accounts

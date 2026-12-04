@@ -7,12 +7,14 @@ from pathlib import Path
 if importlib.util.find_spec("clang") is None:
     sys.exit("error: the generator needs libclang, run: python3 -m pip install -r scripts/gen/requirements.txt")
 
+import gdscript
 import model
 import sdk as eos_sdk
 import render_cpp
 import render_cs
 import render_docs
 import render_gd
+import render_heos
 import render_sdk
 import render_tests
 
@@ -21,6 +23,7 @@ REPO = HERE.parents[1]
 SPECS = HERE / "specs"
 SHARED_ENUMS = HERE / "enums.toml"
 GEN_DIR = REPO / "src" / "gen"
+HEOS_DOCS_DIR = REPO.joinpath(*render_heos.DOCS, render_heos.PAGES_DIR)
 SDK_INCLUDE = REPO / "thirdparty" / "eos-sdk" / "SDK" / "Include"
 
 
@@ -39,7 +42,7 @@ def _hand_written():
     return "\n".join(_read(p) for p in sources)
 
 
-EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit, render_cs.emit, render_docs.emit)
+EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit, render_cs.emit, render_docs.emit, render_heos.emit)
 
 
 def outputs(sdk_include):
@@ -59,6 +62,7 @@ def outputs(sdk_include):
 
 def _orphans(files):
     generated = {p for p in GEN_DIR.iterdir() if p.suffix in (".cpp", ".h")} if GEN_DIR.exists() else set()
+    generated |= set(HEOS_DOCS_DIR.glob("*.md"))
     return sorted(generated - set(files))
 
 
@@ -69,7 +73,7 @@ def main():
     args = parser.parse_args()
     try:
         files = outputs(args.sdk)
-    except (model.SpecError, eos_sdk.SdkError, render_gd.SpliceError) as e:
+    except (model.SpecError, eos_sdk.SdkError, render_gd.SpliceError, gdscript.GdScriptError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     stale = []
@@ -88,7 +92,7 @@ def main():
             print(f"wrote {relative}")
     orphans = _orphans(files)
     for path in orphans:
-        print(f"error: {path.relative_to(REPO).as_posix()} is not produced by any spec", file=sys.stderr)
+        print(f"error: {path.relative_to(REPO).as_posix()} is not produced by any spec or heos script, delete it", file=sys.stderr)
     if args.check and stale:
         print(f"error: {len(stale)} generated file(s) are out of date, run: python3 scripts/gen", file=sys.stderr)
     return 1 if orphans or (args.check and stale) else 0
