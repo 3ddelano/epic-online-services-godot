@@ -5,6 +5,7 @@ manual = ["AddNotifyAudioBeforeRender", "AddNotifyAudioBeforeSend", "QueryInputD
 
 [functions]
 AddNotifyAudioDevicesChanged = { platform = true }
+RemoveNotifyAudioDevicesChanged = {}
 AddNotifyAudioInputState = {}
 AddNotifyAudioOutputState = {}
 AddNotifyParticipantUpdated = {}

@@ -4,6 +4,7 @@ enums = ["EOS_EKWSPermissionStatus"]
 
 [functions]
 AddNotifyPermissionsUpdateReceived = { platform = true }
+RemoveNotifyPermissionsUpdateReceived = {}
 CopyPermissionByIndex = {}
 CreateUser = { docs = { DateOfBirth = "Date of birth in ISO8601 form (YYYY-MM-DD)" } }
 GetPermissionByKey = {}

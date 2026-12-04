@@ -44,6 +44,16 @@ SDK: [EOS_ERTCAudioOutputStatus](https://dev.epicgames.com/docs/api-ref/enums/eo
 
 ## Functions
 
+### add_notify_audio_devices_changed
+
+```gdscript
+EOS.RTCAudio.RTCAudioInterface.add_notify_audio_devices_changed(options: AddNotifyAudioDevicesChangedOptions = new()) -> int
+```
+
+C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioDevicesChanged` returns `long`.
+
+SDK: [EOS_RTCAudio_AddNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed)
+
 ### add_notify_audio_input_state
 
 ```gdscript
@@ -203,6 +213,16 @@ EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_before_send(notification_id: 
 C#: `RTCAudio.RTCAudioInterface.RemoveNotifyAudioBeforeSend` returns `void`.
 
 SDK: [EOS_RTCAudio_RemoveNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-before-send)
+
+### remove_notify_audio_devices_changed
+
+```gdscript
+EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_devices_changed(notification_id: int) -> void
+```
+
+C#: `RTCAudio.RTCAudioInterface.RemoveNotifyAudioDevicesChanged` returns `void`.
+
+SDK: [EOS_RTCAudio_RemoveNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-devices-changed)
 
 ### remove_notify_audio_input_state
 
@@ -453,7 +473,7 @@ Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioDevicesChanged`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["rtc_audio_interface_audio_devices_changed"]`.
 
 ### rtc_audio_interface_audio_input_state
 

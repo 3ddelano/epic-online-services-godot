@@ -57,12 +57,24 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    public sealed class AddNotifyAuthExpirationOptions : Options
+    {
+        public AddNotifyAuthExpirationOptions() : base("Connect", "AddNotifyAuthExpirationOptions") { }
+        internal AddNotifyAuthExpirationOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class LoginStatusChangedInfo : Data
     {
         public LoginStatusChangedInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public LoginStatus PreviousStatus => GetEnum<LoginStatus>("previous_status");
         public LoginStatus CurrentStatus => GetEnum<LoginStatus>("current_status");
+    }
+
+    public sealed class AddNotifyLoginStatusChangedOptions : Options
+    {
+        public AddNotifyLoginStatusChangedOptions() : base("Connect", "AddNotifyLoginStatusChangedOptions") { }
+        internal AddNotifyLoginStatusChangedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class CopyIdTokenOptions : Options
@@ -324,7 +336,9 @@ public static partial class Connect
     public static partial class ConnectInterface
     {
         public static event Action<AuthExpirationInfo> AuthExpiration { add => Signals.Add("connect_interface_auth_expiration", value, d => new AuthExpirationInfo(d)); remove => Signals.Remove("connect_interface_auth_expiration", value); }
+        public static long AddNotifyAuthExpiration(AddNotifyAuthExpirationOptions? options = null) => Native.CallStatic("Connect", "ConnectInterface", "add_notify_auth_expiration", (options ?? new AddNotifyAuthExpirationOptions()).Native).AsInt64();
         public static event Action<LoginStatusChangedInfo> LoginStatusChanged { add => Signals.Add("connect_interface_login_status_changed", value, d => new LoginStatusChangedInfo(d)); remove => Signals.Remove("connect_interface_login_status_changed", value); }
+        public static long AddNotifyLoginStatusChanged(AddNotifyLoginStatusChangedOptions? options = null) => Native.CallStatic("Connect", "ConnectInterface", "add_notify_login_status_changed", (options ?? new AddNotifyLoginStatusChangedOptions()).Native).AsInt64();
         public static CopyIdTokenResult CopyIdToken(CopyIdTokenOptions options) => new CopyIdTokenResult(Native.CallStatic("Connect", "ConnectInterface", "copy_id_token", options.Native).AsGodotDictionary());
         public static CopyProductUserExternalAccountByAccountIdResult CopyProductUserExternalAccountByAccountId(CopyProductUserExternalAccountByAccountIdOptions options) => new CopyProductUserExternalAccountByAccountIdResult(Native.CallStatic("Connect", "ConnectInterface", "copy_product_user_external_account_by_account_id", options.Native).AsGodotDictionary());
         public static CopyProductUserExternalAccountByAccountTypeResult CopyProductUserExternalAccountByAccountType(CopyProductUserExternalAccountByAccountTypeOptions options) => new CopyProductUserExternalAccountByAccountTypeResult(Native.CallStatic("Connect", "ConnectInterface", "copy_product_user_external_account_by_account_type", options.Native).AsGodotDictionary());
@@ -344,6 +358,8 @@ public static partial class Connect
         public static Request<LogoutResult> Logout(LogoutOptions options) => new Request<LogoutResult>(Native.CallStatic("Connect", "ConnectInterface", "logout", options.Native), d => new LogoutResult(d));
         public static Request<QueryExternalAccountMappingsResult> QueryExternalAccountMappings(QueryExternalAccountMappingsOptions options) => new Request<QueryExternalAccountMappingsResult>(Native.CallStatic("Connect", "ConnectInterface", "query_external_account_mappings", options.Native), d => new QueryExternalAccountMappingsResult(d));
         public static Request<QueryProductUserIdMappingsResult> QueryProductUserIdMappings(QueryProductUserIdMappingsOptions options) => new Request<QueryProductUserIdMappingsResult>(Native.CallStatic("Connect", "ConnectInterface", "query_product_user_id_mappings", options.Native), d => new QueryProductUserIdMappingsResult(d));
+        public static void RemoveNotifyAuthExpiration(long notificationId) => Native.CallStatic("Connect", "ConnectInterface", "remove_notify_auth_expiration", notificationId);
+        public static void RemoveNotifyLoginStatusChanged(long notificationId) => Native.CallStatic("Connect", "ConnectInterface", "remove_notify_login_status_changed", notificationId);
         public static Request<TransferDeviceIdAccountResult> TransferDeviceIdAccount(TransferDeviceIdAccountOptions options) => new Request<TransferDeviceIdAccountResult>(Native.CallStatic("Connect", "ConnectInterface", "transfer_device_id_account", options.Native), d => new TransferDeviceIdAccountResult(d));
         public static Request<UnlinkAccountResult> UnlinkAccount(UnlinkAccountOptions options) => new Request<UnlinkAccountResult>(Native.CallStatic("Connect", "ConnectInterface", "unlink_account", options.Native), d => new UnlinkAccountResult(d));
         public static Request<VerifyIdTokenResult> VerifyIdToken(VerifyIdTokenOptions options) => new Request<VerifyIdTokenResult>(Native.CallStatic("Connect", "ConnectInterface", "verify_id_token", options.Native), d => new VerifyIdTokenResult(d));

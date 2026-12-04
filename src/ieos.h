@@ -52,6 +52,9 @@ protected:
     HashMap<uint64_t, PendingRequest> pending_requests;
     uint64_t last_request_id = 0;
 
+    Dictionary platform_notification_ids;
+    void _keep_platform_notification(const String &p_signal, int p_notification_id);
+
 public:
     bool isEOSPlatformCreated = false;
     uint64_t platformGeneration = 0;
@@ -82,6 +85,7 @@ public:
 
     bool platform_interface_create(Ref<RefCounted> options);
     Dictionary platform_interface_get_desktop_crossplay_status_info();
+    Dictionary platform_interface_get_notification_ids();
     int platform_interface_initialize(Ref<RefCounted> options);
     void platform_interface_release();
     int platform_interface_shutdown();

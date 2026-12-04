@@ -17,6 +17,12 @@ AddNotifySessionInviteRejected = { platform = true }
 AddNotifyJoinSessionAccepted = { platform = true }
 AddNotifyLeaveSessionRequested = { platform = true }
 AddNotifySendSessionNativeInviteRequested = { platform = true }
+RemoveNotifySessionInviteReceived = {}
+RemoveNotifySessionInviteAccepted = {}
+RemoveNotifySessionInviteRejected = {}
+RemoveNotifyJoinSessionAccepted = {}
+RemoveNotifyLeaveSessionRequested = {}
+RemoveNotifySendSessionNativeInviteRequested = {}
 CopyActiveSessionHandle = {}
 CopySessionHandleByInviteId = {}
 CopySessionHandleByUiEventId = {}

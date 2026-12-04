@@ -32,6 +32,12 @@ public static partial class KWS
         public string ParentEmail => GetString("parent_email");
     }
 
+    public sealed class AddNotifyPermissionsUpdateReceivedOptions : Options
+    {
+        public AddNotifyPermissionsUpdateReceivedOptions() : base("KWS", "AddNotifyPermissionsUpdateReceivedOptions") { }
+        internal AddNotifyPermissionsUpdateReceivedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class CopyPermissionByIndexOptions : Options
     {
         public CopyPermissionByIndexOptions() : base("KWS", "CopyPermissionByIndexOptions") { }
@@ -145,12 +151,14 @@ public static partial class KWS
     public static partial class KWSInterface
     {
         public static event Action<PermissionsUpdateReceivedInfo> PermissionsUpdateReceived { add => Signals.Add("kws_interface_permissions_update_received", value, d => new PermissionsUpdateReceivedInfo(d)); remove => Signals.Remove("kws_interface_permissions_update_received", value); }
+        public static long AddNotifyPermissionsUpdateReceived(AddNotifyPermissionsUpdateReceivedOptions? options = null) => Native.CallStatic("KWS", "KWSInterface", "add_notify_permissions_update_received", (options ?? new AddNotifyPermissionsUpdateReceivedOptions()).Native).AsInt64();
         public static CopyPermissionByIndexResult CopyPermissionByIndex(CopyPermissionByIndexOptions options) => new CopyPermissionByIndexResult(Native.CallStatic("KWS", "KWSInterface", "copy_permission_by_index", options.Native).AsGodotDictionary());
         public static Request<CreateUserResult> CreateUser(CreateUserOptions options) => new Request<CreateUserResult>(Native.CallStatic("KWS", "KWSInterface", "create_user", options.Native), d => new CreateUserResult(d));
         public static GetPermissionByKeyResult GetPermissionByKey(GetPermissionByKeyOptions options) => new GetPermissionByKeyResult(Native.CallStatic("KWS", "KWSInterface", "get_permission_by_key", options.Native).AsGodotDictionary());
         public static long GetPermissionsCount(GetPermissionsCountOptions options) => Native.CallStatic("KWS", "KWSInterface", "get_permissions_count", options.Native).AsInt64();
         public static Request<QueryAgeGateResult> QueryAgeGate(QueryAgeGateOptions? options = null) => new Request<QueryAgeGateResult>(Native.CallStatic("KWS", "KWSInterface", "query_age_gate", (options ?? new QueryAgeGateOptions()).Native), d => new QueryAgeGateResult(d));
         public static Request<QueryPermissionsResult> QueryPermissions(QueryPermissionsOptions options) => new Request<QueryPermissionsResult>(Native.CallStatic("KWS", "KWSInterface", "query_permissions", options.Native), d => new QueryPermissionsResult(d));
+        public static void RemoveNotifyPermissionsUpdateReceived(long notificationId) => Native.CallStatic("KWS", "KWSInterface", "remove_notify_permissions_update_received", notificationId);
         public static Request<RequestPermissionsResult> RequestPermissions(RequestPermissionsOptions options) => new Request<RequestPermissionsResult>(Native.CallStatic("KWS", "KWSInterface", "request_permissions", options.Native), d => new RequestPermissionsResult(d));
         public static Request<UpdateParentEmailResult> UpdateParentEmail(UpdateParentEmailOptions options) => new Request<UpdateParentEmailResult>(Native.CallStatic("KWS", "KWSInterface", "update_parent_email", options.Native), d => new UpdateParentEmailResult(d));
     }

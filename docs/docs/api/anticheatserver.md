@@ -8,6 +8,36 @@ GDScript: `EOS.AntiCheatServer`. C#: `EOSG.AntiCheatServer`. Generated from `scr
 
 ## Functions
 
+### add_notify_client_action_required
+
+```gdscript
+EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_action_required(options: AddNotifyClientActionRequiredOptions = new()) -> int
+```
+
+C#: `AntiCheatServer.AntiCheatServerInterface.AddNotifyClientActionRequired` returns `long`.
+
+SDK: [EOS_AntiCheatServer_AddNotifyClientActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required)
+
+### add_notify_client_auth_status_changed
+
+```gdscript
+EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_client_auth_status_changed(options: AddNotifyClientAuthStatusChangedOptions = new()) -> int
+```
+
+C#: `AntiCheatServer.AntiCheatServerInterface.AddNotifyClientAuthStatusChanged` returns `long`.
+
+SDK: [EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed)
+
+### add_notify_message_to_client
+
+```gdscript
+EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_message_to_client(options: AddNotifyMessageToClientOptions = new()) -> int
+```
+
+C#: `AntiCheatServer.AntiCheatServerInterface.AddNotifyMessageToClient` returns `long`.
+
+SDK: [EOS_AntiCheatServer_AddNotifyMessageToClient](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client)
+
 ### begin_session
 
 ```gdscript
@@ -338,6 +368,36 @@ Options: `RegisterEventOptions` ([EOS_AntiCheatCommon_RegisterEventOptions](http
 | `event_type` | AntiCheatCommonEventType |  |
 | `param_defs` | Array |  |
 
+### remove_notify_client_action_required
+
+```gdscript
+EOS.AntiCheatServer.AntiCheatServerInterface.remove_notify_client_action_required(notification_id: int) -> void
+```
+
+C#: `AntiCheatServer.AntiCheatServerInterface.RemoveNotifyClientActionRequired` returns `void`.
+
+SDK: [EOS_AntiCheatServer_RemoveNotifyClientActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-client-action-required)
+
+### remove_notify_client_auth_status_changed
+
+```gdscript
+EOS.AntiCheatServer.AntiCheatServerInterface.remove_notify_client_auth_status_changed(notification_id: int) -> void
+```
+
+C#: `AntiCheatServer.AntiCheatServerInterface.RemoveNotifyClientAuthStatusChanged` returns `void`.
+
+SDK: [EOS_AntiCheatServer_RemoveNotifyClientAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-client-auth-status-changed)
+
+### remove_notify_message_to_client
+
+```gdscript
+EOS.AntiCheatServer.AntiCheatServerInterface.remove_notify_message_to_client(notification_id: int) -> void
+```
+
+C#: `AntiCheatServer.AntiCheatServerInterface.RemoveNotifyMessageToClient` returns `void`.
+
+SDK: [EOS_AntiCheatServer_RemoveNotifyMessageToClient](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-message-to-client)
+
 ### set_client_details
 
 ```gdscript
@@ -439,7 +499,7 @@ Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.ClientActi
 
 SDK: [EOS_AntiCheatServer_AddNotifyClientActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_client_action_required"]`.
 
 | Key | Type |
 | --- | --- |
@@ -454,7 +514,7 @@ Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.ClientAuth
 
 SDK: [EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_client_auth_status_changed"]`.
 
 | Key | Type |
 | --- | --- |
@@ -467,7 +527,7 @@ Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.MessageToC
 
 SDK: [EOS_AntiCheatServer_AddNotifyMessageToClient](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_message_to_client"]`.
 
 | Key | Type |
 | --- | --- |

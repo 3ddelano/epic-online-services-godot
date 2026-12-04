@@ -3,6 +3,18 @@
 
 using namespace godot;
 
+int IEOS::rtc_audio_interface_add_notify_audio_devices_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_RTCAUDIO_ADDNOTIFYAUDIODEVICESCHANGED_API_LATEST;
+
+    return static_cast<int>(EOS_RTCAudio_AddNotifyAudioDevicesChanged(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioDevicesChangedCallbackInfo *data) {
+        Dictionary ret;
+        IEOS::get_singleton()->emit_signal("rtc_audio_interface_audio_devices_changed", ret);
+    }));
+}
+
 int IEOS::rtc_audio_interface_add_notify_audio_input_state(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -146,6 +158,11 @@ void IEOS::rtc_audio_interface_remove_notify_audio_before_render(int p_notificat
 void IEOS::rtc_audio_interface_remove_notify_audio_before_send(int p_notification_id) {
     ERR_FAIL_NULL(s_rtcAudioInterface);
     EOS_RTCAudio_RemoveNotifyAudioBeforeSend(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
+void IEOS::rtc_audio_interface_remove_notify_audio_devices_changed(int p_notification_id) {
+    ERR_FAIL_NULL(s_rtcAudioInterface);
+    EOS_RTCAudio_RemoveNotifyAudioDevicesChanged(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 void IEOS::rtc_audio_interface_remove_notify_audio_input_state(int p_notification_id) {
@@ -388,13 +405,5 @@ void IEOS::rtc_audio_interface_register_notifications() {
         return;
     }
 
-    {
-        EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_RTCAUDIO_ADDNOTIFYAUDIODEVICESCHANGED_API_LATEST;
-        EOS_RTCAudio_AddNotifyAudioDevicesChanged(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioDevicesChangedCallbackInfo *data) {
-            Dictionary ret;
-            IEOS::get_singleton()->emit_signal("rtc_audio_interface_audio_devices_changed", ret);
-        });
-    }
+    _keep_platform_notification("rtc_audio_interface_audio_devices_changed", rtc_audio_interface_add_notify_audio_devices_changed(Ref<RefCounted>()));
 }

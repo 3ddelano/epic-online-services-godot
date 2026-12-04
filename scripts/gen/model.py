@@ -947,6 +947,8 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
     options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
                        tuple(spec["optional"] or ()), spec["docs"] or {}, constants, enums, where, tuple(spec["skip"] or ()),
                        spec["classes"], tuple(spec["nullable"] or ()))
+    if spec["platform"] and options:
+        raise SpecError(f"{where}: platform only applies to notifications whose Options struct has no fields to fill")
     options = _shaped(options, owner.is_handle)
     if owner.is_handle:
         options = _param_options(options, where)
@@ -1121,7 +1123,6 @@ def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual
     misplaced = sorted(m for m in manual | listed if sdk.function(f"{prefix}_{m}").result in getter_results)
     if misplaced:
         raise SpecError(f"{where}: {misplaced} get the handle of a wrapped interface, which the generated wiring does, so the spec must not list them")
-    lifetime = {n for n, t in functions.items() if isinstance(t, dict) and t.get("platform")}
     deprecated = {m for m in members if DEPRECATED.search(" ".join(sdk.function(f"{prefix}_{m}").doc))}
     for problem, names in (("not functions of", (listed | skipped | manual) - members),
                            ("listed more than once across functions, manual and skip in", (listed & skipped) | (listed & manual) | (skipped & manual)),
@@ -1133,7 +1134,7 @@ def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual
         raise SpecError(f"{where}: manual {unused} are not called from the hand-written code in src/")
     getters = {m for m in members if sdk.function(f"{prefix}_{m}").result in {f"EOS_H{n}" for n in wired}}
     covered = listed | skipped | manual | deprecated | getters
-    covered |= {f"RemoveNotify{n.removeprefix('AddNotify')}" for n in (covered - listed) | lifetime if n.startswith("AddNotify")}
+    covered |= {f"RemoveNotify{n.removeprefix('AddNotify')}" for n in covered - listed if n.startswith("AddNotify")}
     missing = sorted(members - covered)
     if missing:
         raise SpecError(f"{where}: {missing} of {c_type} are neither generated, nor in manual, nor in skip with a reason")

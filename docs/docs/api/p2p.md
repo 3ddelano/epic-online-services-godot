@@ -79,6 +79,16 @@ SDK: [EOS_ERelayControl](https://dev.epicgames.com/docs/api-ref/enums/eos-e-rela
 
 ## Functions
 
+### add_notify_incoming_packet_queue_full
+
+```gdscript
+EOS.P2P.P2PInterface.add_notify_incoming_packet_queue_full(options: AddNotifyIncomingPacketQueueFullOptions = new()) -> int
+```
+
+C#: `P2P.P2PInterface.AddNotifyIncomingPacketQueueFull` returns `long`.
+
+SDK: [EOS_P2P_AddNotifyIncomingPacketQueueFull](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full)
+
 ### get_nat_type
 
 ```gdscript
@@ -165,6 +175,16 @@ Completes with:
 | `result_code` | Result |
 | `nat_type` | int |
 
+### remove_notify_incoming_packet_queue_full
+
+```gdscript
+EOS.P2P.P2PInterface.remove_notify_incoming_packet_queue_full(notification_id: int) -> void
+```
+
+C#: `P2P.P2PInterface.RemoveNotifyIncomingPacketQueueFull` returns `void`.
+
+SDK: [EOS_P2P_RemoveNotifyIncomingPacketQueueFull](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-remove-notify-incoming-packet-queue-full)
+
 ### set_packet_queue_size
 
 ```gdscript
@@ -223,7 +243,7 @@ Signal on `IEOS`. C#: event `P2P.P2PInterface.IncomingPacketQueueFull`.
 
 SDK: [EOS_P2P_AddNotifyIncomingPacketQueueFull](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["p2p_interface_incoming_packet_queue_full"]`.
 
 | Key | Type |
 | --- | --- |

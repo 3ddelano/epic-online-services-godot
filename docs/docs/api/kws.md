@@ -20,6 +20,16 @@ SDK: [EOS_EKWSPermissionStatus](https://dev.epicgames.com/docs/api-ref/enums/eos
 
 ## Functions
 
+### add_notify_permissions_update_received
+
+```gdscript
+EOS.KWS.KWSInterface.add_notify_permissions_update_received(options: AddNotifyPermissionsUpdateReceivedOptions = new()) -> int
+```
+
+C#: `KWS.KWSInterface.AddNotifyPermissionsUpdateReceived` returns `long`.
+
+SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
+
 ### copy_permission_by_index
 
 ```gdscript
@@ -156,6 +166,16 @@ Completes with:
 | `is_minor` | bool |
 | `parent_email` | String |
 
+### remove_notify_permissions_update_received
+
+```gdscript
+EOS.KWS.KWSInterface.remove_notify_permissions_update_received(notification_id: int) -> void
+```
+
+C#: `KWS.KWSInterface.RemoveNotifyPermissionsUpdateReceived` returns `void`.
+
+SDK: [EOS_KWS_RemoveNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-remove-notify-permissions-update-received)
+
 ### request_permissions
 
 ```gdscript
@@ -212,7 +232,7 @@ Signal on `IEOS`. C#: event `KWS.KWSInterface.PermissionsUpdateReceived`.
 
 SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
 
-Registered for the lifetime of the platform.
+Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["kws_interface_permissions_update_received"]`.
 
 | Key | Type |
 | --- | --- |

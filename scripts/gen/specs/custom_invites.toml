@@ -10,6 +10,14 @@ AddNotifyRequestToJoinReceived = { platform = true }
 AddNotifyRequestToJoinAccepted = { platform = true }
 AddNotifyRequestToJoinRejected = { platform = true }
 AddNotifySendCustomNativeInviteRequested = { platform = true }
+RemoveNotifyCustomInviteReceived = {}
+RemoveNotifyCustomInviteAccepted = {}
+RemoveNotifyCustomInviteRejected = {}
+RemoveNotifyRequestToJoinResponseReceived = {}
+RemoveNotifyRequestToJoinReceived = {}
+RemoveNotifyRequestToJoinAccepted = {}
+RemoveNotifyRequestToJoinRejected = {}
+RemoveNotifySendCustomNativeInviteRequested = {}
 AcceptRequestToJoin = {}
 DisableRequestToJoin = {}
 FinalizeInvite = {}

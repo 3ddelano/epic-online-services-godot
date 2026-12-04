@@ -16,6 +16,7 @@ void IEOS::_bind_methods() {
     IEOS_BIND_METHOD(lobby_interface_get_rtc_room_name);
     IEOS_BIND_METHOD(platform_interface_create);
     IEOS_BIND_METHOD(platform_interface_get_desktop_crossplay_status_info);
+    IEOS_BIND_METHOD(platform_interface_get_notification_ids);
     IEOS_BIND_METHOD(platform_interface_initialize);
     IEOS_BIND_METHOD(platform_interface_release);
     IEOS_BIND_METHOD(platform_interface_shutdown);

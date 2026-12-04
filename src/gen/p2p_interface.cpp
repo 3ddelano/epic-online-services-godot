@@ -3,6 +3,23 @@
 
 using namespace godot;
 
+int IEOS::p2p_interface_add_notify_incoming_packet_queue_full(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_P2P_AddNotifyIncomingPacketQueueFullOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_P2P_ADDNOTIFYINCOMINGPACKETQUEUEFULL_API_LATEST;
+
+    return static_cast<int>(EOS_P2P_AddNotifyIncomingPacketQueueFull(s_p2pInterface, &options, nullptr, [](const EOS_P2P_OnIncomingPacketQueueFullInfo *data) {
+        Dictionary ret;
+        ret["packet_queue_max_size_bytes"] = data->PacketQueueMaxSizeBytes;
+        ret["packet_queue_current_size_bytes"] = data->PacketQueueCurrentSizeBytes;
+        ret["overflow_packet_local_user_id"] = eosg_product_user_id_to_string(data->OverflowPacketLocalUserId);
+        ret["overflow_packet_channel"] = data->OverflowPacketChannel;
+        ret["overflow_packet_size_bytes"] = data->OverflowPacketSizeBytes;
+        IEOS::get_singleton()->emit_signal("p2p_interface_incoming_packet_queue_full", ret);
+    }));
+}
+
 Dictionary IEOS::p2p_interface_get_nat_type(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
     EOS_P2P_GetNATTypeOptions options;
@@ -86,6 +103,11 @@ Ref<EOSGRequest> IEOS::p2p_interface_query_nat_type(Ref<RefCounted> p_options) {
     return request;
 }
 
+void IEOS::p2p_interface_remove_notify_incoming_packet_queue_full(int p_notification_id) {
+    ERR_FAIL_NULL(s_p2pInterface);
+    EOS_P2P_RemoveNotifyIncomingPacketQueueFull(s_p2pInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
 int IEOS::p2p_interface_set_packet_queue_size(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_P2P_SetPacketQueueSizeOptions options;
@@ -123,18 +145,5 @@ void IEOS::p2p_interface_register_notifications() {
         return;
     }
 
-    {
-        EOS_P2P_AddNotifyIncomingPacketQueueFullOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_P2P_ADDNOTIFYINCOMINGPACKETQUEUEFULL_API_LATEST;
-        EOS_P2P_AddNotifyIncomingPacketQueueFull(s_p2pInterface, &options, nullptr, [](const EOS_P2P_OnIncomingPacketQueueFullInfo *data) {
-            Dictionary ret;
-            ret["packet_queue_max_size_bytes"] = data->PacketQueueMaxSizeBytes;
-            ret["packet_queue_current_size_bytes"] = data->PacketQueueCurrentSizeBytes;
-            ret["overflow_packet_local_user_id"] = eosg_product_user_id_to_string(data->OverflowPacketLocalUserId);
-            ret["overflow_packet_channel"] = data->OverflowPacketChannel;
-            ret["overflow_packet_size_bytes"] = data->OverflowPacketSizeBytes;
-            IEOS::get_singleton()->emit_signal("p2p_interface_incoming_packet_queue_full", ret);
-        });
-    }
+    _keep_platform_notification("p2p_interface_incoming_packet_queue_full", p2p_interface_add_notify_incoming_packet_queue_full(Ref<RefCounted>()));
 }

@@ -46,6 +46,12 @@ public static partial class Achievements
         public long UnlockTime => GetLong("unlock_time");
     }
 
+    public sealed class AddNotifyAchievementsUnlockedV2Options : Options
+    {
+        public AddNotifyAchievementsUnlockedV2Options() : base("Achievements", "AddNotifyAchievementsUnlockedV2Options") { }
+        internal AddNotifyAchievementsUnlockedV2Options(GodotObject native) : base(native) { }
+    }
+
     public sealed class CopyAchievementDefinitionV2ByAchievementIdOptions : Options
     {
         public CopyAchievementDefinitionV2ByAchievementIdOptions() : base("Achievements", "CopyAchievementDefinitionV2ByAchievementIdOptions") { }
@@ -160,6 +166,7 @@ public static partial class Achievements
     public static partial class AchievementsInterface
     {
         public static event Action<AchievementsUnlockedV2Info> AchievementsUnlockedV2 { add => Signals.Add("achievements_interface_achievements_unlocked_v2", value, d => new AchievementsUnlockedV2Info(d)); remove => Signals.Remove("achievements_interface_achievements_unlocked_v2", value); }
+        public static long AddNotifyAchievementsUnlockedV2(AddNotifyAchievementsUnlockedV2Options? options = null) => Native.CallStatic("Achievements", "AchievementsInterface", "add_notify_achievements_unlocked_v2", (options ?? new AddNotifyAchievementsUnlockedV2Options()).Native).AsInt64();
         public static CopyAchievementDefinitionV2ByAchievementIdResult CopyAchievementDefinitionV2ByAchievementId(CopyAchievementDefinitionV2ByAchievementIdOptions options) => new CopyAchievementDefinitionV2ByAchievementIdResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_achievement_definition_v2_by_achievement_id", options.Native).AsGodotDictionary());
         public static CopyAchievementDefinitionV2ByIndexResult CopyAchievementDefinitionV2ByIndex(CopyAchievementDefinitionV2ByIndexOptions options) => new CopyAchievementDefinitionV2ByIndexResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_achievement_definition_v2_by_index", options.Native).AsGodotDictionary());
         public static CopyPlayerAchievementByAchievementIdResult CopyPlayerAchievementByAchievementId(CopyPlayerAchievementByAchievementIdOptions options) => new CopyPlayerAchievementByAchievementIdResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_player_achievement_by_achievement_id", options.Native).AsGodotDictionary());
@@ -168,6 +175,7 @@ public static partial class Achievements
         public static long GetPlayerAchievementCount(GetPlayerAchievementCountOptions options) => Native.CallStatic("Achievements", "AchievementsInterface", "get_player_achievement_count", options.Native).AsInt64();
         public static Request<QueryDefinitionsResult> QueryDefinitions(QueryDefinitionsOptions options) => new Request<QueryDefinitionsResult>(Native.CallStatic("Achievements", "AchievementsInterface", "query_definitions", options.Native), d => new QueryDefinitionsResult(d));
         public static Request<QueryPlayerAchievementsResult> QueryPlayerAchievements(QueryPlayerAchievementsOptions options) => new Request<QueryPlayerAchievementsResult>(Native.CallStatic("Achievements", "AchievementsInterface", "query_player_achievements", options.Native), d => new QueryPlayerAchievementsResult(d));
+        public static void RemoveNotifyAchievementsUnlocked(long notificationId) => Native.CallStatic("Achievements", "AchievementsInterface", "remove_notify_achievements_unlocked", notificationId);
         public static Request<UnlockAchievementsResult> UnlockAchievements(UnlockAchievementsOptions options) => new Request<UnlockAchievementsResult>(Native.CallStatic("Achievements", "AchievementsInterface", "unlock_achievements", options.Native), d => new UnlockAchievementsResult(d));
     }
 }

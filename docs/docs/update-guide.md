@@ -8,6 +8,20 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Notifications subscribed at platform creation can be removed
+
+No change is needed. EOSG still subscribes to the notifications it always did (Auth and Connect login status, Lobby, Sessions, CustomInvites, Friends, Presence, UI, AntiCheat and the others) when the platform is created, and their `IEOS` signals fire once per SDK notification as before.
+
+Each of them now also has `add_notify_*` and `remove_notify_*` in `eos.gd` and C#, like the RTC notifications. `EOS.Platform.PlatformInterface.get_notification_ids()` (C#: `Platform.PlatformInterface.GetNotificationIds()`) returns the ids of the default subscriptions by signal name, until the platform is released. To manage a notification yourself, remove its default subscription first, or its signal fires once per subscription:
+
+```gdscript
+var ids := EOS.Platform.PlatformInterface.get_notification_ids()
+EOS.Lobby.LobbyInterface.remove_notify_lobby_update_received(ids.lobby_interface_lobby_update_received)
+var my_id := EOS.Lobby.LobbyInterface.add_notify_lobby_update_received()
+```
+
+`EOSGRuntime` and P2P (`EOSGMultiplayerPeer`) need `auth_interface_login_status_changed` and `connect_interface_login_status_changed`, so keep a subscription to both.
+
 ### Notification signals use one naming rule
 
 Every notification signal on `IEOS` is named `<interface>_interface_<event>`, with the same interface prefix as the methods and the event from the SDK's `AddNotify<Event>` function. The `_callback` suffix is gone, AntiCheatServer signals use `anticheat_server_interface_` like its methods, and RTC Audio and RTC Data signals gain `_interface`. The SDK log signal, which has no `AddNotify` function, is named after the SDK's `EOS_LogMessage`. Signal arguments are unchanged, and C# events keep their names.

@@ -4,6 +4,8 @@ enums = ["EOS_Presence_EStatus"]
 [functions]
 AddNotifyOnPresenceChanged = { platform = true }
 AddNotifyJoinGameAccepted = { platform = true }
+RemoveNotifyOnPresenceChanged = {}
+RemoveNotifyJoinGameAccepted = {}
 CopyPresence = { local_user_defaults = ["TargetUserId"] }
 CreatePresenceModification = {}
 HasExplicitPresence = {}

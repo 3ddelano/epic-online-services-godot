@@ -5,6 +5,8 @@ shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", ExternalCrede
 [functions]
 AddNotifyAuthExpiration = { platform = true }
 AddNotifyLoginStatusChanged = { platform = true }
+RemoveNotifyAuthExpiration = {}
+RemoveNotifyLoginStatusChanged = {}
 CopyIdToken = {}
 CopyProductUserExternalAccountByAccountId = { local_user_defaults = ["TargetUserId"] }
 CopyProductUserExternalAccountByAccountType = { local_user_defaults = ["TargetUserId"] }

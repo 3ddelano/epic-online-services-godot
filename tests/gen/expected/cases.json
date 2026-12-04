@@ -75,6 +75,22 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_add_notify_widget_deleted",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "add_notify_widget_deleted"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "AddNotifyWidgetDeletedOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "widgets_interface_copy_widget_by_index",
    "path": [
     "Widgets",
@@ -176,6 +192,20 @@
     "Widgets",
     "WidgetsInterface",
     "remove_notify_widget_changed"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "widgets_interface_remove_notify_widget_deleted",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "remove_notify_widget_deleted"
    ],
    "expected": {
     "void": null

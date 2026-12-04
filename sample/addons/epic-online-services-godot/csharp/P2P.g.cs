@@ -80,6 +80,12 @@ public static partial class P2P
         public long OverflowPacketSizeBytes => GetLong("overflow_packet_size_bytes");
     }
 
+    public sealed class AddNotifyIncomingPacketQueueFullOptions : Options
+    {
+        public AddNotifyIncomingPacketQueueFullOptions() : base("P2P", "AddNotifyIncomingPacketQueueFullOptions") { }
+        internal AddNotifyIncomingPacketQueueFullOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class GetNATTypeOptions : Options
     {
         public GetNATTypeOptions() : base("P2P", "GetNATTypeOptions") { }
@@ -167,11 +173,13 @@ public static partial class P2P
     public static partial class P2PInterface
     {
         public static event Action<IncomingPacketQueueFullInfo> IncomingPacketQueueFull { add => Signals.Add("p2p_interface_incoming_packet_queue_full", value, d => new IncomingPacketQueueFullInfo(d)); remove => Signals.Remove("p2p_interface_incoming_packet_queue_full", value); }
+        public static long AddNotifyIncomingPacketQueueFull(AddNotifyIncomingPacketQueueFullOptions? options = null) => Native.CallStatic("P2P", "P2PInterface", "add_notify_incoming_packet_queue_full", (options ?? new AddNotifyIncomingPacketQueueFullOptions()).Native).AsInt64();
         public static GetNatTypeResult GetNatType(GetNATTypeOptions? options = null) => new GetNatTypeResult(Native.CallStatic("P2P", "P2PInterface", "get_nat_type", (options ?? new GetNATTypeOptions()).Native).AsGodotDictionary());
         public static GetPacketQueueInfoResult GetPacketQueueInfo(GetPacketQueueInfoOptions? options = null) => new GetPacketQueueInfoResult(Native.CallStatic("P2P", "P2PInterface", "get_packet_queue_info", (options ?? new GetPacketQueueInfoOptions()).Native).AsGodotDictionary());
         public static GetPortRangeResult GetPortRange(GetPortRangeOptions? options = null) => new GetPortRangeResult(Native.CallStatic("P2P", "P2PInterface", "get_port_range", (options ?? new GetPortRangeOptions()).Native).AsGodotDictionary());
         public static GetRelayControlResult GetRelayControl(GetRelayControlOptions? options = null) => new GetRelayControlResult(Native.CallStatic("P2P", "P2PInterface", "get_relay_control", (options ?? new GetRelayControlOptions()).Native).AsGodotDictionary());
         public static Request<QueryNatTypeResult> QueryNatType(QueryNATTypeOptions? options = null) => new Request<QueryNatTypeResult>(Native.CallStatic("P2P", "P2PInterface", "query_nat_type", (options ?? new QueryNATTypeOptions()).Native), d => new QueryNatTypeResult(d));
+        public static void RemoveNotifyIncomingPacketQueueFull(long notificationId) => Native.CallStatic("P2P", "P2PInterface", "remove_notify_incoming_packet_queue_full", notificationId);
         public static Result SetPacketQueueSize(SetPacketQueueSizeOptions options) => (Result)Native.CallStatic("P2P", "P2PInterface", "set_packet_queue_size", options.Native).AsInt64();
         public static Result SetPortRange(SetPortRangeOptions options) => (Result)Native.CallStatic("P2P", "P2PInterface", "set_port_range", options.Native).AsInt64();
         public static Result SetRelayControl(SetRelayControlOptions options) => (Result)Native.CallStatic("P2P", "P2PInterface", "set_relay_control", options.Native).AsInt64();

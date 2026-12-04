@@ -39,6 +39,12 @@ public static partial class Friends
         public bool Blocked => GetBool("blocked");
     }
 
+    public sealed class AddNotifyBlockedUsersUpdateOptions : Options
+    {
+        public AddNotifyBlockedUsersUpdateOptions() : base("Friends", "AddNotifyBlockedUsersUpdateOptions") { }
+        internal AddNotifyBlockedUsersUpdateOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class FriendsUpdateInfo : Data
     {
         public FriendsUpdateInfo(GDictionary raw) : base(raw) { }
@@ -46,6 +52,12 @@ public static partial class Friends
         public string TargetUserId => GetString("target_user_id");
         public Friends.FriendsStatus PreviousStatus => GetEnum<Friends.FriendsStatus>("previous_status");
         public Friends.FriendsStatus CurrentStatus => GetEnum<Friends.FriendsStatus>("current_status");
+    }
+
+    public sealed class AddNotifyFriendsUpdateOptions : Options
+    {
+        public AddNotifyFriendsUpdateOptions() : base("Friends", "AddNotifyFriendsUpdateOptions") { }
+        internal AddNotifyFriendsUpdateOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class GetBlockedUserAtIndexOptions : Options
@@ -133,7 +145,9 @@ public static partial class Friends
     {
         public static Request<AcceptInviteResult> AcceptInvite(AcceptInviteOptions options) => new Request<AcceptInviteResult>(Native.CallStatic("Friends", "FriendsInterface", "accept_invite", options.Native), d => new AcceptInviteResult(d));
         public static event Action<BlockedUsersUpdateInfo> BlockedUsersUpdate { add => Signals.Add("friends_interface_blocked_users_update", value, d => new BlockedUsersUpdateInfo(d)); remove => Signals.Remove("friends_interface_blocked_users_update", value); }
+        public static long AddNotifyBlockedUsersUpdate(AddNotifyBlockedUsersUpdateOptions? options = null) => Native.CallStatic("Friends", "FriendsInterface", "add_notify_blocked_users_update", (options ?? new AddNotifyBlockedUsersUpdateOptions()).Native).AsInt64();
         public static event Action<FriendsUpdateInfo> FriendsUpdate { add => Signals.Add("friends_interface_friends_update", value, d => new FriendsUpdateInfo(d)); remove => Signals.Remove("friends_interface_friends_update", value); }
+        public static long AddNotifyFriendsUpdate(AddNotifyFriendsUpdateOptions? options = null) => Native.CallStatic("Friends", "FriendsInterface", "add_notify_friends_update", (options ?? new AddNotifyFriendsUpdateOptions()).Native).AsInt64();
         public static string GetBlockedUserAtIndex(GetBlockedUserAtIndexOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_blocked_user_at_index", options.Native).AsString();
         public static long GetBlockedUsersCount(GetBlockedUsersCountOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_blocked_users_count", options.Native).AsInt64();
         public static string GetFriendAtIndex(GetFriendAtIndexOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_friend_at_index", options.Native).AsString();
@@ -141,6 +155,8 @@ public static partial class Friends
         public static Friends.FriendsStatus GetStatus(GetStatusOptions options) => (Friends.FriendsStatus)Native.CallStatic("Friends", "FriendsInterface", "get_status", options.Native).AsInt64();
         public static Request<QueryFriendsResult> QueryFriends(QueryFriendsOptions options) => new Request<QueryFriendsResult>(Native.CallStatic("Friends", "FriendsInterface", "query_friends", options.Native), d => new QueryFriendsResult(d));
         public static Request<RejectInviteResult> RejectInvite(RejectInviteOptions options) => new Request<RejectInviteResult>(Native.CallStatic("Friends", "FriendsInterface", "reject_invite", options.Native), d => new RejectInviteResult(d));
+        public static void RemoveNotifyBlockedUsersUpdate(long notificationId) => Native.CallStatic("Friends", "FriendsInterface", "remove_notify_blocked_users_update", notificationId);
+        public static void RemoveNotifyFriendsUpdate(long notificationId) => Native.CallStatic("Friends", "FriendsInterface", "remove_notify_friends_update", notificationId);
         public static Request<SendInviteResult> SendInvite(SendInviteOptions options) => new Request<SendInviteResult>(Native.CallStatic("Friends", "FriendsInterface", "send_invite", options.Native), d => new SendInviteResult(d));
     }
 }

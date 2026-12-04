@@ -40,11 +40,23 @@ public static partial class Presence
         public long UiEventId => GetLong("ui_event_id");
     }
 
+    public sealed class AddNotifyJoinGameAcceptedOptions : Options
+    {
+        public AddNotifyJoinGameAcceptedOptions() : base("Presence", "AddNotifyJoinGameAcceptedOptions") { }
+        internal AddNotifyJoinGameAcceptedOptions(GodotObject native) : base(native) { }
+    }
+
     public sealed class OnPresenceChangedInfo : Data
     {
         public OnPresenceChangedInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string PresenceUserId => GetString("presence_user_id");
+    }
+
+    public sealed class AddNotifyOnPresenceChangedOptions : Options
+    {
+        public AddNotifyOnPresenceChangedOptions() : base("Presence", "AddNotifyOnPresenceChangedOptions") { }
+        internal AddNotifyOnPresenceChangedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class CopyPresenceOptions : Options
@@ -136,13 +148,17 @@ public static partial class Presence
     public static partial class PresenceInterface
     {
         public static event Action<JoinGameAcceptedInfo> JoinGameAccepted { add => Signals.Add("presence_interface_join_game_accepted", value, d => new JoinGameAcceptedInfo(d)); remove => Signals.Remove("presence_interface_join_game_accepted", value); }
+        public static long AddNotifyJoinGameAccepted(AddNotifyJoinGameAcceptedOptions? options = null) => Native.CallStatic("Presence", "PresenceInterface", "add_notify_join_game_accepted", (options ?? new AddNotifyJoinGameAcceptedOptions()).Native).AsInt64();
         public static event Action<OnPresenceChangedInfo> OnPresenceChanged { add => Signals.Add("presence_interface_on_presence_changed", value, d => new OnPresenceChangedInfo(d)); remove => Signals.Remove("presence_interface_on_presence_changed", value); }
+        public static long AddNotifyOnPresenceChanged(AddNotifyOnPresenceChangedOptions? options = null) => Native.CallStatic("Presence", "PresenceInterface", "add_notify_on_presence_changed", (options ?? new AddNotifyOnPresenceChangedOptions()).Native).AsInt64();
         public static CopyPresenceResult CopyPresence(CopyPresenceOptions options) => new CopyPresenceResult(Native.CallStatic("Presence", "PresenceInterface", "copy_presence", options.Native).AsGodotDictionary());
         public static CreatePresenceModificationResult CreatePresenceModification(CreatePresenceModificationOptions options) => new CreatePresenceModificationResult(Native.CallStatic("Presence", "PresenceInterface", "create_presence_modification", options.Native).AsGodotDictionary());
         public static GetJoinInfoResult GetJoinInfo(GetJoinInfoOptions options) => new GetJoinInfoResult(Native.CallStatic("Presence", "PresenceInterface", "get_join_info", options.Native).AsGodotDictionary());
         public static bool HasExplicitPresence(HasExplicitPresenceOptions options) => Native.CallStatic("Presence", "PresenceInterface", "has_explicit_presence", options.Native).AsBool();
         public static bool HasPresence(HasPresenceOptions options) => Native.CallStatic("Presence", "PresenceInterface", "has_presence", options.Native).AsBool();
         public static Request<QueryPresenceResult> QueryPresence(QueryPresenceOptions options) => new Request<QueryPresenceResult>(Native.CallStatic("Presence", "PresenceInterface", "query_presence", options.Native), d => new QueryPresenceResult(d));
+        public static void RemoveNotifyJoinGameAccepted(long notificationId) => Native.CallStatic("Presence", "PresenceInterface", "remove_notify_join_game_accepted", notificationId);
+        public static void RemoveNotifyOnPresenceChanged(long notificationId) => Native.CallStatic("Presence", "PresenceInterface", "remove_notify_on_presence_changed", notificationId);
         public static Request<SetPresenceResult> SetPresence(SetPresenceOptions options) => new Request<SetPresenceResult>(Native.CallStatic("Presence", "PresenceInterface", "set_presence", options.Native), d => new SetPresenceResult(d));
     }
 

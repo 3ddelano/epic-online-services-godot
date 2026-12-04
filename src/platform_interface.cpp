@@ -182,6 +182,16 @@ Dictionary IEOS::platform_interface_get_desktop_crossplay_status_info() {
     return dict;
 }
 
+void IEOS::_keep_platform_notification(const String &p_signal, int p_notification_id) {
+    if (p_notification_id != static_cast<int>(EOS_INVALID_NOTIFICATIONID)) {
+        platform_notification_ids[p_signal] = p_notification_id;
+    }
+}
+
+Dictionary IEOS::platform_interface_get_notification_ids() {
+    return platform_notification_ids.duplicate();
+}
+
 void IEOS::platform_interface_release() {
     if (EOSGPacketPeerMediator::get_singleton() != nullptr) {
         EOSGPacketPeerMediator::get_singleton()->terminate();
@@ -189,6 +199,7 @@ void IEOS::platform_interface_release() {
     isEOSPlatformCreated = false;
 
     _release_interfaces();
+    platform_notification_ids.clear();
 
     if (s_platformInterface != nullptr) {
         EOS_Platform_Release(s_platformInterface);

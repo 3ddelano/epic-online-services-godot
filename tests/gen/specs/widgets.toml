@@ -11,6 +11,7 @@ GetWidgetCount = {}
 GetSecret = { buffer_length = "EOS_WIDGETS_SECRET_BYTES" }
 GetWidgetName = {}
 RemoveNotifyWidgetChanged = {}
+RemoveNotifyWidgetDeleted = {}
 
 [handles.EOS_HWidgetDetails.functions]
 AddParts = {}

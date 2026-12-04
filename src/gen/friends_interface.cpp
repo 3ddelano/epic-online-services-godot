@@ -29,6 +29,37 @@ Ref<EOSGRequest> IEOS::friends_interface_accept_invite(Ref<RefCounted> p_options
     return request;
 }
 
+int IEOS::friends_interface_add_notify_blocked_users_update(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_friendsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_Friends_AddNotifyBlockedUsersUpdateOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_FRIENDS_ADDNOTIFYBLOCKEDUSERSUPDATE_API_LATEST;
+
+    return static_cast<int>(EOS_Friends_AddNotifyBlockedUsersUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnBlockedUsersUpdateInfo *data) {
+        Dictionary ret;
+        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+        ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
+        ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
+        IEOS::get_singleton()->emit_signal("friends_interface_blocked_users_update", ret);
+    }));
+}
+
+int IEOS::friends_interface_add_notify_friends_update(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_friendsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_Friends_AddNotifyFriendsUpdateOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_FRIENDS_ADDNOTIFYFRIENDSUPDATE_API_LATEST;
+
+    return static_cast<int>(EOS_Friends_AddNotifyFriendsUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnFriendsUpdateInfo *data) {
+        Dictionary ret;
+        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+        ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
+        ret["previous_status"] = static_cast<int>(data->PreviousStatus);
+        ret["current_status"] = static_cast<int>(data->CurrentStatus);
+        IEOS::get_singleton()->emit_signal("friends_interface_friends_update", ret);
+    }));
+}
+
 String IEOS::friends_interface_get_blocked_user_at_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_friendsInterface, "");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -142,6 +173,16 @@ Ref<EOSGRequest> IEOS::friends_interface_reject_invite(Ref<RefCounted> p_options
     return request;
 }
 
+void IEOS::friends_interface_remove_notify_blocked_users_update(int p_notification_id) {
+    ERR_FAIL_NULL(s_friendsInterface);
+    EOS_Friends_RemoveNotifyBlockedUsersUpdate(s_friendsInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
+void IEOS::friends_interface_remove_notify_friends_update(int p_notification_id) {
+    ERR_FAIL_NULL(s_friendsInterface);
+    EOS_Friends_RemoveNotifyFriendsUpdate(s_friendsInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
 Ref<EOSGRequest> IEOS::friends_interface_send_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
@@ -173,30 +214,6 @@ void IEOS::friends_interface_register_notifications() {
         return;
     }
 
-    {
-        EOS_Friends_AddNotifyBlockedUsersUpdateOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_FRIENDS_ADDNOTIFYBLOCKEDUSERSUPDATE_API_LATEST;
-        EOS_Friends_AddNotifyBlockedUsersUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnBlockedUsersUpdateInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-            ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
-            IEOS::get_singleton()->emit_signal("friends_interface_blocked_users_update", ret);
-        });
-    }
-
-    {
-        EOS_Friends_AddNotifyFriendsUpdateOptions options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_FRIENDS_ADDNOTIFYFRIENDSUPDATE_API_LATEST;
-        EOS_Friends_AddNotifyFriendsUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnFriendsUpdateInfo *data) {
-            Dictionary ret;
-            ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-            ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-            ret["previous_status"] = static_cast<int>(data->PreviousStatus);
-            ret["current_status"] = static_cast<int>(data->CurrentStatus);
-            IEOS::get_singleton()->emit_signal("friends_interface_friends_update", ret);
-        });
-    }
+    _keep_platform_notification("friends_interface_blocked_users_update", friends_interface_add_notify_blocked_users_update(Ref<RefCounted>()));
+    _keep_platform_notification("friends_interface_friends_update", friends_interface_add_notify_friends_update(Ref<RefCounted>()));
 }

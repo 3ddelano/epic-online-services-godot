@@ -7,6 +7,8 @@ shared_enums = { InputStateButtonFlags = "EOS_UI_EInputStateButtonFlags", KeyCom
 [functions]
 AddNotifyDisplaySettingsUpdated = { platform = true }
 AddNotifyMemoryMonitor = { platform = true, callback_skip = ["SystemMemoryMonitorReport"] }
+RemoveNotifyDisplaySettingsUpdated = {}
+RemoveNotifyMemoryMonitor = {}
 AcknowledgeEventId = {}
 AddNotifyOnScreenKeyboardRequested = {}
 ConfigureOnScreenKeyboard = {}

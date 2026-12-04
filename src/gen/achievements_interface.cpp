@@ -3,6 +3,21 @@
 
 using namespace godot;
 
+int IEOS::achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_achievementsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+    EOS_Achievements_AddNotifyAchievementsUnlockedV2Options options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_ACHIEVEMENTS_ADDNOTIFYACHIEVEMENTSUNLOCKEDV2_API_LATEST;
+
+    return static_cast<int>(EOS_Achievements_AddNotifyAchievementsUnlockedV2(s_achievementsInterface, &options, nullptr, [](const EOS_Achievements_OnAchievementsUnlockedCallbackV2Info *data) {
+        Dictionary ret;
+        ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
+        ret["achievement_id"] = EOSG_GET_STRING(data->AchievementId);
+        ret["unlock_time"] = data->UnlockTime;
+        IEOS::get_singleton()->emit_signal("achievements_interface_achievements_unlocked_v2", ret);
+    }));
+}
+
 Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_achievement_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     CharString achievement_id = VARIANT_TO_CHARSTRING(p_options->get("achievement_id"));
@@ -149,6 +164,11 @@ Ref<EOSGRequest> IEOS::achievements_interface_query_player_achievements(Ref<RefC
     return request;
 }
 
+void IEOS::achievements_interface_remove_notify_achievements_unlocked(int p_notification_id) {
+    ERR_FAIL_NULL(s_achievementsInterface);
+    EOS_Achievements_RemoveNotifyAchievementsUnlocked(s_achievementsInterface, static_cast<EOS_NotificationId>(p_notification_id));
+}
+
 Ref<EOSGRequest> IEOS::achievements_interface_unlock_achievements(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
@@ -187,16 +207,5 @@ void IEOS::achievements_interface_register_notifications() {
         return;
     }
 
-    {
-        EOS_Achievements_AddNotifyAchievementsUnlockedV2Options options;
-        memset(&options, 0, sizeof(options));
-        options.ApiVersion = EOS_ACHIEVEMENTS_ADDNOTIFYACHIEVEMENTSUNLOCKEDV2_API_LATEST;
-        EOS_Achievements_AddNotifyAchievementsUnlockedV2(s_achievementsInterface, &options, nullptr, [](const EOS_Achievements_OnAchievementsUnlockedCallbackV2Info *data) {
-            Dictionary ret;
-            ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
-            ret["achievement_id"] = EOSG_GET_STRING(data->AchievementId);
-            ret["unlock_time"] = data->UnlockTime;
-            IEOS::get_singleton()->emit_signal("achievements_interface_achievements_unlocked_v2", ret);
-        });
-    }
+    _keep_platform_notification("achievements_interface_achievements_unlocked_v2", achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCounted>()));
 }
