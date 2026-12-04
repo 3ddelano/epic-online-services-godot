@@ -7,7 +7,7 @@ extends Node
 ## Emitted when the local user receives a session invite.[br]
 ## [param invite_id] is passed to [method join_by_invite_async] or [method get_session_by_invite_id].[br]
 ## [param target_user_id] is the product user id of the player who sent the invite.[br]
-## EOS doesn't send this to every player: in testing a player signed in with [code]HAuth.login_anonymous_async()[/code] never got it, so also call [method query_invites_async].
+## An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call [method query_invites_async] after sign-in.
 signal session_invite_received(invite_id: String, target_user_id: String)
 
 ## Emitted when the local player accepts a session invite in the Epic social overlay, or clicks Join on a friend who is in a session.[br]

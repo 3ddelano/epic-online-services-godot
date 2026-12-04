@@ -113,7 +113,7 @@ Returns true if this member is the lobby owner
 func set_muted_async(muted: bool) -> bool
 ```
 
-Mute or unmute this member, depending on `muted`. Needs the lobby's RTC room ([`HLobby.rtc_room_enabled`](./hlobby.md#rtc_room_enabled)).<br /> For the local member it stops or resumes sending its audio; for another member it stops or resumes playing their audio on this device only.<br /> Returns `true` when it worked
+Mute or unmute this member, depending on `muted`. Needs the lobby's RTC room ([`HLobby.rtc_room_enabled`](./hlobby.md#rtc_room_enabled)).<br /> For the local member it stops or resumes sending its audio; for another member it stops or resumes playing their audio on this device only. Another member has to be in the voice room (`rtc_state.is_in_rtc_room`), otherwise it fails with `EOS.Result.NotFound`; wait for [`rtc_state_updated`](#rtc_state_updated).<br /> Returns `true` when it worked
 
 ### set_hard_muted_async {#set_hard_muted_async}
 
