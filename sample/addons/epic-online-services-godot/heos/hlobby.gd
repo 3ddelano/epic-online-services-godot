@@ -323,7 +323,7 @@ func invite_async(product_user_id: String) -> bool:
 
 
 ## Send data as a Variant to all users in the lobby's RTC data channel.
-## Note: max packet size is [const EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
+## Note: max packet size is [constant EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
 ## This does not encode objects by default. Use rtc_send_data_raw
 ## to encode arbitary data.
 func rtc_send_data(data: Variant) -> bool:
@@ -331,7 +331,7 @@ func rtc_send_data(data: Variant) -> bool:
 
 
 ## Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel
-## Note: max packet size is [const EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
+## Note: max packet size is [constant EOS.RTCData.MAX_PACKET_SIZE_BYTES] bytes
 func rtc_send_data_raw(data: PackedByteArray) -> bool:
 	return HUtil._report_result(self, "HLobby.rtc_send_data_raw", _rtc_send_data_raw(data))
 

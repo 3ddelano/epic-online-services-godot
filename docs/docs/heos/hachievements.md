@@ -1,0 +1,64 @@
+---
+title: HAchievements
+sidebar_position: 3
+---
+
+# HAchievements
+
+Autoload, defined in `heos/hachievements.gd`, extends `Node`. Generated from the script's `##` comments.
+
+Autoload that queries the achievement definitions and the local user's achievements, and unlocks achievements.
+
+## Properties
+
+### last_result {#last_result}
+
+```gdscript
+var last_result: EOS.Result = EOS.Result.Success
+```
+
+Result of the last call on HAchievements that talked to EOS: `EOS.Result.Success` when it worked
+
+## Methods
+
+### get_all_achievements_async {#get_all_achievements_async}
+
+```gdscript
+func get_all_achievements_async() -> Array[HAchievementData]
+```
+
+Returns an `Array` of [`HAchievementData`](./hachievementdata.md) representing all the achievements in the game
+
+### get_player_achievements_async {#get_player_achievements_async}
+
+```gdscript
+func get_player_achievements_async() -> Array[HAchievementData]
+```
+
+Returns an `Array` of [`HAchievementData`](./hachievementdata.md) representing all the player's achievements. Queries the achievement definitions first when [`get_all_achievements_async()`](#get_all_achievements_async) wasn't called yet, so each result has its locked and unlocked texts, [`HAchievementData.is_hidden`](./hachievementdata.md#is_hidden) and the stat thresholds
+
+### unlock_achievement_async {#unlock_achievement_async}
+
+```gdscript
+func unlock_achievement_async(achievement_id: String) -> bool
+```
+
+Unlock one achievement for the logged in user. Returns true if it worked
+
+### unlock_achievements_async {#unlock_achievements_async}
+
+```gdscript
+func unlock_achievements_async(achievement_ids: Array) -> bool
+```
+
+Unlock several achievements for the logged in user. Returns true if it worked
+
+## Signals
+
+### achievement_unlocked {#achievement_unlocked}
+
+```gdscript
+signal achievement_unlocked(data: Dictionary)
+```
+
+Emitted when an achievement is unlocked data has the following keys: achievement\_id:String, unlock\_time:int, user\_id:String

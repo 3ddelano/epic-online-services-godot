@@ -1,3 +1,4 @@
+## Autoload that queries and ingests the local user's stats.
 extends Node
 
 #region Signals
@@ -31,11 +32,12 @@ func _ready() -> void:
 #region Public methods
 
 ## Returns an [Array] of stats for the current user.
-## Each stat has:
-##  name: String - name of the stat
-##  value: int - current value for the stat
-##  start_time: int - unix timestamp or [EOS.Stats.STATS_TIME_UNDEFINED]
-##  end_time: int - unix timestamp or [EOS.Stats.STATS_TIME_UNDEFINED]
+## Each stat has:[codeblock]
+## name: String - name of the stat
+## value: int - current value for the stat
+## start_time: int - unix timestamp or EOS.Stats.STATS_TIME_UNDEFINED
+## end_time: int - unix timestamp or EOS.Stats.STATS_TIME_UNDEFINED
+## [/codeblock]
 func get_stats_async() -> Array:
 	_log.debug("Getting stats for user...")
 	var query_opts = EOS.Stats.QueryStatsOptions.new()

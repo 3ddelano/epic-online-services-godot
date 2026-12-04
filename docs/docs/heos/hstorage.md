@@ -1,0 +1,128 @@
+---
+title: HStorage
+sidebar_position: 11
+---
+
+# HStorage
+
+Autoload, defined in `heos/hstorage.gd`, extends `Node`. Generated from the script's `##` comments.
+
+Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files.
+
+## Properties
+
+### last_result {#last_result}
+
+```gdscript
+var last_result: EOS.Result = EOS.Result.Success
+```
+
+Result of the last call that talked to EOS. `EOS.Result.Success` when it worked
+
+### chunk_length_bytes {#chunk_length_bytes}
+
+```gdscript
+var chunk_length_bytes: int = 64 * 1024
+```
+
+Largest number of bytes sent or received per chunk. Files bigger than this are transferred in several chunks
+
+## Methods
+
+### save_async {#save_async}
+
+```gdscript
+func save_async(file_name: String, data: Variant) -> bool
+```
+
+Saves `data` to the local player's cloud file `file_name`, replacing it if it exists. Returns `true` when it worked.<br /> `data` is stored with `@GlobalScope.var_to_bytes()`, so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an `Object` fails with `EOS.Result.InvalidParameters`. [`load_async()`](#load_async) reads it back without allowing objects, so a file can never run code.
+
+### save_bytes_async {#save_bytes_async}
+
+```gdscript
+func save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool
+```
+
+Saves `bytes` to the local player's cloud file `file_name` as they are, replacing it if it exists. Returns `true` when it worked
+
+### load_async {#load_async}
+
+```gdscript
+func load_async(file_name: String) -> Variant
+```
+
+Loads a value saved with [`save_async()`](#save_async) from the local player's cloud file `file_name`.<br /> Returns `null` on failure: [`last_result`](#last_result) is `EOS.Result.NotFound` when the file does not exist and `EOS.Result.PlayerDataStorageDataInvalid` when it does not hold a value saved with [`save_async()`](#save_async). A saved `null` also returns `null`, with [`last_result`](#last_result) `EOS.Result.Success`.<br /> A missing file is expected (the first time a game runs), so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error.<br /> Objects are never decoded.
+
+### load_bytes_async {#load_bytes_async}
+
+```gdscript
+func load_bytes_async(file_name: String) -> PackedByteArray
+```
+
+Loads the local player's cloud file `file_name` as raw bytes. Returns an empty `PackedByteArray` on failure: [`last_result`](#last_result) is `EOS.Result.NotFound` when the file does not exist.<br /> A missing file is expected, so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error
+
+### get_file_async {#get_file_async}
+
+```gdscript
+func get_file_async(file_name: String) -> HStorageFile
+```
+
+Returns the local player's cloud file `file_name`, or `null` on failure. [`last_result`](#last_result) is `EOS.Result.NotFound` when the file does not exist.<br /> A missing file is expected, so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error
+
+### exists_async {#exists_async}
+
+```gdscript
+func exists_async(file_name: String) -> bool
+```
+
+Returns whether the local player has a cloud file named `file_name`. [`last_result`](#last_result) is `EOS.Result.Success` when the check worked, whether or not the file exists
+
+### list_async {#list_async}
+
+```gdscript
+func list_async() -> Array[HStorageFile]
+```
+
+Returns the local player's cloud files. The array is empty on failure; [`last_result`](#last_result) tells a failure from no files. A file whose details can't be read is skipped and logged
+
+### copy_async {#copy_async}
+
+```gdscript
+func copy_async(source_file_name: String, destination_file_name: String) -> bool
+```
+
+Copies the local player's cloud file `source_file_name` to `destination_file_name`, replacing it if it exists. Returns `true` when it worked
+
+### delete_async {#delete_async}
+
+```gdscript
+func delete_async(file_name: String) -> bool
+```
+
+Deletes the local player's cloud file `file_name`. Returns `true` when it worked, including when the file did not exist
+
+### list_title_files_async {#list_title_files_async}
+
+```gdscript
+func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]
+```
+
+Returns the Title Storage files that have any of `tags`. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; [`last_result`](#last_result) tells a failure from no files. A file whose details can't be read is skipped and logged
+
+### load_title_file_async {#load_title_file_async}
+
+```gdscript
+func load_title_file_async(file_name: String) -> PackedByteArray
+```
+
+Downloads the Title Storage file `file_name` as raw bytes. Returns an empty `PackedByteArray` on failure: [`last_result`](#last_result) is `EOS.Result.NotFound` when the file does not exist.<br /> Use `PackedByteArray.get_string_from_utf8()` for a text file
+
+## Signals
+
+### transfer_progressed {#transfer_progressed}
+
+```gdscript
+signal transfer_progressed(file_name: String, bytes_transferred: int, total_bytes: int)
+```
+
+Emitted while a file is uploaded or downloaded by [`save_async()`](#save_async), [`save_bytes_async()`](#save_bytes_async), [`load_async()`](#load_async), [`load_bytes_async()`](#load_bytes_async) or [`load_title_file_async()`](#load_title_file_async).<br /> `total_bytes` is the size of the file as stored, which includes EOS's file header, so it is a little larger than the data

@@ -1,3 +1,4 @@
+## Autoload that creates, updates, searches and joins sessions.
 extends Node
 
 
@@ -94,7 +95,7 @@ func join_async(session: EOSGSessionDetails, session_name: String, presence_enab
 	return HUtil._report_result(self, "HSessions.join_async", EOS.Result.Success)
 
 
-## Search for sessions based on attributes, like [method HLobbies.search_by_attribute_async]. Returns [Array] of [EOSGSessionDetails] or null
+## Search for sessions based on attributes, like [method HLobbies.search_by_attribute_async]. Returns [Array] of [EOSGSessionDetails] or [code]null[/code]
 func search_by_attribute_async(attributes):
 	return await _search_by_attribute_async(attributes, "HSessions.search_by_attribute_async")
 
@@ -104,7 +105,7 @@ func create_search(opts: EOS.Sessions.CreateSessionSearchOptions) -> EOSGSession
 	return _create_search(opts, "HSessions.create_search")
 
 
-## (Advanced) Perform the session search. Returns [Array] of [EOSGSessionDetails] or null
+## (Advanced) Perform the session search. Returns [Array] of [EOSGSessionDetails] or [code]null[/code]
 func search_async(session_search: EOSGSessionSearch):
 	return await _search_async(session_search, "HSessions.search_async")
 

@@ -1,8 +1,11 @@
+## Autoload that logs the local user in and out: anonymously with a device id, with an Epic account, or with an external identity provider.
+##
+## Holds the logged in user's ids and display name, and emits signals when the login state changes.
 extends Node
 
 #region Signals
 
-## Emitted when the user logs in to Epic Game Services. If the [auto_connect_account] option is false, this will also be emitted when the user logs in to Epic Account Services
+## Emitted when the user logs in to Epic Game Services. If [member auto_connect_account] is false, this will also be emitted when the user logs in to Epic Account Services
 signal logged_in
 
 ## Emitted when the user logs out of Epic Game Services
@@ -200,7 +203,7 @@ func login_launcher_async() -> bool:
 
 ## Login using EOS Auth by either using an Identity provider or Epic games Account.
 ## Allows you to use Epic Account Services: Friends, Presence, Social Overlay, ECom, etc.
-## This is the recommended way of logging in as you get many additional features compared to [login_game_services_async]
+## This is the recommended way of logging in as you get many additional features compared to [method login_game_services_async]
 func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	return HUtil._report_result(self, "HAuth.login_async", await _login_async(opts))
 

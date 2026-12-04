@@ -1,3 +1,4 @@
+## Autoload that queries the achievement definitions and the local user's achievements, and unlocks achievements.
 extends Node
 
 #region Signals

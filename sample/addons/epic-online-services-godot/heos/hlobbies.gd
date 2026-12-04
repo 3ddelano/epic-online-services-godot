@@ -1,3 +1,4 @@
+## Autoload that creates, searches and joins lobbies, which it returns as [HLobby] objects, and handles lobby invites.
 extends Node
 
 
@@ -87,7 +88,7 @@ func create_lobby_async(settings: Variant = {}) -> HLobby:
 
 ## Join an existing lobby by id. It should only be used if the lobby has had Join-by-ID enabled.
 ## Additionally, Join-by-ID should only be enabled to support native invites on an integrated platform.
-## Returns [HLobby] or [null]
+## Returns [HLobby] or [code]null[/code]
 func join_by_id_async(lobby_id: String) -> HLobby:
 	_log.debug("Joining lobby by id: lobby_id=%s" % lobby_id)
 
@@ -110,7 +111,7 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 
 
 ## Join an existing lobby e.g. one returned from search. 
-## Returns [HLobby] or [null]
+## Returns [HLobby] or [code]null[/code]
 func join_async(lobby: HLobby):
 	return await _join_async(lobby, "HLobbies.join_async")
 
@@ -143,13 +144,13 @@ func query_invites_async():
 
 
 ## Get the lobby an invite is for, without joining it, like a search result. Use [method join_async] or [method join_by_invite_async] to join it.[br]
-## Returns [HLobby] or [null]
+## Returns [HLobby] or [code]null[/code]
 func get_lobby_by_invite_id(invite_id: String) -> HLobby:
 	return _get_lobby_by_invite_id(invite_id, "HLobbies.get_lobby_by_invite_id")
 
 
 ## Join the lobby an invite is for, e.g. one from [signal lobby_invite_received] or [method query_invites_async].[br]
-## Returns [HLobby] or [null]
+## Returns [HLobby] or [code]null[/code]
 func join_by_invite_async(invite_id: String) -> HLobby:
 	_log.debug("Joining lobby by invite: invite_id=%s" % invite_id)
 	var lobby := _get_lobby_by_invite_id(invite_id, "HLobbies.join_by_invite_async")
@@ -218,7 +219,7 @@ func search_by_bucket_id_async(bucket_id: String):
 	}, "HLobbies.search_by_bucket_id_async")
 
 
-## (Advanced) Create a new lobby search. Returns [EOSGLobbySearch] or null. Use [search_async] to perform the search.
+## (Advanced) Create a new lobby search. Returns [EOSGLobbySearch] or [code]null[/code]. Use [method search_async] to perform the search.
 func create_search(opts: EOS.Lobby.CreateLobbySearchOptions):
 	return _create_search(opts, "HLobbies.create_search")
 

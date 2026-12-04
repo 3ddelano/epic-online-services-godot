@@ -1,10 +1,10 @@
 ---
-title: API reference
+title: Low-level API reference
 ---
 
-# API reference
+# Low-level API reference
 
-Every generated binding, by interface. Hand-written calls (platform creation and a few others) are documented in the topics and in `eos.gd`. For what each call does in the SDK, follow the links to Epic's API reference.
+Every generated binding under `EOS.*`, by interface. Hand-written calls (platform creation and a few others) are documented in the topics and in `eos.gd`. For what each call does in the SDK, follow the links to Epic's API reference. For the `H*` autoloads and classes, see the [high-level API reference](./heos-reference.md).
 
 - [Achievements](./api/achievements.md)
 - [AntiCheatClient](./api/anticheatclient.md)

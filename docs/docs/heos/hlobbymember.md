@@ -1,0 +1,162 @@
+---
+title: HLobbyMember
+sidebar_position: 17
+---
+
+# HLobbyMember
+
+Class, defined in `heos/hlobbymember.gd`, extends `BaseClass`. Generated from the script's `##` comments.
+
+A high-level lobby member wrapper for EOSG
+
+## Properties
+
+### last_result {#last_result}
+
+```gdscript
+var last_result: EOS.Result = EOS.Result.Success
+```
+
+Result of the last call on this member that talked to EOS: `EOS.Result.Success` when it worked
+
+### product_user_id {#product_user_id}
+
+```gdscript
+var product_user_id: String
+```
+
+### epic_account_id {#epic_account_id}
+
+```gdscript
+var epic_account_id: String
+```
+
+The member's Epic account id, or empty if they have no linked Epic account.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
+
+### display_name {#display_name}
+
+```gdscript
+var display_name: String
+```
+
+The member's display name, or empty if they have none.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
+
+### attributes {#attributes}
+
+```gdscript
+var attributes = []
+```
+
+`Array` of `Dictionary` having \{"key": String, "value": Variant, "visibility": `EOS.Lobby.LobbyAttributeVisibility` \}
+
+### rtc_state {#rtc_state}
+
+```gdscript
+var rtc_state = {
+	is_in_rtc_room = false,
+	is_talking = false,
+	is_locally_muted = false,
+	is_hard_muted = false,
+	is_audio_output_disabled = false,
+}
+```
+
+## Methods
+
+### get_attribute {#get_attribute}
+
+```gdscript
+func get_attribute(key: String)
+```
+
+Returns the member's attribute `key` as a `Dictionary` with `key`, `value` and `visibility`, or an empty `Dictionary` if not found. Keys are case-insensitive
+
+### get_attribute_value {#get_attribute_value}
+
+```gdscript
+func get_attribute_value(key: String, default: Variant = null) -> Variant
+```
+
+Returns the value of the member's attribute `key`, or `default` if the member has none
+
+### is_muted {#is_muted}
+
+```gdscript
+func is_muted() -> bool
+```
+
+Returns true if this member is muted
+
+### is_hard_muted {#is_hard_muted}
+
+```gdscript
+func is_hard_muted() -> bool
+```
+
+Returns true if this member is hard muted
+
+### is_owner {#is_owner}
+
+```gdscript
+func is_owner() -> bool
+```
+
+Returns true if this member is the lobby owner
+
+### toggle_mute_member_async {#toggle_mute_member_async}
+
+```gdscript
+func toggle_mute_member_async() -> bool
+```
+
+Mute/Unmute this member. If the member is the current user, it will mute/unmute the audio output. If the member is a remote user, it will locally mute/unmute the remote user's audio.
+
+### toggle_hard_mute_member_async {#toggle_hard_mute_member_async}
+
+```gdscript
+func toggle_hard_mute_member_async() -> bool
+```
+
+Hard mute this member in the lobby, can't speak but can hear other members of the lobby
+
+### kick_member_async {#kick_member_async}
+
+```gdscript
+func kick_member_async() -> bool
+```
+
+Kick this member from the lobby. Only lobby owner can kick a member.
+
+### promote_member_async {#promote_member_async}
+
+```gdscript
+func promote_member_async() -> bool
+```
+
+Promote another member to the lobby owner. Only the lobby owner can promote a member.
+
+### is_self {#is_self}
+
+```gdscript
+func is_self() -> bool
+```
+
+Returns true if the member is the current logged in user
+
+### get_lobby {#get_lobby}
+
+```gdscript
+func get_lobby() -> BaseClass
+```
+
+Returns the [`HLobby`](./hlobby.md) this member belongs to, or `null` if the lobby no longer exists. Typed as `BaseClass`, so cast it with `as HLobby` for typed access
+
+## Signals
+
+### rtc_state_updated {#rtc_state_updated}
+
+```gdscript
+signal rtc_state_updated
+```
+
+Emitted when the member's rtc state changes
