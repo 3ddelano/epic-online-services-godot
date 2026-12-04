@@ -8,7 +8,7 @@ GDScript: `EOS.RTCAudio`. C#: `EOSG.RTCAudio`. Generated from `scripts/gen/specs
 
 ## Enums
 
-### AudioStatus
+### RTCAudioStatus
 
 SDK: [EOS_ERTCAudioStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-audio-status)
 
@@ -20,7 +20,7 @@ SDK: [EOS_ERTCAudioStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc
 | `AdminDisabled` | 3 |
 | `NotListeningDisabled` | 4 |
 
-### AudioInputStatus
+### RTCAudioInputStatus
 
 SDK: [EOS_ERTCAudioInputStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-audio-input-status)
 
@@ -32,7 +32,7 @@ SDK: [EOS_ERTCAudioInputStatus](https://dev.epicgames.com/docs/api-ref/enums/eos
 | `RecordingDisconnected` | 3 |
 | `Failed` | 4 |
 
-### AudioOutputStatus
+### RTCAudioOutputStatus
 
 SDK: [EOS_ERTCAudioOutputStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-audio-output-status)
 
@@ -407,7 +407,7 @@ Options: `UpdateSendingOptions` ([EOS_RTCAudio_UpdateSendingOptions](https://dev
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `room_name` | String |  |
-| `audio_status` | AudioStatus |  |
+| `audio_status` | RTCAudioStatus |  |
 
 Completes with:
 

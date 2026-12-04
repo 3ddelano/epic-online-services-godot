@@ -1,7 +1,5 @@
 name = "Widgets"
-
-[enums]
-WidgetShape = "EOS_EWidgetShape"
+enums = ["EOS_EWidgetShape"]
 
 [functions]
 AddNotifyWidgetChanged = {}

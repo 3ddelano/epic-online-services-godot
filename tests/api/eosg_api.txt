@@ -472,27 +472,27 @@ enum Dataclass.__DEFAULT_OPTIONS__.include_null_in_print = true
 enum Dataclass.__DEFAULT_OPTIONS__.print_exclude = []
 enum Dataclass.__DEFAULT_OPTIONS__.print_newline = false
 enum Dataclass.__DEFAULT_OPTIONS__.sort_keys = true
-enum EOS.AntiCheatClient.PersistentSetting.Invalid = 0
-enum EOS.AntiCheatClient.PersistentSetting.StrictInjectionPolicy = 1
-enum EOS.AntiCheatClient.SystemRequirementStatus.FullyMet = 2
-enum EOS.AntiCheatClient.SystemRequirementStatus.MetWithWarning = 1
-enum EOS.AntiCheatClient.SystemRequirementStatus.NotMet = 0
-enum EOS.AntiCheatClient.ViolationType.CorruptedMemory = 10
-enum EOS.AntiCheatClient.ViolationType.CorruptedNetworkMessageFlow = 13
-enum EOS.AntiCheatClient.ViolationType.ForbiddenModuleLoaded = 9
-enum EOS.AntiCheatClient.ViolationType.ForbiddenSystemConfiguration = 15
-enum EOS.AntiCheatClient.ViolationType.ForbiddenToolDetected = 11
-enum EOS.AntiCheatClient.ViolationType.GameFileMismatch = 5
-enum EOS.AntiCheatClient.ViolationType.IntegrityCatalogCertificateRevoked = 3
-enum EOS.AntiCheatClient.ViolationType.IntegrityCatalogError = 2
-enum EOS.AntiCheatClient.ViolationType.IntegrityCatalogMissingMainExecutable = 4
-enum EOS.AntiCheatClient.ViolationType.IntegrityCatalogNotFound = 1
-enum EOS.AntiCheatClient.ViolationType.InternalAntiCheatViolation = 12
-enum EOS.AntiCheatClient.ViolationType.Invalid = 0
-enum EOS.AntiCheatClient.ViolationType.RequiredGameFileNotFound = 6
-enum EOS.AntiCheatClient.ViolationType.SystemFileUntrusted = 8
-enum EOS.AntiCheatClient.ViolationType.UnknownGameFileForbidden = 7
-enum EOS.AntiCheatClient.ViolationType.VirtualMachineNotAllowed = 14
+enum EOS.AntiCheatClient.AntiCheatClientPersistentSetting.Invalid = 0
+enum EOS.AntiCheatClient.AntiCheatClientPersistentSetting.StrictInjectionPolicy = 1
+enum EOS.AntiCheatClient.AntiCheatClientSystemRequirementStatus.FullyMet = 2
+enum EOS.AntiCheatClient.AntiCheatClientSystemRequirementStatus.MetWithWarning = 1
+enum EOS.AntiCheatClient.AntiCheatClientSystemRequirementStatus.NotMet = 0
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.CorruptedMemory = 10
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.CorruptedNetworkMessageFlow = 13
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.ForbiddenModuleLoaded = 9
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.ForbiddenSystemConfiguration = 15
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.ForbiddenToolDetected = 11
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.GameFileMismatch = 5
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.IntegrityCatalogCertificateRevoked = 3
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.IntegrityCatalogError = 2
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.IntegrityCatalogMissingMainExecutable = 4
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.IntegrityCatalogNotFound = 1
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.InternalAntiCheatViolation = 12
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.Invalid = 0
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.RequiredGameFileNotFound = 6
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.SystemFileUntrusted = 8
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.UnknownGameFileForbidden = 7
+enum EOS.AntiCheatClient.AntiCheatClientViolationType.VirtualMachineNotAllowed = 14
 enum EOS.AntiCheatClientMode.ClientServer = 1
 enum EOS.AntiCheatClientMode.Invalid = 0
 enum EOS.AntiCheatClientMode.PeerToPeer = 2
@@ -583,6 +583,13 @@ enum EOS.AttributeType.Boolean = 0
 enum EOS.AttributeType.Double = 2
 enum EOS.AttributeType.Int64 = 1
 enum EOS.AttributeType.String = 3
+enum EOS.Auth.AuthScopeFlags.BasicProfile = 1
+enum EOS.Auth.AuthScopeFlags.Country = 32
+enum EOS.Auth.AuthScopeFlags.Email = 16
+enum EOS.Auth.AuthScopeFlags.FriendsList = 2
+enum EOS.Auth.AuthScopeFlags.FriendsManagement = 8
+enum EOS.Auth.AuthScopeFlags.NoFlags = 0
+enum EOS.Auth.AuthScopeFlags.Presence = 4
 enum EOS.Auth.AuthTokenType.Client = 0
 enum EOS.Auth.AuthTokenType.User = 1
 enum EOS.Auth.LinkAccountFlags.NintendoNsaId = 1
@@ -599,13 +606,6 @@ enum EOS.Auth.LoginCredentialType.RefreshToken = 5
 enum EOS.Auth.LoginFlags.NoInternalRetry = 2
 enum EOS.Auth.LoginFlags.NoUserInterface = 1
 enum EOS.Auth.LoginFlags.None = 0
-enum EOS.Auth.ScopeFlags.BasicProfile = 1
-enum EOS.Auth.ScopeFlags.Country = 32
-enum EOS.Auth.ScopeFlags.Email = 16
-enum EOS.Auth.ScopeFlags.FriendsList = 2
-enum EOS.Auth.ScopeFlags.FriendsManagement = 8
-enum EOS.Auth.ScopeFlags.NoFlags = 0
-enum EOS.Auth.ScopeFlags.Presence = 4
 enum EOS.ComparisonOp.AnyOf = 7
 enum EOS.ComparisonOp.Contains = 11
 enum EOS.ComparisonOp.Distance = 6
@@ -625,9 +625,9 @@ enum EOS.CustomInvites.RequestToJoinResponse.Rejected = 1
 enum EOS.Ecom.CheckoutOrientation.Default = 0
 enum EOS.Ecom.CheckoutOrientation.Landscape = 2
 enum EOS.Ecom.CheckoutOrientation.Portrait = 1
-enum EOS.Ecom.ItemType.Consumable = 1
-enum EOS.Ecom.ItemType.Durable = 0
-enum EOS.Ecom.ItemType.Other = 2
+enum EOS.Ecom.EcomItemType.Consumable = 1
+enum EOS.Ecom.EcomItemType.Durable = 0
+enum EOS.Ecom.EcomItemType.Other = 2
 enum EOS.Ecom.OwnershipStatus.NotOwned = 0
 enum EOS.Ecom.OwnershipStatus.Owned = 1
 enum EOS.Ecom.RedeemEntitlementsResultListType.Invalid = 2
@@ -768,9 +768,9 @@ enum EOS.P2P.NATType.Moderate = 2
 enum EOS.P2P.NATType.Open = 1
 enum EOS.P2P.NATType.Strict = 3
 enum EOS.P2P.NATType.Unknown = 0
-enum EOS.P2P.NetworkType.DirectConnection = 1
-enum EOS.P2P.NetworkType.NoConnection = 0
-enum EOS.P2P.NetworkType.RelayedConnection = 2
+enum EOS.P2P.NetworkConnectionType.DirectConnection = 1
+enum EOS.P2P.NetworkConnectionType.NoConnection = 0
+enum EOS.P2P.NetworkConnectionType.RelayedConnection = 2
 enum EOS.P2P.PacketReliability.ReliableOrdered = 2
 enum EOS.P2P.PacketReliability.ReliableUnordered = 1
 enum EOS.P2P.PacketReliability.UnreliableUnordered = 0
@@ -812,24 +812,24 @@ enum EOS.Presence.Status.Offline = 0
 enum EOS.Presence.Status.Online = 1
 enum EOS.RTC.JoinRoomFlags.EnableDataChannel = 4
 enum EOS.RTC.JoinRoomFlags.EnableEcho = 1
-enum EOS.RTC.ParticipantStatus.Joined = 0
-enum EOS.RTC.ParticipantStatus.Left = 1
-enum EOS.RTCAudio.AudioInputStatus.Failed = 4
-enum EOS.RTCAudio.AudioInputStatus.Idle = 0
-enum EOS.RTCAudio.AudioInputStatus.Recording = 1
-enum EOS.RTCAudio.AudioInputStatus.RecordingDisconnected = 3
-enum EOS.RTCAudio.AudioInputStatus.RecordingSilent = 2
-enum EOS.RTCAudio.AudioOutputStatus.Failed = 2
-enum EOS.RTCAudio.AudioOutputStatus.Idle = 0
-enum EOS.RTCAudio.AudioOutputStatus.Playing = 1
-enum EOS.RTCAudio.AudioStatus.AdminDisabled = 3
-enum EOS.RTCAudio.AudioStatus.Disabled = 2
-enum EOS.RTCAudio.AudioStatus.Enabled = 1
-enum EOS.RTCAudio.AudioStatus.NotListeningDisabled = 4
-enum EOS.RTCAudio.AudioStatus.Unsupported = 0
-enum EOS.RTCData.DataStatus.Disabled = 2
-enum EOS.RTCData.DataStatus.Enabled = 1
-enum EOS.RTCData.DataStatus.Unsupported = 0
+enum EOS.RTC.RTCParticipantStatus.Joined = 0
+enum EOS.RTC.RTCParticipantStatus.Left = 1
+enum EOS.RTCAudio.RTCAudioInputStatus.Failed = 4
+enum EOS.RTCAudio.RTCAudioInputStatus.Idle = 0
+enum EOS.RTCAudio.RTCAudioInputStatus.Recording = 1
+enum EOS.RTCAudio.RTCAudioInputStatus.RecordingDisconnected = 3
+enum EOS.RTCAudio.RTCAudioInputStatus.RecordingSilent = 2
+enum EOS.RTCAudio.RTCAudioOutputStatus.Failed = 2
+enum EOS.RTCAudio.RTCAudioOutputStatus.Idle = 0
+enum EOS.RTCAudio.RTCAudioOutputStatus.Playing = 1
+enum EOS.RTCAudio.RTCAudioStatus.AdminDisabled = 3
+enum EOS.RTCAudio.RTCAudioStatus.Disabled = 2
+enum EOS.RTCAudio.RTCAudioStatus.Enabled = 1
+enum EOS.RTCAudio.RTCAudioStatus.NotListeningDisabled = 4
+enum EOS.RTCAudio.RTCAudioStatus.Unsupported = 0
+enum EOS.RTCData.RTCDataStatus.Disabled = 2
+enum EOS.RTCData.RTCDataStatus.Enabled = 1
+enum EOS.RTCData.RTCDataStatus.Unsupported = 0
 enum EOS.Reports.PlayerReportsCategory.Cheating = 1
 enum EOS.Reports.PlayerReportsCategory.Exploiting = 2
 enum EOS.Reports.PlayerReportsCategory.Invalid = 0
@@ -1092,11 +1092,11 @@ enum EOS.Result.UnexpectedError = 2147483647
 enum EOS.Result.UnrecognizedResponse = 12
 enum EOS.Result.UserInfoBestDisplayNameIndeterminate = 22000
 enum EOS.Result.VersionMismatch = 21
-enum EOS.Sanctions.AppealReason.AppealForForgiveness = 4
-enum EOS.Sanctions.AppealReason.CompromisedAccount = 2
-enum EOS.Sanctions.AppealReason.IncorrectSanction = 1
-enum EOS.Sanctions.AppealReason.Invalid = 0
-enum EOS.Sanctions.AppealReason.UnfairPunishment = 3
+enum EOS.Sanctions.SanctionAppealReason.AppealForForgiveness = 4
+enum EOS.Sanctions.SanctionAppealReason.CompromisedAccount = 2
+enum EOS.Sanctions.SanctionAppealReason.IncorrectSanction = 1
+enum EOS.Sanctions.SanctionAppealReason.Invalid = 0
+enum EOS.Sanctions.SanctionAppealReason.UnfairPunishment = 3
 enum EOS.Sessions.OnlineSessionPermissionLevel.InviteOnly = 2
 enum EOS.Sessions.OnlineSessionPermissionLevel.JoinViaPresence = 1
 enum EOS.Sessions.OnlineSessionPermissionLevel.PublicAdvertised = 0
@@ -2283,7 +2283,7 @@ var EOS.Achievements.UnlockAchievementsOptions.user_id: String
 var EOS.AntiCheatClient.AddExternalIntegrityCatalogOptions.path_to_bin_file: String
 var EOS.AntiCheatClient.BeginSessionOptions.local_user_id: Variant
 var EOS.AntiCheatClient.BeginSessionOptions.mode: EOS.AntiCheatClientMode
-var EOS.AntiCheatClient.GetPersistentSettingOptions.setting: EOS.AntiCheatClient.PersistentSetting
+var EOS.AntiCheatClient.GetPersistentSettingOptions.setting: EOS.AntiCheatClient.AntiCheatClientPersistentSetting
 var EOS.AntiCheatClient.GetProtectMessageOutputLengthOptions.data_length_bytes: int
 var EOS.AntiCheatClient.GetSystemRequirementStatusOptions.client_system_config: EOS.AntiCheatCommonClientSystemConfig
 var EOS.AntiCheatClient.ProtectMessageOptions.data: PackedByteArray
@@ -2300,7 +2300,7 @@ var EOS.AntiCheatClient.RegisterPeerOptions.peer_product_user_id: String
 var EOS.AntiCheatClient.Reserved02Options.reserved1: int
 var EOS.AntiCheatClient.Reserved02Options.reserved2: int
 var EOS.AntiCheatClient.Reserved02Options.reserved3: int
-var EOS.AntiCheatClient.SetPersistentSettingOptions.setting: EOS.AntiCheatClient.PersistentSetting
+var EOS.AntiCheatClient.SetPersistentSettingOptions.setting: EOS.AntiCheatClient.AntiCheatClientPersistentSetting
 var EOS.AntiCheatClient.SetPersistentSettingOptions.value: Variant
 var EOS.AntiCheatClient.UnprotectMessageOptions.data: PackedByteArray
 var EOS.AntiCheatClient.UnprotectMessageOptions.out_buffer_size_bytes: int
@@ -2393,7 +2393,7 @@ var EOS.Auth.LinkAccountOptions.link_account_flags: EOS.Auth.LinkAccountFlags
 var EOS.Auth.LinkAccountOptions.local_user_id: Variant
 var EOS.Auth.LoginOptions.credentials: RefCounted
 var EOS.Auth.LoginOptions.login_flags: int
-var EOS.Auth.LoginOptions.scope_flags: EOS.Auth.ScopeFlags
+var EOS.Auth.LoginOptions.scope_flags: EOS.Auth.AuthScopeFlags
 var EOS.Auth.LogoutOptions.local_user_id: Variant
 var EOS.Auth.QueryIdTokenOptions.local_user_id: Variant
 var EOS.Auth.QueryIdTokenOptions.target_account_id: Variant
@@ -2810,7 +2810,7 @@ var EOS.RTCAudio.UpdateReceivingOptions.room_name: String
 var EOS.RTCAudio.UpdateReceivingVolumeOptions.local_user_id: Variant
 var EOS.RTCAudio.UpdateReceivingVolumeOptions.room_name: String
 var EOS.RTCAudio.UpdateReceivingVolumeOptions.volume: float
-var EOS.RTCAudio.UpdateSendingOptions.audio_status: EOS.RTCAudio.AudioStatus
+var EOS.RTCAudio.UpdateSendingOptions.audio_status: EOS.RTCAudio.RTCAudioStatus
 var EOS.RTCAudio.UpdateSendingOptions.local_user_id: Variant
 var EOS.RTCAudio.UpdateSendingOptions.room_name: String
 var EOS.RTCAudio.UpdateSendingVolumeOptions.local_user_id: Variant
@@ -2838,7 +2838,7 @@ var EOS.Reports.SendPlayerBehaviorReportOptions.reporter_user_id: Variant
 var EOS.Sanctions.CopyPlayerSanctionByIndexOptions.sanction_index: int
 var EOS.Sanctions.CopyPlayerSanctionByIndexOptions.target_user_id: Variant
 var EOS.Sanctions.CreatePlayerSanctionAppealOptions.local_user_id: Variant
-var EOS.Sanctions.CreatePlayerSanctionAppealOptions.reason: EOS.Sanctions.AppealReason
+var EOS.Sanctions.CreatePlayerSanctionAppealOptions.reason: EOS.Sanctions.SanctionAppealReason
 var EOS.Sanctions.CreatePlayerSanctionAppealOptions.reference_id: String
 var EOS.Sanctions.GetPlayerSanctionCountOptions.target_user_id: Variant
 var EOS.Sanctions.QueryActivePlayerSanctionsOptions.local_user_id: Variant

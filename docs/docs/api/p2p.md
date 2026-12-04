@@ -47,7 +47,7 @@ SDK: [EOS_ENATType](https://dev.epicgames.com/docs/api-ref/enums/eos-enat-type)
 | `Moderate` | 2 |
 | `Strict` | 3 |
 
-### NetworkType
+### NetworkConnectionType
 
 SDK: [EOS_ENetworkConnectionType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-network-connection-type)
 

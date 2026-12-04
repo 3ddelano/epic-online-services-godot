@@ -1,4 +1,5 @@
-[enums]
-Result = { type = "EOS_EResult", join = true, rename = { EOS_InvalidState = "BadState" } }
-WidgetPlatformType = { type = "EOS_WidgetPlatformType", defines = "EOS_WPT_" }
-AttributeType = "EOS_EAttributeType"
+enums = [
+  { type = "EOS_EResult", join = true, rename = { EOS_InvalidState = "BadState" } },
+  { type = "EOS_WidgetPlatformType", defines = "EOS_WPT_" },
+  "EOS_EAttributeType",
+]

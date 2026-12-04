@@ -1,5 +1,5 @@
 name = "CustomInvites"
-enums = { RequestToJoinResponse = "EOS_ERequestToJoinResponse" }
+enums = ["EOS_ERequestToJoinResponse"]
 
 [functions]
 AddNotifyCustomInviteReceived = { platform = true, signal = "custom_invites_interface_custom_invite_received_callback" }

@@ -1,11 +1,12 @@
 name = "Ecom"
 prefix = "ecom"
 
-[enums]
-CheckoutOrientation = "EOS_ECheckoutOrientation"
-ItemType = "EOS_EEcomItemType"
-OwnershipStatus = "EOS_EOwnershipStatus"
-RedeemEntitlementsResultListType = "EOS_ERedeemEntitlementsResultListType"
+enums = [
+  "EOS_ECheckoutOrientation",
+  "EOS_EEcomItemType",
+  "EOS_EOwnershipStatus",
+  "EOS_ERedeemEntitlementsResultListType",
+]
 
 [functions]
 Checkout = { optional = ["OverrideCatalogNamespace"] }

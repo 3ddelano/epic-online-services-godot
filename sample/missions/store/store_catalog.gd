@@ -99,7 +99,7 @@ func _show_items() -> void:
 	#endregion
 	_item_table.clear()
 	for item in items:
-		_item_table.add_row([item.title_text, item.entitlement_name, EOS.Ecom.ItemType.find_key(item.item_type)])
+		_item_table.add_row([item.title_text, item.entitlement_name, EOS.Ecom.EcomItemType.find_key(item.item_type)])
 	done("items", "This offer grants %d item%s." % [items.size(), "" if items.size() == 1 else "s"])
 
 

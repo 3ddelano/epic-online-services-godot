@@ -2,10 +2,11 @@ name = "Lobby"
 prefix = "lobby"
 manual = ["GetRTCRoomName"]
 
-[enums]
-LobbyAttributeVisibility = "EOS_ELobbyAttributeVisibility"
-LobbyMemberStatus = "EOS_ELobbyMemberStatus"
-LobbyRTCRoomJoinActionType = "EOS_ELobbyRTCRoomJoinActionType"
+enums = [
+  "EOS_ELobbyAttributeVisibility",
+  "EOS_ELobbyMemberStatus",
+  "EOS_ELobbyRTCRoomJoinActionType",
+]
 
 [shared_enums]
 ComparisonOp = "EOS_EComparisonOp"

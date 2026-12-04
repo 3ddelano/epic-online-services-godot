@@ -8,7 +8,7 @@ namespace EOSG;
 
 public static partial class AntiCheatClient
 {
-    public enum ViolationType : long
+    public enum AntiCheatClientViolationType : long
     {
         Invalid = 0,
         IntegrityCatalogNotFound = 1,
@@ -28,13 +28,13 @@ public static partial class AntiCheatClient
         ForbiddenSystemConfiguration = 15,
     }
 
-    public enum PersistentSetting : long
+    public enum AntiCheatClientPersistentSetting : long
     {
         Invalid = 0,
         StrictInjectionPolicy = 1,
     }
 
-    public enum SystemRequirementStatus : long
+    public enum AntiCheatClientSystemRequirementStatus : long
     {
         NotMet = 0,
         MetWithWarning = 1,
@@ -51,7 +51,7 @@ public static partial class AntiCheatClient
     public sealed class ClientIntegrityViolatedInfo : Data
     {
         public ClientIntegrityViolatedInfo(GDictionary raw) : base(raw) { }
-        public AntiCheatClient.ViolationType ViolationType => GetEnum<AntiCheatClient.ViolationType>("violation_type");
+        public AntiCheatClient.AntiCheatClientViolationType ViolationType => GetEnum<AntiCheatClient.AntiCheatClientViolationType>("violation_type");
         public string ViolationMessage => GetString("violation_message");
     }
 
@@ -190,7 +190,7 @@ public static partial class AntiCheatClient
     {
         public SetPersistentSettingOptions() : base("AntiCheatClient", "SetPersistentSettingOptions") { }
         internal SetPersistentSettingOptions(GodotObject native) : base(native) { }
-        public AntiCheatClient.PersistentSetting Setting { get => GetEnum<AntiCheatClient.PersistentSetting>("setting"); set => SetEnum("setting", value); }
+        public AntiCheatClient.AntiCheatClientPersistentSetting Setting { get => GetEnum<AntiCheatClient.AntiCheatClientPersistentSetting>("setting"); set => SetEnum("setting", value); }
         public Variant Value { get => GetVariant("value"); set => Set("value", value); }
     }
 

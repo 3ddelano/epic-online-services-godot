@@ -18,7 +18,7 @@ SDK: [EOS_ECheckoutOrientation](https://dev.epicgames.com/docs/api-ref/enums/eos
 | `Portrait` | 1 |
 | `Landscape` | 2 |
 
-### ItemType
+### EcomItemType
 
 SDK: [EOS_EEcomItemType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-ecom-item-type)
 

@@ -3,7 +3,7 @@ import re
 import tomllib
 from dataclasses import dataclass, replace
 
-from naming import lower_first, plural, singular, snake
+from naming import enum_name, lower_first, plural, singular, snake
 
 SCALARS = {"const char*": "string", "int32_t": "int32", "uint32_t": "uint32", "uint16_t": "uint16", "uint8_t": "uint8", "int64_t": "int64",
            "uint64_t": "uint64", "float": "float", "double": "double", "EOS_Bool": "bool", "EOS_EResult": "result",
@@ -485,7 +485,7 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where=""):
             fields.append(ElementField(field.name, "enum", snake(field.name), enums[field.type]))
             continue
         if _unmapped_enum(sdk, field.type):
-            raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
+            raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums list of the spec")
         kind = _kind(sdk, field.type, ELEMENT_KINDS)
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option element type {field.type!r}")
@@ -595,7 +595,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if enum:
             kind = "enum"
         elif _unmapped_enum(sdk, field.type):
-            raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums table of the spec")
+            raise SpecError(f"{struct_name}.{field.name}: add {field.type} to the enums list of the spec")
         if kind is None:
             raise SpecError(f"{struct_name}.{field.name}: unsupported option type {field.type!r}")
         name = snake(wrapper_class(sdk, field.type).removeprefix("EOSG") if kind == "handle" else field.name)
@@ -620,7 +620,7 @@ def _union_option(field, by_name, enums, struct_name):
     tag = by_name.get(f"{field.name}Type")
     enum = enums.get(tag.type) if tag else None
     if enum is None:
-        raise SpecError(f"{where}: a union needs an enum field {field.name}Type listed in the enums table of the spec")
+        raise SpecError(f"{where}: a union needs an enum field {field.name}Type listed in the enums list of the spec")
     names = dict(zip((name for name, _ in enum.members), enum.c_names))
     members = []
     for member in field.members:
@@ -673,7 +673,7 @@ def _callback(sdk, iface_name, snake_name, info_name, enums, inputs=None, skip=(
             result.append(CallbackField(field.name, "enum", snake(field.name)))
             continue
         if _unmapped_enum(sdk, field.type):
-            raise SpecError(f"{info_name}.{field.name}: add {field.type} to the enums table of the spec")
+            raise SpecError(f"{info_name}.{field.name}: add {field.type} to the enums list of the spec")
         if field.type in CALLBACK_HANDLE_TYPES:
             result.append(CallbackField(field.name, "handle", snake(field.name), handle=_handle_output(sdk, snake_name, field.type, field.name)))
             continue
@@ -723,7 +723,7 @@ def _scalar_struct_field(sdk, field, enums, where):
     if kind := _kind(sdk, field.type, OUTPUT_KINDS):
         return StructField(field.name, kind, snake(field.name))
     if _unmapped_enum(sdk, field_type):
-        raise SpecError(f"{where}.{field.name}: add {field_type} to the enums table of the spec")
+        raise SpecError(f"{where}.{field.name}: add {field_type} to the enums list of the spec")
     return None
 
 
@@ -911,7 +911,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
             c_type = param.type[:-1]
             enum = enums.get(c_type)
             if enum is None and _unmapped_enum(sdk, c_type):
-                raise SpecError(f"{eos_name}.{param.name}: add {c_type} to the enums table of the spec")
+                raise SpecError(f"{eos_name}.{param.name}: add {c_type} to the enums list of the spec")
             outs.append(Output(None, lower_first(param.name), key or snake(param.name.removeprefix("Out")), enum, c_type))
         out = outs[0]
     elif (declaration.result == "EOS_EResult" and len(params) == 4 and params[2].type == "void*" and params[3].type == "uint32_t*"
@@ -1215,15 +1215,22 @@ class SharedEnums:
     enums: tuple
 
 
-def _shared_table(sdk, table, where):
-    if not isinstance(table, dict):
-        raise SpecError(f"{where}: expected a table")
+def _enum_list(sdk, entries, where):
+    if not isinstance(entries, list):
+        raise SpecError(f"{where}: expected a list of SDK enums")
     result = []
-    for name, value in table.items():
+    for value in entries:
         if isinstance(value, str):
-            result.append(_enum(sdk, name, value, where))
-            continue
-        c_type, prefix, join, rename = _take(value, f"{where}.{name}", ("type",), ("defines", "join", "rename"))
+            c_type, prefix, join, rename = value, None, None, None
+        elif isinstance(value, dict):
+            c_type, prefix, join, rename = _take(value, f"{where}.{value.get('type')}", ("type",), ("defines", "join", "rename"))
+        else:
+            raise SpecError(f"{where}: {value!r} is neither an SDK enum name nor a table")
+        name = enum_name(c_type)
+        if not re.fullmatch(r"[A-Z][A-Za-z0-9]*", name):
+            raise SpecError(f"{where}.{c_type}: cannot name an enum after {c_type}")
+        if any(e.name == name for e in result):
+            raise SpecError(f"{where}.{c_type}: another enum is already named {name}")
         if prefix is None:
             result.append(_enum(sdk, name, c_type, where, bool(join), rename))
         elif join or rename:
@@ -1238,7 +1245,7 @@ def load_shared(path, sdk):
         table = tomllib.load(f)
     where = path.name
     (enums,) = _take(table, where, (), ("enums",))
-    return SharedEnums(_shared_table(sdk, enums or {}, f"{where}.enums"))
+    return SharedEnums(_enum_list(sdk, enums or [], f"{where}.enums"))
 
 
 def _shared_enum(sdk, name, c_type, where):
@@ -1270,7 +1277,7 @@ def load(path, sdk, hand_written="", wired=()):
     _check_coverage(sdk, eos_prefix, handle_type or header, members, functions, skip or {}, where, manual or (), hand_written, wired)
     snake_name = prefix or snake(name)
     godot_prefix = f"{snake_name}_interface"
-    parsed_enums = _shared_table(sdk, enums or {}, f"{where}.enums")
+    parsed_enums = _enum_list(sdk, enums or [], f"{where}.enums")
     shared = tuple(_shared_enum(sdk, n, c, f"{where}.shared_enums") for n, c in (shared_enums or {}).items())
     by_type = {e.c_type: e for e in (*parsed_enums, *shared)}
     structs = _Structs(sdk, name, snake_name, by_type, [_release(sdk, c, f"{where}.handles.{c}").name.removesuffix("_Release") for c in handles])

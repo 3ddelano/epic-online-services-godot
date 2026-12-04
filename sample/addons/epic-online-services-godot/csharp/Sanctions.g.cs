@@ -8,7 +8,7 @@ namespace EOSG;
 
 public static partial class Sanctions
 {
-    public enum AppealReason : long
+    public enum SanctionAppealReason : long
     {
         Invalid = 0,
         IncorrectSanction = 1,
@@ -45,7 +45,7 @@ public static partial class Sanctions
         public CreatePlayerSanctionAppealOptions() : base("Sanctions", "CreatePlayerSanctionAppealOptions") { }
         internal CreatePlayerSanctionAppealOptions(GodotObject native) : base(native) { }
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
-        public Sanctions.AppealReason Reason { get => GetEnum<Sanctions.AppealReason>("reason"); set => SetEnum("reason", value); }
+        public Sanctions.SanctionAppealReason Reason { get => GetEnum<Sanctions.SanctionAppealReason>("reason"); set => SetEnum("reason", value); }
         public string ReferenceId { get => GetString("reference_id"); set => Set("reference_id", value); }
     }
 

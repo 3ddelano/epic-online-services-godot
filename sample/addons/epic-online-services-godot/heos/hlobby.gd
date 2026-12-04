@@ -583,7 +583,7 @@ func _on_rtc_interface_participant_status_changed(data: Dictionary):
 	var participant_id = data.participant_id
 	var participant_status = data.participant_status
 
-	var is_in_rtc_room = participant_status == EOS.RTC.ParticipantStatus.Joined
+	var is_in_rtc_room = participant_status == EOS.RTC.RTCParticipantStatus.Joined
 
 	var mem = get_member_by_product_user_id(participant_id)
 	if not mem:
@@ -607,9 +607,9 @@ func _on_rtc_audio_participant_updated(data: Dictionary):
 	var participant_puid = data.participant_id
 	var audio_state = {is_talking = data.speaking}
 	if participant_puid != HAuth.product_user_id:
-		audio_state.is_audio_output_disabled = data.audio_status != EOS.RTCAudio.AudioStatus.Enabled
+		audio_state.is_audio_output_disabled = data.audio_status != EOS.RTCAudio.RTCAudioStatus.Enabled
 	else:
-		audio_state.is_hard_muted = data.audio_status == EOS.RTCAudio.AudioStatus.AdminDisabled
+		audio_state.is_hard_muted = data.audio_status == EOS.RTCAudio.RTCAudioStatus.AdminDisabled
 
 	var mem = get_member_by_product_user_id(participant_puid)
 	if mem == null:
@@ -636,7 +636,7 @@ func _on_rtc_data_participant_updated(data: Dictionary):
 	var participant_puid = data.participant_id
 	var data_status = data.data_status
 
-	_log.debug("Got rtc data participant update: participant_id=%s, data_status=%s" % [participant_puid, EOS.RTCData.DataStatus.find_key(data_status)])
+	_log.debug("Got rtc data participant update: participant_id=%s, data_status=%s" % [participant_puid, EOS.RTCData.RTCDataStatus.find_key(data_status)])
 
 
 func _on_rtc_data_data_received(p_data: Dictionary):

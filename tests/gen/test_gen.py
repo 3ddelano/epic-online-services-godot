@@ -108,7 +108,7 @@ class SpecErrorTest(unittest.TestCase):
         self.assertSpecError("SetLabel = {}", 'SetLabel = { options_class = "X" }', "only apply to functions that take an Options object")
 
     def test_spec_enum_required_for_sdk_enum_fields(self):
-        self.assertSpecError('WidgetShape = "EOS_EWidgetShape"\n', "", "add EOS_EWidgetShape to the enums table")
+        self.assertSpecError('enums = ["EOS_EWidgetShape"]\n', "", "add EOS_EWidgetShape to the enums list")
 
 
 class FreeFunctionsTest(unittest.TestCase):
@@ -134,7 +134,7 @@ class FreeFunctionsTest(unittest.TestCase):
                          ("EOS_GetGizmoVersion", "gizmo_interface_get_gizmo_version", "string", True))
 
     def test_every_header_function_needs_coverage(self):
-        self.assertSpecError('name = "Gadgets"\nheader = "eos_gadgets.h"\n[enums]\nGadgetLevel = "EOS_EGadgetLevel"\n[functions]\nGetVendor = {}\n',
+        self.assertSpecError('name = "Gadgets"\nheader = "eos_gadgets.h"\nenums = ["EOS_EGadgetLevel"]\n[functions]\nGetVendor = {}\n',
                              "are neither generated, nor in manual, nor in skip")
 
     def test_header_needs_functions(self):
@@ -144,12 +144,12 @@ class FreeFunctionsTest(unittest.TestCase):
         self.assertSpecError('name = "Gadgets"\nheader = "eos_gadgets.h"\nhandle = "s_x"\n[functions]\n', "handle and handles do not apply")
 
     def test_null_result_needs_a_handle(self):
-        self.assertSpecError('name = "Gadgets"\nheader = "eos_gadgets.h"\n[enums]\nGadgetLevel = "EOS_EGadgetLevel"\n[functions]\n'
+        self.assertSpecError('name = "Gadgets"\nheader = "eos_gadgets.h"\nenums = ["EOS_EGadgetLevel"]\n[functions]\n'
                              'GetVendor = {}\nSetLevel = { null_result = "EOS_Success" }\n', "null_result")
 
     def test_constants_must_be_integers_or_plain_strings(self):
-        self.assertSpecError('name = "Gadgets"\nheader = "eos_gadgets.h"\n[constants]\nBANNER = "EOS_GADGETS_BANNER"\n'
-                             '[enums]\nGadgetLevel = "EOS_EGadgetLevel"\n[functions]\nGetVendor = {}\nSetLevel = {}\n',
+        self.assertSpecError('name = "Gadgets"\nheader = "eos_gadgets.h"\nenums = ["EOS_EGadgetLevel"]\n'
+                             '[constants]\nBANNER = "EOS_GADGETS_BANNER"\n[functions]\nGetVendor = {}\nSetLevel = {}\n',
                              "only integer and plain string constants are supported")
 
 
@@ -170,28 +170,38 @@ class SharedEnumsTest(unittest.TestCase):
         self.assertIn(message, str(raised.exception))
 
     def test_result_members_keep_their_sub_prefix(self):
-        result = self._load('[enums]\nResult = "EOS_EResult"\n').enums[0]
+        result = self._load('enums = ["EOS_EResult"]\n').enums[0]
         self.assertEqual(result.members, (("Success", 0), ("InvalidParameters", 10), ("InvalidState", 38), ("Widgets_Broken", 1000)))
 
     def test_join_removes_underscores(self):
-        result = self._load('[enums]\nResult = { type = "EOS_EResult", join = true }\n').enums[0]
+        result = self._load('enums = [{ type = "EOS_EResult", join = true }]\n').enums[0]
         self.assertEqual(result.members[-1], ("WidgetsBroken", 1000))
 
     def test_rename_needs_sdk_members(self):
-        self.assertSharedError('[enums]\nResult = { type = "EOS_EResult", rename = { EOS_Nope = "X" } }\n', "are not members of EOS_EResult")
+        self.assertSharedError('enums = [{ type = "EOS_EResult", rename = { EOS_Nope = "X" } }]\n', "are not members of EOS_EResult")
 
     def test_join_only_applies_to_sdk_enums(self):
-        self.assertSharedError('[enums]\nX = { type = "EOS_WidgetPlatformType", defines = "EOS_WPT_", join = true }\n', "only apply to SDK enums")
+        self.assertSharedError('enums = [{ type = "EOS_WidgetPlatformType", defines = "EOS_WPT_", join = true }]\n', "only apply to SDK enums")
 
     def test_unknown_enum_fails(self):
         with self.assertRaises(eos_sdk.SdkError):
-            self._load('[enums]\nMissing = "EOS_EMissing"\n')
+            self._load('enums = ["EOS_EMissing"]\n')
 
     def test_defines_need_an_integer_typedef(self):
-        self.assertSharedError('[enums]\nX = { type = "EOS_WidgetId", defines = "EOS_WPT_" }\n', "is not an integer typedef")
+        self.assertSharedError('enums = [{ type = "EOS_WidgetId", defines = "EOS_WPT_" }]\n', "is not an integer typedef")
 
     def test_defines_need_a_match(self):
-        self.assertSharedError('[enums]\nX = { type = "EOS_WidgetPlatformType", defines = "EOS_NOPE_" }\n', "no defines start with EOS_NOPE_")
+        self.assertSharedError('enums = [{ type = "EOS_WidgetPlatformType", defines = "EOS_NOPE_" }]\n', "no defines start with EOS_NOPE_")
+
+    def test_names_come_from_the_sdk_enum(self):
+        enums = self._load('enums = ["EOS_EAttributeType", { type = "EOS_WidgetPlatformType", defines = "EOS_WPT_" }]\n').enums
+        self.assertEqual([e.name for e in enums], ["AttributeType", "WidgetPlatformType"])
+
+    def test_enums_must_be_a_list(self):
+        self.assertSharedError('[enums]\nResult = "EOS_EResult"\n', "expected a list of SDK enums")
+
+    def test_enum_names_must_be_unique(self):
+        self.assertSharedError('enums = ["EOS_EResult", "EOS_EResult"]\n', "another enum is already named Result")
 
     def test_classes_are_not_a_key(self):
         self.assertSharedError('[classes.Logging]\nLogLevel = "EOS_EWidgetShape"\n', "unknown keys ['classes']")
@@ -234,6 +244,12 @@ class NamingTest(unittest.TestCase):
                  "EOS_Lobby_CreateLobbyOptions": "eos-lobby-create-lobby-options", "EOS_EResult": "eos-e-result"}
         for name, expected in cases.items():
             self.assertEqual(naming.epic_slug(name), expected)
+
+    def test_enum_name(self):
+        cases = {"EOS_EEcomItemType": "EcomItemType", "EOS_ERTCAudioStatus": "RTCAudioStatus", "EOS_ENATType": "NATType",
+                 "EOS_UI_EKeyCombination": "KeyCombination", "EOS_Presence_EStatus": "Status", "EOS_OnlinePlatformType": "OnlinePlatformType"}
+        for name, expected in cases.items():
+            self.assertEqual(naming.enum_name(name), expected)
 
 
 if __name__ == "__main__":

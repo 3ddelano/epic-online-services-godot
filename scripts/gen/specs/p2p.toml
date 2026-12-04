@@ -1,7 +1,7 @@
 name = "P2P"
 handle = "s_p2pInterface"
 prefix = "p2p"
-enums = { ConnectionClosedReason = "EOS_EConnectionClosedReason", ConnectionEstablishedType = "EOS_EConnectionEstablishedType", NATType = "EOS_ENATType", NetworkType = "EOS_ENetworkConnectionType", PacketReliability = "EOS_EPacketReliability", RelayControl = "EOS_ERelayControl" }
+enums = ["EOS_EConnectionClosedReason", "EOS_EConnectionEstablishedType", "EOS_ENATType", "EOS_ENetworkConnectionType", "EOS_EPacketReliability", "EOS_ERelayControl"]
 manual = [
   "AcceptConnection",
   "AddNotifyPeerConnectionClosed",

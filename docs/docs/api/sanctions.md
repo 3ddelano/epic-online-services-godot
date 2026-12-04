@@ -8,7 +8,7 @@ GDScript: `EOS.Sanctions`. C#: `EOSG.Sanctions`. Generated from `scripts/gen/spe
 
 ## Enums
 
-### AppealReason
+### SanctionAppealReason
 
 SDK: [EOS_ESanctionAppealReason](https://dev.epicgames.com/docs/api-ref/enums/eos-e-sanction-appeal-reason)
 
@@ -61,7 +61,7 @@ Options: `CreatePlayerSanctionAppealOptions` ([EOS_Sanctions_CreatePlayerSanctio
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `reason` | AppealReason |  |
+| `reason` | SanctionAppealReason |  |
 | `reference_id` | String |  |
 
 Completes with:

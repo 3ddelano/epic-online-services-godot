@@ -8,7 +8,7 @@ namespace EOSG;
 
 public static partial class RTCAudio
 {
-    public enum AudioStatus : long
+    public enum RTCAudioStatus : long
     {
         Unsupported = 0,
         Enabled = 1,
@@ -17,7 +17,7 @@ public static partial class RTCAudio
         NotListeningDisabled = 4,
     }
 
-    public enum AudioInputStatus : long
+    public enum RTCAudioInputStatus : long
     {
         Idle = 0,
         Recording = 1,
@@ -26,7 +26,7 @@ public static partial class RTCAudio
         Failed = 4,
     }
 
-    public enum AudioOutputStatus : long
+    public enum RTCAudioOutputStatus : long
     {
         Idle = 0,
         Playing = 1,
@@ -59,7 +59,7 @@ public static partial class RTCAudio
         public AudioInputStateInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
-        public RTCAudio.AudioInputStatus Status => GetEnum<RTCAudio.AudioInputStatus>("status");
+        public RTCAudio.RTCAudioInputStatus Status => GetEnum<RTCAudio.RTCAudioInputStatus>("status");
     }
 
     public sealed class AddNotifyAudioInputStateOptions : Options
@@ -75,7 +75,7 @@ public static partial class RTCAudio
         public AudioOutputStateInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
-        public RTCAudio.AudioOutputStatus Status => GetEnum<RTCAudio.AudioOutputStatus>("status");
+        public RTCAudio.RTCAudioOutputStatus Status => GetEnum<RTCAudio.RTCAudioOutputStatus>("status");
     }
 
     public sealed class AddNotifyAudioOutputStateOptions : Options
@@ -93,7 +93,7 @@ public static partial class RTCAudio
         public string RoomName => GetString("room_name");
         public string ParticipantId => GetString("participant_id");
         public bool Speaking => GetBool("speaking");
-        public RTCAudio.AudioStatus AudioStatus => GetEnum<RTCAudio.AudioStatus>("audio_status");
+        public RTCAudio.RTCAudioStatus AudioStatus => GetEnum<RTCAudio.RTCAudioStatus>("audio_status");
     }
 
     public sealed class AddNotifyParticipantUpdatedOptions : Options
@@ -258,7 +258,7 @@ public static partial class RTCAudio
         internal UpdateSendingOptions(GodotObject native) : base(native) { }
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
-        public RTCAudio.AudioStatus AudioStatus { get => GetEnum<RTCAudio.AudioStatus>("audio_status"); set => SetEnum("audio_status", value); }
+        public RTCAudio.RTCAudioStatus AudioStatus { get => GetEnum<RTCAudio.RTCAudioStatus>("audio_status"); set => SetEnum("audio_status", value); }
     }
 
     public sealed class UpdateSendingResult : Data
@@ -266,7 +266,7 @@ public static partial class RTCAudio
         public UpdateSendingResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
-        public RTCAudio.AudioStatus AudioStatus => GetEnum<RTCAudio.AudioStatus>("audio_status");
+        public RTCAudio.RTCAudioStatus AudioStatus => GetEnum<RTCAudio.RTCAudioStatus>("audio_status");
     }
 
     public sealed class UpdateSendingVolumeOptions : Options

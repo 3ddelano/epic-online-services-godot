@@ -8,7 +8,7 @@ GDScript: `EOS.RTC`. C#: `EOSG.RTC`. Generated from `scripts/gen/specs`. Each en
 
 ## Enums
 
-### ParticipantStatus
+### RTCParticipantStatus
 
 SDK: [EOS_ERTCParticipantStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-participant-status)
 

@@ -20,7 +20,7 @@ public static partial class Auth
         NintendoNsaId = 1,
     }
 
-    public enum ScopeFlags : long
+    public enum AuthScopeFlags : long
     {
         NoFlags = 0,
         BasicProfile = 1,
@@ -190,7 +190,7 @@ public static partial class Auth
         public LoginOptions() : base("Auth", "LoginOptions") { }
         internal LoginOptions(GodotObject native) : base(native) { }
         public Credentials? Credentials { get => GetObject("credentials", o => new Credentials(o)); set => SetObject("credentials", value); }
-        public Auth.ScopeFlags ScopeFlags { get => GetEnum<Auth.ScopeFlags>("scope_flags"); set => SetEnum("scope_flags", value); }
+        public Auth.AuthScopeFlags ScopeFlags { get => GetEnum<Auth.AuthScopeFlags>("scope_flags"); set => SetEnum("scope_flags", value); }
         public long LoginFlags { get => GetLong("login_flags"); set => Set("login_flags", value); }
     }
 

@@ -33,9 +33,9 @@ func build() -> void:
 	appeal.add_body(field("Reference id", _reference))
 	_reason = OptionButton.new()
 	_reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for reason_name in EOS.Sanctions.AppealReason:
-		var value: int = EOS.Sanctions.AppealReason[reason_name]
-		if value != EOS.Sanctions.AppealReason.Invalid:
+	for reason_name in EOS.Sanctions.SanctionAppealReason:
+		var value: int = EOS.Sanctions.SanctionAppealReason[reason_name]
+		if value != EOS.Sanctions.SanctionAppealReason.Invalid:
 			_reason.add_item(reason_name.capitalize())
 			_reasons.append(value)
 	appeal.add_body(field("Reason", _reason))

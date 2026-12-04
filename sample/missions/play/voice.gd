@@ -233,11 +233,11 @@ func _on_participant_updated(data: Dictionary) -> void:
 	_refresh_voices()
 	var other: String = PlayerLink.host().get("product_user_id", "") if guest else partner_user_id()
 	if participant == other and not is_step_done("hear"):
-		var detail := "%s is speaking." % who(participant) if data.speaking else "%s is in the room, audio %s." % [who(participant), EOS.RTCAudio.AudioStatus.find_key(status)]
+		var detail := "%s is speaking." % who(participant) if data.speaking else "%s is in the room, audio %s." % [who(participant), EOS.RTCAudio.RTCAudioStatus.find_key(status)]
 		done("hear", detail)
-	if guest and participant == local_user_id() and status == EOS.RTCAudio.AudioStatus.AdminDisabled:
+	if guest and participant == local_user_id() and status == EOS.RTCAudio.RTCAudioStatus.AdminDisabled:
 		done("muted", "rtc_audio_participant_updated: your audio is AdminDisabled.")
-	if not guest and participant == partner_user_id() and status == EOS.RTCAudio.AudioStatus.AdminDisabled:
+	if not guest and participant == partner_user_id() and status == EOS.RTCAudio.RTCAudioStatus.AdminDisabled:
 		done("mute", "%s is muted for everyone." % who(participant))
 
 
@@ -274,7 +274,7 @@ func _refresh_voices() -> void:
 	_voices.clear()
 	for participant in _states:
 		var data: Dictionary = _states[participant]
-		_voices.add_row([who(participant), EOS.RTCAudio.AudioStatus.find_key(data.audio_status), "Yes" if data.speaking else ""])
+		_voices.add_row([who(participant), EOS.RTCAudio.RTCAudioStatus.find_key(data.audio_status), "Yes" if data.speaking else ""])
 
 
 func cleanup() -> void:

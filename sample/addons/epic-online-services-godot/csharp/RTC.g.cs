@@ -8,7 +8,7 @@ namespace EOSG;
 
 public static partial class RTC
 {
-    public enum ParticipantStatus : long
+    public enum RTCParticipantStatus : long
     {
         Joined = 0,
         Left = 1,
@@ -41,7 +41,7 @@ public static partial class RTC
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
         public string ParticipantId => GetString("participant_id");
-        public RTC.ParticipantStatus ParticipantStatus => GetEnum<RTC.ParticipantStatus>("participant_status");
+        public RTC.RTCParticipantStatus ParticipantStatus => GetEnum<RTC.RTCParticipantStatus>("participant_status");
         public bool ParticipantInBlocklist => GetBool("participant_in_blocklist");
         public GDictionary[] ParticipantMetadata => GetDictionaries("participant_metadata");
     }

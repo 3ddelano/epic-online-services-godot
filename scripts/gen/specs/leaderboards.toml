@@ -1,6 +1,6 @@
 name = "Leaderboards"
 constants = { LEADERBOARD_TIME_UNDEFINED = "EOS_LEADERBOARDS_TIME_UNDEFINED" }
-enums = { LeaderboardAggregation = "EOS_ELeaderboardAggregation" }
+enums = ["EOS_ELeaderboardAggregation"]
 
 [functions]
 CopyLeaderboardDefinitionByIndex = {}

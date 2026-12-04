@@ -3,10 +3,11 @@ prefix = "platform"
 manual = ["GetDesktopCrossplayStatus", "Release", "Tick"]
 skip = { GetIntegratedPlatformInterface = "the Integrated Platform interface is not wrapped" }
 
-[enums]
-ApplicationStatus = "EOS_EApplicationStatus"
-DesktopCrossplayStatus = "EOS_EDesktopCrossplayStatus"
-NetworkStatus = "EOS_ENetworkStatus"
+enums = [
+  "EOS_EApplicationStatus",
+  "EOS_EDesktopCrossplayStatus",
+  "EOS_ENetworkStatus",
+]
 
 [functions]
 CheckForLauncherAndRestart = {}

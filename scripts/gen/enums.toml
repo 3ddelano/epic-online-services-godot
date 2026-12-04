@@ -1,23 +1,24 @@
-[enums]
-Result = { type = "EOS_EResult", join = true }
-ExternalAccountType = "EOS_EExternalAccountType"
-ExternalCredentialType = "EOS_EExternalCredentialType"
-OnlinePlatformType = { type = "EOS_OnlinePlatformType", defines = "EOS_OPT_" }
-LoginStatus = "EOS_ELoginStatus"
-AttributeType = "EOS_EAttributeType"
-AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType"
-AntiCheatCommonGameRoundCompetitionType = "EOS_EAntiCheatCommonGameRoundCompetitionType"
-AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform"
-AntiCheatCommonClientAction = "EOS_EAntiCheatCommonClientAction"
-AntiCheatCommonClientActionReason = "EOS_EAntiCheatCommonClientActionReason"
-AntiCheatCommonClientAuthStatus = "EOS_EAntiCheatCommonClientAuthStatus"
-AntiCheatCommonClientSystemConfig = "EOS_EAntiCheatCommonClientSystemConfig"
-AntiCheatCommonClientFlags = "EOS_EAntiCheatCommonClientFlags"
-AntiCheatCommonClientInput = "EOS_EAntiCheatCommonClientInput"
-AntiCheatCommonEventType = "EOS_EAntiCheatCommonEventType"
-AntiCheatCommonEventParamType = "EOS_EAntiCheatCommonEventParamType"
-AntiCheatCommonPlayerMovementState = "EOS_EAntiCheatCommonPlayerMovementState"
-AntiCheatCommonPlayerTakeDamageSource = "EOS_EAntiCheatCommonPlayerTakeDamageSource"
-AntiCheatCommonPlayerTakeDamageType = "EOS_EAntiCheatCommonPlayerTakeDamageType"
-AntiCheatCommonPlayerTakeDamageResult = "EOS_EAntiCheatCommonPlayerTakeDamageResult"
-AntiCheatClientMode = "EOS_EAntiCheatClientMode"
+enums = [
+  { type = "EOS_EResult", join = true },
+  "EOS_EExternalAccountType",
+  "EOS_EExternalCredentialType",
+  { type = "EOS_OnlinePlatformType", defines = "EOS_OPT_" },
+  "EOS_ELoginStatus",
+  "EOS_EAttributeType",
+  "EOS_EAntiCheatCommonClientType",
+  "EOS_EAntiCheatCommonGameRoundCompetitionType",
+  "EOS_EAntiCheatCommonClientPlatform",
+  "EOS_EAntiCheatCommonClientAction",
+  "EOS_EAntiCheatCommonClientActionReason",
+  "EOS_EAntiCheatCommonClientAuthStatus",
+  "EOS_EAntiCheatCommonClientSystemConfig",
+  "EOS_EAntiCheatCommonClientFlags",
+  "EOS_EAntiCheatCommonClientInput",
+  "EOS_EAntiCheatCommonEventType",
+  "EOS_EAntiCheatCommonEventParamType",
+  "EOS_EAntiCheatCommonPlayerMovementState",
+  "EOS_EAntiCheatCommonPlayerTakeDamageSource",
+  "EOS_EAntiCheatCommonPlayerTakeDamageType",
+  "EOS_EAntiCheatCommonPlayerTakeDamageResult",
+  "EOS_EAntiCheatClientMode",
+]

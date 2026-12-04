@@ -8,7 +8,7 @@ GDScript: `EOS.AntiCheatClient`. C#: `EOSG.AntiCheatClient`. Generated from `scr
 
 ## Enums
 
-### ViolationType
+### AntiCheatClientViolationType
 
 SDK: [EOS_EAntiCheatClientViolationType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-client-violation-type)
 
@@ -31,7 +31,7 @@ SDK: [EOS_EAntiCheatClientViolationType](https://dev.epicgames.com/docs/api-ref/
 | `VirtualMachineNotAllowed` | 14 |
 | `ForbiddenSystemConfiguration` | 15 |
 
-### PersistentSetting
+### AntiCheatClientPersistentSetting
 
 SDK: [EOS_EAntiCheatClientPersistentSetting](https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-client-persistent-setting)
 
@@ -40,7 +40,7 @@ SDK: [EOS_EAntiCheatClientPersistentSetting](https://dev.epicgames.com/docs/api-
 | `Invalid` | 0 |
 | `StrictInjectionPolicy` | 1 |
 
-### SystemRequirementStatus
+### AntiCheatClientSystemRequirementStatus
 
 SDK: [EOS_EAntiCheatClientSystemRequirementStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-e-anti-cheat-client-system-requirement-status)
 
@@ -263,7 +263,7 @@ Options: `SetPersistentSettingOptions` ([EOS_AntiCheatClient_SetPersistentSettin
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `setting` | PersistentSetting |  |
+| `setting` | AntiCheatClientPersistentSetting |  |
 | `value` | Variant |  |
 
 ### unprotect_message

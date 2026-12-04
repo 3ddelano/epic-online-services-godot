@@ -35,5 +35,9 @@ def epic_slug(name):
     return "-".join(w for w in words if w)
 
 
+def enum_name(c_type):
+    return re.sub(r"^(?:[A-Za-z0-9]+_)?E(?=[A-Z])", "", c_type.removeprefix("EOS_"))
+
+
 def lower_first(name):
     return name[:1].lower() + name[1:]
