@@ -205,6 +205,7 @@ class Output:
     converter: str | None = None
     length_type: str = "int32_t"
     api_version: str | None = None
+    retry: bool = False
 
 
 @dataclass(frozen=True)
@@ -348,6 +349,12 @@ def _unmapped_enum(sdk, c_type):
 
 
 def _buffer_length(sdk, prefix, declaration, name, given, where):
+    if isinstance(given, int) and not isinstance(given, bool):
+        if given <= 0:
+            raise SpecError(f"{where}: buffer_length must be a positive starting size or the name of a size define")
+        return given
+    if given is not None and not isinstance(given, str):
+        raise SpecError(f"{where}: buffer_length must be a positive starting size or the name of a size define")
     if given:
         sdk.define(given)
         return given
@@ -359,6 +366,10 @@ def _buffer_length(sdk, prefix, declaration, name, given, where):
     if fallback in sdk.defines:
         return fallback
     raise SpecError(f"{where}: the SDK names no buffer size define for {declaration.name}, add buffer_length")
+
+
+def _buffer_output(var, key, length, length_type):
+    return Output(None, var, key, c_type=str(length), length_type=length_type, retry=isinstance(length, int))
 
 
 def _take(table, where, required=(), optional=()):
@@ -894,7 +905,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         kind = "buffer"
         key = key or _buffer_key(name, params[2])
         buffer_length = _buffer_length(sdk, owner.eos_prefix, declaration, name, buffer_length, where)
-        out = Output(None, lower_first(params[2].name), key, c_type=buffer_length, length_type=params[3].type[:-1])
+        out = _buffer_output(lower_first(params[2].name), key, buffer_length, params[3].type[:-1])
     elif declaration.result == "EOS_EResult" and len(params) == 3 and wrapper_class(sdk, params[2].type[:-1]):
         kind = "handle"
         out = _handle_output(sdk, snake_name, params[2].type[:-1], lower_first(params[2].name), key)
@@ -1073,7 +1084,7 @@ def _args_function(sdk, owner, declaration, name, table, where, enums):
     if buffer and declaration.result == "EOS_EResult":
         key = key or (None if unwrap else _buffer_key(name, buffer))
         buffer_length = _buffer_length(sdk, owner.eos_prefix, declaration, name, buffer_length, where)
-        kind, out = "buffer", Output(None, lower_first(buffer.name), key or "", c_type=buffer_length, length_type=length_type)
+        kind, out = "buffer", _buffer_output(lower_first(buffer.name), key or "", buffer_length, length_type)
     elif buffer:
         raise SpecError(f"{where}: a string buffer needs an EOS_EResult return")
     elif out_id and declaration.result == "EOS_EResult":

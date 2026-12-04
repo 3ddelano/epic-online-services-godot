@@ -4,6 +4,7 @@ IEOS_BIND_METHOD(widgets_interface_add_notify_widget_deleted);
 IEOS_BIND_METHOD(widgets_interface_copy_widget_by_index);
 IEOS_BIND_METHOD(widgets_interface_copy_widget_details_handle);
 IEOS_BIND_METHOD(widgets_interface_create_widget);
+IEOS_BIND_METHOD(widgets_interface_get_room_name);
 IEOS_BIND_METHOD(widgets_interface_get_secret);
 IEOS_BIND_METHOD(widgets_interface_get_widget_count);
 IEOS_BIND_METHOD(widgets_interface_get_widget_name);

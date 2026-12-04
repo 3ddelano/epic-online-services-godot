@@ -5,7 +5,6 @@
   {"binding": "anticheat_client_interface_get_persistent_setting", "path": ["AntiCheatClient", "AntiCheatClientInterface", "get_persistent_setting"], "options": ["AntiCheatClient", "GetPersistentSettingOptions"], "args": [], "expected": {"dict": "InvalidState"}},
   {"binding": "anticheat_client_interface_get_system_requirement_status", "path": ["AntiCheatClient", "AntiCheatClientInterface", "get_system_requirement_status"], "options": ["AntiCheatClient", "GetSystemRequirementStatusOptions"], "args": [], "expected": {"dict": "InvalidState"}},
   {"binding": "is_operation_complete", "path": ["is_operation_complete"], "args": ["int"], "expected": {"bool": true}},
-  {"binding": "lobby_interface_get_rtc_room_name", "path": ["Lobby", "LobbyInterface", "get_rtc_room_name"], "options": ["Lobby", "GetRtcRoomNameOptions"], "args": [], "expected": {"dict": "InvalidState"}},
   {"binding": "platform_interface_create", "skip": "creates the platform this test runs without"},
   {"binding": "platform_interface_get_notification_ids", "path": ["Platform", "PlatformInterface", "get_notification_ids"], "args": [], "expected": {"type": "Dictionary"}},
   {"binding": "platform_interface_initialize", "skip": "initializes the SDK, which the sample does once per process"},

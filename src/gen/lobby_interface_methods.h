@@ -18,6 +18,7 @@ Ref<EOSGRequest> lobby_interface_destroy_lobby(Ref<RefCounted> options);
 Dictionary lobby_interface_get_connect_string(Ref<RefCounted> options);
 int lobby_interface_get_invite_count(Ref<RefCounted> options);
 Dictionary lobby_interface_get_invite_id_by_index(Ref<RefCounted> options);
+Dictionary lobby_interface_get_rtc_room_name(Ref<RefCounted> options);
 Ref<EOSGRequest> lobby_interface_hard_mute_member(Ref<RefCounted> options);
 Dictionary lobby_interface_is_rtc_room_connected(Ref<RefCounted> options);
 Ref<EOSGRequest> lobby_interface_join_lobby(Ref<RefCounted> options);

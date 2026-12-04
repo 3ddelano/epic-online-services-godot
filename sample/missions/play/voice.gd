@@ -101,7 +101,7 @@ func _create() -> void:
 	opts.presence_enabled = false
 	opts.enable_rtc_room = true
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.create_lobby(opts), "create_lobby").completed
-	var room_opts := EOS.Lobby.GetRtcRoomNameOptions.new()
+	var room_opts := EOS.Lobby.GetRTCRoomNameOptions.new()
 	room_opts.lobby_id = ret.get("lobby_id", "")
 	var room_ret := EOS.Lobby.LobbyInterface.get_rtc_room_name(room_opts)
 	#endregion
@@ -127,7 +127,7 @@ func _use_room(room_ret: Dictionary) -> void:
 func _on_room_connection(data: Dictionary) -> void:
 	if data.lobby_id != _lobby_id or not data.is_connected:
 		return
-	var room_opts := EOS.Lobby.GetRtcRoomNameOptions.new()
+	var room_opts := EOS.Lobby.GetRTCRoomNameOptions.new()
 	room_opts.lobby_id = _lobby_id
 	_use_room(EOS.Lobby.LobbyInterface.get_rtc_room_name(room_opts))
 
@@ -211,7 +211,7 @@ func _join() -> void:
 	opts.lobby_details = EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(copy_opts).lobby_details
 	opts.presence_enabled = false
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.join_lobby(opts), "join_lobby").completed
-	var room_opts := EOS.Lobby.GetRtcRoomNameOptions.new()
+	var room_opts := EOS.Lobby.GetRTCRoomNameOptions.new()
 	room_opts.lobby_id = ret.get("lobby_id", "")
 	var room_ret := EOS.Lobby.LobbyInterface.get_rtc_room_name(room_opts)
 	#endregion

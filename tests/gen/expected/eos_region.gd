@@ -46,6 +46,14 @@ class Widgets:
 		## Array of String
 		var shared_with: Array
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-room-name-options]EOS_Widgets_GetRoomNameOptions[/url].
+	class GetRoomNameOptions extends BaseClass:
+		func _init():
+			super._init("GetRoomNameOptions")
+
+		var local_user_id = EOSGRuntime.local_product_user_id
+		var room_id: String
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-secret-options]EOS_Widgets_GetSecretOptions[/url].
 	class GetSecretOptions extends BaseClass:
 		func _init():
@@ -117,6 +125,10 @@ class Widgets:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-create-widget]EOS_Widgets_CreateWidget[/url].
 		static func create_widget(options: CreateWidgetOptions) -> EOSGRequest:
 			return IEOS.widgets_interface_create_widget(options)
+
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-room-name]EOS_Widgets_GetRoomName[/url].
+		static func get_room_name(options: GetRoomNameOptions) -> Dictionary:
+			return IEOS.widgets_interface_get_room_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-secret]EOS_Widgets_GetSecret[/url].
 		static func get_secret(options: GetSecretOptions = GetSecretOptions.new()) -> Dictionary:

@@ -249,6 +249,7 @@ A few Lobby and Sessions functions, their Options classes and two `EOSGTransacti
 | `EOS.Lobby.CopyLobbyDetailsByInviteIdOptions` | `EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions` |
 | `EOS.Lobby.CopyLobbyDetailsByUiEventIdOptions` | `EOS.Lobby.CopyLobbyDetailsHandleByUiEventIdOptions` |
 | `EOS.Lobby.IsRtcRoomConnectedOptions` | `EOS.Lobby.IsRTCRoomConnectedOptions` |
+| `EOS.Lobby.GetRtcRoomNameOptions` | `EOS.Lobby.GetRTCRoomNameOptions` |
 | `EOS.Sessions.SessionsInterface.copy_active_session_details()` | `EOS.Sessions.SessionsInterface.copy_active_session_handle()` |
 | `EOS.Sessions.SessionsInterface.copy_session_details_by_invite_id()` | `EOS.Sessions.SessionsInterface.copy_session_handle_by_invite_id()` |
 | `EOS.Sessions.SessionsInterface.copy_session_details_by_ui_event_id()` | `EOS.Sessions.SessionsInterface.copy_session_handle_by_ui_event_id()` |
@@ -263,6 +264,7 @@ A few Lobby and Sessions functions, their Options classes and two `EOSGTransacti
 | C#: `EOSG.Lobby.CopyLobbyDetailsOptions`, `CopyLobbyDetailsByInviteIdOptions`, `CopyLobbyDetailsByUiEventIdOptions` | `CopyLobbyDetailsHandleOptions`, `CopyLobbyDetailsHandleByInviteIdOptions`, `CopyLobbyDetailsHandleByUiEventIdOptions` |
 | C#: `EOSG.Lobby.CopyLobbyDetailsResult`, `CopyLobbyDetailsByInviteIdResult`, `CopyLobbyDetailsByUiEventIdResult` | `CopyLobbyDetailsHandleResult`, `CopyLobbyDetailsHandleByInviteIdResult`, `CopyLobbyDetailsHandleByUiEventIdResult` |
 | C#: `EOSG.Lobby.IsRtcRoomConnectedOptions` | `EOSG.Lobby.IsRTCRoomConnectedOptions` |
+| C#: `EOSG.Lobby.GetRtcRoomNameOptions` | `EOSG.Lobby.GetRTCRoomNameOptions` |
 | C#: `EOSG.Sessions.SessionsInterface.CopyActiveSessionDetails()`, `CopySessionDetailsByInviteId()`, `CopySessionDetailsByUiEventId()`, `CopySessionDetailsForPresence()` | `CopyActiveSessionHandle()`, `CopySessionHandleByInviteId()`, `CopySessionHandleByUiEventId()`, `CopySessionHandleForPresence()` |
 | C#: `EOSG.Sessions.CopyActiveSessionDetailsOptions`, `CopySessionDetailsByInviteIdOptions`, `CopySessionDetailsByUiEventIdOptions`, `CopySessionDetailsForPresenceOptions` | `CopyActiveSessionHandleOptions`, `CopySessionHandleByInviteIdOptions`, `CopySessionHandleByUiEventIdOptions`, `CopySessionHandleForPresenceOptions` |
 | C#: `EOSG.Sessions.CopyActiveSessionDetailsResult`, `CopySessionDetailsByInviteIdResult`, `CopySessionDetailsByUiEventIdResult`, `CopySessionDetailsForPresenceResult` | `CopyActiveSessionHandleResult`, `CopySessionHandleByInviteIdResult`, `CopySessionHandleByUiEventIdResult`, `CopySessionHandleForPresenceResult` |

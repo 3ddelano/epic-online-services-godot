@@ -69,9 +69,6 @@
     "*************************************** * EOSGPacketPeerMediator * Author: Dallin Lovin aka LowFire ***************************************",
     "*************************************** * get_packet_count_from_remote_user * Parameters: * remote_user - The user to count packets for. * socket_id - The socket to count packets for. * Description: Counts the number of packets from the given remote user and for * the given socket. Returns the packet count. ***************************************"
   ],
-  "src/lobby_interface.cpp": [
-    "EOS does not define a max RTC room name length; retry with the required size on EOS_LimitExceeded"
-  ],
   "tests/check_inferred_declarations.py": [
     "# Godot 4.2 initially compiles autoloads before discovering global script",
     "# classes. Let the editor build its class cache before checking diagnostics."

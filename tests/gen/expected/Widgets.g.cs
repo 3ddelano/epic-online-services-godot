@@ -106,6 +106,20 @@ public static partial class Widgets
         public long RevisionCount => GetLong("revision_count");
     }
 
+    public sealed class GetRoomNameOptions : Options
+    {
+        public GetRoomNameOptions() : base("Widgets", "GetRoomNameOptions") { }
+        internal GetRoomNameOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string RoomId { get => GetString("room_id"); set => Set("room_id", value); }
+    }
+
+    public sealed class GetRoomNameResult : Data
+    {
+        public GetRoomNameResult(GDictionary raw) : base(raw) { }
+        public string RoomName => GetString("room_name");
+    }
+
     public sealed class GetSecretOptions : Options
     {
         public GetSecretOptions() : base("Widgets", "GetSecretOptions") { }
@@ -147,6 +161,7 @@ public static partial class Widgets
         public static CopyWidgetByIndexResult CopyWidgetByIndex(CopyWidgetByIndexOptions options) => new CopyWidgetByIndexResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_widget_by_index", options.Native).AsGodotDictionary());
         public static CopyWidgetDetailsHandleResult CopyWidgetDetailsHandle(CopyWidgetDetailsHandleOptions options) => new CopyWidgetDetailsHandleResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_widget_details_handle", options.Native).AsGodotDictionary());
         public static Request<CreateWidgetResult> CreateWidget(CreateWidgetOptions options) => new Request<CreateWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "create_widget", options.Native), d => new CreateWidgetResult(d));
+        public static GetRoomNameResult GetRoomName(GetRoomNameOptions options) => new GetRoomNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_room_name", options.Native).AsGodotDictionary());
         public static GetSecretResult GetSecret(GetSecretOptions? options = null) => new GetSecretResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_secret", (options ?? new GetSecretOptions()).Native).AsGodotDictionary());
         public static long GetWidgetCount(GetWidgetCountOptions options) => Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_count", options.Native).AsInt64();
         public static GetWidgetNameResult GetWidgetName(GetWidgetNameOptions options) => new GetWidgetNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_name", options.Native).AsGodotDictionary());

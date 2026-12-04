@@ -106,6 +106,18 @@ class SpecErrorTest(unittest.TestCase):
         function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "GetWidgetName")
         self.assertEqual((function.out.c_type, function.out.key), ("EOS_WIDGETS_WIDGETNAME_MAX_LENGTH", "widget_name"))
 
+    def test_buffer_length_number_starts_a_buffer_that_grows(self):
+        function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "GetRoomName")
+        self.assertEqual((function.out.c_type, function.out.retry, function.out.key, function.out.length_type), ("64", True, "room_name", "uint32_t"))
+        function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "GetSecret")
+        self.assertFalse(function.out.retry)
+
+    def test_buffer_length_must_be_a_positive_size_or_a_define(self):
+        for value in ("0", "true", "1.5"):
+            with self.subTest(value=value):
+                self.assertSpecError("GetRoomName = { buffer_length = 64 }", f"GetRoomName = {{ buffer_length = {value} }}",
+                                     "buffer_length must be a positive starting size")
+
     def test_copy_key_comes_from_the_out_parameter(self):
         function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "CopyWidgetByIndex")
         self.assertEqual(function.out.key, "widget_info")

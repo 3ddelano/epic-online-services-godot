@@ -4194,6 +4194,22 @@
    "args": []
   },
   {
+   "binding": "lobby_interface_get_rtc_room_name",
+   "path": [
+    "Lobby",
+    "LobbyInterface",
+    "get_rtc_room_name"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Lobby",
+    "GetRTCRoomNameOptions"
+   ],
+   "args": []
+  },
+  {
    "binding": "lobby_interface_hard_mute_member",
    "path": [
     "Lobby",

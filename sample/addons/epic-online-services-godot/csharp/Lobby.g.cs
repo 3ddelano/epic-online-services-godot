@@ -346,6 +346,20 @@ public static partial class Lobby
         public string InviteId => GetString("invite_id");
     }
 
+    public sealed class GetRTCRoomNameOptions : Options
+    {
+        public GetRTCRoomNameOptions() : base("Lobby", "GetRTCRoomNameOptions") { }
+        internal GetRTCRoomNameOptions(GodotObject native) : base(native) { }
+        public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
+    }
+
+    public sealed class GetRtcRoomNameResult : Data
+    {
+        public GetRtcRoomNameResult(GDictionary raw) : base(raw) { }
+        public string RtcRoomName => GetString("rtc_room_name");
+    }
+
     public sealed class HardMuteMemberOptions : Options
     {
         public HardMuteMemberOptions() : base("Lobby", "HardMuteMemberOptions") { }
@@ -599,6 +613,7 @@ public static partial class Lobby
         public static GetConnectStringResult GetConnectString(GetConnectStringOptions options) => new GetConnectStringResult(Native.CallStatic("Lobby", "LobbyInterface", "get_connect_string", options.Native).AsGodotDictionary());
         public static long GetInviteCount(GetInviteCountOptions options) => Native.CallStatic("Lobby", "LobbyInterface", "get_invite_count", options.Native).AsInt64();
         public static GetInviteIdByIndexResult GetInviteIdByIndex(GetInviteIdByIndexOptions options) => new GetInviteIdByIndexResult(Native.CallStatic("Lobby", "LobbyInterface", "get_invite_id_by_index", options.Native).AsGodotDictionary());
+        public static GetRtcRoomNameResult GetRtcRoomName(GetRTCRoomNameOptions options) => new GetRtcRoomNameResult(Native.CallStatic("Lobby", "LobbyInterface", "get_rtc_room_name", options.Native).AsGodotDictionary());
         public static Request<HardMuteMemberResult> HardMuteMember(HardMuteMemberOptions options) => new Request<HardMuteMemberResult>(Native.CallStatic("Lobby", "LobbyInterface", "hard_mute_member", options.Native), d => new HardMuteMemberResult(d));
         public static IsRtcRoomConnectedResult IsRtcRoomConnected(IsRTCRoomConnectedOptions options) => new IsRtcRoomConnectedResult(Native.CallStatic("Lobby", "LobbyInterface", "is_rtc_room_connected", options.Native).AsGodotDictionary());
         public static Request<JoinLobbyResult> JoinLobby(JoinLobbyOptions options) => new Request<JoinLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_lobby", options.Native), d => new JoinLobbyResult(d));

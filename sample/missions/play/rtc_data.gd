@@ -167,7 +167,7 @@ func _join() -> void:
 
 func _listen() -> void:
 	#region listen
-	var room_opts := EOS.Lobby.GetRtcRoomNameOptions.new()
+	var room_opts := EOS.Lobby.GetRTCRoomNameOptions.new()
 	room_opts.lobby_id = _lobby_id
 	var room_ret := EOS.Lobby.LobbyInterface.get_rtc_room_name(room_opts)
 	var notify_opts := EOS.RTCData.AddNotifyDataReceivedOptions.new()

@@ -363,6 +363,32 @@ Dictionary IEOS::lobby_interface_get_invite_id_by_index(Ref<RefCounted> p_option
     return ret;
 }
 
+Dictionary IEOS::lobby_interface_get_rtc_room_name(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
+    CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
+
+    EOS_Lobby_GetRTCRoomNameOptions options;
+    memset(&options, 0, sizeof(options));
+    options.ApiVersion = EOS_LOBBY_GETRTCROOMNAME_API_LATEST;
+    options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
+    options.LobbyId = lobby_id.get_data();
+
+    uint32_t outBufferLength = 256;
+    LocalVector<char> outBuffer;
+    outBuffer.resize(outBufferLength);
+    EOS_EResult res = EOS_Lobby_GetRTCRoomName(s_lobbyInterface, &options, outBuffer.ptr(), &outBufferLength);
+    if (res == EOS_EResult::EOS_LimitExceeded) {
+        outBuffer.resize(outBufferLength);
+        res = EOS_Lobby_GetRTCRoomName(s_lobbyInterface, &options, outBuffer.ptr(), &outBufferLength);
+    }
+
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(res);
+    ret["rtc_room_name"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outBuffer.ptr()) : String();
+    return ret;
+}
+
 Ref<EOSGRequest> IEOS::lobby_interface_hard_mute_member(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));

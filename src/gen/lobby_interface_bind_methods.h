@@ -18,6 +18,7 @@ IEOS_BIND_METHOD(lobby_interface_destroy_lobby);
 IEOS_BIND_METHOD(lobby_interface_get_connect_string);
 IEOS_BIND_METHOD(lobby_interface_get_invite_count);
 IEOS_BIND_METHOD(lobby_interface_get_invite_id_by_index);
+IEOS_BIND_METHOD(lobby_interface_get_rtc_room_name);
 IEOS_BIND_METHOD(lobby_interface_hard_mute_member);
 IEOS_BIND_METHOD(lobby_interface_is_rtc_room_connected);
 IEOS_BIND_METHOD(lobby_interface_join_lobby);

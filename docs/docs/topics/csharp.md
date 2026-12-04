@@ -45,7 +45,7 @@ Lobby.LobbyInterface.LobbyUpdateReceived += info => GD.Print(info.LobbyId);
 
 ## Calls without a typed wrapper
 
-A few hand-written bindings take generic `EOSG.Options`, indexed by the GDScript field names: `EOSG.Platform.PlatformInterface.Create`, the file transfers of `PlayerDataStorage` and `TitleStorage`, and `Lobby.LobbyInterface.GetRtcRoomName`. File transfers return a `FileTransferRequest` with `OnReadFileData`, `OnWriteFileData` and `OnFileTransferProgress`.
+A few hand-written bindings take generic `EOSG.Options`, indexed by the GDScript field names: `EOSG.Platform.PlatformInterface.Create` and the file transfers of `PlayerDataStorage` and `TitleStorage`. File transfers return a `FileTransferRequest` with `OnReadFileData`, `OnWriteFileData` and `OnFileTransferProgress`.
 
 ```csharp
 var read = PlayerDataStorage.NewReadFileOptions();

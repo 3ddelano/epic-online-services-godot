@@ -575,7 +575,7 @@ func _subscribe_rtc_events():
 	
 	var did_update = false
 
-	var opts = EOS.Lobby.GetRtcRoomNameOptions.new()
+	var opts = EOS.Lobby.GetRTCRoomNameOptions.new()
 	opts.lobby_id = lobby_id
 	var ret = EOS.Lobby.LobbyInterface.get_rtc_room_name(opts)
 	if not EOS.is_success(ret):
