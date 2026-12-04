@@ -1,0 +1,78 @@
+{
+ "cases": [
+  {
+   "case": "HGadget.build",
+   "class": "HGadget",
+   "method": "build",
+   "args": [
+    "EOS.Widgets.CreateWidgetOptions"
+   ],
+   "returns": "EOS.Result",
+   "script": "res://addons/epic-online-services-godot/heos/hgadget.gd",
+   "static": true
+  },
+  {
+   "case": "HGadget.find_async",
+   "class": "HGadget",
+   "method": "find_async",
+   "args": [],
+   "returns": "Array[HGadget]",
+   "script": "res://addons/epic-online-services-godot/heos/hgadget.gd",
+   "init": [
+    "String"
+   ]
+  },
+  {
+   "case": "HGadget.spin",
+   "class": "HGadget",
+   "method": "spin",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hgadget.gd",
+   "init": [
+    "String"
+   ]
+  },
+  {
+   "case": "HGadget.twirl",
+   "class": "HGadget",
+   "method": "twirl",
+   "args": [],
+   "returns": "bool",
+   "script": "res://addons/epic-online-services-godot/heos/hgadget.gd",
+   "init": [
+    "String"
+   ],
+   "deprecated": true
+  },
+  {
+   "case": "HWidgets.create",
+   "class": "HWidgets",
+   "method": "create",
+   "args": [
+    "Variant"
+   ],
+   "returns": "void",
+   "autoload": true,
+   "static": true
+  },
+  {
+   "case": "HWidgets.make_async",
+   "class": "HWidgets",
+   "method": "make_async",
+   "args": [
+    "Dictionary"
+   ],
+   "returns": "HGadget",
+   "autoload": true
+  },
+  {
+   "case": "HWidgets.undocumented",
+   "class": "HWidgets",
+   "method": "undocumented",
+   "args": [],
+   "returns": "Variant",
+   "autoload": true
+  }
+ ]
+}

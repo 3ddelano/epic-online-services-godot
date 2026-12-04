@@ -17,6 +17,7 @@ import render_cs_heos
 import render_docs
 import render_gd
 import render_heos
+import render_heos_tests
 import render_tests
 import sdk as eos_sdk
 
@@ -61,6 +62,8 @@ def _outputs(sdk, spec=SPEC):
     files["Enums.g.cs"] = render_cs.render_enums(top_enums)
     files["enums.md"] = render_docs.render_shared(shared)
     files.update(_heos_outputs())
+    autoloads = render_heos.read_autoloads((HEOS / "plugin.gd").read_text(encoding="utf-8"))
+    files["heos_smoke_cases.json"] = render_heos_tests.render(_heos_sources(), autoloads)
     files.update(_heos_cs_outputs([iface, free], top_enums))
     return files
 
