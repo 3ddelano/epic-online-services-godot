@@ -1,5 +1,5 @@
 name = "Friends"
-enums = { FriendsStatus = "EOS_EFriendsStatus" }
+enums = ["EOS_EFriendsStatus"]
 
 [functions]
 AddNotifyFriendsUpdate = { platform = true, signal = "friends_interface_friends_update_callback" }

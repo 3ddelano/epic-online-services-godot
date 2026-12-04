@@ -1,7 +1,7 @@
 name = "AntiCheatClient"
 prefix = "anticheat_client"
 manual = ["GetPersistentSetting", "GetSystemRequirementStatus"]
-enums = { ViolationType = "EOS_EAntiCheatClientViolationType", PersistentSetting = "EOS_EAntiCheatClientPersistentSetting", SystemRequirementStatus = "EOS_EAntiCheatClientSystemRequirementStatus" }
+enums = ["EOS_EAntiCheatClientViolationType", "EOS_EAntiCheatClientPersistentSetting", "EOS_EAntiCheatClientSystemRequirementStatus"]
 shared_enums = { AntiCheatCommonClientAuthStatus = "EOS_EAntiCheatCommonClientAuthStatus", AntiCheatCommonClientActionReason = "EOS_EAntiCheatCommonClientActionReason", AntiCheatCommonClientAction = "EOS_EAntiCheatCommonClientAction", AntiCheatClientMode = "EOS_EAntiCheatClientMode", AntiCheatCommonClientPlatform = "EOS_EAntiCheatCommonClientPlatform", AntiCheatCommonClientType = "EOS_EAntiCheatCommonClientType", AntiCheatCommonClientSystemConfig = "EOS_EAntiCheatCommonClientSystemConfig" }
 
 [functions]

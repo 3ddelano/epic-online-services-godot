@@ -1,12 +1,10 @@
 name = "Gadgets"
 header = "eos_gadgets.h"
+enums = ["EOS_EGadgetLevel"]
 
 [constants]
 VENDOR = "EOS_GADGETS_VENDOR"
 MAJOR = "EOS_GADGETS_MAJOR"
-
-[enums]
-GadgetLevel = "EOS_EGadgetLevel"
 
 [functions]
 GetVendor = {}

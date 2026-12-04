@@ -1,13 +1,14 @@
 name = "Sessions"
 prefix = "sessions"
 
+enums = [
+  "EOS_EOnlineSessionPermissionLevel",
+  "EOS_EOnlineSessionState",
+  "EOS_ESessionAttributeAdvertisementType",
+]
+
 [shared_enums]
 ComparisonOp = "EOS_EOnlineComparisonOp"
-
-[enums]
-OnlineSessionPermissionLevel = "EOS_EOnlineSessionPermissionLevel"
-OnlineSessionState = "EOS_EOnlineSessionState"
-SessionAttributeAdvertisementType = "EOS_ESessionAttributeAdvertisementType"
 
 [functions]
 AddNotifySessionInviteReceived = { platform = true, signal = "sessions_interface_session_invite_received_callback" }

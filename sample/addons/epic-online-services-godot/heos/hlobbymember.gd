@@ -105,14 +105,14 @@ func toggle_mute_member_async() -> bool:
 		
 		var opts: EOS.RTCAudio.UpdateSendingOptions = EOS.RTCAudio.UpdateSendingOptions.new()
 		opts.room_name = lobby.rtc_room_name
-		opts.audio_status = EOS.RTCAudio.AudioStatus.Enabled if _is_muted else EOS.RTCAudio.AudioStatus.Disabled
+		opts.audio_status = EOS.RTCAudio.RTCAudioStatus.Enabled if _is_muted else EOS.RTCAudio.RTCAudioStatus.Disabled
 		
 		var ret = await EOS.RTCAudio.RTCAudioInterface.update_sending(opts).completed
 		if not EOS.is_success(ret):
 			_log.error("Failed to update audio sending: result_code=%s" % EOS.result_str(ret))
 			return false
 		
-		var did_update = HLog._check_diff_and_set_dict(rtc_state, "is_audio_output_disabled", ret.audio_status == EOS.RTCAudio.AudioStatus.Disabled, "member:" + product_user_id)
+		var did_update = HLog._check_diff_and_set_dict(rtc_state, "is_audio_output_disabled", ret.audio_status == EOS.RTCAudio.RTCAudioStatus.Disabled, "member:" + product_user_id)
 		if did_update:
 			rtc_state_updated.emit()
 			lobby.lobby_updated.emit()

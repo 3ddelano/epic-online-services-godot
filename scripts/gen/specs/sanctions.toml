@@ -1,5 +1,5 @@
 name = "Sanctions"
-enums = { AppealReason = "EOS_ESanctionAppealReason" }
+enums = ["EOS_ESanctionAppealReason"]
 
 [functions]
 CopyPlayerSanctionByIndex = { local_user_defaults = ["TargetUserId"], key = "sanction" }

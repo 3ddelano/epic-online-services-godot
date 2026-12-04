@@ -8,7 +8,7 @@ GDScript: `EOS.RTCData`. C#: `EOSG.RTCData`. Generated from `scripts/gen/specs`.
 
 ## Enums
 
-### DataStatus
+### RTCDataStatus
 
 SDK: [EOS_ERTCDataStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-data-status)
 

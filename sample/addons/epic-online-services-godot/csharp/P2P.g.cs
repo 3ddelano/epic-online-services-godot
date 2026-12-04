@@ -38,7 +38,7 @@ public static partial class P2P
         Strict = 3,
     }
 
-    public enum NetworkType : long
+    public enum NetworkConnectionType : long
     {
         NoConnection = 0,
         DirectConnection = 1,

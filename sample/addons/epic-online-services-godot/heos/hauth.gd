@@ -84,8 +84,8 @@ var auto_link_account: bool = true
 var auto_connect_account: bool = true
 
 ## Default scope flags used when logging in with Epic Account Services[br]
-## Flags from [enum EOS.Auth.ScopeFlags]
-var auth_login_scope_flags: int = EOS.Auth.ScopeFlags.BasicProfile | EOS.Auth.ScopeFlags.Presence | EOS.Auth.ScopeFlags.FriendsList
+## Flags from [enum EOS.Auth.AuthScopeFlags]
+var auth_login_scope_flags: int = EOS.Auth.AuthScopeFlags.BasicProfile | EOS.Auth.AuthScopeFlags.Presence | EOS.Auth.AuthScopeFlags.FriendsList
 
 ## Default login flags used when logging in with Epic Account Services.[br]
 ## Flags from [enum EOS.Auth.LoginFlags]

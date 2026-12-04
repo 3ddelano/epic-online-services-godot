@@ -8,6 +8,25 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### Interface enums keep their SDK name
+
+Generated interface enums are named after their SDK enum without `EOS_E`, so a few that had dropped part of it are renamed. Their members and values are unchanged. Enums the SDK declares inside an interface namespace keep the name after it (`EOS_UI_EKeyCombination` is `EOS.UI.KeyCombination`, `EOS_Presence_EStatus` is `EOS.Presence.Status`). C# uses the same names under `EOSG` (`EOSG.Auth.AuthScopeFlags`).
+
+| Before | After |
+| --- | --- |
+| `EOS.AntiCheatClient.PersistentSetting` | `EOS.AntiCheatClient.AntiCheatClientPersistentSetting` |
+| `EOS.AntiCheatClient.SystemRequirementStatus` | `EOS.AntiCheatClient.AntiCheatClientSystemRequirementStatus` |
+| `EOS.AntiCheatClient.ViolationType` | `EOS.AntiCheatClient.AntiCheatClientViolationType` |
+| `EOS.Auth.ScopeFlags` | `EOS.Auth.AuthScopeFlags` |
+| `EOS.Ecom.ItemType` | `EOS.Ecom.EcomItemType` |
+| `EOS.P2P.NetworkType` | `EOS.P2P.NetworkConnectionType` |
+| `EOS.RTC.ParticipantStatus` | `EOS.RTC.RTCParticipantStatus` |
+| `EOS.RTCAudio.AudioStatus` | `EOS.RTCAudio.RTCAudioStatus` |
+| `EOS.RTCAudio.AudioInputStatus` | `EOS.RTCAudio.RTCAudioInputStatus` |
+| `EOS.RTCAudio.AudioOutputStatus` | `EOS.RTCAudio.RTCAudioOutputStatus` |
+| `EOS.RTCData.DataStatus` | `EOS.RTCData.RTCDataStatus` |
+| `EOS.Sanctions.AppealReason` | `EOS.Sanctions.SanctionAppealReason` |
+
 ### Logging and Version are generated like the other interfaces
 
 `EOS.Logging` and `EOS.Version` are generated from the EOS SDK headers. Their functions sit in an `<Interface>Interface` class like every other interface, and the version macros are constants. `HPlatform.set_eos_log_level()` and the `IEOS.logging_interface_callback` signal are unchanged.

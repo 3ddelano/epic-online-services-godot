@@ -8,7 +8,7 @@ namespace EOSG;
 
 public static partial class RTCData
 {
-    public enum DataStatus : long
+    public enum RTCDataStatus : long
     {
         Unsupported = 0,
         Enabled = 1,
@@ -40,7 +40,7 @@ public static partial class RTCData
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
         public string ParticipantId => GetString("participant_id");
-        public RTCData.DataStatus DataStatus => GetEnum<RTCData.DataStatus>("data_status");
+        public RTCData.RTCDataStatus DataStatus => GetEnum<RTCData.RTCDataStatus>("data_status");
     }
 
     public sealed class AddNotifyParticipantUpdatedOptions : Options

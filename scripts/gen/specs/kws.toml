@@ -1,6 +1,6 @@
 name = "KWS"
 handle = "s_kwsInterface"
-enums = { KWSPermissionStatus = "EOS_EKWSPermissionStatus" }
+enums = ["EOS_EKWSPermissionStatus"]
 
 [functions]
 AddNotifyPermissionsUpdateReceived = { platform = true, signal = "kws_interface_permissions_update_received_callback" }

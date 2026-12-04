@@ -1,5 +1,5 @@
 name = "Auth"
-enums = { AuthTokenType = "EOS_EAuthTokenType", LinkAccountFlags = "EOS_ELinkAccountFlags", ScopeFlags = "EOS_EAuthScopeFlags" }
+enums = ["EOS_EAuthTokenType", "EOS_ELinkAccountFlags", "EOS_EAuthScopeFlags"]
 shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", ExternalCredentialType = "EOS_EExternalCredentialType", LoginCredentialType = "EOS_ELoginCredentialType", LoginStatus = "EOS_ELoginStatus" }
 
 [functions]

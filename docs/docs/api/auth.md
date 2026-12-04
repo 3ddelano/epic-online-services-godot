@@ -26,7 +26,7 @@ SDK: [EOS_ELinkAccountFlags](https://dev.epicgames.com/docs/api-ref/enums/eos-e-
 | `NoFlags` | 0 |
 | `NintendoNsaId` | 1 |
 
-### ScopeFlags
+### AuthScopeFlags
 
 SDK: [EOS_EAuthScopeFlags](https://dev.epicgames.com/docs/api-ref/enums/eos-e-auth-scope-flags)
 
@@ -221,7 +221,7 @@ Options: `LoginOptions` ([EOS_Auth_LoginOptions](https://dev.epicgames.com/docs/
 | Field | Type | Notes |
 | --- | --- | --- |
 | `credentials` | Credentials |  |
-| `scope_flags` | ScopeFlags |  |
+| `scope_flags` | AuthScopeFlags |  |
 | `login_flags` | int |  |
 
 Completes with:

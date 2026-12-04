@@ -49,7 +49,7 @@ public static partial class AntiCheatClient
             return new Data(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_system_requirement_status", options.Native).AsGodotDictionary());
         }
 
-        public static Data GetPersistentSetting(PersistentSetting setting)
+        public static Data GetPersistentSetting(AntiCheatClientPersistentSetting setting)
         {
             var options = new Options("AntiCheatClient", "GetPersistentSettingOptions");
             options["setting"] = (long)setting;

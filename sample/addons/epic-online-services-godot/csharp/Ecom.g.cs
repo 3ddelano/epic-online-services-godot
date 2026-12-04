@@ -15,7 +15,7 @@ public static partial class Ecom
         Landscape = 2,
     }
 
-    public enum ItemType : long
+    public enum EcomItemType : long
     {
         Durable = 0,
         Consumable = 1,
@@ -46,7 +46,7 @@ public static partial class Ecom
         public string LongDescriptionText => GetString("long_description_text");
         public string TechnicalDetailsText => GetString("technical_details_text");
         public string DeveloperText => GetString("developer_text");
-        public Ecom.ItemType ItemType => GetEnum<Ecom.ItemType>("item_type");
+        public Ecom.EcomItemType ItemType => GetEnum<Ecom.EcomItemType>("item_type");
         public long EntitlementEndTimestamp => GetLong("entitlement_end_timestamp");
     }
 

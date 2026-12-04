@@ -1,6 +1,6 @@
 name = "RTC"
 handle = "s_rtcInterface"
-enums = { ParticipantStatus = "EOS_ERTCParticipantStatus" }
+enums = ["EOS_ERTCParticipantStatus"]
 
 [functions]
 AddNotifyDisconnected = {}

@@ -1,5 +1,5 @@
 name = "Presence"
-enums = { Status = "EOS_Presence_EStatus" }
+enums = ["EOS_Presence_EStatus"]
 
 [functions]
 AddNotifyOnPresenceChanged = { platform = true, signal = "presence_interface_presence_changed_callback" }

@@ -8,10 +8,10 @@ class GetPersistentSettingOptions extends BaseClass:
 	func _init():
 		super._init("GetPersistentSettingOptions")
 
-	var setting: PersistentSetting
+	var setting: AntiCheatClientPersistentSetting
 
 class AntiCheatClientInterface:
-	## Returns [code]result_code[/code], [code]requirement_status[/code] ([enum SystemRequirementStatus]) and [code]reason[/code]. Ask for one [enum AntiCheatCommonClientSystemConfig] flag at a time.
+	## Returns [code]result_code[/code], [code]requirement_status[/code] ([enum AntiCheatClientSystemRequirementStatus]) and [code]reason[/code]. Ask for one [enum AntiCheatCommonClientSystemConfig] flag at a time.
 	static func get_system_requirement_status(options: GetSystemRequirementStatusOptions) -> Dictionary:
 		return IEOS.anticheat_client_interface_get_system_requirement_status(options)
 
