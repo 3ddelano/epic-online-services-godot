@@ -22,20 +22,20 @@ Result of the last call on HFriends that talked to EOS: `EOS.Result.Success` whe
 ### friends {#friends}
 
 ```gdscript
-var friends: Array[Dictionary] = []
+var friends: Array[HUserInfo] = []
 ```
 
-The local user's friend list as user info `Dictionary`s, the same entries [`get_friends_async()`](#get_friends_async) returns. Filled by [`get_friends_async()`](#get_friends_async), then kept up to date as [`friends_updated`](#friends_updated) is emitted, and cleared on logout.<br /> See [`HAuth.get_user_info_async()`](./hauth.md#get_user_info_async) for the keys of a user info `Dictionary`
+The local user's friend list as [`HUserInfo`](./huserinfo.md), the same entries [`get_friends_async()`](#get_friends_async) returns. Filled by [`get_friends_async()`](#get_friends_async), then kept up to date as [`friends_updated`](#friends_updated) is emitted, and cleared on logout
 
 ## Methods
 
 ### get_friends_async {#get_friends_async}
 
 ```gdscript
-func get_friends_async() -> Array[Dictionary]
+func get_friends_async() -> Array[HUserInfo]
 ```
 
-Returns an `Array` of user info `Dictionary` representing all the user's friends, in the SDK's friend order, and stores it in [`friends`](#friends). The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out. See [`HAuth.get_user_info_async()`](./hauth.md#get_user_info_async) for the return type of user info
+Returns the user's friends as an `Array` of [`HUserInfo`](./huserinfo.md), in the SDK's friend order, and stores it in [`friends`](#friends). Returns an empty `Array` on failure.<br /> The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
 
 ### send_invite_async {#send_invite_async}
 

@@ -48,10 +48,10 @@ Set how relay servers are to be used. Returns true if it worked
 ### get_port_range {#get_port_range}
 
 ```gdscript
-func get_port_range() -> Dictionary
+func get_port_range() -> HP2PPortRange
 ```
 
-Get the current chosen port and the amount of other ports to try above the chosen port if the chosen port is unavailable. Returns a `Dictionary` with the following keys: - result\_code: EOS.Result - port: int - max\_additional\_ports\_to\_try: int
+Returns the port P2P tries first and how many ports above it it tries when that port is unavailable, as an [`HP2PPortRange`](./hp2pportrange.md), or `null` on failure
 
 ### set_port_range {#set_port_range}
 
@@ -64,10 +64,10 @@ Set configuration options related to network ports. Returns true if it worked
 ### get_packet_queue_info {#get_packet_queue_info}
 
 ```gdscript
-func get_packet_queue_info() -> Dictionary
+func get_packet_queue_info() -> HP2PPacketQueueInfo
 ```
 
-Gets the current cached information related to the incoming and outgoing packet queues Returns a `Dictionary` with the following keys: - result\_code: EOS.Result - incoming\_packet\_queue\_current\_packet\_count: int - incoming\_packet\_queue\_current\_size\_bytes: int - incoming\_packet\_queue\_max\_size\_bytes: int - outgoing\_packet\_queue\_current\_packet\_count: int - outgoing\_packet\_queue\_current\_size\_bytes: int - outgoing\_packet\_queue\_max\_size\_bytes: int
+Returns the current sizes of the incoming and outgoing packet queues as an [`HP2PPacketQueueInfo`](./hp2ppacketqueueinfo.md), or `null` on failure
 
 ### set_packet_queue_size {#set_packet_queue_size}
 

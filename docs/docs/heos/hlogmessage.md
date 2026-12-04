@@ -1,6 +1,6 @@
 ---
 title: HLogMessage
-sidebar_position: 20
+sidebar_position: 22
 ---
 
 # HLogMessage

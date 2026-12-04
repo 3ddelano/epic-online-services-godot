@@ -33,16 +33,10 @@ func _ready() -> void:
 
 #region Public methods
 
-## Returns an [Array] of stats for a player, or an empty [Array] on failure.[br]
+## Returns the stats of a player as an [Array] of [HStat], or an empty [Array] on failure.[br]
 ## [param product_user_id] is the player to read; empty means the local player. Whether a game client can read another player's stats depends on the client policy in the Developer Portal.[br]
-## [param stat_names] limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with [code]EOS.Result.NotFound[/code].[br]
-## Each stat has:[codeblock]
-## name: String - name of the stat
-## value: int - current value for the stat
-## start_time: int - unix timestamp or EOS.Stats.STATS_TIME_UNDEFINED
-## end_time: int - unix timestamp or EOS.Stats.STATS_TIME_UNDEFINED
-## [/codeblock]
-func get_stats_async(product_user_id: String = "", stat_names: Array[String] = []) -> Array[Dictionary]:
+## [param stat_names] limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with [code]EOS.Result.NotFound[/code].
+func get_stats_async(product_user_id: String = "", stat_names: Array[String] = []) -> Array[HStat]:
 	var operation := "HStats.get_stats_async"
 	if not HAuth.is_logged_in():
 		HUtil._report_result(self, operation, EOS.Result.InvalidUser)
@@ -59,7 +53,7 @@ func get_stats_async(product_user_id: String = "", stat_names: Array[String] = [
 		HUtil._report_result(self, operation, ret.result_code)
 		return []
 
-	var stats: Array[Dictionary] = []
+	var stats: Array[HStat] = []
 	if not stat_names.is_empty():
 		for stat_name: String in stat_names:
 			var name_opts := EOS.Stats.CopyStatByNameOptions.new()
@@ -67,7 +61,7 @@ func get_stats_async(product_user_id: String = "", stat_names: Array[String] = [
 			name_opts.name = stat_name
 			var name_ret: Dictionary = EOS.Stats.StatsInterface.copy_stat_by_name(name_opts)
 			if EOS.is_success(name_ret):
-				stats.append(name_ret.stat)
+				stats.append(HStat.from_stat(target_user_id, name_ret.stat))
 			elif name_ret.result_code != EOS.Result.NotFound:
 				_log.error("Failed to copy stat: result_code=%s" % EOS.result_str(name_ret))
 		HUtil._report_result(self, operation, EOS.Result.Success)
@@ -86,7 +80,7 @@ func get_stats_async(product_user_id: String = "", stat_names: Array[String] = [
 		if not EOS.is_success(copy_ret):
 			_log.error("Failed to copy stat: result_code=%s" % EOS.result_str(copy_ret))
 		else:
-			stats.append(copy_ret.stat)
+			stats.append(HStat.from_stat(target_user_id, copy_ret.stat))
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return stats
 

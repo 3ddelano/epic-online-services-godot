@@ -513,6 +513,8 @@ class EOSGTitleStorageFileTransferRequest extends EOSGFileTransferRequest
 class EOSGTransaction extends RefCounted
 class HAchievementData extends BaseClass
 class HCredentials extends BaseClass
+class HExternalAccount extends BaseClass
+class HLeaderboard extends BaseClass
 class HLeaderboardRecord extends BaseClass
 class HLeaderboardUserScore extends BaseClass
 class HLobby extends BaseClass
@@ -520,8 +522,12 @@ class HLobbyMember extends BaseClass
 class HLog extends RefCounted
 class HLog.HEOSLogger extends RefCounted
 class HLogMessage extends BaseClass
+class HP2PPacketQueueInfo extends BaseClass
+class HP2PPortRange extends BaseClass
 class HPresenceInfo extends BaseClass
+class HStat extends BaseClass
 class HStorageFile extends BaseClass
+class HUserInfo extends BaseClass
 class HUtil extends RefCounted
 class IEOS extends Object
 class android_export_plugin.gd extends EditorExportPlugin
@@ -2006,10 +2012,10 @@ func heos/hachievements.gd.unlock_achievement_async(achievement_id: String) -> b
 func heos/hachievements.gd.unlock_achievements_async(achievement_ids: Array) -> bool
 func heos/hauth.gd.delete_device_id_async() -> bool
 func heos/hauth.gd.delete_persistent_auth_async(refresh_token: String = "") -> bool
-func heos/hauth.gd.get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = null) -> Dictionary
+func heos/hauth.gd.get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = null) -> HExternalAccount
 func heos/hauth.gd.get_external_accounts_async(p_product_user_id: String = null) -> Array
-func heos/hauth.gd.get_product_user_info_async(p_product_user_id: String = null) -> Dictionary
-func heos/hauth.gd.get_user_info_async(p_epic_account_id: String = null) -> Dictionary
+func heos/hauth.gd.get_product_user_info_async(p_product_user_id: String = null) -> HExternalAccount
+func heos/hauth.gd.get_user_info_async(p_epic_account_id: String = null) -> HUserInfo
 func heos/hauth.gd.has_epic_account() -> bool
 func heos/hauth.gd.is_logged_in() -> bool
 func heos/hauth.gd.login_account_portal_async() -> bool
@@ -2051,17 +2057,17 @@ func heos/hmultiplayer.gd.join_async(target: Variant = null) -> bool
 func heos/hmultiplayer.gd.leave_async() -> bool
 func heos/hmultiplayer.gd.quick_join_async(settings: Dictionary = null) -> bool
 func heos/hp2p.gd.get_nat_type_async() -> EOS.P2P.NATType
-func heos/hp2p.gd.get_packet_queue_info() -> Dictionary
-func heos/hp2p.gd.get_port_range() -> Dictionary
+func heos/hp2p.gd.get_packet_queue_info() -> HP2PPacketQueueInfo
+func heos/hp2p.gd.get_port_range() -> HP2PPortRange
 func heos/hp2p.gd.get_relay_control() -> EOS.P2P.RelayControl
 func heos/hp2p.gd.set_packet_queue_size(incoming_packet_queue_max_size_bytes: int, outgoing_packet_queue_max_size_bytes: int) -> bool
 func heos/hp2p.gd.set_port_range(port: int, max_additional_ports_to_try: int) -> bool
 func heos/hp2p.gd.set_relay_control(relay_control: EOS.P2P.RelayControl) -> bool
 func heos/hplatform.gd.create_platform_async(opts: RefCounted) -> bool
-func heos/hplatform.gd.initialize_async(opts: RefCounted) -> EOS.Result
+func heos/hplatform.gd.initialize_async(opts: RefCounted) -> bool
 func heos/hplatform.gd.is_anticheat_client_available() -> bool
 func heos/hplatform.gd.is_ready() -> bool
-func heos/hplatform.gd.set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result
+func heos/hplatform.gd.set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> bool
 func heos/hplatform.gd.setup_eos_async(p_creds: HCredentials = null) -> bool
 func heos/hpresence.gd.get_presence_async(epic_account_id: String) -> HPresenceInfo
 func heos/hpresence.gd.remove_data_async(keys: PackedStringArray) -> bool
@@ -2646,12 +2652,17 @@ static func EOS.result_str(p_result: Variant) -> String
 static func EOS.wait(request: EOSGRequest) -> Dictionary
 static func EOSGMultiplayerPeer.get_local_user_id() -> String
 static func HCredentials.from_project_settings() -> HCredentials
+static func HExternalAccount.from_external_account_info(info: Dictionary) -> HExternalAccount
+static func HLeaderboard.from_definition(definition: Dictionary) -> HLeaderboard
 static func HLeaderboardRecord.from_record(p_leaderboard_id: String, record: Dictionary) -> HLeaderboardRecord
 static func HLeaderboardUserScore.from_user_score(p_leaderboard_id: String, p_stat_name: String, user_score: Dictionary) -> HLeaderboardUserScore
 static func HLobby.make_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = 0) -> Dictionary
 static func HLog.logger(clazz_name: String) -> RefCounted
+static func HP2PPacketQueueInfo.from_packet_queue_info(info: Dictionary) -> HP2PPacketQueueInfo
 static func HPresenceInfo.from_presence(presence: Dictionary) -> HPresenceInfo
+static func HStat.from_stat(p_product_user_id: String, stat: Dictionary) -> HStat
 static func HStorageFile.from_metadata(metadata: Dictionary) -> HStorageFile
+static func HUserInfo.from_user_info(user_info: Dictionary) -> HUserInfo
 static func IEOS.tick() -> void
 var EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions.achievement_id: String
 var EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions.achievement_index: int
@@ -3442,6 +3453,16 @@ var HCredentials.product_id: String
 var HCredentials.product_name: String
 var HCredentials.product_version: String
 var HCredentials.sandbox_id: String
+var HExternalAccount.account_id: String
+var HExternalAccount.account_id_type: EOS.ExternalAccountType
+var HExternalAccount.display_name: String
+var HExternalAccount.last_login_time: int
+var HExternalAccount.product_user_id: String
+var HLeaderboard.aggregation: EOS.Leaderboards.LeaderboardAggregation
+var HLeaderboard.end_time: int
+var HLeaderboard.leaderboard_id: String
+var HLeaderboard.start_time: int
+var HLeaderboard.stat_name: String
 var HLeaderboardRecord.display_name: String
 var HLeaderboardRecord.leaderboard_id: String
 var HLeaderboardRecord.product_user_id: String
@@ -3479,6 +3500,14 @@ var HLog.HEOSLogger.clazz_name: String
 var HLogMessage.category: String
 var HLogMessage.level: EOS.Logging.LogLevel
 var HLogMessage.message: String
+var HP2PPacketQueueInfo.incoming_packet_queue_current_packet_count: int
+var HP2PPacketQueueInfo.incoming_packet_queue_current_size_bytes: int
+var HP2PPacketQueueInfo.incoming_packet_queue_max_size_bytes: int
+var HP2PPacketQueueInfo.outgoing_packet_queue_current_packet_count: int
+var HP2PPacketQueueInfo.outgoing_packet_queue_current_size_bytes: int
+var HP2PPacketQueueInfo.outgoing_packet_queue_max_size_bytes: int
+var HP2PPortRange.max_additional_ports_to_try: int
+var HP2PPortRange.port: int
 var HPresenceInfo.data: Dictionary
 var HPresenceInfo.epic_account_id: String
 var HPresenceInfo.platform: String
@@ -3487,10 +3516,21 @@ var HPresenceInfo.product_name: String
 var HPresenceInfo.product_version: String
 var HPresenceInfo.rich_text: String
 var HPresenceInfo.status: EOS.Presence.Status
+var HStat.end_time: int
+var HStat.name: String
+var HStat.product_user_id: String
+var HStat.start_time: int
+var HStat.value: int
 var HStorageFile.file_name: String
 var HStorageFile.last_modified_time: int
 var HStorageFile.md5_hash: String
 var HStorageFile.size_bytes: int
+var HUserInfo.country: String
+var HUserInfo.display_name: String
+var HUserInfo.display_name_sanitized: String
+var HUserInfo.nickname: String
+var HUserInfo.preferred_language: String
+var HUserInfo.user_id: String
 var heos/hachievements.gd.last_result: EOS.Result
 var heos/hauth.gd.auth_login_flags: int
 var heos/hauth.gd.auth_login_scope_flags: int
@@ -3500,7 +3540,7 @@ var heos/hauth.gd.auto_link_account: bool
 var heos/hauth.gd.auto_login_mode: res://addons/epic-online-services-godot/heos/hauth.gd.AutoLoginMode
 var heos/hauth.gd.display_name: String
 var heos/hauth.gd.epic_account_id: String
-var heos/hauth.gd.external_account_info: Dictionary
+var heos/hauth.gd.external_account_info: HExternalAccount
 var heos/hauth.gd.last_result: EOS.Result
 var heos/hauth.gd.product_user_id: String
 var heos/hfriends.gd.friends: Array

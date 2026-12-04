@@ -1,6 +1,6 @@
 ---
 title: HLeaderboardUserScore
-sidebar_position: 16
+sidebar_position: 18
 ---
 
 # HLeaderboardUserScore

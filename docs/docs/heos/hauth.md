@@ -56,10 +56,10 @@ Whether to automatically fetch the external account linked with Epic Game Servic
 ### external_account_info {#external_account_info}
 
 ```gdscript
-var external_account_info: Dictionary = {}
+var external_account_info: HExternalAccount
 ```
 
-The external account linked with Epic Game Services See [`get_external_account_by_type_async()`](#get_external_account_by_type_async) for return type
+The external account the logged in user last logged in to Epic Game Services with, or `null`. Filled after a login with external credentials when [`auto_fetch_external_account`](#auto_fetch_external_account) is true. See [`external_account_info_changed`](#external_account_info_changed)
 
 ### auto_link_account {#auto_link_account}
 
@@ -210,51 +210,34 @@ Delete the device id stored on this device. The next [`login_anonymous_async()`]
 ### get_user_info_async {#get_user_info_async}
 
 ```gdscript
-func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Dictionary
+func get_user_info_async(p_epic_account_id: String = epic_account_id) -> HUserInfo
 ```
 
-Get the user info from epic account id.<br /> Returns a `Dictionary` with the following keys or empty dictionary if error occurred:
-
-```gdscript
-user_id: String
-country: String
-display_name: String
-display_name_sanitized: String
-preferred_language: String
-nickname: String
-```
+Returns the user info of the Epic account `p_epic_account_id` as an [`HUserInfo`](./huserinfo.md), or `null` on failure. Needs a user logged in with an Epic account
 
 ### get_external_account_by_type_async {#get_external_account_by_type_async}
 
 ```gdscript
-func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> Dictionary
+func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> HExternalAccount
 ```
 
-Get the external user account linked with Epic Game Services<br /> Returns a `Dictionary` with the following keys or empty dictionary if error occurred:
-
-```gdscript
-product_user_id: String - the product user ID of the external account
-display_name: String - external account display name or empty string
-account_id: String - external account id
-account_id_type: EOS.ExternalAccountType - type of external account
-last_login_time: int - unix timestamp when the user last logged in or -1
-```
+Returns the external account of type `p_external_account_type` linked to the product user `p_product_user_id` as an [`HExternalAccount`](./hexternalaccount.md), or `null` on failure or when they have none
 
 ### get_external_accounts_async {#get_external_accounts_async}
 
 ```gdscript
-func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array[Dictionary]
+func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array[HExternalAccount]
 ```
 
-Get all external accounts linked with Epic Games Services<br /> Returns a `Dictionary` with same keys as [`get_external_account_by_type_async()`](#get_external_account_by_type_async)<br />
+Returns all external accounts linked to the product user `p_product_user_id` as an `Array` of [`HExternalAccount`](./hexternalaccount.md), or an empty `Array` on failure
 
 ### get_product_user_info_async {#get_product_user_info_async}
 
 ```gdscript
-func get_product_user_info_async(p_product_user_id: String = product_user_id) -> Dictionary
+func get_product_user_info_async(p_product_user_id: String = product_user_id) -> HExternalAccount
 ```
 
-Get the external account linked with Epic Game Services that the user most recently logged in with.<br /> Returns a `Dictionary` with same keys as [`get_external_account_by_type_async()`](#get_external_account_by_type_async)
+Returns the external account the product user `p_product_user_id` most recently logged in to Epic Game Services with, as an [`HExternalAccount`](./hexternalaccount.md), or `null` on failure
 
 ## Signals
 

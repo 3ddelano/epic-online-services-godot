@@ -8,6 +8,37 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### heos queries return typed objects
+
+Stats, leaderboards, user info, external accounts and the `HP2P` getters return objects instead of Dictionaries, so the editor autocompletes them and a typo fails when the script loads. Reading a field with a dot (`info.display_name`) keeps working with the same names, except on leaderboard records (below). What breaks is using the result as a Dictionary: `result["key"]`, `result.get("key")`, `result.has("key")`, `result.keys()`, iterating over it, `result.is_empty()`, and comparing with `{}`. A query that fails returns `null` (or an empty array) instead of an empty Dictionary, and the result code is in `last_result` instead of a `result_code` key.
+
+```gdscript
+# Before
+var info := await HAuth.get_user_info_async()
+if not info.is_empty():
+	print(info["display_name"])
+
+# After
+var info := await HAuth.get_user_info_async()
+if info:
+	print(info.display_name)
+```
+
+| Before | After |
+| --- | --- |
+| `HStats.get_stats_async()` returned stat Dictionaries | Returns `Array[HStat]` (`name`, `value`, `start_time`, `end_time`, and the new `product_user_id`) |
+| `HLeaderboards.get_leaderboard_definitions_async()` returned definition Dictionaries | Returns `Array[HLeaderboard]` (`leaderboard_id`, `stat_name`, `aggregation`, `start_time`, `end_time`) |
+| `HLeaderboards.get_leaderboard_records_async()` returned record Dictionaries with `user_id` and `user_display_name` | Returns `Array[HLeaderboardRecord]`, like `get_user_rank_async()`: `user_id` is `product_user_id` and `user_display_name` is `display_name`; `leaderboard_id`, `rank` and `score` are unchanged |
+| `HAuth.get_user_info_async()` returned a Dictionary, empty on failure | Returns `HUserInfo` (same fields), `null` on failure |
+| `HFriends.get_friends_async()` and `HFriends.friends` held user info Dictionaries | `Array[HUserInfo]` |
+| `HAuth.get_external_account_by_type_async()` and `get_product_user_info_async()` returned a Dictionary, empty on failure | Return `HExternalAccount` (same fields), `null` on failure |
+| `HAuth.get_external_accounts_async()` returned external account Dictionaries | Returns `Array[HExternalAccount]` |
+| `HAuth.external_account_info` was a Dictionary, empty when unknown | `HExternalAccount`, `null` when unknown |
+| `HP2P.get_port_range()` returned `result_code`, `port` and `max_additional_ports_to_try`, `0` on failure | Returns `HP2PPortRange` (`port`, `max_additional_ports_to_try`), `null` on failure, code in `HP2P.last_result` |
+| `HP2P.get_packet_queue_info()` returned `result_code` and the six queue values, `0` on failure | Returns `HP2PPacketQueueInfo` (the same six fields), `null` on failure, code in `HP2P.last_result` |
+| `HPlatform.initialize_async(opts) -> EOS.Result` | `-> bool`, `true` also when the SDK was already initialized, code in `HPlatform.last_result` |
+| `HPlatform.set_eos_log_level(category, level) -> EOS.Result` | `-> bool`, code in `HPlatform.last_result` |
+
 ### heos members have static types
 
 Every public member of the `H*` autoloads and objects now has a static type, so the editor autocompletes and checks them. Searches return an empty typed array on failure instead of `null`: `if lobbies:` and `for lobby in lobbies:` keep working, `lobbies == null` no longer catches a failure (check `is_empty()` and `HLobbies.last_result`). `HPlatform.task_network_timeout_seconds` is a `float` where `0` (the default) uses the SDK default, and `HPlatform.rtc_options_background_mode` defaults to `EOS.Platform.RTCBackgroundMode.LeaveRooms`, which is what the SDK used before.

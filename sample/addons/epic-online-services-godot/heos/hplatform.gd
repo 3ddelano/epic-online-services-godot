@@ -91,22 +91,20 @@ func setup_eos_async(p_creds: HCredentials = null) -> bool:
 	return HUtil._report_result(self, "HPlatform.setup_eos_async", await _setup_eos_async(p_creds))
 
 
-## Initialize the EOS SDK. Returns [code]EOS.Result.AlreadyConfigured[/code] when it was already initialized, which [member last_result] counts as [code]EOS.Result.Success[/code]
-func initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
+## Initialize the EOS SDK. Returns [code]true[/code] when it worked, also when the SDK was already initialized
+func initialize_async(opts: EOS.Platform.InitializeOptions) -> bool:
 	var res: EOS.Result = await _initialize_async(opts)
-	HUtil._report_result(self, "HPlatform.initialize_async", EOS.Result.Success if res == EOS.Result.AlreadyConfigured else res)
-	return res
+	return HUtil._report_result(self, "HPlatform.initialize_async", EOS.Result.Success if res == EOS.Result.AlreadyConfigured else res)
 
 
-## Set the logging level for the EOS SDK
-func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> EOS.Result:
+## Set the logging level for the EOS SDK. Returns [code]true[/code] when it worked
+func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> bool:
 	var log_cat_str: String = str(EOS.Logging.LogCategory.find_key(log_category))
 	_log.verbose("Setting log level: log_category=%s, log_level=%s" % [log_cat_str, log_level])
 	var res: EOS.Result = EOS.Logging.LoggingInterface.set_log_level(log_category, log_level)
 	if not EOS.is_success(res):
 		_log.error("Failed to set log level: %s" % EOS.result_str(res))
-	HUtil._report_result(self, "HPlatform.set_eos_log_level", res)
-	return res
+	return HUtil._report_result(self, "HPlatform.set_eos_log_level", res)
 
 
 ## Create the EOS Platform. On failure [member last_result] is [code]EOS.Result.UnexpectedError[/code], as the SDK gives no reason

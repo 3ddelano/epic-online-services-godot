@@ -101,9 +101,8 @@ var last_result: EOS.Result = EOS.Result.Success
 ## Whether to automatically fetch the external account linked with Epic Game Services (default true)
 var auto_fetch_external_account: bool = true
 
-## The external account linked with Epic Game Services
-## See [method get_external_account_by_type_async] for return type
-var external_account_info: Dictionary = {}
+## The external account the logged in user last logged in to Epic Game Services with, or [code]null[/code]. Filled after a login with external credentials when [member auto_fetch_external_account] is true. See [signal external_account_info_changed]
+var external_account_info: HExternalAccount
 
 
 ## Whether to automatically link an epic account for external identity provider (default true)
@@ -252,31 +251,15 @@ func delete_device_id_async() -> bool:
 	return HUtil._report_result(self, "HAuth.delete_device_id_async", ret.result_code)
 
 
-## Get the user info from epic account id.[br]
-## Returns a [Dictionary] with the following keys or empty dictionary if error occurred:[codeblock]
-## user_id: String
-## country: String
-## display_name: String
-## display_name_sanitized: String
-## preferred_language: String
-## nickname: String
-## [/codeblock]
-func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Dictionary:
+## Returns the user info of the Epic account [param p_epic_account_id] as an [HUserInfo], or [code]null[/code] on failure. Needs a user logged in with an Epic account
+func get_user_info_async(p_epic_account_id: String = epic_account_id) -> HUserInfo:
 	var ret: Dictionary = await _get_user_info_async(p_epic_account_id)
 	HUtil._report_result(self, "HAuth.get_user_info_async", ret.result_code)
 	return ret.user_info
 
 
-## Get the external user account linked with Epic Game Services[br]
-## Returns a [Dictionary] with the following keys or empty dictionary if error occurred:
-## [codeblock]
-## product_user_id: String - the product user ID of the external account
-## display_name: String - external account display name or empty string
-## account_id: String - external account id
-## account_id_type: EOS.ExternalAccountType - type of external account
-## last_login_time: int - unix timestamp when the user last logged in or -1
-## [/codeblock]
-func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> Dictionary:
+## Returns the external account of type [param p_external_account_type] linked to the product user [param p_product_user_id] as an [HExternalAccount], or [code]null[/code] on failure or when they have none
+func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> HExternalAccount:
 	_log.debug("Getting external account by type: external_account_type=%s product_user_id=%s" % [p_external_account_type, p_product_user_id])
 
 	var opts := EOS.Connect.QueryProductUserIdMappingsOptions.new()
@@ -285,7 +268,7 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", ret.result_code)
-		return {}
+		return null
 
 	var copy_opts := EOS.Connect.CopyProductUserExternalAccountByAccountTypeOptions.new()
 	copy_opts.account_id_type = p_external_account_type
@@ -294,7 +277,7 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy external account: result_code=%s" % EOS.result_str(copy_ret))
 		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", copy_ret.result_code)
-		return {}
+		return null
 	
 	_log.debug("Got external account info: product_user_id=%s" % p_product_user_id)
 	
@@ -302,15 +285,14 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 	if not acc_info:
 		_log.error("Failed to get external account info")
 		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", EOS.Result.NotFound)
-		return {}
+		return null
 	
 	HUtil._report_result(self, "HAuth.get_external_account_by_type_async", EOS.Result.Success)
-	return acc_info
+	return HExternalAccount.from_external_account_info(acc_info)
 
 
-## Get all external accounts linked with Epic Games Services[br]
-## Returns a [Dictionary] with same keys as [method get_external_account_by_type_async][br]
-func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array[Dictionary]:
+## Returns all external accounts linked to the product user [param p_product_user_id] as an [Array] of [HExternalAccount], or an empty [Array] on failure
+func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array[HExternalAccount]:
 	_log.debug("Getting all external accounts: product_user_id=%s" % p_product_user_id)
 
 	var opts := EOS.Connect.QueryProductUserIdMappingsOptions.new()
@@ -326,7 +308,7 @@ func get_external_accounts_async(p_product_user_id: String = product_user_id) ->
 	count_opts.target_user_id = p_product_user_id
 	var count: int = EOS.Connect.ConnectInterface.get_product_user_external_account_count(count_opts)
 
-	var ext_accs: Array[Dictionary] = []
+	var ext_accs: Array[HExternalAccount] = []
 	for i: int in range(count):
 		var copy_opts := EOS.Connect.CopyProductUserExternalAccountByIndexOptions.new()
 		copy_opts.target_user_id = p_product_user_id
@@ -337,15 +319,14 @@ func get_external_accounts_async(p_product_user_id: String = product_user_id) ->
 			_log.error("Failed to copy external account: result_code=%s, index=%s" % [EOS.result_str(copy_ret), i])
 			continue
 		if copy_ret.external_account_info:
-			ext_accs.append(copy_ret.external_account_info)
+			ext_accs.append(HExternalAccount.from_external_account_info(copy_ret.external_account_info))
 
 	HUtil._report_result(self, "HAuth.get_external_accounts_async", EOS.Result.Success)
 	return ext_accs
 
 
-## Get the external account linked with Epic Game Services that the user most recently logged in with.[br]
-## Returns a [Dictionary] with same keys as [method get_external_account_by_type_async]
-func get_product_user_info_async(p_product_user_id: String = product_user_id) -> Dictionary:
+## Returns the external account the product user [param p_product_user_id] most recently logged in to Epic Game Services with, as an [HExternalAccount], or [code]null[/code] on failure
+func get_product_user_info_async(p_product_user_id: String = product_user_id) -> HExternalAccount:
 	var ret: Dictionary = await _get_product_user_info_async(p_product_user_id)
 	HUtil._report_result(self, "HAuth.get_product_user_info_async", ret.result_code)
 	return ret.external_account_info
@@ -509,7 +490,7 @@ func _logout_async() -> EOS.Result:
 
 	if _logged_out:
 		display_name = ""
-		external_account_info = {}
+		external_account_info = null
 		display_name_changed.emit()
 		external_account_info_changed.emit()
 		logged_out.emit()
@@ -567,7 +548,7 @@ func _query_user_info(p_epic_account_id: String) -> EOSGRequest:
 func _copy_user_info(query_ret: Dictionary, p_epic_account_id: String) -> Dictionary:
 	if not EOS.is_success(query_ret):
 		_log.error("Failed to query user info: result_code=%s" % EOS.result_str(query_ret))
-		return {result_code = query_ret.result_code, user_info = {}}
+		return {result_code = query_ret.result_code, user_info = null}
 	
 	var copy_opts := EOS.UserInfo.CopyUserInfoOptions.new()
 	copy_opts.local_user_id = epic_account_id
@@ -575,9 +556,9 @@ func _copy_user_info(query_ret: Dictionary, p_epic_account_id: String) -> Dictio
 	var copy_ret: Dictionary = EOS.UserInfo.UserInfoInterface.copy_user_info(copy_opts)
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy user info: result_code=%s" % EOS.result_str(copy_ret))
-		return {result_code = copy_ret.result_code, user_info = {}}
+		return {result_code = copy_ret.result_code, user_info = null}
 
-	return {result_code = EOS.Result.Success, user_info = copy_ret.user_info}
+	return {result_code = EOS.Result.Success, user_info = HUserInfo.from_user_info(copy_ret.user_info)}
 
 
 func _get_product_user_info_async(p_product_user_id: String) -> Dictionary:
@@ -588,22 +569,22 @@ func _get_product_user_info_async(p_product_user_id: String) -> Dictionary:
 	var ret: Dictionary = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
-		return {result_code = ret.result_code, external_account_info = {}}
+		return {result_code = ret.result_code, external_account_info = null}
 
 	var copy_opts := EOS.Connect.CopyProductUserInfoOptions.new()
 	copy_opts.target_user_id = p_product_user_id
 	var copy_ret: Dictionary = EOS.Connect.ConnectInterface.copy_product_user_info(copy_opts)
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy product user info: result_code=%s" % EOS.result_str(copy_ret))
-		return {result_code = copy_ret.result_code, external_account_info = {}}
+		return {result_code = copy_ret.result_code, external_account_info = null}
 	
 	_log.debug("Got product user info: product_user_id=%s" % p_product_user_id)
 
-	var ext_acc: Variant = copy_ret.external_account_info
-	if not ext_acc:
+	if not copy_ret.external_account_info:
 		_log.error("Failed to get external account info")
-		return {result_code = EOS.Result.NotFound, external_account_info = {}}
-	if ext_acc and ext_acc.product_user_id == product_user_id:
+		return {result_code = EOS.Result.NotFound, external_account_info = null}
+	var ext_acc := HExternalAccount.from_external_account_info(copy_ret.external_account_info)
+	if ext_acc.product_user_id == product_user_id:
 		external_account_info = ext_acc
 		external_account_info_changed.emit()
 
