@@ -5,10 +5,10 @@ enums = ["EOS_UI_ENotificationLocation", "EOS_UI_EOnScreenKeyboardBehavior", "EO
 shared_enums = { InputStateButtonFlags = "EOS_UI_EInputStateButtonFlags", KeyCombination = "EOS_UI_EKeyCombination" }
 
 [functions]
-AddNotifyDisplaySettingsUpdated = { platform = true, signal = "ui_interface_display_settings_updated_callback" }
-AddNotifyMemoryMonitor = { platform = true, signal = "ui_interface_memory_monitor_callback", callback_skip = ["SystemMemoryMonitorReport"] }
+AddNotifyDisplaySettingsUpdated = { platform = true }
+AddNotifyMemoryMonitor = { platform = true, callback_skip = ["SystemMemoryMonitorReport"] }
 AcknowledgeEventId = {}
-AddNotifyOnScreenKeyboardRequested = { signal = "ui_interface_on_screen_keyboard_requested" }
+AddNotifyOnScreenKeyboardRequested = {}
 ConfigureOnScreenKeyboard = {}
 GetFriendsExclusiveInput = {}
 GetFriendsVisible = {}

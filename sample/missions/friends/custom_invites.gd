@@ -56,13 +56,13 @@ func build_guest() -> void:
 
 func on_start() -> void:
 	#region request
-	IEOS.custom_invites_interface_request_to_join_received_callback.connect(_on_request_received)
+	IEOS.custom_invites_interface_request_to_join_received.connect(_on_request_received)
 	#endregion
 	#region receive
-	IEOS.custom_invites_interface_custom_invite_received_callback.connect(_on_invite_received)
+	IEOS.custom_invites_interface_custom_invite_received.connect(_on_invite_received)
 	#endregion
 	#region answer
-	IEOS.custom_invites_interface_request_to_join_response_received_callback.connect(_on_response_received)
+	IEOS.custom_invites_interface_request_to_join_response_received.connect(_on_response_received)
 	#endregion
 	if guest:
 		waiting("receive", "Waiting for an invite from Player 1…")
@@ -70,9 +70,9 @@ func on_start() -> void:
 
 func cleanup() -> void:
 	for pair in [
-		[IEOS.custom_invites_interface_request_to_join_received_callback, _on_request_received],
-		[IEOS.custom_invites_interface_custom_invite_received_callback, _on_invite_received],
-		[IEOS.custom_invites_interface_request_to_join_response_received_callback, _on_response_received],
+		[IEOS.custom_invites_interface_request_to_join_received, _on_request_received],
+		[IEOS.custom_invites_interface_custom_invite_received, _on_invite_received],
+		[IEOS.custom_invites_interface_request_to_join_response_received, _on_response_received],
 	]:
 		if pair[0].is_connected(pair[1]):
 			pair[0].disconnect(pair[1])

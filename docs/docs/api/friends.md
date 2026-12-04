@@ -204,7 +204,7 @@ Completes with:
 
 ## Notifications
 
-### friends_interface_blocked_users_update_callback
+### friends_interface_blocked_users_update
 
 Signal on `IEOS`. C#: event `Friends.FriendsInterface.BlockedUsersUpdate`.
 
@@ -218,7 +218,7 @@ Registered for the lifetime of the platform.
 | `target_user_id` | String |
 | `blocked` | bool |
 
-### friends_interface_friends_update_callback
+### friends_interface_friends_update
 
 Signal on `IEOS`. C#: event `Friends.FriendsInterface.FriendsUpdate`.
 

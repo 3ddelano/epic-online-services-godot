@@ -98,9 +98,9 @@ public static partial class RTCData
 
     public static partial class RTCDataInterface
     {
-        public static event Action<DataReceivedInfo> DataReceived { add => Signals.Add("rtc_data_data_received", value, d => new DataReceivedInfo(d)); remove => Signals.Remove("rtc_data_data_received", value); }
+        public static event Action<DataReceivedInfo> DataReceived { add => Signals.Add("rtc_data_interface_data_received", value, d => new DataReceivedInfo(d)); remove => Signals.Remove("rtc_data_interface_data_received", value); }
         public static long AddNotifyDataReceived(AddNotifyDataReceivedOptions options) => Native.CallStatic("RTCData", "RTCDataInterface", "add_notify_data_received", options.Native).AsInt64();
-        public static event Action<ParticipantUpdatedInfo> ParticipantUpdated { add => Signals.Add("rtc_data_participant_updated", value, d => new ParticipantUpdatedInfo(d)); remove => Signals.Remove("rtc_data_participant_updated", value); }
+        public static event Action<ParticipantUpdatedInfo> ParticipantUpdated { add => Signals.Add("rtc_data_interface_participant_updated", value, d => new ParticipantUpdatedInfo(d)); remove => Signals.Remove("rtc_data_interface_participant_updated", value); }
         public static long AddNotifyParticipantUpdated(AddNotifyParticipantUpdatedOptions options) => Native.CallStatic("RTCData", "RTCDataInterface", "add_notify_participant_updated", options.Native).AsInt64();
         public static void RemoveNotifyDataReceived(long notificationId) => Native.CallStatic("RTCData", "RTCDataInterface", "remove_notify_data_received", notificationId);
         public static void RemoveNotifyParticipantUpdated(long notificationId) => Native.CallStatic("RTCData", "RTCDataInterface", "remove_notify_participant_updated", notificationId);

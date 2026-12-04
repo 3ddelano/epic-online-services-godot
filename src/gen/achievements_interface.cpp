@@ -196,7 +196,7 @@ void IEOS::achievements_interface_register_notifications() {
             ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
             ret["achievement_id"] = EOSG_GET_STRING(data->AchievementId);
             ret["unlock_time"] = data->UnlockTime;
-            IEOS::get_singleton()->emit_signal("achievements_interface_achievements_unlocked_v2_callback", ret);
+            IEOS::get_singleton()->emit_signal("achievements_interface_achievements_unlocked_v2", ret);
         });
     }
 }

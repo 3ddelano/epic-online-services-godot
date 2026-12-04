@@ -35,7 +35,7 @@ func build() -> void:
 	where.add_body(field("Corner", _location))
 	where.add_action("Apply", _set_location, true)
 
-	IEOS.ui_interface_display_settings_updated_callback.connect(_on_display_settings_updated)
+	IEOS.ui_interface_display_settings_updated.connect(_on_display_settings_updated)
 
 
 func on_start() -> void:

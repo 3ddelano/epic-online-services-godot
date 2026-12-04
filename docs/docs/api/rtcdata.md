@@ -156,7 +156,7 @@ Completes with:
 
 ## Notifications
 
-### rtc_data_data_received
+### rtc_data_interface_data_received
 
 Signal on `IEOS`. C#: event `RTCData.RTCDataInterface.DataReceived`.
 
@@ -169,7 +169,7 @@ SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/
 | `data` | PackedByteArray |
 | `participant_id` | String |
 
-### rtc_data_participant_updated
+### rtc_data_interface_participant_updated
 
 Signal on `IEOS`. C#: event `RTCData.RTCDataInterface.ParticipantUpdated`.
 

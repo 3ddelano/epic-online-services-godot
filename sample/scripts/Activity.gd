@@ -9,12 +9,12 @@ const DIR := "user://playground"
 const IGNORED_SIGNALS := [
 	"script_changed",
 	"property_list_changed",
-	"logging_interface_callback",
-	"rtc_audio_audio_before_render",
-	"rtc_audio_audio_before_send",
+	"logging_interface_log_message",
+	"rtc_audio_interface_audio_before_render",
+	"rtc_audio_interface_audio_before_send",
 	"rtc_interface_room_statistics_updated",
-	"ui_interface_memory_monitor_callback",
-	"rtc_data_data_received",
+	"ui_interface_memory_monitor",
+	"rtc_data_interface_data_received",
 ]
 const DETAIL_KEYS := ["lobby_id", "session_name", "current_status", "status", "room_name", "speaking", "invite_id", "custom_invite_id", "payload", "response", "achievement_id", "stat_name", "data_length"]
 
@@ -86,14 +86,10 @@ func clear() -> void:
 
 
 func event_name(signal_name: String) -> String:
-	var name := signal_name.trim_suffix("_callback")
-	var idx := name.find("_interface_")
+	var idx := signal_name.find("_interface_")
 	if idx != -1:
-		return name.substr(idx + "_interface_".length())
-	for prefix in ["rtc_audio_", "rtc_data_"]:
-		if name.begins_with(prefix):
-			return name.substr(prefix.length())
-	return name
+		return signal_name.substr(idx + "_interface_".length())
+	return signal_name
 
 
 func summarize(data: Variant, signal_name := "") -> String:

@@ -4,10 +4,10 @@ enums = ["EOS_ERTCAudioStatus", "EOS_ERTCAudioInputStatus", "EOS_ERTCAudioOutput
 manual = ["AddNotifyAudioBeforeRender", "AddNotifyAudioBeforeSend", "QueryInputDevicesInformation", "QueryOutputDevicesInformation", "SendAudio"]
 
 [functions]
-AddNotifyAudioDevicesChanged = { platform = true, signal = "rtc_audio_audio_devices_changed" }
-AddNotifyAudioInputState = { signal = "rtc_audio_audio_input_state" }
-AddNotifyAudioOutputState = { signal = "rtc_audio_audio_output_state" }
-AddNotifyParticipantUpdated = { signal = "rtc_audio_participant_updated" }
+AddNotifyAudioDevicesChanged = { platform = true }
+AddNotifyAudioInputState = {}
+AddNotifyAudioOutputState = {}
+AddNotifyParticipantUpdated = {}
 CopyInputDeviceInformationByIndex = {}
 CopyOutputDeviceInformationByIndex = {}
 GetInputDevicesCount = {}

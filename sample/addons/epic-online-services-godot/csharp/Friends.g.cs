@@ -132,8 +132,8 @@ public static partial class Friends
     public static partial class FriendsInterface
     {
         public static Request<AcceptInviteResult> AcceptInvite(AcceptInviteOptions options) => new Request<AcceptInviteResult>(Native.CallStatic("Friends", "FriendsInterface", "accept_invite", options.Native), d => new AcceptInviteResult(d));
-        public static event Action<BlockedUsersUpdateInfo> BlockedUsersUpdate { add => Signals.Add("friends_interface_blocked_users_update_callback", value, d => new BlockedUsersUpdateInfo(d)); remove => Signals.Remove("friends_interface_blocked_users_update_callback", value); }
-        public static event Action<FriendsUpdateInfo> FriendsUpdate { add => Signals.Add("friends_interface_friends_update_callback", value, d => new FriendsUpdateInfo(d)); remove => Signals.Remove("friends_interface_friends_update_callback", value); }
+        public static event Action<BlockedUsersUpdateInfo> BlockedUsersUpdate { add => Signals.Add("friends_interface_blocked_users_update", value, d => new BlockedUsersUpdateInfo(d)); remove => Signals.Remove("friends_interface_blocked_users_update", value); }
+        public static event Action<FriendsUpdateInfo> FriendsUpdate { add => Signals.Add("friends_interface_friends_update", value, d => new FriendsUpdateInfo(d)); remove => Signals.Remove("friends_interface_friends_update", value); }
         public static string GetBlockedUserAtIndex(GetBlockedUserAtIndexOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_blocked_user_at_index", options.Native).AsString();
         public static long GetBlockedUsersCount(GetBlockedUsersCountOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_blocked_users_count", options.Native).AsInt64();
         public static string GetFriendAtIndex(GetFriendAtIndexOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_friend_at_index", options.Native).AsString();

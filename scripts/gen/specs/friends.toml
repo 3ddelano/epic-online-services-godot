@@ -2,8 +2,8 @@ name = "Friends"
 enums = ["EOS_EFriendsStatus"]
 
 [functions]
-AddNotifyFriendsUpdate = { platform = true, signal = "friends_interface_friends_update_callback" }
-AddNotifyBlockedUsersUpdate = { platform = true, signal = "friends_interface_blocked_users_update_callback" }
+AddNotifyFriendsUpdate = { platform = true }
+AddNotifyBlockedUsersUpdate = { platform = true }
 AcceptInvite = { local_user_defaults = ["TargetUserId"] }
 GetBlockedUserAtIndex = {}
 GetBlockedUsersCount = {}

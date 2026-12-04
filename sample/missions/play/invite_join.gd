@@ -44,7 +44,7 @@ func build() -> void:
 	_members = table(["Member", "Role"], "Nobody in the lobby yet.")
 	page.add_extra(_members)
 	#region joined
-	IEOS.lobby_interface_lobby_member_status_received_callback.connect(_on_member_status)
+	IEOS.lobby_interface_lobby_member_status_received.connect(_on_member_status)
 	#endregion
 
 
@@ -60,13 +60,13 @@ func build_guest() -> void:
 	_members = table(["Member", "Role"], "Not in a lobby yet.")
 	page.add_extra(_members)
 	#region receive
-	IEOS.lobby_interface_lobby_invite_received_callback.connect(_on_invite_received)
+	IEOS.lobby_interface_lobby_invite_received.connect(_on_invite_received)
 	#endregion
 	#region see_map
-	IEOS.lobby_interface_lobby_update_received_callback.connect(_on_lobby_update)
+	IEOS.lobby_interface_lobby_update_received.connect(_on_lobby_update)
 	#endregion
 	#region owner
-	IEOS.lobby_interface_lobby_member_status_received_callback.connect(_on_member_status)
+	IEOS.lobby_interface_lobby_member_status_received.connect(_on_member_status)
 	#endregion
 
 

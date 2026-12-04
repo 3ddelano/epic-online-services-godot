@@ -182,7 +182,7 @@ void IEOS::friends_interface_register_notifications() {
             ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
             ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
             ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
-            IEOS::get_singleton()->emit_signal("friends_interface_blocked_users_update_callback", ret);
+            IEOS::get_singleton()->emit_signal("friends_interface_blocked_users_update", ret);
         });
     }
 
@@ -196,7 +196,7 @@ void IEOS::friends_interface_register_notifications() {
             ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
             ret["previous_status"] = static_cast<int>(data->PreviousStatus);
             ret["current_status"] = static_cast<int>(data->CurrentStatus);
-            IEOS::get_singleton()->emit_signal("friends_interface_friends_update_callback", ret);
+            IEOS::get_singleton()->emit_signal("friends_interface_friends_update", ret);
         });
     }
 }

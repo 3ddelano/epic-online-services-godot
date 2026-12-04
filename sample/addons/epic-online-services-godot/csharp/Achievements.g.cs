@@ -159,7 +159,7 @@ public static partial class Achievements
 
     public static partial class AchievementsInterface
     {
-        public static event Action<AchievementsUnlockedV2Info> AchievementsUnlockedV2 { add => Signals.Add("achievements_interface_achievements_unlocked_v2_callback", value, d => new AchievementsUnlockedV2Info(d)); remove => Signals.Remove("achievements_interface_achievements_unlocked_v2_callback", value); }
+        public static event Action<AchievementsUnlockedV2Info> AchievementsUnlockedV2 { add => Signals.Add("achievements_interface_achievements_unlocked_v2", value, d => new AchievementsUnlockedV2Info(d)); remove => Signals.Remove("achievements_interface_achievements_unlocked_v2", value); }
         public static CopyAchievementDefinitionV2ByAchievementIdResult CopyAchievementDefinitionV2ByAchievementId(CopyAchievementDefinitionV2ByAchievementIdOptions options) => new CopyAchievementDefinitionV2ByAchievementIdResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_achievement_definition_v2_by_achievement_id", options.Native).AsGodotDictionary());
         public static CopyAchievementDefinitionV2ByIndexResult CopyAchievementDefinitionV2ByIndex(CopyAchievementDefinitionV2ByIndexOptions options) => new CopyAchievementDefinitionV2ByIndexResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_achievement_definition_v2_by_index", options.Native).AsGodotDictionary());
         public static CopyPlayerAchievementByAchievementIdResult CopyPlayerAchievementByAchievementId(CopyPlayerAchievementByAchievementIdOptions options) => new CopyPlayerAchievementByAchievementIdResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_player_achievement_by_achievement_id", options.Native).AsGodotDictionary());

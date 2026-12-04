@@ -204,7 +204,7 @@ void IEOS::kws_interface_register_notifications() {
             ret["date_of_birth"] = EOSG_GET_STRING(data->DateOfBirth);
             ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
             ret["parent_email"] = EOSG_GET_STRING(data->ParentEmail);
-            IEOS::get_singleton()->emit_signal("kws_interface_permissions_update_received_callback", ret);
+            IEOS::get_singleton()->emit_signal("kws_interface_permissions_update_received", ret);
         });
     }
 }

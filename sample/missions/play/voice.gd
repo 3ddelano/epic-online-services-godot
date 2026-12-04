@@ -42,9 +42,9 @@ func build() -> void:
 	mute.add_action("Mute for everyone", _hard_mute, true)
 	_add_voices_panel()
 	#region invite
-	IEOS.lobby_interface_lobby_member_status_received_callback.connect(_on_member_status)
+	IEOS.lobby_interface_lobby_member_status_received.connect(_on_member_status)
 	#endregion
-	IEOS.lobby_interface_rtc_room_connection_changed_callback.connect(_on_room_connection)
+	IEOS.lobby_interface_rtc_room_connection_changed.connect(_on_room_connection)
 	_connect_voice_signal()
 
 
@@ -55,14 +55,14 @@ func build_guest() -> void:
 	add_step("hear", "Hear Player 1", "This completes when Player 1's voice state arrives through RTCAudio.")
 	add_step("muted", "Get muted for everyone", "Player 1 hard-mutes you. Your own participant update says so.")
 	_add_voices_panel()
-	IEOS.lobby_interface_lobby_invite_received_callback.connect(_on_invite_received)
-	IEOS.lobby_interface_rtc_room_connection_changed_callback.connect(_on_room_connection)
+	IEOS.lobby_interface_lobby_invite_received.connect(_on_invite_received)
+	IEOS.lobby_interface_rtc_room_connection_changed.connect(_on_room_connection)
 	_connect_voice_signal()
 
 
 func _connect_voice_signal() -> void:
 	#region hear
-	IEOS.rtc_audio_participant_updated.connect(_on_participant_updated)
+	IEOS.rtc_audio_interface_participant_updated.connect(_on_participant_updated)
 	#endregion
 
 
@@ -236,7 +236,7 @@ func _on_participant_updated(data: Dictionary) -> void:
 		var detail := "%s is speaking." % who(participant) if data.speaking else "%s is in the room, audio %s." % [who(participant), EOS.RTCAudio.RTCAudioStatus.find_key(status)]
 		done("hear", detail)
 	if guest and participant == local_user_id() and status == EOS.RTCAudio.RTCAudioStatus.AdminDisabled:
-		done("muted", "rtc_audio_participant_updated: your audio is AdminDisabled.")
+		done("muted", "rtc_audio_interface_participant_updated: your audio is AdminDisabled.")
 	if not guest and participant == partner_user_id() and status == EOS.RTCAudio.RTCAudioStatus.AdminDisabled:
 		done("mute", "%s is muted for everyone." % who(participant))
 

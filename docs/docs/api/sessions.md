@@ -521,7 +521,7 @@ Returns:
 
 ## Notifications
 
-### sessions_interface_join_session_accepted_callback
+### sessions_interface_join_session_accepted
 
 Signal on `IEOS`. C#: event `Sessions.SessionsInterface.JoinSessionAccepted`.
 
@@ -534,7 +534,7 @@ Registered for the lifetime of the platform.
 | `local_user_id` | String |
 | `ui_event_id` | int |
 
-### sessions_interface_leave_session_requested_callback
+### sessions_interface_leave_session_requested
 
 Signal on `IEOS`. C#: event `Sessions.SessionsInterface.LeaveSessionRequested`.
 
@@ -547,7 +547,7 @@ Registered for the lifetime of the platform.
 | `local_user_id` | String |
 | `session_name` | String |
 
-### sessions_interface_send_session_native_invite_requested_callback
+### sessions_interface_send_session_native_invite_requested
 
 Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SendSessionNativeInviteRequested`.
 
@@ -563,7 +563,7 @@ Registered for the lifetime of the platform.
 | `target_user_native_account_id` | String |
 | `session_id` | String |
 
-### sessions_interface_session_invite_accepted_callback
+### sessions_interface_session_invite_accepted
 
 Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteAccepted`.
 
@@ -578,7 +578,7 @@ Registered for the lifetime of the platform.
 | `target_user_id` | String |
 | `invite_id` | String |
 
-### sessions_interface_session_invite_received_callback
+### sessions_interface_session_invite_received
 
 Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteReceived`.
 
@@ -592,7 +592,7 @@ Registered for the lifetime of the platform.
 | `target_user_id` | String |
 | `invite_id` | String |
 
-### sessions_interface_session_invite_rejected_callback
+### sessions_interface_session_invite_rejected
 
 Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteRejected`.
 

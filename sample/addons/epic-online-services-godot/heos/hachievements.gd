@@ -25,7 +25,7 @@ var _achievements: Array[HAchievementData]= []
 #region Built-in methods
 
 func _ready() -> void:
-	IEOS.achievements_interface_achievements_unlocked_v2_callback.connect(_on_achievements_interface_achievements_unlocked_v2_callback)
+	IEOS.achievements_interface_achievements_unlocked_v2.connect(_on_achievements_interface_achievements_unlocked_v2)
 
 #endregion
 
@@ -155,7 +155,7 @@ func unlock_achievements_async(achievement_ids: Array) -> bool:
 
 #region Private methods
 
-func _on_achievements_interface_achievements_unlocked_v2_callback(data: Dictionary):
+func _on_achievements_interface_achievements_unlocked_v2(data: Dictionary):
 	_log.verbose("Got Achievement unlocked v2 callback")
 	achievement_unlocked.emit(data)
 

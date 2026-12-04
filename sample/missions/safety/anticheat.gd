@@ -30,7 +30,7 @@ func build() -> void:
 	add_step("messages", "Pass messages between players", "Anti-cheat produces messages for each peer that your game must deliver.")
 	var finish := add_step("end", "End the session", "Unregister the peer and stop protecting the match.")
 	finish.add_action("End session", _end, true)
-	IEOS.anticheat_client_interface_message_to_peer_callback.connect(_on_message_to_peer)
+	IEOS.anticheat_client_interface_message_to_peer.connect(_on_message_to_peer)
 
 
 func on_start() -> void:
@@ -38,8 +38,8 @@ func on_start() -> void:
 
 
 func cleanup() -> void:
-	if IEOS.anticheat_client_interface_message_to_peer_callback.is_connected(_on_message_to_peer):
-		IEOS.anticheat_client_interface_message_to_peer_callback.disconnect(_on_message_to_peer)
+	if IEOS.anticheat_client_interface_message_to_peer.is_connected(_on_message_to_peer):
+		IEOS.anticheat_client_interface_message_to_peer.disconnect(_on_message_to_peer)
 
 
 func _check() -> void:

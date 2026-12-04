@@ -31,7 +31,7 @@ func build() -> void:
 	var partner := add_step("partner", "Check how you stand with Player 2", "Read your friendship status with the player in the other window.")
 	partner.add_action("Check status", _check_partner, true)
 
-	IEOS.friends_interface_friends_update_callback.connect(_on_friends_update)
+	IEOS.friends_interface_friends_update.connect(_on_friends_update)
 
 
 func on_start() -> void:

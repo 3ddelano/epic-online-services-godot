@@ -19,8 +19,8 @@ var _original_slot := 0
 
 
 func _ready() -> void:
-	IEOS.lobby_interface_lobby_member_status_received_callback.connect(_on_member_status)
-	IEOS.lobby_interface_lobby_member_update_received_callback.connect(_on_member_update)
+	IEOS.lobby_interface_lobby_member_status_received.connect(_on_member_status)
+	IEOS.lobby_interface_lobby_member_update_received.connect(_on_member_update)
 	Playground.mission_opened.connect(func(_id): _publish_member())
 	HAuth.logged_out.connect(func(): _reset(State.IDLE))
 

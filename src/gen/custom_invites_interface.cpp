@@ -175,7 +175,7 @@ void IEOS::custom_invites_interface_register_notifications() {
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
             ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
             ret["payload"] = EOSG_GET_STRING(data->Payload);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_accepted_callback", ret);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_accepted", ret);
         });
     }
 
@@ -189,7 +189,7 @@ void IEOS::custom_invites_interface_register_notifications() {
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
             ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
             ret["payload"] = EOSG_GET_STRING(data->Payload);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_received_callback", ret);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_received", ret);
         });
     }
 
@@ -203,7 +203,7 @@ void IEOS::custom_invites_interface_register_notifications() {
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
             ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
             ret["payload"] = EOSG_GET_STRING(data->Payload);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_rejected_callback", ret);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_rejected", ret);
         });
     }
 
@@ -215,7 +215,7 @@ void IEOS::custom_invites_interface_register_notifications() {
             Dictionary ret;
             ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_accepted_callback", ret);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_accepted", ret);
         });
     }
 
@@ -227,7 +227,7 @@ void IEOS::custom_invites_interface_register_notifications() {
             Dictionary ret;
             ret["from_user_id"] = eosg_product_user_id_to_string(data->FromUserId);
             ret["to_user_id"] = eosg_product_user_id_to_string(data->ToUserId);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_received_callback", ret);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_received", ret);
         });
     }
 
@@ -239,7 +239,7 @@ void IEOS::custom_invites_interface_register_notifications() {
             Dictionary ret;
             ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
             ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_rejected_callback", ret);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_rejected", ret);
         });
     }
 
@@ -252,7 +252,7 @@ void IEOS::custom_invites_interface_register_notifications() {
             ret["from_user_id"] = eosg_product_user_id_to_string(data->FromUserId);
             ret["to_user_id"] = eosg_product_user_id_to_string(data->ToUserId);
             ret["response"] = static_cast<int>(data->Response);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_response_received_callback", ret);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_request_to_join_response_received", ret);
         });
     }
 
@@ -267,7 +267,7 @@ void IEOS::custom_invites_interface_register_notifications() {
             ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
             ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
             ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
-            IEOS::get_singleton()->emit_signal("custom_invites_interface_send_custom_native_invite_requested_callback", ret);
+            IEOS::get_singleton()->emit_signal("custom_invites_interface_send_custom_native_invite_requested", ret);
         });
     }
 }

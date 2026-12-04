@@ -19,7 +19,7 @@ func guest_lead() -> String:
 
 
 func how_it_works() -> String:
-	return "RTC data rides on the same room as lobby voice. The room only opens a data channel when the members ask for it: set [code]EnableDataChannel[/code] in [code]local_rtc_options.flags[/code] when you create or join the lobby.\n\n[code]send_data[/code] sends up to [code]EOS.RTCData.MAX_PACKET_SIZE_BYTES[/code] bytes to everyone in the room. Each receiver registers [code]add_notify_data_received[/code] for the room and gets the bytes, with the sender's id, in [code]rtc_data_data_received[/code]. It suits small, frequent, loss-tolerant messages such as chat or pings; game state belongs on P2P."
+	return "RTC data rides on the same room as lobby voice. The room only opens a data channel when the members ask for it: set [code]EnableDataChannel[/code] in [code]local_rtc_options.flags[/code] when you create or join the lobby.\n\n[code]send_data[/code] sends up to [code]EOS.RTCData.MAX_PACKET_SIZE_BYTES[/code] bytes to everyone in the room. Each receiver registers [code]add_notify_data_received[/code] for the room and gets the bytes, with the sender's id, in [code]rtc_data_interface_data_received[/code]. It suits small, frequent, loss-tolerant messages such as chat or pings; game state belongs on P2P."
 
 
 func docs() -> Array:
@@ -36,9 +36,9 @@ func build() -> void:
 	invite.add_action("Send invite", _invite, true)
 	_add_listen_step()
 	_add_send_step("Send a message", "Hello from Player 1")
-	add_step("reply", "Get a reply", "This completes when %s's packet arrives in rtc_data_data_received." % partner_name(), "listen")
+	add_step("reply", "Get a reply", "This completes when %s's packet arrives in rtc_data_interface_data_received." % partner_name(), "listen")
 	_add_log()
-	IEOS.lobby_interface_lobby_member_status_received_callback.connect(_on_member_status)
+	IEOS.lobby_interface_lobby_member_status_received.connect(_on_member_status)
 	_connect_data_signal()
 
 
@@ -46,16 +46,16 @@ func build_guest() -> void:
 	var join := add_step("join", "Join the room", "Wait for Player 1's invite, then join with the data channel on.")
 	join.add_action("Join", _join, true)
 	_add_listen_step()
-	add_step("receive", "Receive Player 1's message", "This completes when the packet arrives in rtc_data_data_received.", "listen")
+	add_step("receive", "Receive Player 1's message", "This completes when the packet arrives in rtc_data_interface_data_received.", "listen")
 	_add_send_step("Reply", "Hi back from Player 2")
 	_add_log()
-	IEOS.lobby_interface_lobby_invite_received_callback.connect(_on_invite_received)
+	IEOS.lobby_interface_lobby_invite_received.connect(_on_invite_received)
 	_connect_data_signal()
 
 
 func _connect_data_signal() -> void:
 	#region listen
-	IEOS.rtc_data_data_received.connect(_on_data)
+	IEOS.rtc_data_interface_data_received.connect(_on_data)
 	#endregion
 
 
@@ -215,9 +215,9 @@ func _on_data(data: Dictionary) -> void:
 	#endregion
 	_log.add_row([who(data.participant_id), text])
 	if guest and not is_step_done("receive"):
-		done("receive", "rtc_data_data_received: \"%s\"" % text)
+		done("receive", "rtc_data_interface_data_received: \"%s\"" % text)
 	elif not guest and not is_step_done("reply"):
-		done("reply", "rtc_data_data_received: \"%s\"" % text)
+		done("reply", "rtc_data_interface_data_received: \"%s\"" % text)
 
 
 func cleanup() -> void:

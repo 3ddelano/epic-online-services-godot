@@ -62,16 +62,16 @@ func _load_and_init_sdk() -> bool:
 	return true
 
 func _begin_session():
-	IEOS.anticheatserver_interface_message_to_client_callback.connect(func(data):
-		print("--- AntiCheatServer: message_to_client_callback: ", data)
+	IEOS.anticheat_server_interface_message_to_client.connect(func(data):
+		print("--- AntiCheatServer: message_to_client: ", data)
 	)
 
-	IEOS.anticheatserver_interface_client_action_required_callback.connect(func(data):
-		print("--- AntiCheatServer: client_action_required_callback: ", data)
+	IEOS.anticheat_server_interface_client_action_required.connect(func(data):
+		print("--- AntiCheatServer: client_action_required: ", data)
 	)
 
-	IEOS.anticheatserver_interface_client_auth_status_changed_callback.connect(func(data):
-		print("--- AntiCheatServer: client_auth_status_changed_callback: ", data)
+	IEOS.anticheat_server_interface_client_auth_status_changed.connect(func(data):
+		print("--- AntiCheatServer: client_auth_status_changed: ", data)
 	)
 
 	var begin_sess_opts = EOS.AntiCheatServer.BeginSessionOptions.new()

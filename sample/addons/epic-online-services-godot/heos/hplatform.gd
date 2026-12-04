@@ -62,7 +62,7 @@ var _log = HLog.logger("HPlatform")
 #region Built-in methods
 
 func _ready() -> void:
-	IEOS.logging_interface_callback.connect(_on_logging_callback)
+	IEOS.logging_interface_log_message.connect(_on_logging_callback)
 
 #endregion
 

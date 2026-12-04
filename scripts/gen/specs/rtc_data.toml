@@ -4,8 +4,8 @@ constants = { MAX_PACKET_SIZE_BYTES = "EOS_RTCDATA_MAX_PACKET_SIZE" }
 enums = ["EOS_ERTCDataStatus"]
 
 [functions]
-AddNotifyDataReceived = { signal = "rtc_data_data_received" }
-AddNotifyParticipantUpdated = { signal = "rtc_data_participant_updated" }
+AddNotifyDataReceived = {}
+AddNotifyParticipantUpdated = {}
 RemoveNotifyDataReceived = {}
 RemoveNotifyParticipantUpdated = {}
 SendData = {}
