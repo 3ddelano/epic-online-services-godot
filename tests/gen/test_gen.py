@@ -154,10 +154,17 @@ class HeosDocTest(unittest.TestCase):
     def test_operation_names_must_match_the_public_method(self):
         self.assertIn('HWidgets.undocumented reports its failures as "HWidgets.make_async", use "HWidgets.undocumented"',
                       self._operation_error('HUtil._report_result(self, "HWidgets.make_async", 1)'))
-        self.assertIn('"HGadget.spin" does not name a public method of HWidgets',
+        self.assertIn('"HGadget.spin" does not name a public method or signal of HWidgets',
                       self._operation_error('_helper("HGadget.spin")'))
-        self.assertIn('"HWidgets.missing" does not name a public method of HWidgets',
+        self.assertIn('"HWidgets.missing" does not name a public method or signal of HWidgets',
                       self._operation_error('_helper("HWidgets.missing")'))
+        self.assertIn('"HWidgets._private_signal" does not name a public method or signal of HWidgets',
+                      self._operation_error('_helper("HWidgets._private_signal")'))
+
+    def test_operation_names_can_name_a_public_signal(self):
+        sources = _heos_sources()
+        sources["hwidgets.gd"] = sources["hwidgets.gd"].replace("func undocumented():\n\tpass", "func _on_event():\n\tHUtil._report_result(self, \"HWidgets.reset\", 1)", 1)
+        render_heos.check_operations(render_heos.load(sources, {"hwidgets.gd": "HWidgets"}))
         self.assertIn('_report_result operation "widgets make" is not <Class>.<method>',
                       self._operation_error('HUtil._report_result(self, "widgets make", 1)'))
 

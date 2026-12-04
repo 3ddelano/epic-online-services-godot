@@ -273,8 +273,8 @@ def check_operations(pages):
                 if not OPERATION.fullmatch(f'"{operation}"'):
                     raise GdScriptError(f"{where}: _report_result operation \"{operation}\" is not <Class>.<method>")
             for owner, name in OPERATION.findall(code):
-                if owner != page.name or not page.script.has("method", name):
-                    raise GdScriptError(f"{where}: \"{owner}.{name}\" does not name a public method of {page.name}")
+                if owner != page.name or not (page.script.has("method", name) or page.script.has("signal", name)):
+                    raise GdScriptError(f"{where}: \"{owner}.{name}\" does not name a public method or signal of {page.name}")
                 if current and not current.startswith("_") and name != current:
                     raise GdScriptError(f"{where}: {page.name}.{current} reports its failures as \"{owner}.{name}\", "
                                         f"use \"{page.name}.{current}\"")

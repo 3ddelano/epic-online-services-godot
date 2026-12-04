@@ -74,5 +74,14 @@ static func _report_result(source: Object, operation: String, result_code: EOS.R
 	return false
 
 
+static func _acknowledge_ui_event(ui_event_id: int, result_code: EOS.Result) -> void:
+	if ui_event_id == 0:
+		return
+	var opts := EOS.UI.AcknowledgeEventIdOptions.new()
+	opts.ui_event_id = ui_event_id
+	opts.result = result_code
+	EOS.UI.UIInterface.acknowledge_event_id(opts)
+
+
 static func _typed_array(values: Array, type: Variant.Type) -> Array:
 	return Array(values, type, &"", null)

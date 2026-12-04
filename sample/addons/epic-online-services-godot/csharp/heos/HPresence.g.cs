@@ -15,6 +15,7 @@ public static partial class HPresence
     public static Godot.Node Node => Heos.Autoload("HPresence");
 
     public static event Action<string> PresenceChanged { add => Heos.Connect(Node, "presence_changed", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsString()); })); remove => Heos.Disconnect(Node, "presence_changed", value); }
+    public static event Action<string, string> JoinGameRequested { add => Heos.Connect(Node, "join_game_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Heos.Disconnect(Node, "join_game_requested", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
@@ -23,5 +24,6 @@ public static partial class HPresence
     public static async Task<bool> SetRichTextAsync(string text) => (await Heos.Await(Node, Node.Call("set_rich_text_async", text))).AsBool();
     public static async Task<bool> SetDataAsync(GDictionary data) => (await Heos.Await(Node, Node.Call("set_data_async", data))).AsBool();
     public static async Task<bool> RemoveDataAsync(IEnumerable<string> keys) => (await Heos.Await(Node, Node.Call("remove_data_async", Heos.Strings(keys)))).AsBool();
+    public static async Task<bool> SetJoinInfoAsync(string joinInfo) => (await Heos.Await(Node, Node.Call("set_join_info_async", joinInfo))).AsBool();
     public static async Task<HPresenceInfo?> GetPresenceAsync(string epicAccountId) => Heos.Object(await Heos.Await(Node, Node.Call("get_presence_async", epicAccountId)), o => new HPresenceInfo(o));
 }

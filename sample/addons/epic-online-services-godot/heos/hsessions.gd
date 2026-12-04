@@ -10,6 +10,11 @@ extends Node
 ## EOS doesn't send this to every player: in testing a player signed in with [code]HAuth.login_anonymous_async()[/code] never got it, so also call [method query_invites_async].
 signal session_invite_received(invite_id: String, target_user_id: String)
 
+## Emitted when the local player accepts a session invite in the Epic social overlay, or clicks Join on a friend who is in a session.[br]
+## [param session] is the session to join, like a search result: pass it to [method join_async] with a local session name. HSessions doesn't join it on its own, so the game can pick the name, first leave its current session or match, or ask the player.[br]
+## [param invite_id] is the id of the accepted invite, or empty when the player clicked Join.
+signal join_requested(session: HSession, invite_id: String)
+
 #endregion
 
 
@@ -31,6 +36,7 @@ const _SESSION_SETTING_KEYS: Array[String] = ["max_players", "bucket_id", "permi
 var _log := HLog.logger("HSessions")
 
 var _sessions: Dictionary = {}
+var _ui_event_ids: Dictionary = {}
 
 #endregion
 
@@ -40,6 +46,9 @@ var _sessions: Dictionary = {}
 func _ready() -> void:
 	IEOS.sessions_interface_session_invite_received.connect(_on_session_invite_received)
 	IEOS.sessions_interface_leave_session_requested.connect(_on_leave_session_requested)
+	IEOS.sessions_interface_session_invite_accepted.connect(_on_session_invite_accepted)
+	IEOS.sessions_interface_join_session_accepted.connect(_on_join_session_accepted)
+	HAuth.logged_out.connect(_on_logged_out)
 
 #endregion
 
@@ -269,6 +278,7 @@ func _join_async(session: HSession, session_name: String, presence_enabled: bool
 	opts.session_details = session._session_details
 	opts.presence_enabled = presence_enabled
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.join_session(opts).completed
+	_acknowledge_join(session.session_id, ret.result_code)
 	if not EOS.is_success(ret):
 		_log.error("Failed to join session: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
@@ -375,6 +385,44 @@ func _on_session_left(_reason: HSession.LeaveReason, session_name: String, sessi
 func _on_session_invite_received(data: Dictionary) -> void:
 	_log.debug("Session invite received: invite_id=%s" % data.invite_id)
 	session_invite_received.emit(data.invite_id, data.target_user_id)
+
+
+func _acknowledge_join(session_id: String, result_code: EOS.Result) -> void:
+	if _ui_event_ids.has(session_id):
+		HUtil._acknowledge_ui_event(_ui_event_ids[session_id], result_code)
+		_ui_event_ids.erase(session_id)
+
+
+func _on_session_invite_accepted(data: Dictionary) -> void:
+	_log.debug("Session invite accepted from the overlay: invite_id=%s" % data.invite_id)
+	var session := _get_session_by_invite_id(data.invite_id, "HSessions.join_requested")
+	if session:
+		HUtil._report_result(self, "HSessions.join_requested", EOS.Result.Success)
+		join_requested.emit(session, data.invite_id)
+
+
+func _on_join_session_accepted(data: Dictionary) -> void:
+	_log.debug("Session join accepted from the overlay")
+	var opts := EOS.Sessions.CopySessionHandleByUiEventIdOptions.new()
+	opts.ui_event_id = data.ui_event_id
+	var ret: Dictionary = EOS.Sessions.SessionsInterface.copy_session_handle_by_ui_event_id(opts)
+	var session := HSession.new()
+	var result_code: EOS.Result = ret.result_code
+	if result_code == EOS.Result.Success:
+		result_code = session._init_from_details(ret.session_details)
+	if result_code != EOS.Result.Success:
+		_log.error("Failed to copy the session to join from the overlay: result_code=%s" % EOS.result_str(result_code))
+		HUtil._acknowledge_ui_event(data.ui_event_id, result_code)
+		HUtil._report_result(self, "HSessions.join_requested", result_code)
+		return
+	HUtil._report_result(self, "HSessions.join_requested", EOS.Result.Success)
+	_ui_event_ids[session.session_id] = data.ui_event_id
+	join_requested.emit(session, "")
+
+
+func _on_logged_out() -> void:
+	for session_id: String in _ui_event_ids.keys():
+		_acknowledge_join(session_id, EOS.Result.Canceled)
 
 
 func _on_leave_session_requested(data: Dictionary) -> void:
