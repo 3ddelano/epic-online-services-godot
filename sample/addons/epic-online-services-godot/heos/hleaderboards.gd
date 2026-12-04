@@ -3,6 +3,8 @@ extends Node
 
 #region Signals
 
+signal _query_finished
+
 #endregion
 
 
@@ -17,6 +19,7 @@ var last_result: EOS.Result = EOS.Result.Success
 #region Private vars 
 
 var _log := HLog.logger("HLeaderboards")
+var _query_running := false
 
 #endregion
 
@@ -63,9 +66,60 @@ func get_leaderboard_definitions_async() -> Array[HLeaderboard]:
 
 
 ## Returns the top records of the leaderboard [param leaderboard_id] as an [Array] of [HLeaderboardRecord], best first, or an empty [Array] on failure.[br]
-## [param limit] caps the number of records returned; [code]0[/code] returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying.
+## [param limit] caps the number of records returned; [code]0[/code] returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying.[br]
+## Calls made at the same time run one after another, because EOS keeps the records of one leaderboard at a time.
 func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array[HLeaderboardRecord]:
+	await _begin_query_async()
 	var result: EOS.Result = await _query_ranks_async(leaderboard_id)
+	var records: Array[HLeaderboardRecord] = _get_leaderboard_records(leaderboard_id, limit, result)
+	_end_query()
+	return records
+
+
+## Returns a player's rank and score on the leaderboard [param leaderboard_id] as an [HLeaderboardRecord], or [code]null[/code].[br]
+## [param product_user_id] defaults to the local player.[br]
+## Returns [code]null[/code] with [member last_result] [code]EOS.Result.NotFound[/code] when the player is not in the ranked records EOS returns: they have no score yet, or rank below the top records. That is expected, so it does not emit [signal HPlatform.operation_failed]. Use [method get_user_scores_async] for the score of such a player.[br]
+## Leaderboards are recalculated by EOS in the background, so a stat ingested a moment ago may not show up yet.
+func get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -> HLeaderboardRecord:
+	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
+	if user_id == "":
+		HUtil._report_result(self, "HLeaderboards.get_user_rank_async", EOS.Result.InvalidUser)
+		return null
+
+	await _begin_query_async()
+	var result: EOS.Result = await _query_ranks_async(leaderboard_id)
+	var record: HLeaderboardRecord = _get_user_rank(leaderboard_id, user_id, result)
+	_end_query()
+	return record
+
+
+## Returns the scores of players on the leaderboard [param leaderboard_id], whatever their rank, as an [Array] of [HLeaderboardUserScore].[br]
+## [param product_user_ids] are the players to look up; empty means the local player. A player with no score is left out.[br]
+## The score is computed from the leaderboard's stat, aggregation and time window. Returns an empty [Array] on failure.
+func get_user_scores_async(leaderboard_id: String, product_user_ids: Array[String] = []) -> Array[HLeaderboardUserScore]:
+	await _begin_query_async()
+	var scores: Array[HLeaderboardUserScore] = await _get_user_scores_async(leaderboard_id, product_user_ids)
+	_end_query()
+	return scores
+
+
+#endregion
+
+
+#region Private methods
+
+func _begin_query_async() -> void:
+	while _query_running:
+		await _query_finished
+	_query_running = true
+
+
+func _end_query() -> void:
+	_query_running = false
+	_query_finished.emit()
+
+
+func _get_leaderboard_records(leaderboard_id: String, limit: int, result: EOS.Result) -> Array[HLeaderboardRecord]:
 	if result != EOS.Result.Success:
 		HUtil._report_result(self, "HLeaderboards.get_leaderboard_records_async", result)
 		return []
@@ -89,18 +143,8 @@ func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Ar
 	return records
 
 
-## Returns a player's rank and score on the leaderboard [param leaderboard_id] as an [HLeaderboardRecord], or [code]null[/code].[br]
-## [param product_user_id] defaults to the local player.[br]
-## Returns [code]null[/code] with [member last_result] [code]EOS.Result.NotFound[/code] when the player is not in the ranked records EOS returns: they have no score yet, or rank below the top records. That is expected, so it does not emit [signal HPlatform.operation_failed]. Use [method get_user_scores_async] for the score of such a player.[br]
-## Leaderboards are recalculated by EOS in the background, so a stat ingested a moment ago may not show up yet.
-func get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -> HLeaderboardRecord:
+func _get_user_rank(leaderboard_id: String, user_id: String, result: EOS.Result) -> HLeaderboardRecord:
 	var operation := "HLeaderboards.get_user_rank_async"
-	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
-	if user_id == "":
-		HUtil._report_result(self, operation, EOS.Result.InvalidUser)
-		return null
-
-	var result: EOS.Result = await _query_ranks_async(leaderboard_id)
 	if result != EOS.Result.Success:
 		HUtil._report_result(self, operation, result)
 		return null
@@ -121,10 +165,7 @@ func get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -
 	return HLeaderboardRecord.from_record(leaderboard_id, copy_ret.leaderboard_record)
 
 
-## Returns the scores of players on the leaderboard [param leaderboard_id], whatever their rank, as an [Array] of [HLeaderboardUserScore].[br]
-## [param product_user_ids] are the players to look up; empty means the local player. A player with no score is left out.[br]
-## The score is computed from the leaderboard's stat, aggregation and time window. Returns an empty [Array] on failure.
-func get_user_scores_async(leaderboard_id: String, product_user_ids: Array[String] = []) -> Array[HLeaderboardUserScore]:
+func _get_user_scores_async(leaderboard_id: String, product_user_ids: Array[String]) -> Array[HLeaderboardUserScore]:
 	var operation := "HLeaderboards.get_user_scores_async"
 	var scores: Array[HLeaderboardUserScore] = []
 	var user_ids: Array[String] = product_user_ids.duplicate()
@@ -168,11 +209,6 @@ func get_user_scores_async(leaderboard_id: String, product_user_ids: Array[Strin
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return scores
 
-
-#endregion
-
-
-#region Private methods
 
 func _query_ranks_async(leaderboard_id: String) -> EOS.Result:
 	_log.debug("Getting leaderboard ranks: leaderboard_id=%s" % leaderboard_id)

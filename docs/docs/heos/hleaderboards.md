@@ -35,7 +35,7 @@ Returns all the leaderboards of the game as an `Array` of [`HLeaderboard`](./hle
 func get_leaderboard_records_async(leaderboard_id: String, limit: int = 0) -> Array[HLeaderboardRecord]
 ```
 
-Returns the top records of the leaderboard `leaderboard_id` as an `Array` of [`HLeaderboardRecord`](./hleaderboardrecord.md), best first, or an empty `Array` on failure.<br /> `limit` caps the number of records returned; `0` returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying.
+Returns the top records of the leaderboard `leaderboard_id` as an `Array` of [`HLeaderboardRecord`](./hleaderboardrecord.md), best first, or an empty `Array` on failure.<br /> `limit` caps the number of records returned; `0` returns every record EOS sends. EOS has no limit on the query itself, so this only saves copying.<br /> Calls made at the same time run one after another, because EOS keeps the records of one leaderboard at a time.
 
 ### get_user_rank_async {#get_user_rank_async}
 
