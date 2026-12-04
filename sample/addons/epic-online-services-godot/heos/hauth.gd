@@ -68,6 +68,9 @@ var product_user_id: String = ""
 ## The display name of the logged in user
 var display_name: String
 
+## Result of the last call on HAuth that talked to EOS: [code]EOS.Result.Success[/code] when it worked
+var last_result: EOS.Result = EOS.Result.Success
+
 
 ## Whether to automatically fetch the external account linked with Epic Game Services (default true)
 var auto_fetch_external_account: bool = true
@@ -123,7 +126,7 @@ func login_devtool_async(server_url: String, credential_name: String) -> bool:
 	opts.scope_flags = auth_login_scope_flags
 	opts.login_flags = auth_login_flags
 
-	return await login_async(opts)
+	return HUtil._report_result(self, "HAuth.login_devtool_async", await _login_async(opts))
 
 
 ## Login using Epic Account Portal
@@ -135,7 +138,7 @@ func login_account_portal_async() -> bool:
 	opts.scope_flags = auth_login_scope_flags
 	opts.login_flags = auth_login_flags
 
-	return await login_async(opts)
+	return HUtil._report_result(self, "HAuth.login_account_portal_async", await _login_async(opts))
 
 
 ## Login using credentials provided by the Epic Games Launcher[br]
@@ -148,7 +151,7 @@ func login_launcher_async() -> bool:
 
 	if "" == auth_password:
 		_log.error("Missing -AUTH_PASSWORD=<exchange_code> cli argument. Please see usage docs.")
-		return false
+		return HUtil._report_result(self, "HAuth.login_launcher_async", EOS.Result.InvalidParameters)
 
 	var opts = EOS.Auth.LoginOptions.new()
 	opts.credentials = EOS.Auth.Credentials.new()
@@ -157,13 +160,195 @@ func login_launcher_async() -> bool:
 	opts.scope_flags = auth_login_scope_flags
 	opts.login_flags = auth_login_flags
 
-	return await login_async(opts)
+	return HUtil._report_result(self, "HAuth.login_launcher_async", await _login_async(opts))
 
 
 ## Login using EOS Auth by either using an Identity provider or Epic games Account.
 ## Allows you to use Epic Account Services: Friends, Presence, Social Overlay, ECom, etc.
 ## This is the recommended way of logging in as you get many additional features compared to [login_game_services_async]
 func login_async(opts: EOS.Auth.LoginOptions) -> bool:
+	return HUtil._report_result(self, "HAuth.login_async", await _login_async(opts))
+
+
+## Logout from EOS Auth and or EOS Connect. Returns true when it logged out. Returns false with [member last_result] [code]EOS.Result.InvalidAuth[/code] when no user is logged in
+func logout_async() -> bool:
+	return HUtil._report_result(self, "HAuth.logout_async", await _logout_async())
+
+
+## Login with EOS Connect by using external credentials
+func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool:
+	return HUtil._report_result(self, "HAuth.login_game_services_async", await _login_game_services_async(opts))
+
+
+## Login automatically if an Epic refresh token is stored by a previous login with Epic Account Portal
+func login_persistent_auth_async() -> bool:
+	_log.debug("Logging in with persistent auth...")
+	var opts = EOS.Auth.LoginOptions.new()
+	opts.credentials = EOS.Auth.Credentials.new()
+	opts.credentials.type = EOS.Auth.LoginCredentialType.PersistentAuth
+	opts.scope_flags = auth_login_scope_flags
+	opts.login_flags = auth_login_flags
+
+	return HUtil._report_result(self, "HAuth.login_persistent_auth_async", await _login_async(opts))
+
+
+## Delete the internally stored Epic refresh token
+func delete_persistent_auth_async(refresh_token: String = "") -> bool:
+	_log.debug("Deleting persistent auth...")
+	var opts = EOS.Auth.DeletePersistentAuthOptions.new()
+	opts.refresh_token = refresh_token
+	var ret: Dictionary = await EOS.Auth.AuthInterface.delete_persistent_auth(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to delete persistent auth: result_code=%s" % EOS.result_str(ret))
+	return HUtil._report_result(self, "HAuth.delete_persistent_auth_async", ret.result_code)
+
+
+## Login to Epic Game Services without any credentials.
+## You must provide a user display name.[br]
+## The same Product User ID is used on every login from this device, until the device id is deleted with [method delete_device_id_async].
+func login_anonymous_async(p_user_display_name: String) -> bool:
+	var user_display_name: String = p_user_display_name.strip_edges()
+	if not user_display_name:
+		_log.error("User display name is empty")
+		return HUtil._report_result(self, "HAuth.login_anonymous_async", EOS.Result.InvalidParameters)
+	_log.debug("Logging in anonymously...")
+
+	var opts = EOS.Connect.CreateDeviceIdOptions.new()
+	opts.device_model = " ".join(PackedStringArray([OS.get_name(), OS.get_model_name()]))
+	var create_ret: Dictionary = await EOS.Connect.ConnectInterface.create_device_id(opts).completed
+	if create_ret.result_code == EOS.Result.DuplicateNotAllowed:
+		_log.debug("Device id already exists. Using existing device id")
+	elif not EOS.is_success(create_ret):
+		_log.error("Failed to create device id: result_code=%s" % EOS.result_str(create_ret))
+		return HUtil._report_result(self, "HAuth.login_anonymous_async", create_ret.result_code)
+	
+	var login_opts = EOS.Connect.LoginOptions.new()
+	login_opts.credentials = EOS.Connect.Credentials.new()
+	login_opts.credentials.type = EOS.ExternalCredentialType.DeviceidAccessToken
+	login_opts.credentials.token = null
+	login_opts.user_login_info = EOS.Connect.UserLoginInfo.new()
+	login_opts.user_login_info.display_name = user_display_name
+	display_name = user_display_name
+	display_name_changed.emit()
+	
+	return HUtil._report_result(self, "HAuth.login_anonymous_async", await _login_game_services_async(login_opts))
+
+
+## Delete the device id stored on this device.
+## The next [method login_anonymous_async] will create a new device id and a new Product User ID.
+func delete_device_id_async() -> bool:
+	_log.debug("Deleting device id...")
+	var opts = EOS.Connect.DeleteDeviceIdOptions.new()
+	var ret: Dictionary = await EOS.Connect.ConnectInterface.delete_device_id(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to delete device id: result_code=%s" % EOS.result_str(ret))
+	return HUtil._report_result(self, "HAuth.delete_device_id_async", ret.result_code)
+
+
+## Get the user info from epic account id.[br]
+## Returns a [Dictionary] with the following keys or empty dictionary if error occurred:[codeblock]
+## user_id: String
+## country: String
+## display_name: String
+## display_name_sanitized: String
+## preferred_language: String
+## nickname: String
+## [/codeblock]
+func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Dictionary:
+	var ret: Dictionary = await _get_user_info_async(p_epic_account_id)
+	HUtil._report_result(self, "HAuth.get_user_info_async", ret.result_code)
+	return ret.user_info
+
+
+## Get the external user account linked with Epic Game Services[br]
+## Returns a [Dictionary] with the following keys or empty dictionary if error occurred:
+## [codeblock]
+## product_user_id: String - the product user ID of the external account
+## display_name: String - external account display name or empty string
+## account_id: String - external account id
+## account_id_type: EOS.ExternalAccountType - type of external account
+## last_login_time: int - unix timestamp when the user last logged in or -1
+## [/codeblock]
+func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> Dictionary:
+	_log.debug("Getting external account by type: external_account_type=%s product_user_id=%s" % [p_external_account_type, p_product_user_id])
+
+	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
+	opts.product_user_ids = [p_product_user_id]
+	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", ret.result_code)
+		return {}
+
+	var copy_opts = EOS.Connect.CopyProductUserExternalAccountByAccountTypeOptions.new()
+	copy_opts.account_id_type = p_external_account_type
+	copy_opts.target_user_id = p_product_user_id
+	var copy_ret = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_type(copy_opts)
+	if not EOS.is_success(copy_ret):
+		_log.error("Failed to copy external account: result_code=%s" % EOS.result_str(copy_ret))
+		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", copy_ret.result_code)
+		return {}
+	
+	_log.debug("Got external account info: product_user_id=%s" % p_product_user_id)
+	
+	var acc_info = copy_ret.external_account_info
+	if not acc_info:
+		_log.error("Failed to get external account info")
+		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", EOS.Result.NotFound)
+		return {}
+	
+	HUtil._report_result(self, "HAuth.get_external_account_by_type_async", EOS.Result.Success)
+	return acc_info
+
+
+## Get all external accounts linked with Epic Games Services[br]
+## Returns a [Dictionary] with same keys as [method get_external_account_by_type_async][br]
+func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array:
+	_log.debug("Getting all external accounts: product_user_id=%s" % p_product_user_id)
+
+	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
+	opts.product_user_ids = [p_product_user_id]
+	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
+		HUtil._report_result(self, "HAuth.get_external_accounts_async", ret.result_code)
+		return []
+
+
+	var count_opts = EOS.Connect.GetProductUserExternalAccountCountOptions.new()
+	count_opts.target_user_id = p_product_user_id
+	var count = EOS.Connect.ConnectInterface.get_product_user_external_account_count(count_opts)
+
+	var ext_accs = []
+	for i: int in range(count):
+		var copy_opts = EOS.Connect.CopyProductUserExternalAccountByIndexOptions.new()
+		copy_opts.target_user_id = p_product_user_id
+		copy_opts.external_account_info_index = i
+
+		var copy_ret = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_index(copy_opts)
+		if not EOS.is_success(copy_ret):
+			_log.error("Failed to copy external account: result_code=%s, index=%s" % [EOS.result_str(copy_ret), i])
+			continue
+		if copy_ret.external_account_info:
+			ext_accs.append(copy_ret.external_account_info)
+
+	HUtil._report_result(self, "HAuth.get_external_accounts_async", EOS.Result.Success)
+	return ext_accs
+
+
+## Get the external account linked with Epic Game Services that the user most recently logged in with.[br]
+## Returns a [Dictionary] with same keys as [method get_external_account_by_type_async]
+func get_product_user_info_async(p_product_user_id: String = product_user_id):
+	var ret: Dictionary = await _get_product_user_info_async(p_product_user_id)
+	HUtil._report_result(self, "HAuth.get_product_user_info_async", ret.result_code)
+	return ret.external_account_info
+
+#endregion
+
+
+#region Private methods
+
+func _login_async(opts: EOS.Auth.LoginOptions) -> EOS.Result:
 	_log.debug("Logging into Epic Account Services (AuthInterface)...")
 	var auth_login_request := EOS.Auth.AuthInterface.login(opts)
 	auth_login_request.progressed.connect(_on_auth_login_pending)
@@ -173,28 +358,28 @@ func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	if auth_res == EOS.Result.AuthMFARequired:
 		_log.error("Auth requires MFA - This is not supported by the EOS SDK. Please use an account without MFA or use an alternative login method")
 		_emit_login_auth_error(auth_res)
-		return false
+		return auth_res
 	
 	if auth_res == EOS.Result.InvalidUser:
 		if not auth_login_ret.continuance_token:
 			_log.error("Auth login failed - Continuance token is invalid")
 			_emit_login_auth_error(EOS.Result.InvalidState)
-			return false
+			return EOS.Result.InvalidState
 		
 		if not auto_link_account:
 			_log.error("Auth login failed - External account not connected")
 			_emit_login_auth_error(EOS.Result.InvalidUser)
-			return false
+			return EOS.Result.InvalidUser
 		
 		_log.debug("External account not found. Proceeding to connect account...")
-		var continue_success = await _continue_login_async(auth_login_ret.continuance_token)
-		if not continue_success:
-			return false
+		var continue_res: EOS.Result = await _continue_login_async(auth_login_ret.continuance_token)
+		if not EOS.is_success(continue_res):
+			return continue_res
 	
 	elif not EOS.is_success(auth_res):
 		_log.error("Failed to login with EOS Auth: result_code=%s" % EOS.result_str(auth_res))
 		_emit_login_auth_error(auth_res)
-		return false
+		return auth_res
 	
 	if auth_login_ret.local_user_id:
 		epic_account_id = auth_login_ret.local_user_id
@@ -206,13 +391,12 @@ func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 
 	if not auto_connect_account:
 		logged_in.emit()
-		return true
+		return EOS.Result.Success
 
 	return await _connect_account_async()
 
 
-## Logout from EOS Auth and or EOS Connect
-func logout_async() -> EOS.Result:
+func _logout_async() -> EOS.Result:
 	_log.verbose("Logging out from EOS...")
 	var ret: EOS.Result = EOS.Result.InvalidAuth
 	var _logged_out = false
@@ -257,10 +441,9 @@ func logout_async() -> EOS.Result:
 		logged_out.emit()
 
 	return ret
-	
 
-## Login with EOS Connect by using external credentials
-func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool:
+
+func _login_game_services_async(opts: EOS.Connect.LoginOptions) -> EOS.Result:
 	_log.debug("Logging into Epic Game Services (ConnectInterface)...")
 	_last_connect_login_opts = opts
 	var login_ret: Dictionary = await EOS.Connect.ConnectInterface.login(opts).completed
@@ -268,14 +451,14 @@ func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool:
 	
 	if login_res == EOS.Result.InvalidUser:
 		_log.debug("Epic Game Services user not found. Proceeding to create user...")
-		var create_success: bool = await _create_user_async(login_ret.continuance_token)
-		if not create_success:
-			return false
+		var create_res: EOS.Result = await _create_user_async(login_ret.continuance_token)
+		if not EOS.is_success(create_res):
+			return create_res
 	
 	elif not EOS.is_success(login_ret):
 		_log.error("Failed to login to Epic Game Services: result_code=%s" % EOS.result_str(login_res))
 		_emit_login_connect_error(login_res)
-		return false
+		return login_res
 
 	if login_ret.local_user_id:
 		product_user_id = login_ret.local_user_id
@@ -283,92 +466,14 @@ func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool:
 	if product_user_id:
 		_log.info("Logged into Epic Games Services with Product User ID: %s" % product_user_id)
 		if auto_fetch_external_account and EOS.ExternalCredentialType.DeviceidAccessToken != opts.credentials.type:
-			get_product_user_info_async()
+			_get_product_user_info_async(product_user_id)
 
 	logged_in_connect.emit()
 	logged_in.emit()
-	return true
+	return EOS.Result.Success
 
 
-## Login automatically if an Epic refresh token is stored by a previous login with Epic Account Portal
-func login_persistent_auth_async() -> bool:
-	_log.debug("Logging in with persistent auth...")
-	var opts = EOS.Auth.LoginOptions.new()
-	opts.credentials = EOS.Auth.Credentials.new()
-	opts.credentials.type = EOS.Auth.LoginCredentialType.PersistentAuth
-	opts.scope_flags = auth_login_scope_flags
-	opts.login_flags = auth_login_flags
-
-	return await login_async(opts)
-
-
-## Delete the internally stored Epic refresh token
-func delete_persistent_auth_async(refresh_token: String = "") -> bool:
-	_log.debug("Deleting persistent auth...")
-	var opts = EOS.Auth.DeletePersistentAuthOptions.new()
-	opts.refresh_token = refresh_token
-	var ret = await EOS.Auth.AuthInterface.delete_persistent_auth(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to delete persistent auth: result_code=%s" % EOS.result_str(ret))
-		return false
-	
-	return true
-
-
-## Login to Epic Game Services without any credentials.
-## You must provide a user display name.[br]
-## The same Product User ID is used on every login from this device, until the device id is deleted with [method delete_device_id_async].
-func login_anonymous_async(p_user_display_name: String) -> bool:
-	var user_display_name: String = p_user_display_name.strip_edges()
-	if not user_display_name:
-		_log.error("User display name is empty")
-		return false
-	_log.debug("Logging in anonymously...")
-
-	var opts = EOS.Connect.CreateDeviceIdOptions.new()
-	opts.device_model = " ".join(PackedStringArray([OS.get_name(), OS.get_model_name()]))
-	var create_ret: Dictionary = await EOS.Connect.ConnectInterface.create_device_id(opts).completed
-	if create_ret.result_code == EOS.Result.DuplicateNotAllowed:
-		_log.debug("Device id already exists. Using existing device id")
-	elif not EOS.is_success(create_ret):
-		_log.error("Failed to create device id: result_code=%s" % EOS.result_str(create_ret))
-		return false
-	
-	var login_opts = EOS.Connect.LoginOptions.new()
-	login_opts.credentials = EOS.Connect.Credentials.new()
-	login_opts.credentials.type = EOS.ExternalCredentialType.DeviceidAccessToken
-	login_opts.credentials.token = null
-	login_opts.user_login_info = EOS.Connect.UserLoginInfo.new()
-	login_opts.user_login_info.display_name = user_display_name
-	display_name = user_display_name
-	display_name_changed.emit()
-	
-	return await login_game_services_async(login_opts)
-
-
-## Delete the device id stored on this device.
-## The next [method login_anonymous_async] will create a new device id and a new Product User ID.
-func delete_device_id_async() -> bool:
-	_log.debug("Deleting device id...")
-	var opts = EOS.Connect.DeleteDeviceIdOptions.new()
-	var ret: Dictionary = await EOS.Connect.ConnectInterface.delete_device_id(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to delete device id: result_code=%s" % EOS.result_str(ret))
-		return false
-
-	return true
-
-
-## Get the user info from epic account id.[br]
-## Returns a [Dictionary] with the following keys or empty dictionary if error occurred:[codeblock]
-## user_id: String
-## country: String
-## display_name: String
-## display_name_sanitized: String
-## preferred_language: String
-## nickname: String
-## [/codeblock]
-func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Dictionary:
+func _get_user_info_async(p_epic_account_id: String) -> Dictionary:
 	_log.verbose("Querying user info: epic_account_id=%s" % p_epic_account_id)
 	var query_opts = EOS.UserInfo.QueryUserInfoOptions.new()
 	query_opts.local_user_id = epic_account_id
@@ -376,7 +481,7 @@ func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Diction
 	var ret: Dictionary = await EOS.UserInfo.UserInfoInterface.query_user_info(query_opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query user info: result_code=%s" % EOS.result_str(ret))
-		return {}
+		return {result_code = ret.result_code, user_info = {}}
 	
 	var copy_opts = EOS.UserInfo.CopyUserInfoOptions.new()
 	copy_opts.local_user_id = epic_account_id
@@ -384,84 +489,12 @@ func get_user_info_async(p_epic_account_id: String = epic_account_id) -> Diction
 	var copy_ret = EOS.UserInfo.UserInfoInterface.copy_user_info(copy_opts)
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy user info: result_code=%s" % EOS.result_str(copy_ret))
-		return {}
+		return {result_code = copy_ret.result_code, user_info = {}}
 
-	return copy_ret.user_info
-
-
-## Get the external user account linked with Epic Game Services[br]
-## Returns a [Dictionary] with the following keys or empty dictionary if error occurred:
-## [codeblock]
-## product_user_id: String - the product user ID of the external account
-## display_name: String - external account display name or empty string
-## account_id: String - external account id
-## account_id_type: EOS.ExternalAccountType - type of external account
-## last_login_time: int - unix timestamp when the user last logged in or -1
-## [/codeblock]
-func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> Dictionary:
-	_log.debug("Getting external account by type: external_account_type=%s product_user_id=%s" % [p_external_account_type, p_product_user_id])
-
-	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
-	opts.product_user_ids = [p_product_user_id]
-	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
-		return {}
-
-	var copy_opts = EOS.Connect.CopyProductUserExternalAccountByAccountTypeOptions.new()
-	copy_opts.account_id_type = p_external_account_type
-	copy_opts.target_user_id = p_product_user_id
-	var copy_ret = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_type(copy_opts)
-	if not EOS.is_success(copy_ret):
-		_log.error("Failed to copy external account: result_code=%s" % EOS.result_str(copy_ret))
-		return {}
-	
-	_log.debug("Got external account info: product_user_id=%s" % p_product_user_id)
-	
-	var acc_info = copy_ret.external_account_info
-	if not acc_info:
-		acc_info = {}
-		_log.error("Failed to get external account info")
-	
-	return acc_info
+	return {result_code = EOS.Result.Success, user_info = copy_ret.user_info}
 
 
-## Get all external accounts linked with Epic Games Services[br]
-## Returns a [Dictionary] with same keys as [method get_external_account_by_type_async][br]
-func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array:
-	_log.debug("Getting all external accounts: product_user_id=%s" % p_product_user_id)
-
-	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
-	opts.product_user_ids = [p_product_user_id]
-	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
-		return []
-
-
-	var count_opts = EOS.Connect.GetProductUserExternalAccountCountOptions.new()
-	count_opts.target_user_id = p_product_user_id
-	var count = EOS.Connect.ConnectInterface.get_product_user_external_account_count(count_opts)
-
-	var ext_accs = []
-	for i: int in range(count):
-		var copy_opts = EOS.Connect.CopyProductUserExternalAccountByIndexOptions.new()
-		copy_opts.target_user_id = p_product_user_id
-		copy_opts.external_account_info_index = i
-
-		var copy_ret = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_index(copy_opts)
-		if not EOS.is_success(copy_ret):
-			_log.error("Failed to copy external account: result_code=%s, index=%s" % [EOS.result_str(copy_ret), i])
-			continue
-		if copy_ret.external_account_info:
-			ext_accs.append(copy_ret.external_account_info)
-
-	return ext_accs
-
-
-## Get the external account linked with Epic Game Services that the user most recently logged in with.[br]
-## Returns a [Dictionary] with same keys as [method get_external_account_by_type_async]
-func get_product_user_info_async(p_product_user_id: String = product_user_id):
+func _get_product_user_info_async(p_product_user_id: String) -> Dictionary:
 	_log.debug("Getting product user info: product_user_id=%s" % p_product_user_id)
 
 	var opts = EOS.Connect.QueryProductUserIdMappingsOptions.new()
@@ -469,20 +502,21 @@ func get_product_user_info_async(p_product_user_id: String = product_user_id):
 	var ret = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
-		return {}
+		return {result_code = ret.result_code, external_account_info = {}}
 
 	var copy_opts = EOS.Connect.CopyProductUserInfoOptions.new()
 	copy_opts.target_user_id = p_product_user_id
 	var copy_ret = EOS.Connect.ConnectInterface.copy_product_user_info(copy_opts)
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy product user info: result_code=%s" % EOS.result_str(copy_ret))
-		return {}
+		return {result_code = copy_ret.result_code, external_account_info = {}}
 	
 	_log.debug("Got product user info: product_user_id=%s" % p_product_user_id)
 
 	var ext_acc = copy_ret.external_account_info
 	if not ext_acc:
 		_log.error("Failed to get external account info")
+		return {result_code = EOS.Result.NotFound, external_account_info = {}}
 	if ext_acc and ext_acc.product_user_id == product_user_id:
 		external_account_info = ext_acc
 		external_account_info_changed.emit()
@@ -491,12 +525,8 @@ func get_product_user_info_async(p_product_user_id: String = product_user_id):
 			display_name = ext_acc.display_name
 			display_name_changed.emit()
 
-	return ext_acc
+	return {result_code = EOS.Result.Success, external_account_info = ext_acc}
 
-#endregion
-
-
-#region Private methods
 
 func _on_connect_interface_auth_expiration(data: Dictionary):
 	_log.debug("Connect Auth Expiring...")
@@ -507,7 +537,7 @@ func _on_connect_interface_auth_expiration(data: Dictionary):
 	if credential_type == EOS.ExternalCredentialType.Epic:
 		_connect_account_async()
 	elif credential_type == EOS.ExternalCredentialType.DeviceidAccessToken:
-		login_game_services_async(_last_connect_login_opts)
+		_login_game_services_async(_last_connect_login_opts)
 	else:
 		connect_auth_expiring.emit()
 
@@ -518,14 +548,14 @@ func _on_auth_login_pending(ret: Dictionary) -> void:
 		pin_grant_requested.emit(ret.pin_grant_info)
 
 
-func _connect_account_async() -> bool:
+func _connect_account_async() -> EOS.Result:
 	_log.debug("Connecting account to Epic Game Services...")
 
 	var auth_token_ret = EOS.Auth.AuthInterface.copy_user_auth_token(EOS.Auth.CopyUserAuthTokenOptions.new(), epic_account_id)
 	if not EOS.is_success(auth_token_ret):
 		_log.error("Failed to get user auth token: result_code=%s" % EOS.result_str(auth_token_ret))
 		_emit_login_auth_error(auth_token_ret.result_code)
-		return false
+		return auth_token_ret.result_code
 
 	var token = auth_token_ret.user_auth_token
 
@@ -534,10 +564,10 @@ func _connect_account_async() -> bool:
 	login_options.credentials.type = EOS.ExternalCredentialType.Epic
 	login_options.credentials.token = token.access_token
 
-	return await login_game_services_async(login_options)
+	return await _login_game_services_async(login_options)
 
 
-func _continue_login_async(continuance_token: EOSGContinuanceToken) -> bool:
+func _continue_login_async(continuance_token: EOSGContinuanceToken) -> EOS.Result:
 	_log.debug("Continuing login...")
 	var link_opts = EOS.Auth.LinkAccountOptions.new()
 	link_opts.continuance_token = continuance_token
@@ -547,15 +577,15 @@ func _continue_login_async(continuance_token: EOSGContinuanceToken) -> bool:
 	if not EOS.is_success(link_ret):
 		_log.error("Failed to link account: result_code=%s" % EOS.result_str(link_ret))
 		_emit_login_auth_error(link_ret.result_code)
-		return false
+		return link_ret.result_code
 	
 	if link_ret.local_user_id:
 		epic_account_id = link_ret.local_user_id
 
-	return true
+	return EOS.Result.Success
 	
 
-func _create_user_async(continuance_token: EOSGContinuanceToken) -> bool:
+func _create_user_async(continuance_token: EOSGContinuanceToken) -> EOS.Result:
 	_log.debug("Creating user...")
 	var create_opts = EOS.Connect.CreateUserOptions.new()
 	create_opts.continuance_token = continuance_token
@@ -564,12 +594,12 @@ func _create_user_async(continuance_token: EOSGContinuanceToken) -> bool:
 	if not EOS.is_success(create_ret):
 		_log.error("Failed to create user: result_code=%s" % EOS.result_str(create_ret))
 		_emit_login_connect_error(create_ret.result_code)
-		return false
+		return create_ret.result_code
 	
 	if create_ret.local_user_id:
 		product_user_id = create_ret.local_user_id
 	
-	return true
+	return EOS.Result.Success
 
 
 func _emit_login_auth_error(result_code: EOS.Result):

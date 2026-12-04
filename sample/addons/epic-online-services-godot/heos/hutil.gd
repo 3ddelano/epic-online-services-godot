@@ -61,3 +61,14 @@ static func _attribute_type(value: Variant) -> EOS.AttributeType:
 		TYPE_FLOAT:
 			return EOS.AttributeType.Double
 	return EOS.AttributeType.String
+
+
+static func _report_result(source: Object, operation: String, result_code: EOS.Result) -> bool:
+	source.set(&"last_result", result_code)
+	if result_code == EOS.Result.Success:
+		return true
+	var tree := Engine.get_main_loop() as SceneTree
+	var platform: Node = tree.root.get_node_or_null(^"/root/HPlatform") if tree else null
+	if platform:
+		platform.emit_signal(&"operation_failed", operation, result_code)
+	return false

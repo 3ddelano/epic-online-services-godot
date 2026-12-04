@@ -8,6 +8,30 @@ Follow these steps to update to a newer version of the plugin:
 4. After installing, enable the plugin and restart the Editor.
 ## Breaking changes
 
+### heos actions return `bool` and report failures in one place
+
+`HAuth.logout_async()`, `HStats.ingest_stat_async()` and the `HP2P` setters returned an `EOS.Result`; they now return `true` when the call worked, like the other `H*` actions. The result code of the last call is in `last_result` on every `H*` autoload, `HLobby` and `HLobbyMember`, and every failed call also emits `HPlatform.operation_failed(operation, result_code)`. Code that only awaited these calls keeps working.
+
+```gdscript
+# Before
+var res := await HAuth.logout_async()
+if not EOS.is_success(res):
+	printerr("Logout failed: ", EOS.result_str(res))
+
+# After
+if not await HAuth.logout_async():
+	printerr("Logout failed: ", EOS.result_str(HAuth.last_result))
+```
+
+| Before | After |
+| --- | --- |
+| `HAuth.logout_async() -> EOS.Result` | `HAuth.logout_async() -> bool`, code in `HAuth.last_result` |
+| `HStats.ingest_stat_async(stat_name, amount) -> EOS.Result` | `HStats.ingest_stat_async(stat_name, amount) -> bool`, code in `HStats.last_result` |
+| `HP2P.set_relay_control(relay_control) -> EOS.Result` | `HP2P.set_relay_control(relay_control) -> bool`, code in `HP2P.last_result` |
+| `HP2P.set_port_range(port, max_additional_ports_to_try) -> EOS.Result` | `HP2P.set_port_range(port, max_additional_ports_to_try) -> bool`, code in `HP2P.last_result` |
+| `HP2P.set_packet_queue_size(incoming, outgoing) -> EOS.Result` | `HP2P.set_packet_queue_size(incoming, outgoing) -> bool`, code in `HP2P.last_result` |
+| `HLobby.init_from_id(lobby_id)` returned nothing | Returns `true` when the lobby details were copied |
+
 ### `HLobbyMember.get_lobby()` is typed as `BaseClass`
 
 `HLobbyMember.get_lobby()` still returns the member's `HLobby`, but its return type is now `BaseClass`, so `HLobbyMember` no longer names `HLobby` (`HLobby` names `HLobbyMember` back, and Godot 4.7 and older can leak scripts that name each other at exit). Untyped code and code that stores the result in an `HLobby` variable keep working. Where the static type matters (autocompletion, or the `unsafe_property_access` and `unsafe_method_access` warnings), cast it.
