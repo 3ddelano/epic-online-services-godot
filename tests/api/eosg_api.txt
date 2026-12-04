@@ -547,6 +547,7 @@ class heos/hpresence.gd extends Node
 class heos/hsessions.gd extends Node
 class heos/hstats.gd extends Node
 class heos/hstorage.gd extends Node
+class heos/hui.gd extends Node
 class plugin.gd extends EditorPlugin
 const EOS.Achievements.UNLOCK_TIME_UNDEFINED: int = -1
 const EOS.Connect.CONNECT_TIME_UNDEFINED: int = -1
@@ -2136,6 +2137,15 @@ func heos/hstorage.gd.load_bytes_async(file_name: String) -> PackedByteArray
 func heos/hstorage.gd.load_title_file_async(file_name: String) -> PackedByteArray
 func heos/hstorage.gd.save_async(file_name: String, data: Variant) -> bool
 func heos/hstorage.gd.save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool
+func heos/hui.gd.get_notification_location() -> EOS.UI.NotificationLocation
+func heos/hui.gd.get_toggle_friends_key() -> EOS.UI.KeyCombination
+func heos/hui.gd.hide_friends_async() -> bool
+func heos/hui.gd.is_exclusive_input() -> bool
+func heos/hui.gd.is_friends_visible() -> bool
+func heos/hui.gd.is_overlay_visible() -> bool
+func heos/hui.gd.set_notification_location(location: EOS.UI.NotificationLocation) -> bool
+func heos/hui.gd.set_toggle_friends_key(key_combination: EOS.UI.KeyCombination) -> bool
+func heos/hui.gd.show_friends_async() -> bool
 signal EOSGFileTransferRequest.file_transfer_progress(data: Dictionary)
 signal EOSGFileTransferRequest.read_file_data(data: Dictionary)
 signal EOSGFileTransferRequest.write_file_data(data: Dictionary)
@@ -2243,6 +2253,7 @@ signal heos/hplatform.gd.platform_initialized()
 signal heos/hpresence.gd.presence_changed(epic_account_id: String)
 signal heos/hsessions.gd.session_invite_received(invite_id: String, target_user_id: String)
 signal heos/hstorage.gd.transfer_progressed(file_name: String, bytes_transferred: int, total_bytes: int)
+signal heos/hui.gd.overlay_visibility_changed(visible: bool, exclusive_input: bool)
 static func EOS.Achievements.AchievementsInterface.add_notify_achievements_unlocked_v2(options: RefCounted = null) -> int
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_achievement_id(options: RefCounted) -> Dictionary
 static func EOS.Achievements.AchievementsInterface.copy_achievement_definition_v2_by_index(options: RefCounted) -> Dictionary
@@ -3643,3 +3654,4 @@ var heos/hsessions.gd.max_search_results: int
 var heos/hstats.gd.last_result: EOS.Result
 var heos/hstorage.gd.chunk_length_bytes: int
 var heos/hstorage.gd.last_result: EOS.Result
+var heos/hui.gd.last_result: EOS.Result

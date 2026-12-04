@@ -54,6 +54,7 @@ func _enable_plugin() -> void:
 	add_autoload_singleton("HStorage", "res://addons/epic-online-services-godot/heos/hstorage.gd")
 	add_autoload_singleton("HMultiplayer", "res://addons/epic-online-services-godot/heos/hmultiplayer.gd")
 	add_autoload_singleton("HEcom", "res://addons/epic-online-services-godot/heos/hecom.gd")
+	add_autoload_singleton("HUI", "res://addons/epic-online-services-godot/heos/hui.gd")
 
 
 func _disable_plugin() -> void:
@@ -71,6 +72,7 @@ func _disable_plugin() -> void:
 	remove_autoload_singleton("HStorage")
 	remove_autoload_singleton("HMultiplayer")
 	remove_autoload_singleton("HEcom")
+	remove_autoload_singleton("HUI")
 
 
 func _add_setting(setting_name: String, default_value: Variant, type: Variant.Type, hint: PropertyHint, hint_string: String) -> void:

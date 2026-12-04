@@ -27,6 +27,7 @@ const HIGH_LEVEL_CLASSES = [
   "HP2P",
   "HStorage",
   "HEcom",
+  "HUI",
   "HLog",
 ];
 

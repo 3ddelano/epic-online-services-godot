@@ -1,0 +1,22 @@
+# Social overlay
+
+The `HUI` autoload drives the Epic social overlay, which draws friends, invites and notifications on top of the game. The overlay runs on Windows with the Epic Games Launcher; on other platforms the calls fail with `EOS.Result.NotConfigured`. Opening and hiding the friends list needs an Epic account login (`HAuth.login_account_portal_async()`, `HAuth.login_devtool_async()`, ...); with an anonymous or device id login those calls fail with `EOS.Result.InvalidUser`.
+
+```gdscript
+HUI.overlay_visibility_changed.connect(func(visible: bool, exclusive_input: bool) -> void:
+	get_tree().paused = exclusive_input
+)
+
+HUI.set_toggle_friends_key(EOS.UI.KeyCombination.Shift | EOS.UI.KeyCombination.F3)
+HUI.set_notification_location(EOS.UI.NotificationLocation.BottomRight)
+
+if not HUI.is_friends_visible():
+	await HUI.show_friends_async()
+```
+
+- `show_friends_async()` and `hide_friends_async()` open and close the friends list. `is_friends_visible()` tells whether it is open.
+- `overlay_visibility_changed(visible, exclusive_input)` is emitted when the overlay opens or closes, also when the player uses the toggle key. While `exclusive_input` is `true` the overlay takes all input, so pause the game's input. `is_overlay_visible()` and `is_exclusive_input()` return the last reported state.
+- `get_toggle_friends_key()` and `set_toggle_friends_key(key_combination)` read and change the key that toggles the overlay: one `EOS.UI.KeyCombination` key, combined with modifiers (`Shift`, `Control_`, `Alt`, `Meta`).
+- `get_notification_location()` and `set_notification_location(location)` read and change the corner where notifications appear.
+
+A failed call returns `false`, `HUI.last_result` holds the `EOS.Result`, and `HPlatform.operation_failed` is emitted with the call's name (`"HUI.show_friends_async"`). Calls made before `HPlatform.setup_eos_async()` fail with `EOS.Result.NotConfigured`.

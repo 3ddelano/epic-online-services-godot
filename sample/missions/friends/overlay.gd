@@ -10,7 +10,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "The overlay is drawn by the Epic Games Launcher's overlay process, which hooks into the game's renderer on Windows. The [b]UI[/b] interface is how the game talks to it: open or hide the friends list, read or change the key that toggles it, and choose where notifications pop up.\n\nWhen the overlay opens or closes, the SDK raises [code]display_settings_updated[/code]. Pause input to your game while [code]is_exclusive_input[/code] is true.\n\nOn other platforms the calls still exist but return an error, because there is no overlay to talk to."
+	return "The overlay is drawn by the Epic Games Launcher's overlay process, which hooks into the game's renderer on Windows. The [b]UI[/b] interface is how the game talks to it: open or hide the friends list, read or change the key that toggles it, and choose where notifications pop up.\n\nWhen the overlay opens or closes, the SDK raises [code]display_settings_updated[/code]. Pause input to your game while [code]is_exclusive_input[/code] is true.\n\nOn other platforms the calls still exist but return an error, because there is no overlay to talk to.\n\nThis mission shows the SDK calls. In a game, the plugin's [b]HUI[/b] autoload wraps them: [b]HUI.show_friends_async[/b] and [b]hide_friends_async[/b] open and close the friends list, its [b]overlay_visibility_changed[/b] signal reports the overlay opening and closing, and [b]set_toggle_friends_key[/b] and [b]set_notification_location[/b] change the settings."
 
 
 func docs() -> Array:
