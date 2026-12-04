@@ -109,6 +109,8 @@ func _init() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_lobby_details = null
+		if _connected_to_rtc_events and _is_platform_ready():
+			_remove_rtc_notification_ids(_notif_rtc_parti_status_changed, _notif_rtc_audio_parti_updated, _notif_rtc_data_parti_updated, _notif_rtc_data_data_received)
 
 #endregion
 
@@ -856,16 +858,37 @@ func _disconnect_from_signals() -> void:
 	_disconnect_signal_if_connected(IEOS, "rtc_data_interface_participant_updated", _on_rtc_data_interface_participant_updated)
 	_disconnect_signal_if_connected(IEOS, "rtc_data_interface_data_received", _on_rtc_data_interface_data_received)
 
-	if _notif_rtc_parti_status_changed != EOS.NotificationIdInvalid:
-		EOS.RTC.RTCInterface.remove_notify_participant_status_changed(_notif_rtc_parti_status_changed)
-	if _notif_rtc_audio_parti_updated != EOS.NotificationIdInvalid:
-		EOS.RTCAudio.RTCAudioInterface.remove_notify_participant_updated(_notif_rtc_audio_parti_updated)
-	if _notif_rtc_data_parti_updated != EOS.NotificationIdInvalid:
-		EOS.RTCData.RTCDataInterface.remove_notify_participant_updated(_notif_rtc_data_parti_updated)
-	if _notif_rtc_data_data_received != EOS.NotificationIdInvalid:
-		EOS.RTCData.RTCDataInterface.remove_notify_data_received(_notif_rtc_data_data_received)
-
+	_remove_rtc_notifications()
+	_connected_to_lobby_events = false
 	_rtc_states_before_member_join.clear()
+
+
+func _remove_rtc_notifications() -> void:
+	_remove_rtc_notification_ids(_notif_rtc_parti_status_changed, _notif_rtc_audio_parti_updated, _notif_rtc_data_parti_updated, _notif_rtc_data_data_received)
+	_notif_rtc_parti_status_changed = EOS.NotificationIdInvalid
+	_notif_rtc_audio_parti_updated = EOS.NotificationIdInvalid
+	_notif_rtc_data_parti_updated = EOS.NotificationIdInvalid
+	_notif_rtc_data_data_received = EOS.NotificationIdInvalid
+	_connected_to_rtc_events = false
+
+
+static func _remove_rtc_notification_ids(participant_status_changed: int, audio_participant_updated: int, data_participant_updated: int, data_received: int) -> void:
+	if participant_status_changed != EOS.NotificationIdInvalid:
+		EOS.RTC.RTCInterface.remove_notify_participant_status_changed(participant_status_changed)
+	if audio_participant_updated != EOS.NotificationIdInvalid:
+		EOS.RTCAudio.RTCAudioInterface.remove_notify_participant_updated(audio_participant_updated)
+	if data_participant_updated != EOS.NotificationIdInvalid:
+		EOS.RTCData.RTCDataInterface.remove_notify_participant_updated(data_participant_updated)
+	if data_received != EOS.NotificationIdInvalid:
+		EOS.RTCData.RTCDataInterface.remove_notify_data_received(data_received)
+
+
+static func _is_platform_ready() -> bool:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return false
+	var platform: Node = tree.root.get_node_or_null(^"/root/HPlatform")
+	return platform != null and platform.is_ready()
 
 
 func _disconnect_signal_if_connected(p_obj: Object, p_signal_name: StringName, p_callback: Callable) -> void:
