@@ -157,9 +157,11 @@ func _show_map():
 	game_shown.emit()
 
 
-func show_ui():
+func leave_game():
 	for child in _network_spawn.get_children():
+		_network_spawn.remove_child(child)
 		child.queue_free()
+	close_peer()
 	hide()
 	_canvas_layer.hide()
 	_mc.show()

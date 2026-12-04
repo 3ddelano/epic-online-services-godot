@@ -202,8 +202,7 @@ func _on_server_disconnected() -> void:
 func _end() -> void:
 	waiting("back", "Closing")
 	#region back
-	Store.network.close_peer()
-	Store.network.show_ui()
+	Store.network.leave_game()
 	var closed := true
 	if _lobby and _lobby.is_owner():
 		closed = await _lobby.destroy_async()
@@ -220,8 +219,7 @@ func _end() -> void:
 func _leave_match() -> void:
 	_in_match = false
 	_overlay.hide()
-	Store.network.close_peer()
-	Store.network.show_ui()
+	Store.network.leave_game()
 
 
 func _on_lobby_closed() -> void:
@@ -258,8 +256,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func cleanup() -> void:
 	if _in_match:
-		Store.network.close_peer()
-		Store.network.show_ui()
+		Store.network.leave_game()
 	elif Store.network and Store.network.peer:
 		Store.network.close_peer()
 	if _lobby:
