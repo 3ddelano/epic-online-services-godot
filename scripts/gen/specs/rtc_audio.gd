@@ -17,7 +17,7 @@ class SendAudioOptions extends BaseClass:
 	func _init():
 		super._init("SendAudioOptions")
 
-	var local_user_id: String = HAuth.product_user_id
+	var local_user_id: String = EOSGRuntime.local_product_user_id
 	var room_name: String
 	var frames: PackedInt32Array ## Interleaved signed 16-bit samples, [member channels] values per frame
 	var sample_rate = 48000
