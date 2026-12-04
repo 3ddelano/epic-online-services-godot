@@ -40,6 +40,21 @@ SDK: [EOS_EAuthScopeFlags](https://dev.epicgames.com/docs/api-ref/enums/eos-e-au
 | `Email` | 16 |
 | `Country` | 32 |
 
+### LoginCredentialType
+
+SDK: [EOS_ELoginCredentialType](https://dev.epicgames.com/docs/api-ref/enums/eos-e-login-credential-type)
+
+| Name | Value |
+| --- | --- |
+| `Password_DEPRECATED` | 0 |
+| `ExchangeCode` | 1 |
+| `PersistentAuth` | 2 |
+| `DeviceCode` | 3 |
+| `Developer` | 4 |
+| `RefreshToken` | 5 |
+| `AccountPortal` | 6 |
+| `ExternalAuth` | 7 |
+
 ## Functions
 
 ### add_notify_login_status_changed

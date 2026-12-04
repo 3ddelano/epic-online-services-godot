@@ -1,12 +1,12 @@
 name = "Auth"
-enums = ["EOS_EAuthTokenType", "EOS_ELinkAccountFlags", "EOS_EAuthScopeFlags"]
-shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", ExternalCredentialType = "EOS_EExternalCredentialType", LoginCredentialType = "EOS_ELoginCredentialType", LoginStatus = "EOS_ELoginStatus" }
+enums = ["EOS_EAuthTokenType", "EOS_ELinkAccountFlags", "EOS_EAuthScopeFlags", "EOS_ELoginCredentialType"]
+shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", ExternalCredentialType = "EOS_EExternalCredentialType", LoginStatus = "EOS_ELoginStatus" }
 
 [functions]
 AddNotifyLoginStatusChanged = { platform = true }
 RemoveNotifyLoginStatusChanged = {}
 CopyUserAuthToken = {}
-Login = { classes = { Credentials = "Credentials" }, optional = ["Credentials.Id", "Credentials.Token"], defaults = { "Credentials.Type" = -1 }, skip = ["Credentials.SystemAuthCredentialsOptions"] }
+Login = { classes = { Credentials = "Credentials" }, optional = ["Credentials.Id", "Credentials.Token"], skip = ["Credentials.SystemAuthCredentialsOptions"] }
 VerifyIdToken = { classes = { IdToken = "IdToken" } }
 VerifyUserAuth = { classes = { AuthToken = "Token" } }
 CopyIdToken = { local_user_defaults = ["AccountId"] }

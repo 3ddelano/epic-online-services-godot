@@ -358,7 +358,7 @@ Generated interface enums are named after their SDK enum without `EOS_E`, so a f
 
 ### Result, LogCategory and the shared enums follow the SDK
 
-`EOS.Result`, `EOS.Logging.LogCategory`, `EOS.Logging.LogLevel` and the top-level enums of `eos.gd` (`ExternalAccountType`, `ExternalCredentialType`, `OnlinePlatformType`, `LoginStatus`, `AttributeType`, `AntiCheatCommon*`, `AntiCheatClientMode`) are generated from the EOS SDK headers. A few members had drifted from the SDK names and are renamed: every `Result` member now keeps its SDK group (`EOS_UI_SocialOverlayLoadError` is `UISocialOverlayLoadError`, like `EOS_Auth_InvalidToken` is `AuthInvalidToken`). `EOS.Result` also gains the SDK's deprecated `MissingParametersDeprecated` (25) and `ConnectLinkAccountFailedMissingNintendoIdAccountDeprecated` (7008). C# uses the same names.
+`EOS.Result`, `EOS.Logging.LogCategory`, `EOS.Logging.LogLevel` and the top-level enums of `eos.gd` (`ExternalAccountType`, `ExternalCredentialType`, `OnlinePlatformType`, `LoginStatus`, `AttributeType`, `AntiCheatCommon*`, `AntiCheatClientMode`) are generated from the EOS SDK headers, and so is `EOS.Auth.LoginCredentialType`. A few members had drifted from the SDK names and are renamed: every `Result` member now keeps its SDK group (`EOS_UI_SocialOverlayLoadError` is `UISocialOverlayLoadError`, like `EOS_Auth_InvalidToken` is `AuthInvalidToken`). `EOS.Result` also gains the SDK's deprecated `MissingParametersDeprecated` (25) and `ConnectLinkAccountFailedMissingNintendoIdAccountDeprecated` (7008). C# uses the same names.
 
 | Before | After |
 | --- | --- |
@@ -392,6 +392,8 @@ Generated interface enums are named after their SDK enum without `EOS_E`, so a f
 | `EOS.Result.CacheStorageSizeKBExceedsMaximumSize` | `EOS.Result.ConsoleInitCacheStorageSizeKBExceedsMaximumSize` |
 | `EOS.Result.CacheStorageIndexOutOfRangeRange` | `EOS.Result.ConsoleInitCacheStorageIndexOutOfRangeRange` |
 | `EOS.ExternalCredentialType.None` | Removed, it is not in the SDK. `EOS.Connect.Credentials.type` now defaults to `0` (`Epic`) like a zeroed SDK struct instead of `-1`: set it to the credential type you log in with |
+| `EOS.Auth.LoginCredentialType.None` | Removed, it is not in the SDK. `EOS.Auth.Credentials.type` now defaults to `0` (`Password_DEPRECATED`) like a zeroed SDK struct instead of `-1`: set it to the credential type you log in with. `HAuth` already does |
+| `EOS.Auth.LoginCredentialType.Password` | `EOS.Auth.LoginCredentialType.Password_DEPRECATED`, its SDK name |
 | C#: `EOSG.Logging.SetLogLevel(long category, long level)` | `SetLogLevel(Logging.LogCategory category, Logging.LogLevel level)` |
 
 ### Non-SDK helpers moved out of `eos.gd`
