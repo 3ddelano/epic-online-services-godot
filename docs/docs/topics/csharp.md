@@ -2,11 +2,94 @@
 title: "C#"
 ---
 
-The plugin ships typed C# wrappers in `addons/epic-online-services-godot/csharp/`. They are generated from the same specs as the GDScript API, so every `EOS.*` call has a C# counterpart. They need the .NET build of Godot and a C# project. A project with a `.csproj` compiles the `.cs` files in the addon automatically, and GDScript-only projects ignore them.
+The plugin ships typed C# wrappers in `addons/epic-online-services-godot/csharp/`. They are generated from the same specs and scripts as the GDScript API, so every `EOS.*` call and every high-level `H*` autoload has a C# counterpart. They need the .NET build of Godot and a C# project. A project with a `.csproj` compiles the `.cs` files in the addon automatically, and GDScript-only projects ignore them.
 
-The wrappers call the GDScript API under the hood, so the plugin's autoloads (`EOSGRuntime`, and `HPlatform`/`HAuth` if you use them) must still be enabled. Create the platform and log in as usual, with `HPlatform` and `HAuth` or with the `EOSG.Platform` and `EOSG.Auth` classes.
+The wrappers call the GDScript API under the hood, so the plugin's autoloads (`EOSGRuntime`, and `HPlatform`/`HAuth` if you use them) must still be enabled. Enable the plugin so its autoloads (`EOSGRuntime` and the `H*` autoloads) are registered.
 
-## Calls and results
+## High-level API
+
+Each `H*` autoload is a static class in the `EOSG` namespace with the same members in C# style: `HAuth.login_anonymous_async` becomes `EOSG.HAuth.LoginAnonymousAsync`, signals are C# events and vars are properties. Methods ending in `_async` return a `Task<T>`. See the [high-level API reference](../heos-reference.md) for what each call does.
+
+```csharp
+using EOSG;
+using GDictionary = Godot.Collections.Dictionary;
+
+public partial class Game : Node
+{
+    public override async void _Ready()
+    {
+        HPlatform.OperationFailed += (operation, result) => GD.PushWarning($"{operation} failed: {result}");
+
+        var credentials = new HCredentials
+        {
+            ProductName = "My Game",
+            ProductVersion = "1.0",
+            ProductId = "...",
+            SandboxId = "...",
+            DeploymentId = "...",
+            ClientId = "...",
+            ClientSecret = "...",
+            EncryptionKey = "...",
+        };
+        if (!await HPlatform.SetupEosAsync(credentials) || !await HAuth.LoginAnonymousAsync("Player"))
+        {
+            return;
+        }
+
+        var lobby = await HLobbies.CreateLobbyAsync(new GDictionary
+        {
+            { "max_members", 4 },
+            { "bucket_id", "deathmatch" },
+            { "attributes", new GDictionary { { "map", "desert" } } },
+        });
+        if (lobby is null)
+        {
+            GD.Print(HLobbies.LastResult);
+            return;
+        }
+        lobby.LobbyUpdated += () => GD.Print("map: ", lobby.GetAttributeValue("map"));
+        lobby.Left += reason => GD.Print("left: ", reason);
+        foreach (var member in lobby.Members)
+        {
+            GD.Print(member.DisplayName, member.IsOwner() ? " (owner)" : "");
+        }
+
+        lobby.SetAttribute("map", "forest");
+        await lobby.UpdateAsync();
+    }
+}
+```
+
+`HCredentials.FromProjectSettings()` reads the credentials from the Project Settings instead.
+
+Objects such as `HLobby`, `HLobbyMember`, `HSession`, `HStat` and `HStorageFile` are typed classes over the GDScript object, which stays available as `Native`. Two wrappers of the same object are equal. Queries return the typed object or `null`, and lists return an empty `IReadOnlyList<T>` on failure, with the reason in the autoload's or object's `LastResult`:
+
+```csharp
+foreach (var stat in await HStats.GetStatsAsync())
+{
+    GD.Print(stat.Name, " = ", stat.Value);
+}
+
+var lobbies = await HLobbies.SearchByBucketIdAsync("deathmatch");
+var joined = lobbies.Count > 0 ? await HLobbies.JoinAsync(lobbies[0]) : null;
+```
+
+Enums keep their GDScript values: `EOS.*` enums use the low-level wrappers (`EOSG.Lobby.LobbyPermissionLevel`), and heos enums are nested in their class with C# names (`HLobby.LeaveReason.Kicked`). An enum named like a property gets the `Enum` suffix, as in Godot's own C# API:
+
+```csharp
+HMultiplayer.Transport = HMultiplayer.TransportEnum.Enet;
+HMultiplayer.PeerJoined += peerId => GD.Print(HMultiplayer.GetPeerDisplayName(peerId), " joined");
+if (!await HMultiplayer.HostAsync())
+{
+    GD.Print(HMultiplayer.LastResult);
+}
+```
+
+Optional parameters keep their GDScript defaults. A parameter that defaults to a value of the game, such as the logged-in user in `HLobby.IsOwner(productUserId)`, is `null` in C# and uses the GDScript default when left out.
+
+## Low-level API
+
+### Calls and results
 
 Interfaces are static classes under the `EOSG` namespace, named like the GDScript ones: `EOS.Lobby.LobbyInterface.create_lobby` becomes `EOSG.Lobby.LobbyInterface.CreateLobby`. Options are typed classes with properties, and results are typed classes over the result Dictionary, which stays available as `Raw`.
 
@@ -27,7 +110,7 @@ if (created.IsSuccess)
 
 Async calls return a `Request<T>` that you can await directly, also after it completed. `OnProgressed` reports results that are not final, such as a pending login. Options that default to the local user in GDScript do the same in C#.
 
-## Handles and notifications
+### Handles and notifications
 
 Handle classes such as `EOSGLobbyDetails` have typed wrappers too (`EOSG.Lobby.LobbyDetails`), and results that return a handle return the wrapper:
 
@@ -43,7 +126,7 @@ Notifications are C# events with a typed payload:
 Lobby.LobbyInterface.LobbyUpdateReceived += info => GD.Print(info.LobbyId);
 ```
 
-## File transfers
+### File transfers
 
 `PlayerDataStorage` and `TitleStorage` file transfers take typed Options like the other calls and return a `FileTransferRequest<T>`, a `Request<T>` with `OnReadFileData`, `OnWriteFileData` and `OnFileTransferProgress` for the chunk and progress Dictionaries.
 
@@ -53,6 +136,6 @@ request.OnReadFileData(chunk => GD.Print(chunk["data_chunk"].AsByteArray().Lengt
 var result = await request;
 ```
 
-## Calls without a typed wrapper
+### Calls without a typed wrapper
 
 `EOSG.Platform.PlatformInterface.Create` and `Initialize` are hand-written and take generic `EOSG.Options` (`Platform.NewCreateOptions()`, `Platform.NewInitializeOptions()`), indexed by the GDScript field names.

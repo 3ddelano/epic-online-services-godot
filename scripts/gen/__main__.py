@@ -12,6 +12,7 @@ import model
 import sdk as eos_sdk
 import render_cpp
 import render_cs
+import render_cs_heos
 import render_docs
 import render_gd
 import render_heos
@@ -24,6 +25,7 @@ SPECS = HERE / "specs"
 SHARED_ENUMS = HERE / "enums.toml"
 GEN_DIR = REPO / "src" / "gen"
 HEOS_DOCS_DIR = REPO.joinpath(*render_heos.DOCS, render_heos.PAGES_DIR)
+HEOS_CS_DIR = REPO.joinpath(*render_cs_heos.CS_DIR)
 SDK_INCLUDE = REPO / "thirdparty" / "eos-sdk" / "SDK" / "Include"
 
 
@@ -42,7 +44,7 @@ def _hand_written():
     return "\n".join(_read(p) for p in sources)
 
 
-EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit, render_cs.emit, render_docs.emit, render_heos.emit)
+EMITTERS = (render_cpp.emit, render_gd.emit, render_tests.emit, render_sdk.emit, render_cs.emit, render_docs.emit, render_heos.emit, render_cs_heos.emit)
 
 
 def outputs(sdk_include):
@@ -62,7 +64,7 @@ def outputs(sdk_include):
 
 def _orphans(files):
     generated = {p for p in GEN_DIR.iterdir() if p.suffix in (".cpp", ".h")} if GEN_DIR.exists() else set()
-    generated |= set(HEOS_DOCS_DIR.glob("*.md"))
+    generated |= set(HEOS_DOCS_DIR.glob("*.md")) | set(HEOS_CS_DIR.glob("*.g.cs"))
     return sorted(generated - set(files))
 
 

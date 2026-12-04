@@ -13,6 +13,7 @@ import model
 import naming
 import render_cpp
 import render_cs
+import render_cs_heos
 import render_docs
 import render_gd
 import render_heos
@@ -37,6 +38,11 @@ def _heos_outputs():
     return {path.replace("/", "_"): text for path, text in render_heos.render(_heos_sources(), autoloads).items()}
 
 
+def _heos_cs_outputs(ifaces, top_enums):
+    autoloads = render_heos.read_autoloads((HEOS / "plugin.gd").read_text(encoding="utf-8"))
+    return render_cs_heos.render(_heos_sources(), autoloads, render_cs_heos.eos_types(ifaces, top_enums))
+
+
 def _outputs(sdk, spec=SPEC):
     iface = model.load(spec, sdk, wired=["Widgets", "Gadgets"])
     free = model.load(FREE_SPEC, sdk, wired=["Widgets", "Gadgets"])
@@ -51,9 +57,11 @@ def _outputs(sdk, spec=SPEC):
     files.update({path.name: text for path, text in render_cpp.render_wiring([iface, free], pathlib.Path("gen")).items()})
     shared = model.load_shared(SHARED, sdk)
     files["shared_enums.gd"] = render_gd.splice_shared(SHARED_TEMPLATE, shared)
-    files["Enums.g.cs"] = render_cs.render_enums(render_cs.top_enums(files["shared_enums.gd"], shared))
+    top_enums = render_cs.top_enums(files["shared_enums.gd"], shared)
+    files["Enums.g.cs"] = render_cs.render_enums(top_enums)
     files["enums.md"] = render_docs.render_shared(shared)
     files.update(_heos_outputs())
+    files.update(_heos_cs_outputs([iface, free], top_enums))
     return files
 
 
@@ -83,7 +91,7 @@ class HeosDocTest(unittest.TestCase):
         self.assertIn(message, str(raised.exception))
 
     def test_bare_reference_to_a_value_fails(self):
-        self.assertDocError("hgadget.gd", "Label shown", "Label or [null]", "hgadget.gd:5: [null] is not a class")
+        self.assertDocError("hgadget.gd", "Label shown", "Label or [null]", "hgadget.gd:11: [null] is not a class")
         self.assertDocError("hgadget.gd", "Label shown", "Label or [EOS.Widgets.MAX_COUNT]", "is not a class")
 
     def test_reference_to_a_missing_member_fails(self):
@@ -111,6 +119,43 @@ class HeosDocTest(unittest.TestCase):
 
     def test_script_without_public_members_gets_no_page(self):
         self.assertNotIn("heos_hinternal.md", _heos_outputs())
+
+
+class HeosCSharpTest(unittest.TestCase):
+    EOS = {"EOS.Result": ("enum", "Result"), "EOS.Widgets.WidgetShape": ("enum", "Widgets.WidgetShape")}
+
+    def _render(self, file, old, new):
+        sources = _heos_sources()
+        self.assertIn(old, sources[file])
+        sources[file] = sources[file].replace(old, new, 1)
+        return render_cs_heos.render(sources, {"hwidgets.gd": "HWidgets"}, self.EOS)
+
+    def assertCsError(self, file, old, new, message):
+        with self.assertRaises(gdscript.GdScriptError) as raised:
+            self._render(file, old, new)
+        self.assertIn(message, str(raised.exception))
+
+    def test_deprecated_members_are_left_out(self):
+        files = self._render("hgadget.gd", "func spin(", "func spin(")
+        self.assertNotIn("Twirl", files["HGadget.g.cs"])
+        self.assertNotIn("MaxSiz ", files["HWidgets.g.cs"])
+
+    def test_default_that_cannot_be_written_in_csharp_must_come_last(self):
+        self.assertCsError("hgadget.gd", "owner_id: String = label)", "owner_id: String = label, count: int = 2)", "must come after the others")
+
+    def test_names_must_stay_unique_in_csharp(self):
+        self.assertCsError("hgadget.gd", "var label: String", "var native: String", "native becomes Native in C#")
+
+    def test_unknown_eos_type_fails(self):
+        self.assertCsError("hgadget.gd", "-> EOS.Result:", "-> EOS.Widgets.Missing:", "EOS.Widgets.Missing has no C# type")
+
+    def test_array_of_objects_cannot_be_an_argument(self):
+        self.assertCsError("hgadget.gd", "func spin(times: int = 1)", "func spin(times: Array[HGadget])", "cannot be passed from C#")
+
+    def test_init_with_required_arguments_has_no_default_constructor(self):
+        files = self._render("hgadget.gd", "func _init(p_label: String)", "func _init(p_label: String = \"\")")
+        self.assertIn("public HGadget() : base(Heos.New(ScriptPath)) { }", files["HGadget.g.cs"])
+        self.assertNotIn("public HGadget()", (EXPECTED / "HGadget.g.cs").read_text(encoding="utf-8"))
 
 
 class SpecErrorTest(unittest.TestCase):

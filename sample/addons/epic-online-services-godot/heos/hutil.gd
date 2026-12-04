@@ -72,3 +72,7 @@ static func _report_result(source: Object, operation: String, result_code: EOS.R
 	if platform:
 		platform.emit_signal(&"operation_failed", operation, result_code)
 	return false
+
+
+static func _typed_array(values: Array, type: Variant.Type) -> Array:
+	return Array(values, type, &"", null)
