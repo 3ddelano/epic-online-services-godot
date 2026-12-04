@@ -14,6 +14,7 @@ Dictionary IEOS::version_interface_get_constants() {
     constants["major_version"] = EOS_MAJOR_VERSION;
     constants["minor_version"] = EOS_MINOR_VERSION;
     constants["patch_version"] = EOS_PATCH_VERSION;
+    constants["hotfix_version"] = EOS_HOTFIX_VERSION;
 
     return constants;
 }
