@@ -24,12 +24,16 @@ signal operation_failed(operation: String, result_code: EOS.Result)
 ## Number of times to retry initializing the EOS SDK
 const INITIALIZE_RETRY_COUNT: int = 10
 ## Delay between retries initializing the EOS SDK in seconds
-const INITIALIZE_RETRY_DElAY_SEC: float = 0.2
+const INITIALIZE_RETRY_DELAY_SEC: float = 0.2
+## Deprecated: use [constant INITIALIZE_RETRY_DELAY_SEC]
+const INITIALIZE_RETRY_DElAY_SEC: float = INITIALIZE_RETRY_DELAY_SEC
 
 ## Number of times to retry creating the EOS platform
 const CREATE_RETRY_COUNT: int = 10
 ## Delay between retries creating the EOS platform in seconds
-const CREATE_RETRY_DElAY_SEC: float = 0.2
+const CREATE_RETRY_DELAY_SEC: float = 0.2
+## Deprecated: use [constant CREATE_RETRY_DELAY_SEC]
+const CREATE_RETRY_DElAY_SEC: float = CREATE_RETRY_DELAY_SEC
 
 #endregion
 
@@ -170,14 +174,11 @@ func _initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 	
 	var retry_count = INITIALIZE_RETRY_COUNT
 	while not (EOS.is_success(res) or res == EOS.Result.AlreadyConfigured) and retry_count > 0:
-		if not EOS.is_success(res) and retry_count > 0:
-			_log.debug("Failed to initialize EOS SDK: result_code=%s, retry_count=%s" % [EOS.result_str(res), INITIALIZE_RETRY_COUNT - retry_count + 1])
-		
+		_log.debug("Failed to initialize EOS SDK: result_code=%s, retry_count=%s" % [EOS.result_str(res), INITIALIZE_RETRY_COUNT - retry_count + 1])
+		await get_tree().create_timer(INITIALIZE_RETRY_DELAY_SEC).timeout
 		res = EOS.Platform.PlatformInterface.initialize(opts)
 		retry_count -= 1
-		await get_tree().create_timer(INITIALIZE_RETRY_DElAY_SEC).timeout
-		
-	
+
 	if not (EOS.is_success(res) or res == EOS.Result.AlreadyConfigured):
 		_log.error("Failed to initialize EOS SDK: %s" % EOS.result_str(res))
 		return res
@@ -196,9 +197,9 @@ func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 	var retry_count = CREATE_RETRY_COUNT
 	while not created and retry_count > 0:
 		_log.debug("Failed to create EOS Platform: retry_count=%s" % (CREATE_RETRY_COUNT - retry_count + 1))
+		await get_tree().create_timer(CREATE_RETRY_DELAY_SEC).timeout
 		created = EOS.Platform.PlatformInterface.create(opts)
 		retry_count -= 1
-		await get_tree().create_timer(CREATE_RETRY_DElAY_SEC).timeout
 	
 	if not created:
 		_log.error("Failed to create EOS Platform")
