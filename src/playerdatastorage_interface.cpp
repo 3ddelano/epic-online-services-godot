@@ -19,7 +19,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         Dictionary ret;
         ERR_FAIL_NULL_V(IEOS::get_singleton()->get_request(data->ClientData).request, EOS_PlayerDataStorage_EReadResult::EOS_RR_CancelRequest);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = data->Filename;
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         ret["is_last_chunk"] = EOSG_GET_BOOL(data->bIsLastChunk);
         ret["data_chunk_length_bytes"] = static_cast<int>(data->DataChunkLengthBytes);
@@ -36,7 +36,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         Dictionary ret;
         ERR_FAIL_NULL(IEOS::get_singleton()->get_request(data->ClientData).request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = data->Filename;
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
         ret["bytes_transferred"] = static_cast<int>(data->BytesTransferred);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_request_signal(data->ClientData, "file_transfer_progress", ret);
@@ -50,7 +50,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         Ref<EOSGRequest> request = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode).request;
         ERR_FAIL_NULL(request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = data->Filename;
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
         request->complete(ret);
     });
 
@@ -78,7 +78,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         Ref<RefCounted> client_data = IEOS::get_singleton()->get_request(data->ClientData).options;
         ERR_FAIL_NULL_V(client_data, EOS_PlayerDataStorage_EWriteResult::EOS_WR_CancelRequest);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = data->Filename;
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
         ret["data_buffer_length_bytes"] = static_cast<int>(data->DataBufferLengthBytes);
 
         int written_buffer_length_bytes = client_data->get("written_buffer_length_bytes");
@@ -106,7 +106,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         Dictionary ret;
         ERR_FAIL_NULL(IEOS::get_singleton()->get_request(data->ClientData).request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = data->Filename;
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
         ret["bytes_transferred"] = static_cast<int>(data->BytesTransferred);
         ret["total_file_size_bytes"] = static_cast<int>(data->TotalFileSizeBytes);
         IEOS::get_singleton()->emit_request_signal(data->ClientData, "file_transfer_progress", ret);
@@ -120,7 +120,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         Ref<EOSGRequest> request = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode).request;
         ERR_FAIL_NULL(request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = data->Filename;
+        ret["filename"] = EOSG_GET_STRING(data->Filename);
         request->complete(ret);
     });
 
