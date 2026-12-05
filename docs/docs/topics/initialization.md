@@ -215,6 +215,8 @@ Both fields are ignored on other platforms.
 
 Export the project from Godot editor for iOS target. **You might get a build error during this process, ignore it.** Open the generated iOS project in XCode and build the project. The build should be successful. EOSG has support for `iOS arm64 device` and `iOS arm64 simulator`.
 
+In **Project > Export**, set **Client ID** under **Epic Online Services** in the iOS preset to your product's Client ID from the [EOS Developer Portal](https://dev.epicgames.com/portal). The export adds the `eos.<client id>` URL scheme for the Account Portal login to the app's `Info.plist`; see [Exporting on iOS](./exporting.md#ios).
+
 ## Reference
 
 - [HPlatform](../heos/hplatform.md), [HCredentials](../heos/hcredentials.md), [HLog](../heos/hlog.md) and [HLogMessage](../heos/hlogmessage.md)

@@ -446,6 +446,8 @@ int IEOS::widgets_interface_play_sound(Ref<RefCounted> p_options) {
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Variant p_buffer = p_options->get("buffer");
     PackedInt32Array buffer_frames = p_buffer.get("frames");
+    Dictionary p_device = p_options->get("device");
+    CharString device_name = VARIANT_TO_CHARSTRING(p_device.get("name", Variant()));
 
     int buffer_channels = static_cast<int>(p_buffer.get("channels"));
     if (buffer_channels <= 0) {
@@ -472,11 +474,18 @@ int IEOS::widgets_interface_play_sound(Ref<RefCounted> p_options) {
         ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "PlaySoundOptions.buffer.channels must be between 0 and 4294967295.");
     }
 
+    EOS_Widgets_SoundDevice device;
+    memset(&device, 0, sizeof(device));
+    device.ApiVersion = EOS_WIDGETS_SOUNDDEVICE_API_LATEST;
+    device.PlatformData = eosg_widgets_sound_device_data();
+    device.Name = device_name.get_data();
+
     EOS_Widgets_PlaySoundOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_PLAYSOUND_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Buffer = &buffer;
+    options.Device = &device;
 
     return static_cast<int>(EOS_Widgets_PlaySound(s_widgetsInterface, &options));
 }

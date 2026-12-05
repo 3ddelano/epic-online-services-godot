@@ -20,7 +20,7 @@ ReadWidget = { defaults = { ReadChunkLengthBytes = 4096 } }
 RemoveNotifyWidgetChanged = {}
 RemoveNotifyWidgetDeleted = {}
 WriteWidget = {}
-PlaySound = { classes = { Buffer = "SoundBuffer" }, defaults = { "Buffer.Channels" = 1 } }
+PlaySound = { classes = { Buffer = "SoundBuffer" }, defaults = { "Buffer.Channels" = 1 }, native = { "Device.PlatformData" = "eosg_widgets_sound_device_data" } }
 AddNotifySoundBeforePlay = {}
 RemoveNotifySoundBeforePlay = {}
 QueryPorts = { snapshot = { count = "GetPortsCount", copy = "CopyPortByIndex" } }

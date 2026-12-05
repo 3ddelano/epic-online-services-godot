@@ -146,6 +146,8 @@ class Widgets:
 	class PlaySoundOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
 		var buffer: SoundBuffer
+		## Dictionary {name: String}
+		var device: Dictionary
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.PlaySoundOptions")

@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 
+ARGUMENTS.setdefault("ios_min_version", "15.0")
 env = SConscript("godot-cpp/SConstruct")
 
 # Expose the godot-cpp API version to the C++ sources, so they can stay
@@ -114,9 +115,15 @@ elif env["platform"] == "ios":
 	env.Append(ENV={'IPHONEOS_DEPLOYMENT_TARGET': '15.0'})
 
 	ios_slice = "ios-arm64-simulator" if env["ios_simulator"] else "ios-arm64"
+	sources += Glob("src/ios/*.mm")
+	env.Append(CCFLAGS=["-F", f"{plugin_bin_folder}/ios/EOSSDK.xcframework/{ios_slice}"])
 	env.Append(LINKFLAGS=[
 		"-F", f"{plugin_bin_folder}/ios/EOSSDK.xcframework/{ios_slice}",
 		'-framework', 'AuthenticationServices',
+		'-framework', 'CoreFoundation',
+		'-framework', 'Foundation',
+		'-framework', 'UIKit',
+		'-lobjc',
 		'-framework', 'EOSSDK',
 	])
 	

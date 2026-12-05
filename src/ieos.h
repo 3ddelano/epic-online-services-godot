@@ -1,6 +1,7 @@
 #pragma once
 #include "eosg_file_transfer_request.h"
 #include "eosg_request.h"
+#include "eosg_system_auth.h"
 #include "gen/interface_sdk_includes.h"
 #include "gen/transfer_requests.h"
 #include "godot_cpp/classes/object.hpp"

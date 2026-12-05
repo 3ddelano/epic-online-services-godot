@@ -402,6 +402,7 @@ Options: `PlaySoundOptions` ([EOS_Widgets_PlaySoundOptions](https://dev.epicgame
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `buffer` | [SoundBuffer](#soundbuffer) |  |
+| `device` | [Dictionary (EOS_Widgets_SoundDevice)](#eos_widgets_sounddevice) |  |
 
 ### query_ports
 
@@ -709,6 +710,14 @@ SDK: [EOS_Widgets_Settings](https://dev.epicgames.com/docs/api-ref/structs/eos-w
 | `shape` | [WidgetShape](#widgetshape) |
 | `visible` | bool |
 | `allowed_platform_ids` | Array of int |
+
+### EOS_Widgets_SoundDevice
+
+SDK: [EOS_Widgets_SoundDevice](https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-sound-device)
+
+| Key | Type |
+| --- | --- |
+| `name` | String |
 
 ### EOS_Widgets_Widget
 

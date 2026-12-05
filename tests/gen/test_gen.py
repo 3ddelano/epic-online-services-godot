@@ -652,6 +652,18 @@ class SpecErrorTest(unittest.TestCase):
         function = next(f for f in self._load("GetWidgetCount = {}", "GetWidgetCount = {}").functions if f.name == "GetWidgetCount")
         self.assertEqual(function.api_version, "EOS_WIDGETS_COUNTWIDGETS_API_LATEST")
 
+    def test_native_fills_a_struct_field_from_cpp(self):
+        function = next(f for f in self._load("GetWidgetName = {}", "GetWidgetName = {}").functions if f.name == "PlaySound")
+        device = next(o for o in function.options if o.name == "device")
+        self.assertEqual(device.element.native, (("PlatformData", "eosg_widgets_sound_device_data"),))
+        self.assertEqual([f.name for f in device.element.fields], ["name"])
+
+    def test_native_needs_a_void_pointer_struct_field(self):
+        native = 'native = { "Device.PlatformData" = "eosg_widgets_sound_device_data" }'
+        self.assertSpecError(native, 'native = { "Device.Name" = "eosg_widgets_sound_device_data" }', "is not a void* field of EOS_Widgets_SoundDevice")
+        self.assertSpecError(native, 'native = { "LocalUserId" = "eosg_widgets_sound_device_data" }', "native only applies to fields of a struct option")
+        self.assertSpecError(native, 'native = { "Device.PlatformData" = "sound_device_data()" }', "native must map Struct.Field names")
+
     def test_handle_methods_reject_struct_classes(self):
         self.assertSpecError("SetAttribute = {}", 'SetAttribute = { classes = { Attribute = "X" } }', "classes does not apply to handle methods")
 

@@ -12,7 +12,7 @@ shared_enums = { ExternalAccountType = "EOS_EExternalAccountType", ExternalCrede
 AddNotifyLoginStatusChanged = { platform = true }
 RemoveNotifyLoginStatusChanged = {}
 CopyUserAuthToken = {}
-Login = { classes = { Credentials = "Credentials" }, optional = ["Credentials.Id", "Credentials.Token"], skip = ["Credentials.SystemAuthCredentialsOptions"] }
+Login = { classes = { Credentials = "Credentials" }, optional = ["Credentials.Id", "Credentials.Token"], native = { "Credentials.SystemAuthCredentialsOptions" = "eosg_system_auth_credentials_options" } }
 VerifyIdToken = { classes = { IdToken = "IdToken" } }
 VerifyUserAuth = { classes = { AuthToken = "Token" } }
 CopyIdToken = { local_user_defaults = ["AccountId"] }
