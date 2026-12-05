@@ -64,15 +64,29 @@ static func _find_attribute(attributes: Array[Dictionary], key: String) -> Dicti
 
 
 static func _new_attribute(key: String, value: Variant, scope_key: StringName, scope: int) -> Dictionary:
-	if key.is_empty():
+	if not _attribute_problem(key, value).is_empty():
 		return {}
 	if value is StringName:
 		value = String(value)
-	if not typeof(value) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING]:
-		return {}
 	var attr := {key = key, value = value}
 	attr[scope_key] = scope
 	return attr
+
+
+static func _attribute_problem(key: Variant, value: Variant, kind: String = "attribute") -> String:
+	if str(key).is_empty():
+		return "%s keys must not be empty" % kind
+	if not typeof(value) in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_STRING_NAME]:
+		return "%s %s must be a bool, int, float or String, got %s" % [kind, str(key), type_string(typeof(value))]
+	return ""
+
+
+static func _attributes_problem(attributes: Dictionary, kind: String = "attribute") -> String:
+	for key: Variant in attributes:
+		var problem := _attribute_problem(key, attributes[key], kind)
+		if not problem.is_empty():
+			return problem
+	return ""
 
 
 static func _queue_attribute(to_add: Dictionary, to_remove: Array[String], attr: Dictionary) -> bool:

@@ -70,7 +70,7 @@ func _on_left(reason: HLobby.LeaveReason) -> void:
 | `attributes` | `Dictionary` of lobby attributes, key to value | none |
 | `member_attributes` | `Dictionary` of the local member's attributes | none |
 
-Attribute values are `bool`, `int`, `float` or `String`. The returned lobby already has the attributes; when setting them fails, the lobby is destroyed and `null` is returned. For an option this table doesn't have, pass an `EOS.Lobby.CreateLobbyOptions` instead of the Dictionary.
+Attribute values are `bool`, `int`, `float` or `String`. An attribute with an empty key or a value of another type makes `create_lobby_async()` return `null` with `EOS.Result.InvalidParameters` before it creates the lobby, and the log names the attribute. The returned lobby already has the attributes; when EOS rejects one, like a key longer than 64 characters, the lobby is destroyed and `null` is returned. For an option this table doesn't have, pass an `EOS.Lobby.CreateLobbyOptions` instead of the Dictionary.
 
 ## Find and join a lobby
 
@@ -152,7 +152,7 @@ for member in lobby.members:
 	print(member.display_name, " ready: ", member.get_attribute_value("ready", false))
 ```
 
-- `set_attribute(key, value, visibility)` and `remove_attribute(key)` change a lobby attribute. Only the owner can: for anyone else they return `false` and `last_result` is `EOS.Result.LobbyNotOwner`. `set_current_member_attribute()` and `remove_current_member_attribute()` change the local member's.
+- `set_attribute(key, value, visibility)` and `remove_attribute(key)` change a lobby attribute. Only the owner can: for anyone else they return `false` and `last_result` is `EOS.Result.LobbyNotOwner`. `set_current_member_attribute()` and `remove_current_member_attribute()` change the local member's. An empty key or a value of another type returns `false` with `EOS.Result.InvalidParameters`, and the log names the attribute.
 - The owner can also change `max_members`, `bucket_id`, `permission_level`, `allow_invites` and `allowed_platform_ids` on the `HLobby` and send them with `update_async()`. When another member changes them, `update_async()` fails with `EOS.Result.LobbyNotOwner` and puts them back. The other settings are read-only after the lobby is created.
 - `visibility` is `EOS.Lobby.LobbyAttributeVisibility.Public` (the default; searchable) or `Private` (only members see it).
 - If one change fails, like a key longer than 64 characters, `update_async()` sends nothing and returns `false`, and the changes stay pending. Fix or remove the bad one and call it again.

@@ -142,19 +142,30 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 
 ## Set a session attribute, replacing any earlier value for [param key].[br]
 ## [param value] is a [bool], [int], [float] or [String]. An advertised attribute can be searched with [method HSessions.search_by_attribute_async]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if [param key] is empty or [param value] has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code] in [member last_result].
+## Returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] in [member last_result] if [param key] is empty or [param value] has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code].
 func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions.SessionAttributeAdvertisementType = EOS.Sessions.SessionAttributeAdvertisementType.Advertise) -> bool:
-	if not HUtil._report_result(self, "HSession.set_attribute", _owner_write_result()):
-		return false
-	return HUtil._queue_attribute(_attributes_to_add, _attributes_to_remove, HUtil._new_attribute(key, value, &"advertisement_type", advertisement_type))
+	var res := _owner_write_result()
+	if res == EOS.Result.Success:
+		var problem := HUtil._attribute_problem(key, value)
+		if not problem.is_empty():
+			_log.error("HSession.set_attribute failed: %s" % problem)
+			res = EOS.Result.InvalidParameters
+		else:
+			HUtil._queue_attribute(_attributes_to_add, _attributes_to_remove, HUtil._new_attribute(key, value, &"advertisement_type", advertisement_type))
+	return HUtil._report_result(self, "HSession.set_attribute", res)
 
 
 ## Remove the session attribute [param key]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if [param key] is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code] in [member last_result].
+## Returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] in [member last_result] if [param key] is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code].
 func remove_attribute(key: String) -> bool:
-	if not HUtil._report_result(self, "HSession.remove_attribute", _owner_write_result()):
-		return false
-	return HUtil._queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key)
+	var res := _owner_write_result()
+	if res == EOS.Result.Success:
+		if key.is_empty():
+			_log.error("HSession.remove_attribute failed: attribute keys must not be empty")
+			res = EOS.Result.InvalidParameters
+		else:
+			HUtil._queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key)
+	return HUtil._report_result(self, "HSession.remove_attribute", res)
 
 
 ## Send the pending attribute changes and the current [member bucket_id], [member max_players], [member permission_level], [member allow_join_in_progress], [member allow_invites], [member host_address], and the platforms added to [member allowed_platform_ids].[br]

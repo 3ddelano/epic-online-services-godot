@@ -199,19 +199,21 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 
 ## Set a lobby attribute, replacing any earlier value for [param key]. Call [method update_async] to send the change.[br]
 ## [param value] is a [bool], [int], [float] or [String].[br]
-## Returns [code]false[/code] if [param key] is empty or [param value] has another type. Only the lobby owner can set lobby attributes: for anyone else it fails with [code]EOS.Result.LobbyNotOwner[/code] in [member last_result].
+## Returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] in [member last_result] if [param key] is empty or [param value] has another type. Only the lobby owner can set lobby attributes: for anyone else it fails with [code]EOS.Result.LobbyNotOwner[/code].
 func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
-	if not HUtil._report_result(self, "HLobby.set_attribute", _owner_write_result()):
-		return false
-	return HUtil._queue_attribute(_attributes_to_add, _attributes_to_remove, HUtil._new_attribute(key, value, &"visibility", visibility))
+	var res := _owner_write_result()
+	if res == EOS.Result.Success:
+		res = _queue_attribute(_attributes_to_add, _attributes_to_remove, key, value, visibility, "HLobby.set_attribute")
+	return HUtil._report_result(self, "HLobby.set_attribute", res)
 
 
 ## Remove the lobby attribute [param key]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if [param key] is empty. Only the lobby owner can remove lobby attributes: for anyone else it fails with [code]EOS.Result.LobbyNotOwner[/code] in [member last_result].
+## Returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] in [member last_result] if [param key] is empty. Only the lobby owner can remove lobby attributes: for anyone else it fails with [code]EOS.Result.LobbyNotOwner[/code].
 func remove_attribute(key: String) -> bool:
-	if not HUtil._report_result(self, "HLobby.remove_attribute", _owner_write_result()):
-		return false
-	return HUtil._queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key)
+	var res := _owner_write_result()
+	if res == EOS.Result.Success:
+		res = _queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key, "HLobby.remove_attribute")
+	return HUtil._report_result(self, "HLobby.remove_attribute", res)
 
 
 ## Deprecated: use [method set_attribute] instead.
@@ -238,21 +240,18 @@ func get_current_member_attribute_value(key: String, default: Variant = null) ->
 
 ## Set an attribute on the local member, replacing any earlier value for [param key].[br]
 ## [param value] is a [bool], [int], [float] or [String]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if the local user is not in the lobby, [param key] is empty or [param value] has another type
+## Returns [code]false[/code] with [code]EOS.Result.InvalidState[/code] in [member last_result] if the local user is not in the lobby, or [code]EOS.Result.InvalidParameters[/code] if [param key] is empty or [param value] has another type
 func set_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool:
-	var member: HLobbyMember = get_current_member()
-	if not member:
-		return false
-	return HUtil._queue_attribute(member._attributes_to_add, member._attributes_to_remove, HUtil._new_attribute(key, value, &"visibility", visibility))
+	return HUtil._report_result(self, "HLobby.set_current_member_attribute", _set_current_member_attribute(key, value, visibility, "HLobby.set_current_member_attribute"))
 
 
 ## Remove the local member's attribute [param key]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if the local user is not in the lobby or [param key] is empty
+## Returns [code]false[/code] with [code]EOS.Result.InvalidState[/code] in [member last_result] if the local user is not in the lobby, or [code]EOS.Result.InvalidParameters[/code] if [param key] is empty
 func remove_current_member_attribute(key: String) -> bool:
 	var member: HLobbyMember = get_current_member()
 	if not member:
-		return false
-	return HUtil._queue_attribute_removal(member._attributes_to_add, member._attributes_to_remove, key)
+		return HUtil._report_result(self, "HLobby.remove_current_member_attribute", EOS.Result.InvalidState)
+	return HUtil._report_result(self, "HLobby.remove_current_member_attribute", _queue_attribute_removal(member._attributes_to_add, member._attributes_to_remove, key, "HLobby.remove_current_member_attribute"))
 
 
 ## Deprecated: use [method set_current_member_attribute] instead.
@@ -521,6 +520,30 @@ func _update_async() -> EOS.Result:
 	_copy_lobby_data(lobby_id)
 	lobby_updated.emit()
 
+	return EOS.Result.Success
+
+
+func _set_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility, operation: String) -> EOS.Result:
+	var member: HLobbyMember = get_current_member()
+	if not member:
+		return EOS.Result.InvalidState
+	return _queue_attribute(member._attributes_to_add, member._attributes_to_remove, key, value, visibility, operation)
+
+
+func _queue_attribute(to_add: Dictionary, to_remove: Array[String], key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility, operation: String) -> EOS.Result:
+	var problem := HUtil._attribute_problem(key, value)
+	if not problem.is_empty():
+		_log.error("%s failed: %s" % [operation, problem])
+		return EOS.Result.InvalidParameters
+	HUtil._queue_attribute(to_add, to_remove, HUtil._new_attribute(key, value, &"visibility", visibility))
+	return EOS.Result.Success
+
+
+func _queue_attribute_removal(to_add: Dictionary, to_remove: Array[String], key: String, operation: String) -> EOS.Result:
+	if key.is_empty():
+		_log.error("%s failed: attribute keys must not be empty" % operation)
+		return EOS.Result.InvalidParameters
+	HUtil._queue_attribute_removal(to_add, to_remove, key)
 	return EOS.Result.Success
 
 

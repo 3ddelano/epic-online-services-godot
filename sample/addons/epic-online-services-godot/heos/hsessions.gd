@@ -224,6 +224,10 @@ func _create_session_async(session_name: String, settings: Dictionary, operation
 	if not attributes is Dictionary:
 		_log.error("Failed to create session: attributes must be a Dictionary")
 		return _failed_session(operation, EOS.Result.InvalidParameters)
+	var problem := HUtil._attributes_problem(attributes)
+	if not problem.is_empty():
+		_log.error("Failed to create session: %s" % problem)
+		return _failed_session(operation, EOS.Result.InvalidParameters)
 
 	var opts := EOS.Sessions.CreateSessionModificationOptions.new()
 	opts.session_name = session_name
@@ -252,11 +256,7 @@ func _create_session_async(session_name: String, settings: Dictionary, operation
 
 	var sent: Dictionary = {}
 	for key: Variant in attributes:
-		var attr := HUtil._new_attribute(str(key), attributes[key], &"advertisement_type", EOS.Sessions.SessionAttributeAdvertisementType.Advertise)
-		if attr.is_empty():
-			_log.error("Failed to create session: attribute %s must be a bool, int, float or String" % str(key))
-			return _failed_session(operation, EOS.Result.InvalidParameters)
-		sent[str(key).to_upper()] = attr
+		sent[str(key).to_upper()] = HUtil._new_attribute(str(key), attributes[key], &"advertisement_type", EOS.Sessions.SessionAttributeAdvertisementType.Advertise)
 	var no_removals: Array[String] = []
 	res = session._apply_attribute_changes(mod, sent, no_removals)
 	if res != EOS.Result.Success:
@@ -336,6 +336,10 @@ func _search_by_attribute_async(attributes: Variant, operation: String) -> Array
 
 
 func _create_search(opts: EOS.Sessions.CreateSessionSearchOptions, operation: String) -> EOSGSessionSearch:
+	if opts == null:
+		_log.error("Failed to create session search: opts is null")
+		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+		return null
 	var ret: Dictionary = EOS.Sessions.SessionsInterface.create_session_search(opts)
 	if not EOS.is_success(ret):
 		_log.error("Failed to create session search: result_code=%s" % EOS.result_str(ret))

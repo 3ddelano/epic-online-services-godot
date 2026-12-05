@@ -243,7 +243,7 @@ Returns the value of the lobby attribute `key`, or `default` if the lobby has no
 func set_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
 ```
 
-Set a lobby attribute, replacing any earlier value for `key`. Call [`update_async()`](#update_async) to send the change.<br /> `value` is a `bool`, `int`, `float` or `String`.<br /> Returns `false` if `key` is empty or `value` has another type. Only the lobby owner can set lobby attributes: for anyone else it fails with `EOS.Result.LobbyNotOwner` in [`last_result`](#last_result).
+Set a lobby attribute, replacing any earlier value for `key`. Call [`update_async()`](#update_async) to send the change.<br /> `value` is a `bool`, `int`, `float` or `String`.<br /> Returns `false` with `EOS.Result.InvalidParameters` in [`last_result`](#last_result) if `key` is empty or `value` has another type. Only the lobby owner can set lobby attributes: for anyone else it fails with `EOS.Result.LobbyNotOwner`.
 
 ### remove_attribute {#remove_attribute}
 
@@ -251,7 +251,7 @@ Set a lobby attribute, replacing any earlier value for `key`. Call [`update_asyn
 func remove_attribute(key: String) -> bool
 ```
 
-Remove the lobby attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty. Only the lobby owner can remove lobby attributes: for anyone else it fails with `EOS.Result.LobbyNotOwner` in [`last_result`](#last_result).
+Remove the lobby attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidParameters` in [`last_result`](#last_result) if `key` is empty. Only the lobby owner can remove lobby attributes: for anyone else it fails with `EOS.Result.LobbyNotOwner`.
 
 ### add_attribute {#add_attribute}
 
@@ -283,7 +283,7 @@ Returns the value of the local member's attribute `key`, or `default` if it has 
 func set_current_member_attribute(key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility = EOS.Lobby.LobbyAttributeVisibility.Public) -> bool
 ```
 
-Set an attribute on the local member, replacing any earlier value for `key`.<br /> `value` is a `bool`, `int`, `float` or `String`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if the local user is not in the lobby, `key` is empty or `value` has another type
+Set an attribute on the local member, replacing any earlier value for `key`.<br /> `value` is a `bool`, `int`, `float` or `String`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidState` in [`last_result`](#last_result) if the local user is not in the lobby, or `EOS.Result.InvalidParameters` if `key` is empty or `value` has another type
 
 ### remove_current_member_attribute {#remove_current_member_attribute}
 
@@ -291,7 +291,7 @@ Set an attribute on the local member, replacing any earlier value for `key`.<br 
 func remove_current_member_attribute(key: String) -> bool
 ```
 
-Remove the local member's attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if the local user is not in the lobby or `key` is empty
+Remove the local member's attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidState` in [`last_result`](#last_result) if the local user is not in the lobby, or `EOS.Result.InvalidParameters` if `key` is empty
 
 ### add_current_member_attribute {#add_current_member_attribute}
 

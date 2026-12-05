@@ -73,7 +73,7 @@ Create a new lobby and join it. Returns [`HLobby`](./hlobby.md) or `null`.<br />
 - `attributes`: `Dictionary` of public lobby attributes, key to value (`bool`, `int`, `float` or `String`)
 - `member_attributes`: `Dictionary` of public attributes for the local member, key to value
 
-The attributes are set right after the lobby is created, so the returned lobby has them. If setting them fails, the lobby is destroyed and `null` is returned.<br /> Example: `await HLobbies.create_lobby_async({max_players = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})`
+The attributes are set right after the lobby is created, so the returned lobby has them. An attribute with an empty key or a value of another type fails with `EOS.Result.InvalidParameters` before the lobby is created. If EOS rejects one, e.g. a key longer than 64 characters, the lobby is destroyed and `null` is returned.<br /> Example: `await HLobbies.create_lobby_async({max_players = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})`
 
 ### get_joined_lobbies {#get_joined_lobbies}
 
@@ -177,7 +177,7 @@ func create_search(opts: EOS.Lobby.CreateLobbySearchOptions) -> EOSGLobbySearch
 func search_async(lobby_search: EOSGLobbySearch) -> Array[HLobby]
 ```
 
-(Advanced) Perform the lobby search. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
+(Advanced) Perform the lobby search. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure, with `EOS.Result.InvalidParameters` when `lobby_search` is `null`
 
 ## Signals
 
