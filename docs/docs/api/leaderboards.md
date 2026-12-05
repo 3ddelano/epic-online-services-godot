@@ -152,7 +152,7 @@ Options: `CopyLeaderboardRecordByUserIdOptions` ([EOS_Leaderboards_CopyLeaderboa
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `user_id` | String |  |
+| `user_id` | String | defaults to the local user |
 
 Returns:
 
@@ -199,7 +199,7 @@ Options: `CopyLeaderboardUserScoreByUserIdOptions` ([EOS_Leaderboards_CopyLeader
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `user_id` | String |  |
+| `user_id` | String | defaults to the local user |
 | `stat_name` | String |  |
 
 Returns:

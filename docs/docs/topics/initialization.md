@@ -140,6 +140,8 @@ func _ready() -> void:
 
 `HAuth.product_user_id` and `HAuth.epic_account_id` are the same values as `EOSGRuntime.local_product_user_id` and `EOSGRuntime.local_epic_account_id`, so they also follow logins and logouts made with `EOS.Connect` or `EOS.Auth` directly.
 
+The low-level Options fields that mean the local player, such as `local_user_id`, default to `EOS.get_local_product_user_id()` or `EOS.get_local_epic_account_id()` when the Options object is made. These return the `EOSGRuntime` values, and in a `--script` run without the autoload, the one user logged in through `EOS.Connect` or `EOS.Auth`.
+
 ## Handling failures and logs
 
 The `H*` autoloads return `false`, `null` or an empty array when a call fails, store the reason in `last_result`, and emit `HPlatform.operation_failed`. See [Error handling](./error-handling.md). [Logging](./logging.md) covers `HLog.log_level` for the plugin's log and `HPlatform.set_eos_log_level()` and `HPlatform.log_msg` for the SDK's.

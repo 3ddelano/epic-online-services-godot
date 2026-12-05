@@ -24,7 +24,7 @@ class CreateOptions extends RefCounted:
 	var product_id: String
 	var sandbox_id: String
 
-	var cache_directory = ProjectSettings.globalize_path("user://eosg-cache")
+	var cache_directory: String = ProjectSettings.globalize_path("user://eosg-cache")
 	var flags: int = 0 ## See [enum EOS.Platform.PlatformFlags]
 	var is_server: bool
 	var override_country_code: String

@@ -99,7 +99,7 @@ Options: `CopyAllPlayerAchievementsOptions` ([EOS_Achievements_CopyPlayerAchieve
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `target_user_id` | String |  |
+| `target_user_id` | String | defaults to the local user |
 
 ### copy_player_achievement_by_achievement_id
 
@@ -141,7 +141,7 @@ Options: `CopyPlayerAchievementByIndexOptions` ([EOS_Achievements_CopyPlayerAchi
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `target_user_id` | String |  |
+| `target_user_id` | String | defaults to the local user |
 | `achievement_index` | int |  |
 
 Returns:
@@ -175,7 +175,7 @@ Options: `GetPlayerAchievementCountOptions` ([EOS_Achievements_GetPlayerAchievem
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `user_id` | String |  |
+| `user_id` | String | defaults to the local user |
 
 ### query_definitions
 
@@ -248,7 +248,7 @@ Options: `UnlockAchievementsOptions` ([EOS_Achievements_UnlockAchievementsOption
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `user_id` | String |  |
+| `user_id` | String | defaults to the local user |
 | `achievement_ids` | Array |  |
 
 Completes with:

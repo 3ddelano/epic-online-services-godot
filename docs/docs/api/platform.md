@@ -86,7 +86,7 @@ SDK: [EOS_Platform_CheckForLauncherAndRestart](https://dev.epicgames.com/docs/ap
 ### get_active_country_code
 
 ```gdscript
-EOS.Platform.PlatformInterface.get_active_country_code(local_user_id: String = EOSGRuntime.local_epic_account_id) -> Dictionary
+EOS.Platform.PlatformInterface.get_active_country_code(local_user_id: String = EOS.get_local_epic_account_id()) -> Dictionary
 ```
 
 C#: `Platform.PlatformInterface.GetActiveCountryCode` returns `GetActiveCountryCodeResult`.
@@ -96,7 +96,7 @@ SDK: [EOS_Platform_GetActiveCountryCode](https://dev.epicgames.com/docs/api-ref/
 ### get_active_locale_code
 
 ```gdscript
-EOS.Platform.PlatformInterface.get_active_locale_code(local_user_id: String = EOSGRuntime.local_epic_account_id) -> Dictionary
+EOS.Platform.PlatformInterface.get_active_locale_code(local_user_id: String = EOS.get_local_epic_account_id()) -> Dictionary
 ```
 
 C#: `Platform.PlatformInterface.GetActiveLocaleCode` returns `GetActiveLocaleCodeResult`.
