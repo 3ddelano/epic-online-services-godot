@@ -11,3 +11,5 @@ void kws_interface_remove_notify_permissions_update_received(int64_t notificatio
 Ref<EOSGRequest> kws_interface_request_permissions(Ref<RefCounted> options);
 Ref<EOSGRequest> kws_interface_update_parent_email(Ref<RefCounted> options);
 void kws_interface_register_notifications();
+static Dictionary _kws_interface_permissions_update_received_payload(const EOS_KWS_PermissionsUpdateReceivedCallbackInfo *data);
+Variant kws_interface_notification_payload(const String &p_signal);

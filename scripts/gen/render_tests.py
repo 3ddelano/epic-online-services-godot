@@ -2,6 +2,7 @@ import json
 
 import function_kinds
 from function_kinds import remove_notify
+from render_gd import result_rows
 
 
 def expected(function):
@@ -34,6 +35,9 @@ def render(ifaces):
             remove = remove_notify(iface, function) if function.signal else None
             if remove:
                 case["remove"] = remove
+            if function.signal:
+                case["signal"] = function.signal
+                case["payload"] = dict(result_rows(function))
             cases.append(case)
         for handle in iface.handles:
             for function in handle.functions:

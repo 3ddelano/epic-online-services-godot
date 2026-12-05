@@ -28,3 +28,10 @@ Ref<EOSGRequest> rtc_audio_interface_update_receiving_volume(Ref<RefCounted> opt
 Ref<EOSGRequest> rtc_audio_interface_update_sending(Ref<RefCounted> options);
 Ref<EOSGRequest> rtc_audio_interface_update_sending_volume(Ref<RefCounted> options);
 void rtc_audio_interface_register_notifications();
+static Dictionary _rtc_audio_interface_audio_before_render_payload(const EOS_RTCAudio_AudioBeforeRenderCallbackInfo *data);
+static Dictionary _rtc_audio_interface_audio_before_send_payload(const EOS_RTCAudio_AudioBeforeSendCallbackInfo *data);
+static Dictionary _rtc_audio_interface_audio_devices_changed_payload(const EOS_RTCAudio_AudioDevicesChangedCallbackInfo *data);
+static Dictionary _rtc_audio_interface_audio_input_state_payload(const EOS_RTCAudio_AudioInputStateCallbackInfo *data);
+static Dictionary _rtc_audio_interface_audio_output_state_payload(const EOS_RTCAudio_AudioOutputStateCallbackInfo *data);
+static Dictionary _rtc_audio_interface_participant_updated_payload(const EOS_RTCAudio_ParticipantUpdatedCallbackInfo *data);
+Variant rtc_audio_interface_notification_payload(const String &p_signal);

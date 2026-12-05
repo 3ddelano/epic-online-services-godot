@@ -17,3 +17,13 @@ Dictionary IEOS::_interface_availability() const {
     availability["Widgets"] = s_widgetsInterface != nullptr;
     return availability;
 }
+
+Variant IEOS::_notification_payload(const String &p_signal) {
+    if (p_signal.begins_with("anticheat_server_interface_")) {
+        return anticheat_server_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("widgets_interface_")) {
+        return widgets_interface_notification_payload(p_signal);
+    }
+    return Variant();
+}

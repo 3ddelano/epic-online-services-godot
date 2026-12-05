@@ -4,6 +4,20 @@
 
 using namespace godot;
 
+Dictionary IEOS::_anticheat_server_interface_message_to_client_payload(const EOS_Guards_MessageToClientCallbackInfo *data) {
+    Dictionary ret;
+    ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
+    ret["channel"] = data->Channel;
+
+    PackedByteArray message_data_bytes;
+    message_data_bytes.resize(data->MessageDataSizeBytes);
+    if (data->MessageDataSizeBytes > 0) {
+        memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
+    }
+    ret["message_data"] = message_data_bytes;
+    return ret;
+}
+
 int64_t IEOS::anticheat_server_interface_add_notify_message_to_client(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_guardsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Guards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Guards\").");
     EOS_Guards_AddNotifyMessageToClientOptions options;
@@ -11,17 +25,7 @@ int64_t IEOS::anticheat_server_interface_add_notify_message_to_client(Ref<RefCou
     options.ApiVersion = EOS_GUARDS_ADDNOTIFYMESSAGETOCLIENT_API_LATEST;
 
     return static_cast<int64_t>(EOS_Guards_AddNotifyMessageToClient(s_guardsInterface, &options, nullptr, [](const EOS_Guards_MessageToClientCallbackInfo *data) {
-        Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-        ret["channel"] = data->Channel;
-
-        PackedByteArray message_data_bytes;
-        message_data_bytes.resize(data->MessageDataSizeBytes);
-        if (data->MessageDataSizeBytes > 0) {
-            memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
-        }
-        ret["message_data"] = message_data_bytes;
-        IEOS::get_singleton()->emit_signal("anticheat_server_interface_message_to_client", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_server_interface_message_to_client", _anticheat_server_interface_message_to_client_payload(data));
     }));
 }
 
@@ -442,4 +446,13 @@ int IEOS::anticheat_server_interface_unregister_client(Ref<RefCounted> p_options
         _anticheat_release_handle(anticheat_server_handles, client_handle);
     }
     return static_cast<int>(res);
+}
+
+Variant IEOS::anticheat_server_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "anticheat_server_interface_message_to_client") {
+        EOS_Guards_MessageToClientCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_server_interface_message_to_client_payload(&data);
+    }
+    return Variant();
 }

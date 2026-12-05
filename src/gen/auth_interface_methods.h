@@ -18,3 +18,5 @@ void auth_interface_remove_notify_login_status_changed(int64_t notification_id);
 Ref<EOSGRequest> auth_interface_verify_id_token(Ref<RefCounted> options);
 Ref<EOSGRequest> auth_interface_verify_user_auth(Ref<RefCounted> options);
 void auth_interface_register_notifications();
+static Dictionary _auth_interface_login_status_changed_payload(const EOS_Auth_LoginStatusChangedCallbackInfo *data);
+Variant auth_interface_notification_payload(const String &p_signal);

@@ -15,3 +15,6 @@ void friends_interface_remove_notify_blocked_users_update(int64_t notification_i
 void friends_interface_remove_notify_friends_update(int64_t notification_id);
 Ref<EOSGRequest> friends_interface_send_invite(Ref<RefCounted> options);
 void friends_interface_register_notifications();
+static Dictionary _friends_interface_blocked_users_update_payload(const EOS_Friends_OnBlockedUsersUpdateInfo *data);
+static Dictionary _friends_interface_friends_update_payload(const EOS_Friends_OnFriendsUpdateInfo *data);
+Variant friends_interface_notification_payload(const String &p_signal);

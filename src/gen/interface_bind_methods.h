@@ -30,3 +30,4 @@
 #include "gen/ui_interface_bind_methods.h"
 #include "gen/user_info_interface_bind_methods.h"
 #include "gen/version_interface_bind_methods.h"
+ClassDB::bind_method(D_METHOD("_notification_payload", "signal"), &IEOS::_notification_payload);

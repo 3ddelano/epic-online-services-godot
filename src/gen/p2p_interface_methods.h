@@ -10,3 +10,5 @@ int p2p_interface_set_packet_queue_size(Ref<RefCounted> options);
 int p2p_interface_set_port_range(Ref<RefCounted> options);
 int p2p_interface_set_relay_control(Ref<RefCounted> options);
 void p2p_interface_register_notifications();
+static Dictionary _p2p_interface_incoming_packet_queue_full_payload(const EOS_P2P_OnIncomingPacketQueueFullInfo *data);
+Variant p2p_interface_notification_payload(const String &p_signal);

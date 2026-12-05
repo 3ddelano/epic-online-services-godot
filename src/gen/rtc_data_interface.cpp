@@ -3,6 +3,21 @@
 
 using namespace godot;
 
+Dictionary IEOS::_rtc_data_interface_data_received_payload(const EOS_RTCData_DataReceivedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["room_name"] = eosg_get_string(data->RoomName);
+
+    PackedByteArray data_bytes;
+    data_bytes.resize(data->DataLengthBytes);
+    if (data->DataLengthBytes > 0) {
+        memcpy(data_bytes.ptrw(), data->Data, data->DataLengthBytes);
+    }
+    ret["data"] = data_bytes;
+    ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
+    return ret;
+}
+
 int64_t IEOS::rtc_data_interface_add_notify_data_received(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_rtcDataInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCData interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCData\").");
@@ -16,19 +31,17 @@ int64_t IEOS::rtc_data_interface_add_notify_data_received(Ref<RefCounted> p_opti
     options.RoomName = room_name.get_data();
 
     return static_cast<int64_t>(EOS_RTCData_AddNotifyDataReceived(s_rtcDataInterface, &options, nullptr, [](const EOS_RTCData_DataReceivedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = eosg_get_string(data->RoomName);
-
-        PackedByteArray data_bytes;
-        data_bytes.resize(data->DataLengthBytes);
-        if (data->DataLengthBytes > 0) {
-            memcpy(data_bytes.ptrw(), data->Data, data->DataLengthBytes);
-        }
-        ret["data"] = data_bytes;
-        ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
-        IEOS::get_singleton()->emit_signal_deferred("rtc_data_interface_data_received", ret);
+        IEOS::get_singleton()->emit_signal_deferred("rtc_data_interface_data_received", _rtc_data_interface_data_received_payload(data));
     }));
+}
+
+Dictionary IEOS::_rtc_data_interface_participant_updated_payload(const EOS_RTCData_ParticipantUpdatedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["room_name"] = eosg_get_string(data->RoomName);
+    ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
+    ret["data_status"] = static_cast<int>(data->DataStatus);
+    return ret;
 }
 
 int64_t IEOS::rtc_data_interface_add_notify_participant_updated(Ref<RefCounted> p_options) {
@@ -44,12 +57,7 @@ int64_t IEOS::rtc_data_interface_add_notify_participant_updated(Ref<RefCounted> 
     options.RoomName = room_name.get_data();
 
     return static_cast<int64_t>(EOS_RTCData_AddNotifyParticipantUpdated(s_rtcDataInterface, &options, nullptr, [](const EOS_RTCData_ParticipantUpdatedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = eosg_get_string(data->RoomName);
-        ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
-        ret["data_status"] = static_cast<int>(data->DataStatus);
-        IEOS::get_singleton()->emit_signal("rtc_data_interface_participant_updated", ret);
+        IEOS::get_singleton()->emit_signal("rtc_data_interface_participant_updated", _rtc_data_interface_participant_updated_payload(data));
     }));
 }
 
@@ -140,4 +148,18 @@ Ref<EOSGRequest> IEOS::rtc_data_interface_update_sending(Ref<RefCounted> p_optio
     });
 
     return request;
+}
+
+Variant IEOS::rtc_data_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "rtc_data_interface_data_received") {
+        EOS_RTCData_DataReceivedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _rtc_data_interface_data_received_payload(&data);
+    }
+    if (p_signal == "rtc_data_interface_participant_updated") {
+        EOS_RTCData_ParticipantUpdatedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _rtc_data_interface_participant_updated_payload(&data);
+    }
+    return Variant();
 }

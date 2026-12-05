@@ -3,6 +3,7 @@ extends SceneTree
 const DIR_ARG := "--eosg-conformance-dir="
 const DUMMY_ID := "0123456789abcdef0123456789abcdef"
 const DUMMY_SECRET := "conformance-test-client-secret-0123456789"
+const PAYLOAD_TYPES := ["bool", "int", "float", "String", "Dictionary", "Array", "PackedByteArray", "PackedInt32Array", "Vector3", "Quaternion"]
 const RELEASED_HANDLES := {
 	"EOSGLobbySearch": [["Lobby", "LobbyInterface", "create_lobby_search"], ["Lobby", "CreateLobbySearchOptions"], "lobby_search"],
 	"EOSGSessionSearch": [["Sessions", "SessionsInterface", "create_session_search"], ["Sessions", "CreateSessionSearchOptions"], "session_search"],
@@ -26,6 +27,8 @@ func _run() -> void:
 	for case in cases:
 		covered[case.binding] = true
 		_run_case(eos, case, "")
+		if case.has("payload") and not case.get("null_options", false):
+			_run_payload(case)
 	if await _setup():
 		for case in cases:
 			if case.get("platform", false):
@@ -67,6 +70,26 @@ func _run_case(eos: GDScript, case: Dictionary, prefix: String, target: Object =
 		result = _constant(eos, case.path.slice(0, -1)).callv(case.path[-1], args)
 	var problem := _problem(case.expected, result, eos)
 	printerr("CASE %s %s%s%s" % ["ok" if problem.is_empty() else "fail", prefix, case.binding, "" if problem.is_empty() else ": " + problem])
+
+
+func _run_payload(case: Dictionary) -> void:
+	var payload = IEOS.call(&"_notification_payload", case.signal)
+	var problem := ""
+	if typeof(payload) != TYPE_DICTIONARY:
+		problem = "no payload for %s" % case.signal
+	else:
+		var want: Array = case.payload.keys()
+		var got: Array = payload.keys()
+		want.sort()
+		got.sort()
+		if got != want:
+			problem = "keys %s, documented %s" % [got, want]
+		for key in payload:
+			var documented: String = case.payload.get(key, "")
+			var type_name: String = "int" if documented == "Result" else documented
+			if payload[key] != null and type_name in PAYLOAD_TYPES and type_string(typeof(payload[key])) != type_name:
+				problem = "%s is a %s, documented %s" % [key, type_string(typeof(payload[key])), documented]
+	printerr("CASE %s payload %s%s" % ["ok" if problem.is_empty() else "fail", case.signal, "" if problem.is_empty() else ": " + problem])
 
 
 func _run_double_subscription(eos: GDScript, case: Dictionary) -> void:

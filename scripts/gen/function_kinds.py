@@ -55,6 +55,12 @@ class FunctionKind:
     def cpp_includes(self, function):
         return []
 
+    def cpp_helpers(self, function):
+        return []
+
+    def cpp_helper_declarations(self, function):
+        return []
+
     def gd_return_type(self, function):
         return function.return_enum.name if function.return_enum else self.gd_type
 
@@ -392,7 +398,20 @@ class Notify(FunctionKind):
 
     def cpp_returns(self, ctx, function):
         call = f"return static_cast<int64_t>({function.eos_function}({ctx.handle}, &options, nullptr, [](const {function.callback_info} *data) {{"
-        return ["", call, *_indent(notify_body(function)), "}));"]
+        emit = "emit_signal_deferred" if function.off_thread else "emit_signal"
+        return ["", call, f'{INDENT}IEOS::get_singleton()->{emit}("{function.signal}", {payload_name(function)}(data));', "}));"]
+
+    def cpp_helpers(self, function):
+        body = [
+            "Dictionary ret;",
+            *(['ret["result_code"] = static_cast<int>(data->ResultCode);'] if function.callback_result else []),
+            *(line for f in function.callback for line in _callback_lines(f)),
+            "return ret;",
+        ]
+        return [[f"Dictionary IEOS::{payload_name(function)}(const {function.callback_info} *data) {{", *_indent(body), "}"]]
+
+    def cpp_helper_declarations(self, function):
+        return [f"static Dictionary {payload_name(function)}(const {function.callback_info} *data);"]
 
     def cs_return(self, names, function, result_cls, call):
         return _cs_long(names, function, call)
@@ -641,13 +660,8 @@ def remove_notify(iface, function):
     return names.get(f"RemoveNotify{base}") or names.get(f"RemoveNotify{re.sub(r'V[0-9]+$', '', base)}")
 
 
-def notify_body(function):
-    return [
-        "Dictionary ret;",
-        *(['ret["result_code"] = static_cast<int>(data->ResultCode);'] if function.callback_result else []),
-        *(line for f in function.callback for line in _callback_lines(f)),
-        f'IEOS::get_singleton()->{"emit_signal_deferred" if function.off_thread else "emit_signal"}("{function.signal}", ret);',
-    ]
+def payload_name(function):
+    return f"_{function.signal}_payload"
 
 
 def request_body(ctx, function):

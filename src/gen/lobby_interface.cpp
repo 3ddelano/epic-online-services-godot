@@ -3,6 +3,13 @@
 
 using namespace godot;
 
+Dictionary IEOS::_lobby_interface_join_lobby_accepted_payload(const EOS_Lobby_JoinLobbyAcceptedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["ui_event_id"] = data->UiEventId;
+    return ret;
+}
+
 int64_t IEOS::lobby_interface_add_notify_join_lobby_accepted(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyJoinLobbyAcceptedOptions options;
@@ -10,11 +17,15 @@ int64_t IEOS::lobby_interface_add_notify_join_lobby_accepted(Ref<RefCounted> p_o
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYJOINLOBBYACCEPTED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyJoinLobbyAccepted(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_JoinLobbyAcceptedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["ui_event_id"] = data->UiEventId;
-        IEOS::get_singleton()->emit_signal("lobby_interface_join_lobby_accepted", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_join_lobby_accepted", _lobby_interface_join_lobby_accepted_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_leave_lobby_requested_payload(const EOS_Lobby_LeaveLobbyRequestedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["lobby_id"] = eosg_get_string(data->LobbyId);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_leave_lobby_requested(Ref<RefCounted> p_options) {
@@ -24,11 +35,17 @@ int64_t IEOS::lobby_interface_add_notify_leave_lobby_requested(Ref<RefCounted> p
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLEAVELOBBYREQUESTED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyLeaveLobbyRequested(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LeaveLobbyRequestedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["lobby_id"] = eosg_get_string(data->LobbyId);
-        IEOS::get_singleton()->emit_signal("lobby_interface_leave_lobby_requested", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_leave_lobby_requested", _lobby_interface_leave_lobby_requested_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_lobby_invite_accepted_payload(const EOS_Lobby_LobbyInviteAcceptedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["invite_id"] = eosg_get_string(data->InviteId);
+    ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+    ret["lobby_id"] = eosg_get_string(data->LobbyId);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_lobby_invite_accepted(Ref<RefCounted> p_options) {
@@ -38,13 +55,16 @@ int64_t IEOS::lobby_interface_add_notify_lobby_invite_accepted(Ref<RefCounted> p
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITEACCEPTED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyInviteAccepted(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteAcceptedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["invite_id"] = eosg_get_string(data->InviteId);
-        ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["lobby_id"] = eosg_get_string(data->LobbyId);
-        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_accepted", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_accepted", _lobby_interface_lobby_invite_accepted_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_lobby_invite_received_payload(const EOS_Lobby_LobbyInviteReceivedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["invite_id"] = eosg_get_string(data->InviteId);
+    ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_lobby_invite_received(Ref<RefCounted> p_options) {
@@ -54,12 +74,17 @@ int64_t IEOS::lobby_interface_add_notify_lobby_invite_received(Ref<RefCounted> p
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITERECEIVED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyInviteReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteReceivedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["invite_id"] = eosg_get_string(data->InviteId);
-        ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_received", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_received", _lobby_interface_lobby_invite_received_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_lobby_invite_rejected_payload(const EOS_Lobby_LobbyInviteRejectedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["invite_id"] = eosg_get_string(data->InviteId);
+    ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+    ret["lobby_id"] = eosg_get_string(data->LobbyId);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_lobby_invite_rejected(Ref<RefCounted> p_options) {
@@ -69,13 +94,16 @@ int64_t IEOS::lobby_interface_add_notify_lobby_invite_rejected(Ref<RefCounted> p
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITEREJECTED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyInviteRejected(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteRejectedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["invite_id"] = eosg_get_string(data->InviteId);
-        ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["lobby_id"] = eosg_get_string(data->LobbyId);
-        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_rejected", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_rejected", _lobby_interface_lobby_invite_rejected_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_lobby_member_status_received_payload(const EOS_Lobby_LobbyMemberStatusReceivedCallbackInfo *data) {
+    Dictionary ret;
+    ret["lobby_id"] = eosg_get_string(data->LobbyId);
+    ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+    ret["current_status"] = static_cast<int>(data->CurrentStatus);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_lobby_member_status_received(Ref<RefCounted> p_options) {
@@ -85,12 +113,15 @@ int64_t IEOS::lobby_interface_add_notify_lobby_member_status_received(Ref<RefCou
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYMEMBERSTATUSRECEIVED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyMemberStatusReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyMemberStatusReceivedCallbackInfo *data) {
-        Dictionary ret;
-        ret["lobby_id"] = eosg_get_string(data->LobbyId);
-        ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["current_status"] = static_cast<int>(data->CurrentStatus);
-        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_status_received", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_status_received", _lobby_interface_lobby_member_status_received_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_lobby_member_update_received_payload(const EOS_Lobby_LobbyMemberUpdateReceivedCallbackInfo *data) {
+    Dictionary ret;
+    ret["lobby_id"] = eosg_get_string(data->LobbyId);
+    ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_lobby_member_update_received(Ref<RefCounted> p_options) {
@@ -100,11 +131,14 @@ int64_t IEOS::lobby_interface_add_notify_lobby_member_update_received(Ref<RefCou
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYMEMBERUPDATERECEIVED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyMemberUpdateReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyMemberUpdateReceivedCallbackInfo *data) {
-        Dictionary ret;
-        ret["lobby_id"] = eosg_get_string(data->LobbyId);
-        ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_update_received", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_update_received", _lobby_interface_lobby_member_update_received_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_lobby_update_received_payload(const EOS_Lobby_LobbyUpdateReceivedCallbackInfo *data) {
+    Dictionary ret;
+    ret["lobby_id"] = eosg_get_string(data->LobbyId);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_lobby_update_received(Ref<RefCounted> p_options) {
@@ -114,10 +148,17 @@ int64_t IEOS::lobby_interface_add_notify_lobby_update_received(Ref<RefCounted> p
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYUPDATERECEIVED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyUpdateReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyUpdateReceivedCallbackInfo *data) {
-        Dictionary ret;
-        ret["lobby_id"] = eosg_get_string(data->LobbyId);
-        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_update_received", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_lobby_update_received", _lobby_interface_lobby_update_received_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_rtc_room_connection_changed_payload(const EOS_Lobby_RTCRoomConnectionChangedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["lobby_id"] = eosg_get_string(data->LobbyId);
+    ret["is_connected"] = EOSG_GET_BOOL(data->bIsConnected);
+    ret["disconnect_reason"] = static_cast<int>(data->DisconnectReason);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_rtc_room_connection_changed(Ref<RefCounted> p_options) {
@@ -127,13 +168,18 @@ int64_t IEOS::lobby_interface_add_notify_rtc_room_connection_changed(Ref<RefCoun
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYRTCROOMCONNECTIONCHANGED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifyRTCRoomConnectionChanged(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_RTCRoomConnectionChangedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["lobby_id"] = eosg_get_string(data->LobbyId);
-        ret["is_connected"] = EOSG_GET_BOOL(data->bIsConnected);
-        ret["disconnect_reason"] = static_cast<int>(data->DisconnectReason);
-        IEOS::get_singleton()->emit_signal("lobby_interface_rtc_room_connection_changed", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_rtc_room_connection_changed", _lobby_interface_rtc_room_connection_changed_payload(data));
     }));
+}
+
+Dictionary IEOS::_lobby_interface_send_lobby_native_invite_requested_payload(const EOS_Lobby_SendLobbyNativeInviteRequestedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["ui_event_id"] = data->UiEventId;
+    ret["target_native_account_type"] = eosg_get_string(data->TargetNativeAccountType);
+    ret["target_user_native_account_id"] = eosg_get_string(data->TargetUserNativeAccountId);
+    ret["lobby_id"] = eosg_get_string(data->LobbyId);
+    return ret;
 }
 
 int64_t IEOS::lobby_interface_add_notify_send_lobby_native_invite_requested(Ref<RefCounted> p_options) {
@@ -143,13 +189,7 @@ int64_t IEOS::lobby_interface_add_notify_send_lobby_native_invite_requested(Ref<
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYSENDLOBBYNATIVEINVITEREQUESTED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Lobby_AddNotifySendLobbyNativeInviteRequested(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_SendLobbyNativeInviteRequestedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["ui_event_id"] = data->UiEventId;
-        ret["target_native_account_type"] = eosg_get_string(data->TargetNativeAccountType);
-        ret["target_user_native_account_id"] = eosg_get_string(data->TargetUserNativeAccountId);
-        ret["lobby_id"] = eosg_get_string(data->LobbyId);
-        IEOS::get_singleton()->emit_signal("lobby_interface_send_lobby_native_invite_requested", ret);
+        IEOS::get_singleton()->emit_signal("lobby_interface_send_lobby_native_invite_requested", _lobby_interface_send_lobby_native_invite_requested_payload(data));
     }));
 }
 
@@ -940,4 +980,58 @@ void IEOS::lobby_interface_register_notifications() {
     _keep_platform_notification("lobby_interface_lobby_update_received", lobby_interface_add_notify_lobby_update_received(Ref<RefCounted>()));
     _keep_platform_notification("lobby_interface_rtc_room_connection_changed", lobby_interface_add_notify_rtc_room_connection_changed(Ref<RefCounted>()));
     _keep_platform_notification("lobby_interface_send_lobby_native_invite_requested", lobby_interface_add_notify_send_lobby_native_invite_requested(Ref<RefCounted>()));
+}
+
+Variant IEOS::lobby_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "lobby_interface_join_lobby_accepted") {
+        EOS_Lobby_JoinLobbyAcceptedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_join_lobby_accepted_payload(&data);
+    }
+    if (p_signal == "lobby_interface_leave_lobby_requested") {
+        EOS_Lobby_LeaveLobbyRequestedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_leave_lobby_requested_payload(&data);
+    }
+    if (p_signal == "lobby_interface_lobby_invite_accepted") {
+        EOS_Lobby_LobbyInviteAcceptedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_lobby_invite_accepted_payload(&data);
+    }
+    if (p_signal == "lobby_interface_lobby_invite_received") {
+        EOS_Lobby_LobbyInviteReceivedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_lobby_invite_received_payload(&data);
+    }
+    if (p_signal == "lobby_interface_lobby_invite_rejected") {
+        EOS_Lobby_LobbyInviteRejectedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_lobby_invite_rejected_payload(&data);
+    }
+    if (p_signal == "lobby_interface_lobby_member_status_received") {
+        EOS_Lobby_LobbyMemberStatusReceivedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_lobby_member_status_received_payload(&data);
+    }
+    if (p_signal == "lobby_interface_lobby_member_update_received") {
+        EOS_Lobby_LobbyMemberUpdateReceivedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_lobby_member_update_received_payload(&data);
+    }
+    if (p_signal == "lobby_interface_lobby_update_received") {
+        EOS_Lobby_LobbyUpdateReceivedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_lobby_update_received_payload(&data);
+    }
+    if (p_signal == "lobby_interface_rtc_room_connection_changed") {
+        EOS_Lobby_RTCRoomConnectionChangedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_rtc_room_connection_changed_payload(&data);
+    }
+    if (p_signal == "lobby_interface_send_lobby_native_invite_requested") {
+        EOS_Lobby_SendLobbyNativeInviteRequestedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _lobby_interface_send_lobby_native_invite_requested_payload(&data);
+    }
+    return Variant();
 }

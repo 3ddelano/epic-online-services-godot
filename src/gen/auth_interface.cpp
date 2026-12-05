@@ -3,6 +3,14 @@
 
 using namespace godot;
 
+Dictionary IEOS::_auth_interface_login_status_changed_payload(const EOS_Auth_LoginStatusChangedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+    ret["prev_status"] = static_cast<int>(data->PrevStatus);
+    ret["current_status"] = static_cast<int>(data->CurrentStatus);
+    return ret;
+}
+
 int64_t IEOS::auth_interface_add_notify_login_status_changed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_authInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     EOS_Auth_AddNotifyLoginStatusChangedOptions options;
@@ -10,11 +18,7 @@ int64_t IEOS::auth_interface_add_notify_login_status_changed(Ref<RefCounted> p_o
     options.ApiVersion = EOS_AUTH_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Auth_AddNotifyLoginStatusChanged(s_authInterface, &options, nullptr, [](const EOS_Auth_LoginStatusChangedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["prev_status"] = static_cast<int>(data->PrevStatus);
-        ret["current_status"] = static_cast<int>(data->CurrentStatus);
-        IEOS::get_singleton()->emit_signal("auth_interface_login_status_changed", ret);
+        IEOS::get_singleton()->emit_signal("auth_interface_login_status_changed", _auth_interface_login_status_changed_payload(data));
     }));
 }
 
@@ -382,4 +386,13 @@ void IEOS::auth_interface_register_notifications() {
     }
 
     _keep_platform_notification("auth_interface_login_status_changed", auth_interface_add_notify_login_status_changed(Ref<RefCounted>()));
+}
+
+Variant IEOS::auth_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "auth_interface_login_status_changed") {
+        EOS_Auth_LoginStatusChangedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _auth_interface_login_status_changed_payload(&data);
+    }
+    return Variant();
 }
