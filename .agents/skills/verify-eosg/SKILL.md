@@ -45,7 +45,8 @@ $E start client --devuser=<cred2>  # second instance, next window quadrant
 
 Targets are a ref from `snapshot` (`@e12`, stable for the node's lifetime), an absolute path
 (`/root/Main/...`), or a unique node-path suffix (`Stops/sign_in`, `"Credential name/Input"`).
-Prefer path suffixes in anything you write down; refs are for the current session.
+Prefer path suffixes in anything you write down; refs are for the current session. Only `@e<N>`
+is read as a ref, so generated node names such as `@CheckBox@24` work as targets too.
 
 The sample is a list of missions (`sample/missions/catalog.gd`). In the sidebar, each chapter's
 header is `<chapter>/Header` and each mission is `Stops/<mission>`; only the current chapter is
@@ -84,6 +85,8 @@ $E logs host --grep "ERROR|Failed" --tail 20
 - Action commands (`click`, `type`, `select`, `key`) accept `--shot LABEL` (before and after
   screenshots) and `--wait-visible/--wait-hidden/--wait-text/--wait-log` to observe the effect
   in the same call.
+- A `click` or `type` reply has `removed: true` when the action took the target out of the tree,
+  like "Start over" rebuilding the mission page.
 - `click` refuses with `occluded` when another control is on top of the target's center, with
   `clipped` when the target is scrolled out of view in a ScrollContainer (use `scroll --to`),
   and with `not_visible`/`offscreen` when the user could not click it either. Do not work around
