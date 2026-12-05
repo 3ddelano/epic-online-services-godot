@@ -693,7 +693,8 @@ class Driver extends Node:
 	func _quit_via_close_request() -> void:
 		get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 		await _frames(2)
-		get_tree().quit()
+		if get_tree().auto_accept_quit:
+			get_tree().quit()
 
 	#endregion
 
