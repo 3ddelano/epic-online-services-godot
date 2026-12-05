@@ -70,6 +70,8 @@ def parse(lines):
                 results[(phase, name)] = None
             elif kind == "setup-failed":
                 stray.append(f"setup with dummy credentials failed: last_result {detail}")
+            elif kind == "print":
+                results[("print", name)] = [detail] if detail else []
             elif kind == "done":
                 finished = True
             allowed = False
@@ -145,6 +147,14 @@ def main():
                 counts["passed"] += 1
                 if args.verbose:
                     print(f"ok: {phase} {name}")
+    printed = sorted(name for phase, name in results if phase == "print")
+    if finished and not printed:
+        failures.append("print: no heos class was checked")
+    for name in printed:
+        if results[("print", name)]:
+            failures.append(f"print {name}: {results[('print', name)][0]}")
+        else:
+            counts["passed"] += 1
     for key in stale_entries(manual, names):
         failures.append(f"tests/heos_smoke/manual.json names {key}, which is not a public heos method")
     for failure in failures:

@@ -24,3 +24,7 @@ static func from_metadata(metadata: Dictionary) -> HStorageFile:
 	file.md5_hash = metadata.get("md5_hash", "")
 	file.last_modified_time = metadata.get("last_modified_time", -1)
 	return file
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HStorageFile")

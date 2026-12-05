@@ -48,3 +48,7 @@ static func from_project_settings() -> HCredentials:
 	if not creds.product_version:
 		creds.product_version = "1.0"
 	return creds
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HCredentials", PackedStringArray(["client_secret", "encryption_key"]))

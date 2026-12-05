@@ -28,3 +28,7 @@ static func from_definition(definition: Dictionary) -> HLeaderboard:
 	ret.start_time = definition.get("start_time", EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED)
 	ret.end_time = definition.get("end_time", EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED)
 	return ret
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HLeaderboard")

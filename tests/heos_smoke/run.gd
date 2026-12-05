@@ -53,8 +53,27 @@ func _run() -> void:
 			break
 		for case: Dictionary in cases:
 			await _run_case(phase, case, manual)
+	_check_printing(cases)
 	_emit("done", "", "", "")
 	quit()
+
+
+func _check_printing(cases: Array) -> void:
+	var inits := {}
+	for case: Dictionary in cases:
+		if case.has("init"):
+			inits[case["class"]] = case.init
+	for entry: Dictionary in ProjectSettings.get_global_class_list():
+		if entry.base != &"RefCounted" or not str(entry.path).begins_with("res://addons/epic-online-services-godot/heos/"):
+			continue
+		var object: Object = _instantiate(load(entry.path), inits.get(entry["class"], []))
+		var has_fields := false
+		for property: Dictionary in object.get_property_list():
+			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and not str(property.name).begins_with("_"):
+				has_fields = true
+		if has_fields:
+			var text := str(object)
+			_emit("print", "", entry["class"], "prints as %s, add _to_string() with object_string.gd" % text if text.begins_with("<") else "")
 
 
 func _setup() -> bool:

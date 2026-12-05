@@ -32,3 +32,7 @@ static func from_entitlement(entitlement: Dictionary) -> HEntitlement:
 	result.redeemed = entitlement.get("redeemed", false)
 	result.end_timestamp = entitlement.get("end_timestamp", -1)
 	return result
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HEntitlement")

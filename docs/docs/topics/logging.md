@@ -47,6 +47,18 @@ func _on_eos_log_msg(msg: HLogMessage) -> void:
 
 See Epic's [Logging interface](https://dev.epicgames.com/docs/epic-online-services/eos-fundamentals/logging-interface) page for what each level means.
 
+## Printing results
+
+`print()` and `str()` on an `H*` object show its class and public fields on one line. Enum values show their name, and long strings are shortened:
+
+```gdscript
+func print_owner(lobby: HLobby) -> void:
+	print(lobby.get_owner())
+	# HLobbyMember(last_result=Success, product_user_id="...", display_name="...", attributes=[], rtc_state={...})
+```
+
+The text includes ids and display names, so don't put it in logs you share. `HCredentials` shows `client_secret` and `encryption_key` as `<hidden>`. In C#, `ToString()` on an `HObject` returns the same text.
+
 ## Errors without a log
 
 Logs are for reading during development. To react to a failure in the game, use the return value, `last_result` and `HPlatform.operation_failed`; see [Error handling](./error-handling.md).

@@ -104,6 +104,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_session_details = null
 
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HSession")
+
 #endregion
 
 

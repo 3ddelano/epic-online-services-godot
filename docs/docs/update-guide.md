@@ -56,7 +56,7 @@ print(inst_to_dict(credentials))
 | `from_dict(dict)` on a heos object | Removed. Set the fields, or use the `from_*` constructors such as `HStat.from_stat()` |
 | `to_dict()` on a heos object | Removed. Read the fields, or use `inst_to_dict(object)` |
 | `__name__`, `__options__` | Removed |
-| `print(object)` printed every field | Prints `<RefCounted#id>`, except `HLogMessage`, which keeps its `category \| level \| message` text |
+| `print(object)` printed every field | Prints the class and its public fields on one line, like `HStat(name="KILLS", value=3, ...)`. `HCredentials` hides `client_secret` and `encryption_key`, and `HLogMessage` keeps its `category \| level \| message` text |
 
 ### HSessions returns `HSession` objects
 
