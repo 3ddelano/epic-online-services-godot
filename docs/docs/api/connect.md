@@ -272,7 +272,7 @@ SDK: [EOS_Connect_GetLoggedInUsersCount](https://dev.epicgames.com/docs/api-ref/
 ### get_login_status
 
 ```gdscript
-EOS.Connect.ConnectInterface.get_login_status(local_user_id: String = EOSGRuntime.local_product_user_id) -> LoginStatus
+EOS.Connect.ConnectInterface.get_login_status(local_user_id: String = EOS.get_local_product_user_id()) -> LoginStatus
 ```
 
 C#: `Connect.ConnectInterface.GetLoginStatus` returns `long`.

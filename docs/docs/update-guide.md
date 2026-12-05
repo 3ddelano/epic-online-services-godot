@@ -35,14 +35,16 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
-### A login refresh with another account's credentials fails
+### More user id options default to the local user, and `eos.gd` works without `EOSGRuntime`
 
-`HAuth.login_game_services_async()` while a player is logged in, with credentials of the same type as their login, is a refresh after `connect_auth_expiring`. When the credentials belonged to another account, it logged that account in next to the player, replaced `HAuth.product_user_id` and emitted `logged_in` again, without leaving the player's lobbies, sessions or `HMultiplayer` game. It now fails with `InvalidState` and changes nothing. The refresh `HAuth` makes itself after a device id login does the same when the device id now belongs to another product user.
+Options fields for the local player's own achievements and leaderboard records now default to the logged in user, like `local_user_id` and the stats and presence targets already did. The defaults are read through `EOS.get_local_product_user_id()` and `EOS.get_local_epic_account_id()` when the Options object is made, so `eos.gd` compiles in a `--script` run or a project where the plugin isn't enabled yet, and the defaults there are the user logged in through `EOS.Connect` or `EOS.Auth` when exactly one is. `EOSGRuntime.local_product_user_id` and `local_epic_account_id` keep working.
 
 | Before | After |
 | --- | --- |
-| A refresh with another product user's credentials returned `true`, switched `HAuth.product_user_id` and emitted `logged_in` without `logged_out`; the first user stayed logged in to the SDK and in their lobbies | Returns `false` with `InvalidState` and emits `login_error`. The player keeps their ids, lobbies, sessions and game, and the other account is logged out of the SDK again. To switch accounts, call `HAuth.logout_async()` first, then log in |
-| A refresh with credentials that have no product user yet created one and logged it in the same way | Returns `false` with `InvalidState` without creating a product user |
+| `EOS.Achievements.UnlockAchievementsOptions.user_id` and `GetPlayerAchievementCountOptions.user_id` were empty, so `unlock_achievements()` with only `achievement_ids` set failed with `InvalidUser` | Default to the logged in user, so it unlocks for them |
+| `CopyPlayerAchievementByIndexOptions.target_user_id` and `CopyAllPlayerAchievementsOptions.target_user_id` were empty, so `copy_all_player_achievements()` with default options returned nothing | Default to the logged in user, like `CopyPlayerAchievementByAchievementIdOptions` and `QueryPlayerAchievementsOptions` |
+| `EOS.Leaderboards.CopyLeaderboardRecordByUserIdOptions.user_id` and `CopyLeaderboardUserScoreByUserIdOptions.user_id` were empty | Default to the logged in user. Set them to read another player's record |
+| A script naming `EOS` without the `EOSGRuntime` autoload failed to compile with `Identifier "EOSGRuntime" not declared` | Compiles. Options user id fields, `start_time`, `end_time` and `CreateOptions.cache_directory` are typed |
 
 ### Id searches that find nothing succeed, and product user ids are checked
 

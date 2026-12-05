@@ -235,8 +235,7 @@ func logout_async() -> bool:
 
 
 ## Login with EOS Connect by using external credentials.[br]
-## While a user is logged in, it only takes credentials of the same type as the current Epic Game Services login, to refresh that login with a fresh token after [signal connect_auth_expiring]: the player keeps the same product user id and it emits [signal login_refreshed] instead of [signal logged_in]. Other credentials fail with [code]EOS.Result.InvalidState[/code]; call [method logout_async] first to switch users.[br]
-## Credentials of the same type that belong to another account (another product user, or none yet) fail with [code]EOS.Result.InvalidState[/code] too, without changing anything: the player stays logged in with the same ids, in the same lobbies, sessions and [code]HMultiplayer[/code] game, and no product user is created for them
+## While a user is logged in, it only takes credentials of the same type as the current Epic Game Services login, to refresh that login with a fresh token after [signal connect_auth_expiring]: the player keeps the same product user id and it emits [signal login_refreshed] instead of [signal logged_in]. Other credentials fail with [code]EOS.Result.InvalidState[/code]; call [method logout_async] first to switch users
 func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool:
 	var refresh := _is_same_connect_login(opts)
 	if not _check_login_ready("HAuth.login_game_services_async", is_logged_in() and not refresh):
@@ -575,12 +574,10 @@ func _on_auth_login_status_changed(data: Dictionary) -> void:
 func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: String = "", p_refresh: bool = false) -> EOS.Result:
 	_log.debug("Refreshing the Epic Game Services login..." if p_refresh else "Logging into Epic Game Services (ConnectInterface)...")
 	var previous_user_id: String = product_user_id
+	_last_connect_login_opts = opts
 	var login_ret: Dictionary = await EOS.Connect.ConnectInterface.login(opts).completed
 	var login_res: EOS.Result = login_ret.result_code
-
-	if p_refresh and (login_res == EOS.Result.InvalidUser or (EOS.is_success(login_ret) and login_ret.local_user_id != previous_user_id)):
-		return await _reject_other_user_refresh_async(login_ret, previous_user_id)
-
+	
 	if login_res == EOS.Result.InvalidUser:
 		_log.debug("Epic Game Services user not found. Proceeding to create user...")
 		var create_res: EOS.Result = await _create_user_async(login_ret.continuance_token)
@@ -595,9 +592,8 @@ func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: 
 	if login_ret.local_user_id:
 		product_user_id = login_ret.local_user_id
 	_connect_user_id = product_user_id
-	_last_connect_login_opts = opts
 
-	if p_refresh:
+	if p_refresh and product_user_id == previous_user_id:
 		login_refreshed.emit()
 		return EOS.Result.Success
 
@@ -613,19 +609,6 @@ func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: 
 	logged_in_connect.emit()
 	logged_in.emit()
 	return EOS.Result.Success
-
-
-func _reject_other_user_refresh_async(login_ret: Dictionary, p_product_user_id: String) -> EOS.Result:
-	_log.error("Failed to refresh the Epic Game Services login: the credentials belong to another account. Call logout_async() first to log in as someone else")
-	if EOS.is_success(login_ret) and login_ret.local_user_id:
-		var logout_opts := EOS.Connect.LogoutOptions.new()
-		logout_opts.local_user_id = login_ret.local_user_id
-		var logout_ret: Dictionary = await EOS.Connect.ConnectInterface.logout(logout_opts).completed
-		if not EOS.is_success(logout_ret):
-			_log.error("Failed to log out the other product user: result_code=%s" % EOS.result_str(logout_ret))
-	if _connect_user_id == p_product_user_id:
-		product_user_id = p_product_user_id
-	return EOS.Result.InvalidState
 
 
 func _fetch_epic_display_name_async() -> void:

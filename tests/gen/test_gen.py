@@ -389,6 +389,17 @@ class SpecErrorTest(unittest.TestCase):
     def test_snapshot_copy_takes_only_an_index(self):
         self.assertSpecError('copy = "CopyPortByIndex"', 'copy = "CopyWidgetByIndex"', "must copy one struct by a uint32_t index")
 
+    def test_option_defaults_are_typed_and_read_the_local_user_at_call_time(self):
+        text = SPEC.read_text(encoding="utf-8").replace('name = "Widgets"\n', 'name = "Widgets"\nconstants = { CHUNK = "EOS_WIDGETS_SECRET_BYTES" }\n', 1)
+        text = text.replace("defaults = { ReadChunkLengthBytes = 4096 }", 'defaults = { ReadChunkLengthBytes = "CHUNK" }', 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = pathlib.Path(tmp) / SPEC.name
+            spec.write_text(text, encoding="utf-8")
+            text = render_gd.render(model.load(spec, self.sdk))
+        self.assertIn("\t\tvar read_chunk_length_bytes: int = CHUNK\n", text)
+        self.assertIn("\t\tvar local_user_id: String = EOS.get_local_product_user_id()\n", text)
+        self.assertNotIn("EOSGRuntime", text)
+
     def _copy_alls(self, old="GetWidgetCount = {}", new="GetWidgetCount = {}"):
         iface = self._load(old, new)
         functions = [*iface.functions, *(f for h in iface.handles for f in h.functions)]

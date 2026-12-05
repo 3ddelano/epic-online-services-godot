@@ -178,7 +178,7 @@ SDK: [EOS_Auth_GetLoggedInAccountsCount](https://dev.epicgames.com/docs/api-ref/
 ### get_login_status
 
 ```gdscript
-EOS.Auth.AuthInterface.get_login_status(local_user_id: String = EOSGRuntime.local_epic_account_id) -> LoginStatus
+EOS.Auth.AuthInterface.get_login_status(local_user_id: String = EOS.get_local_epic_account_id()) -> LoginStatus
 ```
 
 C#: `Auth.AuthInterface.GetLoginStatus` returns `long`.
@@ -198,7 +198,7 @@ SDK: [EOS_Auth_GetMergedAccountByIndex](https://dev.epicgames.com/docs/api-ref/f
 ### get_merged_accounts_count
 
 ```gdscript
-EOS.Auth.AuthInterface.get_merged_accounts_count(local_user_id: String = EOSGRuntime.local_epic_account_id) -> int
+EOS.Auth.AuthInterface.get_merged_accounts_count(local_user_id: String = EOS.get_local_epic_account_id()) -> int
 ```
 
 C#: `Auth.AuthInterface.GetMergedAccountsCount` returns `long`.
@@ -208,7 +208,7 @@ SDK: [EOS_Auth_GetMergedAccountsCount](https://dev.epicgames.com/docs/api-ref/fu
 ### get_selected_account_id
 
 ```gdscript
-EOS.Auth.AuthInterface.get_selected_account_id(local_user_id: String = EOSGRuntime.local_epic_account_id) -> Dictionary
+EOS.Auth.AuthInterface.get_selected_account_id(local_user_id: String = EOS.get_local_epic_account_id()) -> Dictionary
 ```
 
 C#: `Auth.AuthInterface.GetSelectedAccountId` returns `GetSelectedAccountIdResult`.

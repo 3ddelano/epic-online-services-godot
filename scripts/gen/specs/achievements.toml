@@ -7,9 +7,9 @@ RemoveNotifyAchievementsUnlocked = {}
 CopyAchievementDefinitionV2ByAchievementId = {}
 CopyAchievementDefinitionV2ByIndex = {}
 CopyPlayerAchievementByAchievementId = { local_user_defaults = ["TargetUserId"] }
-CopyPlayerAchievementByIndex = { copy_all = { fields = { UserId = "TargetUserId" } } }
+CopyPlayerAchievementByIndex = { local_user_defaults = ["TargetUserId"], copy_all = { fields = { UserId = "TargetUserId" } } }
 GetAchievementDefinitionCount = {}
-GetPlayerAchievementCount = {}
+GetPlayerAchievementCount = { local_user_defaults = ["UserId"] }
 QueryDefinitions = {}
 QueryPlayerAchievements = { local_user_defaults = ["TargetUserId"] }
-UnlockAchievements = {}
+UnlockAchievements = { local_user_defaults = ["UserId"] }

@@ -34,7 +34,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options]EOS_Widgets_CopyWidgetByIndexOptions[/url].
 	class CopyAllWidgetsOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.CopyAllWidgetsOptions")
@@ -48,7 +48,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options]EOS_Widgets_CopyWidgetByIndexOptions[/url].
 	class CopyWidgetByIndexOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 		var widget_index: int
 
 		func _to_string() -> String:
@@ -63,7 +63,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-create-widget-options]EOS_Widgets_CreateWidgetOptions[/url].
 	class CreateWidgetOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 		var name: String
 		var shape: WidgetShape
 		## Dictionary {key: String, value: Variant}
@@ -77,7 +77,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options]EOS_Widgets_GetTagByIndexOptions[/url].
 	class GetAllTagsOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.GetAllTagsOptions")
@@ -89,7 +89,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-room-name-options]EOS_Widgets_GetRoomNameOptions[/url].
 	class GetRoomNameOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 		var room_id: String
 
 		func _to_string() -> String:
@@ -109,7 +109,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options]EOS_Widgets_GetTagByIndexOptions[/url].
 	class GetTagByIndexOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 		var tag_index: int
 
 		func _to_string() -> String:
@@ -117,14 +117,14 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tags-count-options]EOS_Widgets_GetTagsCountOptions[/url].
 	class GetTagsCountOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.GetTagsCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-count-options]EOS_Widgets_GetWidgetCountOptions[/url].
 	class GetWidgetCountOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.GetWidgetCountOptions")
@@ -145,7 +145,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-play-sound-options]EOS_Widgets_PlaySoundOptions[/url].
 	class PlaySoundOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 		var buffer: SoundBuffer
 
 		func _to_string() -> String:
@@ -158,7 +158,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-read-widget-options]EOS_Widgets_ReadWidgetOptions[/url].
 	class ReadWidgetOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 		var filename: String
 		var read_chunk_length_bytes: int = 4096
 
@@ -167,7 +167,7 @@ class Widgets:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-write-widget-options]EOS_Widgets_WriteWidgetOptions[/url].
 	class WriteWidgetOptions extends RefCounted:
-		var local_user_id = EOSGRuntime.local_product_user_id
+		var local_user_id: String = EOS.get_local_product_user_id()
 		var filename: String
 		var chunk_length_bytes: int
 		## The bytes to send. The call keeps the bytes it was given, so changing this field later does not affect the transfer.
