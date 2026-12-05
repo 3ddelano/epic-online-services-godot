@@ -6,18 +6,18 @@ static Variant eosg_presence_info_to_dict_and_release(EOS_Presence_Info *info) {
     Dictionary ret;
     ret["status"] = static_cast<int>(info->Status);
     ret["user_id"] = eosg_epic_account_id_to_string(info->UserId);
-    ret["product_id"] = EOSG_GET_STRING(info->ProductId);
-    ret["product_version"] = EOSG_GET_STRING(info->ProductVersion);
-    ret["platform"] = EOSG_GET_STRING(info->Platform);
-    ret["rich_text"] = EOSG_GET_STRING(info->RichText);
-    ret["product_name"] = EOSG_GET_STRING(info->ProductName);
-    ret["integrated_platform"] = EOSG_GET_STRING(info->IntegratedPlatform);
+    ret["product_id"] = eosg_get_string(info->ProductId);
+    ret["product_version"] = eosg_get_string(info->ProductVersion);
+    ret["platform"] = eosg_get_string(info->Platform);
+    ret["rich_text"] = eosg_get_string(info->RichText);
+    ret["product_name"] = eosg_get_string(info->ProductName);
+    ret["integrated_platform"] = eosg_get_string(info->IntegratedPlatform);
 
     Array records = Array();
     for (int i = 0; i < info->RecordsCount; i++) {
         Dictionary record_dict;
-        record_dict["key"] = EOSG_GET_STRING(info->Records[i].Key);
-        record_dict["value"] = EOSG_GET_STRING(info->Records[i].Value);
+        record_dict["key"] = eosg_get_string(info->Records[i].Key);
+        record_dict["value"] = eosg_get_string(info->Records[i].Value);
         records.append(record_dict);
     }
     ret["records"] = records;

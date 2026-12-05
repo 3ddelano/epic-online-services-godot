@@ -5,12 +5,16 @@ using namespace godot;
 
 Dictionary IEOS::rtc_admin_interface_copy_user_token_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAdminInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_rtcAdminInterface, eosg_invalid_state_result(), "The RTCAdmin interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAdmin\").");
     EOS_RTCAdmin_CopyUserTokenByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCADMIN_COPYUSERTOKENBYINDEX_API_LATEST;
-    options.UserTokenIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("user_token_index")));
-    options.QueryId = static_cast<uint32_t>(static_cast<int>(p_options->get("query_id")));
+    if (!eosg_int_to(p_options->get("user_token_index"), options.UserTokenIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyUserTokenByIndexOptions.user_token_index must be between 0 and 4294967295.");
+    }
+    if (!eosg_int_to(p_options->get("query_id"), options.QueryId)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyUserTokenByIndexOptions.query_id must be between 0 and 4294967295.");
+    }
 
     EOS_RTCAdmin_UserToken *outUserToken = nullptr;
     EOS_EResult res = EOS_RTCAdmin_CopyUserTokenByIndex(s_rtcAdminInterface, &options, &outUserToken);
@@ -23,14 +27,16 @@ Dictionary IEOS::rtc_admin_interface_copy_user_token_by_index(Ref<RefCounted> p_
 
 Dictionary IEOS::rtc_admin_interface_copy_user_token_by_user_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAdminInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_rtcAdminInterface, eosg_invalid_state_result(), "The RTCAdmin interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAdmin\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_RTCAdmin_CopyUserTokenByUserIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCADMIN_COPYUSERTOKENBYUSERID_API_LATEST;
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    options.QueryId = static_cast<uint32_t>(static_cast<int>(p_options->get("query_id")));
+    if (!eosg_int_to(p_options->get("query_id"), options.QueryId)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyUserTokenByUserIdOptions.query_id must be between 0 and 4294967295.");
+    }
 
     EOS_RTCAdmin_UserToken *outUserToken = nullptr;
     EOS_EResult res = EOS_RTCAdmin_CopyUserTokenByUserId(s_rtcAdminInterface, &options, &outUserToken);
@@ -43,7 +49,7 @@ Dictionary IEOS::rtc_admin_interface_copy_user_token_by_user_id(Ref<RefCounted> 
 
 Ref<EOSGRequest> IEOS::rtc_admin_interface_kick(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAdmin interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAdmin\").");
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -68,7 +74,7 @@ Ref<EOSGRequest> IEOS::rtc_admin_interface_kick(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAdmin interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAdmin\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     Array p_target_user_ids = p_options->get("target_user_ids");
@@ -104,8 +110,8 @@ Ref<EOSGRequest> IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted>
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
-        ret["client_base_url"] = EOSG_GET_STRING(data->ClientBaseUrl);
+        ret["room_name"] = eosg_get_string(data->RoomName);
+        ret["client_base_url"] = eosg_get_string(data->ClientBaseUrl);
         ret["query_id"] = data->QueryId;
         ret["token_count"] = data->TokenCount;
         pending.request->complete(ret);
@@ -116,7 +122,7 @@ Ref<EOSGRequest> IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted>
 
 Ref<EOSGRequest> IEOS::rtc_admin_interface_set_participant_hard_mute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAdmin interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAdmin\").");
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 

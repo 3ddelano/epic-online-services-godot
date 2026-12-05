@@ -5,7 +5,7 @@ static Variant eosg_rtc_admin_user_token_to_dict_and_release(EOS_RTCAdmin_UserTo
     }
     Dictionary ret;
     ret["product_user_id"] = eosg_product_user_id_to_string(user_token->ProductUserId);
-    ret["token"] = EOSG_GET_STRING(user_token->Token);
+    ret["token"] = eosg_get_string(user_token->Token);
     EOS_RTCAdmin_UserToken_Release(user_token);
     return ret;
 }

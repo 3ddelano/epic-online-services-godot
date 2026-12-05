@@ -5,7 +5,7 @@ using namespace godot;
 
 Ref<EOSGRequest> IEOS::reports_interface_send_player_behavior_report(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_reportsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_reportsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Reports interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Reports\").");
     CharString reporter_user_id = VARIANT_TO_CHARSTRING(p_options->get("reporter_user_id"));
     CharString reported_user_id = VARIANT_TO_CHARSTRING(p_options->get("reported_user_id"));
     CharString message = VARIANT_TO_CHARSTRING(p_options->get("message"));

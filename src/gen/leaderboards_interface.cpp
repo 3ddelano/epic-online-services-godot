@@ -4,7 +4,7 @@
 using namespace godot;
 
 TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_definitions(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, TypedArray<Dictionary>(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDDEFINITIONBYINDEX_API_LATEST;
@@ -29,7 +29,7 @@ TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_definit
 }
 
 TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_records(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, TypedArray<Dictionary>(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDRECORDBYINDEX_API_LATEST;
@@ -55,7 +55,7 @@ TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_records
 
 TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_user_scores(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, TypedArray<Dictionary>(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 
     EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions options;
@@ -85,11 +85,13 @@ TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_user_sc
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, eosg_invalid_state_result(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDDEFINITIONBYINDEX_API_LATEST;
-    options.LeaderboardIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("leaderboard_index")));
+    if (!eosg_int_to(p_options->get("leaderboard_index"), options.LeaderboardIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyLeaderboardDefinitionByIndexOptions.leaderboard_index must be between 0 and 4294967295.");
+    }
 
     EOS_Leaderboards_Definition *outLeaderboardDefinition = nullptr;
     EOS_EResult res = EOS_Leaderboards_CopyLeaderboardDefinitionByIndex(s_leaderboardsInterface, &options, &outLeaderboardDefinition);
@@ -102,7 +104,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_index(Ref
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, eosg_invalid_state_result(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString leaderboard_id = VARIANT_TO_CHARSTRING(p_options->get("leaderboard_id"));
 
     EOS_Leaderboards_CopyLeaderboardDefinitionByLeaderboardIdOptions options;
@@ -121,11 +123,13 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_leaderboa
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, eosg_invalid_state_result(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDRECORDBYINDEX_API_LATEST;
-    options.LeaderboardRecordIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("leaderboard_record_index")));
+    if (!eosg_int_to(p_options->get("leaderboard_record_index"), options.LeaderboardRecordIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyLeaderboardRecordByIndexOptions.leaderboard_record_index must be between 0 and 4294967295.");
+    }
 
     EOS_Leaderboards_LeaderboardRecord *outLeaderboardRecord = nullptr;
     EOS_EResult res = EOS_Leaderboards_CopyLeaderboardRecordByIndex(s_leaderboardsInterface, &options, &outLeaderboardRecord);
@@ -138,7 +142,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_index(Ref<Ref
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_user_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, eosg_invalid_state_result(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
 
     EOS_Leaderboards_CopyLeaderboardRecordByUserIdOptions options;
@@ -157,13 +161,15 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_user_id(Ref<R
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, eosg_invalid_state_result(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 
     EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_COPYLEADERBOARDUSERSCOREBYINDEX_API_LATEST;
-    options.LeaderboardUserScoreIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("leaderboard_user_score_index")));
+    if (!eosg_int_to(p_options->get("leaderboard_user_score_index"), options.LeaderboardUserScoreIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyLeaderboardUserScoreByIndexOptions.leaderboard_user_score_index must be between 0 and 4294967295.");
+    }
     options.StatName = stat_name.get_data();
 
     EOS_Leaderboards_LeaderboardUserScore *outLeaderboardUserScore = nullptr;
@@ -177,7 +183,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_index(Ref
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_user_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, eosg_invalid_state_result(), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 
@@ -197,7 +203,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_user_id(R
 }
 
 int IEOS::leaderboards_interface_get_leaderboard_definition_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, 0, "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     EOS_Leaderboards_GetLeaderboardDefinitionCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_GETLEADERBOARDDEFINITIONCOUNT_API_LATEST;
@@ -206,7 +212,7 @@ int IEOS::leaderboards_interface_get_leaderboard_definition_count(Ref<RefCounted
 }
 
 int IEOS::leaderboards_interface_get_leaderboard_record_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, 0, "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     EOS_Leaderboards_GetLeaderboardRecordCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LEADERBOARDS_GETLEADERBOARDRECORDCOUNT_API_LATEST;
@@ -216,7 +222,7 @@ int IEOS::leaderboards_interface_get_leaderboard_record_count(Ref<RefCounted> p_
 
 int IEOS::leaderboards_interface_get_leaderboard_user_score_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, 0, "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 
     EOS_Leaderboards_GetLeaderboardUserScoreCountOptions options;
@@ -229,7 +235,7 @@ int IEOS::leaderboards_interface_get_leaderboard_user_score_count(Ref<RefCounted
 
 Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_definitions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Leaderboards_QueryLeaderboardDefinitionsOptions options;
@@ -254,7 +260,7 @@ Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_definitions(Ref<
 
 Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString leaderboard_id = VARIANT_TO_CHARSTRING(p_options->get("leaderboard_id"));
 
@@ -271,7 +277,7 @@ Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_ranks(Ref<RefCou
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["leaderboard_id"] = EOSG_GET_STRING(data->LeaderboardId);
+        ret["leaderboard_id"] = eosg_get_string(data->LeaderboardId);
         pending.request->complete(ret);
     });
 
@@ -280,7 +286,7 @@ Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_ranks(Ref<RefCou
 
 Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_user_ids = p_options->get("user_ids");
     int user_ids_count = p_user_ids.size();
@@ -297,6 +303,7 @@ Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<
     stat_info.resize(stat_info_count);
     PERSISTENT_CHAR_ARRAY_CREATE(stat_names, stat_name_charstrings, stat_info_count)
     for (int i = 0; i < stat_info_count; i++) {
+        memset(&stat_info[i], 0, sizeof(stat_info[i]));
         Dictionary p_stat_info_item = p_stat_info[i];
         PERSISTENT_CHAR_ARRAY_SET(stat_names, stat_name_charstrings, i, p_stat_info_item.get("stat_name", Variant()));
         stat_info[i].ApiVersion = EOS_LEADERBOARDS_USERSCORESQUERYSTATINFO_API_LATEST;

@@ -5,9 +5,9 @@ static Variant eosg_sanctions_player_sanction_to_dict_and_release(EOS_Sanctions_
     }
     Dictionary ret;
     ret["time_placed"] = player_sanction->TimePlaced;
-    ret["action"] = EOSG_GET_STRING(player_sanction->Action);
+    ret["action"] = eosg_get_string(player_sanction->Action);
     ret["time_expires"] = player_sanction->TimeExpires;
-    ret["reference_id"] = EOSG_GET_STRING(player_sanction->ReferenceId);
+    ret["reference_id"] = eosg_get_string(player_sanction->ReferenceId);
     EOS_Sanctions_PlayerSanction_Release(player_sanction);
     return ret;
 }

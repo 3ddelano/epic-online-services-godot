@@ -3,13 +3,13 @@
 
 using namespace godot;
 
-int IEOS::p2p_interface_add_notify_incoming_packet_queue_full(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::p2p_interface_add_notify_incoming_packet_queue_full(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_AddNotifyIncomingPacketQueueFullOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_ADDNOTIFYINCOMINGPACKETQUEUEFULL_API_LATEST;
 
-    return static_cast<int>(EOS_P2P_AddNotifyIncomingPacketQueueFull(s_p2pInterface, &options, nullptr, [](const EOS_P2P_OnIncomingPacketQueueFullInfo *data) {
+    return static_cast<int64_t>(EOS_P2P_AddNotifyIncomingPacketQueueFull(s_p2pInterface, &options, nullptr, [](const EOS_P2P_OnIncomingPacketQueueFullInfo *data) {
         Dictionary ret;
         ret["packet_queue_max_size_bytes"] = data->PacketQueueMaxSizeBytes;
         ret["packet_queue_current_size_bytes"] = data->PacketQueueCurrentSizeBytes;
@@ -21,7 +21,7 @@ int IEOS::p2p_interface_add_notify_incoming_packet_queue_full(Ref<RefCounted> p_
 }
 
 Dictionary IEOS::p2p_interface_get_nat_type(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, eosg_invalid_state_result(), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_GetNATTypeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_GETNATTYPE_API_LATEST;
@@ -36,7 +36,7 @@ Dictionary IEOS::p2p_interface_get_nat_type(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::p2p_interface_get_packet_queue_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, eosg_invalid_state_result(), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_GetPacketQueueInfoOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_GETPACKETQUEUEINFO_API_LATEST;
@@ -52,7 +52,7 @@ Dictionary IEOS::p2p_interface_get_packet_queue_info(Ref<RefCounted> p_options) 
 }
 
 Dictionary IEOS::p2p_interface_get_port_range(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, eosg_invalid_state_result(), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_GetPortRangeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_GETPORTRANGE_API_LATEST;
@@ -69,7 +69,7 @@ Dictionary IEOS::p2p_interface_get_port_range(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::p2p_interface_get_relay_control(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, eosg_invalid_state_result(), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_GetRelayControlOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_GETRELAYCONTROL_API_LATEST;
@@ -84,7 +84,7 @@ Dictionary IEOS::p2p_interface_get_relay_control(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::p2p_interface_query_nat_type(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_p2pInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_QueryNATTypeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_QUERYNATTYPE_API_LATEST;
@@ -103,14 +103,14 @@ Ref<EOSGRequest> IEOS::p2p_interface_query_nat_type(Ref<RefCounted> p_options) {
     return request;
 }
 
-void IEOS::p2p_interface_remove_notify_incoming_packet_queue_full(int p_notification_id) {
-    ERR_FAIL_NULL(s_p2pInterface);
+void IEOS::p2p_interface_remove_notify_incoming_packet_queue_full(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_p2pInterface, "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_RemoveNotifyIncomingPacketQueueFull(s_p2pInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 int IEOS::p2p_interface_set_packet_queue_size(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_SetPacketQueueSizeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_SETPACKETQUEUESIZE_API_LATEST;
@@ -122,19 +122,23 @@ int IEOS::p2p_interface_set_packet_queue_size(Ref<RefCounted> p_options) {
 
 int IEOS::p2p_interface_set_port_range(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_SetPortRangeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_SETPORTRANGE_API_LATEST;
-    options.Port = static_cast<uint16_t>(static_cast<int>(p_options->get("port")));
-    options.MaxAdditionalPortsToTry = static_cast<uint16_t>(static_cast<int>(p_options->get("max_additional_ports_to_try")));
+    if (!eosg_int_to(p_options->get("port"), options.Port)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "SetPortRangeOptions.port must be between 0 and 65535.");
+    }
+    if (!eosg_int_to(p_options->get("max_additional_ports_to_try"), options.MaxAdditionalPortsToTry)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "SetPortRangeOptions.max_additional_ports_to_try must be between 0 and 65535.");
+    }
 
     return static_cast<int>(EOS_P2P_SetPortRange(s_p2pInterface, &options));
 }
 
 int IEOS::p2p_interface_set_relay_control(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_SetRelayControlOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_P2P_SETRELAYCONTROL_API_LATEST;

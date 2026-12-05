@@ -3,13 +3,13 @@
 
 using namespace godot;
 
-int IEOS::sessions_interface_add_notify_join_session_accepted(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::sessions_interface_add_notify_join_session_accepted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_AddNotifyJoinSessionAcceptedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_ADDNOTIFYJOINSESSIONACCEPTED_API_LATEST;
 
-    return static_cast<int>(EOS_Sessions_AddNotifyJoinSessionAccepted(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_JoinSessionAcceptedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Sessions_AddNotifyJoinSessionAccepted(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_JoinSessionAcceptedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["ui_event_id"] = data->UiEventId;
@@ -17,87 +17,87 @@ int IEOS::sessions_interface_add_notify_join_session_accepted(Ref<RefCounted> p_
     }));
 }
 
-int IEOS::sessions_interface_add_notify_leave_session_requested(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::sessions_interface_add_notify_leave_session_requested(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_AddNotifyLeaveSessionRequestedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_ADDNOTIFYLEAVESESSIONREQUESTED_API_LATEST;
 
-    return static_cast<int>(EOS_Sessions_AddNotifyLeaveSessionRequested(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_LeaveSessionRequestedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Sessions_AddNotifyLeaveSessionRequested(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_LeaveSessionRequestedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["session_name"] = EOSG_GET_STRING(data->SessionName);
+        ret["session_name"] = eosg_get_string(data->SessionName);
         IEOS::get_singleton()->emit_signal("sessions_interface_leave_session_requested", ret);
     }));
 }
 
-int IEOS::sessions_interface_add_notify_send_session_native_invite_requested(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::sessions_interface_add_notify_send_session_native_invite_requested(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_AddNotifySendSessionNativeInviteRequestedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_ADDNOTIFYSENDSESSIONNATIVEINVITEREQUESTED_API_LATEST;
 
-    return static_cast<int>(EOS_Sessions_AddNotifySendSessionNativeInviteRequested(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SendSessionNativeInviteRequestedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Sessions_AddNotifySendSessionNativeInviteRequested(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SendSessionNativeInviteRequestedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["ui_event_id"] = data->UiEventId;
-        ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
-        ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
-        ret["session_id"] = EOSG_GET_STRING(data->SessionId);
+        ret["target_native_account_type"] = eosg_get_string(data->TargetNativeAccountType);
+        ret["target_user_native_account_id"] = eosg_get_string(data->TargetUserNativeAccountId);
+        ret["session_id"] = eosg_get_string(data->SessionId);
         IEOS::get_singleton()->emit_signal("sessions_interface_send_session_native_invite_requested", ret);
     }));
 }
 
-int IEOS::sessions_interface_add_notify_session_invite_accepted(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::sessions_interface_add_notify_session_invite_accepted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_AddNotifySessionInviteAcceptedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITEACCEPTED_API_LATEST;
 
-    return static_cast<int>(EOS_Sessions_AddNotifySessionInviteAccepted(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteAcceptedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Sessions_AddNotifySessionInviteAccepted(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteAcceptedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["session_id"] = EOSG_GET_STRING(data->SessionId);
+        ret["session_id"] = eosg_get_string(data->SessionId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+        ret["invite_id"] = eosg_get_string(data->InviteId);
         IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_accepted", ret);
     }));
 }
 
-int IEOS::sessions_interface_add_notify_session_invite_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::sessions_interface_add_notify_session_invite_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_AddNotifySessionInviteReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITERECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_Sessions_AddNotifySessionInviteReceived(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Sessions_AddNotifySessionInviteReceived(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteReceivedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+        ret["invite_id"] = eosg_get_string(data->InviteId);
         IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_received", ret);
     }));
 }
 
-int IEOS::sessions_interface_add_notify_session_invite_rejected(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::sessions_interface_add_notify_session_invite_rejected(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_AddNotifySessionInviteRejectedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_ADDNOTIFYSESSIONINVITEREJECTED_API_LATEST;
 
-    return static_cast<int>(EOS_Sessions_AddNotifySessionInviteRejected(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteRejectedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Sessions_AddNotifySessionInviteRejected(s_sessionsInterface, &options, nullptr, [](const EOS_Sessions_SessionInviteRejectedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+        ret["invite_id"] = eosg_get_string(data->InviteId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["session_id"] = EOSG_GET_STRING(data->SessionId);
+        ret["session_id"] = eosg_get_string(data->SessionId);
         IEOS::get_singleton()->emit_signal("sessions_interface_session_invite_rejected", ret);
     }));
 }
 
 Dictionary IEOS::sessions_interface_copy_active_session_handle(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, eosg_invalid_state_result(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
     EOS_Sessions_CopyActiveSessionHandleOptions options;
@@ -116,7 +116,7 @@ Dictionary IEOS::sessions_interface_copy_active_session_handle(Ref<RefCounted> p
 
 Dictionary IEOS::sessions_interface_copy_session_handle_by_invite_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, eosg_invalid_state_result(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
     EOS_Sessions_CopySessionHandleByInviteIdOptions options;
@@ -135,7 +135,7 @@ Dictionary IEOS::sessions_interface_copy_session_handle_by_invite_id(Ref<RefCoun
 
 Dictionary IEOS::sessions_interface_copy_session_handle_by_ui_event_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, eosg_invalid_state_result(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_CopySessionHandleByUiEventIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_COPYSESSIONHANDLEBYUIEVENTID_API_LATEST;
@@ -152,7 +152,7 @@ Dictionary IEOS::sessions_interface_copy_session_handle_by_ui_event_id(Ref<RefCo
 
 Dictionary IEOS::sessions_interface_copy_session_handle_for_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, eosg_invalid_state_result(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Sessions_CopySessionHandleForPresenceOptions options;
@@ -171,7 +171,7 @@ Dictionary IEOS::sessions_interface_copy_session_handle_for_presence(Ref<RefCoun
 
 Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, eosg_invalid_state_result(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
@@ -182,7 +182,9 @@ Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> 
     LocalVector<uint32_t> allowed_platform_ids;
     allowed_platform_ids.resize(allowed_platform_ids_count);
     for (int i = 0; i < allowed_platform_ids_count; i++) {
-        allowed_platform_ids[i] = static_cast<uint32_t>(static_cast<int64_t>(p_allowed_platform_ids[i]));
+        if (!eosg_int_to(p_allowed_platform_ids[i], allowed_platform_ids[i])) {
+            ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "Every CreateSessionModificationOptions.allowed_platform_ids value must be between 0 and 4294967295.");
+        }
     }
 
     EOS_Sessions_CreateSessionModificationOptions options;
@@ -193,7 +195,9 @@ Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> 
     }
     options.SessionName = session_name.get_data();
     options.BucketId = bucket_id.get_data();
-    options.MaxPlayers = static_cast<uint32_t>(static_cast<int>(p_options->get("max_players")));
+    if (!eosg_int_to(p_options->get("max_players"), options.MaxPlayers)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CreateSessionModificationOptions.max_players must be between 0 and 4294967295.");
+    }
     options.bPresenceEnabled = static_cast<bool>(p_options->get("presence_enabled")) ? EOS_TRUE : EOS_FALSE;
     if (session_id.length() != 0) {
         options.SessionId = session_id.get_data();
@@ -213,11 +217,13 @@ Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> 
 
 Dictionary IEOS::sessions_interface_create_session_search(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, eosg_invalid_state_result(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_CreateSessionSearchOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_CREATESESSIONSEARCH_API_LATEST;
-    options.MaxSearchResults = static_cast<uint32_t>(static_cast<int>(p_options->get("max_search_results")));
+    if (!eosg_int_to(p_options->get("max_search_results"), options.MaxSearchResults)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CreateSessionSearchOptions.max_search_results must be between 0 and 4294967295.");
+    }
 
     EOS_HSessionSearch outSessionSearchHandle = nullptr;
     EOS_EResult res = EOS_Sessions_CreateSessionSearch(s_sessionsInterface, &options, &outSessionSearchHandle);
@@ -230,7 +236,7 @@ Dictionary IEOS::sessions_interface_create_session_search(Ref<RefCounted> p_opti
 
 Ref<EOSGRequest> IEOS::sessions_interface_destroy_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
     EOS_Sessions_DestroySessionOptions options;
@@ -253,7 +259,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_destroy_session(Ref<RefCounted> p_opti
 
 int IEOS::sessions_interface_dump_session_state(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
     EOS_Sessions_DumpSessionStateOptions options;
@@ -266,7 +272,7 @@ int IEOS::sessions_interface_dump_session_state(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::sessions_interface_end_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
     EOS_Sessions_EndSessionOptions options;
@@ -289,7 +295,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_end_session(Ref<RefCounted> p_options)
 
 PackedStringArray IEOS::sessions_interface_get_all_invite_ids(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, PackedStringArray(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Sessions_GetInviteIdByIndexOptions options;
@@ -310,7 +316,7 @@ PackedStringArray IEOS::sessions_interface_get_all_invite_ids(Ref<RefCounted> p_
         int32_t itemLength = sizeof(item);
         EOS_EResult res = EOS_Sessions_GetInviteIdByIndex(s_sessionsInterface, &options, item, &itemLength);
         if (res == EOS_EResult::EOS_Success) {
-            ret.append(EOSG_GET_STRING(item));
+            ret.append(eosg_get_string(item));
         } else {
             WARN_PRINT(vformat("EOS_Sessions_GetInviteIdByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
         }
@@ -320,7 +326,7 @@ PackedStringArray IEOS::sessions_interface_get_all_invite_ids(Ref<RefCounted> p_
 
 int IEOS::sessions_interface_get_invite_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, 0, "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Sessions_GetInviteCountOptions options;
@@ -333,14 +339,16 @@ int IEOS::sessions_interface_get_invite_count(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::sessions_interface_get_invite_id_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, eosg_invalid_state_result(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Sessions_GetInviteIdByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONS_GETINVITEIDBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    options.Index = static_cast<uint32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "GetInviteIdByIndexOptions.index must be between 0 and 4294967295.");
+    }
 
     char outBuffer[EOS_SESSIONS_INVITEID_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);
@@ -348,13 +356,13 @@ Dictionary IEOS::sessions_interface_get_invite_id_by_index(Ref<RefCounted> p_opt
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["invite_id"] = EOSG_GET_STRING(outBuffer);
+    ret["invite_id"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 int IEOS::sessions_interface_is_user_in_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -369,7 +377,7 @@ int IEOS::sessions_interface_is_user_in_session(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::sessions_interface_join_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     Ref<EOSGSessionDetails> session_details = Object::cast_to<EOSGSessionDetails>(p_options->get("session_details"));
@@ -399,7 +407,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_join_session(Ref<RefCounted> p_options
 
 Ref<EOSGRequest> IEOS::sessions_interface_query_invites(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Sessions_QueryInvitesOptions options;
@@ -423,7 +431,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_query_invites(Ref<RefCounted> p_option
 
 Ref<EOSGRequest> IEOS::sessions_interface_register_players(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     Array p_players_to_register = p_options->get("players_to_register");
     int players_to_register_count = p_players_to_register.size();
@@ -468,7 +476,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_register_players(Ref<RefCounted> p_opt
 
 Ref<EOSGRequest> IEOS::sessions_interface_reject_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
@@ -491,39 +499,39 @@ Ref<EOSGRequest> IEOS::sessions_interface_reject_invite(Ref<RefCounted> p_option
     return request;
 }
 
-void IEOS::sessions_interface_remove_notify_join_session_accepted(int p_notification_id) {
-    ERR_FAIL_NULL(s_sessionsInterface);
+void IEOS::sessions_interface_remove_notify_join_session_accepted(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_sessionsInterface, "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_RemoveNotifyJoinSessionAccepted(s_sessionsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::sessions_interface_remove_notify_leave_session_requested(int p_notification_id) {
-    ERR_FAIL_NULL(s_sessionsInterface);
+void IEOS::sessions_interface_remove_notify_leave_session_requested(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_sessionsInterface, "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_RemoveNotifyLeaveSessionRequested(s_sessionsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::sessions_interface_remove_notify_send_session_native_invite_requested(int p_notification_id) {
-    ERR_FAIL_NULL(s_sessionsInterface);
+void IEOS::sessions_interface_remove_notify_send_session_native_invite_requested(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_sessionsInterface, "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_RemoveNotifySendSessionNativeInviteRequested(s_sessionsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::sessions_interface_remove_notify_session_invite_accepted(int p_notification_id) {
-    ERR_FAIL_NULL(s_sessionsInterface);
+void IEOS::sessions_interface_remove_notify_session_invite_accepted(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_sessionsInterface, "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_RemoveNotifySessionInviteAccepted(s_sessionsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::sessions_interface_remove_notify_session_invite_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_sessionsInterface);
+void IEOS::sessions_interface_remove_notify_session_invite_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_sessionsInterface, "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_RemoveNotifySessionInviteReceived(s_sessionsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::sessions_interface_remove_notify_session_invite_rejected(int p_notification_id) {
-    ERR_FAIL_NULL(s_sessionsInterface);
+void IEOS::sessions_interface_remove_notify_session_invite_rejected(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_sessionsInterface, "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     EOS_Sessions_RemoveNotifySessionInviteRejected(s_sessionsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_send_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -550,7 +558,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_send_invite(Ref<RefCounted> p_options)
 
 Ref<EOSGRequest> IEOS::sessions_interface_start_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
     EOS_Sessions_StartSessionOptions options;
@@ -573,7 +581,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_start_session(Ref<RefCounted> p_option
 
 Ref<EOSGRequest> IEOS::sessions_interface_unregister_players(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     Array p_players_to_unregister = p_options->get("players_to_unregister");
     int players_to_unregister_count = p_players_to_unregister.size();
@@ -612,7 +620,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_unregister_players(Ref<RefCounted> p_o
 
 Ref<EOSGRequest> IEOS::sessions_interface_update_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     Ref<EOSGSessionModification> session_modification = Object::cast_to<EOSGSessionModification>(p_options->get("session_modification"));
     ERR_FAIL_NULL_V_MSG(session_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateSessionOptions.session_modification is null.");
     ERR_FAIL_NULL_V_MSG(session_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateSessionOptions.session_modification has no EOS handle, or the platform it came from was released.");
@@ -629,8 +637,8 @@ Ref<EOSGRequest> IEOS::sessions_interface_update_session(Ref<RefCounted> p_optio
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["session_name"] = EOSG_GET_STRING(data->SessionName);
-        ret["session_id"] = EOSG_GET_STRING(data->SessionId);
+        ret["session_name"] = eosg_get_string(data->SessionName);
+        ret["session_id"] = eosg_get_string(data->SessionId);
         pending.request->complete(ret);
     });
 
@@ -639,7 +647,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_update_session(Ref<RefCounted> p_optio
 
 Dictionary IEOS::sessions_interface_update_session_modification(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sessionsInterface, eosg_invalid_state_result(), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
     EOS_Sessions_UpdateSessionModificationOptions options;

@@ -3,16 +3,16 @@
 
 using namespace godot;
 
-int IEOS::achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_achievementsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     EOS_Achievements_AddNotifyAchievementsUnlockedV2Options options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACHIEVEMENTS_ADDNOTIFYACHIEVEMENTSUNLOCKEDV2_API_LATEST;
 
-    return static_cast<int>(EOS_Achievements_AddNotifyAchievementsUnlockedV2(s_achievementsInterface, &options, nullptr, [](const EOS_Achievements_OnAchievementsUnlockedCallbackV2Info *data) {
+    return static_cast<int64_t>(EOS_Achievements_AddNotifyAchievementsUnlockedV2(s_achievementsInterface, &options, nullptr, [](const EOS_Achievements_OnAchievementsUnlockedCallbackV2Info *data) {
         Dictionary ret;
         ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
-        ret["achievement_id"] = EOSG_GET_STRING(data->AchievementId);
+        ret["achievement_id"] = eosg_get_string(data->AchievementId);
         ret["unlock_time"] = data->UnlockTime;
         IEOS::get_singleton()->emit_signal("achievements_interface_achievements_unlocked_v2", ret);
     }));
@@ -20,7 +20,7 @@ int IEOS::achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCoun
 
 Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_achievement_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, eosg_invalid_state_result(), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString achievement_id = VARIANT_TO_CHARSTRING(p_options->get("achievement_id"));
 
     EOS_Achievements_CopyAchievementDefinitionV2ByAchievementIdOptions options;
@@ -39,11 +39,13 @@ Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_achiev
 
 Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, eosg_invalid_state_result(), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACHIEVEMENTS_COPYACHIEVEMENTDEFINITIONV2BYINDEX_API_LATEST;
-    options.AchievementIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("achievement_index")));
+    if (!eosg_int_to(p_options->get("achievement_index"), options.AchievementIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyAchievementDefinitionV2ByIndexOptions.achievement_index must be between 0 and 4294967295.");
+    }
 
     EOS_Achievements_DefinitionV2 *outDefinition = nullptr;
     EOS_EResult res = EOS_Achievements_CopyAchievementDefinitionV2ByIndex(s_achievementsInterface, &options, &outDefinition);
@@ -55,7 +57,7 @@ Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_index(
 }
 
 TypedArray<Dictionary> IEOS::achievements_interface_copy_all_achievement_definitions_v2(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_achievementsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, TypedArray<Dictionary>(), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACHIEVEMENTS_COPYACHIEVEMENTDEFINITIONV2BYINDEX_API_LATEST;
@@ -81,7 +83,7 @@ TypedArray<Dictionary> IEOS::achievements_interface_copy_all_achievement_definit
 
 TypedArray<Dictionary> IEOS::achievements_interface_copy_all_player_achievements(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, TypedArray<Dictionary>(), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -113,7 +115,7 @@ TypedArray<Dictionary> IEOS::achievements_interface_copy_all_player_achievements
 
 Dictionary IEOS::achievements_interface_copy_player_achievement_by_achievement_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, eosg_invalid_state_result(), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString achievement_id = VARIANT_TO_CHARSTRING(p_options->get("achievement_id"));
@@ -136,7 +138,7 @@ Dictionary IEOS::achievements_interface_copy_player_achievement_by_achievement_i
 
 Dictionary IEOS::achievements_interface_copy_player_achievement_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, eosg_invalid_state_result(), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -145,7 +147,9 @@ Dictionary IEOS::achievements_interface_copy_player_achievement_by_index(Ref<Ref
     options.ApiVersion = EOS_ACHIEVEMENTS_COPYPLAYERACHIEVEMENTBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    options.AchievementIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("achievement_index")));
+    if (!eosg_int_to(p_options->get("achievement_index"), options.AchievementIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyPlayerAchievementByIndexOptions.achievement_index must be between 0 and 4294967295.");
+    }
 
     EOS_Achievements_PlayerAchievement *outAchievement = nullptr;
     EOS_EResult res = EOS_Achievements_CopyPlayerAchievementByIndex(s_achievementsInterface, &options, &outAchievement);
@@ -157,7 +161,7 @@ Dictionary IEOS::achievements_interface_copy_player_achievement_by_index(Ref<Ref
 }
 
 int IEOS::achievements_interface_get_achievement_definition_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_achievementsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, 0, "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     EOS_Achievements_GetAchievementDefinitionCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACHIEVEMENTS_GETACHIEVEMENTDEFINITIONCOUNT_API_LATEST;
@@ -167,7 +171,7 @@ int IEOS::achievements_interface_get_achievement_definition_count(Ref<RefCounted
 
 int IEOS::achievements_interface_get_player_achievement_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, 0, "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
 
     EOS_Achievements_GetPlayerAchievementCountOptions options;
@@ -180,7 +184,7 @@ int IEOS::achievements_interface_get_player_achievement_count(Ref<RefCounted> p_
 
 Ref<EOSGRequest> IEOS::achievements_interface_query_definitions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Achievements_QueryDefinitionsOptions options;
@@ -203,7 +207,7 @@ Ref<EOSGRequest> IEOS::achievements_interface_query_definitions(Ref<RefCounted> 
 
 Ref<EOSGRequest> IEOS::achievements_interface_query_player_achievements(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -228,14 +232,14 @@ Ref<EOSGRequest> IEOS::achievements_interface_query_player_achievements(Ref<RefC
     return request;
 }
 
-void IEOS::achievements_interface_remove_notify_achievements_unlocked(int p_notification_id) {
-    ERR_FAIL_NULL(s_achievementsInterface);
+void IEOS::achievements_interface_remove_notify_achievements_unlocked(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_achievementsInterface, "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     EOS_Achievements_RemoveNotifyAchievementsUnlocked(s_achievementsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::achievements_interface_unlock_achievements(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
     Array p_achievement_ids = p_options->get("achievement_ids");
     int achievement_ids_count = p_achievement_ids.size();

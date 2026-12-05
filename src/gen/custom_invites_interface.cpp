@@ -5,7 +5,7 @@ using namespace godot;
 
 Ref<EOSGRequest> IEOS::custom_invites_interface_accept_request_to_join(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -30,61 +30,61 @@ Ref<EOSGRequest> IEOS::custom_invites_interface_accept_request_to_join(Ref<RefCo
     return request;
 }
 
-int IEOS::custom_invites_interface_add_notify_custom_invite_accepted(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::custom_invites_interface_add_notify_custom_invite_accepted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_AddNotifyCustomInviteAcceptedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITEACCEPTED_API_LATEST;
 
-    return static_cast<int>(EOS_CustomInvites_AddNotifyCustomInviteAccepted(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnCustomInviteAcceptedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_CustomInvites_AddNotifyCustomInviteAccepted(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnCustomInviteAcceptedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
-        ret["payload"] = EOSG_GET_STRING(data->Payload);
+        ret["custom_invite_id"] = eosg_get_string(data->CustomInviteId);
+        ret["payload"] = eosg_get_string(data->Payload);
         IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_accepted", ret);
     }));
 }
 
-int IEOS::custom_invites_interface_add_notify_custom_invite_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::custom_invites_interface_add_notify_custom_invite_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_AddNotifyCustomInviteReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITERECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_CustomInvites_AddNotifyCustomInviteReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnCustomInviteReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_CustomInvites_AddNotifyCustomInviteReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnCustomInviteReceivedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
-        ret["payload"] = EOSG_GET_STRING(data->Payload);
+        ret["custom_invite_id"] = eosg_get_string(data->CustomInviteId);
+        ret["payload"] = eosg_get_string(data->Payload);
         IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_received", ret);
     }));
 }
 
-int IEOS::custom_invites_interface_add_notify_custom_invite_rejected(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::custom_invites_interface_add_notify_custom_invite_rejected(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_AddNotifyCustomInviteRejectedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYCUSTOMINVITEREJECTED_API_LATEST;
 
-    return static_cast<int>(EOS_CustomInvites_AddNotifyCustomInviteRejected(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_CustomInviteRejectedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_CustomInvites_AddNotifyCustomInviteRejected(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_CustomInviteRejectedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["custom_invite_id"] = EOSG_GET_STRING(data->CustomInviteId);
-        ret["payload"] = EOSG_GET_STRING(data->Payload);
+        ret["custom_invite_id"] = eosg_get_string(data->CustomInviteId);
+        ret["payload"] = eosg_get_string(data->Payload);
         IEOS::get_singleton()->emit_signal("custom_invites_interface_custom_invite_rejected", ret);
     }));
 }
 
-int IEOS::custom_invites_interface_add_notify_request_to_join_accepted(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::custom_invites_interface_add_notify_request_to_join_accepted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_AddNotifyRequestToJoinAcceptedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINACCEPTED_API_LATEST;
 
-    return static_cast<int>(EOS_CustomInvites_AddNotifyRequestToJoinAccepted(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnRequestToJoinAcceptedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_CustomInvites_AddNotifyRequestToJoinAccepted(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnRequestToJoinAcceptedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
@@ -92,13 +92,13 @@ int IEOS::custom_invites_interface_add_notify_request_to_join_accepted(Ref<RefCo
     }));
 }
 
-int IEOS::custom_invites_interface_add_notify_request_to_join_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::custom_invites_interface_add_notify_request_to_join_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_AddNotifyRequestToJoinReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINRECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_CustomInvites_AddNotifyRequestToJoinReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_RequestToJoinReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_CustomInvites_AddNotifyRequestToJoinReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_RequestToJoinReceivedCallbackInfo *data) {
         Dictionary ret;
         ret["from_user_id"] = eosg_product_user_id_to_string(data->FromUserId);
         ret["to_user_id"] = eosg_product_user_id_to_string(data->ToUserId);
@@ -106,13 +106,13 @@ int IEOS::custom_invites_interface_add_notify_request_to_join_received(Ref<RefCo
     }));
 }
 
-int IEOS::custom_invites_interface_add_notify_request_to_join_rejected(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::custom_invites_interface_add_notify_request_to_join_rejected(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_AddNotifyRequestToJoinRejectedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINREJECTED_API_LATEST;
 
-    return static_cast<int>(EOS_CustomInvites_AddNotifyRequestToJoinRejected(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnRequestToJoinRejectedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_CustomInvites_AddNotifyRequestToJoinRejected(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_OnRequestToJoinRejectedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
@@ -120,13 +120,13 @@ int IEOS::custom_invites_interface_add_notify_request_to_join_rejected(Ref<RefCo
     }));
 }
 
-int IEOS::custom_invites_interface_add_notify_request_to_join_response_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::custom_invites_interface_add_notify_request_to_join_response_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_AddNotifyRequestToJoinResponseReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYREQUESTTOJOINRESPONSERECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_RequestToJoinResponseReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_RequestToJoinResponseReceivedCallbackInfo *data) {
         Dictionary ret;
         ret["from_user_id"] = eosg_product_user_id_to_string(data->FromUserId);
         ret["to_user_id"] = eosg_product_user_id_to_string(data->ToUserId);
@@ -135,25 +135,25 @@ int IEOS::custom_invites_interface_add_notify_request_to_join_response_received(
     }));
 }
 
-int IEOS::custom_invites_interface_add_notify_send_custom_native_invite_requested(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::custom_invites_interface_add_notify_send_custom_native_invite_requested(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_AddNotifySendCustomNativeInviteRequestedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_ADDNOTIFYSENDCUSTOMNATIVEINVITEREQUESTED_API_LATEST;
 
-    return static_cast<int>(EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_SendCustomNativeInviteRequestedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested(s_customInvitesInterface, &options, nullptr, [](const EOS_CustomInvites_SendCustomNativeInviteRequestedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["ui_event_id"] = data->UiEventId;
-        ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
-        ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
-        ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+        ret["target_native_account_type"] = eosg_get_string(data->TargetNativeAccountType);
+        ret["target_user_native_account_id"] = eosg_get_string(data->TargetUserNativeAccountId);
+        ret["invite_id"] = eosg_get_string(data->InviteId);
         IEOS::get_singleton()->emit_signal("custom_invites_interface_send_custom_native_invite_requested", ret);
     }));
 }
 
 int IEOS::custom_invites_interface_disable_request_to_join(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_DisableRequestToJoinOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CUSTOMINVITES_DISABLEREQUESTTOJOIN_API_LATEST;
@@ -163,7 +163,7 @@ int IEOS::custom_invites_interface_disable_request_to_join(Ref<RefCounted> p_opt
 
 int IEOS::custom_invites_interface_finalize_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString custom_invite_id = VARIANT_TO_CHARSTRING(p_options->get("custom_invite_id"));
@@ -181,7 +181,7 @@ int IEOS::custom_invites_interface_finalize_invite(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::custom_invites_interface_reject_request_to_join(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -206,49 +206,49 @@ Ref<EOSGRequest> IEOS::custom_invites_interface_reject_request_to_join(Ref<RefCo
     return request;
 }
 
-void IEOS::custom_invites_interface_remove_notify_custom_invite_accepted(int p_notification_id) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+void IEOS::custom_invites_interface_remove_notify_custom_invite_accepted(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_customInvitesInterface, "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_RemoveNotifyCustomInviteAccepted(s_customInvitesInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::custom_invites_interface_remove_notify_custom_invite_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+void IEOS::custom_invites_interface_remove_notify_custom_invite_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_customInvitesInterface, "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_RemoveNotifyCustomInviteReceived(s_customInvitesInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::custom_invites_interface_remove_notify_custom_invite_rejected(int p_notification_id) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+void IEOS::custom_invites_interface_remove_notify_custom_invite_rejected(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_customInvitesInterface, "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_RemoveNotifyCustomInviteRejected(s_customInvitesInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::custom_invites_interface_remove_notify_request_to_join_accepted(int p_notification_id) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+void IEOS::custom_invites_interface_remove_notify_request_to_join_accepted(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_customInvitesInterface, "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_RemoveNotifyRequestToJoinAccepted(s_customInvitesInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::custom_invites_interface_remove_notify_request_to_join_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+void IEOS::custom_invites_interface_remove_notify_request_to_join_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_customInvitesInterface, "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_RemoveNotifyRequestToJoinReceived(s_customInvitesInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::custom_invites_interface_remove_notify_request_to_join_rejected(int p_notification_id) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+void IEOS::custom_invites_interface_remove_notify_request_to_join_rejected(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_customInvitesInterface, "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_RemoveNotifyRequestToJoinRejected(s_customInvitesInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::custom_invites_interface_remove_notify_request_to_join_response_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+void IEOS::custom_invites_interface_remove_notify_request_to_join_response_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_customInvitesInterface, "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_RemoveNotifyRequestToJoinResponseReceived(s_customInvitesInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::custom_invites_interface_remove_notify_send_custom_native_invite_requested(int p_notification_id) {
-    ERR_FAIL_NULL(s_customInvitesInterface);
+void IEOS::custom_invites_interface_remove_notify_send_custom_native_invite_requested(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_customInvitesInterface, "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     EOS_CustomInvites_RemoveNotifySendCustomNativeInviteRequested(s_customInvitesInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_target_user_ids = p_options->get("target_user_ids");
     int target_user_ids_count = p_target_user_ids.size();
@@ -288,7 +288,7 @@ Ref<EOSGRequest> IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounte
 
 Ref<EOSGRequest> IEOS::custom_invites_interface_send_request_to_join(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -315,7 +315,7 @@ Ref<EOSGRequest> IEOS::custom_invites_interface_send_request_to_join(Ref<RefCoun
 
 int IEOS::custom_invites_interface_set_custom_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString payload = VARIANT_TO_CHARSTRING(p_options->get("payload"));
 

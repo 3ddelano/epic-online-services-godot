@@ -4,7 +4,7 @@ static Variant eosg_stats_stat_to_dict_and_release(EOS_Stats_Stat *stat) {
         return Variant();
     }
     Dictionary ret;
-    ret["name"] = EOSG_GET_STRING(stat->Name);
+    ret["name"] = eosg_get_string(stat->Name);
     ret["start_time"] = stat->StartTime;
     ret["end_time"] = stat->EndTime;
     ret["value"] = stat->Value;

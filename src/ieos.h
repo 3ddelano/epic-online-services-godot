@@ -53,7 +53,7 @@ protected:
     uint64_t last_request_id = 0;
 
     Dictionary platform_notification_ids;
-    void _keep_platform_notification(const String &p_signal, int p_notification_id);
+    void _keep_platform_notification(const String &p_signal, int64_t p_notification_id);
 
 public:
     bool isEOSPlatformCreated = false;
@@ -106,19 +106,26 @@ public:
     void _p2p_remove_notify_peer_connection_request(EOS_NotificationId callback_id);
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
 
-    void *_anticheat_id_to_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
-        String id = String::utf8(p_id.get_data());
-        void **existing = p_handles.by_id.getptr(id);
-        if (existing != nullptr) {
-            return *existing;
+    void *_anticheat_find_handle(const AntiCheatHandles &p_handles, const CharString &p_id) const {
+        void *const *handle = p_handles.by_id.getptr(String::utf8(p_id.get_data()));
+        return handle == nullptr ? nullptr : *handle;
+    }
+
+    void *_anticheat_handle_to_register(const AntiCheatHandles &p_handles, const CharString &p_id) {
+        void *handle = _anticheat_find_handle(p_handles, p_id);
+        if (handle != nullptr) {
+            return handle;
         }
-        void *handle;
         do {
             handle = reinterpret_cast<void *>(++anticheat_last_handle);
         } while (handle == nullptr || handle == EOS_ANTICHEATCLIENT_PEER_SELF);
-        p_handles.by_id.insert(id, handle);
-        p_handles.by_handle.insert(handle, id);
         return handle;
+    }
+
+    void _anticheat_bind_handle(AntiCheatHandles &p_handles, const CharString &p_id, void *p_handle) {
+        String id = String::utf8(p_id.get_data());
+        p_handles.by_id.insert(id, p_handle);
+        p_handles.by_handle.insert(p_handle, id);
     }
 
     String _anticheat_handle_to_id(const AntiCheatHandles &p_handles, void *p_handle) {
@@ -134,6 +141,11 @@ public:
         }
         p_handles.by_handle.erase(*handle);
         p_handles.by_id.erase(id);
+    }
+
+    void _anticheat_clear_handles() {
+        anticheat_server_handles = AntiCheatHandles();
+        anticheat_client_handles = AntiCheatHandles();
     }
 
     String _anticheat_peer_handle_to_id(void *p_peer_handle) {

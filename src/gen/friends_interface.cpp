@@ -5,7 +5,7 @@ using namespace godot;
 
 Ref<EOSGRequest> IEOS::friends_interface_accept_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -30,13 +30,13 @@ Ref<EOSGRequest> IEOS::friends_interface_accept_invite(Ref<RefCounted> p_options
     return request;
 }
 
-int IEOS::friends_interface_add_notify_blocked_users_update(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_friendsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::friends_interface_add_notify_blocked_users_update(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     EOS_Friends_AddNotifyBlockedUsersUpdateOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_FRIENDS_ADDNOTIFYBLOCKEDUSERSUPDATE_API_LATEST;
 
-    return static_cast<int>(EOS_Friends_AddNotifyBlockedUsersUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnBlockedUsersUpdateInfo *data) {
+    return static_cast<int64_t>(EOS_Friends_AddNotifyBlockedUsersUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnBlockedUsersUpdateInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
@@ -45,13 +45,13 @@ int IEOS::friends_interface_add_notify_blocked_users_update(Ref<RefCounted> p_op
     }));
 }
 
-int IEOS::friends_interface_add_notify_friends_update(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_friendsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::friends_interface_add_notify_friends_update(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     EOS_Friends_AddNotifyFriendsUpdateOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_FRIENDS_ADDNOTIFYFRIENDSUPDATE_API_LATEST;
 
-    return static_cast<int>(EOS_Friends_AddNotifyFriendsUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnFriendsUpdateInfo *data) {
+    return static_cast<int64_t>(EOS_Friends_AddNotifyFriendsUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnFriendsUpdateInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
@@ -63,7 +63,7 @@ int IEOS::friends_interface_add_notify_friends_update(Ref<RefCounted> p_options)
 
 PackedStringArray IEOS::friends_interface_get_all_blocked_users(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, PackedStringArray(), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Friends_GetBlockedUserAtIndexOptions options;
@@ -87,7 +87,7 @@ PackedStringArray IEOS::friends_interface_get_all_blocked_users(Ref<RefCounted> 
 
 PackedStringArray IEOS::friends_interface_get_all_friends(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, PackedStringArray(), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Friends_GetFriendAtIndexOptions options;
@@ -111,21 +111,23 @@ PackedStringArray IEOS::friends_interface_get_all_friends(Ref<RefCounted> p_opti
 
 String IEOS::friends_interface_get_blocked_user_at_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, "");
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, "", "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Friends_GetBlockedUserAtIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_FRIENDS_GETBLOCKEDUSERATINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    options.Index = static_cast<int32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG("", "GetBlockedUserAtIndexOptions.index must be between -2147483648 and 2147483647.");
+    }
 
     return eosg_epic_account_id_to_string(EOS_Friends_GetBlockedUserAtIndex(s_friendsInterface, &options));
 }
 
 int IEOS::friends_interface_get_blocked_users_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, 0, "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Friends_GetBlockedUsersCountOptions options;
@@ -138,21 +140,23 @@ int IEOS::friends_interface_get_blocked_users_count(Ref<RefCounted> p_options) {
 
 String IEOS::friends_interface_get_friend_at_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, "");
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, "", "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Friends_GetFriendAtIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_FRIENDS_GETFRIENDATINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    options.Index = static_cast<int32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG("", "GetFriendAtIndexOptions.index must be between -2147483648 and 2147483647.");
+    }
 
     return eosg_epic_account_id_to_string(EOS_Friends_GetFriendAtIndex(s_friendsInterface, &options));
 }
 
 int IEOS::friends_interface_get_friends_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, 0, "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Friends_GetFriendsCountOptions options;
@@ -165,7 +169,7 @@ int IEOS::friends_interface_get_friends_count(Ref<RefCounted> p_options) {
 
 int IEOS::friends_interface_get_status(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, 0, "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -180,7 +184,7 @@ int IEOS::friends_interface_get_status(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::friends_interface_query_friends(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Friends_QueryFriendsOptions options;
@@ -204,7 +208,7 @@ Ref<EOSGRequest> IEOS::friends_interface_query_friends(Ref<RefCounted> p_options
 
 Ref<EOSGRequest> IEOS::friends_interface_reject_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -229,19 +233,19 @@ Ref<EOSGRequest> IEOS::friends_interface_reject_invite(Ref<RefCounted> p_options
     return request;
 }
 
-void IEOS::friends_interface_remove_notify_blocked_users_update(int p_notification_id) {
-    ERR_FAIL_NULL(s_friendsInterface);
+void IEOS::friends_interface_remove_notify_blocked_users_update(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_friendsInterface, "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     EOS_Friends_RemoveNotifyBlockedUsersUpdate(s_friendsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::friends_interface_remove_notify_friends_update(int p_notification_id) {
-    ERR_FAIL_NULL(s_friendsInterface);
+void IEOS::friends_interface_remove_notify_friends_update(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_friendsInterface, "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     EOS_Friends_RemoveNotifyFriendsUpdate(s_friendsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::friends_interface_send_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 

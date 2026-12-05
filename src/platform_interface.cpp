@@ -89,7 +89,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
 
         EOS_EResult createIntegratedPlatformOptionsContainerResult = EOS_IntegratedPlatform_CreateIntegratedPlatformOptionsContainer(&createIntegratedPlatformOptionsContainerOptions, &platformOptions.IntegratedPlatformOptionsContainerHandle);
         if (createIntegratedPlatformOptionsContainerResult != EOS_EResult::EOS_Success) {
-            UtilityFunctions::printerr("\n[EOSG] Failed to create integrated platform options container:" + EOSG_GET_STRING(EOS_EResult_ToString(createIntegratedPlatformOptionsContainerResult)));
+            UtilityFunctions::printerr("\n[EOSG] Failed to create integrated platform options container:" + eosg_get_string(EOS_EResult_ToString(createIntegratedPlatformOptionsContainerResult)));
         }
     }
 
@@ -154,21 +154,21 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
             return;
         }
         Dictionary logMsg;
-        logMsg["category"] = EOSG_GET_STRING(logMessage->Category);
-        logMsg["message"] = EOSG_GET_STRING(logMessage->Message);
+        logMsg["category"] = eosg_get_string(logMessage->Category);
+        logMsg["message"] = eosg_get_string(logMessage->Message);
         logMsg["level"] = (int)logMessage->Level;
         IEOS::get_singleton()->emit_signal("logging_interface_log_message", logMsg);
     });
 
     if (setCallbackResult != EOS_EResult::EOS_Success) {
-        UtilityFunctions::print("[EOSG] Failed to set logging callback: " + EOSG_GET_STRING(EOS_EResult_ToString(setCallbackResult)));
+        UtilityFunctions::print("[EOSG] Failed to set logging callback: " + eosg_get_string(EOS_EResult_ToString(setCallbackResult)));
     }
 
     return static_cast<int>(res);
 }
 
-void IEOS::_keep_platform_notification(const String &p_signal, int p_notification_id) {
-    if (p_notification_id != static_cast<int>(EOS_INVALID_NOTIFICATIONID)) {
+void IEOS::_keep_platform_notification(const String &p_signal, int64_t p_notification_id) {
+    if (p_notification_id != static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID)) {
         platform_notification_ids[p_signal] = p_notification_id;
     }
 }
@@ -189,6 +189,7 @@ void IEOS::platform_interface_release() {
 
     _release_interfaces();
     platform_notification_ids.clear();
+    _anticheat_clear_handles();
 
     if (s_platformInterface != nullptr) {
         EOS_Platform_Release(s_platformInterface);

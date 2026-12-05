@@ -1,4 +1,5 @@
-from cpp import ARRAY_ITEMS, INDENT, MARKER, USER_ID_C_TYPES, Ctx, _fail_null, _id_value, _indent, _to_variant, copy_all_type, explicit_tags
+from cpp import (ARRAY_ITEMS, INDENT, MARKER, USER_ID_C_TYPES, Ctx, _fail_null, _id_value, _indent, _to_variant, copy_all_type, explicit_tags,
+                 registers_handle)
 from kinds import kind as option_kind
 from naming import singular, snake
 
@@ -11,7 +12,7 @@ def snake_var(wrapper):
 
 
 RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "int", "id": "String", "async": "Ref<EOSGRequest>",
-                "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
+                "notify": "int64_t", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
                 "bytes_out": "Dictionary", "string": "String"}
 
 
@@ -29,8 +30,12 @@ def _file(lines):
 
 def _guard(ctx, function):
     if ctx.cls == "IEOS":
-        return _fail_null(function, ctx.handle)
+        return _fail_null(function, ctx.handle, missing_interface_message(ctx.interface), state=True)
     return _fail_null(function, "get_internal()", stale_handle_message(ctx.cls), state=True)
+
+
+def missing_interface_message(name):
+    return f'The {name} interface is not available: create the platform first, or check HPlatform.is_interface_available(\\"{name}\\").'
 
 
 def stale_handle_message(cls):
@@ -107,6 +112,16 @@ def _call_and_return(ctx, function):
             f"EOS_EResult res = {eos_function}({ctx.handle}, &options);",
             "if (res == EOS_EResult::EOS_Success) {",
             f"{INDENT}_anticheat_release_handle({ctx.anticheat_handles}, {function.release_handle});",
+            "}",
+            "return static_cast<int>(res);",
+        ]
+    registered = [o.name for o in function.options if o.type == "anticheat_handle"] if registers_handle(function) else []
+    if registered:
+        return [
+            "",
+            f"EOS_EResult res = {eos_function}({ctx.handle}, &options);",
+            "if (res == EOS_EResult::EOS_Success) {",
+            *(f"{INDENT}_anticheat_bind_handle({ctx.anticheat_handles}, {n}, {n}_handle);" for n in registered),
             "}",
             "return static_cast<int>(res);",
         ]
@@ -199,7 +214,7 @@ def _call_and_return(ctx, function):
         ]
         for out in function.outs:
             if out.sized_by:
-                lines.append(f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING({out.var}) : String();')
+                lines.append(f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? eosg_get_string({out.var}) : String();')
                 continue
             result = f"static_cast<int>({out.var})" if out.enum else f"EOSG_GET_BOOL({out.var})" if out.c_type == "EOS_Bool" else out.var
             lines.append(f'ret["{out.key}"] = res == EOS_EResult::EOS_Success ? Variant({result}) : Variant();')
@@ -207,7 +222,7 @@ def _call_and_return(ctx, function):
     callback_info = function.callback_info
     fields = [line for f in function.callback for line in _callback_lines(f)]
     if function.kind == "notify":
-        call = f"return static_cast<int>({eos_function}({ctx.handle}, &options, nullptr, [](const {callback_info} *data) {{"
+        call = f"return static_cast<int64_t>({eos_function}({ctx.handle}, &options, nullptr, [](const {callback_info} *data) {{"
         return ["", call, *_indent(_notify_body(function)), "}));"]
     body = [
         "Dictionary ret;",
@@ -251,7 +266,7 @@ def _copy_all_item(ctx, function):
     if item == "buffer":
         lines = [f"char item[{out.c_type} + 1] = {{}};", f"{out.length_type} itemLength = sizeof(item);",
                  f"EOS_EResult res = {function.eos_function}({ctx.handle}, &options, item, &itemLength);"]
-        value = "EOSG_GET_STRING(item)"
+        value = "eosg_get_string(item)"
     else:
         c_type = f"{out.struct} *" if item == "copy" else f"{out.c_type} "
         lines = [f"{c_type}item = nullptr;", f"EOS_EResult res = {function.eos_function}({ctx.handle}, &options, &item);"]
@@ -351,8 +366,8 @@ def _transfer(ctx, function, body):
 
 def _remove_notify(ctx, function):
     return [
-        f"void IEOS::{function.godot_name}(int p_notification_id) {{",
-        f"{INDENT}ERR_FAIL_NULL({ctx.handle});",
+        f"void IEOS::{function.godot_name}(int64_t p_notification_id) {{",
+        f"{INDENT}{_guard(ctx, function)}",
         f"{INDENT}{function.eos_function}({ctx.handle}, static_cast<EOS_NotificationId>(p_notification_id));",
         "}",
     ]
@@ -369,7 +384,7 @@ def _param_names(function):
 
 def _params(function, prefix=""):
     if function.kind == "remove_notify":
-        return f"int {prefix}notification_id"
+        return f"int64_t {prefix}notification_id"
     if function.args is not None:
         return ", ".join(ARG_DECLARATIONS[a.type].format(prefix + a.name) for a in function.args)
     return ", ".join([f"Ref<RefCounted> {prefix}options", *(ARG_DECLARATIONS[a.type].format(prefix + a.name) for a in function.extra_args)])
@@ -405,16 +420,16 @@ def _buffer_returns(function, leading):
             f"{INDENT}res = {call};",
             "}",
         ]
-        value = f"res == EOS_EResult::EOS_Success ? EOSG_GET_STRING({buffer}) : String()"
+        value = f"res == EOS_EResult::EOS_Success ? eosg_get_string({buffer}) : String()"
     else:
         lines = [
             f"char {out.var}[{out.c_type} + 1] = {{}};",
             f"{out.length_type} {out.var}Length = sizeof({out.var});",
             f"EOS_EResult res = {call};",
         ]
-        value = f"EOSG_GET_STRING({out.var})"
+        value = f"eosg_get_string({out.var})"
     if function.unwrap:
-        return [*lines, "", f"return res == EOS_EResult::EOS_Success ? EOSG_GET_STRING({buffer}) : String();"]
+        return [*lines, "", f"return res == EOS_EResult::EOS_Success ? eosg_get_string({buffer}) : String();"]
     return [
         *lines,
         "",
@@ -460,7 +475,7 @@ def _args_function(ctx, function):
         if function.kind == "id":
             result = f"eosg_{function.out.c_type}_to_string({call})"
         elif function.kind == "string":
-            result = f"EOSG_GET_STRING({call})"
+            result = f"eosg_get_string({call})"
         elif function.kind == "bool":
             result = f"EOSG_GET_BOOL({call})"
         else:
@@ -659,9 +674,14 @@ def _handle_source(iface, handle):
     ])
 
 
+def _ieos_bind(function):
+    names = ", ".join(f'"{n}"' for n in [function.godot_name, *_param_names(function)])
+    return f"ClassDB::bind_method(D_METHOD({names}), &IEOS::{function.godot_name});"
+
+
 def render(iface, out_dir):
     prefix = iface.godot_prefix
-    ctx = Ctx(iface.handle, anticheat_handles=iface.anticheat_handles)
+    ctx = Ctx(iface.handle, anticheat_handles=iface.anticheat_handles, interface=iface.name)
     lifetime = [f for f in iface.functions if f.platform]
     blocks = [_function(ctx, f) for f in iface.functions] + ([_register_notifications(iface, lifetime)] if lifetime else [])
     source = ['#include "ieos.h"', "", "using namespace godot;", "", *_blocks(blocks)]
@@ -669,7 +689,7 @@ def render(iface, out_dir):
     files = {
         out_dir / f"{prefix}.cpp": _file(source),
         out_dir / f"{prefix}_methods.h": _file(declarations),
-        out_dir / f"{prefix}_bind_methods.h": _file([f"IEOS_BIND_METHOD({f.godot_name});" for f in iface.functions]),
+        out_dir / f"{prefix}_bind_methods.h": _file([_ieos_bind(f) for f in iface.functions]),
         out_dir / f"{prefix}_bind_signals.h": _file([f"IEOS_BIND_SIGNAL({s});" for s in iface.signal_names]),
         out_dir / f"{prefix}_utils.h": _file(_blocks([*(_converter(iface, s) for s in iface.structs), *(_wrapper_converter(o) for o in iface.wrappers)])),
     }

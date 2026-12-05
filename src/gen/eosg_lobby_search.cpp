@@ -46,7 +46,9 @@ Dictionary EOSGLobbySearch::copy_search_result_by_index(Ref<RefCounted> p_option
     EOS_LobbySearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
-    options.LobbyIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("lobby_index")));
+    if (!eosg_int_to(p_options->get("lobby_index"), options.LobbyIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "LobbySearchCopySearchResultByIndexOptions.lobby_index must be between 0 and 4294967295.");
+    }
 
     EOS_HLobbyDetails outLobbyDetailsHandle = nullptr;
     EOS_EResult res = EOS_LobbySearch_CopySearchResultByIndex(m_internal, &options, &outLobbyDetailsHandle);
@@ -122,7 +124,9 @@ int EOSGLobbySearch::set_max_results(Ref<RefCounted> p_options) {
     EOS_LobbySearch_SetMaxResultsOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYSEARCH_SETMAXRESULTS_API_LATEST;
-    options.MaxResults = static_cast<uint32_t>(static_cast<int>(p_options->get("max_results")));
+    if (!eosg_int_to(p_options->get("max_results"), options.MaxResults)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "LobbySearchSetMaxResultsOptions.max_results must be between 0 and 4294967295.");
+    }
 
     return static_cast<int>(EOS_LobbySearch_SetMaxResults(m_internal, &options));
 }

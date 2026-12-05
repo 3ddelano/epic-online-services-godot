@@ -3,29 +3,29 @@
 
 using namespace godot;
 
-int IEOS::presence_interface_add_notify_join_game_accepted(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_presenceInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::presence_interface_add_notify_join_game_accepted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     EOS_Presence_AddNotifyJoinGameAcceptedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PRESENCE_ADDNOTIFYJOINGAMEACCEPTED_API_LATEST;
 
-    return static_cast<int>(EOS_Presence_AddNotifyJoinGameAccepted(s_presenceInterface, &options, nullptr, [](const EOS_Presence_JoinGameAcceptedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Presence_AddNotifyJoinGameAccepted(s_presenceInterface, &options, nullptr, [](const EOS_Presence_JoinGameAcceptedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["join_info"] = EOSG_GET_STRING(data->JoinInfo);
+        ret["join_info"] = eosg_get_string(data->JoinInfo);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
         ret["ui_event_id"] = data->UiEventId;
         IEOS::get_singleton()->emit_signal("presence_interface_join_game_accepted", ret);
     }));
 }
 
-int IEOS::presence_interface_add_notify_on_presence_changed(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_presenceInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::presence_interface_add_notify_on_presence_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     EOS_Presence_AddNotifyOnPresenceChangedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PRESENCE_ADDNOTIFYONPRESENCECHANGED_API_LATEST;
 
-    return static_cast<int>(EOS_Presence_AddNotifyOnPresenceChanged(s_presenceInterface, &options, nullptr, [](const EOS_Presence_PresenceChangedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Presence_AddNotifyOnPresenceChanged(s_presenceInterface, &options, nullptr, [](const EOS_Presence_PresenceChangedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["presence_user_id"] = eosg_epic_account_id_to_string(data->PresenceUserId);
@@ -35,7 +35,7 @@ int IEOS::presence_interface_add_notify_on_presence_changed(Ref<RefCounted> p_op
 
 Dictionary IEOS::presence_interface_copy_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, eosg_invalid_state_result(), "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -56,7 +56,7 @@ Dictionary IEOS::presence_interface_copy_presence(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::presence_interface_create_presence_modification(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, eosg_invalid_state_result(), "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Presence_CreatePresenceModificationOptions options;
@@ -75,7 +75,7 @@ Dictionary IEOS::presence_interface_create_presence_modification(Ref<RefCounted>
 
 Dictionary IEOS::presence_interface_get_join_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, eosg_invalid_state_result(), "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -91,13 +91,13 @@ Dictionary IEOS::presence_interface_get_join_info(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["join_info"] = EOSG_GET_STRING(outBuffer);
+    ret["join_info"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 bool IEOS::presence_interface_has_explicit_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
-    ERR_FAIL_NULL_V(s_presenceInterface, false);
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, false, "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Presence_HasExplicitPresenceOptions options;
@@ -110,7 +110,7 @@ bool IEOS::presence_interface_has_explicit_presence(Ref<RefCounted> p_options) {
 
 bool IEOS::presence_interface_has_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
-    ERR_FAIL_NULL_V(s_presenceInterface, false);
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, false, "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -125,7 +125,7 @@ bool IEOS::presence_interface_has_presence(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::presence_interface_query_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_presenceInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -150,19 +150,19 @@ Ref<EOSGRequest> IEOS::presence_interface_query_presence(Ref<RefCounted> p_optio
     return request;
 }
 
-void IEOS::presence_interface_remove_notify_join_game_accepted(int p_notification_id) {
-    ERR_FAIL_NULL(s_presenceInterface);
+void IEOS::presence_interface_remove_notify_join_game_accepted(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_presenceInterface, "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     EOS_Presence_RemoveNotifyJoinGameAccepted(s_presenceInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::presence_interface_remove_notify_on_presence_changed(int p_notification_id) {
-    ERR_FAIL_NULL(s_presenceInterface);
+void IEOS::presence_interface_remove_notify_on_presence_changed(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_presenceInterface, "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     EOS_Presence_RemoveNotifyOnPresenceChanged(s_presenceInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::presence_interface_set_presence(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_presenceInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_presenceInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGPresenceModification> presence_modification = Object::cast_to<EOSGPresenceModification>(p_options->get("presence_modification"));
     ERR_FAIL_NULL_V_MSG(presence_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "SetPresenceOptions.presence_modification is null.");

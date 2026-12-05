@@ -50,7 +50,9 @@ String EOSGActiveSession::get_registered_player_by_index(Ref<RefCounted> p_optio
     EOS_ActiveSession_GetRegisteredPlayerByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACTIVESESSION_GETREGISTEREDPLAYERBYINDEX_API_LATEST;
-    options.PlayerIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("player_index")));
+    if (!eosg_int_to(p_options->get("player_index"), options.PlayerIndex)) {
+        ERR_FAIL_V_MSG("", "ActiveSessionGetRegisteredPlayerByIndexOptions.player_index must be between 0 and 4294967295.");
+    }
 
     return eosg_product_user_id_to_string(EOS_ActiveSession_GetRegisteredPlayerByIndex(m_internal, &options));
 }

@@ -5,7 +5,7 @@ using namespace godot;
 
 int IEOS::ui_interface_acknowledge_event_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_AcknowledgeEventIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_ACKNOWLEDGEEVENTID_API_LATEST;
@@ -15,13 +15,13 @@ int IEOS::ui_interface_acknowledge_event_id(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_UI_AcknowledgeEventId(s_uiInterface, &options));
 }
 
-int IEOS::ui_interface_add_notify_display_settings_updated(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::ui_interface_add_notify_display_settings_updated(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_AddNotifyDisplaySettingsUpdatedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_ADDNOTIFYDISPLAYSETTINGSUPDATED_API_LATEST;
 
-    return static_cast<int>(EOS_UI_AddNotifyDisplaySettingsUpdated(s_uiInterface, &options, nullptr, [](const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_UI_AddNotifyDisplaySettingsUpdated(s_uiInterface, &options, nullptr, [](const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data) {
         Dictionary ret;
         ret["is_visible"] = EOSG_GET_BOOL(data->bIsVisible);
         ret["is_exclusive_input"] = EOSG_GET_BOOL(data->bIsExclusiveInput);
@@ -29,25 +29,25 @@ int IEOS::ui_interface_add_notify_display_settings_updated(Ref<RefCounted> p_opt
     }));
 }
 
-int IEOS::ui_interface_add_notify_memory_monitor(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::ui_interface_add_notify_memory_monitor(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_AddNotifyMemoryMonitorOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_ADDNOTIFYMEMORYMONITOR_API_LATEST;
 
-    return static_cast<int>(EOS_UI_AddNotifyMemoryMonitor(s_uiInterface, &options, nullptr, [](const EOS_UI_MemoryMonitorCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_UI_AddNotifyMemoryMonitor(s_uiInterface, &options, nullptr, [](const EOS_UI_MemoryMonitorCallbackInfo *data) {
         Dictionary ret;
         IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor", ret);
     }));
 }
 
-int IEOS::ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_AddNotifyOnScreenKeyboardRequestedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_ADDNOTIFYONSCREENKEYBOARDREQUESTED_API_LATEST;
 
-    return static_cast<int>(EOS_UI_AddNotifyOnScreenKeyboardRequested(s_uiInterface, &options, nullptr, [](const EOS_UI_OnScreenKeyboardRequestedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_UI_AddNotifyOnScreenKeyboardRequested(s_uiInterface, &options, nullptr, [](const EOS_UI_OnScreenKeyboardRequestedCallbackInfo *data) {
         Dictionary ret;
         ret["type"] = static_cast<int>(data->Type);
         IEOS::get_singleton()->emit_signal("ui_interface_on_screen_keyboard_requested", ret);
@@ -56,7 +56,7 @@ int IEOS::ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounted> p
 
 int IEOS::ui_interface_configure_on_screen_keyboard(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_ConfigureOnScreenKeyboardOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_CONFIGUREONSCREENKEYBOARD_API_LATEST;
@@ -68,7 +68,7 @@ int IEOS::ui_interface_configure_on_screen_keyboard(Ref<RefCounted> p_options) {
 
 bool IEOS::ui_interface_get_friends_exclusive_input(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, false);
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, false, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_UI_GetFriendsExclusiveInputOptions options;
@@ -81,7 +81,7 @@ bool IEOS::ui_interface_get_friends_exclusive_input(Ref<RefCounted> p_options) {
 
 bool IEOS::ui_interface_get_friends_visible(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, false);
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, false, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_UI_GetFriendsVisibleOptions options;
@@ -93,12 +93,12 @@ bool IEOS::ui_interface_get_friends_visible(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ui_interface_get_notification_location_preference() {
-    ERR_FAIL_NULL_V(s_uiInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, 0, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     return static_cast<int>(EOS_UI_GetNotificationLocationPreference(s_uiInterface));
 }
 
 int IEOS::ui_interface_get_toggle_friends_button(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_uiInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, 0, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_GetToggleFriendsButtonOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_GETTOGGLEFRIENDSBUTTON_API_LATEST;
@@ -107,7 +107,7 @@ int IEOS::ui_interface_get_toggle_friends_button(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ui_interface_get_toggle_friends_key(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_uiInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, 0, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_GetToggleFriendsKeyOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_GETTOGGLEFRIENDSKEY_API_LATEST;
@@ -117,7 +117,7 @@ int IEOS::ui_interface_get_toggle_friends_key(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::ui_interface_hide_friends(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_UI_HideFriendsOptions options;
@@ -140,7 +140,7 @@ Ref<EOSGRequest> IEOS::ui_interface_hide_friends(Ref<RefCounted> p_options) {
 }
 
 bool IEOS::ui_interface_is_social_overlay_paused(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_uiInterface, false);
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, false, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_IsSocialOverlayPausedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_ISSOCIALOVERLAYPAUSED_API_LATEST;
@@ -149,18 +149,18 @@ bool IEOS::ui_interface_is_social_overlay_paused(Ref<RefCounted> p_options) {
 }
 
 bool IEOS::ui_interface_is_valid_button_combination(int p_button_combination) {
-    ERR_FAIL_NULL_V(s_uiInterface, false);
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, false, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     return EOSG_GET_BOOL(EOS_UI_IsValidButtonCombination(s_uiInterface, static_cast<EOS_UI_EInputStateButtonFlags>(p_button_combination)));
 }
 
 bool IEOS::ui_interface_is_valid_key_combination(int p_key_combination) {
-    ERR_FAIL_NULL_V(s_uiInterface, false);
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, false, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     return EOSG_GET_BOOL(EOS_UI_IsValidKeyCombination(s_uiInterface, static_cast<EOS_UI_EKeyCombination>(p_key_combination)));
 }
 
 int IEOS::ui_interface_pause_social_overlay(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_PauseSocialOverlayOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_PAUSESOCIALOVERLAY_API_LATEST;
@@ -170,7 +170,7 @@ int IEOS::ui_interface_pause_social_overlay(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ui_interface_pre_present(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_PrePresentOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_PREPRESENT_API_LATEST;
@@ -178,33 +178,39 @@ int IEOS::ui_interface_pre_present(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_UI_PrePresent(s_uiInterface, &options));
 }
 
-void IEOS::ui_interface_remove_notify_display_settings_updated(int p_notification_id) {
-    ERR_FAIL_NULL(s_uiInterface);
+void IEOS::ui_interface_remove_notify_display_settings_updated(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_uiInterface, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_RemoveNotifyDisplaySettingsUpdated(s_uiInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::ui_interface_remove_notify_memory_monitor(int p_notification_id) {
-    ERR_FAIL_NULL(s_uiInterface);
+void IEOS::ui_interface_remove_notify_memory_monitor(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_uiInterface, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_RemoveNotifyMemoryMonitor(s_uiInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::ui_interface_remove_notify_on_screen_keyboard_requested(int p_notification_id) {
-    ERR_FAIL_NULL(s_uiInterface);
+void IEOS::ui_interface_remove_notify_on_screen_keyboard_requested(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_uiInterface, "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_RemoveNotifyOnScreenKeyboardRequested(s_uiInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 int IEOS::ui_interface_report_input_state(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_ReportInputStateOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_REPORTINPUTSTATE_API_LATEST;
     options.ButtonDownFlags = static_cast<EOS_UI_EInputStateButtonFlags>(static_cast<int>(p_options->get("button_down_flags")));
     options.bAcceptIsFaceButtonRight = static_cast<bool>(p_options->get("accept_is_face_button_right")) ? EOS_TRUE : EOS_FALSE;
     options.bMouseButtonDown = static_cast<bool>(p_options->get("mouse_button_down")) ? EOS_TRUE : EOS_FALSE;
-    options.MousePosX = static_cast<uint32_t>(static_cast<int>(p_options->get("mouse_pos_x")));
-    options.MousePosY = static_cast<uint32_t>(static_cast<int>(p_options->get("mouse_pos_y")));
-    options.GamepadIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("gamepad_index")));
+    if (!eosg_int_to(p_options->get("mouse_pos_x"), options.MousePosX)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "ReportInputStateOptions.mouse_pos_x must be between 0 and 4294967295.");
+    }
+    if (!eosg_int_to(p_options->get("mouse_pos_y"), options.MousePosY)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "ReportInputStateOptions.mouse_pos_y must be between 0 and 4294967295.");
+    }
+    if (!eosg_int_to(p_options->get("gamepad_index"), options.GamepadIndex)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "ReportInputStateOptions.gamepad_index must be between 0 and 4294967295.");
+    }
     options.LeftStickX = static_cast<float>(p_options->get("left_stick_x"));
     options.LeftStickY = static_cast<float>(p_options->get("left_stick_y"));
     options.RightStickX = static_cast<float>(p_options->get("right_stick_x"));
@@ -217,7 +223,7 @@ int IEOS::ui_interface_report_input_state(Ref<RefCounted> p_options) {
 
 int IEOS::ui_interface_set_display_preference(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_SetDisplayPreferenceOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_SETDISPLAYPREFERENCE_API_LATEST;
@@ -228,7 +234,7 @@ int IEOS::ui_interface_set_display_preference(Ref<RefCounted> p_options) {
 
 int IEOS::ui_interface_set_toggle_friends_button(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_SetToggleFriendsButtonOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_SETTOGGLEFRIENDSBUTTON_API_LATEST;
@@ -239,7 +245,7 @@ int IEOS::ui_interface_set_toggle_friends_button(Ref<RefCounted> p_options) {
 
 int IEOS::ui_interface_set_toggle_friends_key(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_SetToggleFriendsKeyOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_UI_SETTOGGLEFRIENDSKEY_API_LATEST;
@@ -250,7 +256,7 @@ int IEOS::ui_interface_set_toggle_friends_key(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::ui_interface_show_block_player(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -277,7 +283,7 @@ Ref<EOSGRequest> IEOS::ui_interface_show_block_player(Ref<RefCounted> p_options)
 
 Ref<EOSGRequest> IEOS::ui_interface_show_friends(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_UI_ShowFriendsOptions options;
@@ -301,7 +307,7 @@ Ref<EOSGRequest> IEOS::ui_interface_show_friends(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::ui_interface_show_native_profile(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -328,7 +334,7 @@ Ref<EOSGRequest> IEOS::ui_interface_show_native_profile(Ref<RefCounted> p_option
 
 Ref<EOSGRequest> IEOS::ui_interface_show_report_player(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 

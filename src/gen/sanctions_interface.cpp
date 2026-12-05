@@ -5,7 +5,7 @@ using namespace godot;
 
 TypedArray<Dictionary> IEOS::sanctions_interface_copy_all_player_sanctions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_sanctionsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_sanctionsInterface, TypedArray<Dictionary>(), "The Sanctions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sanctions\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Sanctions_CopyPlayerSanctionByIndexOptions options;
@@ -35,14 +35,16 @@ TypedArray<Dictionary> IEOS::sanctions_interface_copy_all_player_sanctions(Ref<R
 
 Dictionary IEOS::sanctions_interface_copy_player_sanction_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_sanctionsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_sanctionsInterface, eosg_invalid_state_result(), "The Sanctions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sanctions\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Sanctions_CopyPlayerSanctionByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SANCTIONS_COPYPLAYERSANCTIONBYINDEX_API_LATEST;
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    options.SanctionIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("sanction_index")));
+    if (!eosg_int_to(p_options->get("sanction_index"), options.SanctionIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyPlayerSanctionByIndexOptions.sanction_index must be between 0 and 4294967295.");
+    }
 
     EOS_Sanctions_PlayerSanction *outSanction = nullptr;
     EOS_EResult res = EOS_Sanctions_CopyPlayerSanctionByIndex(s_sanctionsInterface, &options, &outSanction);
@@ -55,7 +57,7 @@ Dictionary IEOS::sanctions_interface_copy_player_sanction_by_index(Ref<RefCounte
 
 Ref<EOSGRequest> IEOS::sanctions_interface_create_player_sanction_appeal(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sanctionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sanctionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sanctions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sanctions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString reference_id = VARIANT_TO_CHARSTRING(p_options->get("reference_id"));
 
@@ -73,7 +75,7 @@ Ref<EOSGRequest> IEOS::sanctions_interface_create_player_sanction_appeal(Ref<Ref
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["reference_id"] = EOSG_GET_STRING(data->ReferenceId);
+        ret["reference_id"] = eosg_get_string(data->ReferenceId);
         pending.request->complete(ret);
     });
 
@@ -82,7 +84,7 @@ Ref<EOSGRequest> IEOS::sanctions_interface_create_player_sanction_appeal(Ref<Ref
 
 int IEOS::sanctions_interface_get_player_sanction_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_sanctionsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_sanctionsInterface, 0, "The Sanctions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sanctions\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Sanctions_GetPlayerSanctionCountOptions options;
@@ -95,7 +97,7 @@ int IEOS::sanctions_interface_get_player_sanction_count(Ref<RefCounted> p_option
 
 Ref<EOSGRequest> IEOS::sanctions_interface_query_active_player_sanctions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_sanctionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_sanctionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sanctions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sanctions\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 

@@ -3,9 +3,9 @@
 
 using namespace godot;
 
-int IEOS::rtc_interface_add_notify_disconnected(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_interface_add_notify_disconnected(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -15,18 +15,18 @@ int IEOS::rtc_interface_add_notify_disconnected(Ref<RefCounted> p_options) {
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTC_AddNotifyDisconnected(s_rtcInterface, &options, nullptr, [](const EOS_RTC_DisconnectedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTC_AddNotifyDisconnected(s_rtcInterface, &options, nullptr, [](const EOS_RTC_DisconnectedCallbackInfo *data) {
         Dictionary ret;
         ret["result_code"] = static_cast<int>(data->ResultCode);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         IEOS::get_singleton()->emit_signal("rtc_interface_disconnected", ret);
     }));
 }
 
-int IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -36,10 +36,10 @@ int IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> p_
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTC_AddNotifyParticipantStatusChanged(s_rtcInterface, &options, nullptr, [](const EOS_RTC_ParticipantStatusChangedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTC_AddNotifyParticipantStatusChanged(s_rtcInterface, &options, nullptr, [](const EOS_RTC_ParticipantStatusChangedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["participant_status"] = static_cast<int>(data->ParticipantStatus);
         ret["participant_in_blocklist"] = EOSG_GET_BOOL(data->bParticipantInBlocklist);
@@ -47,8 +47,8 @@ int IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> p_
         Array participant_metadata = Array();
         for (int i = 0; i < data->ParticipantMetadataCount; i++) {
             Dictionary participant_metadata_dict;
-            participant_metadata_dict["key"] = EOSG_GET_STRING(data->ParticipantMetadata[i].Key);
-            participant_metadata_dict["value"] = EOSG_GET_STRING(data->ParticipantMetadata[i].Value);
+            participant_metadata_dict["key"] = eosg_get_string(data->ParticipantMetadata[i].Key);
+            participant_metadata_dict["value"] = eosg_get_string(data->ParticipantMetadata[i].Value);
             participant_metadata.append(participant_metadata_dict);
         }
         ret["participant_metadata"] = participant_metadata;
@@ -56,9 +56,9 @@ int IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> p_
     }));
 }
 
-int IEOS::rtc_interface_add_notify_room_before_join(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_interface_add_notify_room_before_join(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_RTC_AddNotifyRoomBeforeJoinOptions options;
@@ -66,17 +66,17 @@ int IEOS::rtc_interface_add_notify_room_before_join(Ref<RefCounted> p_options) {
     options.ApiVersion = EOS_RTC_ADDNOTIFYROOMBEFOREJOIN_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
-    return static_cast<int>(EOS_RTC_AddNotifyRoomBeforeJoin(s_rtcInterface, &options, nullptr, [](const EOS_RTC_RoomBeforeJoinCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTC_AddNotifyRoomBeforeJoin(s_rtcInterface, &options, nullptr, [](const EOS_RTC_RoomBeforeJoinCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         IEOS::get_singleton()->emit_signal("rtc_interface_room_before_join", ret);
     }));
 }
 
-int IEOS::rtc_interface_add_notify_room_statistics_updated(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_interface_add_notify_room_statistics_updated(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -86,18 +86,18 @@ int IEOS::rtc_interface_add_notify_room_statistics_updated(Ref<RefCounted> p_opt
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTC_AddNotifyRoomStatisticsUpdated(s_rtcInterface, &options, nullptr, [](const EOS_RTC_RoomStatisticsUpdatedInfo *data) {
+    return static_cast<int64_t>(EOS_RTC_AddNotifyRoomStatisticsUpdated(s_rtcInterface, &options, nullptr, [](const EOS_RTC_RoomStatisticsUpdatedInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
-        ret["statistic"] = EOSG_GET_STRING(data->Statistic);
+        ret["room_name"] = eosg_get_string(data->RoomName);
+        ret["statistic"] = eosg_get_string(data->Statistic);
         IEOS::get_singleton()->emit_signal("rtc_interface_room_statistics_updated", ret);
     }));
 }
 
 Ref<EOSGRequest> IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString participant_id = VARIANT_TO_CHARSTRING(p_options->get("participant_id"));
@@ -118,7 +118,7 @@ Ref<EOSGRequest> IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
         pending.request->complete(ret);
@@ -129,7 +129,7 @@ Ref<EOSGRequest> IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options
 
 Ref<EOSGRequest> IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString client_base_url = VARIANT_TO_CHARSTRING(p_options->get("client_base_url"));
@@ -144,7 +144,9 @@ Ref<EOSGRequest> IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
     options.ClientBaseUrl = client_base_url.get_data();
     options.ParticipantToken = participant_token.get_data();
     options.ParticipantId = eosg_string_to_product_user_id(participant_id.get_data());
-    options.Flags = static_cast<uint32_t>(static_cast<int>(p_options->get("flags")));
+    if (!eosg_int_to(p_options->get("flags"), options.Flags)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinRoomOptions.flags must be between 0 and 4294967295.");
+    }
     options.bManualAudioInputEnabled = static_cast<bool>(p_options->get("manual_audio_input_enabled")) ? EOS_TRUE : EOS_FALSE;
     options.bManualAudioOutputEnabled = static_cast<bool>(p_options->get("manual_audio_output_enabled")) ? EOS_TRUE : EOS_FALSE;
 
@@ -156,13 +158,13 @@ Ref<EOSGRequest> IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
 
         Array room_options = Array();
         for (int i = 0; i < data->RoomOptionsCount; i++) {
             Dictionary room_option_dict;
-            room_option_dict["key"] = EOSG_GET_STRING(data->RoomOptions[i].Key);
-            room_option_dict["value"] = EOSG_GET_STRING(data->RoomOptions[i].Value);
+            room_option_dict["key"] = eosg_get_string(data->RoomOptions[i].Key);
+            room_option_dict["value"] = eosg_get_string(data->RoomOptions[i].Value);
             room_options.append(room_option_dict);
         }
         ret["room_options"] = room_options;
@@ -174,7 +176,7 @@ Ref<EOSGRequest> IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::rtc_interface_leave_room(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -192,36 +194,36 @@ Ref<EOSGRequest> IEOS::rtc_interface_leave_room(Ref<RefCounted> p_options) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         pending.request->complete(ret);
     });
 
     return request;
 }
 
-void IEOS::rtc_interface_remove_notify_disconnected(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcInterface);
+void IEOS::rtc_interface_remove_notify_disconnected(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcInterface, "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     EOS_RTC_RemoveNotifyDisconnected(s_rtcInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_interface_remove_notify_participant_status_changed(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcInterface);
+void IEOS::rtc_interface_remove_notify_participant_status_changed(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcInterface, "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     EOS_RTC_RemoveNotifyParticipantStatusChanged(s_rtcInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_interface_remove_notify_room_before_join(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcInterface);
+void IEOS::rtc_interface_remove_notify_room_before_join(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcInterface, "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     EOS_RTC_RemoveNotifyRoomBeforeJoin(s_rtcInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_interface_remove_notify_room_statistics_updated(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcInterface);
+void IEOS::rtc_interface_remove_notify_room_statistics_updated(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcInterface, "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     EOS_RTC_RemoveNotifyRoomStatisticsUpdated(s_rtcInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 int IEOS::rtc_interface_set_room_setting(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString setting_name = VARIANT_TO_CHARSTRING(p_options->get("setting_name"));
@@ -240,7 +242,7 @@ int IEOS::rtc_interface_set_room_setting(Ref<RefCounted> p_options) {
 
 int IEOS::rtc_interface_set_setting(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
     CharString setting_name = VARIANT_TO_CHARSTRING(p_options->get("setting_name"));
     CharString setting_value = VARIANT_TO_CHARSTRING(p_options->get("setting_value"));
 

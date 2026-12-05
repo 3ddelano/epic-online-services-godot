@@ -5,8 +5,8 @@ static Variant eosg_titlestorage_file_metadata_to_dict_and_release(EOS_TitleStor
     }
     Dictionary ret;
     ret["file_size_bytes"] = file_metadata->FileSizeBytes;
-    ret["md5_hash"] = EOSG_GET_STRING(file_metadata->MD5Hash);
-    ret["filename"] = EOSG_GET_STRING(file_metadata->Filename);
+    ret["md5_hash"] = eosg_get_string(file_metadata->MD5Hash);
+    ret["filename"] = eosg_get_string(file_metadata->Filename);
     ret["unencrypted_data_size_bytes"] = file_metadata->UnencryptedDataSizeBytes;
     EOS_TitleStorage_FileMetadata_Release(file_metadata);
     return ret;

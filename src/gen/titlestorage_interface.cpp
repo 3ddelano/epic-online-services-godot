@@ -5,7 +5,7 @@ using namespace godot;
 
 TypedArray<Dictionary> IEOS::titlestorage_interface_copy_all_file_metadata(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_titleStorageInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, TypedArray<Dictionary>(), "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_TitleStorage_CopyFileMetadataAtIndexOptions options;
@@ -35,14 +35,16 @@ TypedArray<Dictionary> IEOS::titlestorage_interface_copy_all_file_metadata(Ref<R
 
 Dictionary IEOS::titlestorage_interface_copy_file_metadata_at_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_titleStorageInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, eosg_invalid_state_result(), "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_TitleStorage_CopyFileMetadataAtIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_TITLESTORAGE_COPYFILEMETADATAATINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    options.Index = static_cast<uint32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyFileMetadataAtIndexOptions.index must be between 0 and 4294967295.");
+    }
 
     EOS_TitleStorage_FileMetadata *outMetadata = nullptr;
     EOS_EResult res = EOS_TitleStorage_CopyFileMetadataAtIndex(s_titleStorageInterface, &options, &outMetadata);
@@ -55,7 +57,7 @@ Dictionary IEOS::titlestorage_interface_copy_file_metadata_at_index(Ref<RefCount
 
 Dictionary IEOS::titlestorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_titleStorageInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, eosg_invalid_state_result(), "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -76,7 +78,7 @@ Dictionary IEOS::titlestorage_interface_copy_file_metadata_by_filename(Ref<RefCo
 
 Ref<EOSGRequest> IEOS::titlestorage_interface_delete_cache(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_TitleStorage_DeleteCacheOptions options;
@@ -107,7 +109,7 @@ Ref<EOSGRequest> IEOS::titlestorage_interface_delete_cache(Ref<RefCounted> p_opt
 
 int IEOS::titlestorage_interface_get_file_metadata_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_titleStorageInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, 0, "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_TitleStorage_GetFileMetadataCountOptions options;
@@ -120,7 +122,7 @@ int IEOS::titlestorage_interface_get_file_metadata_count(Ref<RefCounted> p_optio
 
 Ref<EOSGRequest> IEOS::titlestorage_interface_query_file(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -146,7 +148,7 @@ Ref<EOSGRequest> IEOS::titlestorage_interface_query_file(Ref<RefCounted> p_optio
 
 Ref<EOSGRequest> IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_list_of_tags = p_options->get("list_of_tags");
     int list_of_tags_count = p_list_of_tags.size();
@@ -180,7 +182,7 @@ Ref<EOSGRequest> IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_
 
 Ref<EOSGTitleStorageFileTransferRequest> IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed<EOSGTitleStorageFileTransferRequest>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed<EOSGTitleStorageFileTransferRequest>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, EOSGRequest::failed<EOSGTitleStorageFileTransferRequest>(EOS_EResult::EOS_InvalidState), "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -189,13 +191,15 @@ Ref<EOSGTitleStorageFileTransferRequest> IEOS::titlestorage_interface_read_file(
     options.ApiVersion = EOS_TITLESTORAGE_READFILE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
-    options.ReadChunkLengthBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("read_chunk_length_bytes")));
+    if (!eosg_int_to(p_options->get("read_chunk_length_bytes"), options.ReadChunkLengthBytes)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed<EOSGTitleStorageFileTransferRequest>(EOS_EResult::EOS_InvalidParameters), "ReadFileOptions.read_chunk_length_bytes must be between 0 and 4294967295.");
+    }
     options.ReadFileDataCallback = [](const EOS_TitleStorage_ReadFileDataCallbackInfo *data) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
         ERR_FAIL_NULL_V(pending.request, EOS_TitleStorage_EReadResult::EOS_TS_RR_CancelRequest);
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         ret["total_file_size_bytes"] = data->TotalFileSizeBytes;
         ret["is_last_chunk"] = EOSG_GET_BOOL(data->bIsLastChunk);
         ret["data_chunk_length_bytes"] = data->DataChunkLengthBytes;
@@ -214,7 +218,7 @@ Ref<EOSGTitleStorageFileTransferRequest> IEOS::titlestorage_interface_read_file(
         ERR_FAIL_NULL(pending.request);
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         ret["bytes_transferred"] = data->BytesTransferred;
         ret["total_file_size_bytes"] = data->TotalFileSizeBytes;
         pending.request->emit_signal_deferred("file_transfer_progress", ret);
@@ -228,7 +232,7 @@ Ref<EOSGTitleStorageFileTransferRequest> IEOS::titlestorage_interface_read_file(
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         pending.request->complete(ret);
     });
     request->set_internal(request_handle);

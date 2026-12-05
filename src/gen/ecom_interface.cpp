@@ -5,7 +5,7 @@ using namespace godot;
 
 Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
     Array p_entries = p_options->get("entries");
@@ -15,6 +15,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
     entries.resize(entries_count);
     PERSISTENT_CHAR_ARRAY_CREATE(offer_ids, offer_id_charstrings, entries_count)
     for (int i = 0; i < entries_count; i++) {
+        memset(&entries[i], 0, sizeof(entries[i]));
         Dictionary p_entry = p_entries[i];
         PERSISTENT_CHAR_ARRAY_SET(offer_ids, offer_id_charstrings, i, p_entry.get("offer_id", Variant()));
         entries[i].ApiVersion = EOS_ECOM_CHECKOUTENTRY_API_LATEST;
@@ -40,10 +41,10 @@ Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["transaction_id"] = EOSG_GET_STRING(data->TransactionId);
-        ret["ctc_token"] = EOSG_GET_STRING(data->CTCToken);
-        ret["ctc_token_type"] = EOSG_GET_STRING(data->CTCTokenType);
-        ret["catalog_region"] = EOSG_GET_STRING(data->CatalogRegion);
+        ret["transaction_id"] = eosg_get_string(data->TransactionId);
+        ret["ctc_token"] = eosg_get_string(data->CTCToken);
+        ret["ctc_token_type"] = eosg_get_string(data->CTCTokenType);
+        ret["catalog_region"] = eosg_get_string(data->CatalogRegion);
         pending.request->complete(ret);
     });
 
@@ -52,7 +53,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_entitlements(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, TypedArray<Dictionary>(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyEntitlementByIndexOptions options;
@@ -82,7 +83,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_entitlements(Ref<RefCounted
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_image_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, TypedArray<Dictionary>(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -115,7 +116,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_image_info(Ref<RefCoun
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_releases(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, TypedArray<Dictionary>(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -148,7 +149,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_releases(Ref<RefCounte
 
 PackedStringArray IEOS::ecom_interface_copy_all_last_redeem_entitlements_results(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, PackedStringArray(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions options;
@@ -171,7 +172,7 @@ PackedStringArray IEOS::ecom_interface_copy_all_last_redeem_entitlements_results
         int32_t itemLength = sizeof(item);
         EOS_EResult res = EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex(s_ecomInterface, &options, item, &itemLength);
         if (res == EOS_EResult::EOS_Success) {
-            ret.append(EOSG_GET_STRING(item));
+            ret.append(eosg_get_string(item));
         } else {
             WARN_PRINT(vformat("EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
         }
@@ -181,7 +182,7 @@ PackedStringArray IEOS::ecom_interface_copy_all_last_redeem_entitlements_results
 
 PackedStringArray IEOS::ecom_interface_copy_all_last_redeemed_entitlements(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, PackedStringArray(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions options;
@@ -202,7 +203,7 @@ PackedStringArray IEOS::ecom_interface_copy_all_last_redeemed_entitlements(Ref<R
         int32_t itemLength = sizeof(item);
         EOS_EResult res = EOS_Ecom_CopyLastRedeemedEntitlementByIndex(s_ecomInterface, &options, item, &itemLength);
         if (res == EOS_EResult::EOS_Success) {
-            ret.append(EOSG_GET_STRING(item));
+            ret.append(eosg_get_string(item));
         } else {
             WARN_PRINT(vformat("EOS_Ecom_CopyLastRedeemedEntitlementByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
         }
@@ -212,7 +213,7 @@ PackedStringArray IEOS::ecom_interface_copy_all_last_redeemed_entitlements(Ref<R
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_image_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, TypedArray<Dictionary>(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -245,7 +246,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_image_info(Ref<RefCou
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_items(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, TypedArray<Dictionary>(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -278,7 +279,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_items(Ref<RefCounted>
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offers(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, TypedArray<Dictionary>(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyOfferByIndexOptions options;
@@ -308,7 +309,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offers(Ref<RefCounted> p_op
 
 TypedArray<EOSGTransaction> IEOS::ecom_interface_copy_all_transactions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<EOSGTransaction>(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<EOSGTransaction>());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, TypedArray<EOSGTransaction>(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyTransactionByIndexOptions options;
@@ -338,7 +339,7 @@ TypedArray<EOSGTransaction> IEOS::ecom_interface_copy_all_transactions(Ref<RefCo
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString entitlement_id = VARIANT_TO_CHARSTRING(p_options->get("entitlement_id"));
 
@@ -359,14 +360,16 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_id(Ref<RefCounted> p_options
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyEntitlementByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_COPYENTITLEMENTBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    options.EntitlementIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("entitlement_index")));
+    if (!eosg_int_to(p_options->get("entitlement_index"), options.EntitlementIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyEntitlementByIndexOptions.entitlement_index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_Entitlement *outEntitlement = nullptr;
     EOS_EResult res = EOS_Ecom_CopyEntitlementByIndex(s_ecomInterface, &options, &outEntitlement);
@@ -379,7 +382,7 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_index(Ref<RefCounted> p_opti
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_name_and_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString entitlement_name = VARIANT_TO_CHARSTRING(p_options->get("entitlement_name"));
 
@@ -388,7 +391,9 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_name_and_index(Ref<RefCounte
     options.ApiVersion = EOS_ECOM_COPYENTITLEMENTBYNAMEANDINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.EntitlementName = entitlement_name.get_data();
-    options.Index = static_cast<uint32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyEntitlementByNameAndIndexOptions.index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_Entitlement *outEntitlement = nullptr;
     EOS_EResult res = EOS_Ecom_CopyEntitlementByNameAndIndex(s_ecomInterface, &options, &outEntitlement);
@@ -401,7 +406,7 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_name_and_index(Ref<RefCounte
 
 Dictionary IEOS::ecom_interface_copy_item_by_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -422,7 +427,7 @@ Dictionary IEOS::ecom_interface_copy_item_by_id(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::ecom_interface_copy_item_image_info_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -431,7 +436,9 @@ Dictionary IEOS::ecom_interface_copy_item_image_info_by_index(Ref<RefCounted> p_
     options.ApiVersion = EOS_ECOM_COPYITEMIMAGEINFOBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.ItemId = item_id.get_data();
-    options.ImageInfoIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("image_info_index")));
+    if (!eosg_int_to(p_options->get("image_info_index"), options.ImageInfoIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyItemImageInfoByIndexOptions.image_info_index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_KeyImageInfo *outImageInfo = nullptr;
     EOS_EResult res = EOS_Ecom_CopyItemImageInfoByIndex(s_ecomInterface, &options, &outImageInfo);
@@ -444,7 +451,7 @@ Dictionary IEOS::ecom_interface_copy_item_image_info_by_index(Ref<RefCounted> p_
 
 Dictionary IEOS::ecom_interface_copy_item_release_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -453,7 +460,9 @@ Dictionary IEOS::ecom_interface_copy_item_release_by_index(Ref<RefCounted> p_opt
     options.ApiVersion = EOS_ECOM_COPYITEMRELEASEBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.ItemId = item_id.get_data();
-    options.ReleaseIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("release_index")));
+    if (!eosg_int_to(p_options->get("release_index"), options.ReleaseIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyItemReleaseByIndexOptions.release_index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_CatalogRelease *outRelease = nullptr;
     EOS_EResult res = EOS_Ecom_CopyItemReleaseByIndex(s_ecomInterface, &options, &outRelease);
@@ -466,14 +475,16 @@ Dictionary IEOS::ecom_interface_copy_item_release_by_index(Ref<RefCounted> p_opt
 
 Dictionary IEOS::ecom_interface_copy_last_redeem_entitlements_result_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_COPYLASTREDEEMENTITLEMENTSRESULTBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    options.EntitlementIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("entitlement_index")));
+    if (!eosg_int_to(p_options->get("entitlement_index"), options.EntitlementIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyLastRedeemEntitlementsResultByIndexOptions.entitlement_index must be between 0 and 4294967295.");
+    }
     options.ResultType = static_cast<EOS_ERedeemEntitlementsResultListType>(static_cast<int>(p_options->get("result_type")));
 
     char outEntitlementId[EOS_ECOM_ENTITLEMENTID_MAX_LENGTH + 1] = {};
@@ -482,20 +493,22 @@ Dictionary IEOS::ecom_interface_copy_last_redeem_entitlements_result_by_index(Re
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["entitlement_id"] = EOSG_GET_STRING(outEntitlementId);
+    ret["entitlement_id"] = eosg_get_string(outEntitlementId);
     return ret;
 }
 
 Dictionary IEOS::ecom_interface_copy_last_redeemed_entitlement_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_COPYLASTREDEEMEDENTITLEMENTBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    options.RedeemedEntitlementIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("redeemed_entitlement_index")));
+    if (!eosg_int_to(p_options->get("redeemed_entitlement_index"), options.RedeemedEntitlementIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyLastRedeemedEntitlementByIndexOptions.redeemed_entitlement_index must be between 0 and 4294967295.");
+    }
 
     char outRedeemedEntitlementId[EOS_ECOM_ENTITLEMENTID_MAX_LENGTH + 1] = {};
     int32_t outRedeemedEntitlementIdLength = sizeof(outRedeemedEntitlementId);
@@ -503,13 +516,13 @@ Dictionary IEOS::ecom_interface_copy_last_redeemed_entitlement_by_index(Ref<RefC
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["redeemed_entitlement_id"] = EOSG_GET_STRING(outRedeemedEntitlementId);
+    ret["redeemed_entitlement_id"] = eosg_get_string(outRedeemedEntitlementId);
     return ret;
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_by_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -530,14 +543,16 @@ Dictionary IEOS::ecom_interface_copy_offer_by_id(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::ecom_interface_copy_offer_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyOfferByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_COPYOFFERBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    options.OfferIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("offer_index")));
+    if (!eosg_int_to(p_options->get("offer_index"), options.OfferIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyOfferByIndexOptions.offer_index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_CatalogOffer *outOffer = nullptr;
     EOS_EResult res = EOS_Ecom_CopyOfferByIndex(s_ecomInterface, &options, &outOffer);
@@ -550,7 +565,7 @@ Dictionary IEOS::ecom_interface_copy_offer_by_index(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::ecom_interface_copy_offer_image_info_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -559,7 +574,9 @@ Dictionary IEOS::ecom_interface_copy_offer_image_info_by_index(Ref<RefCounted> p
     options.ApiVersion = EOS_ECOM_COPYOFFERIMAGEINFOBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.OfferId = offer_id.get_data();
-    options.ImageInfoIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("image_info_index")));
+    if (!eosg_int_to(p_options->get("image_info_index"), options.ImageInfoIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyOfferImageInfoByIndexOptions.image_info_index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_KeyImageInfo *outImageInfo = nullptr;
     EOS_EResult res = EOS_Ecom_CopyOfferImageInfoByIndex(s_ecomInterface, &options, &outImageInfo);
@@ -572,7 +589,7 @@ Dictionary IEOS::ecom_interface_copy_offer_image_info_by_index(Ref<RefCounted> p
 
 Dictionary IEOS::ecom_interface_copy_offer_item_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -581,7 +598,9 @@ Dictionary IEOS::ecom_interface_copy_offer_item_by_index(Ref<RefCounted> p_optio
     options.ApiVersion = EOS_ECOM_COPYOFFERITEMBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.OfferId = offer_id.get_data();
-    options.ItemIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("item_index")));
+    if (!eosg_int_to(p_options->get("item_index"), options.ItemIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyOfferItemByIndexOptions.item_index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_CatalogItem *outItem = nullptr;
     EOS_EResult res = EOS_Ecom_CopyOfferItemByIndex(s_ecomInterface, &options, &outItem);
@@ -594,7 +613,7 @@ Dictionary IEOS::ecom_interface_copy_offer_item_by_index(Ref<RefCounted> p_optio
 
 Dictionary IEOS::ecom_interface_copy_transaction_by_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString transaction_id = VARIANT_TO_CHARSTRING(p_options->get("transaction_id"));
 
@@ -615,14 +634,16 @@ Dictionary IEOS::ecom_interface_copy_transaction_by_id(Ref<RefCounted> p_options
 
 Dictionary IEOS::ecom_interface_copy_transaction_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, eosg_invalid_state_result(), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_CopyTransactionByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_COPYTRANSACTIONBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
-    options.TransactionIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("transaction_index")));
+    if (!eosg_int_to(p_options->get("transaction_index"), options.TransactionIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyTransactionByIndexOptions.transaction_index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_HTransaction outTransaction = nullptr;
     EOS_EResult res = EOS_Ecom_CopyTransactionByIndex(s_ecomInterface, &options, &outTransaction);
@@ -635,7 +656,7 @@ Dictionary IEOS::ecom_interface_copy_transaction_by_index(Ref<RefCounted> p_opti
 
 int IEOS::ecom_interface_get_entitlements_by_name_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString entitlement_name = VARIANT_TO_CHARSTRING(p_options->get("entitlement_name"));
 
@@ -650,7 +671,7 @@ int IEOS::ecom_interface_get_entitlements_by_name_count(Ref<RefCounted> p_option
 
 int IEOS::ecom_interface_get_entitlements_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_GetEntitlementsCountOptions options;
@@ -663,7 +684,7 @@ int IEOS::ecom_interface_get_entitlements_count(Ref<RefCounted> p_options) {
 
 int IEOS::ecom_interface_get_item_image_info_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -678,7 +699,7 @@ int IEOS::ecom_interface_get_item_image_info_count(Ref<RefCounted> p_options) {
 
 int IEOS::ecom_interface_get_item_release_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
 
@@ -693,7 +714,7 @@ int IEOS::ecom_interface_get_item_release_count(Ref<RefCounted> p_options) {
 
 int IEOS::ecom_interface_get_last_redeem_entitlements_result_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_GetLastRedeemEntitlementsResultCountOptions options;
@@ -707,7 +728,7 @@ int IEOS::ecom_interface_get_last_redeem_entitlements_result_count(Ref<RefCounte
 
 int IEOS::ecom_interface_get_last_redeemed_entitlements_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_GetLastRedeemedEntitlementsCountOptions options;
@@ -720,7 +741,7 @@ int IEOS::ecom_interface_get_last_redeemed_entitlements_count(Ref<RefCounted> p_
 
 int IEOS::ecom_interface_get_offer_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_GetOfferCountOptions options;
@@ -733,7 +754,7 @@ int IEOS::ecom_interface_get_offer_count(Ref<RefCounted> p_options) {
 
 int IEOS::ecom_interface_get_offer_image_info_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -748,7 +769,7 @@ int IEOS::ecom_interface_get_offer_image_info_count(Ref<RefCounted> p_options) {
 
 int IEOS::ecom_interface_get_offer_item_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
 
@@ -763,7 +784,7 @@ int IEOS::ecom_interface_get_offer_item_count(Ref<RefCounted> p_options) {
 
 int IEOS::ecom_interface_get_transaction_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, 0, "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Ecom_GetTransactionCountOptions options;
@@ -776,7 +797,7 @@ int IEOS::ecom_interface_get_transaction_count(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_entitlement_names = p_options->get("entitlement_names");
     int entitlement_names_count = p_entitlement_names.size();
@@ -801,7 +822,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["entitlement_token"] = EOSG_GET_STRING(data->EntitlementToken);
+        ret["entitlement_token"] = eosg_get_string(data->EntitlementToken);
         pending.request->complete(ret);
     });
 
@@ -810,7 +831,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_entitlements(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
     Array p_entitlement_names = p_options->get("entitlement_names");
@@ -848,7 +869,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_entitlements(Ref<RefCounted> p_optio
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_offers(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
 
@@ -876,7 +897,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_offers(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("catalog_namespace"));
     Array p_catalog_item_ids = p_options->get("catalog_item_ids");
@@ -909,7 +930,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options)
         Array item_ownership = Array();
         for (int i = 0; i < data->ItemOwnershipCount; i++) {
             Dictionary item_ownership_dict;
-            item_ownership_dict["id"] = EOSG_GET_STRING(data->ItemOwnership[i].Id);
+            item_ownership_dict["id"] = eosg_get_string(data->ItemOwnership[i].Id);
             item_ownership_dict["ownership_status"] = static_cast<int>(data->ItemOwnership[i].OwnershipStatus);
             item_ownership.append(item_ownership_dict);
         }
@@ -922,7 +943,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options)
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_sandbox_ids = p_options->get("sandbox_ids");
     int sandbox_ids_count = p_sandbox_ids.size();
@@ -951,11 +972,11 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCoun
         Array sandbox_id_item_ownerships = Array();
         for (int i = 0; i < data->SandboxIdItemOwnershipsCount; i++) {
             Dictionary sandbox_id_item_ownership_dict;
-            sandbox_id_item_ownership_dict["sandbox_id"] = EOSG_GET_STRING(data->SandboxIdItemOwnerships[i].SandboxId);
+            sandbox_id_item_ownership_dict["sandbox_id"] = eosg_get_string(data->SandboxIdItemOwnerships[i].SandboxId);
 
             Array owned_catalog_item_ids = Array();
             for (int j = 0; j < data->SandboxIdItemOwnerships[i].OwnedCatalogItemIdsCount; j++) {
-                owned_catalog_item_ids.append(EOSG_GET_STRING(data->SandboxIdItemOwnerships[i].OwnedCatalogItemIds[j]));
+                owned_catalog_item_ids.append(eosg_get_string(data->SandboxIdItemOwnerships[i].OwnedCatalogItemIds[j]));
             }
             sandbox_id_item_ownership_dict["owned_catalog_item_ids"] = owned_catalog_item_ids;
             sandbox_id_item_ownerships.append(sandbox_id_item_ownership_dict);
@@ -969,7 +990,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCoun
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("catalog_namespace"));
     Array p_catalog_item_ids = p_options->get("catalog_item_ids");
@@ -998,7 +1019,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_op
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["ownership_token"] = EOSG_GET_STRING(data->OwnershipToken);
+        ret["ownership_token"] = eosg_get_string(data->OwnershipToken);
         pending.request->complete(ret);
     });
 
@@ -1007,7 +1028,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_op
 
 Ref<EOSGRequest> IEOS::ecom_interface_redeem_entitlements(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_entitlement_ids = p_options->get("entitlement_ids");
     int entitlement_ids_count = p_entitlement_ids.size();

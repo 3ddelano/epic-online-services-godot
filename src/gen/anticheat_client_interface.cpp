@@ -5,7 +5,7 @@ using namespace godot;
 
 int IEOS::anticheat_client_interface_add_external_integrity_catalog(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     CharString path_to_bin_file = ProjectSettings::get_singleton()->globalize_path(String::utf8(VARIANT_TO_CHARSTRING(p_options->get("path_to_bin_file")).get_data())).utf8();
 
     EOS_AntiCheatClient_AddExternalIntegrityCatalogOptions options;
@@ -16,27 +16,27 @@ int IEOS::anticheat_client_interface_add_external_integrity_catalog(Ref<RefCount
     return static_cast<int>(EOS_AntiCheatClient_AddExternalIntegrityCatalog(s_antiCheatClientInterface, &options));
 }
 
-int IEOS::anticheat_client_interface_add_notify_client_integrity_violated(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::anticheat_client_interface_add_notify_client_integrity_violated(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_AddNotifyClientIntegrityViolatedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYCLIENTINTEGRITYVIOLATED_API_LATEST;
 
-    return static_cast<int>(EOS_AntiCheatClient_AddNotifyClientIntegrityViolated(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyClientIntegrityViolated(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo *data) {
         Dictionary ret;
         ret["violation_type"] = static_cast<int>(data->ViolationType);
-        ret["violation_message"] = EOSG_GET_STRING(data->ViolationMessage);
+        ret["violation_message"] = eosg_get_string(data->ViolationMessage);
         IEOS::get_singleton()->emit_signal("anticheat_client_interface_client_integrity_violated", ret);
     }));
 }
 
-int IEOS::anticheat_client_interface_add_notify_message_to_peer(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::anticheat_client_interface_add_notify_message_to_peer(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_AddNotifyMessageToPeerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYMESSAGETOPEER_API_LATEST;
 
-    return static_cast<int>(EOS_AntiCheatClient_AddNotifyMessageToPeer(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyMessageToPeer(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
         Dictionary ret;
         ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
 
@@ -50,13 +50,13 @@ int IEOS::anticheat_client_interface_add_notify_message_to_peer(Ref<RefCounted> 
     }));
 }
 
-int IEOS::anticheat_client_interface_add_notify_message_to_server(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::anticheat_client_interface_add_notify_message_to_server(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_AddNotifyMessageToServerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYMESSAGETOSERVER_API_LATEST;
 
-    return static_cast<int>(EOS_AntiCheatClient_AddNotifyMessageToServer(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatClient_OnMessageToServerCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyMessageToServer(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatClient_OnMessageToServerCallbackInfo *data) {
         Dictionary ret;
 
         PackedByteArray message_data_bytes;
@@ -69,29 +69,29 @@ int IEOS::anticheat_client_interface_add_notify_message_to_server(Ref<RefCounted
     }));
 }
 
-int IEOS::anticheat_client_interface_add_notify_peer_action_required(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::anticheat_client_interface_add_notify_peer_action_required(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_AddNotifyPeerActionRequiredOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYPEERACTIONREQUIRED_API_LATEST;
 
-    return static_cast<int>(EOS_AntiCheatClient_AddNotifyPeerActionRequired(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyPeerActionRequired(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
         Dictionary ret;
         ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
         ret["client_action"] = static_cast<int>(data->ClientAction);
         ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
-        ret["action_reason_details_string"] = EOSG_GET_STRING(data->ActionReasonDetailsString);
+        ret["action_reason_details_string"] = eosg_get_string(data->ActionReasonDetailsString);
         IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_action_required", ret);
     }));
 }
 
-int IEOS::anticheat_client_interface_add_notify_peer_auth_status_changed(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::anticheat_client_interface_add_notify_peer_auth_status_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_AddNotifyPeerAuthStatusChangedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYPEERAUTHSTATUSCHANGED_API_LATEST;
 
-    return static_cast<int>(EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
         Dictionary ret;
         ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
         ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
@@ -101,7 +101,7 @@ int IEOS::anticheat_client_interface_add_notify_peer_auth_status_changed(Ref<Ref
 
 int IEOS::anticheat_client_interface_begin_session(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_AntiCheatClient_BeginSessionOptions options;
@@ -114,7 +114,7 @@ int IEOS::anticheat_client_interface_begin_session(Ref<RefCounted> p_options) {
 }
 
 int IEOS::anticheat_client_interface_end_session(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_EndSessionOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_ENDSESSION_API_LATEST;
@@ -123,7 +123,7 @@ int IEOS::anticheat_client_interface_end_session(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, eosg_invalid_state_result(), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_GetModuleBuildIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_GETMODULEBUILDID_API_LATEST;
@@ -139,7 +139,7 @@ Dictionary IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> 
 
 Dictionary IEOS::anticheat_client_interface_get_persistent_setting(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, eosg_invalid_state_result(), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_GetPersistentSettingOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_GETPERSISTENTSETTING_API_LATEST;
@@ -165,11 +165,13 @@ Dictionary IEOS::anticheat_client_interface_get_persistent_setting(Ref<RefCounte
 
 Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, eosg_invalid_state_result(), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_GETPROTECTMESSAGEOUTPUTLENGTH_API_LATEST;
-    options.DataLengthBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("data_length_bytes")));
+    if (!eosg_int_to(p_options->get("data_length_bytes"), options.DataLengthBytes)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "GetProtectMessageOutputLengthOptions.data_length_bytes must be between 0 and 4294967295.");
+    }
 
     uint32_t outBufferSizeBytes = {};
     EOS_EResult res = EOS_AntiCheatClient_GetProtectMessageOutputLength(s_antiCheatClientInterface, &options, &outBufferSizeBytes);
@@ -181,7 +183,7 @@ Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Re
 }
 
 Dictionary IEOS::anticheat_client_interface_get_system_config(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, eosg_invalid_state_result(), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_GetSystemConfigOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_GETSYSTEMCONFIG_API_LATEST;
@@ -197,7 +199,7 @@ Dictionary IEOS::anticheat_client_interface_get_system_config(Ref<RefCounted> p_
 
 Dictionary IEOS::anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, eosg_invalid_state_result(), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_GetSystemRequirementStatusOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_GETSYSTEMREQUIREMENTSTATUS_API_LATEST;
@@ -211,13 +213,13 @@ Dictionary IEOS::anticheat_client_interface_get_system_requirement_status(Ref<Re
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
     ret["requirement_status"] = res == EOS_EResult::EOS_Success ? Variant(static_cast<int>(outRequirementStatus)) : Variant();
-    ret["reason"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outReason) : String();
+    ret["reason"] = res == EOS_EResult::EOS_Success ? eosg_get_string(outReason) : String();
     return ret;
 }
 
 Dictionary IEOS::anticheat_client_interface_protect_message(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, eosg_invalid_state_result(), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     PackedByteArray data = p_options->get("data");
 
     EOS_AntiCheatClient_ProtectMessageOptions options;
@@ -225,7 +227,9 @@ Dictionary IEOS::anticheat_client_interface_protect_message(Ref<RefCounted> p_op
     options.ApiVersion = EOS_ANTICHEATCLIENT_PROTECTMESSAGE_API_LATEST;
     options.Data = data.ptr();
     options.DataLengthBytes = static_cast<uint32_t>(data.size());
-    options.OutBufferSizeBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("out_buffer_size_bytes")));
+    if (!eosg_int_to(p_options->get("out_buffer_size_bytes"), options.OutBufferSizeBytes)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "ProtectMessageOptions.out_buffer_size_bytes must be between 0 and 4294967295.");
+    }
 
     PackedByteArray outBuffer;
     outBuffer.resize(options.OutBufferSizeBytes);
@@ -246,14 +250,19 @@ Dictionary IEOS::anticheat_client_interface_protect_message(Ref<RefCounted> p_op
 
 int IEOS::anticheat_client_interface_receive_message_from_peer(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     CharString peer_handle = VARIANT_TO_CHARSTRING(p_options->get("peer_handle"));
     PackedByteArray data = p_options->get("data");
+
+    void *peer_handle_handle = _anticheat_find_handle(anticheat_client_handles, peer_handle);
+    if (peer_handle_handle == nullptr && peer_handle.length() != 0) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "ReceiveMessageFromPeerOptions.peer_handle is not registered: call register_peer with it first.");
+    }
 
     EOS_AntiCheatClient_ReceiveMessageFromPeerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_RECEIVEMESSAGEFROMPEER_API_LATEST;
-    options.PeerHandle = _anticheat_id_to_handle(anticheat_client_handles, peer_handle);
+    options.PeerHandle = peer_handle_handle;
     options.Data = data.ptr();
     options.DataLengthBytes = static_cast<uint32_t>(data.size());
 
@@ -262,7 +271,7 @@ int IEOS::anticheat_client_interface_receive_message_from_peer(Ref<RefCounted> p
 
 int IEOS::anticheat_client_interface_receive_message_from_server(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     PackedByteArray data = p_options->get("data");
 
     EOS_AntiCheatClient_ReceiveMessageFromServerOptions options;
@@ -276,67 +285,82 @@ int IEOS::anticheat_client_interface_receive_message_from_server(Ref<RefCounted>
 
 int IEOS::anticheat_client_interface_register_peer(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     CharString peer_handle = VARIANT_TO_CHARSTRING(p_options->get("peer_handle"));
     CharString ip_address = VARIANT_TO_CHARSTRING(p_options->get("ip_address"));
     CharString peer_product_user_id = VARIANT_TO_CHARSTRING(p_options->get("peer_product_user_id"));
 
+    if (peer_handle.length() == 0) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "RegisterPeerOptions.peer_handle is empty.");
+    }
+    void *peer_handle_handle = _anticheat_handle_to_register(anticheat_client_handles, peer_handle);
+
     EOS_AntiCheatClient_RegisterPeerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_REGISTERPEER_API_LATEST;
-    options.PeerHandle = _anticheat_id_to_handle(anticheat_client_handles, peer_handle);
+    options.PeerHandle = peer_handle_handle;
     options.ClientType = static_cast<EOS_EAntiCheatCommonClientType>(static_cast<int>(p_options->get("client_type")));
     options.ClientPlatform = static_cast<EOS_EAntiCheatCommonClientPlatform>(static_cast<int>(p_options->get("client_platform")));
-    options.AuthenticationTimeout = static_cast<uint32_t>(static_cast<int>(p_options->get("authentication_timeout")));
+    if (!eosg_int_to(p_options->get("authentication_timeout"), options.AuthenticationTimeout)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "RegisterPeerOptions.authentication_timeout must be between 0 and 4294967295.");
+    }
     if (ip_address.length() != 0) {
         options.IpAddress = ip_address.get_data();
     }
     options.PeerProductUserId = eosg_string_to_product_user_id(peer_product_user_id.get_data());
 
-    return static_cast<int>(EOS_AntiCheatClient_RegisterPeer(s_antiCheatClientInterface, &options));
+    EOS_EResult res = EOS_AntiCheatClient_RegisterPeer(s_antiCheatClientInterface, &options);
+    if (res == EOS_EResult::EOS_Success) {
+        _anticheat_bind_handle(anticheat_client_handles, peer_handle, peer_handle_handle);
+    }
+    return static_cast<int>(res);
 }
 
-void IEOS::anticheat_client_interface_remove_notify_client_integrity_violated(int p_notification_id) {
-    ERR_FAIL_NULL(s_antiCheatClientInterface);
+void IEOS::anticheat_client_interface_remove_notify_client_integrity_violated(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_antiCheatClientInterface, "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_RemoveNotifyClientIntegrityViolated(s_antiCheatClientInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::anticheat_client_interface_remove_notify_message_to_peer(int p_notification_id) {
-    ERR_FAIL_NULL(s_antiCheatClientInterface);
+void IEOS::anticheat_client_interface_remove_notify_message_to_peer(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_antiCheatClientInterface, "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_RemoveNotifyMessageToPeer(s_antiCheatClientInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::anticheat_client_interface_remove_notify_message_to_server(int p_notification_id) {
-    ERR_FAIL_NULL(s_antiCheatClientInterface);
+void IEOS::anticheat_client_interface_remove_notify_message_to_server(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_antiCheatClientInterface, "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_RemoveNotifyMessageToServer(s_antiCheatClientInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::anticheat_client_interface_remove_notify_peer_action_required(int p_notification_id) {
-    ERR_FAIL_NULL(s_antiCheatClientInterface);
+void IEOS::anticheat_client_interface_remove_notify_peer_action_required(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_antiCheatClientInterface, "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_RemoveNotifyPeerActionRequired(s_antiCheatClientInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::anticheat_client_interface_remove_notify_peer_auth_status_changed(int p_notification_id) {
-    ERR_FAIL_NULL(s_antiCheatClientInterface);
+void IEOS::anticheat_client_interface_remove_notify_peer_auth_status_changed(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_antiCheatClientInterface, "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_RemoveNotifyPeerAuthStatusChanged(s_antiCheatClientInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 int IEOS::anticheat_client_interface_reserved02(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_Reserved02Options options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_RESERVED02_API_LATEST;
     options.Reserved1 = static_cast<int64_t>(p_options->get("reserved1"));
-    options.Reserved2 = static_cast<uint32_t>(static_cast<int>(p_options->get("reserved2")));
-    options.Reserved3 = static_cast<uint32_t>(static_cast<int>(p_options->get("reserved3")));
+    if (!eosg_int_to(p_options->get("reserved2"), options.Reserved2)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Reserved02Options.reserved2 must be between 0 and 4294967295.");
+    }
+    if (!eosg_int_to(p_options->get("reserved3"), options.Reserved3)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Reserved02Options.reserved3 must be between 0 and 4294967295.");
+    }
 
     return static_cast<int>(EOS_AntiCheatClient_Reserved02(s_antiCheatClientInterface, &options));
 }
 
 int IEOS::anticheat_client_interface_set_persistent_setting(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_SetPersistentSettingOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_SETPERSISTENTSETTING_API_LATEST;
@@ -361,7 +385,7 @@ int IEOS::anticheat_client_interface_set_persistent_setting(Ref<RefCounted> p_op
 
 Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, eosg_invalid_state_result(), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     PackedByteArray data = p_options->get("data");
 
     EOS_AntiCheatClient_UnprotectMessageOptions options;
@@ -369,7 +393,9 @@ Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_
     options.ApiVersion = EOS_ANTICHEATCLIENT_UNPROTECTMESSAGE_API_LATEST;
     options.Data = data.ptr();
     options.DataLengthBytes = static_cast<uint32_t>(data.size());
-    options.OutBufferSizeBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("out_buffer_size_bytes")));
+    if (!eosg_int_to(p_options->get("out_buffer_size_bytes"), options.OutBufferSizeBytes)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "UnprotectMessageOptions.out_buffer_size_bytes must be between 0 and 4294967295.");
+    }
 
     PackedByteArray outBuffer;
     outBuffer.resize(options.OutBufferSizeBytes);
@@ -390,13 +416,18 @@ Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_
 
 int IEOS::anticheat_client_interface_unregister_peer(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     CharString peer_handle = VARIANT_TO_CHARSTRING(p_options->get("peer_handle"));
+
+    void *peer_handle_handle = _anticheat_find_handle(anticheat_client_handles, peer_handle);
+    if (peer_handle_handle == nullptr && peer_handle.length() != 0) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "UnregisterPeerOptions.peer_handle is not registered: call register_peer with it first.");
+    }
 
     EOS_AntiCheatClient_UnregisterPeerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ANTICHEATCLIENT_UNREGISTERPEER_API_LATEST;
-    options.PeerHandle = _anticheat_id_to_handle(anticheat_client_handles, peer_handle);
+    options.PeerHandle = peer_handle_handle;
 
     EOS_EResult res = EOS_AntiCheatClient_UnregisterPeer(s_antiCheatClientInterface, &options);
     if (res == EOS_EResult::EOS_Success) {
