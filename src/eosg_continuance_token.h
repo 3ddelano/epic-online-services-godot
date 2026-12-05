@@ -40,7 +40,7 @@ public:
         EOS_EResult res = EOS_ContinuanceToken_ToString(m_internal, outBuffer.ptr(), &outBufferLength);
 
         if (res == EOS_EResult::EOS_Success) {
-            return String("ContinuanceToken[") + String(outBuffer.ptr()) + String("]");
+            return String("ContinuanceToken[") + String::utf8(outBuffer.ptr()) + String("]");
         }
 
         return "ContinuanceToken[to_string failed]";

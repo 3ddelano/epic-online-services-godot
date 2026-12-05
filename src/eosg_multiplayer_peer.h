@@ -132,7 +132,7 @@ private:
         }
 
         String get_name() const {
-            return socket.SocketName;
+            return String::utf8(socket.SocketName);
         }
 
         void push_packet(EOSGPacket packet) {
