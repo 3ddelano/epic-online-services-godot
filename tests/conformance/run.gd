@@ -169,8 +169,11 @@ func _problem(expected: Dictionary, result, eos: GDScript) -> String:
 				return "expected an empty %s, got %s" % [want, var_to_str(result)]
 		"request":
 			var code = eos.Result[want]
-			if not result is EOSGRequest or not result.is_done() or result.get_result().get("result_code") != code:
-				return "expected an EOSGRequest completed with %s, got %s" % [want, var_to_str(result)]
+			if not result is EOSGRequest or not result.is_done():
+				return "expected an EOSGRequest completed with {result_code = %s}, got %s" % [want, var_to_str(result)]
+			var completed: Dictionary = result.get_result()
+			if completed.size() != 1 or completed.get("result_code") != code:
+				return "expected an EOSGRequest completed with {result_code = %s}, got %s" % [want, var_to_str(completed)]
 		"void":
 			if result != null:
 				return "expected null, got %s" % var_to_str(result)

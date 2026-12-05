@@ -8,6 +8,8 @@ GDScript: `EOS.PlayerDataStorage`. C#: `EOSG.PlayerDataStorage`. Generated from 
 
 High-level API: [HStorage](../heos/hstorage.md). Classes: [EOSGFileTransferRequest](./eosgfiletransferrequest.md). Guide: [Cloud saves](../topics/cloud-saves.md).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Functions
 
 ### copy_all_file_metadata

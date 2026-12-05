@@ -97,7 +97,7 @@ Each guide lists the results of its own calls under **When a call fails**.
 
 ## Low-level calls
 
-The `EOS.*` calls of the [low-level API](../api-reference.md) don't emit `operation_failed` or set `last_result`. They return an `EOS.Result`, a Dictionary with a `result_code`, or an `EOSGRequest` whose `completed` signal gives that Dictionary. `EOS.is_success()` and `EOS.result_str()` take either:
+The `EOS.*` calls of the [low-level API](../api-reference.md) don't emit `operation_failed` or set `last_result`. They return an `EOS.Result`, a Dictionary with a `result_code`, or an `EOSGRequest` whose `completed` signal gives that Dictionary. On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only on success, unless the reference says a key is set on failure. `EOS.is_success()` and `EOS.result_str()` take either:
 
 ```gdscript
 func query_ownership(catalog_item_id: String) -> void:

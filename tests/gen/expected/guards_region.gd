@@ -137,6 +137,7 @@ class Guards:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Guards.GuardPassSetTagsOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class GuardsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-guards-add-notify-message-to-client]EOS_Guards_AddNotifyMessageToClient[/url].
 		## Emits [signal IEOS.anticheat_server_interface_message_to_client] on each event until the returned id is passed to [method remove_notify_message_to_client].

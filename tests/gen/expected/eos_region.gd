@@ -225,6 +225,7 @@ class Widgets:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsSetLabelOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class WidgetsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-sound-before-play]EOS_Widgets_AddNotifySoundBeforePlay[/url].
 		## Emits [signal IEOS.widgets_interface_sound_before_play] on each event until the returned id is passed to [method remove_notify_sound_before_play].

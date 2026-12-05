@@ -8,6 +8,8 @@ GDScript: `EOS.KWS`. C#: `EOSG.Kws`. Generated from `scripts/gen/specs`. Each en
 
 Guide: [Other interfaces](../topics/low-level-features.md#other-interfaces).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### KWSPermissionStatus

@@ -8,6 +8,8 @@ GDScript: `EOS.Widgets`. C#: `EOSG.Widgets`. Generated from `scripts/gen/specs`.
 
 High-level API: [HWidgets](../heos/hwidgets.md). Classes: [EOS](./eos.md), [EOSGWidgetPeer](./eosgwidgetpeer.md), [EOSGRuntime](./eosgruntime.md). Guide: [Widgets](../topics/widgets.md), [Advanced use](../topics/widgets.md#advanced-use).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### WidgetShape

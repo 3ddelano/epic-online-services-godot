@@ -8,6 +8,8 @@ GDScript: `EOS.Reports`. C#: `EOSG.Reports`. Generated from `scripts/gen/specs`.
 
 Guide: [Reports and sanctions](../topics/low-level-features.md#reports-and-sanctions).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### PlayerReportsCategory

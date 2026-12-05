@@ -213,6 +213,15 @@ def _keys(rows):
     return ", ".join(f"[code]{key}[/code]: {kind}" for key, kind in rows)
 
 
+def failure_doc(code, success):
+    return (f"On failure only {code('result_code')} is set reliably: the other keys can be missing or null, or hold what the request sent, "
+            f"so read them only when it is {success}, unless their description says they are set on failure.")
+
+
+def returns_results(functions):
+    return any(function_kinds.of(f).result_dict or function_kinds.of(f).request for f in functions)
+
+
 def result_doc(function):
     rows = result_rows(function)
     lead = function_kinds.of(function).result_lead
@@ -297,6 +306,8 @@ def render(iface):
             lines += [*_options_class(iface, function), ""]
     for handle, function in sorted(((h, f) for h in iface.handles for f in h.functions if f.args is None), key=lambda p: p[1].options_class):
         lines += [*_options_class(iface, function, handle), ""]
+    if returns_results(iface.functions):
+        lines.append(f"\t## {failure_doc(lambda text: f'[code]{text}[/code]', '[constant EOS.Success]')}")
     lines.append(f"\tclass {iface.gd_interface_class}:")
     bodies = [(f.short_name, _interface_function(iface, f)) for f in iface.functions]
     bodies += [(name, _indent(body)) for name, body in iface.manual_functions]
