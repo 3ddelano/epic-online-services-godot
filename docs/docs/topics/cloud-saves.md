@@ -28,6 +28,8 @@ A failed call returns `false`, `null`, an empty array or empty bytes, `HStorage.
 
 A missing file is not a failure the game needs to hear about: the first time a player runs the game there is no save yet. `load_async()`, `load_bytes_async()` and `get_file_async()` on a missing file return `null` (empty bytes for `load_bytes_async()`) with `HStorage.last_result` set to `EOS.Result.NotFound`, but do not emit `HPlatform.operation_failed` and only log at debug level.
 
+After a check or load of a missing file, EOS keeps an empty entry for that name in its file list (no MD5 hash, size 0, last modified time -1). `list_async()` leaves these out, so it returns only stored files. If you call `PlayerDataStorageInterface.query_file_list()` and `copy_all_file_metadata()` of the low-level API yourself, skip entries with an empty `md5_hash`.
+
 ## Reference
 
 - [HStorage](../heos/hstorage.md) and [HStorageFile](../heos/hstoragefile.md)

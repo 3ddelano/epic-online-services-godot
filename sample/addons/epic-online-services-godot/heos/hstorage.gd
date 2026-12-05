@@ -108,7 +108,8 @@ func exists_async(file_name: String) -> bool:
 	return HUtil._report_result(self, "HStorage.exists_async", result, true)
 
 
-## Returns the local player's cloud files. The array is empty on failure; [member last_result] tells a failure from no files. A file whose details can't be read is skipped and logged
+## Returns the local player's cloud files. The array is empty on failure; [member last_result] tells a failure from no files. A file whose details can't be read is skipped and logged.[br]
+## Only stored files are listed. EOS keeps an empty entry for each missing file that [method exists_async], [method get_file_async], [method load_async] or [method load_bytes_async] asked for, and those are left out
 func list_async() -> Array[HStorageFile]:
 	var operation := "HStorage.list_async"
 	var files: Array[HStorageFile] = []
@@ -117,9 +118,7 @@ func list_async() -> Array[HStorageFile]:
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(EOS.PlayerDataStorage.QueryFileListOptions.new()).completed
 	if not HUtil._report_result(self, operation, ret.result_code, true):
 		return files
-	for metadata: Dictionary in EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_all_file_metadata(EOS.PlayerDataStorage.CopyAllFileMetadataOptions.new()):
-		files.append(HStorageFile.from_metadata(metadata))
-	return files
+	return _stored_files(EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_all_file_metadata(EOS.PlayerDataStorage.CopyAllFileMetadataOptions.new()))
 
 
 ## Copies the local player's cloud file [param source_file_name] to [param destination_file_name], replacing it if it exists. Returns [code]true[/code] when it worked
@@ -205,6 +204,16 @@ func _receive_async(request: EOSGFileTransferRequest) -> Dictionary:
 		for chunk: PackedByteArray in chunks:
 			bytes.append_array(chunk)
 	return {result_code = ret.result_code, bytes = bytes}
+
+
+func _stored_files(all_metadata: Array[Dictionary]) -> Array[HStorageFile]:
+	var files: Array[HStorageFile] = []
+	for metadata: Dictionary in all_metadata:
+		if metadata.get("md5_hash", "") == "":
+			_log.verbose("Skipping %s: EOS has no stored file by that name" % metadata.get("filename", ""))
+			continue
+		files.append(HStorageFile.from_metadata(metadata))
+	return files
 
 
 func _query_file_async(file_name: String) -> EOS.Result:
