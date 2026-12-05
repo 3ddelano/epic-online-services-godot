@@ -11,7 +11,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts" / "gen"))
 
+import cpp
 import cs_doc
+import function_kinds
 import gdscript
 import kinds
 import model
@@ -147,7 +149,7 @@ class NativeCodeTest(unittest.TestCase):
         field = types.SimpleNamespace(name="count", field="Count", type="uint32", enum=None)
         element = types.SimpleNamespace(c_type="EOS_Widgets_Entry", api_version="EOS_WIDGETS_ENTRY_API_LATEST", fields=(field,))
         option = types.SimpleNamespace(name="entries", item="entry", shape=None, element=element, parallel=None)
-        function = types.SimpleNamespace(options_class="SetEntriesOptions", kind="result", return_kind="result")
+        function = types.SimpleNamespace(options_class="SetEntriesOptions", kind="result", unwrap=False)
         lines = [line.strip() for line in kinds.StructArray().setup(None, option, function)]
         loop = lines.index("for (int i = 0; i < entries_count; i++) {")
         self.assertEqual(lines[loop + 1], "memset(&entries[i], 0, sizeof(entries[i]));")
@@ -155,7 +157,7 @@ class NativeCodeTest(unittest.TestCase):
 
     def _anticheat_setup(self, eos_function):
         option = types.SimpleNamespace(name="client_handle", field="ClientHandle", type="anticheat_handle")
-        function = types.SimpleNamespace(options_class="SomeOptions", kind="result", return_kind="result", eos_function=eos_function)
+        function = types.SimpleNamespace(options_class="SomeOptions", kind="result", unwrap=False, eos_function=eos_function)
         ctx = types.SimpleNamespace(anticheat_handles="anticheat_server_handles")
         return [line.strip() for line in kinds.AntiCheatHandle().setup(ctx, option, function)]
 
@@ -244,12 +246,12 @@ class OptionArrayTest(unittest.TestCase):
 class AntiCheatCallbackTest(unittest.TestCase):
     def test_client_peer_handles_map_the_local_peer_to_self(self):
         field = model.CallbackField("ClientHandle", "anticheat_handle", "client_handle", handle_map="anticheat_client_handles")
-        self.assertEqual(render_cpp._callback_lines(field),
+        self.assertEqual(cpp._callback_lines(field),
                          ['ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);'])
 
     def test_server_client_handles_use_their_own_map(self):
         field = model.CallbackField("ClientHandle", "anticheat_handle", "client_handle", handle_map="anticheat_server_handles")
-        self.assertEqual(render_cpp._callback_lines(field), [
+        self.assertEqual(cpp._callback_lines(field), [
             'ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);'])
 
 
@@ -977,7 +979,7 @@ class NamingTest(unittest.TestCase):
         removes = [model.Function("RemoveNotifyAchievementsUnlocked", "remove_notify", "", "", "remove_notify_achievements_unlocked", "", (), (), None, None)]
         add = model.Function("AddNotifyAchievementsUnlockedV2", "notify", "", "", "add_notify_achievements_unlocked_v2", "", (), (), None, None)
         iface = type("Iface", (), {"functions": [*removes, add]})
-        self.assertEqual(render_gd.remove_notify(iface, add), "remove_notify_achievements_unlocked")
+        self.assertEqual(function_kinds.remove_notify(iface, add), "remove_notify_achievements_unlocked")
 
     def test_csharp_names_write_long_acronyms_as_words(self):
         cases = {"JoinRTCRoomOptions": "JoinRtcRoomOptions", "GetNATTypeOptions": "GetNatTypeOptions", "KWS": "Kws", "RTCAdmin": "RtcAdmin",
