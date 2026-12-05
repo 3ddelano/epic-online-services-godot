@@ -20,9 +20,21 @@ def slug(text):
 class Links:
     def __init__(self):
         self.targets = {}
+        self.constants = {}
+        self.qualified = {}
 
     def add(self, symbol, path, anchor=None):
         self.targets.setdefault(symbol, (path, anchor))
+
+    def add_constant(self, owner, name, path, anchor=None, enum=None):
+        symbol = f"{owner}.{name}"
+        self.add(symbol, path, anchor)
+        self.constants.setdefault(symbol, []).append(enum)
+        if enum:
+            self.qualified[f"{owner}.{enum}.{name}"] = symbol
+
+    def constant_owners(self, symbol):
+        return self.constants.get(symbol, [])
 
     def get(self, symbol):
         return self.targets.get(symbol)

@@ -123,7 +123,7 @@ public sealed partial class HSession : HObject
     public IReadOnlyList<string> RegisteredPlayers => Heos.List(Native.Get("registered_players"), e => e.AsString());
 
     /// <summary>
-    /// The session attributes, each a <c>Dictionary</c> with <c>key</c>, <c>value</c> and <c>advertisement_type</c> (<c>EOS.Sessions.SessionAttributeAdvertisementType</c>)
+    /// The session attributes, each a <c>Dictionary</c> with <c>key</c>, <c>value</c> and <c>advertisement_type</c> (<see cref="EOSG.Sessions.SessionAttributeAdvertisementType"/>)
     /// </summary>
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
 

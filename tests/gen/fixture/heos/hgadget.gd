@@ -31,7 +31,7 @@ func _init(p_label: String) -> void:
 	label = p_label
 
 
-## Spins it, see [constant HWidgets.Kind.FANCY] and [constant HWidgets.MAX_SIZE]
+## Spins it, see [constant HWidgets.FANCY] and [constant HWidgets.MAX_SIZE]
 func spin(times: int = 1) -> bool:
 	return times > 0
 

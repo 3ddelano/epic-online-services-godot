@@ -93,7 +93,7 @@ var enet_port: int = DEFAULT_ENET_PORT
 ## The EOS P2P socket name, from the [code]eosg/multiplayer/eos_socket_name[/code] Project Setting. Every player must use the same one.
 var eos_socket_name: String = DEFAULT_EOS_SOCKET_NAME
 
-## Seconds [method join_async] waits for the host to answer before it fails with [constant EOS.Result.TimedOut]. On EOS it first waits at most as long for a host that lost its connection to its lobby (for example while its app was in the background) to reconnect, and fails with [constant EOS.Result.NoConnection] when it is not back in time.
+## Seconds [method join_async] waits for the host to answer before it fails with [constant EOS.TimedOut]. On EOS it first waits at most as long for a host that lost its connection to its lobby (for example while its app was in the background) to reconnect, and fails with [constant EOS.NoConnection] when it is not back in time.
 var join_timeout: float = 10.0
 
 ## EOS only: the most lobbies [method quick_join_async] tries to join before it hosts, so lobbies left behind by a host that crashed or lost its connection don't block it.
@@ -111,7 +111,7 @@ var display_name: String = ""
 ## Read-only. The EOS lobby of the current game, or [code]null[/code] on ENet or when no game is running.
 var lobby: HLobby
 
-## Read-only. The result of the last public call, [constant EOS.Result.Success] when it worked. Failures are also reported through [signal HPlatform.operation_failed]. On ENet, [constant EOS.Result.NoConnection] means the port was busy or the host could not be reached. On EOS, [constant EOS.Result.NoConnection] from [method join_async] means the host lost its connection to its lobby and was not back within [member join_timeout] seconds, so joining again a bit later can work, and [constant EOS.Result.InvalidUser] means no user is logged in.
+## Read-only. The result of the last public call, [constant EOS.Success] when it worked. Failures are also reported through [signal HPlatform.operation_failed]. On ENet, [constant EOS.NoConnection] means the port was busy or the host could not be reached. On EOS, [constant EOS.NoConnection] from [method join_async] means the host lost its connection to its lobby and was not back within [member join_timeout] seconds, so joining again a bit later can work, and [constant EOS.InvalidUser] means no user is logged in.
 var last_result: EOS.Result = EOS.Result.Success
 
 #endregion
@@ -173,7 +173,7 @@ func host_async(settings: Dictionary = {}) -> bool:
 
 ## Join a hosted game.[br]
 ## On ENet [param target] is an address [String], optionally with a port ([code]"192.168.1.5:7777"[/code]); empty or [code]null[/code] joins [code]127.0.0.1[/code] on [member enet_port].[br]
-## On EOS [param target] is an [HLobby] (e.g. from [method HLobbies.search_by_bucket_id_async]) or a lobby id [String]. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most [member join_timeout] seconds for the owner to reconnect, and fails with [constant EOS.Result.NoConnection] when it is not back in time.[br]
+## On EOS [param target] is an [HLobby] (e.g. from [method HLobbies.search_by_bucket_id_async]) or a lobby id [String]. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most [member join_timeout] seconds for the owner to reconnect, and fails with [constant EOS.NoConnection] when it is not back in time.[br]
 ## Returns [code]true[/code] and emits [signal joined] when connected, otherwise emits [signal join_failed].
 func join_async(target: Variant = null) -> bool:
 	var operation: String = "HMultiplayer.join_async"
@@ -201,10 +201,10 @@ func quick_join_async(settings: Dictionary = {}) -> bool:
 	return success
 
 
-## Leave the game. Closes the connection and emits [signal ended] with [constant EndReason.LEFT], then destroys the host's lobby or leaves a client's.[br]
+## Leave the game. Closes the connection and emits [signal ended] with [constant LEFT], then destroys the host's lobby or leaves a client's.[br]
 ## It is also called when the game window is closed ([constant Node.NOTIFICATION_WM_CLOSE_REQUEST]) while [member SceneTree.auto_accept_quit] is [code]true[/code]: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.[br]
-## Called while [method host_async], [method join_async] or [method quick_join_async] runs, it cancels that call, which returns [code]false[/code] with [constant EOS.Result.Canceled] in [member last_result] (and emits [signal join_failed] for a join), and [signal ended] is not emitted.[br]
-## On EOS, [method HAuth.logout_async] leaves the game the same way before it logs out, and when the SDK logs the user out the game ends with [constant EndReason.DISCONNECTED]. Either way it can host or join again after the next login.[br]
+## Called while [method host_async], [method join_async] or [method quick_join_async] runs, it cancels that call, which returns [code]false[/code] with [constant EOS.Canceled] in [member last_result] (and emits [signal join_failed] for a join), and [signal ended] is not emitted.[br]
+## On EOS, [method HAuth.logout_async] leaves the game the same way before it logs out, and when the SDK logs the user out the game ends with [constant DISCONNECTED]. Either way it can host or join again after the next login.[br]
 ## Returns [code]true[/code] when there was a game or call to stop and its lobby call (if any) worked.
 func leave_async() -> bool:
 	var operation: String = "HMultiplayer.leave_async"

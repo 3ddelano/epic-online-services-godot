@@ -120,7 +120,7 @@ var auth_login_scope_flags: int = EOS.Auth.AuthScopeFlags.BasicProfile | EOS.Aut
 ## Flags from [enum EOS.Auth.LoginFlags]
 var auth_login_flags: int = EOS.Auth.LoginFlags.None
 
-## How [method login_auto_async] logs in when no Epic login is stored: [constant AutoLoginMode.EPIC_ACCOUNT] on desktop, [constant AutoLoginMode.EPIC_ACCOUNT_IF_STORED] on mobile
+## How [method login_auto_async] logs in when no Epic login is stored: [constant EPIC_ACCOUNT] on desktop, [constant EPIC_ACCOUNT_IF_STORED] on mobile
 var auto_login_mode: AutoLoginMode = AutoLoginMode.EPIC_ACCOUNT_IF_STORED if OS.has_feature("mobile") else AutoLoginMode.EPIC_ACCOUNT
 
 #endregion

@@ -71,11 +71,21 @@ MANUAL_OPTIONS = {"EOS.Platform.InitializeOptions": "Platform.InitializeOptions"
 TYPED_ELEMENTS = {"String": "String", "int": "Int", "float": "Float", "bool": "Bool", "Dictionary": "Dictionary"}
 
 
+def _enum_values(types, owner, cs_owner, enums):
+    found = {}
+    for name, members in enums.items():
+        for member, _ in members:
+            found.setdefault(f"{owner}.{member}", []).append(f"{cs_owner}{dotnet(name)}.{dotnet(member)}")
+    types.update({symbol: ("value", cs[0]) for symbol, cs in found.items() if len(cs) == 1 and symbol not in types})
+
+
 def eos_types(ifaces, top_enums):
     types = {f"EOS.{name}": ("enum", dotnet(name)) for name in top_enums}
+    _enum_values(types, "EOS", "", top_enums)
     for iface in ifaces:
-        enums = [e.name for e in iface.enums if not e.shared] + list(render_cs.manual_enums(iface))
+        enums = {e.name: e.members for e in iface.enums if not e.shared} | render_cs.manual_enums(iface)
         types.update({f"EOS.{iface.name}.{name}": ("enum", f"{class_name(iface)}.{dotnet(name)}") for name in enums})
+        _enum_values(types, f"EOS.{iface.name}", f"{class_name(iface)}.", enums)
         functions = [*iface.functions, *(f for h in iface.handles for f in h.functions)]
         classes = [f.options_class for f in functions if f.args is None and f.kind != "remove_notify"]
         classes += [name for name, _ in iface.struct_classes]
@@ -135,7 +145,7 @@ class Names:
             cs = self.enum_names(enum_page)[name]
             cs = cs if enum_page is page else f"{enum_page.name}.{cs}"
             return Type(cs, f"({cs}){{}}.AsInt64()", "(long){}", enum=cs)
-        if gd in self.eos:
+        if self.eos.get(gd, ("value",))[0] != "value":
             kind, cs = self.eos[gd]
             cs = f"EOSG.{cs}"
             if kind == "enum":
@@ -272,6 +282,9 @@ class Page:
         self.enums = names.enum_names(page)
         self.seen = {}
         self.cs_names = {(DOC_KINDS[m.kind], m.name): self.enums[m.name] if m.kind == "enum" else member_name(m.name) for m in self.members}
+        for enum in (m for m in self.members if m.kind == "enum"):
+            for value in enum.values:
+                self.cs_names.setdefault(("constant", value.name), f"{self.enums[enum.name]}.{member_name(value.name)}")
         self.others = {}
 
     def _resolver(self, params=()):
@@ -286,6 +299,9 @@ class Page:
             if target is not None and (kind, name) in target.cs_names:
                 cs = target.cs_names[(kind, name)]
                 return cs_doc.see(cs if target is self else f"{target.page.name}.{cs}")
+            eos_kind, cs = self.names.eos.get(ref, (None, None))
+            if (kind, eos_kind) in (("constant", "value"), ("enum", "enum")):
+                return cs_doc.see(f"EOSG.{cs}")
             return cs_doc.code(f"{ref}()" if kind == "method" else ref)
         return resolve
 

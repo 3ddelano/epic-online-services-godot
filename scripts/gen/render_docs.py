@@ -71,9 +71,9 @@ def add_links(links, iface):
         if not enum.shared:
             links.add(f"{prefix}.{enum.name}", path, slug(enum.name))
             for member, _ in enum.members:
-                links.add(f"{prefix}.{enum.name}.{member}", path, slug(enum.name))
+                links.add_constant(prefix, member, path, slug(enum.name), enum.name)
     for constant in iface.constants:
-        links.add(f"{prefix}.{constant.name}", path, "constants")
+        links.add_constant(prefix, constant.name, path, "constants")
     for function in iface.functions:
         links.add(f"{prefix}.{iface.gd_interface_class}.{function.short_name}", path, function.short_name)
         if function.args is None and function.kind != "remove_notify":
@@ -96,7 +96,7 @@ def add_shared_links(links, shared):
     for enum in shared.enums:
         links.add(f"EOS.{enum.name}", SHARED_PATH, slug(enum.name))
         for member, _ in enum.members:
-            links.add(f"EOS.{enum.name}.{member}", SHARED_PATH, slug(enum.name))
+            links.add_constant("EOS", member, SHARED_PATH, slug(enum.name), enum.name)
 
 
 class _Types:

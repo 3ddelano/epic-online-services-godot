@@ -23,7 +23,7 @@ public static partial class HP2P
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
     /// <summary>
-    /// Returns the current user's NAT type, or <c>EOS.P2P.NATType.Unknown</c> on failure
+    /// Returns the current user's <see cref="EOSG.P2P.NatType"/>, or its <c>Unknown</c> value on failure
     /// </summary>
     public static async Task<EOSG.P2P.NatType> GetNatTypeAsync() => (EOSG.P2P.NatType)(await Heos.Await(Node, Node.Call("get_nat_type_async"))).AsInt64();
 

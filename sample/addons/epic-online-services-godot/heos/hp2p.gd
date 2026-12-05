@@ -23,7 +23,7 @@ var _log := HLog.logger("HP2P")
 #region Public methods
 
 
-## Returns the current user's NAT type, or [constant EOS.P2P.NATType.Unknown] on failure
+## Returns the current user's [enum EOS.P2P.NATType], or its [code]Unknown[/code] value on failure
 func get_nat_type_async() -> EOS.P2P.NATType:
 	if not HUtil._check_ready(self, "HP2P.get_nat_type_async", HUtil._NEEDS_PLATFORM):
 		return EOS.P2P.NATType.Unknown

@@ -60,7 +60,7 @@ class Script:
     def has(self, kind, name):
         if kind == "constant":
             enums = self.public("enum")
-            values = {v.name for e in enums for v in e.values} | {f"{e.name}.{v.name}" for e in enums for v in e.values}
+            values = {v.name for e in enums for v in e.values}
             return name in values or any(m.name == name for m in self.public("const"))
         kind = {"method": "func", "member": "var"}.get(kind, kind)
         return any(m.name == name for m in self.public(kind))

@@ -43,7 +43,7 @@ public sealed partial class HLobbyMember : HObject
     public string DisplayName => Native.Get("display_name").AsString();
 
     /// <summary>
-    /// <c>Array</c> of <c>Dictionary</c> having {"key": String, "value": Variant, "visibility": <c>EOS.Lobby.LobbyAttributeVisibility</c> }
+    /// <c>Array</c> of <c>Dictionary</c> having {"key": String, "value": Variant, "visibility": <see cref="EOSG.Lobby.LobbyAttributeVisibility"/> }
     /// </summary>
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
 

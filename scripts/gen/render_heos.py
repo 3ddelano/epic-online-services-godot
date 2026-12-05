@@ -101,14 +101,46 @@ def _global(ctx, text, ref):
     return _code(text)
 
 
+def _constant_owners(script, name):
+    enums = [e.name for e in script.public("enum") if any(v.name == name for v in e.values)]
+    return enums + [None for m in script.public("const") if m.name == name]
+
+
 def _constant_anchor(script, ref):
-    if "." in ref:
-        return ref.split(".")[0]
-    return next((e.name for e in script.public("enum") if any(v.name == ref for v in e.values)), ref)
+    return next((e for e in _constant_owners(script, ref) if e), ref)
+
+
+def _check_constant(ctx, ref):
+    owner, _, value = ref.rpartition(".")
+    page = ctx.pages.get(owner) if owner else ctx.page
+    enum_owner, _, enum = owner.rpartition(".")
+    enum_page = ctx.pages.get(enum_owner) if enum_owner else ctx.page
+    short = None
+    if owner and enum_page and enum in _constant_owners(enum_page.script, value):
+        short = f"{enum_owner}.{value}" if enum_owner else value
+    elif ctx.links and ref in ctx.links.qualified:
+        short = ctx.links.qualified[ref]
+    elif ctx.links and f"{ctx.page.name}.{ref}" in ctx.links.qualified:
+        short = ctx.links.qualified[f"{ctx.page.name}.{ref}"].removeprefix(f"{ctx.page.name}.")
+    if short:
+        ctx.fail(f"[constant {ref}] names its enum, which Godot's editor help does not resolve: write [constant {short}]")
+    owners = _constant_owners(page.script, value) if page else []
+    if not owners and ctx.links:
+        owners = ctx.links.constant_owners(ref if owner else f"{ctx.page.name}.{ref}")
+    prefix = f"{owner}." if owner else ""
+    if len(owners) > 1:
+        where = ", ".join(sorted(f"enum {e}" if e else "a constant" for e in owners))
+        example = next((f" of [enum {prefix}{e}]" for e in owners if e), "")
+        ctx.fail(f"[constant {ref}] is ambiguous in Godot's editor help, {owner or ctx.page.name} has a {value} in {where}: "
+                 f"reword it, for example [code]{value}[/code]{example}")
+    scripted = page is None or page.file
+    return f"{prefix}{owners[0]}.{value}" if scripted and owners and owners[0] else ref
 
 
 def _reference(ctx, kind, ref):
     shown = f"{ref}()" if kind == "method" else ref
+    if kind == "constant":
+        shown = _check_constant(ctx, ref)
     if kind == "param":
         if ref not in ctx.params:
             ctx.fail(f"[param {ref}] is not a parameter here")

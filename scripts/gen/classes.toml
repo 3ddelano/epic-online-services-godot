@@ -36,7 +36,7 @@ if not EOS.is_success(result):
 is_done = "Whether [signal completed] was emitted. Stays [code]false[/code] while the SDK reports progress with [signal progressed]."
 get_result = "The Dictionary [signal completed] was emitted with, or an empty Dictionary while the request is not done."
 completed = "Emitted once, when the SDK finished the call, with the result Dictionary. [param result] always has a [code]result_code[/code] ([enum EOS.Result])."
-progressed = "Emitted when the SDK calls back with a result that doesn't end the operation, such as [constant EOS.Result.OperationWillRetry]. The request keeps waiting for [signal completed]."
+progressed = "Emitted when the SDK calls back with a result that doesn't end the operation, such as [constant EOS.OperationWillRetry]. The request keeps waiting for [signal completed]."
 
 [EOSGFileTransferRequest]
 source = "src/eosg_file_transfer_request.h"
@@ -48,8 +48,8 @@ A file read or write in progress, an [EOSGRequest] with the progress of the tran
 [method EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file] and [method EOS.PlayerDataStorage.PlayerDataStorageInterface.write_file] return it as an [code]EOSGPlayerDataStorageFileTransferRequest[/code], and [method EOS.TitleStorage.TitleStorageInterface.read_file] as an [code]EOSGTitleStorageFileTransferRequest[/code]. Both have the members on this page. Await [signal EOSGRequest.completed] for the result; each binding lists the keys of its signals. [HStorage] does all of this for you."""
 
 [EOSGFileTransferRequest.members]
-cancel_request = "Cancels the transfer and returns an [enum EOS.Result]. The request then completes with [constant EOS.Result.Canceled]."
-get_file_request_state = "The transfer's state as an [enum EOS.Result]: an in-progress code while it runs, such as [constant EOS.Result.PlayerDataStorageRequestInProgress] for Player Data Storage, then how it ended."
+cancel_request = "Cancels the transfer and returns an [enum EOS.Result]. The request then completes with [constant EOS.Canceled]."
+get_file_request_state = "The transfer's state as an [enum EOS.Result]: an in-progress code while it runs, such as [constant EOS.PlayerDataStorageRequestInProgress] for Player Data Storage, then how it ended."
 get_filename = "Returns a Dictionary with [code]result_code[/code] ([enum EOS.Result]) and [code]filename[/code] (String), the name of the file being transferred."
 read_file_data = "Emitted for each chunk of a file being read. [param data] holds the chunk in [code]data_chunk[/code] (PackedByteArray) and [code]is_last_chunk[/code] (bool)."
 write_file_data = "Emitted each time the SDK takes the next chunk of a file being written. The data itself comes from the write call's Options."
@@ -61,7 +61,7 @@ csharp = "EOSG.ContinuanceToken"
 description = """
 A token that finishes a login whose external credentials have no account yet.
 
-[method EOS.Connect.ConnectInterface.login] completes with [constant EOS.Result.InvalidUser] and a [code]continuance_token[/code] when the credentials have no product user. Pass the token as [code]continuance_token[/code] to [method EOS.Connect.ConnectInterface.create_user] or [method EOS.Connect.ConnectInterface.link_account]. In the same way, [method EOS.Auth.AuthInterface.login] with an external account that has no Epic account returns one for [method EOS.Auth.AuthInterface.link_account]. It has no methods, and it is only valid with the platform it came from. [HAuth] handles this for you."""
+[method EOS.Connect.ConnectInterface.login] completes with [constant EOS.InvalidUser] and a [code]continuance_token[/code] when the credentials have no product user. Pass the token as [code]continuance_token[/code] to [method EOS.Connect.ConnectInterface.create_user] or [method EOS.Connect.ConnectInterface.link_account]. In the same way, [method EOS.Auth.AuthInterface.login] with an external account that has no Epic account returns one for [method EOS.Auth.AuthInterface.link_account]. It has no methods, and it is only valid with the platform it came from. [HAuth] handles this for you."""
 
 [EOSGMultiplayerPeer]
 source = "src/eosg_multiplayer_peer.h"
