@@ -4,7 +4,7 @@ title: RTC
 
 # RTC
 
-GDScript: `EOS.RTC`. C#: `EOSG.RTC`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+GDScript: `EOS.RTC`. C#: `EOSG.Rtc`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
 ## Enums
 
@@ -37,7 +37,7 @@ SDK: bit flags, the `EOS_RTC_JOINROOMFLAGS_*` defines
 EOS.RTC.RTCInterface.add_notify_disconnected(options: AddNotifyDisconnectedOptions) -> int
 ```
 
-C#: `RTC.RTCInterface.AddNotifyDisconnected` returns `long`.
+C#: `Rtc.RtcInterface.AddNotifyDisconnected` returns `long`.
 
 SDK: [EOS_RTC_AddNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected)
 
@@ -56,7 +56,7 @@ Options: `AddNotifyDisconnectedOptions` ([EOS_RTC_AddNotifyDisconnectedOptions](
 EOS.RTC.RTCInterface.add_notify_participant_status_changed(options: AddNotifyParticipantStatusChangedOptions) -> int
 ```
 
-C#: `RTC.RTCInterface.AddNotifyParticipantStatusChanged` returns `long`.
+C#: `Rtc.RtcInterface.AddNotifyParticipantStatusChanged` returns `long`.
 
 SDK: [EOS_RTC_AddNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed)
 
@@ -75,7 +75,7 @@ Options: `AddNotifyParticipantStatusChangedOptions` ([EOS_RTC_AddNotifyParticipa
 EOS.RTC.RTCInterface.add_notify_room_before_join(options: AddNotifyRoomBeforeJoinOptions) -> int
 ```
 
-C#: `RTC.RTCInterface.AddNotifyRoomBeforeJoin` returns `long`.
+C#: `Rtc.RtcInterface.AddNotifyRoomBeforeJoin` returns `long`.
 
 SDK: [EOS_RTC_AddNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join)
 
@@ -93,7 +93,7 @@ Options: `AddNotifyRoomBeforeJoinOptions` ([EOS_RTC_AddNotifyRoomBeforeJoinOptio
 EOS.RTC.RTCInterface.add_notify_room_statistics_updated(options: AddNotifyRoomStatisticsUpdatedOptions) -> int
 ```
 
-C#: `RTC.RTCInterface.AddNotifyRoomStatisticsUpdated` returns `long`.
+C#: `Rtc.RtcInterface.AddNotifyRoomStatisticsUpdated` returns `long`.
 
 SDK: [EOS_RTC_AddNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated)
 
@@ -112,7 +112,7 @@ Options: `AddNotifyRoomStatisticsUpdatedOptions` ([EOS_RTC_AddNotifyRoomStatisti
 EOS.RTC.RTCInterface.block_participant(options: BlockParticipantOptions) -> EOSGRequest
 ```
 
-C#: `RTC.RTCInterface.BlockParticipant` returns `Request<BlockParticipantResult>`.
+C#: `Rtc.RtcInterface.BlockParticipant` returns `Request<BlockParticipantResult>`.
 
 SDK: [EOS_RTC_BlockParticipant](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-block-participant)
 
@@ -141,7 +141,7 @@ Completes with:
 EOS.RTC.RTCInterface.join_room(options: JoinRoomOptions) -> EOSGRequest
 ```
 
-C#: `RTC.RTCInterface.JoinRoom` returns `Request<JoinRoomResult>`.
+C#: `Rtc.RtcInterface.JoinRoom` returns `Request<JoinRoomResult>`.
 
 SDK: [EOS_RTC_JoinRoom](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-join-room)
 
@@ -173,7 +173,7 @@ Completes with:
 EOS.RTC.RTCInterface.leave_room(options: LeaveRoomOptions) -> EOSGRequest
 ```
 
-C#: `RTC.RTCInterface.LeaveRoom` returns `Request<LeaveRoomResult>`.
+C#: `Rtc.RtcInterface.LeaveRoom` returns `Request<LeaveRoomResult>`.
 
 SDK: [EOS_RTC_LeaveRoom](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-leave-room)
 
@@ -198,7 +198,7 @@ Completes with:
 EOS.RTC.RTCInterface.remove_notify_disconnected(notification_id: int) -> void
 ```
 
-C#: `RTC.RTCInterface.RemoveNotifyDisconnected` returns `void`.
+C#: `Rtc.RtcInterface.RemoveNotifyDisconnected` returns `void`.
 
 SDK: [EOS_RTC_RemoveNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-disconnected)
 
@@ -208,7 +208,7 @@ SDK: [EOS_RTC_RemoveNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/f
 EOS.RTC.RTCInterface.remove_notify_participant_status_changed(notification_id: int) -> void
 ```
 
-C#: `RTC.RTCInterface.RemoveNotifyParticipantStatusChanged` returns `void`.
+C#: `Rtc.RtcInterface.RemoveNotifyParticipantStatusChanged` returns `void`.
 
 SDK: [EOS_RTC_RemoveNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-participant-status-changed)
 
@@ -218,7 +218,7 @@ SDK: [EOS_RTC_RemoveNotifyParticipantStatusChanged](https://dev.epicgames.com/do
 EOS.RTC.RTCInterface.remove_notify_room_before_join(notification_id: int) -> void
 ```
 
-C#: `RTC.RTCInterface.RemoveNotifyRoomBeforeJoin` returns `void`.
+C#: `Rtc.RtcInterface.RemoveNotifyRoomBeforeJoin` returns `void`.
 
 SDK: [EOS_RTC_RemoveNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-room-before-join)
 
@@ -228,7 +228,7 @@ SDK: [EOS_RTC_RemoveNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref
 EOS.RTC.RTCInterface.remove_notify_room_statistics_updated(notification_id: int) -> void
 ```
 
-C#: `RTC.RTCInterface.RemoveNotifyRoomStatisticsUpdated` returns `void`.
+C#: `Rtc.RtcInterface.RemoveNotifyRoomStatisticsUpdated` returns `void`.
 
 SDK: [EOS_RTC_RemoveNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-room-statistics-updated)
 
@@ -238,7 +238,7 @@ SDK: [EOS_RTC_RemoveNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/
 EOS.RTC.RTCInterface.set_room_setting(options: SetRoomSettingOptions) -> Result
 ```
 
-C#: `RTC.RTCInterface.SetRoomSetting` returns `Result`.
+C#: `Rtc.RtcInterface.SetRoomSetting` returns `Result`.
 
 SDK: [EOS_RTC_SetRoomSetting](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-set-room-setting)
 
@@ -257,7 +257,7 @@ Options: `SetRoomSettingOptions` ([EOS_RTC_SetRoomSettingOptions](https://dev.ep
 EOS.RTC.RTCInterface.set_setting(options: SetSettingOptions) -> Result
 ```
 
-C#: `RTC.RTCInterface.SetSetting` returns `Result`.
+C#: `Rtc.RtcInterface.SetSetting` returns `Result`.
 
 SDK: [EOS_RTC_SetSetting](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-set-setting)
 
@@ -272,7 +272,7 @@ Options: `SetSettingOptions` ([EOS_RTC_SetSettingOptions](https://dev.epicgames.
 
 ### rtc_interface_disconnected
 
-Signal on `IEOS`. C#: event `RTC.RTCInterface.Disconnected`.
+Signal on `IEOS`. C#: event `Rtc.RtcInterface.Disconnected`.
 
 SDK: [EOS_RTC_AddNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected)
 
@@ -284,7 +284,7 @@ SDK: [EOS_RTC_AddNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/func
 
 ### rtc_interface_participant_status_changed
 
-Signal on `IEOS`. C#: event `RTC.RTCInterface.ParticipantStatusChanged`.
+Signal on `IEOS`. C#: event `Rtc.RtcInterface.ParticipantStatusChanged`.
 
 SDK: [EOS_RTC_AddNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed)
 
@@ -299,7 +299,7 @@ SDK: [EOS_RTC_AddNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/
 
 ### rtc_interface_room_before_join
 
-Signal on `IEOS`. C#: event `RTC.RTCInterface.RoomBeforeJoin`.
+Signal on `IEOS`. C#: event `Rtc.RtcInterface.RoomBeforeJoin`.
 
 SDK: [EOS_RTC_AddNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join)
 
@@ -310,7 +310,7 @@ SDK: [EOS_RTC_AddNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/fu
 
 ### rtc_interface_room_statistics_updated
 
-Signal on `IEOS`. C#: event `RTC.RTCInterface.RoomStatisticsUpdated`.
+Signal on `IEOS`. C#: event `Rtc.RtcInterface.RoomStatisticsUpdated`.
 
 SDK: [EOS_RTC_AddNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated)
 

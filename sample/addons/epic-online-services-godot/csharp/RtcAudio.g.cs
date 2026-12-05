@@ -6,9 +6,9 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
-public static partial class RTCAudio
+public static partial class RtcAudio
 {
-    public enum RTCAudioStatus : long
+    public enum RtcAudioStatus : long
     {
         Unsupported = 0,
         Enabled = 1,
@@ -17,7 +17,7 @@ public static partial class RTCAudio
         NotListeningDisabled = 4,
     }
 
-    public enum RTCAudioInputStatus : long
+    public enum RtcAudioInputStatus : long
     {
         Idle = 0,
         Recording = 1,
@@ -26,7 +26,7 @@ public static partial class RTCAudio
         Failed = 4,
     }
 
-    public enum RTCAudioOutputStatus : long
+    public enum RtcAudioOutputStatus : long
     {
         Idle = 0,
         Playing = 1,
@@ -129,7 +129,7 @@ public static partial class RTCAudio
         public AudioInputStateInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
-        public RTCAudio.RTCAudioInputStatus Status => GetEnum<RTCAudio.RTCAudioInputStatus>("status");
+        public RtcAudio.RtcAudioInputStatus Status => GetEnum<RtcAudio.RtcAudioInputStatus>("status");
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public static partial class RTCAudio
         public AudioOutputStateInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
-        public RTCAudio.RTCAudioOutputStatus Status => GetEnum<RTCAudio.RTCAudioOutputStatus>("status");
+        public RtcAudio.RtcAudioOutputStatus Status => GetEnum<RtcAudio.RtcAudioOutputStatus>("status");
     }
 
     /// <summary>
@@ -175,7 +175,7 @@ public static partial class RTCAudio
         public string RoomName => GetString("room_name");
         public string ParticipantId => GetString("participant_id");
         public bool Speaking => GetBool("speaking");
-        public RTCAudio.RTCAudioStatus AudioStatus => GetEnum<RTCAudio.RTCAudioStatus>("audio_status");
+        public RtcAudio.RtcAudioStatus AudioStatus => GetEnum<RtcAudio.RtcAudioStatus>("audio_status");
     }
 
     /// <summary>
@@ -202,7 +202,7 @@ public static partial class RTCAudio
         public long DeviceIndex { get => GetLong("device_index"); set => Set("device_index", value); }
     }
 
-    public sealed class CopyInputDeviceInformationByIndexResult : Data
+    public sealed class CopyInputDeviceInformationByIndexResult : CallResult
     {
         public CopyInputDeviceInformationByIndexResult(GDictionary raw) : base(raw) { }
         public InputDeviceInformation? InputDeviceInformation => GetStruct("input_device_information", d => new InputDeviceInformation(d));
@@ -218,7 +218,7 @@ public static partial class RTCAudio
         public long DeviceIndex { get => GetLong("device_index"); set => Set("device_index", value); }
     }
 
-    public sealed class CopyOutputDeviceInformationByIndexResult : Data
+    public sealed class CopyOutputDeviceInformationByIndexResult : CallResult
     {
         public CopyOutputDeviceInformationByIndexResult(GDictionary raw) : base(raw) { }
         public OutputDeviceInformation? OutputDeviceInformation => GetStruct("output_device_information", d => new OutputDeviceInformation(d));
@@ -251,7 +251,7 @@ public static partial class RTCAudio
         internal QueryInputDevicesInformationOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class QueryInputDevicesInformationResult : Data
+    public sealed class QueryInputDevicesInformationResult : CallResult
     {
         public QueryInputDevicesInformationResult(GDictionary raw) : base(raw) { }
         public InputDeviceInformation[] InputDevices => GetStructs("input_devices", d => new InputDeviceInformation(d));
@@ -266,7 +266,7 @@ public static partial class RTCAudio
         internal QueryOutputDevicesInformationOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class QueryOutputDevicesInformationResult : Data
+    public sealed class QueryOutputDevicesInformationResult : CallResult
     {
         public QueryOutputDevicesInformationResult(GDictionary raw) : base(raw) { }
         public OutputDeviceInformation[] OutputDevices => GetStructs("output_devices", d => new OutputDeviceInformation(d));
@@ -282,7 +282,7 @@ public static partial class RTCAudio
         public string PlatformUserId { get => GetString("platform_user_id"); set => Set("platform_user_id", value); }
     }
 
-    public sealed class RegisterPlatformUserResult : Data
+    public sealed class RegisterPlatformUserResult : CallResult
     {
         public RegisterPlatformUserResult(GDictionary raw) : base(raw) { }
         public string PlatformUserId => GetString("platform_user_id");
@@ -318,7 +318,7 @@ public static partial class RTCAudio
         public bool PlatformAec { get => GetBool("platform_aec"); set => Set("platform_aec", value); }
     }
 
-    public sealed class SetInputDeviceSettingsResult : Data
+    public sealed class SetInputDeviceSettingsResult : CallResult
     {
         public SetInputDeviceSettingsResult(GDictionary raw) : base(raw) { }
         public string RealDeviceId => GetString("real_device_id");
@@ -338,7 +338,7 @@ public static partial class RTCAudio
         public string RealDeviceId { get => GetString("real_device_id"); set => Set("real_device_id", value); }
     }
 
-    public sealed class SetOutputDeviceSettingsResult : Data
+    public sealed class SetOutputDeviceSettingsResult : CallResult
     {
         public SetOutputDeviceSettingsResult(GDictionary raw) : base(raw) { }
         public string RealDeviceId => GetString("real_device_id");
@@ -354,7 +354,7 @@ public static partial class RTCAudio
         public string PlatformUserId { get => GetString("platform_user_id"); set => Set("platform_user_id", value); }
     }
 
-    public sealed class UnregisterPlatformUserResult : Data
+    public sealed class UnregisterPlatformUserResult : CallResult
     {
         public UnregisterPlatformUserResult(GDictionary raw) : base(raw) { }
         public string PlatformUserId => GetString("platform_user_id");
@@ -376,7 +376,7 @@ public static partial class RTCAudio
         public double Volume { get => GetDouble("volume"); set => Set("volume", value); }
     }
 
-    public sealed class UpdateParticipantVolumeResult : Data
+    public sealed class UpdateParticipantVolumeResult : CallResult
     {
         public UpdateParticipantVolumeResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -401,7 +401,7 @@ public static partial class RTCAudio
         public bool AudioEnabled { get => GetBool("audio_enabled"); set => Set("audio_enabled", value); }
     }
 
-    public sealed class UpdateReceivingResult : Data
+    public sealed class UpdateReceivingResult : CallResult
     {
         public UpdateReceivingResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -425,7 +425,7 @@ public static partial class RTCAudio
         public double Volume { get => GetDouble("volume"); set => Set("volume", value); }
     }
 
-    public sealed class UpdateReceivingVolumeResult : Data
+    public sealed class UpdateReceivingVolumeResult : CallResult
     {
         public UpdateReceivingVolumeResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -445,15 +445,15 @@ public static partial class RTCAudio
         /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
-        public RTCAudio.RTCAudioStatus AudioStatus { get => GetEnum<RTCAudio.RTCAudioStatus>("audio_status"); set => SetEnum("audio_status", value); }
+        public RtcAudio.RtcAudioStatus AudioStatus { get => GetEnum<RtcAudio.RtcAudioStatus>("audio_status"); set => SetEnum("audio_status", value); }
     }
 
-    public sealed class UpdateSendingResult : Data
+    public sealed class UpdateSendingResult : CallResult
     {
         public UpdateSendingResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
-        public RTCAudio.RTCAudioStatus AudioStatus => GetEnum<RTCAudio.RTCAudioStatus>("audio_status");
+        public RtcAudio.RtcAudioStatus AudioStatus => GetEnum<RtcAudio.RtcAudioStatus>("audio_status");
     }
 
     /// <summary>
@@ -471,7 +471,7 @@ public static partial class RTCAudio
         public double Volume { get => GetDouble("volume"); set => Set("volume", value); }
     }
 
-    public sealed class UpdateSendingVolumeResult : Data
+    public sealed class UpdateSendingVolumeResult : CallResult
     {
         public UpdateSendingVolumeResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -479,7 +479,7 @@ public static partial class RTCAudio
         public double Volume => GetDouble("volume");
     }
 
-    public static partial class RTCAudioInterface
+    public static partial class RtcAudioInterface
     {
         /// <summary>
         /// Raised for each <c>rtc_audio_interface_audio_before_render</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render">EOS_RTCAudio_AddNotifyAudioBeforeRender</see>.

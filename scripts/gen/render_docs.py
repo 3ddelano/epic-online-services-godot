@@ -1,6 +1,6 @@
 from model import ElementField
 from naming import epic_slug, snake
-from render_cs import Names, _notify_name, _result_name, pascal, wrapper_name
+from render_cs import Names, _notify_name, _result_name, class_name, dotnet, pascal, wrapper_name
 from render_gd import GD_DEFAULTS, GD_TYPES, RESULT_KINDS, callback_type, check_spec_text, notify_doc, result_rows, return_type, spec_text
 
 DOCS_DIR = ("docs", "docs", "api")
@@ -116,7 +116,7 @@ def _cs_return(iface, function, result_cls):
 def _function(iface, function):
     lines = [f"### {function.short_name}", "", f"```gdscript\nEOS.{iface.name}.{iface.gd_interface_class}.{_gd_signature(iface, function)}\n```", ""]
     result_cls = _notify_name(function) if function.kind == "notify" else _result_name(function)
-    lines += [f"C#: {_code(f'{iface.name}.{iface.gd_interface_class}.{pascal(function.short_name)}')} returns {_code(_cs_return(iface, function, result_cls))}.", ""]
+    lines += [f"C#: {_code(f'{class_name(iface)}.{dotnet(iface.gd_interface_class)}.{pascal(function.short_name)}')} returns {_code(_cs_return(iface, function, result_cls))}.", ""]
     lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(iface, function), *_copy_all(function, lambda name: name)]
     if function.kind == "notify":
         for line in notify_doc(iface, function, lambda name: f"[{_code(name)}](#{name})", _method_link, _code):
@@ -138,7 +138,7 @@ def _function(iface, function):
 
 def _notification(iface, function):
     event = pascal(function.name.removeprefix("AddNotify"))
-    lines = [f"### {function.signal}", "", f"Signal on `IEOS`. C#: event {_code(f'{iface.name}.{iface.gd_interface_class}.{event}')}.", ""]
+    lines = [f"### {function.signal}", "", f"Signal on `IEOS`. C#: event {_code(f'{class_name(iface)}.{dotnet(iface.gd_interface_class)}.{event}')}.", ""]
     lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(iface, function)]
     if function.platform:
         lines += [f"Subscribed when the platform is created, so connect to it without calling {_code(function.short_name + '()')}, which would make it fire "
@@ -205,7 +205,7 @@ def render_shared(shared):
     lines = ["---", "title: Shared enums", "---", "", "# Shared enums", ""]
     lines += ["Enums used by several interfaces, generated from `scripts/gen/enums.toml`. "
               "SDK enums link to Epic's API reference.", ""]
-    lines += ["## Top level", "", "GDScript: `EOS.<Enum>`. C#: `EOSG.<Enum>`.", ""]
+    lines += ["## Top level", "", "GDScript: `EOS.<Enum>`. C#: `EOSG.<Enum>`, with acronyms of three or more letters written as words in C# (`RTCAllocationFailed` is `RtcAllocationFailed`).", ""]
     for enum in shared.enums:
         lines += _enum(enum)
     return "\n".join(lines).rstrip("\n") + "\n"
@@ -213,7 +213,7 @@ def render_shared(shared):
 
 def render(iface):
     lines = ["---", f"title: {iface.name}", "---", "", f"# {iface.name}", ""]
-    lines += [f"GDScript: `EOS.{iface.name}`. C#: `EOSG.{iface.name}`. Generated from `scripts/gen/specs`. "
+    lines += [f"GDScript: `EOS.{iface.name}`. C#: `EOSG.{class_name(iface)}`. Generated from `scripts/gen/specs`. "
               "Each entry links to Epic's API reference for what the call does.", ""]
     enums = [e for e in iface.enums if not e.shared]
     if enums:

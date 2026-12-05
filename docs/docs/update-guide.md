@@ -35,6 +35,62 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### C# names follow Godot's C# style, and more C# types are typed
+
+The C# wrappers name everything with one rule, the one Godot's C# API uses: GDScript snake_case names become PascalCase word by word, SCREAMING_CASE constants become PascalCase, and in names that come from the SDK an acronym of three or more letters is written as a word (`RTC` becomes `Rtc`), while two-letter acronyms such as `UI` stay upper case. Methods already followed it, so only classes, enums, events, enum members and constants change. GDScript names are unchanged.
+
+| Before | After |
+| --- | --- |
+| C#: `EOSG.RTC`, `RTC.RTCInterface` | `EOSG.Rtc`, `Rtc.RtcInterface`. The classes inside keep their names |
+| C#: `EOSG.RTCAdmin`, `RTCAdmin.RTCAdminInterface` | `EOSG.RtcAdmin`, `RtcAdmin.RtcAdminInterface` |
+| C#: `EOSG.RTCAudio`, `RTCAudio.RTCAudioInterface` | `EOSG.RtcAudio`, `RtcAudio.RtcAudioInterface` |
+| C#: `EOSG.RTCData`, `RTCData.RTCDataInterface` | `EOSG.RtcData`, `RtcData.RtcDataInterface` |
+| C#: `EOSG.KWS`, `KWS.KWSInterface`, `KWS.KWSPermissionStatus` | `EOSG.Kws`, `Kws.KwsInterface`, `Kws.KwsPermissionStatus` |
+| C#: `Lobby.AddNotifyRTCRoomConnectionChangedOptions`, `GetRTCRoomNameOptions`, `IsRTCRoomConnectedOptions`, `JoinRTCRoomOptions`, `LeaveRTCRoomOptions`, `RTCRoomConnectionChangedInfo`, `LobbyRTCRoomJoinActionType` | `Lobby.AddNotifyRtcRoomConnectionChangedOptions`, `GetRtcRoomNameOptions`, `IsRtcRoomConnectedOptions`, `JoinRtcRoomOptions`, `LeaveRtcRoomOptions`, `RtcRoomConnectionChangedInfo`, `LobbyRtcRoomJoinActionType` |
+| C#: event `Lobby.LobbyInterface.RTCRoomConnectionChanged` | `Lobby.LobbyInterface.RtcRoomConnectionChanged` |
+| C#: `P2P.GetNATTypeOptions`, `QueryNATTypeOptions`, `NATType` | `P2P.GetNatTypeOptions`, `QueryNatTypeOptions`, `NatType` |
+| C#: `Platform.RTCBackgroundMode` | `Platform.RtcBackgroundMode` |
+| C#: `RTC.RTCParticipantStatus` | `Rtc.RtcParticipantStatus` |
+| C#: `RTCAudio.RTCAudioInputStatus`, `RTCAudioOutputStatus`, `RTCAudioStatus` | `RtcAudio.RtcAudioInputStatus`, `RtcAudioOutputStatus`, `RtcAudioStatus` |
+| C#: `RTCData.RTCDataStatus` | `RtcData.RtcDataStatus` |
+| C#: `Result.RTCAllocationFailed`, `RTCDuplicateSession`, `RTCEmptyRecord`, `RTCReconnectionTimegateExpired`, `RTCRoomAlreadyExists`, `RTCRoomNotFound`, `RTCRoomOptionsMismatch`, `RTCRoomWasLeft`, `RTCShutdownInvoked`, `RTCTooManyParticipants`, `RTCUserBanned`, `RTCUserIsInBlocklist`, `RTCUserKicked`, `RTCVoiceModerationModeMismatch` | `Result.RtcAllocationFailed`, `RtcDuplicateSession`, `RtcEmptyRecord`, `RtcReconnectionTimegateExpired`, `RtcRoomAlreadyExists`, `RtcRoomNotFound`, `RtcRoomOptionsMismatch`, `RtcRoomWasLeft`, `RtcShutdownInvoked`, `RtcTooManyParticipants`, `RtcUserBanned`, `RtcUserIsInBlocklist`, `RtcUserKicked`, `RtcVoiceModerationModeMismatch` |
+| C#: `Result.AuthMFARequired`, `EcomCheckoutCTCUnavailable`, `KWSParentEmailMissing`, `KWSUserGraduated`, `ModsIPCFailure`, `ModsInvalidIPCResponse`, `ModsURILaunchFailure`, `PermissionUGCRestriction` | `Result.AuthMfaRequired`, `EcomCheckoutCtcUnavailable`, `KwsParentEmailMissing`, `KwsUserGraduated`, `ModsIpcFailure`, `ModsInvalidIpcResponse`, `ModsUriLaunchFailure`, `PermissionUgcRestriction` |
+| C#: `Logging.LogCategory.HTTP`, `KWS`, `RTC`, `RTCAdmin` | `Logging.LogCategory.Http`, `Kws`, `Rtc`, `RtcAdmin` |
+| C#: `OnlinePlatformType.PSN`, `XBL` | `OnlinePlatformType.Psn`, `Xbl` |
+| C#: `AntiCheatCommonClientSystemConfig.IOMMU` | `AntiCheatCommonClientSystemConfig.Iommu` |
+| C#: `UI.OnScreenKeyboardType.URL` | `UI.OnScreenKeyboardType.Url` |
+| C#: `Achievements.UNLOCK_TIME_UNDEFINED`, `Connect.CONNECT_TIME_UNDEFINED`, `Leaderboards.LEADERBOARD_TIME_UNDEFINED`, `Stats.STATS_TIME_UNDEFINED` | `Achievements.UnlockTimeUndefined`, `Connect.ConnectTimeUndefined`, `Leaderboards.LeaderboardTimeUndefined`, `Stats.StatsTimeUndefined` |
+| C#: `Lobby.SEARCH_BUCKET_ID`, `SEARCH_MINCURRENT_MEMBERS`, `SEARCH_MINSLOTSAVAILABLE` | `Lobby.SearchBucketId`, `SearchMincurrentMembers`, `SearchMinslotsavailable` |
+| C#: `Sessions.SEARCH_BUCKET_ID`, `SEARCH_EMPTY_SERVERS_ONLY`, `SEARCH_MINSLOTSAVAILABLE`, `SEARCH_NONEMPTY_SERVERS_ONLY` | `Sessions.SearchBucketId`, `SearchEmptyServersOnly`, `SearchMinslotsavailable`, `SearchNonemptyServersOnly` |
+| C#: `RTCData.MAX_PACKET_SIZE_BYTES` | `RtcData.MaxPacketSizeBytes` |
+| C#: `Version.COMPANY_NAME`, `COPYRIGHT_STRING`, `PRODUCT_NAME`, `PRODUCT_IDENTIFIER`, `MAJOR_VERSION`, `MINOR_VERSION`, `PATCH_VERSION`, `HOTFIX_VERSION` | `Version.CompanyName`, `CopyrightString`, `ProductName`, `ProductIdentifier`, `MajorVersion`, `MinorVersion`, `PatchVersion`, `HotfixVersion` |
+
+Some C# types changed as well:
+
+```csharp
+// Before
+var options = Platform.NewCreateOptions();
+options["product_id"] = "...";
+request.OnReadFileData(chunk => GD.Print(chunk["data_chunk"].AsByteArray().Length));
+
+// After
+var options = new Platform.CreateOptions { ProductId = "..." };
+var request = PlayerDataStorage.PlayerDataStorageInterface.ReadFile(new PlayerDataStorage.ReadFileOptions { Filename = "save.json" });
+request.ReadFileData += chunk => GD.Print(chunk.DataChunk.Length);
+```
+
+| Before | After |
+| --- | --- |
+| C#: every result, struct and notification class had `ResultCode` and `IsSuccess` from `Data`, so `Lobby.LobbyDetailsInfo.IsSuccess` was always `true` | Only the `...Result` classes have them, from their new base class `CallResult`. Structs and notification payloads are plain `Data` |
+| C#: `Platform.PlatformInterface.Create(Options)` and `Initialize(Options)`, with `Platform.NewCreateOptions()` and `NewInitializeOptions()` indexed by GDScript field names | `Create(Platform.CreateOptions)` and `Initialize(Platform.InitializeOptions)` with typed properties, and `Platform.RtcOptions` for `CreateOptions.RtcOptions`. `NewCreateOptions()` and `NewInitializeOptions()` still work, are marked obsolete and return the typed classes |
+| C#: `HPlatform.InitializeAsync(Options)` and `CreatePlatformAsync(Options)` | Take `Platform.InitializeOptions` and `Platform.CreateOptions` |
+| C#: `FileTransferRequest<T>.OnReadFileData()`, `OnWriteFileData()` and `OnFileTransferProgress()` with `Action<Dictionary>`, which could not be removed | The `ReadFileData`, `WriteFileData` and `FileTransferProgress` events with `ReadFileDataInfo`, `WriteFileDataInfo` and `FileTransferProgressInfo`. The old methods still work and are marked obsolete |
+| C#: `Request<T>.OnProgressed(handler)`, which could not be removed | The `Progressed` event. `OnProgressed()` still works and is marked obsolete |
+| C#: `AntiCheatClient.AntiCheatClientInterface.GetSystemRequirementStatus(config)` and `GetPersistentSetting(setting)` returning `Data` | Return `GetSystemRequirementStatusResult` and `GetPersistentSettingResult` |
+| C#: `Lobby.LobbyDetailsMemberInfo.Platform` was a `long` | `OnlinePlatformType`. These are typed enums now too: `ClientAction` and `ActionReasonCode` of `AntiCheatClient.PeerActionRequiredInfo` and `AntiCheatServer.ClientActionRequiredInfo`, `ClientAuthStatus` of `AntiCheatClient.PeerAuthStatusChangedInfo` and `AntiCheatServer.ClientAuthStatusChangedInfo`, and `Auth.VerifyIdTokenResult.ExternalAccountIdType` |
+| C#: heos events with arguments were `Action<...>`, such as `Action<string, string>` for `HLobbies.LobbyInviteReceived` | A delegate named after the event, such as `HLobbies.LobbyInviteReceivedEventHandler(string inviteId, string senderProductUserId)`. Lambdas and methods subscribe as before; a variable that holds a handler needs the delegate type |
+| C#: handle wrappers such as `Lobby.LobbyDetails` released their SDK handle only when .NET collected them | `Handle` implements `IDisposable`: `Dispose()` or `using` releases it right away |
+
 ### Low-level calls check integer ranges and anti-cheat ids
 
 Options fields that the SDK stores in fewer than 64 bits, and anti-cheat client and peer ids, are now checked before the SDK is called. A failed check logs which field is wrong and returns the call's `InvalidParameters` value.
@@ -348,8 +404,8 @@ In C#, the device queries take an optional Options object and complete with a ty
 | `EOS.RTCAudio.SendAudioOptions.channels` | `EOS.RTCAudio.SendAudioOptions.buffer.channels` |
 | `EOS.RTCAudio.SendAudioOptions.local_user_id: String` | `local_user_id`, untyped like the other Options |
 | `EOS.RTCAudio.RTCAudioInterface.send_audio()` returning `int` | `send_audio()` returning `EOS.Result` |
-| C#: `RTCAudio.RTCAudioInterface.QueryInputDevicesInformation()` returning `Request<Data>` | `QueryInputDevicesInformation(RTCAudio.QueryInputDevicesInformationOptions? options = null)` returning `Request<RTCAudio.QueryInputDevicesInformationResult>` |
-| C#: `RTCAudio.RTCAudioInterface.QueryOutputDevicesInformation()` returning `Request<Data>` | `QueryOutputDevicesInformation(RTCAudio.QueryOutputDevicesInformationOptions? options = null)` returning `Request<RTCAudio.QueryOutputDevicesInformationResult>` |
+| C#: `RTCAudio.RTCAudioInterface.QueryInputDevicesInformation()` returning `Request<Data>` | `RtcAudio.RtcAudioInterface.QueryInputDevicesInformation(RtcAudio.QueryInputDevicesInformationOptions? options = null)` returning `Request<RtcAudio.QueryInputDevicesInformationResult>` |
+| C#: `RTCAudio.RTCAudioInterface.QueryOutputDevicesInformation()` returning `Request<Data>` | `RtcAudio.RtcAudioInterface.QueryOutputDevicesInformation(RtcAudio.QueryOutputDevicesInformationOptions? options = null)` returning `Request<RtcAudio.QueryOutputDevicesInformationResult>` |
 
 ### Storage file transfers are generated
 
@@ -632,8 +688,6 @@ A few Lobby and Sessions functions, their Options classes and two `EOSGTransacti
 | C#: `EOSG.Lobby.LobbyInterface.CopyLobbyDetails()`, `CopyLobbyDetailsByInviteId()`, `CopyLobbyDetailsByUiEventId()` | `CopyLobbyDetailsHandle()`, `CopyLobbyDetailsHandleByInviteId()`, `CopyLobbyDetailsHandleByUiEventId()` |
 | C#: `EOSG.Lobby.CopyLobbyDetailsOptions`, `CopyLobbyDetailsByInviteIdOptions`, `CopyLobbyDetailsByUiEventIdOptions` | `CopyLobbyDetailsHandleOptions`, `CopyLobbyDetailsHandleByInviteIdOptions`, `CopyLobbyDetailsHandleByUiEventIdOptions` |
 | C#: `EOSG.Lobby.CopyLobbyDetailsResult`, `CopyLobbyDetailsByInviteIdResult`, `CopyLobbyDetailsByUiEventIdResult` | `CopyLobbyDetailsHandleResult`, `CopyLobbyDetailsHandleByInviteIdResult`, `CopyLobbyDetailsHandleByUiEventIdResult` |
-| C#: `EOSG.Lobby.IsRtcRoomConnectedOptions` | `EOSG.Lobby.IsRTCRoomConnectedOptions` |
-| C#: `EOSG.Lobby.GetRtcRoomNameOptions` | `EOSG.Lobby.GetRTCRoomNameOptions` |
 | C#: `EOSG.Sessions.SessionsInterface.CopyActiveSessionDetails()`, `CopySessionDetailsByInviteId()`, `CopySessionDetailsByUiEventId()`, `CopySessionDetailsForPresence()` | `CopyActiveSessionHandle()`, `CopySessionHandleByInviteId()`, `CopySessionHandleByUiEventId()`, `CopySessionHandleForPresence()` |
 | C#: `EOSG.Sessions.CopyActiveSessionDetailsOptions`, `CopySessionDetailsByInviteIdOptions`, `CopySessionDetailsByUiEventIdOptions`, `CopySessionDetailsForPresenceOptions` | `CopyActiveSessionHandleOptions`, `CopySessionHandleByInviteIdOptions`, `CopySessionHandleByUiEventIdOptions`, `CopySessionHandleForPresenceOptions` |
 | C#: `EOSG.Sessions.CopyActiveSessionDetailsResult`, `CopySessionDetailsByInviteIdResult`, `CopySessionDetailsByUiEventIdResult`, `CopySessionDetailsForPresenceResult` | `CopyActiveSessionHandleResult`, `CopySessionHandleByInviteIdResult`, `CopySessionHandleByUiEventIdResult`, `CopySessionHandleForPresenceResult` |
@@ -669,7 +723,7 @@ Generated interface enums are named after their SDK enum without `EOS_E`, so a f
 | `IEOS.version_interface_get_constants()` | Removed, use the `EOS.Version` constants |
 | C#: `EOSG.Logging.SetLogLevel(category, level)` | `EOSG.Logging.LoggingInterface.SetLogLevel(category, level)` |
 | C#: `EOSG.Version.GetVersion()` | `EOSG.Version.VersionInterface.GetVersion()` |
-| C#: `EOSG.Version.GetConstants()` | The constants `EOSG.Version.COMPANY_NAME`, ..., `HOTFIX_VERSION` (`string` and `long`) |
+| C#: `EOSG.Version.GetConstants()` | The constants `EOSG.Version.CompanyName`, ..., `HotfixVersion` (`string` and `long`) |
 
 ### Result, LogCategory and the shared enums follow the SDK
 

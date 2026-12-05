@@ -112,8 +112,8 @@ public static partial class AntiCheatClient
     {
         public PeerActionRequiredInfo(GDictionary raw) : base(raw) { }
         public string ClientHandle => GetString("client_handle");
-        public long ClientAction => GetLong("client_action");
-        public long ActionReasonCode => GetLong("action_reason_code");
+        public AntiCheatCommonClientAction ClientAction => GetEnum<AntiCheatCommonClientAction>("client_action");
+        public AntiCheatCommonClientActionReason ActionReasonCode => GetEnum<AntiCheatCommonClientActionReason>("action_reason_code");
         public string ActionReasonDetailsString => GetString("action_reason_details_string");
     }
 
@@ -130,7 +130,7 @@ public static partial class AntiCheatClient
     {
         public PeerAuthStatusChangedInfo(GDictionary raw) : base(raw) { }
         public string ClientHandle => GetString("client_handle");
-        public long ClientAuthStatus => GetLong("client_auth_status");
+        public AntiCheatCommonClientAuthStatus ClientAuthStatus => GetEnum<AntiCheatCommonClientAuthStatus>("client_auth_status");
     }
 
     /// <summary>
@@ -174,7 +174,7 @@ public static partial class AntiCheatClient
         internal GetModuleBuildIdOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class GetModuleBuildIdResult : Data
+    public sealed class GetModuleBuildIdResult : CallResult
     {
         public GetModuleBuildIdResult(GDictionary raw) : base(raw) { }
         public long ModuleBuildId => GetLong("module_build_id");
@@ -190,7 +190,7 @@ public static partial class AntiCheatClient
         public AntiCheatClient.AntiCheatClientPersistentSetting Setting { get => GetEnum<AntiCheatClient.AntiCheatClientPersistentSetting>("setting"); set => SetEnum("setting", value); }
     }
 
-    public sealed class GetPersistentSettingResult : Data
+    public sealed class GetPersistentSettingResult : CallResult
     {
         public GetPersistentSettingResult(GDictionary raw) : base(raw) { }
         public bool IsDefaultValue => GetBool("is_default_value");
@@ -207,7 +207,7 @@ public static partial class AntiCheatClient
         public long DataLengthBytes { get => GetLong("data_length_bytes"); set => Set("data_length_bytes", value); }
     }
 
-    public sealed class GetProtectMessageOutputLengthResult : Data
+    public sealed class GetProtectMessageOutputLengthResult : CallResult
     {
         public GetProtectMessageOutputLengthResult(GDictionary raw) : base(raw) { }
         public long BufferSizeBytes => GetLong("buffer_size_bytes");
@@ -222,7 +222,7 @@ public static partial class AntiCheatClient
         internal GetSystemConfigOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class GetSystemConfigResult : Data
+    public sealed class GetSystemConfigResult : CallResult
     {
         public GetSystemConfigResult(GDictionary raw) : base(raw) { }
         public AntiCheatCommonClientSystemConfig SystemConfig => GetEnum<AntiCheatCommonClientSystemConfig>("system_config");
@@ -238,7 +238,7 @@ public static partial class AntiCheatClient
         public AntiCheatCommonClientSystemConfig ClientSystemConfig { get => GetEnum<AntiCheatCommonClientSystemConfig>("client_system_config"); set => SetEnum("client_system_config", value); }
     }
 
-    public sealed class GetSystemRequirementStatusResult : Data
+    public sealed class GetSystemRequirementStatusResult : CallResult
     {
         public GetSystemRequirementStatusResult(GDictionary raw) : base(raw) { }
         public AntiCheatClient.AntiCheatClientSystemRequirementStatus RequirementStatus => GetEnum<AntiCheatClient.AntiCheatClientSystemRequirementStatus>("requirement_status");
@@ -256,7 +256,7 @@ public static partial class AntiCheatClient
         public long OutBufferSizeBytes { get => GetLong("out_buffer_size_bytes"); set => Set("out_buffer_size_bytes", value); }
     }
 
-    public sealed class ProtectMessageResult : Data
+    public sealed class ProtectMessageResult : CallResult
     {
         public ProtectMessageResult(GDictionary raw) : base(raw) { }
         public byte[] OutBuffer => GetBytes("out_buffer");
@@ -333,7 +333,7 @@ public static partial class AntiCheatClient
         public long OutBufferSizeBytes { get => GetLong("out_buffer_size_bytes"); set => Set("out_buffer_size_bytes", value); }
     }
 
-    public sealed class UnprotectMessageResult : Data
+    public sealed class UnprotectMessageResult : CallResult
     {
         public UnprotectMessageResult(GDictionary raw) : base(raw) { }
         public byte[] OutBuffer => GetBytes("out_buffer");

@@ -1050,7 +1050,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_rtc_room_connection_changed
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.RTCRoomConnectionChanged`.
+Signal on `IEOS`. C#: event `Lobby.LobbyInterface.RtcRoomConnectionChanged`.
 
 SDK: [EOS_Lobby_AddNotifyRTCRoomConnectionChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed)
 

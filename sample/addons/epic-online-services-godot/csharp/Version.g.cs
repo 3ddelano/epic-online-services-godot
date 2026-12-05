@@ -8,14 +8,14 @@ namespace EOSG;
 
 public static partial class Version
 {
-    public const string COMPANY_NAME = "Epic Games, Inc.";
-    public const string COPYRIGHT_STRING = "Copyright Epic Games, Inc. All Rights Reserved.";
-    public const string PRODUCT_NAME = "Epic Online Services SDK";
-    public const string PRODUCT_IDENTIFIER = "Epic Online Services SDK";
-    public const long MAJOR_VERSION = 1;
-    public const long MINOR_VERSION = 20;
-    public const long PATCH_VERSION = 1;
-    public const long HOTFIX_VERSION = 2;
+    public const string CompanyName = "Epic Games, Inc.";
+    public const string CopyrightString = "Copyright Epic Games, Inc. All Rights Reserved.";
+    public const string ProductName = "Epic Online Services SDK";
+    public const string ProductIdentifier = "Epic Online Services SDK";
+    public const long MajorVersion = 1;
+    public const long MinorVersion = 20;
+    public const long PatchVersion = 1;
+    public const long HotfixVersion = 2;
 
     public static partial class VersionInterface
     {

@@ -9,7 +9,7 @@ namespace EOSG;
 
 public static partial class Stats
 {
-    public const long STATS_TIME_UNDEFINED = -1;
+    public const long StatsTimeUndefined = -1;
 
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-stats-stat">EOS_Stats_Stat</see>.
@@ -50,7 +50,7 @@ public static partial class Stats
         public long StatIndex { get => GetLong("stat_index"); set => Set("stat_index", value); }
     }
 
-    public sealed class CopyStatByIndexResult : Data
+    public sealed class CopyStatByIndexResult : CallResult
     {
         public CopyStatByIndexResult(GDictionary raw) : base(raw) { }
         public Stat? Stat => GetStruct("stat", d => new Stat(d));
@@ -70,7 +70,7 @@ public static partial class Stats
         public string Name { get => GetString("name"); set => Set("name", value); }
     }
 
-    public sealed class CopyStatByNameResult : Data
+    public sealed class CopyStatByNameResult : CallResult
     {
         public CopyStatByNameResult(GDictionary raw) : base(raw) { }
         public Stat? Stat => GetStruct("stat", d => new Stat(d));
@@ -107,7 +107,7 @@ public static partial class Stats
         public GDictionary[] Stats { get => GetDictionaries("stats"); set => Set("stats", value); }
     }
 
-    public sealed class IngestStatResult : Data
+    public sealed class IngestStatResult : CallResult
     {
         public IngestStatResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -134,7 +134,7 @@ public static partial class Stats
         public string[] StatNames { get => GetStrings("stat_names"); set => Set("stat_names", value); }
     }
 
-    public sealed class QueryStatsResult : Data
+    public sealed class QueryStatsResult : CallResult
     {
         public QueryStatsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

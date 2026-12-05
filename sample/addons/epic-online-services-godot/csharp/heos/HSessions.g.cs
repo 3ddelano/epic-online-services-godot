@@ -18,14 +18,24 @@ public static partial class HSessions
     public static Godot.Node Node => Heos.Autoload("HSessions");
 
     /// <summary>
+    /// Handles <see cref="SessionInviteReceived"/>.
+    /// </summary>
+    public delegate void SessionInviteReceivedEventHandler(string inviteId, string senderProductUserId);
+
+    /// <summary>
     /// Emitted when the local user receives a session invite.<br/> <c>invite_id</c> is passed to <see cref="JoinByInviteAsync"/> or <see cref="GetSessionByInviteId"/>.<br/> <c>sender_product_user_id</c> is the product user id of the player who sent the invite.<br/> An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call <see cref="QueryInvitesAsync"/> after sign-in.
     /// </summary>
-    public static event Action<string, string> SessionInviteReceived { add => Signals.Connect(Node, "session_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "session_invite_received", value); }
+    public static event SessionInviteReceivedEventHandler SessionInviteReceived { add => Signals.Connect(Node, "session_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "session_invite_received", value); }
+
+    /// <summary>
+    /// Handles <see cref="JoinRequested"/>.
+    /// </summary>
+    public delegate void JoinRequestedEventHandler(HSession? session, string inviteId);
 
     /// <summary>
     /// Emitted when the local player accepts a session invite in the Epic social overlay, or clicks Join on a friend who is in a session.<br/> <c>session</c> is the session to join, like a search result: pass it to <see cref="JoinAsync"/> with a local session name. HSessions doesn't join it on its own, so the game can pick the name, first leave its current session or match, or ask the player.<br/> <c>invite_id</c> is the id of the accepted invite, or empty when the player clicked Join.
     /// </summary>
-    public static event Action<HSession?, string> JoinRequested { add => Signals.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HSession(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_requested", value); }
+    public static event JoinRequestedEventHandler JoinRequested { add => Signals.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HSession(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_requested", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on HSessions that talked to EOS: <c>EOS.Result.Success</c> when it worked

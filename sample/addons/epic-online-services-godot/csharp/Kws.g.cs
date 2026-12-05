@@ -7,9 +7,9 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
-public static partial class KWS
+public static partial class Kws
 {
-    public enum KWSPermissionStatus : long
+    public enum KwsPermissionStatus : long
     {
         Granted = 0,
         Rejected = 1,
@@ -23,7 +23,7 @@ public static partial class KWS
     {
         public PermissionStatus(GDictionary raw) : base(raw) { }
         public string Name => GetString("name");
-        public KWS.KWSPermissionStatus Status => GetEnum<KWS.KWSPermissionStatus>("status");
+        public Kws.KwsPermissionStatus Status => GetEnum<Kws.KwsPermissionStatus>("status");
     }
 
     public sealed class PermissionsUpdateReceivedInfo : Data
@@ -72,7 +72,7 @@ public static partial class KWS
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
 
-    public sealed class CopyPermissionByIndexResult : Data
+    public sealed class CopyPermissionByIndexResult : CallResult
     {
         public CopyPermissionByIndexResult(GDictionary raw) : base(raw) { }
         public PermissionStatus? Permission => GetStruct("permission", d => new PermissionStatus(d));
@@ -96,7 +96,7 @@ public static partial class KWS
         public string ParentEmail { get => GetString("parent_email"); set => Set("parent_email", value); }
     }
 
-    public sealed class CreateUserResult : Data
+    public sealed class CreateUserResult : CallResult
     {
         public CreateUserResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -118,10 +118,10 @@ public static partial class KWS
         public string Key { get => GetString("key"); set => Set("key", value); }
     }
 
-    public sealed class GetPermissionByKeyResult : Data
+    public sealed class GetPermissionByKeyResult : CallResult
     {
         public GetPermissionByKeyResult(GDictionary raw) : base(raw) { }
-        public KWS.KWSPermissionStatus Permission => GetEnum<KWS.KWSPermissionStatus>("permission");
+        public Kws.KwsPermissionStatus Permission => GetEnum<Kws.KwsPermissionStatus>("permission");
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ public static partial class KWS
         internal QueryAgeGateOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class QueryAgeGateResult : Data
+    public sealed class QueryAgeGateResult : CallResult
     {
         public QueryAgeGateResult(GDictionary raw) : base(raw) { }
         public string CountryCode => GetString("country_code");
@@ -166,7 +166,7 @@ public static partial class KWS
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class QueryPermissionsResult : Data
+    public sealed class QueryPermissionsResult : CallResult
     {
         public QueryPermissionsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -190,7 +190,7 @@ public static partial class KWS
         public string[] PermissionKeys { get => GetStrings("permission_keys"); set => Set("permission_keys", value); }
     }
 
-    public sealed class RequestPermissionsResult : Data
+    public sealed class RequestPermissionsResult : CallResult
     {
         public RequestPermissionsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -210,13 +210,13 @@ public static partial class KWS
         public string ParentEmail { get => GetString("parent_email"); set => Set("parent_email", value); }
     }
 
-    public sealed class UpdateParentEmailResult : Data
+    public sealed class UpdateParentEmailResult : CallResult
     {
         public UpdateParentEmailResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
     }
 
-    public static partial class KWSInterface
+    public static partial class KwsInterface
     {
         /// <summary>
         /// Raised for each <c>kws_interface_permissions_update_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received">EOS_KWS_AddNotifyPermissionsUpdateReceived</see>.

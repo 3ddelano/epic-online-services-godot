@@ -12,8 +12,8 @@ public static partial class AntiCheatServer
     {
         public ClientActionRequiredInfo(GDictionary raw) : base(raw) { }
         public string ClientHandle => GetString("client_handle");
-        public long ClientAction => GetLong("client_action");
-        public long ActionReasonCode => GetLong("action_reason_code");
+        public AntiCheatCommonClientAction ClientAction => GetEnum<AntiCheatCommonClientAction>("client_action");
+        public AntiCheatCommonClientActionReason ActionReasonCode => GetEnum<AntiCheatCommonClientActionReason>("action_reason_code");
         public string ActionReasonDetailsString => GetString("action_reason_details_string");
     }
 
@@ -30,7 +30,7 @@ public static partial class AntiCheatServer
     {
         public ClientAuthStatusChangedInfo(GDictionary raw) : base(raw) { }
         public string ClientHandle => GetString("client_handle");
-        public long ClientAuthStatus => GetLong("client_auth_status");
+        public AntiCheatCommonClientAuthStatus ClientAuthStatus => GetEnum<AntiCheatCommonClientAuthStatus>("client_auth_status");
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public static partial class AntiCheatServer
         public long DataLengthBytes { get => GetLong("data_length_bytes"); set => Set("data_length_bytes", value); }
     }
 
-    public sealed class GetProtectMessageOutputLengthResult : Data
+    public sealed class GetProtectMessageOutputLengthResult : CallResult
     {
         public GetProtectMessageOutputLengthResult(GDictionary raw) : base(raw) { }
         public long BufferSizeBytes => GetLong("buffer_size_bytes");
@@ -246,7 +246,7 @@ public static partial class AntiCheatServer
         public long OutBufferSizeBytes { get => GetLong("out_buffer_size_bytes"); set => Set("out_buffer_size_bytes", value); }
     }
 
-    public sealed class ProtectMessageResult : Data
+    public sealed class ProtectMessageResult : CallResult
     {
         public ProtectMessageResult(GDictionary raw) : base(raw) { }
         public byte[] OutBuffer => GetBytes("out_buffer");
@@ -337,7 +337,7 @@ public static partial class AntiCheatServer
         public long OutBufferSizeBytes { get => GetLong("out_buffer_size_bytes"); set => Set("out_buffer_size_bytes", value); }
     }
 
-    public sealed class UnprotectMessageResult : Data
+    public sealed class UnprotectMessageResult : CallResult
     {
         public UnprotectMessageResult(GDictionary raw) : base(raw) { }
         public byte[] OutBuffer => GetBytes("out_buffer");

@@ -82,7 +82,7 @@ public static partial class UserInfo
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class CopyBestDisplayNameResult : Data
+    public sealed class CopyBestDisplayNameResult : CallResult
     {
         public CopyBestDisplayNameResult(GDictionary raw) : base(raw) { }
         public BestDisplayName? BestDisplayName => GetStruct("best_display_name", d => new BestDisplayName(d));
@@ -106,7 +106,7 @@ public static partial class UserInfo
         public OnlinePlatformType TargetPlatformType { get => GetEnum<OnlinePlatformType>("target_platform_type"); set => SetEnum("target_platform_type", value); }
     }
 
-    public sealed class CopyBestDisplayNameWithPlatformResult : Data
+    public sealed class CopyBestDisplayNameWithPlatformResult : CallResult
     {
         public CopyBestDisplayNameWithPlatformResult(GDictionary raw) : base(raw) { }
         public BestDisplayName? BestDisplayName => GetStruct("best_display_name", d => new BestDisplayName(d));
@@ -130,7 +130,7 @@ public static partial class UserInfo
         public string AccountId { get => GetString("account_id"); set => Set("account_id", value); }
     }
 
-    public sealed class CopyExternalUserInfoByAccountIdResult : Data
+    public sealed class CopyExternalUserInfoByAccountIdResult : CallResult
     {
         public CopyExternalUserInfoByAccountIdResult(GDictionary raw) : base(raw) { }
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
@@ -154,7 +154,7 @@ public static partial class UserInfo
         public ExternalAccountType AccountType { get => GetEnum<ExternalAccountType>("account_type"); set => SetEnum("account_type", value); }
     }
 
-    public sealed class CopyExternalUserInfoByAccountTypeResult : Data
+    public sealed class CopyExternalUserInfoByAccountTypeResult : CallResult
     {
         public CopyExternalUserInfoByAccountTypeResult(GDictionary raw) : base(raw) { }
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
@@ -178,7 +178,7 @@ public static partial class UserInfo
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
 
-    public sealed class CopyExternalUserInfoByIndexResult : Data
+    public sealed class CopyExternalUserInfoByIndexResult : CallResult
     {
         public CopyExternalUserInfoByIndexResult(GDictionary raw) : base(raw) { }
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
@@ -201,7 +201,7 @@ public static partial class UserInfo
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class CopyUserInfoResult : Data
+    public sealed class CopyUserInfoResult : CallResult
     {
         public CopyUserInfoResult(GDictionary raw) : base(raw) { }
         public UserInfoData? UserInfo => GetStruct("user_info", d => new UserInfoData(d));
@@ -250,7 +250,7 @@ public static partial class UserInfo
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class QueryUserInfoResult : Data
+    public sealed class QueryUserInfoResult : CallResult
     {
         public QueryUserInfoResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -271,7 +271,7 @@ public static partial class UserInfo
         public string DisplayName { get => GetString("display_name"); set => Set("display_name", value); }
     }
 
-    public sealed class QueryUserInfoByDisplayNameResult : Data
+    public sealed class QueryUserInfoByDisplayNameResult : CallResult
     {
         public QueryUserInfoByDisplayNameResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -294,7 +294,7 @@ public static partial class UserInfo
         public ExternalAccountType AccountType { get => GetEnum<ExternalAccountType>("account_type"); set => SetEnum("account_type", value); }
     }
 
-    public sealed class QueryUserInfoByExternalAccountResult : Data
+    public sealed class QueryUserInfoByExternalAccountResult : CallResult
     {
         public QueryUserInfoByExternalAccountResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

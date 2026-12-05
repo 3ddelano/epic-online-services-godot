@@ -4,7 +4,7 @@ title: RTCData
 
 # RTCData
 
-GDScript: `EOS.RTCData`. C#: `EOSG.RTCData`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+GDScript: `EOS.RTCData`. C#: `EOSG.RtcData`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
 ## Enums
 
@@ -32,7 +32,7 @@ SDK: [EOS_ERTCDataStatus](https://dev.epicgames.com/docs/api-ref/enums/eos-ertc-
 EOS.RTCData.RTCDataInterface.add_notify_data_received(options: AddNotifyDataReceivedOptions) -> int
 ```
 
-C#: `RTCData.RTCDataInterface.AddNotifyDataReceived` returns `long`.
+C#: `RtcData.RtcDataInterface.AddNotifyDataReceived` returns `long`.
 
 SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received)
 
@@ -51,7 +51,7 @@ Options: `AddNotifyDataReceivedOptions` ([EOS_RTCData_AddNotifyDataReceivedOptio
 EOS.RTCData.RTCDataInterface.add_notify_participant_updated(options: AddNotifyParticipantUpdatedOptions) -> int
 ```
 
-C#: `RTCData.RTCDataInterface.AddNotifyParticipantUpdated` returns `long`.
+C#: `RtcData.RtcDataInterface.AddNotifyParticipantUpdated` returns `long`.
 
 SDK: [EOS_RTCData_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated)
 
@@ -70,7 +70,7 @@ Options: `AddNotifyParticipantUpdatedOptions` ([EOS_RTCData_AddNotifyParticipant
 EOS.RTCData.RTCDataInterface.remove_notify_data_received(notification_id: int) -> void
 ```
 
-C#: `RTCData.RTCDataInterface.RemoveNotifyDataReceived` returns `void`.
+C#: `RtcData.RtcDataInterface.RemoveNotifyDataReceived` returns `void`.
 
 SDK: [EOS_RTCData_RemoveNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-remove-notify-data-received)
 
@@ -80,7 +80,7 @@ SDK: [EOS_RTCData_RemoveNotifyDataReceived](https://dev.epicgames.com/docs/api-r
 EOS.RTCData.RTCDataInterface.remove_notify_participant_updated(notification_id: int) -> void
 ```
 
-C#: `RTCData.RTCDataInterface.RemoveNotifyParticipantUpdated` returns `void`.
+C#: `RtcData.RtcDataInterface.RemoveNotifyParticipantUpdated` returns `void`.
 
 SDK: [EOS_RTCData_RemoveNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-remove-notify-participant-updated)
 
@@ -90,7 +90,7 @@ SDK: [EOS_RTCData_RemoveNotifyParticipantUpdated](https://dev.epicgames.com/docs
 EOS.RTCData.RTCDataInterface.send_data(options: SendDataOptions) -> Result
 ```
 
-C#: `RTCData.RTCDataInterface.SendData` returns `Result`.
+C#: `RtcData.RtcDataInterface.SendData` returns `Result`.
 
 SDK: [EOS_RTCData_SendData](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-send-data)
 
@@ -108,7 +108,7 @@ Options: `SendDataOptions` ([EOS_RTCData_SendDataOptions](https://dev.epicgames.
 EOS.RTCData.RTCDataInterface.update_receiving(options: UpdateReceivingOptions) -> EOSGRequest
 ```
 
-C#: `RTCData.RTCDataInterface.UpdateReceiving` returns `Request<UpdateReceivingResult>`.
+C#: `RtcData.RtcDataInterface.UpdateReceiving` returns `Request<UpdateReceivingResult>`.
 
 SDK: [EOS_RTCData_UpdateReceiving](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-receiving)
 
@@ -137,7 +137,7 @@ Completes with:
 EOS.RTCData.RTCDataInterface.update_sending(options: UpdateSendingOptions) -> EOSGRequest
 ```
 
-C#: `RTCData.RTCDataInterface.UpdateSending` returns `Request<UpdateSendingResult>`.
+C#: `RtcData.RtcDataInterface.UpdateSending` returns `Request<UpdateSendingResult>`.
 
 SDK: [EOS_RTCData_UpdateSending](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-sending)
 
@@ -162,7 +162,7 @@ Completes with:
 
 ### rtc_data_interface_data_received
 
-Signal on `IEOS`. C#: event `RTCData.RTCDataInterface.DataReceived`.
+Signal on `IEOS`. C#: event `RtcData.RtcDataInterface.DataReceived`.
 
 SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received)
 
@@ -175,7 +175,7 @@ SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/
 
 ### rtc_data_interface_participant_updated
 
-Signal on `IEOS`. C#: event `RTCData.RTCDataInterface.ParticipantUpdated`.
+Signal on `IEOS`. C#: event `RtcData.RtcDataInterface.ParticipantUpdated`.
 
 SDK: [EOS_RTCData_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated)
 

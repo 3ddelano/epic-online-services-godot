@@ -18,9 +18,14 @@ public static partial class HUI
     public static Godot.Node Node => Heos.Autoload("HUI");
 
     /// <summary>
+    /// Handles <see cref="OverlayVisibilityChanged"/>.
+    /// </summary>
+    public delegate void OverlayVisibilityChangedEventHandler(bool visible, bool exclusiveInput);
+
+    /// <summary>
     /// Emitted when the overlay opens or closes. While <c>exclusive_input</c> is <c>true</c> the overlay takes all input, so pause the game's input
     /// </summary>
-    public static event Action<bool, bool> OverlayVisibilityChanged { add => Signals.Connect(Node, "overlay_visibility_changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsBool(), a1.AsBool()); })); remove => Signals.Disconnect(Node, "overlay_visibility_changed", value); }
+    public static event OverlayVisibilityChangedEventHandler OverlayVisibilityChanged { add => Signals.Connect(Node, "overlay_visibility_changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsBool(), a1.AsBool()); })); remove => Signals.Disconnect(Node, "overlay_visibility_changed", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on HUI that talked to EOS: <c>EOS.Result.Success</c> when it worked

@@ -138,7 +138,7 @@ public static partial class Auth
         internal CancelLoginOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class CancelLoginResult : Data
+    public sealed class CancelLoginResult : CallResult
     {
         public CancelLoginResult(GDictionary raw) : base(raw) { }
     }
@@ -156,7 +156,7 @@ public static partial class Auth
         public string AccountId { get => GetString("account_id"); set => Set("account_id", value); }
     }
 
-    public sealed class CopyIdTokenResult : Data
+    public sealed class CopyIdTokenResult : CallResult
     {
         public CopyIdTokenResult(GDictionary raw) : base(raw) { }
         public IdTokenData? IdToken => GetStruct("id_token", d => new IdTokenData(d));
@@ -171,7 +171,7 @@ public static partial class Auth
         internal CopyUserAuthTokenOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class CopyUserAuthTokenResult : Data
+    public sealed class CopyUserAuthTokenResult : CallResult
     {
         public CopyUserAuthTokenResult(GDictionary raw) : base(raw) { }
         public TokenData? UserAuthToken => GetStruct("user_auth_token", d => new TokenData(d));
@@ -187,12 +187,12 @@ public static partial class Auth
         public string RefreshToken { get => GetString("refresh_token"); set => Set("refresh_token", value); }
     }
 
-    public sealed class DeletePersistentAuthResult : Data
+    public sealed class DeletePersistentAuthResult : CallResult
     {
         public DeletePersistentAuthResult(GDictionary raw) : base(raw) { }
     }
 
-    public sealed class GetSelectedAccountIdResult : Data
+    public sealed class GetSelectedAccountIdResult : CallResult
     {
         public GetSelectedAccountIdResult(GDictionary raw) : base(raw) { }
         public string SelectedAccountId => GetString("selected_account_id");
@@ -213,7 +213,7 @@ public static partial class Auth
         public ContinuanceToken? ContinuanceToken { get => GetHandle("continuance_token", o => new ContinuanceToken(o)); set => SetHandle("continuance_token", value); }
     }
 
-    public sealed class LinkAccountResult : Data
+    public sealed class LinkAccountResult : CallResult
     {
         public LinkAccountResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -232,7 +232,7 @@ public static partial class Auth
         public long LoginFlags { get => GetLong("login_flags"); set => Set("login_flags", value); }
     }
 
-    public sealed class LoginResult : Data
+    public sealed class LoginResult : CallResult
     {
         public LoginResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -253,7 +253,7 @@ public static partial class Auth
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class LogoutResult : Data
+    public sealed class LogoutResult : CallResult
     {
         public LogoutResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -276,7 +276,7 @@ public static partial class Auth
         public string TargetAccountId { get => GetString("target_account_id"); set => Set("target_account_id", value); }
     }
 
-    public sealed class QueryIdTokenResult : Data
+    public sealed class QueryIdTokenResult : CallResult
     {
         public QueryIdTokenResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -293,7 +293,7 @@ public static partial class Auth
         public IdToken? IdToken { get => GetObject("id_token", o => new IdToken(o)); set => SetObject("id_token", value); }
     }
 
-    public sealed class VerifyIdTokenResult : Data
+    public sealed class VerifyIdTokenResult : CallResult
     {
         public VerifyIdTokenResult(GDictionary raw) : base(raw) { }
         public string ApplicationId => GetString("application_id");
@@ -303,7 +303,7 @@ public static partial class Auth
         public string DeploymentId => GetString("deployment_id");
         public string DisplayName => GetString("display_name");
         public bool IsExternalAccountInfoPresent => GetBool("is_external_account_info_present");
-        public long ExternalAccountIdType => GetLong("external_account_id_type");
+        public ExternalAccountType ExternalAccountIdType => GetEnum<ExternalAccountType>("external_account_id_type");
         public string ExternalAccountId => GetString("external_account_id");
         public string ExternalAccountDisplayName => GetString("external_account_display_name");
         public string Platform => GetString("platform");
@@ -319,7 +319,7 @@ public static partial class Auth
         public Token? AuthToken { get => GetObject("auth_token", o => new Token(o)); set => SetObject("auth_token", value); }
     }
 
-    public sealed class VerifyUserAuthResult : Data
+    public sealed class VerifyUserAuthResult : CallResult
     {
         public VerifyUserAuthResult(GDictionary raw) : base(raw) { }
     }

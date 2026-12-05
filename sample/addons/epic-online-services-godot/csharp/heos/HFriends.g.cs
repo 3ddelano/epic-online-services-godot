@@ -18,9 +18,14 @@ public static partial class HFriends
     public static Godot.Node Node => Heos.Autoload("HFriends");
 
     /// <summary>
+    /// Handles <see cref="FriendsUpdated"/>.
+    /// </summary>
+    public delegate void FriendsUpdatedEventHandler(string epicAccountId, EOSG.Friends.FriendsStatus previousStatus, EOSG.Friends.FriendsStatus currentStatus);
+
+    /// <summary>
     /// Emitted when the local user's friend list changes: a friend request is sent or received, accepted or rejected, or a friend is removed.<br/> <c>epic_account_id</c> is the other user. <c>previous_status</c> and <c>current_status</c> tell what changed, for example <c>EOS.Friends.FriendsStatus.InviteReceived</c> for a new friend request, or <c>Friends</c> to <c>NotFriends</c> for a removed friend.<br/> <see cref="Friends"/> is already updated when it is emitted
     /// </summary>
-    public static event Action<string, EOSG.Friends.FriendsStatus, EOSG.Friends.FriendsStatus> FriendsUpdated { add => Signals.Connect(Node, "friends_updated", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), (EOSG.Friends.FriendsStatus)a1.AsInt64(), (EOSG.Friends.FriendsStatus)a2.AsInt64()); })); remove => Signals.Disconnect(Node, "friends_updated", value); }
+    public static event FriendsUpdatedEventHandler FriendsUpdated { add => Signals.Connect(Node, "friends_updated", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), (EOSG.Friends.FriendsStatus)a1.AsInt64(), (EOSG.Friends.FriendsStatus)a2.AsInt64()); })); remove => Signals.Disconnect(Node, "friends_updated", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on HFriends that talked to EOS: <c>EOS.Result.Success</c> when it worked

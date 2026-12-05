@@ -18,14 +18,24 @@ public static partial class HLobbies
     public static Godot.Node Node => Heos.Autoload("HLobbies");
 
     /// <summary>
+    /// Handles <see cref="LobbyInviteReceived"/>.
+    /// </summary>
+    public delegate void LobbyInviteReceivedEventHandler(string inviteId, string senderProductUserId);
+
+    /// <summary>
     /// Emitted when the local user receives a lobby invite.<br/> <c>invite_id</c> is passed to <see cref="JoinByInviteAsync"/> or <see cref="GetLobbyByInviteId"/>.<br/> <c>sender_product_user_id</c> is the product user id of the player who sent the invite.<br/> An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call <see cref="QueryInvitesAsync"/> after sign-in.
     /// </summary>
-    public static event Action<string, string> LobbyInviteReceived { add => Signals.Connect(Node, "lobby_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "lobby_invite_received", value); }
+    public static event LobbyInviteReceivedEventHandler LobbyInviteReceived { add => Signals.Connect(Node, "lobby_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "lobby_invite_received", value); }
+
+    /// <summary>
+    /// Handles <see cref="JoinRequested"/>.
+    /// </summary>
+    public delegate void JoinRequestedEventHandler(HLobby? lobby, string inviteId);
 
     /// <summary>
     /// Emitted when the local player accepts a lobby invite in the Epic social overlay, or clicks Join on a friend who is in a lobby.<br/> <c>lobby</c> is the lobby to join, like a search result: pass it to <see cref="JoinAsync"/>. HLobbies doesn't join it on its own, so the game can first leave its current lobby or match, or ask the player.<br/> <c>invite_id</c> is the id of the accepted invite, or empty when the player clicked Join.
     /// </summary>
-    public static event Action<HLobby?, string> JoinRequested { add => Signals.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HLobby(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_requested", value); }
+    public static event JoinRequestedEventHandler JoinRequested { add => Signals.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HLobby(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_requested", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on HLobbies that talked to EOS: <c>EOS.Result.Success</c> when it worked

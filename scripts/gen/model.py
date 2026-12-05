@@ -368,6 +368,7 @@ class Interface:
     getter: str | None = None
     parent: str | None = None
     header: str = ""
+    shared_enums: tuple = ()
 
     @property
     def eos_prefix(self):
@@ -1664,6 +1665,7 @@ def load(path, sdk, hand_written="", wired=()):
         getter=getter.name if getter else None,
         parent=getter.params[0].type if getter else None,
         header=header or _header(sdk, name, functions),
+        shared_enums=shared,
     )
 
 

@@ -6,7 +6,7 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
-public static partial class RTCAdmin
+public static partial class RtcAdmin
 {
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-user-token">EOS_RTCAdmin_UserToken</see>.
@@ -29,7 +29,7 @@ public static partial class RTCAdmin
         public long QueryId { get => GetLong("query_id"); set => Set("query_id", value); }
     }
 
-    public sealed class CopyUserTokenByIndexResult : Data
+    public sealed class CopyUserTokenByIndexResult : CallResult
     {
         public CopyUserTokenByIndexResult(GDictionary raw) : base(raw) { }
         public UserToken? UserToken => GetStruct("user_token", d => new UserToken(d));
@@ -46,7 +46,7 @@ public static partial class RTCAdmin
         public long QueryId { get => GetLong("query_id"); set => Set("query_id", value); }
     }
 
-    public sealed class CopyUserTokenByUserIdResult : Data
+    public sealed class CopyUserTokenByUserIdResult : CallResult
     {
         public CopyUserTokenByUserIdResult(GDictionary raw) : base(raw) { }
         public UserToken? UserToken => GetStruct("user_token", d => new UserToken(d));
@@ -63,7 +63,7 @@ public static partial class RTCAdmin
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class KickResult : Data
+    public sealed class KickResult : CallResult
     {
         public KickResult(GDictionary raw) : base(raw) { }
     }
@@ -87,7 +87,7 @@ public static partial class RTCAdmin
         public string[] TargetUserIpAddresses { get => GetStrings("target_user_ip_addresses"); set => Set("target_user_ip_addresses", value); }
     }
 
-    public sealed class QueryJoinRoomTokenResult : Data
+    public sealed class QueryJoinRoomTokenResult : CallResult
     {
         public QueryJoinRoomTokenResult(GDictionary raw) : base(raw) { }
         public string RoomName => GetString("room_name");
@@ -108,12 +108,12 @@ public static partial class RTCAdmin
         public bool Mute { get => GetBool("mute"); set => Set("mute", value); }
     }
 
-    public sealed class SetParticipantHardMuteResult : Data
+    public sealed class SetParticipantHardMuteResult : CallResult
     {
         public SetParticipantHardMuteResult(GDictionary raw) : base(raw) { }
     }
 
-    public static partial class RTCAdminInterface
+    public static partial class RtcAdminInterface
     {
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-index">EOS_RTCAdmin_CopyUserTokenByIndex</see>.

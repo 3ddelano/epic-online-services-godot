@@ -9,7 +9,7 @@ namespace EOSG;
 
 public static partial class Achievements
 {
-    public const long UNLOCK_TIME_UNDEFINED = -1;
+    public const long UnlockTimeUndefined = -1;
 
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-definition-v-2">EOS_Achievements_DefinitionV2</see>.
@@ -72,7 +72,7 @@ public static partial class Achievements
         public string AchievementId { get => GetString("achievement_id"); set => Set("achievement_id", value); }
     }
 
-    public sealed class CopyAchievementDefinitionV2ByAchievementIdResult : Data
+    public sealed class CopyAchievementDefinitionV2ByAchievementIdResult : CallResult
     {
         public CopyAchievementDefinitionV2ByAchievementIdResult(GDictionary raw) : base(raw) { }
         public DefinitionV2? Definition => GetStruct("definition", d => new DefinitionV2(d));
@@ -88,7 +88,7 @@ public static partial class Achievements
         public long AchievementIndex { get => GetLong("achievement_index"); set => Set("achievement_index", value); }
     }
 
-    public sealed class CopyAchievementDefinitionV2ByIndexResult : Data
+    public sealed class CopyAchievementDefinitionV2ByIndexResult : CallResult
     {
         public CopyAchievementDefinitionV2ByIndexResult(GDictionary raw) : base(raw) { }
         public DefinitionV2? Definition => GetStruct("definition", d => new DefinitionV2(d));
@@ -138,7 +138,7 @@ public static partial class Achievements
         public string AchievementId { get => GetString("achievement_id"); set => Set("achievement_id", value); }
     }
 
-    public sealed class CopyPlayerAchievementByAchievementIdResult : Data
+    public sealed class CopyPlayerAchievementByAchievementIdResult : CallResult
     {
         public CopyPlayerAchievementByAchievementIdResult(GDictionary raw) : base(raw) { }
         public PlayerAchievement? Achievement => GetStruct("achievement", d => new PlayerAchievement(d));
@@ -162,7 +162,7 @@ public static partial class Achievements
         public long AchievementIndex { get => GetLong("achievement_index"); set => Set("achievement_index", value); }
     }
 
-    public sealed class CopyPlayerAchievementByIndexResult : Data
+    public sealed class CopyPlayerAchievementByIndexResult : CallResult
     {
         public CopyPlayerAchievementByIndexResult(GDictionary raw) : base(raw) { }
         public PlayerAchievement? Achievement => GetStruct("achievement", d => new PlayerAchievement(d));
@@ -203,7 +203,7 @@ public static partial class Achievements
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class QueryDefinitionsResult : Data
+    public sealed class QueryDefinitionsResult : CallResult
     {
         public QueryDefinitionsResult(GDictionary raw) : base(raw) { }
     }
@@ -225,7 +225,7 @@ public static partial class Achievements
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class QueryPlayerAchievementsResult : Data
+    public sealed class QueryPlayerAchievementsResult : CallResult
     {
         public QueryPlayerAchievementsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -246,7 +246,7 @@ public static partial class Achievements
         public string[] AchievementIds { get => GetStrings("achievement_ids"); set => Set("achievement_ids", value); }
     }
 
-    public sealed class UnlockAchievementsResult : Data
+    public sealed class UnlockAchievementsResult : CallResult
     {
         public UnlockAchievementsResult(GDictionary raw) : base(raw) { }
         public string UserId => GetString("user_id");

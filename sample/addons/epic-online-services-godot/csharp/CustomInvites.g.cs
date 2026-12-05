@@ -28,7 +28,7 @@ public static partial class CustomInvites
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class AcceptRequestToJoinResult : Data
+    public sealed class AcceptRequestToJoinResult : CallResult
     {
         public AcceptRequestToJoinResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -212,7 +212,7 @@ public static partial class CustomInvites
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class RejectRequestToJoinResult : Data
+    public sealed class RejectRequestToJoinResult : CallResult
     {
         public RejectRequestToJoinResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -233,7 +233,7 @@ public static partial class CustomInvites
         public string[] TargetUserIds { get => GetStrings("target_user_ids"); set => Set("target_user_ids", value); }
     }
 
-    public sealed class SendCustomInviteResult : Data
+    public sealed class SendCustomInviteResult : CallResult
     {
         public SendCustomInviteResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -254,7 +254,7 @@ public static partial class CustomInvites
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class SendRequestToJoinResult : Data
+    public sealed class SendRequestToJoinResult : CallResult
     {
         public SendRequestToJoinResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

@@ -5,7 +5,7 @@ import cs_doc
 import render_cs
 import render_heos
 from gdscript import GdScriptError, _split_top
-from render_cs import INDENT, camel, pascal
+from render_cs import INDENT, camel, class_name, dotnet, pascal, wrapper_name
 
 CS_DIR = (*render_cs.CS_DIR, "heos")
 SCRIPT_DIR = "res://addons/epic-online-services-godot/heos/"
@@ -66,19 +66,22 @@ BUILTINS = {
     "Vector3i": Type("Vector3I", "{}.AsVector3I()"),
     "Color": Type("Color", "{}.AsColor()"),
 }
+MANUAL_OPTIONS = {"EOS.Platform.InitializeOptions": "Platform.InitializeOptions", "EOS.Platform.CreateOptions": "Platform.CreateOptions",
+                  "EOS.Platform.RTCOptions": "Platform.RtcOptions"}
 TYPED_ELEMENTS = {"String": "String", "int": "Int", "float": "Float", "bool": "Bool", "Dictionary": "Dictionary"}
 
 
 def eos_types(ifaces, top_enums):
-    types = {f"EOS.{name}": ("enum", name) for name in top_enums}
+    types = {f"EOS.{name}": ("enum", dotnet(name)) for name in top_enums}
     for iface in ifaces:
         enums = [e.name for e in iface.enums if not e.shared] + list(render_cs.manual_enums(iface))
-        types.update({f"EOS.{iface.name}.{name}": ("enum", f"{iface.name}.{name}") for name in enums})
+        types.update({f"EOS.{iface.name}.{name}": ("enum", f"{class_name(iface)}.{dotnet(name)}") for name in enums})
         functions = [*iface.functions, *(f for h in iface.handles for f in h.functions)]
         classes = [f.options_class for f in functions if f.args is None and f.kind != "remove_notify"]
         classes += [name for name, _ in iface.struct_classes]
-        types.update({f"EOS.{iface.name}.{name}": ("options", f"{iface.name}.{name}") for name in classes})
-        types.update({h.wrapper: ("handle", f"{iface.name}.{render_cs.wrapper_name(h.wrapper)}") for h in iface.handles})
+        types.update({f"EOS.{iface.name}.{name}": ("options", f"{class_name(iface)}.{dotnet(name)}") for name in classes})
+        types.update({h.wrapper: ("handle", f"{class_name(iface)}.{wrapper_name(h.wrapper)}") for h in iface.handles})
+    types.update({name: ("options", cs) for name, cs in MANUAL_OPTIONS.items()})
     return types
 
 
@@ -195,7 +198,7 @@ def _literal(type_, default, names, page):
         except GdScriptError:
             same = False
         if same:
-            return f"{type_.cs}.{member_name(value) if not owner.startswith('EOS.') else value}"
+            return f"{type_.cs}.{member_name(value) if not owner.startswith('EOS.') else dotnet(value)}"
     return None
 
 
@@ -381,18 +384,24 @@ class Page:
 
     def signal(self, member):
         args = member.declaration[member.declaration.index("(") + 1:member.declaration.rindex(")")] if "(" in member.declaration else ""
-        types = []
+        types, params = [], []
         for part in _split_top(args):
             match = PARAM.match(part)
-            types.append(self.names.type(match.group(2), self.page, self.where(member)))
+            type_ = self.names.type(match.group(2), self.page, self.where(member))
+            types.append(type_)
+            params.append(f"{type_.cs}{'?' if type_.nullable else ''} {param_name(match.group(1))}")
         name = self.claim(member_name(member.name), member)
-        handler = f"Action<{', '.join(t.cs + ('?' if t.nullable else '') for t in types)}>" if types else "Action"
+        lines = []
+        handler = "Action"
+        if types:
+            handler = self.claim(f"{name}EventHandler", member)
+            lines += [*cs_doc.summary([f"Handles {cs_doc.see(name)}."]), f"public delegate void {handler}({', '.join(params)});"]
         variants = ", ".join(f"Variant a{i}" for i in range(len(types)))
         values = ", ".join(t.reads(f"a{i}") for i, t in enumerate(types))
         source = "Node" if self.autoload else "Native"
         add = f'Signals.Connect({source}, "{member.name}", value, live => Callable.From(({variants}) => {{ if (live()) value({values}); }}))'
         remove = f'Signals.Disconnect({source}, "{member.name}", value)'
-        return [f"public {self.modifier(False)}event {handler} {name} {{ add => {add}; remove => {remove}; }}"]
+        return [*lines, f"public {self.modifier(False)}event {handler} {name} {{ add => {add}; remove => {remove}; }}"]
 
     def constructors(self):
         init = next((m for m in self.script.members if m.kind == "func" and m.name == "_init"), None)
@@ -419,7 +428,10 @@ class Page:
                 doc = self.doc(member)
                 if index == 0 or len(lines) > 1 or doc:
                     body.append("")
-                body += [*doc, *lines]
+                if kind == "signal" and len(lines) > 1:
+                    body += [*lines[:-1], "", *doc, lines[-1]]
+                else:
+                    body += [*doc, *lines]
         if self.autoload or self.static_only:
             head = f"public static partial class {name}"
         else:

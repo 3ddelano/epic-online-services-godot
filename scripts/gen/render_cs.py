@@ -22,11 +22,22 @@ SCALAR_TYPES = {**dict.fromkeys(STRINGS, ("string", "String")), "bool": ("bool",
                 **dict.fromkeys(("struct", "echo"), ("GDictionary", "Dictionary")),
                 **dict.fromkeys(("struct_array", "array"), ("GDictionary[]", "Dictionaries"))}
 USER_IDS = {"product_user_id": "Runtime.LocalProductUserId", "epic_account_id": "Runtime.LocalEpicAccountId"}
+RESULT_BASE = "CallResult"
 KEYWORDS = {"event", "object", "string", "params", "base", "operator", "class", "default", "lock", "checked", "fixed", "internal", "out", "ref"}
 
 
+ACRONYM = re.compile(r"[A-Z]{3,}(?=[A-Z][a-z]|[^A-Za-z]|$)")
+SCREAMING = re.compile(r"[A-Z][A-Z0-9]*(_[A-Z0-9]+)+")
+
+
+def dotnet(name):
+    return ACRONYM.sub(lambda m: m.group(0).capitalize(), name)
+
+
 def pascal(name):
-    return "".join(part[:1].upper() + part[1:] for part in re.split(r"[_\W]+", name) if part)
+    if SCREAMING.fullmatch(name):
+        return "".join(part.capitalize() for part in name.split("_"))
+    return dotnet("".join(part[:1].upper() + part[1:] for part in re.split(r"[_\W]+", name) if part))
 
 
 def camel(name):
@@ -36,7 +47,11 @@ def camel(name):
 
 
 def wrapper_name(wrapper):
-    return wrapper.removeprefix("EOSG")
+    return dotnet(wrapper.removeprefix("EOSG"))
+
+
+def class_name(iface):
+    return dotnet(iface.name)
 
 
 MANUAL_ENUM = re.compile(r"^enum (\w+) \{([^}]*)\}", re.M)
@@ -66,12 +81,14 @@ class Names:
         self.iface = iface
         self.enums = {e.c_type: e for e in _reachable_enums(iface)}
         self.enums.update({e.c_type: e for e in iface.enums})
+        self.enums.update({e.c_type: e for e in iface.shared_enums if e.c_type not in self.enums})
         self.shared = shared
         self.manual = manual_enums(iface)
         self.structs = {s.c_type: s for s in iface.structs}
         self.converters = {s.converter: s for s in iface.structs}
         taken = {iface.name, iface.gd_interface_class} | {f.options_class for f in iface.functions} | {n for n, _ in iface.struct_classes} | {e.name for e in iface.enums}
-        taken |= {wrapper_name(h.wrapper) for h in iface.handles} | {f.options_class for h in iface.handles for f in h.functions}
+        taken = {dotnet(name) for name in taken} | {wrapper_name(h.wrapper) for h in iface.handles}
+        taken |= {dotnet(f.options_class) for h in iface.handles for f in h.functions}
         self.struct_names = {}
         for struct in iface.structs:
             name = pascal(struct.name)
@@ -81,10 +98,10 @@ class Names:
         if enum is None:
             return None
         if enum.name in self.manual:
-            return f"{self.iface.name}.{enum.name}"
+            return f"{class_name(self.iface)}.{dotnet(enum.name)}"
         if enum.shared or enum.c_type not in self.enums:
-            return enum.name if enum.name in self.shared else None
-        return f"{self.iface.name}.{enum.name}"
+            return dotnet(enum.name) if enum.name in self.shared else None
+        return f"{class_name(self.iface)}.{dotnet(enum.name)}"
 
     def enum_of(self, struct_c_type, field):
         try:
@@ -214,7 +231,8 @@ def _option_property(names, option):
     if option.shape == "list" and option.element.fields[0].type in STRINGS:
         return f'public string[] {name} {{ get => GetStrings("{key}"); set => Set("{key}", value); }}'
     if option.struct_class:
-        return f'public {option.struct_class}? {name} {{ get => GetObject("{key}", o => new {option.struct_class}(o)); set => SetObject("{key}", value); }}'
+        cls = dotnet(option.struct_class)
+        return f'public {cls}? {name} {{ get => GetObject("{key}", o => new {cls}(o)); set => SetObject("{key}", value); }}'
     if option.type == "handle":
         cls = wrapper_name(option.wrapper)
         return f'public {cls}? {name} {{ get => GetHandle("{key}", o => new {cls}(o)); set => SetHandle("{key}", value); }}'
@@ -233,8 +251,9 @@ def _option_property(names, option):
 
 
 def _options_class(names, iface, name, fields):
-    lines = [f"public sealed class {name} : Options", "{", f'{INDENT}public {name}() : base("{iface.name}", "{name}") {{ }}',
-             f"{INDENT}internal {name}(GodotObject native) : base(native) {{ }}"]
+    cls = dotnet(name)
+    lines = [f"public sealed class {cls} : Options", "{", f'{INDENT}public {cls}() : base("{iface.name}", "{name}") {{ }}',
+             f"{INDENT}internal {cls}(GodotObject native) : base(native) {{ }}"]
     lines += [INDENT + line for f in fields for line in (*_option_doc(iface, fields, f), _option_property(names, f))]
     return [*lines, "}"]
 
@@ -253,8 +272,9 @@ def _element_property(names, field):
 
 
 def _struct_option_class(names, iface, name, element):
-    lines = [f"public sealed class {name} : Options", "{", f'{INDENT}public {name}() : base("{iface.name}", "{name}") {{ }}',
-             f"{INDENT}internal {name}(GodotObject native) : base(native) {{ }}"]
+    cls = dotnet(name)
+    lines = [f"public sealed class {cls} : Options", "{", f'{INDENT}public {cls}() : base("{iface.name}", "{name}") {{ }}',
+             f"{INDENT}internal {cls}(GodotObject native) : base(native) {{ }}"]
     lines += [INDENT + _element_property(names, f) for f in element.fields]
     return [*lines, "}"]
 
@@ -293,7 +313,7 @@ def _return(names, function, result_cls, call):
             return f"{cls}[]", f"{call}.AsGodotArray().Select(v => new {cls}(v.AsGodotDictionary())).ToArray()"
         if item == "handle":
             cls = wrapper_name(function.out.wrapper)
-            return f"{cls}[]", f"{call}.AsGodotArray().Select(v => new {cls}(v.AsGodotObject())).ToArray()"
+            return f"{cls}[]", f"EOSG.Native.Handles({call}, o => new {cls}(o))"
         return "string[]", f"{call}.AsStringArray()"
     if kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
         return result_cls, f"new {result_cls}({call}.AsGodotDictionary())"
@@ -328,8 +348,9 @@ def _interface_function(names, iface, function):
         call = f"Native.CallStatic({', '.join([path, *values])})"
     else:
         default = not function.options and all(a.default for a in function.extra_args)
-        params = [f"{function.options_class}? options = null" if default else f"{function.options_class} options"]
-        values = [f"(options ?? new {function.options_class}()).Native" if default else "options.Native"]
+        options = dotnet(function.options_class)
+        params = [f"{options}? options = null" if default else f"{options} options"]
+        values = [f"(options ?? new {options}()).Native" if default else "options.Native"]
         for arg in function.extra_args:
             name = camel(arg.name)
             if arg.default:
@@ -350,9 +371,10 @@ def _handle_method(names, handle, function):
         params = [f"{_arg_type(names, a)} {camel(a.name)}" for a in function.args]
         values = [_arg_value(names, a, camel(a.name)) for a in function.args]
     elif function.options:
-        params, values = [f"{function.options_class} options"], ["options.Native"]
+        params, values = [f"{dotnet(function.options_class)} options"], ["options.Native"]
     else:
-        params, values = [f"{function.options_class}? options = null"], [f"(options ?? new {function.options_class}()).Native"]
+        options = dotnet(function.options_class)
+        params, values = [f"{options}? options = null"], [f"(options ?? new {options}()).Native"]
     method = f'"{function.godot_name}"'
     call = f"Call({', '.join([method, *values])})"
     return_type, body = _return(names, function, result_cls, call)
@@ -376,7 +398,7 @@ def _resolver(iface, functions=None, method_name=None, members=()):
     methods = {f.short_name: method_name(f) for f in functions}
     methods["EOS.Platform.PlatformInterface.get_notification_ids"] = "Platform.PlatformInterface.GetNotificationIds"
     events = {f"IEOS.{f.signal}": _event_name(f) for f in iface.functions if f.kind == "notify"}
-    enums = {e.name: f"{iface.name}.{e.name}" for e in iface.enums if not e.shared}
+    enums = {e.name: f"{class_name(iface)}.{dotnet(e.name)}" for e in iface.enums if not e.shared}
 
     def resolve(kind, name):
         if kind == "method" and name in methods:
@@ -448,7 +470,10 @@ def _top_enums(eos_gd):
 
 
 def _enum_lines(name, members):
-    return [f"public enum {name} : long", "{", *(f"{INDENT}{m} = {v}," for m, v in members), "}"]
+    names = [dotnet(m) for m, _ in members]
+    if len(set(names)) != len(names):
+        raise ValueError(f"enum {name} has members that differ only in acronym case: {sorted(n for n in names if names.count(n) > 1)}")
+    return [f"public enum {dotnet(name)} : long", "{", *(f"{INDENT}{n} = {v}," for n, (_, v) in zip(names, members)), "}"]
 
 
 def render(sdk, iface, shared):
@@ -460,7 +485,7 @@ def render(sdk, iface, shared):
     for name, members in names.manual.items():
         body += [*_enum_lines(name, members), ""]
     for constant in iface.constants:
-        body.append(f"public const {CONSTANT_TYPES[constant.type]} {constant.name} = {constant.value};")
+        body.append(f"public const {CONSTANT_TYPES[constant.type]} {pascal(constant.name) if SCREAMING.fullmatch(constant.name) else dotnet(constant.name)} = {constant.value};")
     if iface.constants:
         body.append("")
     for struct in sorted(iface.structs, key=lambda s: s.name):
@@ -474,10 +499,10 @@ def render(sdk, iface, shared):
         if function.kind != "remove_notify" and function.args is None:
             body += [*_options_doc(function), *_options_class(names, iface, function.options_class, function.options), ""]
         if function.kind in ("async", "transfer"):
-            body += [*_data_class(_result_name(function), _callback_members(names, function)), ""]
+            body += [*_data_class(_result_name(function), _callback_members(names, function), RESULT_BASE), ""]
         elif function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
-            body += [*_data_class(_result_name(function), _output_members(names, function)), ""]
-    interface = [f"public static partial class {iface.gd_interface_class}", "{"]
+            body += [*_data_class(_result_name(function), _output_members(names, function), RESULT_BASE), ""]
+    interface = [f"public static partial class {dotnet(iface.gd_interface_class)}", "{"]
     for function in functions:
         if function.kind == "notify":
             info = _notify_name(function)
@@ -494,14 +519,14 @@ def render(sdk, iface, shared):
             if function.args is None:
                 body += [*_options_doc(function, handle), *_options_class(names, iface, function.options_class, function.params), ""]
             if function.kind == "async":
-                body += [*_data_class(result_cls, _callback_members(names, function)), ""]
+                body += [*_data_class(result_cls, _callback_members(names, function), RESULT_BASE), ""]
             elif function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
-                body += [*_data_class(result_cls, _output_members(names, function)), ""]
+                body += [*_data_class(result_cls, _output_members(names, function), RESULT_BASE), ""]
         methods = [INDENT + line for f in handle.functions for line in (*_function_doc(iface, f, handle), *_handle_method(names, handle, f))]
         body += [*cs_doc.summary([f"Wraps {cs_doc.code(handle.c_type)}, released with {_epic(handle.release, 'functions')}."]),
                  f"public sealed class {cls} : Handle", "{", f"{INDENT}public {cls}(GodotObject native) : base(native) {{ }}", *methods, "}", ""]
     header = [*HEADER[:3], "using System.Linq;", *HEADER[3:]] if any(f.kind == "copy_all" for f in iface.all_functions) else HEADER
-    lines = [*header, f"public static partial class {iface.name}", "{", *(INDENT + line if line else "" for line in body[:-1]), "}"]
+    lines = [*header, f"public static partial class {class_name(iface)}", "{", *(INDENT + line if line else "" for line in body[:-1]), "}"]
     return "\n".join(lines) + "\n"
 
 
@@ -525,5 +550,5 @@ def emit(sdk, ifaces, repo, shared):
     enums = top_enums(eos_gd, shared)
     files = {out_dir / "Enums.g.cs": render_enums(enums)}
     for iface in ifaces:
-        files[out_dir / f"{iface.name}.g.cs"] = render(sdk, iface, enums)
+        files[out_dir / f"{class_name(iface)}.g.cs"] = render(sdk, iface, enums)
     return files

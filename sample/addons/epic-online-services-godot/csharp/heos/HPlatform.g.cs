@@ -49,14 +49,24 @@ public static partial class HPlatform
     public static event Action PlatformCreated { add => Signals.Connect(Node, "platform_created", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "platform_created", value); }
 
     /// <summary>
+    /// Handles <see cref="LogMsg"/>.
+    /// </summary>
+    public delegate void LogMsgEventHandler(HLogMessage? msg);
+
+    /// <summary>
     /// Emitted when the EOS SDK produces a log message Use this signal to handle the log however you want
     /// </summary>
-    public static event Action<HLogMessage?> LogMsg { add => Signals.Connect(Node, "log_msg", value, live => Callable.From((Variant a0) => { if (live()) value(Heos.Object(a0, o => new HLogMessage(o))); })); remove => Signals.Disconnect(Node, "log_msg", value); }
+    public static event LogMsgEventHandler LogMsg { add => Signals.Connect(Node, "log_msg", value, live => Callable.From((Variant a0) => { if (live()) value(Heos.Object(a0, o => new HLogMessage(o))); })); remove => Signals.Disconnect(Node, "log_msg", value); }
+
+    /// <summary>
+    /// Handles <see cref="OperationFailed"/>.
+    /// </summary>
+    public delegate void OperationFailedEventHandler(string operation, EOSG.Result resultCode);
 
     /// <summary>
     /// Emitted once whenever an HEOS call that talks to EOS fails, so a game can show errors in one place.<br/> <c>operation</c> names the failed call, like <c>"HLobbies.search_by_lobby_id_async"</c>, and <c>result_code</c> is why it failed. The object that made the call also stores <c>result_code</c> in its <c>last_result</c>.
     /// </summary>
-    public static event Action<string, EOSG.Result> OperationFailed { add => Signals.Connect(Node, "operation_failed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), (EOSG.Result)a1.AsInt64()); })); remove => Signals.Disconnect(Node, "operation_failed", value); }
+    public static event OperationFailedEventHandler OperationFailed { add => Signals.Connect(Node, "operation_failed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), (EOSG.Result)a1.AsInt64()); })); remove => Signals.Disconnect(Node, "operation_failed", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on HPlatform that talked to EOS: <c>EOS.Result.Success</c> when it worked
@@ -101,7 +111,7 @@ public static partial class HPlatform
     /// <summary>
     /// Configures RTC behavior upon entering to any background application statuses. See <c>EOS.Platform.RTCBackgroundMode</c>
     /// </summary>
-    public static EOSG.Platform.RTCBackgroundMode RtcOptionsBackgroundMode { get => (EOSG.Platform.RTCBackgroundMode)Node.Get("rtc_options_background_mode").AsInt64(); set => Node.Set("rtc_options_background_mode", (long)value); }
+    public static EOSG.Platform.RtcBackgroundMode RtcOptionsBackgroundMode { get => (EOSG.Platform.RtcBackgroundMode)Node.Get("rtc_options_background_mode").AsInt64(); set => Node.Set("rtc_options_background_mode", (long)value); }
 
     /// <summary>
     /// Easy setup for EOS: initializes the SDK and creates the platform. Returns true if EOS setup is success.<br/> Without <paramref name="creds"/> it reads the credentials from the <c>eosg/credentials/*</c> Project Settings that the plugin adds (see <see cref="HCredentials.FromProjectSettings"/>).<br/> The platform is created once per run. When it already exists this fails at once with <c>EOS.Result.AlreadyConfigured</c>, even with the same credentials, since it keeps the settings it was created with; check <see cref="IsReady"/> first when the game may call it twice. Missing credentials fail with <c>EOS.Result.InvalidParameters</c>.
@@ -111,7 +121,7 @@ public static partial class HPlatform
     /// <summary>
     /// Initialize the EOS SDK. Returns <c>true</c> when it worked, also when the SDK was already initialized
     /// </summary>
-    public static async Task<bool> InitializeAsync(EOSG.Options opts) => (await Heos.Await(Node, Node.Call("initialize_async", Heos.From(opts)))).AsBool();
+    public static async Task<bool> InitializeAsync(EOSG.Platform.InitializeOptions opts) => (await Heos.Await(Node, Node.Call("initialize_async", Heos.From(opts)))).AsBool();
 
     /// <summary>
     /// Set the logging level for the EOS SDK. Returns <c>true</c> when it worked
@@ -121,7 +131,7 @@ public static partial class HPlatform
     /// <summary>
     /// Create the EOS Platform. Returns <c>true</c> when it worked. On failure <see cref="LastResult"/> is <c>EOS.Result.AlreadyConfigured</c> when the platform already exists, <c>EOS.Result.NotConfigured</c> when the SDK isn't initialized (see <see cref="InitializeAsync"/>), <c>EOS.Result.InvalidParameters</c> when <c>product_id</c>, <c>sandbox_id</c>, <c>deployment_id</c>, <c>client_id</c> or <c>client_secret</c> is empty, and <c>EOS.Result.UnexpectedError</c> otherwise, as the SDK gives no reason
     /// </summary>
-    public static async Task<bool> CreatePlatformAsync(EOSG.Options opts) => (await Heos.Await(Node, Node.Call("create_platform_async", Heos.From(opts)))).AsBool();
+    public static async Task<bool> CreatePlatformAsync(EOSG.Platform.CreateOptions opts) => (await Heos.Await(Node, Node.Call("create_platform_async", Heos.From(opts)))).AsBool();
 
     /// <summary>
     /// Whether the EOS platform is set up: <see cref="SetupEosAsync"/> or <see cref="CreatePlatformAsync"/> created it. Other HEOS calls need it

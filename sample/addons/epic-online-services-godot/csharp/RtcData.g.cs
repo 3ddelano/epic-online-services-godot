@@ -6,16 +6,16 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
-public static partial class RTCData
+public static partial class RtcData
 {
-    public enum RTCDataStatus : long
+    public enum RtcDataStatus : long
     {
         Unsupported = 0,
         Enabled = 1,
         Disabled = 2,
     }
 
-    public const long MAX_PACKET_SIZE_BYTES = 1170;
+    public const long MaxPacketSizeBytes = 1170;
 
     public sealed class DataReceivedInfo : Data
     {
@@ -46,7 +46,7 @@ public static partial class RTCData
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
         public string ParticipantId => GetString("participant_id");
-        public RTCData.RTCDataStatus DataStatus => GetEnum<RTCData.RTCDataStatus>("data_status");
+        public RtcData.RtcDataStatus DataStatus => GetEnum<RtcData.RtcDataStatus>("data_status");
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ public static partial class RTCData
         public bool DataEnabled { get => GetBool("data_enabled"); set => Set("data_enabled", value); }
     }
 
-    public sealed class UpdateReceivingResult : Data
+    public sealed class UpdateReceivingResult : CallResult
     {
         public UpdateReceivingResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -118,7 +118,7 @@ public static partial class RTCData
         public bool DataEnabled { get => GetBool("data_enabled"); set => Set("data_enabled", value); }
     }
 
-    public sealed class UpdateSendingResult : Data
+    public sealed class UpdateSendingResult : CallResult
     {
         public UpdateSendingResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -126,7 +126,7 @@ public static partial class RTCData
         public bool DataEnabled => GetBool("data_enabled");
     }
 
-    public static partial class RTCDataInterface
+    public static partial class RtcDataInterface
     {
         /// <summary>
         /// Raised for each <c>rtc_data_interface_data_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received">EOS_RTCData_AddNotifyDataReceived</see>.

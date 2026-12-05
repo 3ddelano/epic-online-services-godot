@@ -4,7 +4,7 @@ title: KWS
 
 # KWS
 
-GDScript: `EOS.KWS`. C#: `EOSG.KWS`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+GDScript: `EOS.KWS`. C#: `EOSG.Kws`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
 ## Enums
 
@@ -26,7 +26,7 @@ SDK: [EOS_EKWSPermissionStatus](https://dev.epicgames.com/docs/api-ref/enums/eos
 EOS.KWS.KWSInterface.add_notify_permissions_update_received(options: AddNotifyPermissionsUpdateReceivedOptions = new()) -> int
 ```
 
-C#: `KWS.KWSInterface.AddNotifyPermissionsUpdateReceived` returns `long`.
+C#: `Kws.KwsInterface.AddNotifyPermissionsUpdateReceived` returns `long`.
 
 SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
 
@@ -40,7 +40,7 @@ The platform already subscribes this notification when it is created, so connect
 EOS.KWS.KWSInterface.copy_all_permissions(options: CopyAllPermissionsOptions) -> Array[Dictionary]
 ```
 
-C#: `KWS.KWSInterface.CopyAllPermissions` returns `PermissionStatus[]`.
+C#: `Kws.KwsInterface.CopyAllPermissions` returns `PermissionStatus[]`.
 
 SDK: [EOS_KWS_CopyPermissionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index)
 
@@ -58,7 +58,7 @@ Options: `CopyAllPermissionsOptions` ([EOS_KWS_CopyPermissionByIndexOptions](htt
 EOS.KWS.KWSInterface.copy_permission_by_index(options: CopyPermissionByIndexOptions) -> Dictionary
 ```
 
-C#: `KWS.KWSInterface.CopyPermissionByIndex` returns `CopyPermissionByIndexResult`.
+C#: `Kws.KwsInterface.CopyPermissionByIndex` returns `CopyPermissionByIndexResult`.
 
 SDK: [EOS_KWS_CopyPermissionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index)
 
@@ -82,7 +82,7 @@ Returns:
 EOS.KWS.KWSInterface.create_user(options: CreateUserOptions) -> EOSGRequest
 ```
 
-C#: `KWS.KWSInterface.CreateUser` returns `Request<CreateUserResult>`.
+C#: `Kws.KwsInterface.CreateUser` returns `Request<CreateUserResult>`.
 
 SDK: [EOS_KWS_CreateUser](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-create-user)
 
@@ -109,7 +109,7 @@ Completes with:
 EOS.KWS.KWSInterface.get_permission_by_key(options: GetPermissionByKeyOptions) -> Dictionary
 ```
 
-C#: `KWS.KWSInterface.GetPermissionByKey` returns `GetPermissionByKeyResult`.
+C#: `Kws.KwsInterface.GetPermissionByKey` returns `GetPermissionByKeyResult`.
 
 SDK: [EOS_KWS_GetPermissionByKey](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-get-permission-by-key)
 
@@ -133,7 +133,7 @@ Returns:
 EOS.KWS.KWSInterface.get_permissions_count(options: GetPermissionsCountOptions) -> int
 ```
 
-C#: `KWS.KWSInterface.GetPermissionsCount` returns `long`.
+C#: `Kws.KwsInterface.GetPermissionsCount` returns `long`.
 
 SDK: [EOS_KWS_GetPermissionsCount](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-get-permissions-count)
 
@@ -149,7 +149,7 @@ Options: `GetPermissionsCountOptions` ([EOS_KWS_GetPermissionsCountOptions](http
 EOS.KWS.KWSInterface.query_age_gate(options: QueryAgeGateOptions = new()) -> EOSGRequest
 ```
 
-C#: `KWS.KWSInterface.QueryAgeGate` returns `Request<QueryAgeGateResult>`.
+C#: `Kws.KwsInterface.QueryAgeGate` returns `Request<QueryAgeGateResult>`.
 
 SDK: [EOS_KWS_QueryAgeGate](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-age-gate)
 
@@ -167,7 +167,7 @@ Completes with:
 EOS.KWS.KWSInterface.query_permissions(options: QueryPermissionsOptions) -> EOSGRequest
 ```
 
-C#: `KWS.KWSInterface.QueryPermissions` returns `Request<QueryPermissionsResult>`.
+C#: `Kws.KwsInterface.QueryPermissions` returns `Request<QueryPermissionsResult>`.
 
 SDK: [EOS_KWS_QueryPermissions](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-permissions)
 
@@ -194,7 +194,7 @@ Completes with:
 EOS.KWS.KWSInterface.remove_notify_permissions_update_received(notification_id: int) -> void
 ```
 
-C#: `KWS.KWSInterface.RemoveNotifyPermissionsUpdateReceived` returns `void`.
+C#: `Kws.KwsInterface.RemoveNotifyPermissionsUpdateReceived` returns `void`.
 
 SDK: [EOS_KWS_RemoveNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-remove-notify-permissions-update-received)
 
@@ -204,7 +204,7 @@ SDK: [EOS_KWS_RemoveNotifyPermissionsUpdateReceived](https://dev.epicgames.com/d
 EOS.KWS.KWSInterface.request_permissions(options: RequestPermissionsOptions) -> EOSGRequest
 ```
 
-C#: `KWS.KWSInterface.RequestPermissions` returns `Request<RequestPermissionsResult>`.
+C#: `Kws.KwsInterface.RequestPermissions` returns `Request<RequestPermissionsResult>`.
 
 SDK: [EOS_KWS_RequestPermissions](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-request-permissions)
 
@@ -228,7 +228,7 @@ Completes with:
 EOS.KWS.KWSInterface.update_parent_email(options: UpdateParentEmailOptions) -> EOSGRequest
 ```
 
-C#: `KWS.KWSInterface.UpdateParentEmail` returns `Request<UpdateParentEmailResult>`.
+C#: `Kws.KwsInterface.UpdateParentEmail` returns `Request<UpdateParentEmailResult>`.
 
 SDK: [EOS_KWS_UpdateParentEmail](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-update-parent-email)
 
@@ -250,7 +250,7 @@ Completes with:
 
 ### kws_interface_permissions_update_received
 
-Signal on `IEOS`. C#: event `KWS.KWSInterface.PermissionsUpdateReceived`.
+Signal on `IEOS`. C#: event `Kws.KwsInterface.PermissionsUpdateReceived`.
 
 SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
 

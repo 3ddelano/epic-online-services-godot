@@ -1,3 +1,4 @@
+import dataclasses
 import os
 import pathlib
 import sys
@@ -298,6 +299,15 @@ class HeosCSharpTest(unittest.TestCase):
     def test_events_skip_freed_subscribers(self):
         files = self._render("hgadget.gd", "func spin(", "func spin(")
         self.assertIn('Signals.Connect(Native, "spun", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(', files["HGadget.g.cs"])
+
+    def test_events_with_arguments_use_named_delegates(self):
+        files = self._render("hgadget.gd", "func spin(", "func spin(")
+        self.assertIn("public delegate void SpunEventHandler(long times, EOSG.Widgets.WidgetShape shape);", files["HGadget.g.cs"])
+        self.assertIn("public event SpunEventHandler Spun {", files["HGadget.g.cs"])
+        self.assertIn("public static event Action Reset {", files["HWidgets.g.cs"])
+
+    def test_event_delegate_name_must_be_free(self):
+        self.assertCsError("hgadget.gd", "var label: String", "var spun_event_handler: String", "becomes SpunEventHandler in C#")
 
     def test_async_calls_watch_their_object(self):
         files = self._render("hgadget.gd", "func spin(", "func spin(")
@@ -745,6 +755,39 @@ class NamingTest(unittest.TestCase):
         add = model.Function("AddNotifyAchievementsUnlockedV2", "notify", "", "", "add_notify_achievements_unlocked_v2", "", (), (), None, None)
         iface = type("Iface", (), {"functions": [*removes, add]})
         self.assertEqual(render_gd.remove_notify(iface, add), "remove_notify_achievements_unlocked")
+
+    def test_csharp_names_write_long_acronyms_as_words(self):
+        cases = {"JoinRTCRoomOptions": "JoinRtcRoomOptions", "GetNATTypeOptions": "GetNatTypeOptions", "KWS": "Kws", "RTCAdmin": "RtcAdmin",
+                 "UI": "UI", "P2P": "P2P", "AIBot": "AIBot", "IOMMU": "Iommu", "ConsoleInitCacheStorageSizeKBBelowMinimumSize": "ConsoleInitCacheStorageSizeKBBelowMinimumSize",
+                 "LobbyDetailsInfo": "LobbyDetailsInfo"}
+        for name, expected in cases.items():
+            self.assertEqual(render_cs.dotnet(name), expected)
+
+    def test_csharp_pascal(self):
+        cases = {"join_rtc_room": "JoinRtcRoom", "ui_event_id": "UiEventId", "SEARCH_BUCKET_ID": "SearchBucketId", "MAJOR_VERSION": "MajorVersion",
+                 "AddNotifyRTCRoomConnectionChanged": "AddNotifyRtcRoomConnectionChanged"}
+        for name, expected in cases.items():
+            self.assertEqual(render_cs.pascal(name), expected)
+
+    def test_csharp_struct_fields_use_the_spec_shared_enums(self):
+        sdk = eos_sdk.load(FIXTURE)
+        iface = model.load(SPEC, sdk, wired=["Widgets", "Gadgets"])
+        platform = model.Enum("WidgetPlatformType", "EOS_WidgetPlatformType", (), (), shared=True)
+        iface = dataclasses.replace(iface, shared_enums=(*iface.shared_enums, platform))
+
+        class Sdk:
+            def struct(self, c_type):
+                return types.SimpleNamespace(fields=[types.SimpleNamespace(name="Platform", type="EOS_WidgetPlatformType")])
+
+            def resolve(self, c_type):
+                return sdk.resolve(c_type)
+
+        names = render_cs.Names(Sdk(), iface, {"WidgetPlatformType": []})
+        self.assertEqual(names.enum_of("EOS_Widgets_Member", "Platform"), "WidgetPlatformType")
+
+    def test_csharp_enum_members_must_stay_unique(self):
+        with self.assertRaises(ValueError):
+            render_cs._enum_lines("Kind", [("USB", "1"), ("Usb", "2")])
 
 
 if __name__ == "__main__":

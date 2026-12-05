@@ -38,7 +38,7 @@ public static partial class Mods
         public Mods.ModEnumerationType Type { get => GetEnum<Mods.ModEnumerationType>("type"); set => SetEnum("type", value); }
     }
 
-    public sealed class CopyModInfoResult : Data
+    public sealed class CopyModInfoResult : CallResult
     {
         public CopyModInfoResult(GDictionary raw) : base(raw) { }
         public ModInfo? EnumeratedMods => GetStruct("enumerated_mods", d => new ModInfo(d));
@@ -58,7 +58,7 @@ public static partial class Mods
         public Mods.ModEnumerationType Type { get => GetEnum<Mods.ModEnumerationType>("type"); set => SetEnum("type", value); }
     }
 
-    public sealed class EnumerateModsResult : Data
+    public sealed class EnumerateModsResult : CallResult
     {
         public EnumerateModsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -80,7 +80,7 @@ public static partial class Mods
         public bool RemoveAfterExit { get => GetBool("remove_after_exit"); set => Set("remove_after_exit", value); }
     }
 
-    public sealed class InstallModResult : Data
+    public sealed class InstallModResult : CallResult
     {
         public InstallModResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -101,7 +101,7 @@ public static partial class Mods
         public GDictionary Mod { get => GetDictionary("mod"); set => Set("mod", value); }
     }
 
-    public sealed class UninstallModResult : Data
+    public sealed class UninstallModResult : CallResult
     {
         public UninstallModResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -122,7 +122,7 @@ public static partial class Mods
         public GDictionary Mod { get => GetDictionary("mod"); set => Set("mod", value); }
     }
 
-    public sealed class UpdateModResult : Data
+    public sealed class UpdateModResult : CallResult
     {
         public UpdateModResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

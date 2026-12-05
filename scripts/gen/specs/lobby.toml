@@ -16,6 +16,7 @@ SEARCH_MINSLOTSAVAILABLE = "EOS_LOBBY_SEARCH_MINSLOTSAVAILABLE"
 [shared_enums]
 AttributeType = "EOS_ELobbyAttributeType"
 ComparisonOp = "EOS_EComparisonOp"
+OnlinePlatformType = "EOS_OnlinePlatformType"
 
 [functions]
 AddNotifyLobbyUpdateReceived = { platform = true }

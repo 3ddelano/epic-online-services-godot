@@ -27,9 +27,14 @@ public sealed partial class HGadget : HObject
     }
 
     /// <summary>
+    /// Handles <see cref="Spun"/>.
+    /// </summary>
+    public delegate void SpunEventHandler(long times, EOSG.Widgets.WidgetShape shape);
+
+    /// <summary>
     /// Emitted when it spun
     /// </summary>
-    public event Action<long, EOSG.Widgets.WidgetShape> Spun { add => Signals.Connect(Native, "spun", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsInt64(), (EOSG.Widgets.WidgetShape)a1.AsInt64()); })); remove => Signals.Disconnect(Native, "spun", value); }
+    public event SpunEventHandler Spun { add => Signals.Connect(Native, "spun", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsInt64(), (EOSG.Widgets.WidgetShape)a1.AsInt64()); })); remove => Signals.Disconnect(Native, "spun", value); }
 
     /// <summary>
     /// Label shown with <c>`backticks`</c>

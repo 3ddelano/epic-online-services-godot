@@ -4,7 +4,7 @@ title: RTCAudio
 
 # RTCAudio
 
-GDScript: `EOS.RTCAudio`. C#: `EOSG.RTCAudio`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+GDScript: `EOS.RTCAudio`. C#: `EOSG.RtcAudio`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
 ## Enums
 
@@ -50,7 +50,7 @@ SDK: [EOS_ERTCAudioOutputStatus](https://dev.epicgames.com/docs/api-ref/enums/eo
 EOS.RTCAudio.RTCAudioInterface.add_notify_audio_before_render(options: AddNotifyAudioBeforeRenderOptions) -> int
 ```
 
-C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioBeforeRender` returns `long`.
+C#: `RtcAudio.RtcAudioInterface.AddNotifyAudioBeforeRender` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render)
 
@@ -70,7 +70,7 @@ Options: `AddNotifyAudioBeforeRenderOptions` ([EOS_RTCAudio_AddNotifyAudioBefore
 EOS.RTCAudio.RTCAudioInterface.add_notify_audio_before_send(options: AddNotifyAudioBeforeSendOptions) -> int
 ```
 
-C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioBeforeSend` returns `long`.
+C#: `RtcAudio.RtcAudioInterface.AddNotifyAudioBeforeSend` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send)
 
@@ -91,7 +91,7 @@ Options: `AddNotifyAudioBeforeSendOptions` ([EOS_RTCAudio_AddNotifyAudioBeforeSe
 EOS.RTCAudio.RTCAudioInterface.add_notify_audio_devices_changed(options: AddNotifyAudioDevicesChangedOptions = new()) -> int
 ```
 
-C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioDevicesChanged` returns `long`.
+C#: `RtcAudio.RtcAudioInterface.AddNotifyAudioDevicesChanged` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed)
 
@@ -105,7 +105,7 @@ The platform already subscribes this notification when it is created, so connect
 EOS.RTCAudio.RTCAudioInterface.add_notify_audio_input_state(options: AddNotifyAudioInputStateOptions) -> int
 ```
 
-C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioInputState` returns `long`.
+C#: `RtcAudio.RtcAudioInterface.AddNotifyAudioInputState` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioInputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state)
 
@@ -124,7 +124,7 @@ Options: `AddNotifyAudioInputStateOptions` ([EOS_RTCAudio_AddNotifyAudioInputSta
 EOS.RTCAudio.RTCAudioInterface.add_notify_audio_output_state(options: AddNotifyAudioOutputStateOptions) -> int
 ```
 
-C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioOutputState` returns `long`.
+C#: `RtcAudio.RtcAudioInterface.AddNotifyAudioOutputState` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioOutputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-output-state)
 
@@ -143,7 +143,7 @@ Options: `AddNotifyAudioOutputStateOptions` ([EOS_RTCAudio_AddNotifyAudioOutputS
 EOS.RTCAudio.RTCAudioInterface.add_notify_participant_updated(options: AddNotifyParticipantUpdatedOptions) -> int
 ```
 
-C#: `RTCAudio.RTCAudioInterface.AddNotifyParticipantUpdated` returns `long`.
+C#: `RtcAudio.RtcAudioInterface.AddNotifyParticipantUpdated` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-participant-updated)
 
@@ -162,7 +162,7 @@ Options: `AddNotifyParticipantUpdatedOptions` ([EOS_RTCAudio_AddNotifyParticipan
 EOS.RTCAudio.RTCAudioInterface.copy_input_device_information_by_index(options: CopyInputDeviceInformationByIndexOptions) -> Dictionary
 ```
 
-C#: `RTCAudio.RTCAudioInterface.CopyInputDeviceInformationByIndex` returns `CopyInputDeviceInformationByIndexResult`.
+C#: `RtcAudio.RtcAudioInterface.CopyInputDeviceInformationByIndex` returns `CopyInputDeviceInformationByIndexResult`.
 
 SDK: [EOS_RTCAudio_CopyInputDeviceInformationByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-copy-input-device-information-by-index)
 
@@ -185,7 +185,7 @@ Returns:
 EOS.RTCAudio.RTCAudioInterface.copy_output_device_information_by_index(options: CopyOutputDeviceInformationByIndexOptions) -> Dictionary
 ```
 
-C#: `RTCAudio.RTCAudioInterface.CopyOutputDeviceInformationByIndex` returns `CopyOutputDeviceInformationByIndexResult`.
+C#: `RtcAudio.RtcAudioInterface.CopyOutputDeviceInformationByIndex` returns `CopyOutputDeviceInformationByIndexResult`.
 
 SDK: [EOS_RTCAudio_CopyOutputDeviceInformationByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-copy-output-device-information-by-index)
 
@@ -208,7 +208,7 @@ Returns:
 EOS.RTCAudio.RTCAudioInterface.get_input_devices_count(options: GetInputDevicesCountOptions = new()) -> int
 ```
 
-C#: `RTCAudio.RTCAudioInterface.GetInputDevicesCount` returns `long`.
+C#: `RtcAudio.RtcAudioInterface.GetInputDevicesCount` returns `long`.
 
 SDK: [EOS_RTCAudio_GetInputDevicesCount](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-get-input-devices-count)
 
@@ -218,7 +218,7 @@ SDK: [EOS_RTCAudio_GetInputDevicesCount](https://dev.epicgames.com/docs/api-ref/
 EOS.RTCAudio.RTCAudioInterface.get_output_devices_count(options: GetOutputDevicesCountOptions = new()) -> int
 ```
 
-C#: `RTCAudio.RTCAudioInterface.GetOutputDevicesCount` returns `long`.
+C#: `RtcAudio.RtcAudioInterface.GetOutputDevicesCount` returns `long`.
 
 SDK: [EOS_RTCAudio_GetOutputDevicesCount](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-get-output-devices-count)
 
@@ -228,7 +228,7 @@ SDK: [EOS_RTCAudio_GetOutputDevicesCount](https://dev.epicgames.com/docs/api-ref
 EOS.RTCAudio.RTCAudioInterface.query_input_devices_information(options: QueryInputDevicesInformationOptions = new()) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.QueryInputDevicesInformation` returns `Request<QueryInputDevicesInformationResult>`.
+C#: `RtcAudio.RtcAudioInterface.QueryInputDevicesInformation` returns `Request<QueryInputDevicesInformationResult>`.
 
 SDK: [EOS_RTCAudio_QueryInputDevicesInformation](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-input-devices-information)
 
@@ -245,7 +245,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.query_output_devices_information(options: QueryOutputDevicesInformationOptions = new()) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.QueryOutputDevicesInformation` returns `Request<QueryOutputDevicesInformationResult>`.
+C#: `RtcAudio.RtcAudioInterface.QueryOutputDevicesInformation` returns `Request<QueryOutputDevicesInformationResult>`.
 
 SDK: [EOS_RTCAudio_QueryOutputDevicesInformation](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-output-devices-information)
 
@@ -262,7 +262,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.register_platform_user(options: RegisterPlatformUserOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.RegisterPlatformUser` returns `Request<RegisterPlatformUserResult>`.
+C#: `RtcAudio.RtcAudioInterface.RegisterPlatformUser` returns `Request<RegisterPlatformUserResult>`.
 
 SDK: [EOS_RTCAudio_RegisterPlatformUser](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-register-platform-user)
 
@@ -285,7 +285,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_before_render(notification_id: int) -> void
 ```
 
-C#: `RTCAudio.RTCAudioInterface.RemoveNotifyAudioBeforeRender` returns `void`.
+C#: `RtcAudio.RtcAudioInterface.RemoveNotifyAudioBeforeRender` returns `void`.
 
 SDK: [EOS_RTCAudio_RemoveNotifyAudioBeforeRender](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-before-render)
 
@@ -295,7 +295,7 @@ SDK: [EOS_RTCAudio_RemoveNotifyAudioBeforeRender](https://dev.epicgames.com/docs
 EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_before_send(notification_id: int) -> void
 ```
 
-C#: `RTCAudio.RTCAudioInterface.RemoveNotifyAudioBeforeSend` returns `void`.
+C#: `RtcAudio.RtcAudioInterface.RemoveNotifyAudioBeforeSend` returns `void`.
 
 SDK: [EOS_RTCAudio_RemoveNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-before-send)
 
@@ -305,7 +305,7 @@ SDK: [EOS_RTCAudio_RemoveNotifyAudioBeforeSend](https://dev.epicgames.com/docs/a
 EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_devices_changed(notification_id: int) -> void
 ```
 
-C#: `RTCAudio.RTCAudioInterface.RemoveNotifyAudioDevicesChanged` returns `void`.
+C#: `RtcAudio.RtcAudioInterface.RemoveNotifyAudioDevicesChanged` returns `void`.
 
 SDK: [EOS_RTCAudio_RemoveNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-devices-changed)
 
@@ -315,7 +315,7 @@ SDK: [EOS_RTCAudio_RemoveNotifyAudioDevicesChanged](https://dev.epicgames.com/do
 EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_input_state(notification_id: int) -> void
 ```
 
-C#: `RTCAudio.RTCAudioInterface.RemoveNotifyAudioInputState` returns `void`.
+C#: `RtcAudio.RtcAudioInterface.RemoveNotifyAudioInputState` returns `void`.
 
 SDK: [EOS_RTCAudio_RemoveNotifyAudioInputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-input-state)
 
@@ -325,7 +325,7 @@ SDK: [EOS_RTCAudio_RemoveNotifyAudioInputState](https://dev.epicgames.com/docs/a
 EOS.RTCAudio.RTCAudioInterface.remove_notify_audio_output_state(notification_id: int) -> void
 ```
 
-C#: `RTCAudio.RTCAudioInterface.RemoveNotifyAudioOutputState` returns `void`.
+C#: `RtcAudio.RtcAudioInterface.RemoveNotifyAudioOutputState` returns `void`.
 
 SDK: [EOS_RTCAudio_RemoveNotifyAudioOutputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-output-state)
 
@@ -335,7 +335,7 @@ SDK: [EOS_RTCAudio_RemoveNotifyAudioOutputState](https://dev.epicgames.com/docs/
 EOS.RTCAudio.RTCAudioInterface.remove_notify_participant_updated(notification_id: int) -> void
 ```
 
-C#: `RTCAudio.RTCAudioInterface.RemoveNotifyParticipantUpdated` returns `void`.
+C#: `RtcAudio.RtcAudioInterface.RemoveNotifyParticipantUpdated` returns `void`.
 
 SDK: [EOS_RTCAudio_RemoveNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-participant-updated)
 
@@ -345,7 +345,7 @@ SDK: [EOS_RTCAudio_RemoveNotifyParticipantUpdated](https://dev.epicgames.com/doc
 EOS.RTCAudio.RTCAudioInterface.send_audio(options: SendAudioOptions) -> Result
 ```
 
-C#: `RTCAudio.RTCAudioInterface.SendAudio` returns `Result`.
+C#: `RtcAudio.RtcAudioInterface.SendAudio` returns `Result`.
 
 SDK: [EOS_RTCAudio_SendAudio](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-send-audio)
 
@@ -363,7 +363,7 @@ Options: `SendAudioOptions` ([EOS_RTCAudio_SendAudioOptions](https://dev.epicgam
 EOS.RTCAudio.RTCAudioInterface.set_input_device_settings(options: SetInputDeviceSettingsOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.SetInputDeviceSettings` returns `Request<SetInputDeviceSettingsResult>`.
+C#: `RtcAudio.RtcAudioInterface.SetInputDeviceSettings` returns `Request<SetInputDeviceSettingsResult>`.
 
 SDK: [EOS_RTCAudio_SetInputDeviceSettings](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-input-device-settings)
 
@@ -388,7 +388,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.set_output_device_settings(options: SetOutputDeviceSettingsOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.SetOutputDeviceSettings` returns `Request<SetOutputDeviceSettingsResult>`.
+C#: `RtcAudio.RtcAudioInterface.SetOutputDeviceSettings` returns `Request<SetOutputDeviceSettingsResult>`.
 
 SDK: [EOS_RTCAudio_SetOutputDeviceSettings](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-output-device-settings)
 
@@ -412,7 +412,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.unregister_platform_user(options: UnregisterPlatformUserOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.UnregisterPlatformUser` returns `Request<UnregisterPlatformUserResult>`.
+C#: `RtcAudio.RtcAudioInterface.UnregisterPlatformUser` returns `Request<UnregisterPlatformUserResult>`.
 
 SDK: [EOS_RTCAudio_UnregisterPlatformUser](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-unregister-platform-user)
 
@@ -435,7 +435,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.update_participant_volume(options: UpdateParticipantVolumeOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.UpdateParticipantVolume` returns `Request<UpdateParticipantVolumeResult>`.
+C#: `RtcAudio.RtcAudioInterface.UpdateParticipantVolume` returns `Request<UpdateParticipantVolumeResult>`.
 
 SDK: [EOS_RTCAudio_UpdateParticipantVolume](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-participant-volume)
 
@@ -464,7 +464,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.update_receiving(options: UpdateReceivingOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.UpdateReceiving` returns `Request<UpdateReceivingResult>`.
+C#: `RtcAudio.RtcAudioInterface.UpdateReceiving` returns `Request<UpdateReceivingResult>`.
 
 SDK: [EOS_RTCAudio_UpdateReceiving](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-receiving)
 
@@ -493,7 +493,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.update_receiving_volume(options: UpdateReceivingVolumeOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.UpdateReceivingVolume` returns `Request<UpdateReceivingVolumeResult>`.
+C#: `RtcAudio.RtcAudioInterface.UpdateReceivingVolume` returns `Request<UpdateReceivingVolumeResult>`.
 
 SDK: [EOS_RTCAudio_UpdateReceivingVolume](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-receiving-volume)
 
@@ -520,7 +520,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.update_sending(options: UpdateSendingOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.UpdateSending` returns `Request<UpdateSendingResult>`.
+C#: `RtcAudio.RtcAudioInterface.UpdateSending` returns `Request<UpdateSendingResult>`.
 
 SDK: [EOS_RTCAudio_UpdateSending](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-sending)
 
@@ -547,7 +547,7 @@ Completes with:
 EOS.RTCAudio.RTCAudioInterface.update_sending_volume(options: UpdateSendingVolumeOptions) -> EOSGRequest
 ```
 
-C#: `RTCAudio.RTCAudioInterface.UpdateSendingVolume` returns `Request<UpdateSendingVolumeResult>`.
+C#: `RtcAudio.RtcAudioInterface.UpdateSendingVolume` returns `Request<UpdateSendingVolumeResult>`.
 
 SDK: [EOS_RTCAudio_UpdateSendingVolume](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-sending-volume)
 
@@ -572,7 +572,7 @@ Completes with:
 
 ### rtc_audio_interface_audio_before_render
 
-Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioBeforeRender`.
+Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioBeforeRender`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render)
 
@@ -585,7 +585,7 @@ SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/ap
 
 ### rtc_audio_interface_audio_before_send
 
-Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioBeforeSend`.
+Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioBeforeSend`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send)
 
@@ -599,7 +599,7 @@ Fires only for audio captured from an input device while someone else is in the 
 
 ### rtc_audio_interface_audio_devices_changed
 
-Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioDevicesChanged`.
+Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioDevicesChanged`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed)
 
@@ -607,7 +607,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### rtc_audio_interface_audio_input_state
 
-Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioInputState`.
+Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioInputState`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioInputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state)
 
@@ -619,7 +619,7 @@ SDK: [EOS_RTCAudio_AddNotifyAudioInputState](https://dev.epicgames.com/docs/api-
 
 ### rtc_audio_interface_audio_output_state
 
-Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioOutputState`.
+Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioOutputState`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioOutputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-output-state)
 
@@ -631,7 +631,7 @@ SDK: [EOS_RTCAudio_AddNotifyAudioOutputState](https://dev.epicgames.com/docs/api
 
 ### rtc_audio_interface_participant_updated
 
-Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.ParticipantUpdated`.
+Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.ParticipantUpdated`.
 
 SDK: [EOS_RTCAudio_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-participant-updated)
 

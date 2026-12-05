@@ -4,7 +4,7 @@ title: RTCAdmin
 
 # RTCAdmin
 
-GDScript: `EOS.RTCAdmin`. C#: `EOSG.RTCAdmin`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
+GDScript: `EOS.RTCAdmin`. C#: `EOSG.RtcAdmin`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
 ## Functions
 
@@ -14,7 +14,7 @@ GDScript: `EOS.RTCAdmin`. C#: `EOSG.RTCAdmin`. Generated from `scripts/gen/specs
 EOS.RTCAdmin.RTCAdminInterface.copy_user_token_by_index(options: CopyUserTokenByIndexOptions) -> Dictionary
 ```
 
-C#: `RTCAdmin.RTCAdminInterface.CopyUserTokenByIndex` returns `CopyUserTokenByIndexResult`.
+C#: `RtcAdmin.RtcAdminInterface.CopyUserTokenByIndex` returns `CopyUserTokenByIndexResult`.
 
 SDK: [EOS_RTCAdmin_CopyUserTokenByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-index)
 
@@ -38,7 +38,7 @@ Returns:
 EOS.RTCAdmin.RTCAdminInterface.copy_user_token_by_user_id(options: CopyUserTokenByUserIdOptions) -> Dictionary
 ```
 
-C#: `RTCAdmin.RTCAdminInterface.CopyUserTokenByUserId` returns `CopyUserTokenByUserIdResult`.
+C#: `RtcAdmin.RtcAdminInterface.CopyUserTokenByUserId` returns `CopyUserTokenByUserIdResult`.
 
 SDK: [EOS_RTCAdmin_CopyUserTokenByUserId](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-user-id)
 
@@ -62,7 +62,7 @@ Returns:
 EOS.RTCAdmin.RTCAdminInterface.kick(options: KickOptions) -> EOSGRequest
 ```
 
-C#: `RTCAdmin.RTCAdminInterface.Kick` returns `Request<KickResult>`.
+C#: `RtcAdmin.RtcAdminInterface.Kick` returns `Request<KickResult>`.
 
 SDK: [EOS_RTCAdmin_Kick](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-kick)
 
@@ -85,7 +85,7 @@ Completes with:
 EOS.RTCAdmin.RTCAdminInterface.query_join_room_token(options: QueryJoinRoomTokenOptions) -> EOSGRequest
 ```
 
-C#: `RTCAdmin.RTCAdminInterface.QueryJoinRoomToken` returns `Request<QueryJoinRoomTokenResult>`.
+C#: `RtcAdmin.RtcAdminInterface.QueryJoinRoomToken` returns `Request<QueryJoinRoomTokenResult>`.
 
 SDK: [EOS_RTCAdmin_QueryJoinRoomToken](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-query-join-room-token)
 
@@ -114,7 +114,7 @@ Completes with:
 EOS.RTCAdmin.RTCAdminInterface.set_participant_hard_mute(options: SetParticipantHardMuteOptions) -> EOSGRequest
 ```
 
-C#: `RTCAdmin.RTCAdminInterface.SetParticipantHardMute` returns `Request<SetParticipantHardMuteResult>`.
+C#: `RtcAdmin.RtcAdminInterface.SetParticipantHardMute` returns `Request<SetParticipantHardMuteResult>`.
 
 SDK: [EOS_RTCAdmin_SetParticipantHardMute](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-set-participant-hard-mute)
 

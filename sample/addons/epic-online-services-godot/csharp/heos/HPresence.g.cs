@@ -18,14 +18,24 @@ public static partial class HPresence
     public static Godot.Node Node => Heos.Autoload("HPresence");
 
     /// <summary>
+    /// Handles <see cref="PresenceChanged"/>.
+    /// </summary>
+    public delegate void PresenceChangedEventHandler(string epicAccountId);
+
+    /// <summary>
     /// Emitted when the presence of the local user or one of their friends changes. Call <see cref="GetPresenceAsync"/> to read it
     /// </summary>
-    public static event Action<string> PresenceChanged { add => Signals.Connect(Node, "presence_changed", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsString()); })); remove => Signals.Disconnect(Node, "presence_changed", value); }
+    public static event PresenceChangedEventHandler PresenceChanged { add => Signals.Connect(Node, "presence_changed", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsString()); })); remove => Signals.Disconnect(Node, "presence_changed", value); }
+
+    /// <summary>
+    /// Handles <see cref="JoinGameRequested"/>.
+    /// </summary>
+    public delegate void JoinGameRequestedEventHandler(string joinInfo, string epicAccountId);
 
     /// <summary>
     /// Emitted when the local player clicks Join on a friend in the Epic social overlay, for a friend whose presence has join info set with <see cref="SetJoinInfoAsync"/>.<br/> <c>join_info</c> is the friend's join info, which the game uses to join them. <c>epic_account_id</c> is the friend's Epic account id.<br/> Joining a friend's lobby or session from the overlay emits <see cref="HLobbies.JoinRequested"/> or <see cref="HSessions.JoinRequested"/> instead.
     /// </summary>
-    public static event Action<string, string> JoinGameRequested { add => Signals.Connect(Node, "join_game_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_game_requested", value); }
+    public static event JoinGameRequestedEventHandler JoinGameRequested { add => Signals.Connect(Node, "join_game_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_game_requested", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on HPresence that talked to EOS: <c>EOS.Result.Success</c> when it worked

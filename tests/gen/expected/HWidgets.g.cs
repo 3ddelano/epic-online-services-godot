@@ -44,9 +44,14 @@ public static partial class HWidgets
     public const long LooseB = 4;
 
     /// <summary>
+    /// Handles <see cref="Changed"/>.
+    /// </summary>
+    public delegate void ChangedEventHandler(HGadget? gadget, string reason);
+
+    /// <summary>
     /// Emitted when <c>gadget</c> changed. See <see cref="Size"/>.
     /// </summary>
-    public static event Action<HGadget?, string> Changed { add => Signals.Connect(Node, "changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HGadget(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "changed", value); }
+    public static event ChangedEventHandler Changed { add => Signals.Connect(Node, "changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HGadget(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "changed", value); }
 
     /// <summary>
     /// Emitted with no arguments

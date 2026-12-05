@@ -93,19 +93,34 @@ public static partial class HMultiplayer
     public static event Action JoinFailed { add => Signals.Connect(Node, "join_failed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "join_failed", value); }
 
     /// <summary>
+    /// Handles <see cref="PeerJoined"/>.
+    /// </summary>
+    public delegate void PeerJoinedEventHandler(long peerId);
+
+    /// <summary>
     /// Emitted when another player is connected and has introduced itself, so <see cref="GetPeerDisplayName"/> and <see cref="GetPeerUserId"/> already work for <c>peer_id</c>.
     /// </summary>
-    public static event Action<long> PeerJoined { add => Signals.Connect(Node, "peer_joined", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Signals.Disconnect(Node, "peer_joined", value); }
+    public static event PeerJoinedEventHandler PeerJoined { add => Signals.Connect(Node, "peer_joined", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Signals.Disconnect(Node, "peer_joined", value); }
+
+    /// <summary>
+    /// Handles <see cref="PeerLeft"/>.
+    /// </summary>
+    public delegate void PeerLeftEventHandler(long peerId);
 
     /// <summary>
     /// Emitted when a player that emitted <see cref="PeerJoined"/> disconnects, and for every remaining player when the game ends. <see cref="GetPeerDisplayName"/> and <see cref="GetPeerUserId"/> still work for <c>peer_id</c> while it is emitted.
     /// </summary>
-    public static event Action<long> PeerLeft { add => Signals.Connect(Node, "peer_left", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Signals.Disconnect(Node, "peer_left", value); }
+    public static event PeerLeftEventHandler PeerLeft { add => Signals.Connect(Node, "peer_left", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Signals.Disconnect(Node, "peer_left", value); }
+
+    /// <summary>
+    /// Handles <see cref="Ended"/>.
+    /// </summary>
+    public delegate void EndedEventHandler(EndReason reason);
 
     /// <summary>
     /// Emitted once when a game that emitted <see cref="Hosted"/> or <see cref="Joined"/> ends, with the <see cref="EndReason"/>, right after the connection closes and before the lobby is left.
     /// </summary>
-    public static event Action<EndReason> Ended { add => Signals.Connect(Node, "ended", value, live => Callable.From((Variant a0) => { if (live()) value((EndReason)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "ended", value); }
+    public static event EndedEventHandler Ended { add => Signals.Connect(Node, "ended", value, live => Callable.From((Variant a0) => { if (live()) value((EndReason)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "ended", value); }
 
     /// <summary>
     /// The network <see cref="HostAsync"/>, <see cref="JoinAsync"/> and <see cref="QuickJoinAsync"/> use. Defaults to the <c>eosg/multiplayer/transport</c> Project Setting, overridden by the <c>--eosg-transport=enet|eos</c> command line flag. Change it only while no game is running.

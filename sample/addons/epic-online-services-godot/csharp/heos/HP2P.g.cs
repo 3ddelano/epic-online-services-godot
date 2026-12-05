@@ -25,7 +25,7 @@ public static partial class HP2P
     /// <summary>
     /// Returns the current user's NAT type, or <c>EOS.P2P.NATType.Unknown</c> on failure
     /// </summary>
-    public static async Task<EOSG.P2P.NATType> GetNatTypeAsync() => (EOSG.P2P.NATType)(await Heos.Await(Node, Node.Call("get_nat_type_async"))).AsInt64();
+    public static async Task<EOSG.P2P.NatType> GetNatTypeAsync() => (EOSG.P2P.NatType)(await Heos.Await(Node, Node.Call("get_nat_type_async"))).AsInt64();
 
     /// <summary>
     /// Get the current relay control setting

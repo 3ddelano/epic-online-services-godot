@@ -31,7 +31,7 @@ public static partial class Friends
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class AcceptInviteResult : Data
+    public sealed class AcceptInviteResult : CallResult
     {
         public AcceptInviteResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -180,7 +180,7 @@ public static partial class Friends
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class QueryFriendsResult : Data
+    public sealed class QueryFriendsResult : CallResult
     {
         public QueryFriendsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -200,7 +200,7 @@ public static partial class Friends
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class RejectInviteResult : Data
+    public sealed class RejectInviteResult : CallResult
     {
         public RejectInviteResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -221,7 +221,7 @@ public static partial class Friends
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class SendInviteResult : Data
+    public sealed class SendInviteResult : CallResult
     {
         public SendInviteResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
