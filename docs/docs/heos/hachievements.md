@@ -69,7 +69,7 @@ Unlock several achievements for the logged in user. Returns true if it worked
 signal unlocked(achievement_id: String, unlock_time: int)
 ```
 
-Emitted when the local player unlocks the achievement `achievement_id`, also when a stat unlocked it. `unlock_time` is a Unix timestamp
+Emitted once when the local player unlocks the achievement `achievement_id`, also when a stat unlocked it. `unlock_time` is a Unix timestamp.<br /> EOS sends the unlock over a connection it opens about a second after login, and sends nothing for an unlock in that time. An unlock by [`unlock_achievement_async()`](#unlock_achievement_async) or [`unlock_achievements_async()`](#unlock_achievements_async) still emits it, when the call succeeds; an unlock by a stat in that time is seen with [`get_player_achievements_async()`](#get_player_achievements_async)
 
 ### achievement_unlocked {#achievement_unlocked}
 

@@ -23,7 +23,8 @@ func _on_achievement_unlocked(achievement_id: String, unlock_time: int) -> void:
 ## Unlock achievements
 
 - `unlock_achievement_async(achievement_id)` unlocks one achievement for the local player, and `unlock_achievements_async(achievement_ids)` several at once.
-- `unlocked(achievement_id, unlock_time)` is emitted for every achievement the local player unlocks, also when a stat unlocked it. `unlock_time` is a Unix timestamp.
+- `unlocked(achievement_id, unlock_time)` is emitted once for every achievement the local player unlocks, also when a stat unlocked it. `unlock_time` is a Unix timestamp. Unlocking an achievement that is already unlocked succeeds without emitting it.
+- EOS sends unlocks to the game over a connection that it opens about a second after login, and an unlock in that time gets no event from EOS. `HAchievements` emits `unlocked` itself when `unlock_achievement_async()` or `unlock_achievements_async()` unlocks an achievement, so those always get one. An achievement that a stat unlocks in that time gets no `unlocked`: `get_player_achievements_async()` shows it as unlocked.
 
 ## Show the player's achievements
 
