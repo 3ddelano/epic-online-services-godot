@@ -101,7 +101,8 @@ func get_session(session_name: String) -> HSession:
 
 
 ## Join a session, e.g. one from a search, under the local name [param session_name].[br]
-## Returns a new [HSession] for the joined session, which [method get_session] also returns, or [code]null[/code]. [param session] stays a search result.
+## Returns a new [HSession] for the joined session, which [method get_session] also returns, or [code]null[/code]. [param session] stays a search result.[br]
+## Fails with [code]EOS.Result.SessionsSessionAlreadyExists[/code] if the local player is already in this session, under any local name: use that [HSession] instead. Joining also deletes the invites to this session that this device received or queried, so [method query_invites_async] no longer returns them.
 func join_async(session: HSession, session_name: String, presence_enabled: bool = false) -> HSession:
 	if not HUtil._check_ready(self, "HSessions.join_async", HUtil._NEEDS_PLATFORM):
 		return null
@@ -153,7 +154,7 @@ func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]
 	return await _search_async(search, "HSessions.search_by_product_user_id_async")
 
 
-## Query the session invites the local user has received, including ones sent before sign-in or that didn't emit [signal session_invite_received].[br]
+## Query the session invites the local user has received, including ones sent before sign-in or that didn't emit [signal session_invite_received]. Joining a session with [method join_async] or [method join_by_invite_async] deletes the invites to it, and [method reject_invite_async] deletes a declined one.[br]
 ## Returns an [Array] of invite ids, empty if there are none or the query failed
 func query_invites_async() -> Array[String]:
 	var invite_ids: Array[String] = []
@@ -180,7 +181,7 @@ func get_session_by_invite_id(invite_id: String) -> HSession:
 	return session
 
 
-## Join the session an invite is for, e.g. one from [signal session_invite_received], under the local name [param session_name].[br]
+## Join the session an invite is for, e.g. one from [signal session_invite_received], under the local name [param session_name]. It works like [method join_async] and deletes the invite.[br]
 ## Returns [HSession] or [code]null[/code]
 func join_by_invite_async(invite_id: String, session_name: String, presence_enabled: bool = false) -> HSession:
 	if not HUtil._check_ready(self, "HSessions.join_by_invite_async"):
@@ -189,6 +190,20 @@ func join_by_invite_async(invite_id: String, session_name: String, presence_enab
 	if not session:
 		return null
 	return await _join_async(session, session_name, presence_enabled, "HSessions.join_by_invite_async")
+
+
+## Decline a session invite, e.g. one from [signal session_invite_received] or [method query_invites_async]. EOS deletes it, so [method query_invites_async] no longer returns it.[br]
+## Returns [code]true[/code] if it worked, [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if [param invite_id] is empty, or with the EOS result, e.g. [code]EOS.Result.NotFound[/code] for an invite EOS doesn't know.
+func reject_invite_async(invite_id: String) -> bool:
+	if not HUtil._check_ready(self, "HSessions.reject_invite_async"):
+		return false
+	if invite_id == "":
+		return HUtil._report_result(self, "HSessions.reject_invite_async", EOS.Result.InvalidParameters)
+	_log.debug("Rejecting session invite: invite_id=%s" % invite_id)
+	var ret_code := await _reject_invite_async(invite_id)
+	if ret_code != EOS.Result.Success:
+		_log.error("Failed to reject session invite: result_code=%s" % EOS.result_str(ret_code))
+	return HUtil._report_result(self, "HSessions.reject_invite_async", ret_code)
 
 
 ## (Advanced) Create a session search to set up with the [EOSGSessionSearch] methods. Returns [EOSGSessionSearch] or [code]null[/code]. Run it with [method search_async].
@@ -288,6 +303,12 @@ func _join_async(session: HSession, session_name: String, presence_enabled: bool
 	if not session or not session._session_details or session_name == "":
 		HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
 		return null
+	for joined_session: HSession in _sessions.values():
+		if joined_session.session_id == session.session_id and joined_session.is_active():
+			_log.error("Failed to join session: the local player is already in it as session_name=%s" % joined_session.session_name)
+			HUtil._report_result(self, operation, EOS.Result.SessionsSessionAlreadyExists)
+			return null
+	var invite_ids := _invite_ids_for(session.session_id)
 	_log.debug("Joining session: session_name=%s, session_id=%s" % [session_name, session.session_id])
 	var opts := EOS.Sessions.JoinSessionOptions.new()
 	opts.session_name = session_name
@@ -307,8 +328,44 @@ func _join_async(session: HSession, session_name: String, presence_enabled: bool
 		HUtil._report_result(self, operation, res)
 		return null
 	_track(joined)
+	if not invite_ids.is_empty():
+		await _delete_invites_async(invite_ids)
 	HUtil._report_result(self, operation, EOS.Result.Success)
 	return joined
+
+
+func _reject_invite_async(invite_id: String) -> EOS.Result:
+	var opts := EOS.Sessions.RejectInviteOptions.new()
+	opts.invite_id = invite_id
+	var ret: Dictionary = await EOS.Sessions.SessionsInterface.reject_invite(opts).completed
+	return ret.result_code
+
+
+func _delete_invites_async(invite_ids: Array[String]) -> void:
+	var query_ret: Dictionary = await EOS.Sessions.SessionsInterface.query_invites(EOS.Sessions.QueryInvitesOptions.new()).completed
+	if not EOS.is_success(query_ret):
+		_log.error("Failed to query the invites to the joined session: result_code=%s" % EOS.result_str(query_ret))
+		return
+	for invite_id: String in invite_ids:
+		var res := await _reject_invite_async(invite_id)
+		if res != EOS.Result.Success:
+			_log.error("Failed to delete the invite to the joined session: result_code=%s" % EOS.result_str(res))
+
+
+func _invite_ids_for(session_id: String) -> Array[String]:
+	var invite_ids: Array[String] = []
+	if not HAuth.is_logged_in():
+		return invite_ids
+	for invite_id: String in EOS.Sessions.SessionsInterface.get_all_invite_ids(EOS.Sessions.GetAllInviteIdsOptions.new()):
+		var opts := EOS.Sessions.CopySessionHandleByInviteIdOptions.new()
+		opts.invite_id = invite_id
+		var ret: Dictionary = EOS.Sessions.SessionsInterface.copy_session_handle_by_invite_id(opts)
+		if not EOS.is_success(ret):
+			continue
+		var info_ret: Dictionary = (ret.session_details as EOSGSessionDetails).copy_info()
+		if EOS.is_success(info_ret) and info_ret.session_info.session_id == session_id:
+			invite_ids.append(invite_id)
+	return invite_ids
 
 
 func _search_options() -> EOS.Sessions.CreateSessionSearchOptions:

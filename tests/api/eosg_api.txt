@@ -2147,6 +2147,7 @@ func heos/hlobbies.gd.join_async(lobby: HLobby) -> HLobby
 func heos/hlobbies.gd.join_by_id_async(lobby_id: String) -> HLobby
 func heos/hlobbies.gd.join_by_invite_async(invite_id: String) -> HLobby
 func heos/hlobbies.gd.query_invites_async() -> Array
+func heos/hlobbies.gd.reject_invite_async(invite_id: String) -> bool
 func heos/hlobbies.gd.search_async(lobby_search: EOSGLobbySearch) -> Array
 func heos/hlobbies.gd.search_by_attribute_async(attributes: Variant) -> Array
 func heos/hlobbies.gd.search_by_bucket_id_async(bucket_id: String) -> Array
@@ -2190,6 +2191,7 @@ func heos/hsessions.gd.get_session_by_invite_id(invite_id: String) -> HSession
 func heos/hsessions.gd.join_async(session: HSession, session_name: String, presence_enabled: bool = false) -> HSession
 func heos/hsessions.gd.join_by_invite_async(invite_id: String, session_name: String, presence_enabled: bool = false) -> HSession
 func heos/hsessions.gd.query_invites_async() -> Array
+func heos/hsessions.gd.reject_invite_async(invite_id: String) -> bool
 func heos/hsessions.gd.search_async(session_search: EOSGSessionSearch) -> Array
 func heos/hsessions.gd.search_by_attribute_async(attributes: Variant) -> Array
 func heos/hsessions.gd.search_by_bucket_id_async(bucket_id: String) -> Array

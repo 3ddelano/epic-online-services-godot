@@ -65,7 +65,7 @@ Returns the session the local player is in under `session_name`, created with [`
 func join_async(session: HSession, session_name: String, presence_enabled: bool = false) -> HSession
 ```
 
-Join a session, e.g. one from a search, under the local name `session_name`.<br /> Returns a new [`HSession`](./hsession.md) for the joined session, which [`get_session()`](#get_session) also returns, or `null`. `session` stays a search result.
+Join a session, e.g. one from a search, under the local name `session_name`.<br /> Returns a new [`HSession`](./hsession.md) for the joined session, which [`get_session()`](#get_session) also returns, or `null`. `session` stays a search result.<br /> Fails with `EOS.Result.SessionsSessionAlreadyExists` if the local player is already in this session, under any local name: use that [`HSession`](./hsession.md) instead. Joining also deletes the invites to this session that this device received or queried, so [`query_invites_async()`](#query_invites_async) no longer returns them.
 
 ### search_by_attribute_async {#search_by_attribute_async}
 
@@ -105,7 +105,7 @@ Search for the public sessions a player is registered in with [`HSession.registe
 func query_invites_async() -> Array[String]
 ```
 
-Query the session invites the local user has received, including ones sent before sign-in or that didn't emit [`session_invite_received`](#session_invite_received).<br /> Returns an `Array` of invite ids, empty if there are none or the query failed
+Query the session invites the local user has received, including ones sent before sign-in or that didn't emit [`session_invite_received`](#session_invite_received). Joining a session with [`join_async()`](#join_async) or [`join_by_invite_async()`](#join_by_invite_async) deletes the invites to it, and [`reject_invite_async()`](#reject_invite_async) deletes a declined one.<br /> Returns an `Array` of invite ids, empty if there are none or the query failed
 
 ### get_session_by_invite_id {#get_session_by_invite_id}
 
@@ -121,7 +121,15 @@ Get the session an invite is for, without joining it, like a search result. Retu
 func join_by_invite_async(invite_id: String, session_name: String, presence_enabled: bool = false) -> HSession
 ```
 
-Join the session an invite is for, e.g. one from [`session_invite_received`](#session_invite_received), under the local name `session_name`.<br /> Returns [`HSession`](./hsession.md) or `null`
+Join the session an invite is for, e.g. one from [`session_invite_received`](#session_invite_received), under the local name `session_name`. It works like [`join_async()`](#join_async) and deletes the invite.<br /> Returns [`HSession`](./hsession.md) or `null`
+
+### reject_invite_async {#reject_invite_async}
+
+```gdscript
+func reject_invite_async(invite_id: String) -> bool
+```
+
+Decline a session invite, e.g. one from [`session_invite_received`](#session_invite_received) or [`query_invites_async()`](#query_invites_async). EOS deletes it, so [`query_invites_async()`](#query_invites_async) no longer returns it.<br /> Returns `true` if it worked, `false` with `EOS.Result.InvalidParameters` if `invite_id` is empty, or with the EOS result, e.g. `EOS.Result.NotFound` for an invite EOS doesn't know.
 
 ### create_search {#create_search}
 

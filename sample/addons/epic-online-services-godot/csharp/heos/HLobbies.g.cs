@@ -30,6 +30,7 @@ public static partial class HLobbies
     public static async Task<IReadOnlyList<string>> QueryInvitesAsync() => Heos.List(await Heos.Await(Node, Node.Call("query_invites_async")), e => e.AsString());
     public static HLobby? GetLobbyByInviteId(string inviteId) => Heos.Object(Node.Call("get_lobby_by_invite_id", inviteId), o => new HLobby(o));
     public static async Task<HLobby?> JoinByInviteAsync(string inviteId) => Heos.Object(await Heos.Await(Node, Node.Call("join_by_invite_async", inviteId)), o => new HLobby(o));
+    public static async Task<bool> RejectInviteAsync(string inviteId) => (await Heos.Await(Node, Node.Call("reject_invite_async", inviteId))).AsBool();
     public static async Task<IReadOnlyList<HLobby>> SearchByProductUserIdAsync(string productUserId) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_product_user_id_async", productUserId)), o => new HLobby(o));
     public static async Task<IReadOnlyList<HLobby>> SearchByAttributeAsync(Variant attributes) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_attribute_async", attributes)), o => new HLobby(o));
     public static async Task<IReadOnlyList<HLobby>> SearchByLobbyIdAsync(string lobbyId) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_lobby_id_async", lobbyId)), o => new HLobby(o));

@@ -187,6 +187,22 @@ func join_by_invite_async(invite_id: String) -> HLobby:
 	return await _join_async(lobby, "HLobbies.join_by_invite_async")
 
 
+## Decline a lobby invite, e.g. one from [signal lobby_invite_received] or [method query_invites_async]. EOS deletes it, so [method query_invites_async] no longer returns it.[br]
+## Returns [code]true[/code] if it worked, [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if [param invite_id] is empty, or with the EOS result, e.g. [code]EOS.Result.NotFound[/code] for an invite EOS doesn't know.
+func reject_invite_async(invite_id: String) -> bool:
+	if not HUtil._check_ready(self, "HLobbies.reject_invite_async"):
+		return false
+	if invite_id == "":
+		return HUtil._report_result(self, "HLobbies.reject_invite_async", EOS.Result.InvalidParameters)
+	_log.debug("Rejecting lobby invite: invite_id=%s" % invite_id)
+	var opts := EOS.Lobby.RejectInviteOptions.new()
+	opts.invite_id = invite_id
+	var ret: Dictionary = await EOS.Lobby.LobbyInterface.reject_invite(opts).completed
+	if not EOS.is_success(ret):
+		_log.error("Failed to reject lobby invite: result_code=%s" % EOS.result_str(ret))
+	return HUtil._report_result(self, "HLobbies.reject_invite_async", ret.result_code)
+
+
 ## Search for public lobbies that a user is in.
 ## Returns an [Array] of [HLobby], empty on failure
 func search_by_product_user_id_async(product_user_id: String) -> Array[HLobby]:

@@ -32,7 +32,7 @@ if sessions:
 		connect_to(session.host_address)
 ```
 
-A search returns `HSession` search results with the session's info and attributes (`get_attribute_value("map")`). `join_async()` returns a new `HSession` for the joined session. `search_by_session_id_async()` and `search_by_product_user_id_async()` find a known session or the sessions a registered player is in.
+A search returns `HSession` search results with the session's info and attributes (`get_attribute_value("map")`). `join_async()` returns a new `HSession` for the joined session. Joining a session the player is already in, under any local name, fails with `EOS.Result.SessionsSessionAlreadyExists`; use the `HSession` you have. `search_by_session_id_async()` and `search_by_product_user_id_async()` find a known session or the sessions a registered player is in.
 
 ## Run a match
 
@@ -50,7 +50,7 @@ await session.end_async()
 await session.destroy_async()
 ```
 
-- `register_players_async()` and `unregister_players_async()` track who is in the game, e.g. when players connect to and leave your server. Registered players fill `open_slots` and can be found with `search_by_product_user_id_async()`.
+- `register_players_async()` and `unregister_players_async()` track who is in the game, e.g. when players connect to and leave your server. Registered players fill `open_slots` and can be found with `search_by_product_user_id_async()`. `registered_players` is only filled on the owner: EOS doesn't send it to the other players, and `refresh_async()` doesn't read it.
 - `start_async()` and `end_async()` move `state` to `InProgress` and `Ended`. Players can join a started session only if `allow_join_in_progress` is `true`.
 - `update_async()` sends attribute changes and the current `bucket_id`, `max_players`, `permission_level`, `allow_join_in_progress`, `allow_invites` and `host_address`, and the platforms added to `allowed_platform_ids`. Only the owner can update a session: for another player `update_async()`, `set_attribute()` and `remove_attribute()` fail with `EOS.Result.SessionsNoPermission`, and `update_async()` puts the settings back to the session's values.
 - For a player who doesn't own the session, `start_async()`, `end_async()`, `register_players_async()` and `unregister_players_async()` work but change only the session on that player's device. EOS allows this so players can mirror the owner's calls; the backend, other players and searches only see the owner's.
@@ -72,6 +72,8 @@ EOS doesn't tell other players when the owner updates a session. Call `session.r
 ## Invites
 
 `session.invite_async(product_user_id)` invites a player. Their game gets `HSessions.session_invite_received(invite_id, sender_product_user_id)` and joins with `HSessions.join_by_invite_async(invite_id, "Match")`, or looks at the session first with `HSessions.get_session_by_invite_id(invite_id)`. An invite sent within about a second of the player signing in, before EOS delivers notifications to them, doesn't emit the signal, so also call `HSessions.query_invites_async()` after sign-in for the invite ids.
+
+`HSessions.reject_invite_async(invite_id)` declines an invite. EOS deletes it, so `query_invites_async()` no longer returns it. EOS keeps an invite until it's declined, even after the player joins the session with it, so joining a session with `join_async()` or `join_by_invite_async()` deletes the invites to it the same way.
 
 When the player accepts a session invite in the [social overlay](./overlay.md), or clicks Join on a friend who is in a session with presence, `HSessions.join_requested(session, invite_id)` is emitted. `session` is the session to join, like a search result, and `invite_id` is empty when the player clicked Join. HSessions doesn't join on its own, since the game picks the local session name and may need to leave its current match first:
 
