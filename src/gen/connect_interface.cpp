@@ -3,6 +3,12 @@
 
 using namespace godot;
 
+Dictionary IEOS::_connect_interface_auth_expiration_payload(const EOS_Connect_AuthExpirationCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    return ret;
+}
+
 int64_t IEOS::connect_interface_add_notify_auth_expiration(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_connectInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     EOS_Connect_AddNotifyAuthExpirationOptions options;
@@ -10,10 +16,16 @@ int64_t IEOS::connect_interface_add_notify_auth_expiration(Ref<RefCounted> p_opt
     options.ApiVersion = EOS_CONNECT_ADDNOTIFYAUTHEXPIRATION_API_LATEST;
 
     return static_cast<int64_t>(EOS_Connect_AddNotifyAuthExpiration(s_connectInterface, &options, nullptr, [](const EOS_Connect_AuthExpirationCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        IEOS::get_singleton()->emit_signal("connect_interface_auth_expiration", ret);
+        IEOS::get_singleton()->emit_signal("connect_interface_auth_expiration", _connect_interface_auth_expiration_payload(data));
     }));
+}
+
+Dictionary IEOS::_connect_interface_login_status_changed_payload(const EOS_Connect_LoginStatusChangedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["previous_status"] = static_cast<int>(data->PreviousStatus);
+    ret["current_status"] = static_cast<int>(data->CurrentStatus);
+    return ret;
 }
 
 int64_t IEOS::connect_interface_add_notify_login_status_changed(Ref<RefCounted> p_options) {
@@ -23,11 +35,7 @@ int64_t IEOS::connect_interface_add_notify_login_status_changed(Ref<RefCounted> 
     options.ApiVersion = EOS_CONNECT_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Connect_AddNotifyLoginStatusChanged(s_connectInterface, &options, nullptr, [](const EOS_Connect_LoginStatusChangedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["previous_status"] = static_cast<int>(data->PreviousStatus);
-        ret["current_status"] = static_cast<int>(data->CurrentStatus);
-        IEOS::get_singleton()->emit_signal("connect_interface_login_status_changed", ret);
+        IEOS::get_singleton()->emit_signal("connect_interface_login_status_changed", _connect_interface_login_status_changed_payload(data));
     }));
 }
 
@@ -580,4 +588,18 @@ void IEOS::connect_interface_register_notifications() {
 
     _keep_platform_notification("connect_interface_auth_expiration", connect_interface_add_notify_auth_expiration(Ref<RefCounted>()));
     _keep_platform_notification("connect_interface_login_status_changed", connect_interface_add_notify_login_status_changed(Ref<RefCounted>()));
+}
+
+Variant IEOS::connect_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "connect_interface_auth_expiration") {
+        EOS_Connect_AuthExpirationCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _connect_interface_auth_expiration_payload(&data);
+    }
+    if (p_signal == "connect_interface_login_status_changed") {
+        EOS_Connect_LoginStatusChangedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _connect_interface_login_status_changed_payload(&data);
+    }
+    return Variant();
 }

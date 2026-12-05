@@ -31,3 +31,4 @@ EOS_HUserInfo s_userInfoInterface = nullptr;
 void _acquire_interfaces();
 void _release_interfaces();
 Dictionary _interface_availability() const;
+Variant _notification_payload(const String &p_signal);

@@ -11,3 +11,6 @@ void presence_interface_remove_notify_join_game_accepted(int64_t notification_id
 void presence_interface_remove_notify_on_presence_changed(int64_t notification_id);
 Ref<EOSGRequest> presence_interface_set_presence(Ref<RefCounted> options);
 void presence_interface_register_notifications();
+static Dictionary _presence_interface_join_game_accepted_payload(const EOS_Presence_JoinGameAcceptedCallbackInfo *data);
+static Dictionary _presence_interface_on_presence_changed_payload(const EOS_Presence_PresenceChangedCallbackInfo *data);
+Variant presence_interface_notification_payload(const String &p_signal);

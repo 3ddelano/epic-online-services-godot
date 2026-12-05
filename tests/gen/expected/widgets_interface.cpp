@@ -3,6 +3,29 @@
 
 using namespace godot;
 
+Dictionary IEOS::_widgets_interface_sound_before_play_payload(const EOS_Widgets_SoundBeforePlayCallbackInfo *data) {
+    Dictionary ret;
+
+    if (data->Buffer != nullptr) {
+        Dictionary buffer_dict;
+        buffer_dict["frames_count"] = data->Buffer->FramesCount;
+        buffer_dict["sample_rate"] = data->Buffer->SampleRate;
+        buffer_dict["channels"] = data->Buffer->Channels;
+
+        PackedInt32Array frames;
+        frames.resize(data->Buffer->FramesCount * data->Buffer->Channels);
+        int32_t *frames_ptr = frames.ptrw();
+        for (uint32_t i = 0; i < data->Buffer->FramesCount * data->Buffer->Channels; i++) {
+            frames_ptr[i] = data->Buffer->Frames[i];
+        }
+        buffer_dict["frames"] = frames;
+        ret["buffer"] = buffer_dict;
+    } else {
+        ret["buffer"] = Variant();
+    }
+    return ret;
+}
+
 int64_t IEOS::widgets_interface_add_notify_sound_before_play(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_widgetsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_AddNotifySoundBeforePlayOptions options;
@@ -10,27 +33,15 @@ int64_t IEOS::widgets_interface_add_notify_sound_before_play(Ref<RefCounted> p_o
     options.ApiVersion = EOS_WIDGETS_ADDNOTIFYSOUNDBEFOREPLAY_API_LATEST;
 
     return static_cast<int64_t>(EOS_Widgets_AddNotifySoundBeforePlay(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_SoundBeforePlayCallbackInfo *data) {
-        Dictionary ret;
-
-        if (data->Buffer != nullptr) {
-            Dictionary buffer_dict;
-            buffer_dict["frames_count"] = data->Buffer->FramesCount;
-            buffer_dict["sample_rate"] = data->Buffer->SampleRate;
-            buffer_dict["channels"] = data->Buffer->Channels;
-
-            PackedInt32Array frames;
-            frames.resize(data->Buffer->FramesCount * data->Buffer->Channels);
-            int32_t *frames_ptr = frames.ptrw();
-            for (uint32_t i = 0; i < data->Buffer->FramesCount * data->Buffer->Channels; i++) {
-                frames_ptr[i] = data->Buffer->Frames[i];
-            }
-            buffer_dict["frames"] = frames;
-            ret["buffer"] = buffer_dict;
-        } else {
-            ret["buffer"] = Variant();
-        }
-        IEOS::get_singleton()->emit_signal_deferred("widgets_interface_sound_before_play", ret);
+        IEOS::get_singleton()->emit_signal_deferred("widgets_interface_sound_before_play", _widgets_interface_sound_before_play_payload(data));
     }));
+}
+
+Dictionary IEOS::_widgets_interface_widget_changed_payload(const EOS_Widgets_WidgetChangedCallbackInfo *data) {
+    Dictionary ret;
+    ret["widget_id"] = eosg_get_string(data->WidgetId);
+    ret["shape"] = static_cast<int>(data->Shape);
+    return ret;
 }
 
 int64_t IEOS::widgets_interface_add_notify_widget_changed(Ref<RefCounted> p_options) {
@@ -40,11 +51,14 @@ int64_t IEOS::widgets_interface_add_notify_widget_changed(Ref<RefCounted> p_opti
     options.ApiVersion = EOS_WIDGETS_ADDNOTIFYWIDGETCHANGED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Widgets_AddNotifyWidgetChanged(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetChangedCallbackInfo *data) {
-        Dictionary ret;
-        ret["widget_id"] = eosg_get_string(data->WidgetId);
-        ret["shape"] = static_cast<int>(data->Shape);
-        IEOS::get_singleton()->emit_signal_deferred("widgets_interface_widget_changed", ret);
+        IEOS::get_singleton()->emit_signal_deferred("widgets_interface_widget_changed", _widgets_interface_widget_changed_payload(data));
     }));
+}
+
+Dictionary IEOS::_widgets_interface_widget_deleted_payload(const EOS_Widgets_WidgetDeletedCallbackInfo *data) {
+    Dictionary ret;
+    ret["widget_id"] = eosg_get_string(data->WidgetId);
+    return ret;
 }
 
 int64_t IEOS::widgets_interface_add_notify_widget_deleted(Ref<RefCounted> p_options) {
@@ -54,9 +68,7 @@ int64_t IEOS::widgets_interface_add_notify_widget_deleted(Ref<RefCounted> p_opti
     options.ApiVersion = EOS_WIDGETS_ADDNOTIFYWIDGETDELETED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Widgets_AddNotifyWidgetDeleted(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetDeletedCallbackInfo *data) {
-        Dictionary ret;
-        ret["widget_id"] = eosg_get_string(data->WidgetId);
-        IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted", ret);
+        IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted", _widgets_interface_widget_deleted_payload(data));
     }));
 }
 
@@ -634,4 +646,23 @@ void IEOS::widgets_interface_register_notifications() {
     }
 
     _keep_platform_notification("widgets_interface_widget_deleted", widgets_interface_add_notify_widget_deleted(Ref<RefCounted>()));
+}
+
+Variant IEOS::widgets_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "widgets_interface_sound_before_play") {
+        EOS_Widgets_SoundBeforePlayCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _widgets_interface_sound_before_play_payload(&data);
+    }
+    if (p_signal == "widgets_interface_widget_changed") {
+        EOS_Widgets_WidgetChangedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _widgets_interface_widget_changed_payload(&data);
+    }
+    if (p_signal == "widgets_interface_widget_deleted") {
+        EOS_Widgets_WidgetDeletedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _widgets_interface_widget_deleted_payload(&data);
+    }
+    return Variant();
 }

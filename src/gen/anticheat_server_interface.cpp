@@ -3,6 +3,15 @@
 
 using namespace godot;
 
+Dictionary IEOS::_anticheat_server_interface_client_action_required_payload(const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
+    Dictionary ret;
+    ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
+    ret["client_action"] = static_cast<int>(data->ClientAction);
+    ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
+    ret["action_reason_details_string"] = eosg_get_string(data->ActionReasonDetailsString);
+    return ret;
+}
+
 int64_t IEOS::anticheat_server_interface_add_notify_client_action_required(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_antiCheatServerInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The AntiCheatServer interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatServer\").");
     EOS_AntiCheatServer_AddNotifyClientActionRequiredOptions options;
@@ -10,13 +19,15 @@ int64_t IEOS::anticheat_server_interface_add_notify_client_action_required(Ref<R
     options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTACTIONREQUIRED_API_LATEST;
 
     return static_cast<int64_t>(EOS_AntiCheatServer_AddNotifyClientActionRequired(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
-        Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-        ret["client_action"] = static_cast<int>(data->ClientAction);
-        ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
-        ret["action_reason_details_string"] = eosg_get_string(data->ActionReasonDetailsString);
-        IEOS::get_singleton()->emit_signal("anticheat_server_interface_client_action_required", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_server_interface_client_action_required", _anticheat_server_interface_client_action_required_payload(data));
     }));
+}
+
+Dictionary IEOS::_anticheat_server_interface_client_auth_status_changed_payload(const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
+    Dictionary ret;
+    ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
+    ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
+    return ret;
 }
 
 int64_t IEOS::anticheat_server_interface_add_notify_client_auth_status_changed(Ref<RefCounted> p_options) {
@@ -26,11 +37,21 @@ int64_t IEOS::anticheat_server_interface_add_notify_client_auth_status_changed(R
     options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYCLIENTAUTHSTATUSCHANGED_API_LATEST;
 
     return static_cast<int64_t>(EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
-        Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-        ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
-        IEOS::get_singleton()->emit_signal("anticheat_server_interface_client_auth_status_changed", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_server_interface_client_auth_status_changed", _anticheat_server_interface_client_auth_status_changed_payload(data));
     }));
+}
+
+Dictionary IEOS::_anticheat_server_interface_message_to_client_payload(const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
+    Dictionary ret;
+    ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
+
+    PackedByteArray message_data_bytes;
+    message_data_bytes.resize(data->MessageDataSizeBytes);
+    if (data->MessageDataSizeBytes > 0) {
+        memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
+    }
+    ret["message_data"] = message_data_bytes;
+    return ret;
 }
 
 int64_t IEOS::anticheat_server_interface_add_notify_message_to_client(Ref<RefCounted> p_options) {
@@ -40,16 +61,7 @@ int64_t IEOS::anticheat_server_interface_add_notify_message_to_client(Ref<RefCou
     options.ApiVersion = EOS_ANTICHEATSERVER_ADDNOTIFYMESSAGETOCLIENT_API_LATEST;
 
     return static_cast<int64_t>(EOS_AntiCheatServer_AddNotifyMessageToClient(s_antiCheatServerInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
-        Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);
-
-        PackedByteArray message_data_bytes;
-        message_data_bytes.resize(data->MessageDataSizeBytes);
-        if (data->MessageDataSizeBytes > 0) {
-            memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
-        }
-        ret["message_data"] = message_data_bytes;
-        IEOS::get_singleton()->emit_signal("anticheat_server_interface_message_to_client", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_server_interface_message_to_client", _anticheat_server_interface_message_to_client_payload(data));
     }));
 }
 
@@ -686,4 +698,23 @@ void IEOS::anticheat_server_interface_register_notifications() {
     _keep_platform_notification("anticheat_server_interface_client_action_required", anticheat_server_interface_add_notify_client_action_required(Ref<RefCounted>()));
     _keep_platform_notification("anticheat_server_interface_client_auth_status_changed", anticheat_server_interface_add_notify_client_auth_status_changed(Ref<RefCounted>()));
     _keep_platform_notification("anticheat_server_interface_message_to_client", anticheat_server_interface_add_notify_message_to_client(Ref<RefCounted>()));
+}
+
+Variant IEOS::anticheat_server_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "anticheat_server_interface_client_action_required") {
+        EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_server_interface_client_action_required_payload(&data);
+    }
+    if (p_signal == "anticheat_server_interface_client_auth_status_changed") {
+        EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_server_interface_client_auth_status_changed_payload(&data);
+    }
+    if (p_signal == "anticheat_server_interface_message_to_client") {
+        EOS_AntiCheatCommon_OnMessageToClientCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_server_interface_message_to_client_payload(&data);
+    }
+    return Variant();
 }

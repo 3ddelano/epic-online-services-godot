@@ -236,7 +236,13 @@
     "AddNotifyMessageToClientOptions"
    ],
    "args": [],
-   "remove": "remove_notify_message_to_client"
+   "remove": "remove_notify_message_to_client",
+   "signal": "anticheat_server_interface_message_to_client",
+   "payload": {
+    "client_handle": "String",
+    "channel": "int",
+    "message_data": "PackedByteArray"
+   }
   },
   {
    "binding": "anticheat_server_interface_add_notify_message_to_client(null)",
@@ -732,7 +738,11 @@
     "AddNotifySoundBeforePlayOptions"
    ],
    "args": [],
-   "remove": "remove_notify_sound_before_play"
+   "remove": "remove_notify_sound_before_play",
+   "signal": "widgets_interface_sound_before_play",
+   "payload": {
+    "buffer": "Dictionary"
+   }
   },
   {
    "binding": "widgets_interface_add_notify_sound_before_play(null)",
@@ -766,7 +776,12 @@
     "AddNotifyWidgetChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_widget_changed"
+   "remove": "remove_notify_widget_changed",
+   "signal": "widgets_interface_widget_changed",
+   "payload": {
+    "widget_id": "String",
+    "shape": "int"
+   }
   },
   {
    "binding": "widgets_interface_add_notify_widget_changed(null)",
@@ -800,7 +815,11 @@
     "AddNotifyWidgetDeletedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_widget_deleted"
+   "remove": "remove_notify_widget_deleted",
+   "signal": "widgets_interface_widget_deleted",
+   "payload": {
+    "widget_id": "String"
+   }
   },
   {
    "binding": "widgets_interface_add_notify_widget_deleted(null)",

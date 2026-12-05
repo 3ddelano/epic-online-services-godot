@@ -3,6 +3,14 @@
 
 using namespace godot;
 
+Dictionary IEOS::_achievements_interface_achievements_unlocked_v2_payload(const EOS_Achievements_OnAchievementsUnlockedCallbackV2Info *data) {
+    Dictionary ret;
+    ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
+    ret["achievement_id"] = eosg_get_string(data->AchievementId);
+    ret["unlock_time"] = data->UnlockTime;
+    return ret;
+}
+
 int64_t IEOS::achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_achievementsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     EOS_Achievements_AddNotifyAchievementsUnlockedV2Options options;
@@ -10,11 +18,7 @@ int64_t IEOS::achievements_interface_add_notify_achievements_unlocked_v2(Ref<Ref
     options.ApiVersion = EOS_ACHIEVEMENTS_ADDNOTIFYACHIEVEMENTSUNLOCKEDV2_API_LATEST;
 
     return static_cast<int64_t>(EOS_Achievements_AddNotifyAchievementsUnlockedV2(s_achievementsInterface, &options, nullptr, [](const EOS_Achievements_OnAchievementsUnlockedCallbackV2Info *data) {
-        Dictionary ret;
-        ret["user_id"] = eosg_product_user_id_to_string(data->UserId);
-        ret["achievement_id"] = eosg_get_string(data->AchievementId);
-        ret["unlock_time"] = data->UnlockTime;
-        IEOS::get_singleton()->emit_signal("achievements_interface_achievements_unlocked_v2", ret);
+        IEOS::get_singleton()->emit_signal("achievements_interface_achievements_unlocked_v2", _achievements_interface_achievements_unlocked_v2_payload(data));
     }));
 }
 
@@ -277,4 +281,13 @@ void IEOS::achievements_interface_register_notifications() {
     }
 
     _keep_platform_notification("achievements_interface_achievements_unlocked_v2", achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCounted>()));
+}
+
+Variant IEOS::achievements_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "achievements_interface_achievements_unlocked_v2") {
+        EOS_Achievements_OnAchievementsUnlockedCallbackV2Info data;
+        memset(&data, 0, sizeof(data));
+        return _achievements_interface_achievements_unlocked_v2_payload(&data);
+    }
+    return Variant();
 }

@@ -30,6 +30,14 @@ Ref<EOSGRequest> IEOS::friends_interface_accept_invite(Ref<RefCounted> p_options
     return request;
 }
 
+Dictionary IEOS::_friends_interface_blocked_users_update_payload(const EOS_Friends_OnBlockedUsersUpdateInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+    ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
+    ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
+    return ret;
+}
+
 int64_t IEOS::friends_interface_add_notify_blocked_users_update(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_friendsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Friends interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Friends\").");
     EOS_Friends_AddNotifyBlockedUsersUpdateOptions options;
@@ -37,12 +45,17 @@ int64_t IEOS::friends_interface_add_notify_blocked_users_update(Ref<RefCounted> 
     options.ApiVersion = EOS_FRIENDS_ADDNOTIFYBLOCKEDUSERSUPDATE_API_LATEST;
 
     return static_cast<int64_t>(EOS_Friends_AddNotifyBlockedUsersUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnBlockedUsersUpdateInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-        ret["blocked"] = EOSG_GET_BOOL(data->bBlocked);
-        IEOS::get_singleton()->emit_signal("friends_interface_blocked_users_update", ret);
+        IEOS::get_singleton()->emit_signal("friends_interface_blocked_users_update", _friends_interface_blocked_users_update_payload(data));
     }));
+}
+
+Dictionary IEOS::_friends_interface_friends_update_payload(const EOS_Friends_OnFriendsUpdateInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+    ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
+    ret["previous_status"] = static_cast<int>(data->PreviousStatus);
+    ret["current_status"] = static_cast<int>(data->CurrentStatus);
+    return ret;
 }
 
 int64_t IEOS::friends_interface_add_notify_friends_update(Ref<RefCounted> p_options) {
@@ -52,12 +65,7 @@ int64_t IEOS::friends_interface_add_notify_friends_update(Ref<RefCounted> p_opti
     options.ApiVersion = EOS_FRIENDS_ADDNOTIFYFRIENDSUPDATE_API_LATEST;
 
     return static_cast<int64_t>(EOS_Friends_AddNotifyFriendsUpdate(s_friendsInterface, &options, nullptr, [](const EOS_Friends_OnFriendsUpdateInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-        ret["previous_status"] = static_cast<int>(data->PreviousStatus);
-        ret["current_status"] = static_cast<int>(data->CurrentStatus);
-        IEOS::get_singleton()->emit_signal("friends_interface_friends_update", ret);
+        IEOS::get_singleton()->emit_signal("friends_interface_friends_update", _friends_interface_friends_update_payload(data));
     }));
 }
 
@@ -277,4 +285,18 @@ void IEOS::friends_interface_register_notifications() {
 
     _keep_platform_notification("friends_interface_blocked_users_update", friends_interface_add_notify_blocked_users_update(Ref<RefCounted>()));
     _keep_platform_notification("friends_interface_friends_update", friends_interface_add_notify_friends_update(Ref<RefCounted>()));
+}
+
+Variant IEOS::friends_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "friends_interface_blocked_users_update") {
+        EOS_Friends_OnBlockedUsersUpdateInfo data;
+        memset(&data, 0, sizeof(data));
+        return _friends_interface_blocked_users_update_payload(&data);
+    }
+    if (p_signal == "friends_interface_friends_update") {
+        EOS_Friends_OnFriendsUpdateInfo data;
+        memset(&data, 0, sizeof(data));
+        return _friends_interface_friends_update_payload(&data);
+    }
+    return Variant();
 }

@@ -3,6 +3,16 @@
 
 using namespace godot;
 
+Dictionary IEOS::_kws_interface_permissions_update_received_payload(const EOS_KWS_PermissionsUpdateReceivedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["kws_user_id"] = eosg_get_string(data->KWSUserId);
+    ret["date_of_birth"] = eosg_get_string(data->DateOfBirth);
+    ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
+    ret["parent_email"] = eosg_get_string(data->ParentEmail);
+    return ret;
+}
+
 int64_t IEOS::kws_interface_add_notify_permissions_update_received(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_kwsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions options;
@@ -10,13 +20,7 @@ int64_t IEOS::kws_interface_add_notify_permissions_update_received(Ref<RefCounte
     options.ApiVersion = EOS_KWS_ADDNOTIFYPERMISSIONSUPDATERECEIVED_API_LATEST;
 
     return static_cast<int64_t>(EOS_KWS_AddNotifyPermissionsUpdateReceived(s_kwsInterface, &options, nullptr, [](const EOS_KWS_PermissionsUpdateReceivedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["kws_user_id"] = eosg_get_string(data->KWSUserId);
-        ret["date_of_birth"] = eosg_get_string(data->DateOfBirth);
-        ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
-        ret["parent_email"] = eosg_get_string(data->ParentEmail);
-        IEOS::get_singleton()->emit_signal("kws_interface_permissions_update_received", ret);
+        IEOS::get_singleton()->emit_signal("kws_interface_permissions_update_received", _kws_interface_permissions_update_received_payload(data));
     }));
 }
 
@@ -255,4 +259,13 @@ void IEOS::kws_interface_register_notifications() {
     }
 
     _keep_platform_notification("kws_interface_permissions_update_received", kws_interface_add_notify_permissions_update_received(Ref<RefCounted>()));
+}
+
+Variant IEOS::kws_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "kws_interface_permissions_update_received") {
+        EOS_KWS_PermissionsUpdateReceivedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _kws_interface_permissions_update_received_payload(&data);
+    }
+    return Variant();
 }

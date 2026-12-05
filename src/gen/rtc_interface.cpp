@@ -3,6 +3,14 @@
 
 using namespace godot;
 
+Dictionary IEOS::_rtc_interface_disconnected_payload(const EOS_RTC_DisconnectedCallbackInfo *data) {
+    Dictionary ret;
+    ret["result_code"] = static_cast<int>(data->ResultCode);
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["room_name"] = eosg_get_string(data->RoomName);
+    return ret;
+}
+
 int64_t IEOS::rtc_interface_add_notify_disconnected(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_rtcInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTC interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTC\").");
@@ -16,12 +24,27 @@ int64_t IEOS::rtc_interface_add_notify_disconnected(Ref<RefCounted> p_options) {
     options.RoomName = room_name.get_data();
 
     return static_cast<int64_t>(EOS_RTC_AddNotifyDisconnected(s_rtcInterface, &options, nullptr, [](const EOS_RTC_DisconnectedCallbackInfo *data) {
-        Dictionary ret;
-        ret["result_code"] = static_cast<int>(data->ResultCode);
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = eosg_get_string(data->RoomName);
-        IEOS::get_singleton()->emit_signal("rtc_interface_disconnected", ret);
+        IEOS::get_singleton()->emit_signal("rtc_interface_disconnected", _rtc_interface_disconnected_payload(data));
     }));
+}
+
+Dictionary IEOS::_rtc_interface_participant_status_changed_payload(const EOS_RTC_ParticipantStatusChangedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["room_name"] = eosg_get_string(data->RoomName);
+    ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
+    ret["participant_status"] = static_cast<int>(data->ParticipantStatus);
+    ret["participant_in_blocklist"] = EOSG_GET_BOOL(data->bParticipantInBlocklist);
+
+    Array participant_metadata = Array();
+    for (int i = 0; i < data->ParticipantMetadataCount; i++) {
+        Dictionary participant_metadata_dict;
+        participant_metadata_dict["key"] = eosg_get_string(data->ParticipantMetadata[i].Key);
+        participant_metadata_dict["value"] = eosg_get_string(data->ParticipantMetadata[i].Value);
+        participant_metadata.append(participant_metadata_dict);
+    }
+    ret["participant_metadata"] = participant_metadata;
+    return ret;
 }
 
 int64_t IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> p_options) {
@@ -37,23 +60,15 @@ int64_t IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted
     options.RoomName = room_name.get_data();
 
     return static_cast<int64_t>(EOS_RTC_AddNotifyParticipantStatusChanged(s_rtcInterface, &options, nullptr, [](const EOS_RTC_ParticipantStatusChangedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = eosg_get_string(data->RoomName);
-        ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
-        ret["participant_status"] = static_cast<int>(data->ParticipantStatus);
-        ret["participant_in_blocklist"] = EOSG_GET_BOOL(data->bParticipantInBlocklist);
-
-        Array participant_metadata = Array();
-        for (int i = 0; i < data->ParticipantMetadataCount; i++) {
-            Dictionary participant_metadata_dict;
-            participant_metadata_dict["key"] = eosg_get_string(data->ParticipantMetadata[i].Key);
-            participant_metadata_dict["value"] = eosg_get_string(data->ParticipantMetadata[i].Value);
-            participant_metadata.append(participant_metadata_dict);
-        }
-        ret["participant_metadata"] = participant_metadata;
-        IEOS::get_singleton()->emit_signal("rtc_interface_participant_status_changed", ret);
+        IEOS::get_singleton()->emit_signal("rtc_interface_participant_status_changed", _rtc_interface_participant_status_changed_payload(data));
     }));
+}
+
+Dictionary IEOS::_rtc_interface_room_before_join_payload(const EOS_RTC_RoomBeforeJoinCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["room_name"] = eosg_get_string(data->RoomName);
+    return ret;
 }
 
 int64_t IEOS::rtc_interface_add_notify_room_before_join(Ref<RefCounted> p_options) {
@@ -67,11 +82,16 @@ int64_t IEOS::rtc_interface_add_notify_room_before_join(Ref<RefCounted> p_option
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
 
     return static_cast<int64_t>(EOS_RTC_AddNotifyRoomBeforeJoin(s_rtcInterface, &options, nullptr, [](const EOS_RTC_RoomBeforeJoinCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = eosg_get_string(data->RoomName);
-        IEOS::get_singleton()->emit_signal("rtc_interface_room_before_join", ret);
+        IEOS::get_singleton()->emit_signal("rtc_interface_room_before_join", _rtc_interface_room_before_join_payload(data));
     }));
+}
+
+Dictionary IEOS::_rtc_interface_room_statistics_updated_payload(const EOS_RTC_RoomStatisticsUpdatedInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
+    ret["room_name"] = eosg_get_string(data->RoomName);
+    ret["statistic"] = eosg_get_string(data->Statistic);
+    return ret;
 }
 
 int64_t IEOS::rtc_interface_add_notify_room_statistics_updated(Ref<RefCounted> p_options) {
@@ -87,11 +107,7 @@ int64_t IEOS::rtc_interface_add_notify_room_statistics_updated(Ref<RefCounted> p
     options.RoomName = room_name.get_data();
 
     return static_cast<int64_t>(EOS_RTC_AddNotifyRoomStatisticsUpdated(s_rtcInterface, &options, nullptr, [](const EOS_RTC_RoomStatisticsUpdatedInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = eosg_get_string(data->RoomName);
-        ret["statistic"] = eosg_get_string(data->Statistic);
-        IEOS::get_singleton()->emit_signal("rtc_interface_room_statistics_updated", ret);
+        IEOS::get_singleton()->emit_signal("rtc_interface_room_statistics_updated", _rtc_interface_room_statistics_updated_payload(data));
     }));
 }
 
@@ -253,4 +269,28 @@ int IEOS::rtc_interface_set_setting(Ref<RefCounted> p_options) {
     options.SettingValue = setting_value.get_data();
 
     return static_cast<int>(EOS_RTC_SetSetting(s_rtcInterface, &options));
+}
+
+Variant IEOS::rtc_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "rtc_interface_disconnected") {
+        EOS_RTC_DisconnectedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _rtc_interface_disconnected_payload(&data);
+    }
+    if (p_signal == "rtc_interface_participant_status_changed") {
+        EOS_RTC_ParticipantStatusChangedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _rtc_interface_participant_status_changed_payload(&data);
+    }
+    if (p_signal == "rtc_interface_room_before_join") {
+        EOS_RTC_RoomBeforeJoinCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _rtc_interface_room_before_join_payload(&data);
+    }
+    if (p_signal == "rtc_interface_room_statistics_updated") {
+        EOS_RTC_RoomStatisticsUpdatedInfo data;
+        memset(&data, 0, sizeof(data));
+        return _rtc_interface_room_statistics_updated_payload(&data);
+    }
+    return Variant();
 }

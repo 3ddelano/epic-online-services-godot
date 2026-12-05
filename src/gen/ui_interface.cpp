@@ -15,6 +15,13 @@ int IEOS::ui_interface_acknowledge_event_id(Ref<RefCounted> p_options) {
     return static_cast<int>(EOS_UI_AcknowledgeEventId(s_uiInterface, &options));
 }
 
+Dictionary IEOS::_ui_interface_display_settings_updated_payload(const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data) {
+    Dictionary ret;
+    ret["is_visible"] = EOSG_GET_BOOL(data->bIsVisible);
+    ret["is_exclusive_input"] = EOSG_GET_BOOL(data->bIsExclusiveInput);
+    return ret;
+}
+
 int64_t IEOS::ui_interface_add_notify_display_settings_updated(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_uiInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The UI interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UI\").");
     EOS_UI_AddNotifyDisplaySettingsUpdatedOptions options;
@@ -22,11 +29,13 @@ int64_t IEOS::ui_interface_add_notify_display_settings_updated(Ref<RefCounted> p
     options.ApiVersion = EOS_UI_ADDNOTIFYDISPLAYSETTINGSUPDATED_API_LATEST;
 
     return static_cast<int64_t>(EOS_UI_AddNotifyDisplaySettingsUpdated(s_uiInterface, &options, nullptr, [](const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data) {
-        Dictionary ret;
-        ret["is_visible"] = EOSG_GET_BOOL(data->bIsVisible);
-        ret["is_exclusive_input"] = EOSG_GET_BOOL(data->bIsExclusiveInput);
-        IEOS::get_singleton()->emit_signal("ui_interface_display_settings_updated", ret);
+        IEOS::get_singleton()->emit_signal("ui_interface_display_settings_updated", _ui_interface_display_settings_updated_payload(data));
     }));
+}
+
+Dictionary IEOS::_ui_interface_memory_monitor_payload(const EOS_UI_MemoryMonitorCallbackInfo *data) {
+    Dictionary ret;
+    return ret;
 }
 
 int64_t IEOS::ui_interface_add_notify_memory_monitor(Ref<RefCounted> p_options) {
@@ -36,9 +45,14 @@ int64_t IEOS::ui_interface_add_notify_memory_monitor(Ref<RefCounted> p_options) 
     options.ApiVersion = EOS_UI_ADDNOTIFYMEMORYMONITOR_API_LATEST;
 
     return static_cast<int64_t>(EOS_UI_AddNotifyMemoryMonitor(s_uiInterface, &options, nullptr, [](const EOS_UI_MemoryMonitorCallbackInfo *data) {
-        Dictionary ret;
-        IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor", ret);
+        IEOS::get_singleton()->emit_signal("ui_interface_memory_monitor", _ui_interface_memory_monitor_payload(data));
     }));
+}
+
+Dictionary IEOS::_ui_interface_on_screen_keyboard_requested_payload(const EOS_UI_OnScreenKeyboardRequestedCallbackInfo *data) {
+    Dictionary ret;
+    ret["type"] = static_cast<int>(data->Type);
+    return ret;
 }
 
 int64_t IEOS::ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounted> p_options) {
@@ -48,9 +62,7 @@ int64_t IEOS::ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounte
     options.ApiVersion = EOS_UI_ADDNOTIFYONSCREENKEYBOARDREQUESTED_API_LATEST;
 
     return static_cast<int64_t>(EOS_UI_AddNotifyOnScreenKeyboardRequested(s_uiInterface, &options, nullptr, [](const EOS_UI_OnScreenKeyboardRequestedCallbackInfo *data) {
-        Dictionary ret;
-        ret["type"] = static_cast<int>(data->Type);
-        IEOS::get_singleton()->emit_signal("ui_interface_on_screen_keyboard_requested", ret);
+        IEOS::get_singleton()->emit_signal("ui_interface_on_screen_keyboard_requested", _ui_interface_on_screen_keyboard_requested_payload(data));
     }));
 }
 
@@ -366,4 +378,23 @@ void IEOS::ui_interface_register_notifications() {
 
     _keep_platform_notification("ui_interface_display_settings_updated", ui_interface_add_notify_display_settings_updated(Ref<RefCounted>()));
     _keep_platform_notification("ui_interface_memory_monitor", ui_interface_add_notify_memory_monitor(Ref<RefCounted>()));
+}
+
+Variant IEOS::ui_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "ui_interface_display_settings_updated") {
+        EOS_UI_OnDisplaySettingsUpdatedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _ui_interface_display_settings_updated_payload(&data);
+    }
+    if (p_signal == "ui_interface_memory_monitor") {
+        EOS_UI_MemoryMonitorCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _ui_interface_memory_monitor_payload(&data);
+    }
+    if (p_signal == "ui_interface_on_screen_keyboard_requested") {
+        EOS_UI_OnScreenKeyboardRequestedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _ui_interface_on_screen_keyboard_requested_payload(&data);
+    }
+    return Variant();
 }

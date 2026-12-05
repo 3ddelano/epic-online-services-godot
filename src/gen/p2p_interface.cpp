@@ -3,6 +3,16 @@
 
 using namespace godot;
 
+Dictionary IEOS::_p2p_interface_incoming_packet_queue_full_payload(const EOS_P2P_OnIncomingPacketQueueFullInfo *data) {
+    Dictionary ret;
+    ret["packet_queue_max_size_bytes"] = data->PacketQueueMaxSizeBytes;
+    ret["packet_queue_current_size_bytes"] = data->PacketQueueCurrentSizeBytes;
+    ret["overflow_packet_local_user_id"] = eosg_product_user_id_to_string(data->OverflowPacketLocalUserId);
+    ret["overflow_packet_channel"] = data->OverflowPacketChannel;
+    ret["overflow_packet_size_bytes"] = data->OverflowPacketSizeBytes;
+    return ret;
+}
+
 int64_t IEOS::p2p_interface_add_notify_incoming_packet_queue_full(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_p2pInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The P2P interface is not available: create the platform first, or check HPlatform.is_interface_available(\"P2P\").");
     EOS_P2P_AddNotifyIncomingPacketQueueFullOptions options;
@@ -10,13 +20,7 @@ int64_t IEOS::p2p_interface_add_notify_incoming_packet_queue_full(Ref<RefCounted
     options.ApiVersion = EOS_P2P_ADDNOTIFYINCOMINGPACKETQUEUEFULL_API_LATEST;
 
     return static_cast<int64_t>(EOS_P2P_AddNotifyIncomingPacketQueueFull(s_p2pInterface, &options, nullptr, [](const EOS_P2P_OnIncomingPacketQueueFullInfo *data) {
-        Dictionary ret;
-        ret["packet_queue_max_size_bytes"] = data->PacketQueueMaxSizeBytes;
-        ret["packet_queue_current_size_bytes"] = data->PacketQueueCurrentSizeBytes;
-        ret["overflow_packet_local_user_id"] = eosg_product_user_id_to_string(data->OverflowPacketLocalUserId);
-        ret["overflow_packet_channel"] = data->OverflowPacketChannel;
-        ret["overflow_packet_size_bytes"] = data->OverflowPacketSizeBytes;
-        IEOS::get_singleton()->emit_signal("p2p_interface_incoming_packet_queue_full", ret);
+        IEOS::get_singleton()->emit_signal("p2p_interface_incoming_packet_queue_full", _p2p_interface_incoming_packet_queue_full_payload(data));
     }));
 }
 
@@ -153,4 +157,13 @@ void IEOS::p2p_interface_register_notifications() {
     }
 
     _keep_platform_notification("p2p_interface_incoming_packet_queue_full", p2p_interface_add_notify_incoming_packet_queue_full(Ref<RefCounted>()));
+}
+
+Variant IEOS::p2p_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "p2p_interface_incoming_packet_queue_full") {
+        EOS_P2P_OnIncomingPacketQueueFullInfo data;
+        memset(&data, 0, sizeof(data));
+        return _p2p_interface_incoming_packet_queue_full_payload(&data);
+    }
+    return Variant();
 }

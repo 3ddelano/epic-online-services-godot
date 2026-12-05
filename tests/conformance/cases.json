@@ -1938,7 +1938,13 @@
     "AddNotifyAchievementsUnlockedV2Options"
    ],
    "args": [],
-   "remove": "remove_notify_achievements_unlocked"
+   "remove": "remove_notify_achievements_unlocked",
+   "signal": "achievements_interface_achievements_unlocked_v2",
+   "payload": {
+    "user_id": "String",
+    "achievement_id": "String",
+    "unlock_time": "int"
+   }
   },
   {
    "binding": "achievements_interface_add_notify_achievements_unlocked_v2(null)",
@@ -2392,7 +2398,12 @@
     "AddNotifyClientIntegrityViolatedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_client_integrity_violated"
+   "remove": "remove_notify_client_integrity_violated",
+   "signal": "anticheat_client_interface_client_integrity_violated",
+   "payload": {
+    "violation_type": "int",
+    "violation_message": "String"
+   }
   },
   {
    "binding": "anticheat_client_interface_add_notify_client_integrity_violated(null)",
@@ -2426,7 +2437,12 @@
     "AddNotifyMessageToPeerOptions"
    ],
    "args": [],
-   "remove": "remove_notify_message_to_peer"
+   "remove": "remove_notify_message_to_peer",
+   "signal": "anticheat_client_interface_message_to_peer",
+   "payload": {
+    "client_handle": "String",
+    "message_data": "PackedByteArray"
+   }
   },
   {
    "binding": "anticheat_client_interface_add_notify_message_to_peer(null)",
@@ -2460,7 +2476,11 @@
     "AddNotifyMessageToServerOptions"
    ],
    "args": [],
-   "remove": "remove_notify_message_to_server"
+   "remove": "remove_notify_message_to_server",
+   "signal": "anticheat_client_interface_message_to_server",
+   "payload": {
+    "message_data": "PackedByteArray"
+   }
   },
   {
    "binding": "anticheat_client_interface_add_notify_message_to_server(null)",
@@ -2494,7 +2514,14 @@
     "AddNotifyPeerActionRequiredOptions"
    ],
    "args": [],
-   "remove": "remove_notify_peer_action_required"
+   "remove": "remove_notify_peer_action_required",
+   "signal": "anticheat_client_interface_peer_action_required",
+   "payload": {
+    "client_handle": "String",
+    "client_action": "int",
+    "action_reason_code": "int",
+    "action_reason_details_string": "String"
+   }
   },
   {
    "binding": "anticheat_client_interface_add_notify_peer_action_required(null)",
@@ -2528,7 +2555,12 @@
     "AddNotifyPeerAuthStatusChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_peer_auth_status_changed"
+   "remove": "remove_notify_peer_auth_status_changed",
+   "signal": "anticheat_client_interface_peer_auth_status_changed",
+   "payload": {
+    "client_handle": "String",
+    "client_auth_status": "int"
+   }
   },
   {
    "binding": "anticheat_client_interface_add_notify_peer_auth_status_changed(null)",
@@ -3139,7 +3171,14 @@
     "AddNotifyClientActionRequiredOptions"
    ],
    "args": [],
-   "remove": "remove_notify_client_action_required"
+   "remove": "remove_notify_client_action_required",
+   "signal": "anticheat_server_interface_client_action_required",
+   "payload": {
+    "client_handle": "String",
+    "client_action": "int",
+    "action_reason_code": "int",
+    "action_reason_details_string": "String"
+   }
   },
   {
    "binding": "anticheat_server_interface_add_notify_client_action_required(null)",
@@ -3173,7 +3212,12 @@
     "AddNotifyClientAuthStatusChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_client_auth_status_changed"
+   "remove": "remove_notify_client_auth_status_changed",
+   "signal": "anticheat_server_interface_client_auth_status_changed",
+   "payload": {
+    "client_handle": "String",
+    "client_auth_status": "int"
+   }
   },
   {
    "binding": "anticheat_server_interface_add_notify_client_auth_status_changed(null)",
@@ -3207,7 +3251,12 @@
     "AddNotifyMessageToClientOptions"
    ],
    "args": [],
-   "remove": "remove_notify_message_to_client"
+   "remove": "remove_notify_message_to_client",
+   "signal": "anticheat_server_interface_message_to_client",
+   "payload": {
+    "client_handle": "String",
+    "message_data": "PackedByteArray"
+   }
   },
   {
    "binding": "anticheat_server_interface_add_notify_message_to_client(null)",
@@ -4030,7 +4079,13 @@
     "AddNotifyLoginStatusChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_login_status_changed"
+   "remove": "remove_notify_login_status_changed",
+   "signal": "auth_interface_login_status_changed",
+   "payload": {
+    "local_user_id": "String",
+    "prev_status": "int",
+    "current_status": "int"
+   }
   },
   {
    "binding": "auth_interface_add_notify_login_status_changed(null)",
@@ -4503,7 +4558,11 @@
     "AddNotifyAuthExpirationOptions"
    ],
    "args": [],
-   "remove": "remove_notify_auth_expiration"
+   "remove": "remove_notify_auth_expiration",
+   "signal": "connect_interface_auth_expiration",
+   "payload": {
+    "local_user_id": "String"
+   }
   },
   {
    "binding": "connect_interface_add_notify_auth_expiration(null)",
@@ -4537,7 +4596,13 @@
     "AddNotifyLoginStatusChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_login_status_changed"
+   "remove": "remove_notify_login_status_changed",
+   "signal": "connect_interface_login_status_changed",
+   "payload": {
+    "local_user_id": "String",
+    "previous_status": "int",
+    "current_status": "int"
+   }
   },
   {
    "binding": "connect_interface_add_notify_login_status_changed(null)",
@@ -5352,7 +5417,14 @@
     "AddNotifyCustomInviteAcceptedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_custom_invite_accepted"
+   "remove": "remove_notify_custom_invite_accepted",
+   "signal": "custom_invites_interface_custom_invite_accepted",
+   "payload": {
+    "local_user_id": "String",
+    "target_user_id": "String",
+    "custom_invite_id": "String",
+    "payload": "String"
+   }
   },
   {
    "binding": "custom_invites_interface_add_notify_custom_invite_accepted(null)",
@@ -5386,7 +5458,14 @@
     "AddNotifyCustomInviteReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_custom_invite_received"
+   "remove": "remove_notify_custom_invite_received",
+   "signal": "custom_invites_interface_custom_invite_received",
+   "payload": {
+    "local_user_id": "String",
+    "target_user_id": "String",
+    "custom_invite_id": "String",
+    "payload": "String"
+   }
   },
   {
    "binding": "custom_invites_interface_add_notify_custom_invite_received(null)",
@@ -5420,7 +5499,14 @@
     "AddNotifyCustomInviteRejectedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_custom_invite_rejected"
+   "remove": "remove_notify_custom_invite_rejected",
+   "signal": "custom_invites_interface_custom_invite_rejected",
+   "payload": {
+    "local_user_id": "String",
+    "target_user_id": "String",
+    "custom_invite_id": "String",
+    "payload": "String"
+   }
   },
   {
    "binding": "custom_invites_interface_add_notify_custom_invite_rejected(null)",
@@ -5454,7 +5540,12 @@
     "AddNotifyRequestToJoinAcceptedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_request_to_join_accepted"
+   "remove": "remove_notify_request_to_join_accepted",
+   "signal": "custom_invites_interface_request_to_join_accepted",
+   "payload": {
+    "local_user_id": "String",
+    "target_user_id": "String"
+   }
   },
   {
    "binding": "custom_invites_interface_add_notify_request_to_join_accepted(null)",
@@ -5488,7 +5579,12 @@
     "AddNotifyRequestToJoinReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_request_to_join_received"
+   "remove": "remove_notify_request_to_join_received",
+   "signal": "custom_invites_interface_request_to_join_received",
+   "payload": {
+    "from_user_id": "String",
+    "to_user_id": "String"
+   }
   },
   {
    "binding": "custom_invites_interface_add_notify_request_to_join_received(null)",
@@ -5522,7 +5618,12 @@
     "AddNotifyRequestToJoinRejectedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_request_to_join_rejected"
+   "remove": "remove_notify_request_to_join_rejected",
+   "signal": "custom_invites_interface_request_to_join_rejected",
+   "payload": {
+    "local_user_id": "String",
+    "target_user_id": "String"
+   }
   },
   {
    "binding": "custom_invites_interface_add_notify_request_to_join_rejected(null)",
@@ -5556,7 +5657,13 @@
     "AddNotifyRequestToJoinResponseReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_request_to_join_response_received"
+   "remove": "remove_notify_request_to_join_response_received",
+   "signal": "custom_invites_interface_request_to_join_response_received",
+   "payload": {
+    "from_user_id": "String",
+    "to_user_id": "String",
+    "response": "int"
+   }
   },
   {
    "binding": "custom_invites_interface_add_notify_request_to_join_response_received(null)",
@@ -5590,7 +5697,15 @@
     "AddNotifySendCustomNativeInviteRequestedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_send_custom_native_invite_requested"
+   "remove": "remove_notify_send_custom_native_invite_requested",
+   "signal": "custom_invites_interface_send_custom_native_invite_requested",
+   "payload": {
+    "local_user_id": "String",
+    "ui_event_id": "int",
+    "target_native_account_type": "String",
+    "target_user_native_account_id": "String",
+    "invite_id": "String"
+   }
   },
   {
    "binding": "custom_invites_interface_add_notify_send_custom_native_invite_requested(null)",
@@ -7367,7 +7482,13 @@
     "AddNotifyBlockedUsersUpdateOptions"
    ],
    "args": [],
-   "remove": "remove_notify_blocked_users_update"
+   "remove": "remove_notify_blocked_users_update",
+   "signal": "friends_interface_blocked_users_update",
+   "payload": {
+    "local_user_id": "String",
+    "target_user_id": "String",
+    "blocked": "bool"
+   }
   },
   {
    "binding": "friends_interface_add_notify_blocked_users_update(null)",
@@ -7401,7 +7522,14 @@
     "AddNotifyFriendsUpdateOptions"
    ],
    "args": [],
-   "remove": "remove_notify_friends_update"
+   "remove": "remove_notify_friends_update",
+   "signal": "friends_interface_friends_update",
+   "payload": {
+    "local_user_id": "String",
+    "target_user_id": "String",
+    "previous_status": "int",
+    "current_status": "int"
+   }
   },
   {
    "binding": "friends_interface_add_notify_friends_update(null)",
@@ -7803,7 +7931,15 @@
     "AddNotifyPermissionsUpdateReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_permissions_update_received"
+   "remove": "remove_notify_permissions_update_received",
+   "signal": "kws_interface_permissions_update_received",
+   "payload": {
+    "local_user_id": "String",
+    "kws_user_id": "String",
+    "date_of_birth": "String",
+    "is_minor": "bool",
+    "parent_email": "String"
+   }
   },
   {
    "binding": "kws_interface_add_notify_permissions_update_received(null)",
@@ -8662,7 +8798,12 @@
     "AddNotifyJoinLobbyAcceptedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_join_lobby_accepted"
+   "remove": "remove_notify_join_lobby_accepted",
+   "signal": "lobby_interface_join_lobby_accepted",
+   "payload": {
+    "local_user_id": "String",
+    "ui_event_id": "int"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_join_lobby_accepted(null)",
@@ -8696,7 +8837,12 @@
     "AddNotifyLeaveLobbyRequestedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_leave_lobby_requested"
+   "remove": "remove_notify_leave_lobby_requested",
+   "signal": "lobby_interface_leave_lobby_requested",
+   "payload": {
+    "local_user_id": "String",
+    "lobby_id": "String"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_leave_lobby_requested(null)",
@@ -8730,7 +8876,14 @@
     "AddNotifyLobbyInviteAcceptedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_lobby_invite_accepted"
+   "remove": "remove_notify_lobby_invite_accepted",
+   "signal": "lobby_interface_lobby_invite_accepted",
+   "payload": {
+    "local_user_id": "String",
+    "invite_id": "String",
+    "target_user_id": "String",
+    "lobby_id": "String"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_lobby_invite_accepted(null)",
@@ -8764,7 +8917,13 @@
     "AddNotifyLobbyInviteReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_lobby_invite_received"
+   "remove": "remove_notify_lobby_invite_received",
+   "signal": "lobby_interface_lobby_invite_received",
+   "payload": {
+    "local_user_id": "String",
+    "invite_id": "String",
+    "target_user_id": "String"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_lobby_invite_received(null)",
@@ -8798,7 +8957,14 @@
     "AddNotifyLobbyInviteRejectedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_lobby_invite_rejected"
+   "remove": "remove_notify_lobby_invite_rejected",
+   "signal": "lobby_interface_lobby_invite_rejected",
+   "payload": {
+    "local_user_id": "String",
+    "invite_id": "String",
+    "target_user_id": "String",
+    "lobby_id": "String"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_lobby_invite_rejected(null)",
@@ -8832,7 +8998,13 @@
     "AddNotifyLobbyMemberStatusReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_lobby_member_status_received"
+   "remove": "remove_notify_lobby_member_status_received",
+   "signal": "lobby_interface_lobby_member_status_received",
+   "payload": {
+    "lobby_id": "String",
+    "target_user_id": "String",
+    "current_status": "int"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_lobby_member_status_received(null)",
@@ -8866,7 +9038,12 @@
     "AddNotifyLobbyMemberUpdateReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_lobby_member_update_received"
+   "remove": "remove_notify_lobby_member_update_received",
+   "signal": "lobby_interface_lobby_member_update_received",
+   "payload": {
+    "lobby_id": "String",
+    "target_user_id": "String"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_lobby_member_update_received(null)",
@@ -8900,7 +9077,11 @@
     "AddNotifyLobbyUpdateReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_lobby_update_received"
+   "remove": "remove_notify_lobby_update_received",
+   "signal": "lobby_interface_lobby_update_received",
+   "payload": {
+    "lobby_id": "String"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_lobby_update_received(null)",
@@ -8934,7 +9115,14 @@
     "AddNotifyRTCRoomConnectionChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_rtc_room_connection_changed"
+   "remove": "remove_notify_rtc_room_connection_changed",
+   "signal": "lobby_interface_rtc_room_connection_changed",
+   "payload": {
+    "local_user_id": "String",
+    "lobby_id": "String",
+    "is_connected": "bool",
+    "disconnect_reason": "Result"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_rtc_room_connection_changed(null)",
@@ -8968,7 +9156,15 @@
     "AddNotifySendLobbyNativeInviteRequestedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_send_lobby_native_invite_requested"
+   "remove": "remove_notify_send_lobby_native_invite_requested",
+   "signal": "lobby_interface_send_lobby_native_invite_requested",
+   "payload": {
+    "local_user_id": "String",
+    "ui_event_id": "int",
+    "target_native_account_type": "String",
+    "target_user_native_account_id": "String",
+    "lobby_id": "String"
+   }
   },
   {
    "binding": "lobby_interface_add_notify_send_lobby_native_invite_requested(null)",
@@ -10279,7 +10475,15 @@
     "AddNotifyIncomingPacketQueueFullOptions"
    ],
    "args": [],
-   "remove": "remove_notify_incoming_packet_queue_full"
+   "remove": "remove_notify_incoming_packet_queue_full",
+   "signal": "p2p_interface_incoming_packet_queue_full",
+   "payload": {
+    "packet_queue_max_size_bytes": "int",
+    "packet_queue_current_size_bytes": "int",
+    "overflow_packet_local_user_id": "String",
+    "overflow_packet_channel": "int",
+    "overflow_packet_size_bytes": "int"
+   }
   },
   {
    "binding": "p2p_interface_add_notify_incoming_packet_queue_full(null)",
@@ -11145,7 +11349,14 @@
     "AddNotifyJoinGameAcceptedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_join_game_accepted"
+   "remove": "remove_notify_join_game_accepted",
+   "signal": "presence_interface_join_game_accepted",
+   "payload": {
+    "local_user_id": "String",
+    "join_info": "String",
+    "target_user_id": "String",
+    "ui_event_id": "int"
+   }
   },
   {
    "binding": "presence_interface_add_notify_join_game_accepted(null)",
@@ -11179,7 +11390,12 @@
     "AddNotifyOnPresenceChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_on_presence_changed"
+   "remove": "remove_notify_on_presence_changed",
+   "signal": "presence_interface_on_presence_changed",
+   "payload": {
+    "local_user_id": "String",
+    "presence_user_id": "String"
+   }
   },
   {
    "binding": "presence_interface_add_notify_on_presence_changed(null)",
@@ -11853,7 +12069,14 @@
     "AddNotifyAudioBeforeRenderOptions"
    ],
    "args": [],
-   "remove": "remove_notify_audio_before_render"
+   "remove": "remove_notify_audio_before_render",
+   "signal": "rtc_audio_interface_audio_before_render",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "buffer": "Dictionary",
+    "participant_id": "String"
+   }
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_before_render(null)",
@@ -11888,7 +12111,13 @@
     "AddNotifyAudioBeforeSendOptions"
    ],
    "args": [],
-   "remove": "remove_notify_audio_before_send"
+   "remove": "remove_notify_audio_before_send",
+   "signal": "rtc_audio_interface_audio_before_send",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "buffer": "Dictionary"
+   }
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_before_send(null)",
@@ -11923,7 +12152,9 @@
     "AddNotifyAudioDevicesChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_audio_devices_changed"
+   "remove": "remove_notify_audio_devices_changed",
+   "signal": "rtc_audio_interface_audio_devices_changed",
+   "payload": {}
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_devices_changed(null)",
@@ -11957,7 +12188,13 @@
     "AddNotifyAudioInputStateOptions"
    ],
    "args": [],
-   "remove": "remove_notify_audio_input_state"
+   "remove": "remove_notify_audio_input_state",
+   "signal": "rtc_audio_interface_audio_input_state",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "status": "int"
+   }
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_input_state(null)",
@@ -11992,7 +12229,13 @@
     "AddNotifyAudioOutputStateOptions"
    ],
    "args": [],
-   "remove": "remove_notify_audio_output_state"
+   "remove": "remove_notify_audio_output_state",
+   "signal": "rtc_audio_interface_audio_output_state",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "status": "int"
+   }
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_output_state(null)",
@@ -12027,7 +12270,15 @@
     "AddNotifyParticipantUpdatedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_participant_updated"
+   "remove": "remove_notify_participant_updated",
+   "signal": "rtc_audio_interface_participant_updated",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "participant_id": "String",
+    "speaking": "bool",
+    "audio_status": "int"
+   }
   },
   {
    "binding": "rtc_audio_interface_add_notify_participant_updated(null)",
@@ -12686,7 +12937,14 @@
     "AddNotifyDataReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_data_received"
+   "remove": "remove_notify_data_received",
+   "signal": "rtc_data_interface_data_received",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "data": "PackedByteArray",
+    "participant_id": "String"
+   }
   },
   {
    "binding": "rtc_data_interface_add_notify_data_received(null)",
@@ -12721,7 +12979,14 @@
     "AddNotifyParticipantUpdatedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_participant_updated"
+   "remove": "remove_notify_participant_updated",
+   "signal": "rtc_data_interface_participant_updated",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "participant_id": "String",
+    "data_status": "int"
+   }
   },
   {
    "binding": "rtc_data_interface_add_notify_participant_updated(null)",
@@ -12886,7 +13151,13 @@
     "AddNotifyDisconnectedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_disconnected"
+   "remove": "remove_notify_disconnected",
+   "signal": "rtc_interface_disconnected",
+   "payload": {
+    "result_code": "Result",
+    "local_user_id": "String",
+    "room_name": "String"
+   }
   },
   {
    "binding": "rtc_interface_add_notify_disconnected(null)",
@@ -12921,7 +13192,16 @@
     "AddNotifyParticipantStatusChangedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_participant_status_changed"
+   "remove": "remove_notify_participant_status_changed",
+   "signal": "rtc_interface_participant_status_changed",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "participant_id": "String",
+    "participant_status": "int",
+    "participant_in_blocklist": "bool",
+    "participant_metadata": "Array"
+   }
   },
   {
    "binding": "rtc_interface_add_notify_participant_status_changed(null)",
@@ -12956,7 +13236,12 @@
     "AddNotifyRoomBeforeJoinOptions"
    ],
    "args": [],
-   "remove": "remove_notify_room_before_join"
+   "remove": "remove_notify_room_before_join",
+   "signal": "rtc_interface_room_before_join",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String"
+   }
   },
   {
    "binding": "rtc_interface_add_notify_room_before_join(null)",
@@ -12991,7 +13276,13 @@
     "AddNotifyRoomStatisticsUpdatedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_room_statistics_updated"
+   "remove": "remove_notify_room_statistics_updated",
+   "signal": "rtc_interface_room_statistics_updated",
+   "payload": {
+    "local_user_id": "String",
+    "room_name": "String",
+    "statistic": "String"
+   }
   },
   {
    "binding": "rtc_interface_add_notify_room_statistics_updated(null)",
@@ -13422,7 +13713,12 @@
     "AddNotifyJoinSessionAcceptedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_join_session_accepted"
+   "remove": "remove_notify_join_session_accepted",
+   "signal": "sessions_interface_join_session_accepted",
+   "payload": {
+    "local_user_id": "String",
+    "ui_event_id": "int"
+   }
   },
   {
    "binding": "sessions_interface_add_notify_join_session_accepted(null)",
@@ -13456,7 +13752,12 @@
     "AddNotifyLeaveSessionRequestedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_leave_session_requested"
+   "remove": "remove_notify_leave_session_requested",
+   "signal": "sessions_interface_leave_session_requested",
+   "payload": {
+    "local_user_id": "String",
+    "session_name": "String"
+   }
   },
   {
    "binding": "sessions_interface_add_notify_leave_session_requested(null)",
@@ -13490,7 +13791,15 @@
     "AddNotifySendSessionNativeInviteRequestedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_send_session_native_invite_requested"
+   "remove": "remove_notify_send_session_native_invite_requested",
+   "signal": "sessions_interface_send_session_native_invite_requested",
+   "payload": {
+    "local_user_id": "String",
+    "ui_event_id": "int",
+    "target_native_account_type": "String",
+    "target_user_native_account_id": "String",
+    "session_id": "String"
+   }
   },
   {
    "binding": "sessions_interface_add_notify_send_session_native_invite_requested(null)",
@@ -13524,7 +13833,14 @@
     "AddNotifySessionInviteAcceptedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_session_invite_accepted"
+   "remove": "remove_notify_session_invite_accepted",
+   "signal": "sessions_interface_session_invite_accepted",
+   "payload": {
+    "local_user_id": "String",
+    "session_id": "String",
+    "target_user_id": "String",
+    "invite_id": "String"
+   }
   },
   {
    "binding": "sessions_interface_add_notify_session_invite_accepted(null)",
@@ -13558,7 +13874,13 @@
     "AddNotifySessionInviteReceivedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_session_invite_received"
+   "remove": "remove_notify_session_invite_received",
+   "signal": "sessions_interface_session_invite_received",
+   "payload": {
+    "local_user_id": "String",
+    "target_user_id": "String",
+    "invite_id": "String"
+   }
   },
   {
    "binding": "sessions_interface_add_notify_session_invite_received(null)",
@@ -13592,7 +13914,14 @@
     "AddNotifySessionInviteRejectedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_session_invite_rejected"
+   "remove": "remove_notify_session_invite_rejected",
+   "signal": "sessions_interface_session_invite_rejected",
+   "payload": {
+    "local_user_id": "String",
+    "invite_id": "String",
+    "target_user_id": "String",
+    "session_id": "String"
+   }
   },
   {
    "binding": "sessions_interface_add_notify_session_invite_rejected(null)",
@@ -14968,7 +15297,12 @@
     "AddNotifyDisplaySettingsUpdatedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_display_settings_updated"
+   "remove": "remove_notify_display_settings_updated",
+   "signal": "ui_interface_display_settings_updated",
+   "payload": {
+    "is_visible": "bool",
+    "is_exclusive_input": "bool"
+   }
   },
   {
    "binding": "ui_interface_add_notify_display_settings_updated(null)",
@@ -15002,7 +15336,9 @@
     "AddNotifyMemoryMonitorOptions"
    ],
    "args": [],
-   "remove": "remove_notify_memory_monitor"
+   "remove": "remove_notify_memory_monitor",
+   "signal": "ui_interface_memory_monitor",
+   "payload": {}
   },
   {
    "binding": "ui_interface_add_notify_memory_monitor(null)",
@@ -15036,7 +15372,11 @@
     "AddNotifyOnScreenKeyboardRequestedOptions"
    ],
    "args": [],
-   "remove": "remove_notify_on_screen_keyboard_requested"
+   "remove": "remove_notify_on_screen_keyboard_requested",
+   "signal": "ui_interface_on_screen_keyboard_requested",
+   "payload": {
+    "type": "int"
+   }
   },
   {
    "binding": "ui_interface_add_notify_on_screen_keyboard_requested(null)",

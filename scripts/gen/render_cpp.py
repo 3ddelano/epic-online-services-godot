@@ -1,7 +1,7 @@
 import function_kinds
 from cpp import (INDENT, MARKER, USER_ID_C_TYPES, Ctx, _id_value, _indent, _item_lines, _struct_array_lines, explicit_tags, snake_var,
                  stale_handle_message)
-from function_kinds import cpp_guard, fail_null
+from function_kinds import cpp_guard, fail_null, payload_name
 from kinds import kind as option_kind
 
 
@@ -22,6 +22,14 @@ def _register_notifications(iface, functions):
              f"{INDENT * 2}return;", f"{INDENT}}}", ""]
     lines += [f'{INDENT}_keep_platform_notification("{f.signal}", {f.godot_name}(Ref<RefCounted>()));' for f in functions]
     return [*lines, "}"]
+
+
+def _notification_payloads(iface, functions):
+    lines = [f"Variant IEOS::{iface.godot_prefix}_notification_payload(const String &p_signal) {{"]
+    for f in functions:
+        lines += [f'{INDENT}if (p_signal == "{f.signal}") {{', f"{INDENT * 2}{f.callback_info} data;", f"{INDENT * 2}memset(&data, 0, sizeof(data));",
+                  f"{INDENT * 2}return {payload_name(f)}(&data);", f"{INDENT}}}"]
+    return [*lines, f"{INDENT}return Variant();", "}"]
 
 
 def _declaration(function):
@@ -256,11 +264,16 @@ def render(iface, out_dir):
     prefix = iface.godot_prefix
     ctx = Ctx(iface.handle, anticheat_handles=iface.anticheat_handles, interface=iface.name)
     lifetime = [f for f in iface.functions if f.platform]
-    blocks = [_function(ctx, f) for f in iface.functions] + ([_register_notifications(iface, lifetime)] if lifetime else [])
+    notifications = [f for f in iface.functions if f.signal]
+    blocks = [block for f in iface.functions for block in (*function_kinds.of(f).cpp_helpers(f), _function(ctx, f))]
+    blocks += [_register_notifications(iface, lifetime)] if lifetime else []
+    blocks += [_notification_payloads(iface, notifications)] if notifications else []
     paths = any(o.type == "string" and o.path for f in iface.functions for o in f.options or ())
     includes = ['#include "godot_cpp/classes/project_settings.hpp"'] if paths else []
     source = [*includes, '#include "ieos.h"', "", "using namespace godot;", "", *_blocks(blocks)]
     declarations = [_declaration(f) for f in iface.functions] + ([f"void {prefix}_register_notifications();"] if lifetime else [])
+    declarations += [line for f in iface.functions for line in function_kinds.of(f).cpp_helper_declarations(f)]
+    declarations += [f"Variant {prefix}_notification_payload(const String &p_signal);"] if notifications else []
     files = {
         out_dir / f"{prefix}.cpp": _file(source),
         out_dir / f"{prefix}_methods.h": _file(declarations),
@@ -317,6 +330,10 @@ def render_wiring(ifaces, out_dir):
     availability = [f'{INDENT}availability["{iface.name}"] = {iface.handle} != nullptr;'
                     for iface in sorted(wired, key=lambda i: i.name)]
     by_prefix = sorted(ifaces, key=lambda i: i.godot_prefix)
+    payloads = []
+    for iface in (i for i in by_prefix if any(f.signal for f in i.functions)):
+        payloads += [f'{INDENT}if (p_signal.begins_with("{iface.godot_prefix}_")) {{', f"{INDENT * 2}return {iface.godot_prefix}_notification_payload(p_signal);",
+                     f"{INDENT}}}"]
     return {
         out_dir / "interface_sdk_includes.h": _file(["#pragma once", *sorted({f'#include "{i.header}"' for i in ifaces})]),
         out_dir / "interface_members.h": _file([
@@ -325,9 +342,11 @@ def render_wiring(ifaces, out_dir):
             "void _acquire_interfaces();",
             "void _release_interfaces();",
             "Dictionary _interface_availability() const;",
+            "Variant _notification_payload(const String &p_signal);",
         ]),
         out_dir / "interface_methods.h": _file([f'#include "gen/{i.godot_prefix}_methods.h"' for i in by_prefix]),
-        out_dir / "interface_bind_methods.h": _file([f'#include "gen/{i.godot_prefix}_bind_methods.h"' for i in by_prefix]),
+        out_dir / "interface_bind_methods.h": _file([*(f'#include "gen/{i.godot_prefix}_bind_methods.h"' for i in by_prefix),
+                                                     'ClassDB::bind_method(D_METHOD("_notification_payload", "signal"), &IEOS::_notification_payload);']),
         out_dir / "interface_bind_signals.h": _file([f'#include "gen/{i.godot_prefix}_bind_signals.h"' for i in by_prefix]),
         out_dir / "interface_utils.h": _file([f'#include "gen/{i.godot_prefix}_utils.h"' for i in by_prefix]),
         out_dir / "interface_wiring.cpp": _file(['#include "ieos.h"', "", "using namespace godot;", "",
@@ -335,7 +354,9 @@ def render_wiring(ifaces, out_dir):
                                            "void IEOS::_release_interfaces() {", *release, "}", "",
                                            "Dictionary IEOS::_interface_availability() const {",
                                            f"{INDENT}Dictionary availability;", *availability,
-                                           f"{INDENT}return availability;", "}"]),
+                                           f"{INDENT}return availability;", "}", "",
+                                           "Variant IEOS::_notification_payload(const String &p_signal) {", *payloads,
+                                           f"{INDENT}return Variant();", "}"]),
     }
 
 

@@ -3,6 +3,15 @@
 
 using namespace godot;
 
+Dictionary IEOS::_presence_interface_join_game_accepted_payload(const EOS_Presence_JoinGameAcceptedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+    ret["join_info"] = eosg_get_string(data->JoinInfo);
+    ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
+    ret["ui_event_id"] = data->UiEventId;
+    return ret;
+}
+
 int64_t IEOS::presence_interface_add_notify_join_game_accepted(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_presenceInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Presence interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Presence\").");
     EOS_Presence_AddNotifyJoinGameAcceptedOptions options;
@@ -10,13 +19,15 @@ int64_t IEOS::presence_interface_add_notify_join_game_accepted(Ref<RefCounted> p
     options.ApiVersion = EOS_PRESENCE_ADDNOTIFYJOINGAMEACCEPTED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Presence_AddNotifyJoinGameAccepted(s_presenceInterface, &options, nullptr, [](const EOS_Presence_JoinGameAcceptedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["join_info"] = eosg_get_string(data->JoinInfo);
-        ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-        ret["ui_event_id"] = data->UiEventId;
-        IEOS::get_singleton()->emit_signal("presence_interface_join_game_accepted", ret);
+        IEOS::get_singleton()->emit_signal("presence_interface_join_game_accepted", _presence_interface_join_game_accepted_payload(data));
     }));
+}
+
+Dictionary IEOS::_presence_interface_on_presence_changed_payload(const EOS_Presence_PresenceChangedCallbackInfo *data) {
+    Dictionary ret;
+    ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
+    ret["presence_user_id"] = eosg_epic_account_id_to_string(data->PresenceUserId);
+    return ret;
 }
 
 int64_t IEOS::presence_interface_add_notify_on_presence_changed(Ref<RefCounted> p_options) {
@@ -26,10 +37,7 @@ int64_t IEOS::presence_interface_add_notify_on_presence_changed(Ref<RefCounted> 
     options.ApiVersion = EOS_PRESENCE_ADDNOTIFYONPRESENCECHANGED_API_LATEST;
 
     return static_cast<int64_t>(EOS_Presence_AddNotifyOnPresenceChanged(s_presenceInterface, &options, nullptr, [](const EOS_Presence_PresenceChangedCallbackInfo *data) {
-        Dictionary ret;
-        ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["presence_user_id"] = eosg_epic_account_id_to_string(data->PresenceUserId);
-        IEOS::get_singleton()->emit_signal("presence_interface_on_presence_changed", ret);
+        IEOS::get_singleton()->emit_signal("presence_interface_on_presence_changed", _presence_interface_on_presence_changed_payload(data));
     }));
 }
 
@@ -196,4 +204,18 @@ void IEOS::presence_interface_register_notifications() {
 
     _keep_platform_notification("presence_interface_join_game_accepted", presence_interface_add_notify_join_game_accepted(Ref<RefCounted>()));
     _keep_platform_notification("presence_interface_on_presence_changed", presence_interface_add_notify_on_presence_changed(Ref<RefCounted>()));
+}
+
+Variant IEOS::presence_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "presence_interface_join_game_accepted") {
+        EOS_Presence_JoinGameAcceptedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _presence_interface_join_game_accepted_payload(&data);
+    }
+    if (p_signal == "presence_interface_on_presence_changed") {
+        EOS_Presence_PresenceChangedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _presence_interface_on_presence_changed_payload(&data);
+    }
+    return Variant();
 }

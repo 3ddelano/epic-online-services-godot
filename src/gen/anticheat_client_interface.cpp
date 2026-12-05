@@ -17,6 +17,13 @@ int IEOS::anticheat_client_interface_add_external_integrity_catalog(Ref<RefCount
     return static_cast<int>(EOS_AntiCheatClient_AddExternalIntegrityCatalog(s_antiCheatClientInterface, &options));
 }
 
+Dictionary IEOS::_anticheat_client_interface_client_integrity_violated_payload(const EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo *data) {
+    Dictionary ret;
+    ret["violation_type"] = static_cast<int>(data->ViolationType);
+    ret["violation_message"] = eosg_get_string(data->ViolationMessage);
+    return ret;
+}
+
 int64_t IEOS::anticheat_client_interface_add_notify_client_integrity_violated(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_antiCheatClientInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The AntiCheatClient interface is not available: create the platform first, or check HPlatform.is_interface_available(\"AntiCheatClient\").");
     EOS_AntiCheatClient_AddNotifyClientIntegrityViolatedOptions options;
@@ -24,11 +31,21 @@ int64_t IEOS::anticheat_client_interface_add_notify_client_integrity_violated(Re
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYCLIENTINTEGRITYVIOLATED_API_LATEST;
 
     return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyClientIntegrityViolated(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo *data) {
-        Dictionary ret;
-        ret["violation_type"] = static_cast<int>(data->ViolationType);
-        ret["violation_message"] = eosg_get_string(data->ViolationMessage);
-        IEOS::get_singleton()->emit_signal("anticheat_client_interface_client_integrity_violated", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_client_interface_client_integrity_violated", _anticheat_client_interface_client_integrity_violated_payload(data));
     }));
+}
+
+Dictionary IEOS::_anticheat_client_interface_message_to_peer_payload(const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
+    Dictionary ret;
+    ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
+
+    PackedByteArray message_data_bytes;
+    message_data_bytes.resize(data->MessageDataSizeBytes);
+    if (data->MessageDataSizeBytes > 0) {
+        memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
+    }
+    ret["message_data"] = message_data_bytes;
+    return ret;
 }
 
 int64_t IEOS::anticheat_client_interface_add_notify_message_to_peer(Ref<RefCounted> p_options) {
@@ -38,17 +55,20 @@ int64_t IEOS::anticheat_client_interface_add_notify_message_to_peer(Ref<RefCount
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYMESSAGETOPEER_API_LATEST;
 
     return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyMessageToPeer(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
-        Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
-
-        PackedByteArray message_data_bytes;
-        message_data_bytes.resize(data->MessageDataSizeBytes);
-        if (data->MessageDataSizeBytes > 0) {
-            memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
-        }
-        ret["message_data"] = message_data_bytes;
-        IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_peer", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_peer", _anticheat_client_interface_message_to_peer_payload(data));
     }));
+}
+
+Dictionary IEOS::_anticheat_client_interface_message_to_server_payload(const EOS_AntiCheatClient_OnMessageToServerCallbackInfo *data) {
+    Dictionary ret;
+
+    PackedByteArray message_data_bytes;
+    message_data_bytes.resize(data->MessageDataSizeBytes);
+    if (data->MessageDataSizeBytes > 0) {
+        memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
+    }
+    ret["message_data"] = message_data_bytes;
+    return ret;
 }
 
 int64_t IEOS::anticheat_client_interface_add_notify_message_to_server(Ref<RefCounted> p_options) {
@@ -58,16 +78,17 @@ int64_t IEOS::anticheat_client_interface_add_notify_message_to_server(Ref<RefCou
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYMESSAGETOSERVER_API_LATEST;
 
     return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyMessageToServer(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatClient_OnMessageToServerCallbackInfo *data) {
-        Dictionary ret;
-
-        PackedByteArray message_data_bytes;
-        message_data_bytes.resize(data->MessageDataSizeBytes);
-        if (data->MessageDataSizeBytes > 0) {
-            memcpy(message_data_bytes.ptrw(), data->MessageData, data->MessageDataSizeBytes);
-        }
-        ret["message_data"] = message_data_bytes;
-        IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_server", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_client_interface_message_to_server", _anticheat_client_interface_message_to_server_payload(data));
     }));
+}
+
+Dictionary IEOS::_anticheat_client_interface_peer_action_required_payload(const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
+    Dictionary ret;
+    ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
+    ret["client_action"] = static_cast<int>(data->ClientAction);
+    ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
+    ret["action_reason_details_string"] = eosg_get_string(data->ActionReasonDetailsString);
+    return ret;
 }
 
 int64_t IEOS::anticheat_client_interface_add_notify_peer_action_required(Ref<RefCounted> p_options) {
@@ -77,13 +98,15 @@ int64_t IEOS::anticheat_client_interface_add_notify_peer_action_required(Ref<Ref
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYPEERACTIONREQUIRED_API_LATEST;
 
     return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyPeerActionRequired(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
-        Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
-        ret["client_action"] = static_cast<int>(data->ClientAction);
-        ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
-        ret["action_reason_details_string"] = eosg_get_string(data->ActionReasonDetailsString);
-        IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_action_required", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_action_required", _anticheat_client_interface_peer_action_required_payload(data));
     }));
+}
+
+Dictionary IEOS::_anticheat_client_interface_peer_auth_status_changed_payload(const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
+    Dictionary ret;
+    ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
+    ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
+    return ret;
 }
 
 int64_t IEOS::anticheat_client_interface_add_notify_peer_auth_status_changed(Ref<RefCounted> p_options) {
@@ -93,10 +116,7 @@ int64_t IEOS::anticheat_client_interface_add_notify_peer_auth_status_changed(Ref
     options.ApiVersion = EOS_ANTICHEATCLIENT_ADDNOTIFYPEERAUTHSTATUSCHANGED_API_LATEST;
 
     return static_cast<int64_t>(EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
-        Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
-        ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
-        IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_auth_status_changed", ret);
+        IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_auth_status_changed", _anticheat_client_interface_peer_auth_status_changed_payload(data));
     }));
 }
 
@@ -447,4 +467,33 @@ void IEOS::anticheat_client_interface_register_notifications() {
     _keep_platform_notification("anticheat_client_interface_message_to_server", anticheat_client_interface_add_notify_message_to_server(Ref<RefCounted>()));
     _keep_platform_notification("anticheat_client_interface_peer_action_required", anticheat_client_interface_add_notify_peer_action_required(Ref<RefCounted>()));
     _keep_platform_notification("anticheat_client_interface_peer_auth_status_changed", anticheat_client_interface_add_notify_peer_auth_status_changed(Ref<RefCounted>()));
+}
+
+Variant IEOS::anticheat_client_interface_notification_payload(const String &p_signal) {
+    if (p_signal == "anticheat_client_interface_client_integrity_violated") {
+        EOS_AntiCheatClient_OnClientIntegrityViolatedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_client_interface_client_integrity_violated_payload(&data);
+    }
+    if (p_signal == "anticheat_client_interface_message_to_peer") {
+        EOS_AntiCheatCommon_OnMessageToClientCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_client_interface_message_to_peer_payload(&data);
+    }
+    if (p_signal == "anticheat_client_interface_message_to_server") {
+        EOS_AntiCheatClient_OnMessageToServerCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_client_interface_message_to_server_payload(&data);
+    }
+    if (p_signal == "anticheat_client_interface_peer_action_required") {
+        EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_client_interface_peer_action_required_payload(&data);
+    }
+    if (p_signal == "anticheat_client_interface_peer_auth_status_changed") {
+        EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo data;
+        memset(&data, 0, sizeof(data));
+        return _anticheat_client_interface_peer_auth_status_changed_payload(&data);
+    }
+    return Variant();
 }

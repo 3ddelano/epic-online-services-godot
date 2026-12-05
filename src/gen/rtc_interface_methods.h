@@ -12,3 +12,8 @@ void rtc_interface_remove_notify_room_before_join(int64_t notification_id);
 void rtc_interface_remove_notify_room_statistics_updated(int64_t notification_id);
 int rtc_interface_set_room_setting(Ref<RefCounted> options);
 int rtc_interface_set_setting(Ref<RefCounted> options);
+static Dictionary _rtc_interface_disconnected_payload(const EOS_RTC_DisconnectedCallbackInfo *data);
+static Dictionary _rtc_interface_participant_status_changed_payload(const EOS_RTC_ParticipantStatusChangedCallbackInfo *data);
+static Dictionary _rtc_interface_room_before_join_payload(const EOS_RTC_RoomBeforeJoinCallbackInfo *data);
+static Dictionary _rtc_interface_room_statistics_updated_payload(const EOS_RTC_RoomStatisticsUpdatedInfo *data);
+Variant rtc_interface_notification_payload(const String &p_signal);

@@ -13,3 +13,5 @@ Ref<EOSGRequest> achievements_interface_query_player_achievements(Ref<RefCounted
 void achievements_interface_remove_notify_achievements_unlocked(int64_t notification_id);
 Ref<EOSGRequest> achievements_interface_unlock_achievements(Ref<RefCounted> options);
 void achievements_interface_register_notifications();
+static Dictionary _achievements_interface_achievements_unlocked_v2_payload(const EOS_Achievements_OnAchievementsUnlockedCallbackV2Info *data);
+Variant achievements_interface_notification_payload(const String &p_signal);

@@ -14,3 +14,5 @@ int anticheat_server_interface_register_client(Ref<RefCounted> options);
 void anticheat_server_interface_remove_notify_message_to_client(int64_t notification_id);
 int anticheat_server_interface_scan(Ref<RefCounted> options);
 int anticheat_server_interface_unregister_client(Ref<RefCounted> options);
+static Dictionary _anticheat_server_interface_message_to_client_payload(const EOS_Guards_MessageToClientCallbackInfo *data);
+Variant anticheat_server_interface_notification_payload(const String &p_signal);

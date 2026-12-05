@@ -111,3 +111,55 @@ Dictionary IEOS::_interface_availability() const {
     availability["UserInfo"] = s_userInfoInterface != nullptr;
     return availability;
 }
+
+Variant IEOS::_notification_payload(const String &p_signal) {
+    if (p_signal.begins_with("achievements_interface_")) {
+        return achievements_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("anticheat_client_interface_")) {
+        return anticheat_client_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("anticheat_server_interface_")) {
+        return anticheat_server_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("auth_interface_")) {
+        return auth_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("connect_interface_")) {
+        return connect_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("custom_invites_interface_")) {
+        return custom_invites_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("friends_interface_")) {
+        return friends_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("kws_interface_")) {
+        return kws_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("lobby_interface_")) {
+        return lobby_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("p2p_interface_")) {
+        return p2p_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("presence_interface_")) {
+        return presence_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("rtc_audio_interface_")) {
+        return rtc_audio_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("rtc_data_interface_")) {
+        return rtc_data_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("rtc_interface_")) {
+        return rtc_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("sessions_interface_")) {
+        return sessions_interface_notification_payload(p_signal);
+    }
+    if (p_signal.begins_with("ui_interface_")) {
+        return ui_interface_notification_payload(p_signal);
+    }
+    return Variant();
+}

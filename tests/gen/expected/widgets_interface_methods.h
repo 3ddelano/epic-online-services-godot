@@ -25,3 +25,7 @@ void widgets_interface_remove_notify_widget_changed(int64_t notification_id);
 void widgets_interface_remove_notify_widget_deleted(int64_t notification_id);
 Ref<EOSGWidgetTransfer> widgets_interface_write_widget(Ref<RefCounted> options);
 void widgets_interface_register_notifications();
+static Dictionary _widgets_interface_sound_before_play_payload(const EOS_Widgets_SoundBeforePlayCallbackInfo *data);
+static Dictionary _widgets_interface_widget_changed_payload(const EOS_Widgets_WidgetChangedCallbackInfo *data);
+static Dictionary _widgets_interface_widget_deleted_payload(const EOS_Widgets_WidgetDeletedCallbackInfo *data);
+Variant widgets_interface_notification_payload(const String &p_signal);

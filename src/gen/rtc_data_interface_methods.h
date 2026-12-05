@@ -6,3 +6,6 @@ void rtc_data_interface_remove_notify_participant_updated(int64_t notification_i
 int rtc_data_interface_send_data(Ref<RefCounted> options);
 Ref<EOSGRequest> rtc_data_interface_update_receiving(Ref<RefCounted> options);
 Ref<EOSGRequest> rtc_data_interface_update_sending(Ref<RefCounted> options);
+static Dictionary _rtc_data_interface_data_received_payload(const EOS_RTCData_DataReceivedCallbackInfo *data);
+static Dictionary _rtc_data_interface_participant_updated_payload(const EOS_RTCData_ParticipantUpdatedCallbackInfo *data);
+Variant rtc_data_interface_notification_payload(const String &p_signal);

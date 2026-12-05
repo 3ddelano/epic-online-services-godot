@@ -27,3 +27,6 @@ Ref<EOSGRequest> connect_interface_transfer_device_id_account(Ref<RefCounted> op
 Ref<EOSGRequest> connect_interface_unlink_account(Ref<RefCounted> options);
 Ref<EOSGRequest> connect_interface_verify_id_token(Ref<RefCounted> options);
 void connect_interface_register_notifications();
+static Dictionary _connect_interface_auth_expiration_payload(const EOS_Connect_AuthExpirationCallbackInfo *data);
+static Dictionary _connect_interface_login_status_changed_payload(const EOS_Connect_LoginStatusChangedCallbackInfo *data);
+Variant connect_interface_notification_payload(const String &p_signal);

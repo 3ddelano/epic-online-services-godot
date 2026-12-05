@@ -27,3 +27,7 @@ Ref<EOSGRequest> ui_interface_show_friends(Ref<RefCounted> options);
 Ref<EOSGRequest> ui_interface_show_native_profile(Ref<RefCounted> options);
 Ref<EOSGRequest> ui_interface_show_report_player(Ref<RefCounted> options);
 void ui_interface_register_notifications();
+static Dictionary _ui_interface_display_settings_updated_payload(const EOS_UI_OnDisplaySettingsUpdatedCallbackInfo *data);
+static Dictionary _ui_interface_memory_monitor_payload(const EOS_UI_MemoryMonitorCallbackInfo *data);
+static Dictionary _ui_interface_on_screen_keyboard_requested_payload(const EOS_UI_OnScreenKeyboardRequestedCallbackInfo *data);
+Variant ui_interface_notification_payload(const String &p_signal);
