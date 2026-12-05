@@ -12,24 +12,20 @@ The plugin supports the following platforms:
 
 The plugin requires Godot 4.2 or newer, except on Android, which requires Godot 4.5 or newer.
 
-This plugin has two main ways in which you can interact with Epic Online Services:
+The plugin gives you two ways to use Epic Online Services:
 
-1. High Level EOS (Recommended)
-2. GDExtension EOS
+1. The high-level API (recommended)
+2. The low-level API
 
+### High-level API (recommended)
 
-### High Level EOS (Recommended)
+The high-level API provides easy-to-use methods and signals to interact with EOS, making it ideal for beginners. It hides many of the complexities of the EOS SDK while giving access to its core features. See the [high-level API reference](./heos-reference.md) for its autoloads (`HPlatform`, `HAuth`, `HLobbies`, ...) and classes.
 
-The High Level Epic Online Services provides easy-to-use methods and signals to interact with EOS, making it ideal for beginners. This simplified API abstracts away many of the complexities of the EOS SDK while providing access to its core functionality. See the [high-level API reference](./heos-reference.md) for its autoloads (`HPlatform`, `HAuth`, `HLobbies`, ...) and classes.
+### Low-level API
 
+The low-level API gives direct access to the Epic Online Services SDK through the `EOS` and `IEOS` classes, close to one to one with the SDK's C functions. It is not recommended for beginners, but it gives you all of the SDK. See the [low-level API reference](./api-reference.md).
 
-### GDExtension EOS
+## Next steps
 
-The GDExtension EOS provides low-level access to the Epic Online Services SDK. This interface is not recommended for beginners but gives you full access to the underlying EOS functionality through the `EOS` and `IEOS` classes in Godot. See the [low-level API reference](./api-reference.md).
-
-<br></br>
-
-Here's the next steps;
-
-- To get started with using the plugin, check out the [Installation](/docs/installation) guide, then [Getting started](/docs/getting-started).
-- Checkout the [Games Showcase](/showcase)
+- To start using the plugin, follow the [Installation](/docs/installation) guide, then [Getting started](/docs/getting-started).
+- Check out the [Games Showcase](/showcase).

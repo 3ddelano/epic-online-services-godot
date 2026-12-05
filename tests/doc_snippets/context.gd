@@ -21,3 +21,7 @@ func unlock_soundtrack() -> void:
 
 func add_coins(_amount: int) -> void:
 	pass
+
+
+func show_invite(_invite_id: String, _player_count: int) -> void:
+	pass

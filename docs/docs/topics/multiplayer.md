@@ -16,7 +16,7 @@ godot --path . --eosg-transport=enet
 godot --path . --eosg-transport=eos
 ```
 
-Develop with ENet: run the game twice (in Godot 4.3 and later, **Debug > Customize Run Instances**), and the same code connects the two instances. When the game is ready for EOS, set the Transport to EOS. Nothing else changes.
+Develop with ENet: run the game twice (in Godot 4.3 and later, **Debug > Customize Run Instances**), and the same code connects the two instances. When the game is ready for EOS, set the Transport to EOS. The calls and signals stay the same, but EOS needs two things ENet doesn't: the platform set up (`HPlatform.setup_eos_async()`) and a logged in player before the game hosts or joins. Two copies of the game on one computer also log in as the same anonymous player, so they can't play each other; see [Two players over EOS](#two-players-over-eos).
 
 The other settings are `eosg/multiplayer/enet_port` (default `7777`) and `eosg/multiplayer/eos_socket_name` (default `EOSGGame`, the same for every player).
 
@@ -62,6 +62,75 @@ func greet(text: String) -> void:
 - `get_peer_display_name(peer_id)` works on both networks. Set `HMultiplayer.display_name` to choose the local player's name; on EOS it defaults to the logged in user's display name.
 - `get_peer_user_id(peer_id)` returns the product user id on EOS and an empty string on ENet.
 - `lobby` is the `HLobby` on EOS and `null` on ENet.
+
+## Spawn players
+
+`MultiplayerSpawner` and `MultiplayerSynchronizer` work on both networks. The host spawns a player for itself when it starts hosting and one for each player that joins, and the spawner creates them on every client, also on players who join later:
+
+```gdscript
+extends Node
+
+@export var player_scene: PackedScene
+@onready var spawner: MultiplayerSpawner = $MultiplayerSpawner
+@onready var players: Node = $Players
+
+
+func _ready() -> void:
+	spawner.spawn_function = _spawn_player
+	HMultiplayer.hosted.connect(func() -> void: spawner.spawn(multiplayer.get_unique_id()))
+	HMultiplayer.peer_joined.connect(_on_peer_joined)
+	HMultiplayer.peer_left.connect(_on_peer_left)
+	HMultiplayer.ended.connect(func(_reason: HMultiplayer.EndReason) -> void:
+		for player: Node in players.get_children():
+			player.queue_free()
+	)
+
+
+func _on_peer_joined(peer_id: int) -> void:
+	if HMultiplayer.is_host():
+		spawner.spawn(peer_id)
+
+
+func _on_peer_left(peer_id: int) -> void:
+	var player := players.get_node_or_null(str(peer_id))
+	if HMultiplayer.is_host() and player:
+		player.queue_free()
+
+
+func _spawn_player(peer_id: int) -> Node:
+	var player := player_scene.instantiate()
+	player.name = str(peer_id)
+	player.set_multiplayer_authority(peer_id)
+	return player
+```
+
+The scene has a `Players` node and a `MultiplayerSpawner` whose **Spawn Path** points at it. Each player node is named after its peer id and owned by that peer, so a `MultiplayerSynchronizer` in the player scene sends its position from the player who controls it. `ended` clears the players, as the game's connection is gone.
+
+## Two players over EOS
+
+To try the game over EOS with two players on one computer, each copy needs its own login. The Dev Auth Tool gives each copy an Epic account (see [Test with two players](./authentication.md#test-with-two-players)):
+
+```gdscript
+extends Node
+
+func _ready() -> void:
+	if not HPlatform.is_ready() and not await HPlatform.setup_eos_async():
+		return
+	var credential := "Player2" if "--player2" in OS.get_cmdline_user_args() else "Player1"
+	if not HAuth.is_logged_in() and not await HAuth.login_devtool_async("localhost:4545", credential):
+		return
+	if not await HMultiplayer.quick_join_async({max_players = 2}):
+		print("Could not start: ", EOS.result_str(HMultiplayer.last_result))
+```
+
+Start the two copies with the EOS transport:
+
+```
+godot --path . --eosg-transport=eos
+godot --path . --eosg-transport=eos -- --player2
+```
+
+The first copy finds no game and hosts one, and the second joins it. When both start at the same moment, both may host first, and `quick_join_async()` moves one of them into the other's game. On two devices, an anonymous login (`HAuth.login_anonymous_async()`) on each works too, as each device has its own device id.
 
 ## P2P network settings
 

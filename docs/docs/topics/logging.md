@@ -17,7 +17,7 @@ The `H*` classes print what they do, like `2026-01-01 12:00:00 UTC [INFO] [HAuth
 HLog.log_level = HLog.LogLevel.WARN
 ```
 
-The levels, from least to most output, are `OFF`, `ERROR`, `WARN`, `INFO`, `DEBUG` and `VERBOSE`. `DEBUG` shows each step of a call, and `VERBOSE` also every attribute or setting that changed on a lobby or session. `HLog.log_level` is shared by every `H*` class and can be changed at any time.
+The levels, from least to most output, are `OFF`, `ERROR`, `WARN`, `INFO`, `DEBUG` and `VERBOSE`. `DEBUG` shows each step of a call, and `VERBOSE` also each lobby update: every setting, attribute and voice state that changed on an `HLobby` or its members. Sessions don't log their changes. `HLog.log_level` is shared by every `H*` class and can be changed at any time.
 
 At `INFO` and more, the log includes the player's product user id and Epic account id. Set `WARN` or `ERROR` in release builds if your logs are shared.
 
@@ -54,7 +54,7 @@ See Epic's [Logging interface](https://dev.epicgames.com/docs/epic-online-servic
 ```gdscript
 func print_owner(lobby: HLobby) -> void:
 	print(lobby.get_owner())
-	# HLobbyMember(last_result=Success, product_user_id="...", display_name="...", attributes=[], rtc_state={...})
+	# HLobbyMember(last_result=Success, product_user_id="...", epic_account_id="...", display_name="...", attributes=[], rtc_state={...})
 ```
 
 The text includes ids and display names, so don't put it in logs you share. `HCredentials` shows `client_secret` and `encryption_key` as `<hidden>`. In C#, `ToString()` on an `HObject` returns the same text.

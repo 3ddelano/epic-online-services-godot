@@ -2,7 +2,7 @@
 
 A lobby is a group of up to 64 players who are together before or during a match. Everyone in it sees its members and its attributes (key and value pairs like the map or the game mode), one member owns it and can kick or promote the others, and it can have a voice room and a data channel. Players find a lobby with a search or join it from an invite.
 
-The `HLobbies` autoload creates, searches and joins lobbies, and returns each one as an `HLobby`. The `HLobby` keeps itself up to date and emits signals when something changes, and its `members` are `HLobbyMember` objects. To play a game over a lobby with `@rpc`, use [Multiplayer](./multiplayer.md), which creates and joins the lobby for you.
+The `HLobbies` autoload creates, searches and joins lobbies, and returns each one as an `HLobby`. The `HLobby` keeps itself up to date and emits signals when something changes, and its `members` are `HLobbyMember` objects. To play a game over a lobby with `@rpc`, use [Multiplayer](./multiplayer.md), which creates and joins the lobby for you. To advertise a game that players find by its attributes and connect to by address, often on a dedicated server, use [Sessions](./sessions.md) instead; its introduction compares the two.
 
 Lobbies work with any login, also an anonymous one (see [Which login a feature needs](../getting-started.md#which-login-a-feature-needs)). Two copies of the game on one machine log in as the same anonymous player; see [Authentication](./authentication.md#test-with-two-players) to test with two.
 
@@ -66,7 +66,7 @@ func _on_left(reason: HLobby.LeaveReason) -> void:
 | `rtc_room_enabled` | `bool`, give the lobby a voice room and data channel (see [Voice and data](#voice-and-data)) | `false` |
 | `allow_host_migration` | `bool`, make another member the owner when the owner leaves | `true` |
 | `rejoin_after_kick_requires_invite` | `bool` | `false` |
-| `allowed_platform_ids` | `Array` of `int`, the `EOS.OnlinePlatformType` values that can join. EOS checks them: on the sample's product it rejects `100` (`Epic`) with `EOS.Result.LobbyInvalidSession`, and, for a desktop player, a list without `0` with `EOS.Result.LobbyPlatformNotAllowed` | every platform |
+| `allowed_platform_ids` | `Array` of `int`, the `EOS.OnlinePlatformType` values that can join. EOS checks them against the product and the login, and can reject a list, for example `100` (`Epic`) for an anonymous login with `EOS.Result.LobbyInvalidSession`, or a list without the player's own platform (`0` on desktop) with `EOS.Result.LobbyPlatformNotAllowed`. Test the ids your game uses | every platform |
 | `attributes` | `Dictionary` of lobby attributes, key to value | none |
 | `member_attributes` | `Dictionary` of the local member's attributes | none |
 
@@ -99,23 +99,28 @@ if not desert.is_empty():
 
 ```gdscript
 func invite(product_user_id: String) -> void:
-	if lobby.can_invite(product_user_id):
-		await lobby.invite_async(product_user_id)
+	if lobby.can_invite(product_user_id) and not await lobby.invite_async(product_user_id):
+		printerr("Could not invite: ", EOS.result_str(lobby.last_result))
 
 
 func _ready() -> void:
 	HLobbies.lobby_invite_received.connect(_on_lobby_invite_received)
 
 
-func _on_lobby_invite_received(invite_id: String, sender_product_user_id: String) -> void:
+func _on_lobby_invite_received(invite_id: String, _sender_product_user_id: String) -> void:
 	var invited := HLobbies.get_lobby_by_invite_id(invite_id)
 	if invited:
-		print("Invited to a lobby with ", invited.max_members - invited.open_slots, " players")
-		lobby = await HLobbies.join_by_invite_async(invite_id)
+		show_invite(invite_id, invited.max_members - invited.open_slots)
+
+
+func accept_invite(invite_id: String) -> void:
+	if lobby and not await lobby.leave_async():
+		return
+	lobby = await HLobbies.join_by_invite_async(invite_id)
 ```
 
 - `lobby.invite_async(product_user_id)` invites a player by their product user id, for example a member of another lobby or a player your game server knows. The lobby must allow invites.
-- The invited player's game gets `HLobbies.lobby_invite_received(invite_id, sender_product_user_id)`. `HLobbies.get_lobby_by_invite_id(invite_id)` reads the lobby without joining it, and `HLobbies.join_by_invite_async(invite_id)` joins it.
+- The invited player's game gets `HLobbies.lobby_invite_received(invite_id, sender_product_user_id)`. `HLobbies.get_lobby_by_invite_id(invite_id)` reads the lobby without joining it, so the game can show the invite (`show_invite()` above is the game's own UI), and `HLobbies.join_by_invite_async(invite_id)` joins it when the player accepts. Don't join every invite on its own: anyone who knows the player's product user id can send one, and joining would pull the player out of what they are doing.
 - An invite sent before the player logged in, or within about a second after, doesn't emit `lobby_invite_received`. Call `HLobbies.query_invites_async()` after login, and again when you show the player their invites; it returns the invite ids.
 - `HLobbies.reject_invite_async(invite_id)` declines an invite. EOS deletes it, so `query_invites_async()` no longer returns it.
 

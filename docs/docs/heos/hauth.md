@@ -159,7 +159,7 @@ Login using credentials provided by the Epic Games Launcher<br /> To test this l
 func login_async(opts: EOS.Auth.LoginOptions) -> bool
 ```
 
-Login using EOS Auth by either using an Identity provider or Epic games Account. Allows you to use Epic Account Services: Friends, Presence, Social Overlay, ECom, etc. This is the recommended way of logging in as you get many additional features compared to [`login_game_services_async()`](#login_game_services_async)<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
+Login using EOS Auth by either using an Identity provider or Epic games Account. Allows you to use Epic Account Services: Friends, Presence, Social Overlay, ECom, etc. Use it for an Epic Account Services login with your own `EOS.Auth.LoginOptions`. For the common cases, [`login_auto_async()`](#login_auto_async), [`login_account_portal_async()`](#login_account_portal_async), [`login_persistent_auth_async()`](#login_persistent_auth_async) and [`login_launcher_async()`](#login_launcher_async) build the options for you; a game that doesn't need those features can log in without an Epic account with [`login_anonymous_async()`](#login_anonymous_async) or [`login_game_services_async()`](#login_game_services_async).<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
 
 ### logout_async {#logout_async}
 

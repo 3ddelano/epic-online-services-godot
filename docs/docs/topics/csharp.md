@@ -4,7 +4,7 @@ title: "C#"
 
 The plugin ships typed C# wrappers in `addons/epic-online-services-godot/csharp/`. They are generated from the same specs and scripts as the GDScript API, so every `EOS.*` call and every high-level `H*` autoload has a C# counterpart. They need the .NET build of Godot and a C# project. A project with a `.csproj` compiles the `.cs` files in the addon automatically, and GDScript-only projects ignore them.
 
-The wrappers call the GDScript API under the hood, so the plugin's autoloads (`EOSGRuntime`, and `HPlatform`/`HAuth` if you use them) must still be enabled. Enable the plugin so its autoloads (`EOSGRuntime` and the `H*` autoloads) are registered.
+The wrappers call the GDScript API under the hood, so enable the plugin: it registers the autoloads they use (`EOSGRuntime` and the `H*` autoloads).
 
 ## High-level API
 
