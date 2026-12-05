@@ -118,8 +118,10 @@ func is_active() -> bool:
 	return session_name != ""
 
 
-## Returns [code]true[/code] if [param product_user_id] owns the session. Empty means the local player, so it is [code]false[/code] when nobody is logged in.
+## Returns [code]true[/code] if [param product_user_id] owns the session. Empty means the local player, or on a dedicated server where nobody is logged in, this server: then it is [code]true[/code] when [member owner_server_client_id] is the client id the platform was set up with.
 func is_owner(product_user_id: String = "") -> bool:
+	if product_user_id == "" and not HAuth.is_logged_in():
+		return owner_server_client_id != "" and owner_server_client_id == HPlatform._client_id
 	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
 	return user_id != "" and owner_product_user_id == user_id
 

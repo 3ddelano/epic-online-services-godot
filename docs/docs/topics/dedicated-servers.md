@@ -123,6 +123,19 @@ func register_player(product_user_id: String, json_web_token: String) -> void:
 
 `verify_id_token()` also returns the `platform` and `device_type` the player logged in from, and the `client_id`, `product_id`, `sandbox_id` and `deployment_id` the token was issued for, so the server can check that the player runs your game. Call `session.unregister_players_async([product_user_id])` when a player disconnects, so the session's `open_slots` stays right. See Epic's [Sessions](https://dev.epicgames.com/docs/epic-online-services/multiplayer/lobbies-and-sessions/sessions-interface/sessions-intro) page for how a server-owned session behaves.
 
+## End a match
+
+The server owns the sessions it creates, so `session.is_owner()` is `true` on the server. To close a match and keep the server running, for example to host the next one, destroy the session and create a new one:
+
+```gdscript
+func end_match() -> void:
+	var session := HSessions.get_session("Match")
+	if session and not await session.destroy_async():
+		printerr("Could not destroy the session: ", EOS.result_str(session.last_result))
+```
+
+When the server exits normally, it removes its sessions too. A server that is killed (for example with `SIGKILL`) leaves its session listed until it expires.
+
 ## When a call fails
 
 Failures are reported like everywhere else: `false` or `null`, `last_result` on `HSessions` or the `HSession`, and `HPlatform.operation_failed` (see [Error handling](./error-handling.md)). `setup_eos_async()` fails with `EOS.Result.UnexpectedError` when the platform could not be created, for example with an empty client id. With a client whose policy requires a user, like the game's own client, `create_session_async()` on a server fails with `EOS.Result.InvalidAuth`.
