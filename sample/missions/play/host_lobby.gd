@@ -9,6 +9,7 @@ var _public: CheckBox
 var _map: OptionButton
 var _results: DataTable
 var _lobby_id := ""
+var _lobby_public := true
 
 
 func lead() -> String:
@@ -65,6 +66,7 @@ func _create() -> void:
 		failed("create", ret)
 		return
 	_lobby_id = ret.lobby_id
+	_lobby_public = _public.button_pressed
 	done("create", "Lobby %s created. You are its owner." % short_id(_lobby_id))
 
 
@@ -75,6 +77,9 @@ func _set_map() -> void:
 	var mod_opts := EOS.Lobby.UpdateLobbyModificationOptions.new()
 	mod_opts.lobby_id = _lobby_id
 	var mod_ret := EOS.Lobby.LobbyInterface.update_lobby_modification(mod_opts)
+	if not ok(mod_ret):
+		failed("map", mod_ret)
+		return
 	var modification: EOSGLobbyModification = mod_ret.lobby_modification
 	var attr_opts := EOS.Lobby.LobbyModificationAddAttributeOptions.new()
 	attr_opts.key = MAP_KEY
@@ -123,6 +128,8 @@ func _search() -> void:
 		failed("search", ret)
 	elif found:
 		done("search", "Your lobby is in the results.")
+	elif not _lobby_public:
+		done("search", "Your lobby is not in the results, as expected: it is invite-only, and searches never list invite-only lobbies. Players join it through an invite instead, as in Invite and join.")
 	else:
 		failed("search", "Your lobby is not in the results yet. New lobbies can take a few seconds to show up; search again.")
 
@@ -138,7 +145,9 @@ func _destroy() -> void:
 		failed("close", ret)
 		return
 	_lobby_id = ""
-	done("close", "Lobby destroyed.")
+	step("map").repeatable = false
+	step("search").repeatable = false
+	done("close", "Lobby destroyed. Start over to host another one.")
 
 
 func cleanup() -> void:
