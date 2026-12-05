@@ -18,13 +18,13 @@ public static partial class Gadgets
     {
         None = 0,
         NoSound = 1,
-        LowPowerUSB = 2,
+        LowPowerUsb = 2,
         WifiOnly = 4,
     }
 
-    public const string VENDOR = "Gadget Works";
-    public const long MAJOR = 3;
-    public const long LOUD = 100;
+    public const string Vendor = "Gadget Works";
+    public const long Major = 3;
+    public const long Loud = 100;
 
     public static partial class GadgetsInterface
     {

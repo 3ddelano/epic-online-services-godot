@@ -132,7 +132,7 @@ public static partial class Ecom
         public GDictionary[] Entries { get => GetDictionaries("entries"); set => Set("entries", value); }
     }
 
-    public sealed class CheckoutResult : Data
+    public sealed class CheckoutResult : CallResult
     {
         public CheckoutResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -278,7 +278,7 @@ public static partial class Ecom
         public string EntitlementId { get => GetString("entitlement_id"); set => Set("entitlement_id", value); }
     }
 
-    public sealed class CopyEntitlementByIdResult : Data
+    public sealed class CopyEntitlementByIdResult : CallResult
     {
         public CopyEntitlementByIdResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
@@ -298,7 +298,7 @@ public static partial class Ecom
         public long EntitlementIndex { get => GetLong("entitlement_index"); set => Set("entitlement_index", value); }
     }
 
-    public sealed class CopyEntitlementByIndexResult : Data
+    public sealed class CopyEntitlementByIndexResult : CallResult
     {
         public CopyEntitlementByIndexResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
@@ -319,7 +319,7 @@ public static partial class Ecom
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
 
-    public sealed class CopyEntitlementByNameAndIndexResult : Data
+    public sealed class CopyEntitlementByNameAndIndexResult : CallResult
     {
         public CopyEntitlementByNameAndIndexResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
@@ -339,7 +339,7 @@ public static partial class Ecom
         public string ItemId { get => GetString("item_id"); set => Set("item_id", value); }
     }
 
-    public sealed class CopyItemByIdResult : Data
+    public sealed class CopyItemByIdResult : CallResult
     {
         public CopyItemByIdResult(GDictionary raw) : base(raw) { }
         public CatalogItem? Item => GetStruct("item", d => new CatalogItem(d));
@@ -360,7 +360,7 @@ public static partial class Ecom
         public long ImageInfoIndex { get => GetLong("image_info_index"); set => Set("image_info_index", value); }
     }
 
-    public sealed class CopyItemImageInfoByIndexResult : Data
+    public sealed class CopyItemImageInfoByIndexResult : CallResult
     {
         public CopyItemImageInfoByIndexResult(GDictionary raw) : base(raw) { }
         public KeyImageInfo? ImageInfo => GetStruct("image_info", d => new KeyImageInfo(d));
@@ -381,7 +381,7 @@ public static partial class Ecom
         public long ReleaseIndex { get => GetLong("release_index"); set => Set("release_index", value); }
     }
 
-    public sealed class CopyItemReleaseByIndexResult : Data
+    public sealed class CopyItemReleaseByIndexResult : CallResult
     {
         public CopyItemReleaseByIndexResult(GDictionary raw) : base(raw) { }
         public CatalogRelease? Release => GetStruct("release", d => new CatalogRelease(d));
@@ -402,7 +402,7 @@ public static partial class Ecom
         public Ecom.RedeemEntitlementsResultListType ResultType { get => GetEnum<Ecom.RedeemEntitlementsResultListType>("result_type"); set => SetEnum("result_type", value); }
     }
 
-    public sealed class CopyLastRedeemEntitlementsResultByIndexResult : Data
+    public sealed class CopyLastRedeemEntitlementsResultByIndexResult : CallResult
     {
         public CopyLastRedeemEntitlementsResultByIndexResult(GDictionary raw) : base(raw) { }
         public string EntitlementId => GetString("entitlement_id");
@@ -422,7 +422,7 @@ public static partial class Ecom
         public long RedeemedEntitlementIndex { get => GetLong("redeemed_entitlement_index"); set => Set("redeemed_entitlement_index", value); }
     }
 
-    public sealed class CopyLastRedeemedEntitlementByIndexResult : Data
+    public sealed class CopyLastRedeemedEntitlementByIndexResult : CallResult
     {
         public CopyLastRedeemedEntitlementByIndexResult(GDictionary raw) : base(raw) { }
         public string RedeemedEntitlementId => GetString("redeemed_entitlement_id");
@@ -442,7 +442,7 @@ public static partial class Ecom
         public string OfferId { get => GetString("offer_id"); set => Set("offer_id", value); }
     }
 
-    public sealed class CopyOfferByIdResult : Data
+    public sealed class CopyOfferByIdResult : CallResult
     {
         public CopyOfferByIdResult(GDictionary raw) : base(raw) { }
         public CatalogOffer? Offer => GetStruct("offer", d => new CatalogOffer(d));
@@ -462,7 +462,7 @@ public static partial class Ecom
         public long OfferIndex { get => GetLong("offer_index"); set => Set("offer_index", value); }
     }
 
-    public sealed class CopyOfferByIndexResult : Data
+    public sealed class CopyOfferByIndexResult : CallResult
     {
         public CopyOfferByIndexResult(GDictionary raw) : base(raw) { }
         public CatalogOffer? Offer => GetStruct("offer", d => new CatalogOffer(d));
@@ -483,7 +483,7 @@ public static partial class Ecom
         public long ImageInfoIndex { get => GetLong("image_info_index"); set => Set("image_info_index", value); }
     }
 
-    public sealed class CopyOfferImageInfoByIndexResult : Data
+    public sealed class CopyOfferImageInfoByIndexResult : CallResult
     {
         public CopyOfferImageInfoByIndexResult(GDictionary raw) : base(raw) { }
         public KeyImageInfo? ImageInfo => GetStruct("image_info", d => new KeyImageInfo(d));
@@ -504,7 +504,7 @@ public static partial class Ecom
         public long ItemIndex { get => GetLong("item_index"); set => Set("item_index", value); }
     }
 
-    public sealed class CopyOfferItemByIndexResult : Data
+    public sealed class CopyOfferItemByIndexResult : CallResult
     {
         public CopyOfferItemByIndexResult(GDictionary raw) : base(raw) { }
         public CatalogItem? Item => GetStruct("item", d => new CatalogItem(d));
@@ -524,7 +524,7 @@ public static partial class Ecom
         public string TransactionId { get => GetString("transaction_id"); set => Set("transaction_id", value); }
     }
 
-    public sealed class CopyTransactionByIdResult : Data
+    public sealed class CopyTransactionByIdResult : CallResult
     {
         public CopyTransactionByIdResult(GDictionary raw) : base(raw) { }
         public Transaction? Transaction => GetHandle("transaction", o => new Transaction(o));
@@ -544,7 +544,7 @@ public static partial class Ecom
         public long TransactionIndex { get => GetLong("transaction_index"); set => Set("transaction_index", value); }
     }
 
-    public sealed class CopyTransactionByIndexResult : Data
+    public sealed class CopyTransactionByIndexResult : CallResult
     {
         public CopyTransactionByIndexResult(GDictionary raw) : base(raw) { }
         public Transaction? Transaction => GetHandle("transaction", o => new Transaction(o));
@@ -700,7 +700,7 @@ public static partial class Ecom
         public string[] EntitlementNames { get => GetStrings("entitlement_names"); set => Set("entitlement_names", value); }
     }
 
-    public sealed class QueryEntitlementTokenResult : Data
+    public sealed class QueryEntitlementTokenResult : CallResult
     {
         public QueryEntitlementTokenResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -723,7 +723,7 @@ public static partial class Ecom
         public string[] EntitlementNames { get => GetStrings("entitlement_names"); set => Set("entitlement_names", value); }
     }
 
-    public sealed class QueryEntitlementsResult : Data
+    public sealed class QueryEntitlementsResult : CallResult
     {
         public QueryEntitlementsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -743,7 +743,7 @@ public static partial class Ecom
         public string OverrideCatalogNamespace { get => GetString("override_catalog_namespace"); set => Set("override_catalog_namespace", value); }
     }
 
-    public sealed class QueryOffersResult : Data
+    public sealed class QueryOffersResult : CallResult
     {
         public QueryOffersResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -764,7 +764,7 @@ public static partial class Ecom
         public string[] CatalogItemIds { get => GetStrings("catalog_item_ids"); set => Set("catalog_item_ids", value); }
     }
 
-    public sealed class QueryOwnershipResult : Data
+    public sealed class QueryOwnershipResult : CallResult
     {
         public QueryOwnershipResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -785,7 +785,7 @@ public static partial class Ecom
         public string[] SandboxIds { get => GetStrings("sandbox_ids"); set => Set("sandbox_ids", value); }
     }
 
-    public sealed class QueryOwnershipBySandboxIdsResult : Data
+    public sealed class QueryOwnershipBySandboxIdsResult : CallResult
     {
         public QueryOwnershipBySandboxIdsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -807,7 +807,7 @@ public static partial class Ecom
         public string[] CatalogItemIds { get => GetStrings("catalog_item_ids"); set => Set("catalog_item_ids", value); }
     }
 
-    public sealed class QueryOwnershipTokenResult : Data
+    public sealed class QueryOwnershipTokenResult : CallResult
     {
         public QueryOwnershipTokenResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -828,7 +828,7 @@ public static partial class Ecom
         public string[] EntitlementIds { get => GetStrings("entitlement_ids"); set => Set("entitlement_ids", value); }
     }
 
-    public sealed class RedeemEntitlementsResult : Data
+    public sealed class RedeemEntitlementsResult : CallResult
     {
         public RedeemEntitlementsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -878,7 +878,7 @@ public static partial class Ecom
         /// <summary>
         /// Calls <see cref="GetTransactionCount"/>, then <see cref="CopyTransactionByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index">EOS_Ecom_CopyTransactionByIndex</see>.
         /// </summary>
-        public static Transaction[] CopyAllTransactions(CopyAllTransactionsOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_transactions", options.Native).AsGodotArray().Select(v => new Transaction(v.AsGodotObject())).ToArray();
+        public static Transaction[] CopyAllTransactions(CopyAllTransactionsOptions options) => EOSG.Native.Handles(Native.CallStatic("Ecom", "EcomInterface", "copy_all_transactions", options.Native), o => new Transaction(o));
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-id">EOS_Ecom_CopyEntitlementById</see>.
         /// </summary>
@@ -1024,7 +1024,7 @@ public static partial class Ecom
         public long EntitlementIndex { get => GetLong("entitlement_index"); set => Set("entitlement_index", value); }
     }
 
-    public sealed class TransactionCopyEntitlementByIndexResult : Data
+    public sealed class TransactionCopyEntitlementByIndexResult : CallResult
     {
         public TransactionCopyEntitlementByIndexResult(GDictionary raw) : base(raw) { }
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));

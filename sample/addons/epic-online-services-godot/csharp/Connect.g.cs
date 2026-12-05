@@ -9,7 +9,7 @@ namespace EOSG;
 
 public static partial class Connect
 {
-    public const long CONNECT_TIME_UNDEFINED = -1;
+    public const long ConnectTimeUndefined = -1;
 
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-external-account-info">EOS_Connect_ExternalAccountInfo</see>.
@@ -116,7 +116,7 @@ public static partial class Connect
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class CopyIdTokenResult : Data
+    public sealed class CopyIdTokenResult : CallResult
     {
         public CopyIdTokenResult(GDictionary raw) : base(raw) { }
         public IdTokenData? IdToken => GetStruct("id_token", d => new IdTokenData(d));
@@ -136,7 +136,7 @@ public static partial class Connect
         public string AccountId { get => GetString("account_id"); set => Set("account_id", value); }
     }
 
-    public sealed class CopyProductUserExternalAccountByAccountIdResult : Data
+    public sealed class CopyProductUserExternalAccountByAccountIdResult : CallResult
     {
         public CopyProductUserExternalAccountByAccountIdResult(GDictionary raw) : base(raw) { }
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
@@ -156,7 +156,7 @@ public static partial class Connect
         public ExternalAccountType AccountIdType { get => GetEnum<ExternalAccountType>("account_id_type"); set => SetEnum("account_id_type", value); }
     }
 
-    public sealed class CopyProductUserExternalAccountByAccountTypeResult : Data
+    public sealed class CopyProductUserExternalAccountByAccountTypeResult : CallResult
     {
         public CopyProductUserExternalAccountByAccountTypeResult(GDictionary raw) : base(raw) { }
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
@@ -176,7 +176,7 @@ public static partial class Connect
         public long ExternalAccountInfoIndex { get => GetLong("external_account_info_index"); set => Set("external_account_info_index", value); }
     }
 
-    public sealed class CopyProductUserExternalAccountByIndexResult : Data
+    public sealed class CopyProductUserExternalAccountByIndexResult : CallResult
     {
         public CopyProductUserExternalAccountByIndexResult(GDictionary raw) : base(raw) { }
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
@@ -195,7 +195,7 @@ public static partial class Connect
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class CopyProductUserInfoResult : Data
+    public sealed class CopyProductUserInfoResult : CallResult
     {
         public CopyProductUserInfoResult(GDictionary raw) : base(raw) { }
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
@@ -211,7 +211,7 @@ public static partial class Connect
         public string DeviceModel { get => GetString("device_model"); set => Set("device_model", value); }
     }
 
-    public sealed class CreateDeviceIdResult : Data
+    public sealed class CreateDeviceIdResult : CallResult
     {
         public CreateDeviceIdResult(GDictionary raw) : base(raw) { }
     }
@@ -226,7 +226,7 @@ public static partial class Connect
         public ContinuanceToken? ContinuanceToken { get => GetHandle("continuance_token", o => new ContinuanceToken(o)); set => SetHandle("continuance_token", value); }
     }
 
-    public sealed class CreateUserResult : Data
+    public sealed class CreateUserResult : CallResult
     {
         public CreateUserResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -241,7 +241,7 @@ public static partial class Connect
         internal DeleteDeviceIdOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class DeleteDeviceIdResult : Data
+    public sealed class DeleteDeviceIdResult : CallResult
     {
         public DeleteDeviceIdResult(GDictionary raw) : base(raw) { }
     }
@@ -292,7 +292,7 @@ public static partial class Connect
         public string TargetProductUserId { get => GetString("target_product_user_id"); set => Set("target_product_user_id", value); }
     }
 
-    public sealed class GetProductUserIdMappingResult : Data
+    public sealed class GetProductUserIdMappingResult : CallResult
     {
         public GetProductUserIdMappingResult(GDictionary raw) : base(raw) { }
         public string AccountId => GetString("account_id");
@@ -312,7 +312,7 @@ public static partial class Connect
         public ContinuanceToken? ContinuanceToken { get => GetHandle("continuance_token", o => new ContinuanceToken(o)); set => SetHandle("continuance_token", value); }
     }
 
-    public sealed class LinkAccountResult : Data
+    public sealed class LinkAccountResult : CallResult
     {
         public LinkAccountResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -329,7 +329,7 @@ public static partial class Connect
         public UserLoginInfo? UserLoginInfo { get => GetObject("user_login_info", o => new UserLoginInfo(o)); set => SetObject("user_login_info", value); }
     }
 
-    public sealed class LoginResult : Data
+    public sealed class LoginResult : CallResult
     {
         public LoginResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -349,7 +349,7 @@ public static partial class Connect
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class LogoutResult : Data
+    public sealed class LogoutResult : CallResult
     {
         public LogoutResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -370,7 +370,7 @@ public static partial class Connect
         public string[] ExternalAccountIds { get => GetStrings("external_account_ids"); set => Set("external_account_ids", value); }
     }
 
-    public sealed class QueryExternalAccountMappingsResult : Data
+    public sealed class QueryExternalAccountMappingsResult : CallResult
     {
         public QueryExternalAccountMappingsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -390,7 +390,7 @@ public static partial class Connect
         public string[] ProductUserIds { get => GetStrings("product_user_ids"); set => Set("product_user_ids", value); }
     }
 
-    public sealed class QueryProductUserIdMappingsResult : Data
+    public sealed class QueryProductUserIdMappingsResult : CallResult
     {
         public QueryProductUserIdMappingsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -408,7 +408,7 @@ public static partial class Connect
         public string ProductUserIdToPreserve { get => GetString("product_user_id_to_preserve"); set => Set("product_user_id_to_preserve", value); }
     }
 
-    public sealed class TransferDeviceIdAccountResult : Data
+    public sealed class TransferDeviceIdAccountResult : CallResult
     {
         public TransferDeviceIdAccountResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -427,7 +427,7 @@ public static partial class Connect
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class UnlinkAccountResult : Data
+    public sealed class UnlinkAccountResult : CallResult
     {
         public UnlinkAccountResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -443,7 +443,7 @@ public static partial class Connect
         public IdToken? IdToken { get => GetObject("id_token", o => new IdToken(o)); set => SetObject("id_token", value); }
     }
 
-    public sealed class VerifyIdTokenResult : Data
+    public sealed class VerifyIdTokenResult : CallResult
     {
         public VerifyIdTokenResult(GDictionary raw) : base(raw) { }
         public string ProductUserId => GetString("product_user_id");

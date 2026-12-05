@@ -37,6 +37,25 @@ public static class Native
     public static GArray ToArray(IEnumerable<long> values) => new(values.Select(v => Variant.From(v)));
 
     public static GArray ToArray(IEnumerable<GDictionary> values) => new(values.Select(v => Variant.From(v)));
+
+    public static T[] Handles<T>(Variant value, Func<GodotObject, T> make) where T : Handle
+    {
+        using var array = value.AsGodotArray();
+        var handles = new List<T>(array.Count);
+        foreach (var item in array)
+        {
+            using (item)
+            {
+                if (item.AsGodotObject() is { } native)
+                {
+                    handles.Add(make(native));
+                }
+            }
+        }
+        array.Clear();
+        value.Dispose();
+        return handles.ToArray();
+    }
 }
 
 public static class Runtime
@@ -99,15 +118,19 @@ public abstract class Values
 
     protected T[] GetStructs<T>(string key, Func<GDictionary, T> make) => GetDictionaries(key).Select(make).ToArray();
 
-    protected T? GetHandle<T>(string key, Func<GodotObject, T> make) where T : class
+    protected T? GetHandle<T>(string key, Func<GodotObject, T> make) where T : Handle => ReadHandle(key, native => make(native)) as T;
+
+    protected virtual Handle? ReadHandle(string key, Func<GodotObject, Handle> make)
     {
-        var native = Has(key) ? Read(key).AsGodotObject() : null;
-        return native is null ? null : make(native);
+        using var value = Read(key);
+        return value.VariantType == Variant.Type.Object && value.AsGodotObject() is { } native ? make(native) : null;
     }
 }
 
 public class Data : Values
 {
+    private Dictionary<string, Handle?>? _handles;
+
     public Data(GDictionary raw)
     {
         Raw = raw;
@@ -115,13 +138,33 @@ public class Data : Values
 
     public GDictionary Raw { get; }
 
+    protected override Variant Read(string key) => Raw.TryGetValue(key, out var value) ? value : default;
+
+    protected override Handle? ReadHandle(string key, Func<GodotObject, Handle> make)
+    {
+        _handles ??= new Dictionary<string, Handle?>();
+        if (!_handles.TryGetValue(key, out var handle))
+        {
+            handle = base.ReadHandle(key, make);
+            if (handle is not null)
+            {
+                handle.Disposing += () => Raw.Remove(key);
+            }
+            _handles[key] = handle;
+        }
+        return handle;
+    }
+
+    public override string ToString() => Raw.ToString();
+}
+
+public class CallResult : Data
+{
+    public CallResult(GDictionary raw) : base(raw) { }
+
     public Result ResultCode => GetEnum<Result>("result_code");
 
     public bool IsSuccess => ResultCode == Result.Success;
-
-    protected override Variant Read(string key) => Raw.TryGetValue(key, out var value) ? value : default;
-
-    public override string ToString() => Raw.ToString();
 }
 
 public class Options : Values
@@ -156,8 +199,14 @@ public class Options : Values
     protected void SetEnum<T>(string key, T value) where T : struct, Enum => Native.Set(key, Convert.ToInt64(value));
     protected void SetNullable(string key, Vector3? value) => Native.Set(key, value is { } v ? Variant.From(v) : default);
     protected void SetNullable(string key, Quaternion? value) => Native.Set(key, value is { } v ? Variant.From(v) : default);
-    protected void SetHandle(string key, Handle? value) => Native.Set(key, value is null ? default(Variant) : Variant.From(value.Native));
-    protected void SetObject(string key, Options? value) => Native.Set(key, value is null ? default(Variant) : Variant.From(value.Native));
+    protected void SetHandle(string key, Handle? value) => SetObject(key, value?.Native);
+    protected void SetObject(string key, Options? value) => SetObject(key, value?.Native);
+
+    private void SetObject(string key, GodotObject? value)
+    {
+        using var variant = value is null ? default : Variant.From(value);
+        Native.Set(key, variant);
+    }
 
     protected T? GetObject<T>(string key, Func<GodotObject, T> make) where T : class
     {
@@ -166,7 +215,7 @@ public class Options : Values
     }
 }
 
-public abstract class Handle
+public abstract class Handle : IDisposable
 {
     protected Handle(GodotObject native)
     {
@@ -175,7 +224,25 @@ public abstract class Handle
 
     public GodotObject Native { get; }
 
-    protected Variant Call(string method, params Variant[] args) => Native.Call(method, args);
+    public bool IsDisposed { get; private set; }
+
+    internal event Action? Disposing;
+
+    protected Variant Call(string method, params Variant[] args) =>
+        IsDisposed ? throw new ObjectDisposedException(GetType().Name) : Native.Call(method, args);
+
+    public void Dispose()
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+        IsDisposed = true;
+        Disposing?.Invoke();
+        Disposing = null;
+        Native.Dispose();
+        GC.SuppressFinalize(this);
+    }
 }
 
 public sealed class ContinuanceToken : Handle
@@ -199,7 +266,20 @@ public class Request<T>
 
     public T Result => _make(Native.Call("get_result").AsGodotDictionary());
 
-    public void OnProgressed(Action<T> handler) => Native.Connect("progressed", Callable.From((GDictionary result) => handler(_make(result))));
+    public event Action<T> Progressed
+    {
+        add => Signals.Connect(Native, "progressed", value, live => Callable.From((GDictionary result) =>
+        {
+            if (live())
+            {
+                value(_make(result));
+            }
+        }));
+        remove => Signals.Disconnect(Native, "progressed", value);
+    }
+
+    [Obsolete("Use the Progressed event instead.")]
+    public void OnProgressed(Action<T> handler) => Progressed += handler;
 
     public async Task<T> Completed()
     {
@@ -217,13 +297,71 @@ public sealed class FileTransferRequest<T> : Request<T>
 {
     public FileTransferRequest(Variant native, Func<GDictionary, T> make) : base(native, make) { }
 
-    public void OnReadFileData(Action<GDictionary> handler) => Native.Connect("read_file_data", Callable.From(handler));
+    public event Action<ReadFileDataInfo> ReadFileData
+    {
+        add => Connect("read_file_data", value, d => new ReadFileDataInfo(d));
+        remove => Signals.Disconnect(Native, "read_file_data", value);
+    }
 
-    public void OnWriteFileData(Action<GDictionary> handler) => Native.Connect("write_file_data", Callable.From(handler));
+    public event Action<WriteFileDataInfo> WriteFileData
+    {
+        add => Connect("write_file_data", value, d => new WriteFileDataInfo(d));
+        remove => Signals.Disconnect(Native, "write_file_data", value);
+    }
 
-    public void OnFileTransferProgress(Action<GDictionary> handler) => Native.Connect("file_transfer_progress", Callable.From(handler));
+    public event Action<FileTransferProgressInfo> FileTransferProgress
+    {
+        add => Connect("file_transfer_progress", value, d => new FileTransferProgressInfo(d));
+        remove => Signals.Disconnect(Native, "file_transfer_progress", value);
+    }
+
+    [Obsolete("Use the ReadFileData event instead.")]
+    public void OnReadFileData(Action<GDictionary> handler) => ReadFileData += info => handler(info.Raw);
+
+    [Obsolete("Use the WriteFileData event instead.")]
+    public void OnWriteFileData(Action<GDictionary> handler) => WriteFileData += info => handler(info.Raw);
+
+    [Obsolete("Use the FileTransferProgress event instead.")]
+    public void OnFileTransferProgress(Action<GDictionary> handler) => FileTransferProgress += info => handler(info.Raw);
+
+    private void Connect<TInfo>(string signal, Action<TInfo> handler, Func<GDictionary, TInfo> make) =>
+        Signals.Connect(Native, signal, handler, live => Callable.From((GDictionary data) =>
+        {
+            if (live())
+            {
+                handler(make(data));
+            }
+        }));
 
     public Result CancelRequest() => (Result)Native.Call("cancel_request").AsInt64();
+}
+
+public sealed class ReadFileDataInfo : Data
+{
+    public ReadFileDataInfo(GDictionary raw) : base(raw) { }
+    public string LocalUserId => GetString("local_user_id");
+    public string Filename => GetString("filename");
+    public long TotalFileSizeBytes => GetLong("total_file_size_bytes");
+    public bool IsLastChunk => GetBool("is_last_chunk");
+    public long DataChunkLengthBytes => GetLong("data_chunk_length_bytes");
+    public byte[] DataChunk => GetBytes("data_chunk");
+}
+
+public sealed class WriteFileDataInfo : Data
+{
+    public WriteFileDataInfo(GDictionary raw) : base(raw) { }
+    public string LocalUserId => GetString("local_user_id");
+    public string Filename => GetString("filename");
+    public long DataBufferLengthBytes => GetLong("data_buffer_length_bytes");
+}
+
+public sealed class FileTransferProgressInfo : Data
+{
+    public FileTransferProgressInfo(GDictionary raw) : base(raw) { }
+    public string LocalUserId => GetString("local_user_id");
+    public string Filename => GetString("filename");
+    public long BytesTransferred => GetLong("bytes_transferred");
+    public long TotalFileSizeBytes => GetLong("total_file_size_bytes");
 }
 
 public static class Signals

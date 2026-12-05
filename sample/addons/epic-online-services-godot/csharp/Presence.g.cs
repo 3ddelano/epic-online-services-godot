@@ -91,7 +91,7 @@ public static partial class Presence
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class CopyPresenceResult : Data
+    public sealed class CopyPresenceResult : CallResult
     {
         public CopyPresenceResult(GDictionary raw) : base(raw) { }
         public Info? Presence => GetStruct("presence", d => new Info(d));
@@ -110,7 +110,7 @@ public static partial class Presence
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class CreatePresenceModificationResult : Data
+    public sealed class CreatePresenceModificationResult : CallResult
     {
         public CreatePresenceModificationResult(GDictionary raw) : base(raw) { }
         public PresenceModification? PresenceModification => GetHandle("presence_modification", o => new PresenceModification(o));
@@ -133,7 +133,7 @@ public static partial class Presence
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class GetJoinInfoResult : Data
+    public sealed class GetJoinInfoResult : CallResult
     {
         public GetJoinInfoResult(GDictionary raw) : base(raw) { }
         public string JoinInfo => GetString("join_info");
@@ -186,7 +186,7 @@ public static partial class Presence
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class QueryPresenceResult : Data
+    public sealed class QueryPresenceResult : CallResult
     {
         public QueryPresenceResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -207,7 +207,7 @@ public static partial class Presence
         public PresenceModification? PresenceModification { get => GetHandle("presence_modification", o => new PresenceModification(o)); set => SetHandle("presence_modification", value); }
     }
 
-    public sealed class SetPresenceResult : Data
+    public sealed class SetPresenceResult : CallResult
     {
         public SetPresenceResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

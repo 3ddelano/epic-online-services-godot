@@ -27,6 +27,7 @@ SHARED_ENUMS = HERE / "enums.toml"
 GEN_DIR = REPO / "src" / "gen"
 HEOS_DOCS_DIR = REPO.joinpath(*render_heos.DOCS, render_heos.PAGES_DIR)
 HEOS_CS_DIR = REPO.joinpath(*render_cs_heos.CS_DIR)
+CS_DIR = REPO.joinpath(*render_cs.CS_DIR)
 SDK_INCLUDE = REPO / "thirdparty" / "eos-sdk" / "SDK" / "Include"
 
 
@@ -65,7 +66,7 @@ def outputs(sdk_include):
 
 def _orphans(files):
     generated = {p for p in GEN_DIR.iterdir() if p.suffix in (".cpp", ".h")} if GEN_DIR.exists() else set()
-    generated |= set(HEOS_DOCS_DIR.glob("*.md")) | set(HEOS_CS_DIR.glob("*.g.cs"))
+    generated |= set(HEOS_DOCS_DIR.glob("*.md")) | set(HEOS_CS_DIR.glob("*.g.cs")) | set(CS_DIR.glob("*.g.cs"))
     return sorted(generated - set(files))
 
 

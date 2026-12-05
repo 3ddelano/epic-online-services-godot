@@ -37,7 +37,7 @@ public static partial class Reports
         public string Context { get => GetString("context"); set => Set("context", value); }
     }
 
-    public sealed class SendPlayerBehaviorReportResult : Data
+    public sealed class SendPlayerBehaviorReportResult : CallResult
     {
         public SendPlayerBehaviorReportResult(GDictionary raw) : base(raw) { }
     }

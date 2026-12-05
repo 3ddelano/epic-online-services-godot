@@ -25,7 +25,7 @@ public static partial class Lobby
         Closed = 5,
     }
 
-    public enum LobbyRTCRoomJoinActionType : long
+    public enum LobbyRtcRoomJoinActionType : long
     {
         AutomaticJoin = 0,
         ManualJoin = 1,
@@ -38,9 +38,9 @@ public static partial class Lobby
         InviteOnly = 2,
     }
 
-    public const string SEARCH_BUCKET_ID = "bucket";
-    public const string SEARCH_MINCURRENT_MEMBERS = "mincurrentmembers";
-    public const string SEARCH_MINSLOTSAVAILABLE = "minslotsavailable";
+    public const string SearchBucketId = "bucket";
+    public const string SearchMincurrentMembers = "mincurrentmembers";
+    public const string SearchMinslotsavailable = "minslotsavailable";
 
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-attribute">EOS_Lobby_Attribute</see>.
@@ -90,7 +90,7 @@ public static partial class Lobby
     {
         public LobbyDetailsMemberInfo(GDictionary raw) : base(raw) { }
         public string UserId => GetString("user_id");
-        public long Platform => GetLong("platform");
+        public OnlinePlatformType Platform => GetEnum<OnlinePlatformType>("platform");
         public bool AllowsCrossplay => GetBool("allows_crossplay");
     }
 
@@ -227,9 +227,9 @@ public static partial class Lobby
         internal AddNotifyLobbyUpdateReceivedOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class RTCRoomConnectionChangedInfo : Data
+    public sealed class RtcRoomConnectionChangedInfo : Data
     {
-        public RTCRoomConnectionChangedInfo(GDictionary raw) : base(raw) { }
+        public RtcRoomConnectionChangedInfo(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public string LobbyId => GetString("lobby_id");
         public bool IsConnected => GetBool("is_connected");
@@ -239,10 +239,10 @@ public static partial class Lobby
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-rtc-room-connection-changed-options">EOS_Lobby_AddNotifyRTCRoomConnectionChangedOptions</see>.
     /// </summary>
-    public sealed class AddNotifyRTCRoomConnectionChangedOptions : Options
+    public sealed class AddNotifyRtcRoomConnectionChangedOptions : Options
     {
-        public AddNotifyRTCRoomConnectionChangedOptions() : base("Lobby", "AddNotifyRTCRoomConnectionChangedOptions") { }
-        internal AddNotifyRTCRoomConnectionChangedOptions(GodotObject native) : base(native) { }
+        public AddNotifyRtcRoomConnectionChangedOptions() : base("Lobby", "AddNotifyRTCRoomConnectionChangedOptions") { }
+        internal AddNotifyRtcRoomConnectionChangedOptions(GodotObject native) : base(native) { }
     }
 
     public sealed class SendLobbyNativeInviteRequestedInfo : Data
@@ -278,7 +278,7 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class CopyLobbyDetailsHandleResult : Data
+    public sealed class CopyLobbyDetailsHandleResult : CallResult
     {
         public CopyLobbyDetailsHandleResult(GDictionary raw) : base(raw) { }
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
@@ -294,7 +294,7 @@ public static partial class Lobby
         public string InviteId { get => GetString("invite_id"); set => Set("invite_id", value); }
     }
 
-    public sealed class CopyLobbyDetailsHandleByInviteIdResult : Data
+    public sealed class CopyLobbyDetailsHandleByInviteIdResult : CallResult
     {
         public CopyLobbyDetailsHandleByInviteIdResult(GDictionary raw) : base(raw) { }
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
@@ -310,7 +310,7 @@ public static partial class Lobby
         public long UiEventId { get => GetLong("ui_event_id"); set => Set("ui_event_id", value); }
     }
 
-    public sealed class CopyLobbyDetailsHandleByUiEventIdResult : Data
+    public sealed class CopyLobbyDetailsHandleByUiEventIdResult : CallResult
     {
         public CopyLobbyDetailsHandleByUiEventIdResult(GDictionary raw) : base(raw) { }
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
@@ -339,11 +339,11 @@ public static partial class Lobby
         public bool EnableJoinById { get => GetBool("enable_join_by_id"); set => Set("enable_join_by_id", value); }
         public bool RejoinAfterKickRequiresInvite { get => GetBool("rejoin_after_kick_requires_invite"); set => Set("rejoin_after_kick_requires_invite", value); }
         public bool CrossplayOptOut { get => GetBool("crossplay_opt_out"); set => Set("crossplay_opt_out", value); }
-        public Lobby.LobbyRTCRoomJoinActionType RtcRoomJoinActionType { get => GetEnum<Lobby.LobbyRTCRoomJoinActionType>("rtc_room_join_action_type"); set => SetEnum("rtc_room_join_action_type", value); }
+        public Lobby.LobbyRtcRoomJoinActionType RtcRoomJoinActionType { get => GetEnum<Lobby.LobbyRtcRoomJoinActionType>("rtc_room_join_action_type"); set => SetEnum("rtc_room_join_action_type", value); }
         public long[] AllowedPlatformIds { get => GetLongs("allowed_platform_ids"); set => Set("allowed_platform_ids", value); }
     }
 
-    public sealed class CreateLobbyResult : Data
+    public sealed class CreateLobbyResult : CallResult
     {
         public CreateLobbyResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -359,7 +359,7 @@ public static partial class Lobby
         public long MaxResults { get => GetLong("max_results"); set => Set("max_results", value); }
     }
 
-    public sealed class CreateLobbySearchResult : Data
+    public sealed class CreateLobbySearchResult : CallResult
     {
         public CreateLobbySearchResult(GDictionary raw) : base(raw) { }
         public LobbySearch? LobbySearch => GetHandle("lobby_search", o => new LobbySearch(o));
@@ -379,7 +379,7 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class DestroyLobbyResult : Data
+    public sealed class DestroyLobbyResult : CallResult
     {
         public DestroyLobbyResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -412,7 +412,7 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class GetConnectStringResult : Data
+    public sealed class GetConnectStringResult : CallResult
     {
         public GetConnectStringResult(GDictionary raw) : base(raw) { }
         public string ConnectString => GetString("connect_string");
@@ -445,7 +445,7 @@ public static partial class Lobby
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
 
-    public sealed class GetInviteIdByIndexResult : Data
+    public sealed class GetInviteIdByIndexResult : CallResult
     {
         public GetInviteIdByIndexResult(GDictionary raw) : base(raw) { }
         public string InviteId => GetString("invite_id");
@@ -454,10 +454,10 @@ public static partial class Lobby
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options">EOS_Lobby_GetRTCRoomNameOptions</see>.
     /// </summary>
-    public sealed class GetRTCRoomNameOptions : Options
+    public sealed class GetRtcRoomNameOptions : Options
     {
-        public GetRTCRoomNameOptions() : base("Lobby", "GetRTCRoomNameOptions") { }
-        internal GetRTCRoomNameOptions(GodotObject native) : base(native) { }
+        public GetRtcRoomNameOptions() : base("Lobby", "GetRTCRoomNameOptions") { }
+        internal GetRtcRoomNameOptions(GodotObject native) : base(native) { }
         /// <summary>
         /// Defaults to the logged in user.
         /// </summary>
@@ -465,7 +465,7 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class GetRtcRoomNameResult : Data
+    public sealed class GetRtcRoomNameResult : CallResult
     {
         public GetRtcRoomNameResult(GDictionary raw) : base(raw) { }
         public string RtcRoomName => GetString("rtc_room_name");
@@ -487,7 +487,7 @@ public static partial class Lobby
         public bool HardMute { get => GetBool("hard_mute"); set => Set("hard_mute", value); }
     }
 
-    public sealed class HardMuteMemberResult : Data
+    public sealed class HardMuteMemberResult : CallResult
     {
         public HardMuteMemberResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -497,10 +497,10 @@ public static partial class Lobby
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options">EOS_Lobby_IsRTCRoomConnectedOptions</see>.
     /// </summary>
-    public sealed class IsRTCRoomConnectedOptions : Options
+    public sealed class IsRtcRoomConnectedOptions : Options
     {
-        public IsRTCRoomConnectedOptions() : base("Lobby", "IsRTCRoomConnectedOptions") { }
-        internal IsRTCRoomConnectedOptions(GodotObject native) : base(native) { }
+        public IsRtcRoomConnectedOptions() : base("Lobby", "IsRTCRoomConnectedOptions") { }
+        internal IsRtcRoomConnectedOptions(GodotObject native) : base(native) { }
         /// <summary>
         /// Defaults to the logged in user.
         /// </summary>
@@ -508,7 +508,7 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class IsRtcRoomConnectedResult : Data
+    public sealed class IsRtcRoomConnectedResult : CallResult
     {
         public IsRtcRoomConnectedResult(GDictionary raw) : base(raw) { }
         public bool IsConnected => GetBool("is_connected");
@@ -529,10 +529,10 @@ public static partial class Lobby
         public bool PresenceEnabled { get => GetBool("presence_enabled"); set => Set("presence_enabled", value); }
         public GDictionary LocalRtcOptions { get => GetDictionary("local_rtc_options"); set => Set("local_rtc_options", value); }
         public bool CrossplayOptOut { get => GetBool("crossplay_opt_out"); set => Set("crossplay_opt_out", value); }
-        public Lobby.LobbyRTCRoomJoinActionType RtcRoomJoinActionType { get => GetEnum<Lobby.LobbyRTCRoomJoinActionType>("rtc_room_join_action_type"); set => SetEnum("rtc_room_join_action_type", value); }
+        public Lobby.LobbyRtcRoomJoinActionType RtcRoomJoinActionType { get => GetEnum<Lobby.LobbyRtcRoomJoinActionType>("rtc_room_join_action_type"); set => SetEnum("rtc_room_join_action_type", value); }
     }
 
-    public sealed class JoinLobbyResult : Data
+    public sealed class JoinLobbyResult : CallResult
     {
         public JoinLobbyResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -553,10 +553,10 @@ public static partial class Lobby
         public bool PresenceEnabled { get => GetBool("presence_enabled"); set => Set("presence_enabled", value); }
         public GDictionary LocalRtcOptions { get => GetDictionary("local_rtc_options"); set => Set("local_rtc_options", value); }
         public bool CrossplayOptOut { get => GetBool("crossplay_opt_out"); set => Set("crossplay_opt_out", value); }
-        public Lobby.LobbyRTCRoomJoinActionType RtcRoomJoinActionType { get => GetEnum<Lobby.LobbyRTCRoomJoinActionType>("rtc_room_join_action_type"); set => SetEnum("rtc_room_join_action_type", value); }
+        public Lobby.LobbyRtcRoomJoinActionType RtcRoomJoinActionType { get => GetEnum<Lobby.LobbyRtcRoomJoinActionType>("rtc_room_join_action_type"); set => SetEnum("rtc_room_join_action_type", value); }
     }
 
-    public sealed class JoinLobbyByIdResult : Data
+    public sealed class JoinLobbyByIdResult : CallResult
     {
         public JoinLobbyByIdResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -565,10 +565,10 @@ public static partial class Lobby
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-rtc-room-options">EOS_Lobby_JoinRTCRoomOptions</see>.
     /// </summary>
-    public sealed class JoinRTCRoomOptions : Options
+    public sealed class JoinRtcRoomOptions : Options
     {
-        public JoinRTCRoomOptions() : base("Lobby", "JoinRTCRoomOptions") { }
-        internal JoinRTCRoomOptions(GodotObject native) : base(native) { }
+        public JoinRtcRoomOptions() : base("Lobby", "JoinRTCRoomOptions") { }
+        internal JoinRtcRoomOptions(GodotObject native) : base(native) { }
         /// <summary>
         /// Defaults to the logged in user.
         /// </summary>
@@ -577,7 +577,7 @@ public static partial class Lobby
         public GDictionary LocalRtcOptions { get => GetDictionary("local_rtc_options"); set => Set("local_rtc_options", value); }
     }
 
-    public sealed class JoinRtcRoomResult : Data
+    public sealed class JoinRtcRoomResult : CallResult
     {
         public JoinRtcRoomResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -598,7 +598,7 @@ public static partial class Lobby
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class KickMemberResult : Data
+    public sealed class KickMemberResult : CallResult
     {
         public KickMemberResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -618,7 +618,7 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class LeaveLobbyResult : Data
+    public sealed class LeaveLobbyResult : CallResult
     {
         public LeaveLobbyResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -627,10 +627,10 @@ public static partial class Lobby
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-rtc-room-options">EOS_Lobby_LeaveRTCRoomOptions</see>.
     /// </summary>
-    public sealed class LeaveRTCRoomOptions : Options
+    public sealed class LeaveRtcRoomOptions : Options
     {
-        public LeaveRTCRoomOptions() : base("Lobby", "LeaveRTCRoomOptions") { }
-        internal LeaveRTCRoomOptions(GodotObject native) : base(native) { }
+        public LeaveRtcRoomOptions() : base("Lobby", "LeaveRTCRoomOptions") { }
+        internal LeaveRtcRoomOptions(GodotObject native) : base(native) { }
         /// <summary>
         /// Defaults to the logged in user.
         /// </summary>
@@ -638,7 +638,7 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class LeaveRtcRoomResult : Data
+    public sealed class LeaveRtcRoomResult : CallResult
     {
         public LeaveRtcRoomResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -654,7 +654,7 @@ public static partial class Lobby
         public string ConnectString { get => GetString("connect_string"); set => Set("connect_string", value); }
     }
 
-    public sealed class ParseConnectStringResult : Data
+    public sealed class ParseConnectStringResult : CallResult
     {
         public ParseConnectStringResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -675,7 +675,7 @@ public static partial class Lobby
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class PromoteMemberResult : Data
+    public sealed class PromoteMemberResult : CallResult
     {
         public PromoteMemberResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -694,7 +694,7 @@ public static partial class Lobby
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class QueryInvitesResult : Data
+    public sealed class QueryInvitesResult : CallResult
     {
         public QueryInvitesResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -714,7 +714,7 @@ public static partial class Lobby
         public string InviteId { get => GetString("invite_id"); set => Set("invite_id", value); }
     }
 
-    public sealed class RejectInviteResult : Data
+    public sealed class RejectInviteResult : CallResult
     {
         public RejectInviteResult(GDictionary raw) : base(raw) { }
         public string InviteId => GetString("invite_id");
@@ -735,7 +735,7 @@ public static partial class Lobby
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class SendInviteResult : Data
+    public sealed class SendInviteResult : CallResult
     {
         public SendInviteResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -751,7 +751,7 @@ public static partial class Lobby
         public LobbyModification? LobbyModification { get => GetHandle("lobby_modification", o => new LobbyModification(o)); set => SetHandle("lobby_modification", value); }
     }
 
-    public sealed class UpdateLobbyResult : Data
+    public sealed class UpdateLobbyResult : CallResult
     {
         public UpdateLobbyResult(GDictionary raw) : base(raw) { }
         public string LobbyId => GetString("lobby_id");
@@ -771,7 +771,7 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
-    public sealed class UpdateLobbyModificationResult : Data
+    public sealed class UpdateLobbyModificationResult : CallResult
     {
         public UpdateLobbyModificationResult(GDictionary raw) : base(raw) { }
         public LobbyModification? LobbyModification => GetHandle("lobby_modification", o => new LobbyModification(o));
@@ -872,13 +872,13 @@ public static partial class Lobby
         /// Raised for each <c>lobby_interface_rtc_room_connection_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed">EOS_Lobby_AddNotifyRTCRoomConnectionChanged</see>.
         /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyRtcRoomConnectionChanged"/>.</para>
         /// </summary>
-        public static event Action<RTCRoomConnectionChangedInfo> RTCRoomConnectionChanged { add => Signals.Add("lobby_interface_rtc_room_connection_changed", value, d => new RTCRoomConnectionChangedInfo(d)); remove => Signals.Remove("lobby_interface_rtc_room_connection_changed", value); }
+        public static event Action<RtcRoomConnectionChangedInfo> RtcRoomConnectionChanged { add => Signals.Add("lobby_interface_rtc_room_connection_changed", value, d => new RtcRoomConnectionChangedInfo(d)); remove => Signals.Remove("lobby_interface_rtc_room_connection_changed", value); }
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed">EOS_Lobby_AddNotifyRTCRoomConnectionChanged</see>.
-        /// <para>Raises <see cref="RTCRoomConnectionChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyRtcRoomConnectionChanged"/>.</para>
+        /// <para>Raises <see cref="RtcRoomConnectionChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyRtcRoomConnectionChanged"/>.</para>
         /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_rtc_room_connection_changed"</c>, to <see cref="RemoveNotifyRtcRoomConnectionChanged"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
         /// </summary>
-        public static long AddNotifyRtcRoomConnectionChanged(AddNotifyRTCRoomConnectionChangedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_rtc_room_connection_changed", (options ?? new AddNotifyRTCRoomConnectionChangedOptions()).Native).AsInt64();
+        public static long AddNotifyRtcRoomConnectionChanged(AddNotifyRtcRoomConnectionChangedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_rtc_room_connection_changed", (options ?? new AddNotifyRtcRoomConnectionChangedOptions()).Native).AsInt64();
         /// <summary>
         /// Raised for each <c>lobby_interface_send_lobby_native_invite_requested</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested">EOS_Lobby_AddNotifySendLobbyNativeInviteRequested</see>.
         /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifySendLobbyNativeInviteRequested"/>.</para>
@@ -933,7 +933,7 @@ public static partial class Lobby
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-rtc-room-name">EOS_Lobby_GetRTCRoomName</see>.
         /// </summary>
-        public static GetRtcRoomNameResult GetRtcRoomName(GetRTCRoomNameOptions options) => new GetRtcRoomNameResult(Native.CallStatic("Lobby", "LobbyInterface", "get_rtc_room_name", options.Native).AsGodotDictionary());
+        public static GetRtcRoomNameResult GetRtcRoomName(GetRtcRoomNameOptions options) => new GetRtcRoomNameResult(Native.CallStatic("Lobby", "LobbyInterface", "get_rtc_room_name", options.Native).AsGodotDictionary());
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-hard-mute-member">EOS_Lobby_HardMuteMember</see>.
         /// </summary>
@@ -941,7 +941,7 @@ public static partial class Lobby
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-is-rtc-room-connected">EOS_Lobby_IsRTCRoomConnected</see>.
         /// </summary>
-        public static IsRtcRoomConnectedResult IsRtcRoomConnected(IsRTCRoomConnectedOptions options) => new IsRtcRoomConnectedResult(Native.CallStatic("Lobby", "LobbyInterface", "is_rtc_room_connected", options.Native).AsGodotDictionary());
+        public static IsRtcRoomConnectedResult IsRtcRoomConnected(IsRtcRoomConnectedOptions options) => new IsRtcRoomConnectedResult(Native.CallStatic("Lobby", "LobbyInterface", "is_rtc_room_connected", options.Native).AsGodotDictionary());
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby">EOS_Lobby_JoinLobby</see>.
         /// </summary>
@@ -953,7 +953,7 @@ public static partial class Lobby
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-rtc-room">EOS_Lobby_JoinRTCRoom</see>.
         /// </summary>
-        public static Request<JoinRtcRoomResult> JoinRtcRoom(JoinRTCRoomOptions options) => new Request<JoinRtcRoomResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_rtc_room", options.Native), d => new JoinRtcRoomResult(d));
+        public static Request<JoinRtcRoomResult> JoinRtcRoom(JoinRtcRoomOptions options) => new Request<JoinRtcRoomResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_rtc_room", options.Native), d => new JoinRtcRoomResult(d));
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-kick-member">EOS_Lobby_KickMember</see>.
         /// </summary>
@@ -965,7 +965,7 @@ public static partial class Lobby
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-rtc-room">EOS_Lobby_LeaveRTCRoom</see>.
         /// </summary>
-        public static Request<LeaveRtcRoomResult> LeaveRtcRoom(LeaveRTCRoomOptions options) => new Request<LeaveRtcRoomResult>(Native.CallStatic("Lobby", "LobbyInterface", "leave_rtc_room", options.Native), d => new LeaveRtcRoomResult(d));
+        public static Request<LeaveRtcRoomResult> LeaveRtcRoom(LeaveRtcRoomOptions options) => new Request<LeaveRtcRoomResult>(Native.CallStatic("Lobby", "LobbyInterface", "leave_rtc_room", options.Native), d => new LeaveRtcRoomResult(d));
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-parse-connect-string">EOS_Lobby_ParseConnectString</see>.
         /// </summary>
@@ -1066,7 +1066,7 @@ public static partial class Lobby
         public long AttrIndex { get => GetLong("attr_index"); set => Set("attr_index", value); }
     }
 
-    public sealed class LobbyDetailsCopyAttributeByIndexResult : Data
+    public sealed class LobbyDetailsCopyAttributeByIndexResult : CallResult
     {
         public LobbyDetailsCopyAttributeByIndexResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
@@ -1082,7 +1082,7 @@ public static partial class Lobby
         public string AttrKey { get => GetString("attr_key"); set => Set("attr_key", value); }
     }
 
-    public sealed class LobbyDetailsCopyAttributeByKeyResult : Data
+    public sealed class LobbyDetailsCopyAttributeByKeyResult : CallResult
     {
         public LobbyDetailsCopyAttributeByKeyResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
@@ -1097,7 +1097,7 @@ public static partial class Lobby
         internal LobbyDetailsCopyInfoOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class LobbyDetailsCopyInfoResult : Data
+    public sealed class LobbyDetailsCopyInfoResult : CallResult
     {
         public LobbyDetailsCopyInfoResult(GDictionary raw) : base(raw) { }
         public LobbyDetailsInfo? LobbyDetailsInfo => GetStruct("lobby_details_info", d => new LobbyDetailsInfo(d));
@@ -1114,7 +1114,7 @@ public static partial class Lobby
         public long AttrIndex { get => GetLong("attr_index"); set => Set("attr_index", value); }
     }
 
-    public sealed class LobbyDetailsCopyMemberAttributeByIndexResult : Data
+    public sealed class LobbyDetailsCopyMemberAttributeByIndexResult : CallResult
     {
         public LobbyDetailsCopyMemberAttributeByIndexResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
@@ -1131,7 +1131,7 @@ public static partial class Lobby
         public string AttrKey { get => GetString("attr_key"); set => Set("attr_key", value); }
     }
 
-    public sealed class LobbyDetailsCopyMemberAttributeByKeyResult : Data
+    public sealed class LobbyDetailsCopyMemberAttributeByKeyResult : CallResult
     {
         public LobbyDetailsCopyMemberAttributeByKeyResult(GDictionary raw) : base(raw) { }
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
@@ -1147,7 +1147,7 @@ public static partial class Lobby
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class LobbyDetailsCopyMemberInfoResult : Data
+    public sealed class LobbyDetailsCopyMemberInfoResult : CallResult
     {
         public LobbyDetailsCopyMemberInfoResult(GDictionary raw) : base(raw) { }
         public LobbyDetailsMemberInfo? LobbyDetailsMemberInfo => GetStruct("lobby_details_member_info", d => new LobbyDetailsMemberInfo(d));
@@ -1432,7 +1432,7 @@ public static partial class Lobby
         public long LobbyIndex { get => GetLong("lobby_index"); set => Set("lobby_index", value); }
     }
 
-    public sealed class LobbySearchCopySearchResultByIndexResult : Data
+    public sealed class LobbySearchCopySearchResultByIndexResult : CallResult
     {
         public LobbySearchCopySearchResultByIndexResult(GDictionary raw) : base(raw) { }
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
@@ -1451,7 +1451,7 @@ public static partial class Lobby
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class LobbySearchFindResult : Data
+    public sealed class LobbySearchFindResult : CallResult
     {
         public LobbySearchFindResult(GDictionary raw) : base(raw) { }
     }
@@ -1528,7 +1528,7 @@ public static partial class Lobby
         /// <summary>
         /// Calls <see cref="GetSearchResultCount"/>, then <see cref="CopySearchResultByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index">EOS_LobbySearch_CopySearchResultByIndex</see>.
         /// </summary>
-        public LobbyDetails[] CopyAllSearchResults(LobbySearchCopyAllSearchResultsOptions? options = null) => Call("copy_all_search_results", (options ?? new LobbySearchCopyAllSearchResultsOptions()).Native).AsGodotArray().Select(v => new LobbyDetails(v.AsGodotObject())).ToArray();
+        public LobbyDetails[] CopyAllSearchResults(LobbySearchCopyAllSearchResultsOptions? options = null) => EOSG.Native.Handles(Call("copy_all_search_results", (options ?? new LobbySearchCopyAllSearchResultsOptions()).Native), o => new LobbyDetails(o));
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index">EOS_LobbySearch_CopySearchResultByIndex</see>.
         /// </summary>

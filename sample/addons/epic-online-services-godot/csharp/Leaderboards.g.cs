@@ -17,7 +17,7 @@ public static partial class Leaderboards
         Latest = 3,
     }
 
-    public const long LEADERBOARD_TIME_UNDEFINED = -1;
+    public const long LeaderboardTimeUndefined = -1;
 
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-definition">EOS_Leaderboards_Definition</see>.
@@ -92,7 +92,7 @@ public static partial class Leaderboards
         public long LeaderboardIndex { get => GetLong("leaderboard_index"); set => Set("leaderboard_index", value); }
     }
 
-    public sealed class CopyLeaderboardDefinitionByIndexResult : Data
+    public sealed class CopyLeaderboardDefinitionByIndexResult : CallResult
     {
         public CopyLeaderboardDefinitionByIndexResult(GDictionary raw) : base(raw) { }
         public Definition? LeaderboardDefinition => GetStruct("leaderboard_definition", d => new Definition(d));
@@ -108,7 +108,7 @@ public static partial class Leaderboards
         public string LeaderboardId { get => GetString("leaderboard_id"); set => Set("leaderboard_id", value); }
     }
 
-    public sealed class CopyLeaderboardDefinitionByLeaderboardIdResult : Data
+    public sealed class CopyLeaderboardDefinitionByLeaderboardIdResult : CallResult
     {
         public CopyLeaderboardDefinitionByLeaderboardIdResult(GDictionary raw) : base(raw) { }
         public Definition? LeaderboardDefinition => GetStruct("leaderboard_definition", d => new Definition(d));
@@ -124,7 +124,7 @@ public static partial class Leaderboards
         public long LeaderboardRecordIndex { get => GetLong("leaderboard_record_index"); set => Set("leaderboard_record_index", value); }
     }
 
-    public sealed class CopyLeaderboardRecordByIndexResult : Data
+    public sealed class CopyLeaderboardRecordByIndexResult : CallResult
     {
         public CopyLeaderboardRecordByIndexResult(GDictionary raw) : base(raw) { }
         public LeaderboardRecord? LeaderboardRecord => GetStruct("leaderboard_record", d => new LeaderboardRecord(d));
@@ -143,7 +143,7 @@ public static partial class Leaderboards
         public string UserId { get => GetString("user_id"); set => Set("user_id", value); }
     }
 
-    public sealed class CopyLeaderboardRecordByUserIdResult : Data
+    public sealed class CopyLeaderboardRecordByUserIdResult : CallResult
     {
         public CopyLeaderboardRecordByUserIdResult(GDictionary raw) : base(raw) { }
         public LeaderboardRecord? LeaderboardRecord => GetStruct("leaderboard_record", d => new LeaderboardRecord(d));
@@ -160,7 +160,7 @@ public static partial class Leaderboards
         public string StatName { get => GetString("stat_name"); set => Set("stat_name", value); }
     }
 
-    public sealed class CopyLeaderboardUserScoreByIndexResult : Data
+    public sealed class CopyLeaderboardUserScoreByIndexResult : CallResult
     {
         public CopyLeaderboardUserScoreByIndexResult(GDictionary raw) : base(raw) { }
         public LeaderboardUserScore? LeaderboardUserScore => GetStruct("leaderboard_user_score", d => new LeaderboardUserScore(d));
@@ -180,7 +180,7 @@ public static partial class Leaderboards
         public string StatName { get => GetString("stat_name"); set => Set("stat_name", value); }
     }
 
-    public sealed class CopyLeaderboardUserScoreByUserIdResult : Data
+    public sealed class CopyLeaderboardUserScoreByUserIdResult : CallResult
     {
         public CopyLeaderboardUserScoreByUserIdResult(GDictionary raw) : base(raw) { }
         public LeaderboardUserScore? LeaderboardUserScore => GetStruct("leaderboard_user_score", d => new LeaderboardUserScore(d));
@@ -229,7 +229,7 @@ public static partial class Leaderboards
         public long EndTime { get => GetLong("end_time"); set => Set("end_time", value); }
     }
 
-    public sealed class QueryLeaderboardDefinitionsResult : Data
+    public sealed class QueryLeaderboardDefinitionsResult : CallResult
     {
         public QueryLeaderboardDefinitionsResult(GDictionary raw) : base(raw) { }
     }
@@ -248,7 +248,7 @@ public static partial class Leaderboards
         public string LeaderboardId { get => GetString("leaderboard_id"); set => Set("leaderboard_id", value); }
     }
 
-    public sealed class QueryLeaderboardRanksResult : Data
+    public sealed class QueryLeaderboardRanksResult : CallResult
     {
         public QueryLeaderboardRanksResult(GDictionary raw) : base(raw) { }
         public string LeaderboardId => GetString("leaderboard_id");
@@ -271,7 +271,7 @@ public static partial class Leaderboards
         public GDictionary[] StatInfo { get => GetDictionaries("stat_info"); set => Set("stat_info", value); }
     }
 
-    public sealed class QueryLeaderboardUserScoresResult : Data
+    public sealed class QueryLeaderboardUserScoresResult : CallResult
     {
         public QueryLeaderboardUserScoresResult(GDictionary raw) : base(raw) { }
     }

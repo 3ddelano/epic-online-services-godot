@@ -57,7 +57,7 @@ public static partial class Sanctions
         public long SanctionIndex { get => GetLong("sanction_index"); set => Set("sanction_index", value); }
     }
 
-    public sealed class CopyPlayerSanctionByIndexResult : Data
+    public sealed class CopyPlayerSanctionByIndexResult : CallResult
     {
         public CopyPlayerSanctionByIndexResult(GDictionary raw) : base(raw) { }
         public PlayerSanction? Sanction => GetStruct("sanction", d => new PlayerSanction(d));
@@ -78,7 +78,7 @@ public static partial class Sanctions
         public string ReferenceId { get => GetString("reference_id"); set => Set("reference_id", value); }
     }
 
-    public sealed class CreatePlayerSanctionAppealResult : Data
+    public sealed class CreatePlayerSanctionAppealResult : CallResult
     {
         public CreatePlayerSanctionAppealResult(GDictionary raw) : base(raw) { }
         public string ReferenceId => GetString("reference_id");
@@ -114,7 +114,7 @@ public static partial class Sanctions
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class QueryActivePlayerSanctionsResult : Data
+    public sealed class QueryActivePlayerSanctionsResult : CallResult
     {
         public QueryActivePlayerSanctionsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

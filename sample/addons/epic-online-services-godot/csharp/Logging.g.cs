@@ -38,11 +38,11 @@ public static partial class Logging
         Reports = 25,
         Sanctions = 26,
         ProgressionSnapshots = 27,
-        KWS = 28,
-        RTC = 29,
-        RTCAdmin = 30,
+        Kws = 28,
+        Rtc = 29,
+        RtcAdmin = 30,
         CustomInvites = 31,
-        HTTP = 41,
+        Http = 41,
         AllCategories = 2147483647,
     }
 

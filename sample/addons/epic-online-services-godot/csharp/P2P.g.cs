@@ -30,7 +30,7 @@ public static partial class P2P
         Reconnection = 1,
     }
 
-    public enum NATType : long
+    public enum NatType : long
     {
         Unknown = 0,
         Open = 1,
@@ -95,16 +95,16 @@ public static partial class P2P
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-nat-type-options">EOS_P2P_GetNATTypeOptions</see>.
     /// </summary>
-    public sealed class GetNATTypeOptions : Options
+    public sealed class GetNatTypeOptions : Options
     {
-        public GetNATTypeOptions() : base("P2P", "GetNATTypeOptions") { }
-        internal GetNATTypeOptions(GodotObject native) : base(native) { }
+        public GetNatTypeOptions() : base("P2P", "GetNATTypeOptions") { }
+        internal GetNatTypeOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class GetNatTypeResult : Data
+    public sealed class GetNatTypeResult : CallResult
     {
         public GetNatTypeResult(GDictionary raw) : base(raw) { }
-        public P2P.NATType NatType => GetEnum<P2P.NATType>("nat_type");
+        public P2P.NatType NatType => GetEnum<P2P.NatType>("nat_type");
     }
 
     /// <summary>
@@ -116,7 +116,7 @@ public static partial class P2P
         internal GetPacketQueueInfoOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class GetPacketQueueInfoResult : Data
+    public sealed class GetPacketQueueInfoResult : CallResult
     {
         public GetPacketQueueInfoResult(GDictionary raw) : base(raw) { }
         public PacketQueueInfo? PacketQueueInfo => GetStruct("packet_queue_info", d => new PacketQueueInfo(d));
@@ -131,7 +131,7 @@ public static partial class P2P
         internal GetPortRangeOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class GetPortRangeResult : Data
+    public sealed class GetPortRangeResult : CallResult
     {
         public GetPortRangeResult(GDictionary raw) : base(raw) { }
         public long Port => GetLong("port");
@@ -147,7 +147,7 @@ public static partial class P2P
         internal GetRelayControlOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class GetRelayControlResult : Data
+    public sealed class GetRelayControlResult : CallResult
     {
         public GetRelayControlResult(GDictionary raw) : base(raw) { }
         public P2P.RelayControl RelayControl => GetEnum<P2P.RelayControl>("relay_control");
@@ -156,16 +156,16 @@ public static partial class P2P
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-query-nat-type-options">EOS_P2P_QueryNATTypeOptions</see>.
     /// </summary>
-    public sealed class QueryNATTypeOptions : Options
+    public sealed class QueryNatTypeOptions : Options
     {
-        public QueryNATTypeOptions() : base("P2P", "QueryNATTypeOptions") { }
-        internal QueryNATTypeOptions(GodotObject native) : base(native) { }
+        public QueryNatTypeOptions() : base("P2P", "QueryNATTypeOptions") { }
+        internal QueryNatTypeOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class QueryNatTypeResult : Data
+    public sealed class QueryNatTypeResult : CallResult
     {
         public QueryNatTypeResult(GDictionary raw) : base(raw) { }
-        public P2P.NATType NatType => GetEnum<P2P.NATType>("nat_type");
+        public P2P.NatType NatType => GetEnum<P2P.NatType>("nat_type");
     }
 
     /// <summary>
@@ -216,7 +216,7 @@ public static partial class P2P
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-nat-type">EOS_P2P_GetNATType</see>.
         /// </summary>
-        public static GetNatTypeResult GetNatType(GetNATTypeOptions? options = null) => new GetNatTypeResult(Native.CallStatic("P2P", "P2PInterface", "get_nat_type", (options ?? new GetNATTypeOptions()).Native).AsGodotDictionary());
+        public static GetNatTypeResult GetNatType(GetNatTypeOptions? options = null) => new GetNatTypeResult(Native.CallStatic("P2P", "P2PInterface", "get_nat_type", (options ?? new GetNatTypeOptions()).Native).AsGodotDictionary());
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-packet-queue-info">EOS_P2P_GetPacketQueueInfo</see>.
         /// </summary>
@@ -232,7 +232,7 @@ public static partial class P2P
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-query-nat-type">EOS_P2P_QueryNATType</see>.
         /// </summary>
-        public static Request<QueryNatTypeResult> QueryNatType(QueryNATTypeOptions? options = null) => new Request<QueryNatTypeResult>(Native.CallStatic("P2P", "P2PInterface", "query_nat_type", (options ?? new QueryNATTypeOptions()).Native), d => new QueryNatTypeResult(d));
+        public static Request<QueryNatTypeResult> QueryNatType(QueryNatTypeOptions? options = null) => new Request<QueryNatTypeResult>(Native.CallStatic("P2P", "P2PInterface", "query_nat_type", (options ?? new QueryNatTypeOptions()).Native), d => new QueryNatTypeResult(d));
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-remove-notify-incoming-packet-queue-full">EOS_P2P_RemoveNotifyIncomingPacketQueueFull</see>.
         /// </summary>

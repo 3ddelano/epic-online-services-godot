@@ -33,7 +33,7 @@ public static partial class ProgressionSnapshot
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class BeginSnapshotResult : Data
+    public sealed class BeginSnapshotResult : CallResult
     {
         public BeginSnapshotResult(GDictionary raw) : base(raw) { }
         public long SnapshotId => GetLong("snapshot_id");
@@ -52,7 +52,7 @@ public static partial class ProgressionSnapshot
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class DeleteSnapshotResult : Data
+    public sealed class DeleteSnapshotResult : CallResult
     {
         public DeleteSnapshotResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -78,7 +78,7 @@ public static partial class ProgressionSnapshot
         public long SnapshotId { get => GetLong("snapshot_id"); set => Set("snapshot_id", value); }
     }
 
-    public sealed class SubmitSnapshotResult : Data
+    public sealed class SubmitSnapshotResult : CallResult
     {
         public SubmitSnapshotResult(GDictionary raw) : base(raw) { }
         public long SnapshotId => GetLong("snapshot_id");

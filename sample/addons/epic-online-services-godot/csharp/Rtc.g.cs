@@ -6,9 +6,9 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
-public static partial class RTC
+public static partial class Rtc
 {
-    public enum RTCParticipantStatus : long
+    public enum RtcParticipantStatus : long
     {
         Joined = 0,
         Left = 1,
@@ -50,7 +50,7 @@ public static partial class RTC
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
         public string ParticipantId => GetString("participant_id");
-        public RTC.RTCParticipantStatus ParticipantStatus => GetEnum<RTC.RTCParticipantStatus>("participant_status");
+        public Rtc.RtcParticipantStatus ParticipantStatus => GetEnum<Rtc.RtcParticipantStatus>("participant_status");
         public bool ParticipantInBlocklist => GetBool("participant_in_blocklist");
         public GDictionary[] ParticipantMetadata => GetDictionaries("participant_metadata");
     }
@@ -127,7 +127,7 @@ public static partial class RTC
         public bool Blocked { get => GetBool("blocked"); set => Set("blocked", value); }
     }
 
-    public sealed class BlockParticipantResult : Data
+    public sealed class BlockParticipantResult : CallResult
     {
         public BlockParticipantResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -152,14 +152,14 @@ public static partial class RTC
         public string ParticipantToken { get => GetString("participant_token"); set => Set("participant_token", value); }
         public string ParticipantId { get => GetString("participant_id"); set => Set("participant_id", value); }
         /// <summary>
-        /// Bitwise OR of <see cref="RTC.JoinRoomFlags"/>
+        /// Bitwise OR of <see cref="Rtc.JoinRoomFlags"/>
         /// </summary>
         public long Flags { get => GetLong("flags"); set => Set("flags", value); }
         public bool ManualAudioInputEnabled { get => GetBool("manual_audio_input_enabled"); set => Set("manual_audio_input_enabled", value); }
         public bool ManualAudioOutputEnabled { get => GetBool("manual_audio_output_enabled"); set => Set("manual_audio_output_enabled", value); }
     }
 
-    public sealed class JoinRoomResult : Data
+    public sealed class JoinRoomResult : CallResult
     {
         public JoinRoomResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -181,7 +181,7 @@ public static partial class RTC
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
 
-    public sealed class LeaveRoomResult : Data
+    public sealed class LeaveRoomResult : CallResult
     {
         public LeaveRoomResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -215,7 +215,7 @@ public static partial class RTC
         public string SettingValue { get => GetString("setting_value"); set => Set("setting_value", value); }
     }
 
-    public static partial class RTCInterface
+    public static partial class RtcInterface
     {
         /// <summary>
         /// Raised for each <c>rtc_interface_disconnected</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected">EOS_RTC_AddNotifyDisconnected</see>.

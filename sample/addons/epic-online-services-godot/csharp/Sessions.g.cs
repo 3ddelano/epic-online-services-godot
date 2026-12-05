@@ -34,10 +34,10 @@ public static partial class Sessions
         Advertise = 1,
     }
 
-    public const string SEARCH_BUCKET_ID = "bucket";
-    public const string SEARCH_EMPTY_SERVERS_ONLY = "emptyonly";
-    public const string SEARCH_NONEMPTY_SERVERS_ONLY = "nonemptyonly";
-    public const string SEARCH_MINSLOTSAVAILABLE = "minslotsavailable";
+    public const string SearchBucketId = "bucket";
+    public const string SearchEmptyServersOnly = "emptyonly";
+    public const string SearchNonemptyServersOnly = "nonemptyonly";
+    public const string SearchMinslotsavailable = "minslotsavailable";
 
     /// <summary>
     /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-info">EOS_ActiveSession_Info</see>.
@@ -214,7 +214,7 @@ public static partial class Sessions
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
     }
 
-    public sealed class CopyActiveSessionHandleResult : Data
+    public sealed class CopyActiveSessionHandleResult : CallResult
     {
         public CopyActiveSessionHandleResult(GDictionary raw) : base(raw) { }
         public ActiveSession? ActiveSession => GetHandle("active_session", o => new ActiveSession(o));
@@ -230,7 +230,7 @@ public static partial class Sessions
         public string InviteId { get => GetString("invite_id"); set => Set("invite_id", value); }
     }
 
-    public sealed class CopySessionHandleByInviteIdResult : Data
+    public sealed class CopySessionHandleByInviteIdResult : CallResult
     {
         public CopySessionHandleByInviteIdResult(GDictionary raw) : base(raw) { }
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
@@ -246,7 +246,7 @@ public static partial class Sessions
         public long UiEventId { get => GetLong("ui_event_id"); set => Set("ui_event_id", value); }
     }
 
-    public sealed class CopySessionHandleByUiEventIdResult : Data
+    public sealed class CopySessionHandleByUiEventIdResult : CallResult
     {
         public CopySessionHandleByUiEventIdResult(GDictionary raw) : base(raw) { }
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
@@ -265,7 +265,7 @@ public static partial class Sessions
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class CopySessionHandleForPresenceResult : Data
+    public sealed class CopySessionHandleForPresenceResult : CallResult
     {
         public CopySessionHandleForPresenceResult(GDictionary raw) : base(raw) { }
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
@@ -291,7 +291,7 @@ public static partial class Sessions
         public long[] AllowedPlatformIds { get => GetLongs("allowed_platform_ids"); set => Set("allowed_platform_ids", value); }
     }
 
-    public sealed class CreateSessionModificationResult : Data
+    public sealed class CreateSessionModificationResult : CallResult
     {
         public CreateSessionModificationResult(GDictionary raw) : base(raw) { }
         public SessionModification? SessionModification => GetHandle("session_modification", o => new SessionModification(o));
@@ -307,7 +307,7 @@ public static partial class Sessions
         public long MaxSearchResults { get => GetLong("max_search_results"); set => Set("max_search_results", value); }
     }
 
-    public sealed class CreateSessionSearchResult : Data
+    public sealed class CreateSessionSearchResult : CallResult
     {
         public CreateSessionSearchResult(GDictionary raw) : base(raw) { }
         public SessionSearch? SessionSearch => GetHandle("session_search", o => new SessionSearch(o));
@@ -323,7 +323,7 @@ public static partial class Sessions
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
     }
 
-    public sealed class DestroySessionResult : Data
+    public sealed class DestroySessionResult : CallResult
     {
         public DestroySessionResult(GDictionary raw) : base(raw) { }
     }
@@ -348,7 +348,7 @@ public static partial class Sessions
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
     }
 
-    public sealed class EndSessionResult : Data
+    public sealed class EndSessionResult : CallResult
     {
         public EndSessionResult(GDictionary raw) : base(raw) { }
     }
@@ -393,7 +393,7 @@ public static partial class Sessions
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
 
-    public sealed class GetInviteIdByIndexResult : Data
+    public sealed class GetInviteIdByIndexResult : CallResult
     {
         public GetInviteIdByIndexResult(GDictionary raw) : base(raw) { }
         public string InviteId => GetString("invite_id");
@@ -429,7 +429,7 @@ public static partial class Sessions
         public bool PresenceEnabled { get => GetBool("presence_enabled"); set => Set("presence_enabled", value); }
     }
 
-    public sealed class JoinSessionResult : Data
+    public sealed class JoinSessionResult : CallResult
     {
         public JoinSessionResult(GDictionary raw) : base(raw) { }
     }
@@ -447,7 +447,7 @@ public static partial class Sessions
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class QueryInvitesResult : Data
+    public sealed class QueryInvitesResult : CallResult
     {
         public QueryInvitesResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -464,7 +464,7 @@ public static partial class Sessions
         public string[] PlayersToRegister { get => GetStrings("players_to_register"); set => Set("players_to_register", value); }
     }
 
-    public sealed class RegisterPlayersResult : Data
+    public sealed class RegisterPlayersResult : CallResult
     {
         public RegisterPlayersResult(GDictionary raw) : base(raw) { }
         public string[] RegisteredPlayers => GetStrings("registered_players");
@@ -485,7 +485,7 @@ public static partial class Sessions
         public string InviteId { get => GetString("invite_id"); set => Set("invite_id", value); }
     }
 
-    public sealed class RejectInviteResult : Data
+    public sealed class RejectInviteResult : CallResult
     {
         public RejectInviteResult(GDictionary raw) : base(raw) { }
     }
@@ -505,7 +505,7 @@ public static partial class Sessions
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class SendInviteResult : Data
+    public sealed class SendInviteResult : CallResult
     {
         public SendInviteResult(GDictionary raw) : base(raw) { }
     }
@@ -520,7 +520,7 @@ public static partial class Sessions
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
     }
 
-    public sealed class StartSessionResult : Data
+    public sealed class StartSessionResult : CallResult
     {
         public StartSessionResult(GDictionary raw) : base(raw) { }
     }
@@ -536,7 +536,7 @@ public static partial class Sessions
         public string[] PlayersToUnregister { get => GetStrings("players_to_unregister"); set => Set("players_to_unregister", value); }
     }
 
-    public sealed class UnregisterPlayersResult : Data
+    public sealed class UnregisterPlayersResult : CallResult
     {
         public UnregisterPlayersResult(GDictionary raw) : base(raw) { }
         public string[] UnregisteredPlayers => GetStrings("unregistered_players");
@@ -552,7 +552,7 @@ public static partial class Sessions
         public SessionModification? SessionModification { get => GetHandle("session_modification", o => new SessionModification(o)); set => SetHandle("session_modification", value); }
     }
 
-    public sealed class UpdateSessionResult : Data
+    public sealed class UpdateSessionResult : CallResult
     {
         public UpdateSessionResult(GDictionary raw) : base(raw) { }
         public string SessionName => GetString("session_name");
@@ -569,7 +569,7 @@ public static partial class Sessions
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
     }
 
-    public sealed class UpdateSessionModificationResult : Data
+    public sealed class UpdateSessionModificationResult : CallResult
     {
         public UpdateSessionModificationResult(GDictionary raw) : base(raw) { }
         public SessionModification? SessionModification => GetHandle("session_modification", o => new SessionModification(o));
@@ -766,7 +766,7 @@ public static partial class Sessions
         internal ActiveSessionCopyInfoOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class ActiveSessionCopyInfoResult : Data
+    public sealed class ActiveSessionCopyInfoResult : CallResult
     {
         public ActiveSessionCopyInfoResult(GDictionary raw) : base(raw) { }
         public ActiveSessionInfo? ActiveSessionInfo => GetStruct("active_session_info", d => new ActiveSessionInfo(d));
@@ -842,7 +842,7 @@ public static partial class Sessions
         internal SessionDetailsCopyInfoOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class SessionDetailsCopyInfoResult : Data
+    public sealed class SessionDetailsCopyInfoResult : CallResult
     {
         public SessionDetailsCopyInfoResult(GDictionary raw) : base(raw) { }
         public SessionDetailsInfo? SessionInfo => GetStruct("session_info", d => new SessionDetailsInfo(d));
@@ -858,7 +858,7 @@ public static partial class Sessions
         public long AttrIndex { get => GetLong("attr_index"); set => Set("attr_index", value); }
     }
 
-    public sealed class SessionDetailsCopySessionAttributeByIndexResult : Data
+    public sealed class SessionDetailsCopySessionAttributeByIndexResult : CallResult
     {
         public SessionDetailsCopySessionAttributeByIndexResult(GDictionary raw) : base(raw) { }
         public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
@@ -874,7 +874,7 @@ public static partial class Sessions
         public string AttrKey { get => GetString("attr_key"); set => Set("attr_key", value); }
     }
 
-    public sealed class SessionDetailsCopySessionAttributeByKeyResult : Data
+    public sealed class SessionDetailsCopySessionAttributeByKeyResult : CallResult
     {
         public SessionDetailsCopySessionAttributeByKeyResult(GDictionary raw) : base(raw) { }
         public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
@@ -1073,7 +1073,7 @@ public static partial class Sessions
         public long SessionIndex { get => GetLong("session_index"); set => Set("session_index", value); }
     }
 
-    public sealed class SessionSearchCopySearchResultByIndexResult : Data
+    public sealed class SessionSearchCopySearchResultByIndexResult : CallResult
     {
         public SessionSearchCopySearchResultByIndexResult(GDictionary raw) : base(raw) { }
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
@@ -1092,7 +1092,7 @@ public static partial class Sessions
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class SessionSearchFindResult : Data
+    public sealed class SessionSearchFindResult : CallResult
     {
         public SessionSearchFindResult(GDictionary raw) : base(raw) { }
     }
@@ -1169,7 +1169,7 @@ public static partial class Sessions
         /// <summary>
         /// Calls <see cref="GetSearchResultCount"/>, then <see cref="CopySearchResultByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-copy-search-result-by-index">EOS_SessionSearch_CopySearchResultByIndex</see>.
         /// </summary>
-        public SessionDetails[] CopyAllSearchResults(SessionSearchCopyAllSearchResultsOptions? options = null) => Call("copy_all_search_results", (options ?? new SessionSearchCopyAllSearchResultsOptions()).Native).AsGodotArray().Select(v => new SessionDetails(v.AsGodotObject())).ToArray();
+        public SessionDetails[] CopyAllSearchResults(SessionSearchCopyAllSearchResultsOptions? options = null) => EOSG.Native.Handles(Call("copy_all_search_results", (options ?? new SessionSearchCopyAllSearchResultsOptions()).Native), o => new SessionDetails(o));
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-copy-search-result-by-index">EOS_SessionSearch_CopySearchResultByIndex</see>.
         /// </summary>

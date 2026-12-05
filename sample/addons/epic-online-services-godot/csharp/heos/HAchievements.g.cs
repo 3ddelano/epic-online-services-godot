@@ -18,9 +18,14 @@ public static partial class HAchievements
     public static Godot.Node Node => Heos.Autoload("HAchievements");
 
     /// <summary>
+    /// Handles <see cref="Unlocked"/>.
+    /// </summary>
+    public delegate void UnlockedEventHandler(string achievementId, long unlockTime);
+
+    /// <summary>
     /// Emitted once when the local player unlocks the achievement <c>achievement_id</c>, also when a stat unlocked it. <c>unlock_time</c> is a Unix timestamp.<br/> EOS sends the unlock over a connection it opens about a second after login, and sends nothing for an unlock in that time. An unlock by <see cref="UnlockAchievementAsync"/> or <see cref="UnlockAchievementsAsync"/> still emits it, when the call succeeds; an unlock by a stat in that time is seen with <see cref="GetPlayerAchievementsAsync"/>
     /// </summary>
-    public static event Action<string, long> Unlocked { add => Signals.Connect(Node, "unlocked", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsInt64()); })); remove => Signals.Disconnect(Node, "unlocked", value); }
+    public static event UnlockedEventHandler Unlocked { add => Signals.Connect(Node, "unlocked", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsInt64()); })); remove => Signals.Disconnect(Node, "unlocked", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on HAchievements that talked to EOS: <c>EOS.Result.Success</c> when it worked

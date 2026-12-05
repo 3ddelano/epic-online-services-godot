@@ -8,7 +8,7 @@ Enums used by several interfaces, generated from `scripts/gen/enums.toml`. SDK e
 
 ## Top level
 
-GDScript: `EOS.<Enum>`. C#: `EOSG.<Enum>`.
+GDScript: `EOS.<Enum>`. C#: `EOSG.<Enum>`, with acronyms of three or more letters written as words in C# (`RTCAllocationFailed` is `RtcAllocationFailed`).
 
 ### Result
 

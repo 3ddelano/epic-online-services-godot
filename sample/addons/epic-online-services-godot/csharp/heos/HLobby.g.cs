@@ -35,9 +35,14 @@ public sealed partial class HLobby : HObject
     public event Action LobbyUpdated { add => Signals.Connect(Native, "lobby_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "lobby_updated", value); }
 
     /// <summary>
+    /// Handles <see cref="Left"/>.
+    /// </summary>
+    public delegate void LeftEventHandler(LeaveReason reason);
+
+    /// <summary>
     /// Emitted once when the local user stops being in the lobby, with the <see cref="LeaveReason"/>: after <see cref="LeaveAsync"/> or <see cref="DestroyAsync"/>, when the owner kicks them, the lobby is closed, the connection to it is lost, or the local user logs out. <see cref="LobbyId"/> is already empty when it is emitted
     /// </summary>
-    public event Action<LeaveReason> Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
+    public event LeftEventHandler Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
 
     /// <summary>
     /// Emitted when another member is promoted to the lobby owner. Use get_owner to get the new owner
@@ -45,9 +50,14 @@ public sealed partial class HLobby : HObject
     public event Action LobbyOwnerChanged { add => Signals.Connect(Native, "lobby_owner_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "lobby_owner_changed", value); }
 
     /// <summary>
+    /// Handles <see cref="RtcDataReceived"/>.
+    /// </summary>
+    public delegate void RtcDataReceivedEventHandler(byte[] data, string participantId);
+
+    /// <summary>
     /// Emitted when the current user in the lobby receives data through the RTC data channel.<br/> <c>data</c> is the raw bytes sent with <see cref="RtcSendDataRaw"/> (use <c>@GlobalScope.bytes_to_var()</c> for <see cref="RtcSendData"/>), and <c>participant_id</c> is the product user id of the member who sent it.
     /// </summary>
-    public event Action<byte[], string> RtcDataReceived { add => Signals.Connect(Native, "rtc_data_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsByteArray(), a1.AsString()); })); remove => Signals.Disconnect(Native, "rtc_data_received", value); }
+    public event RtcDataReceivedEventHandler RtcDataReceived { add => Signals.Connect(Native, "rtc_data_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsByteArray(), a1.AsString()); })); remove => Signals.Disconnect(Native, "rtc_data_received", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on this lobby that talked to EOS: <c>EOS.Result.Success</c> when it worked

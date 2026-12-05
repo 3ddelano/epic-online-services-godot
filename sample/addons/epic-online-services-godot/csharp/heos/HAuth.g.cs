@@ -39,9 +39,14 @@ public static partial class HAuth
     public static event Action LoggedOut { add => Signals.Connect(Node, "logged_out", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out", value); }
 
     /// <summary>
+    /// Handles <see cref="LoginError"/>.
+    /// </summary>
+    public delegate void LoginErrorEventHandler(EOSG.Result resultCode);
+
+    /// <summary>
     /// Emitted once with <c>result_code</c> when a login call fails, whatever the step: a check HAuth makes before calling the SDK (like an empty display name, a missing <c>-AUTH_PASSWORD</c>, a platform that isn't set up or a user that is already logged in), a failed device id creation in <see cref="LoginAnonymousAsync"/>, or the SDK rejecting the login. It comes after <see cref="LoginAuthError"/> or <see cref="LoginConnectError"/> when the SDK rejected a step, with the same <c>result_code</c> as <see cref="LastResult"/> and <see cref="HPlatform.OperationFailed"/>.<br/> Also emitted when HAuth fails to refresh the login before it expires. Not emitted for the attempt at the stored login in <see cref="LoginAutoAsync"/>, which is expected to fail when there is none
     /// </summary>
-    public static event Action<EOSG.Result> LoginError { add => Signals.Connect(Node, "login_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_error", value); }
+    public static event LoginErrorEventHandler LoginError { add => Signals.Connect(Node, "login_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_error", value); }
 
     /// <summary>
     /// Emitted when the user logged in to Epic Account Services with an Epic account, so <see cref="EpicAccountId"/> is set. It comes before the Epic Game Services login, and before <see cref="LoggedIn"/>
@@ -54,9 +59,14 @@ public static partial class HAuth
     public static event Action LoggedOutAuth { add => Signals.Connect(Node, "logged_out_auth", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out_auth", value); }
 
     /// <summary>
+    /// Handles <see cref="LoginAuthError"/>.
+    /// </summary>
+    public delegate void LoginAuthErrorEventHandler(EOSG.Result resultCode);
+
+    /// <summary>
     /// Emitted with <c>result_code</c> when the Epic Account Services part of a login failed: the SDK rejected the Epic account login, linking an external account to an Epic account failed, or the Epic account had no token for the Epic Game Services login. <see cref="LoginError"/> follows when the login call returns
     /// </summary>
-    public static event Action<EOSG.Result> LoginAuthError { add => Signals.Connect(Node, "login_auth_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_auth_error", value); }
+    public static event LoginAuthErrorEventHandler LoginAuthError { add => Signals.Connect(Node, "login_auth_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_auth_error", value); }
 
     /// <summary>
     /// Emitted when the user logged in to Epic Game Services, so <see cref="ProductUserId"/> is set, right before <see cref="LoggedIn"/>. Not emitted when HAuth refreshes the login
@@ -69,9 +79,14 @@ public static partial class HAuth
     public static event Action LoggedOutConnect { add => Signals.Connect(Node, "logged_out_connect", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out_connect", value); }
 
     /// <summary>
+    /// Handles <see cref="LoginConnectError"/>.
+    /// </summary>
+    public delegate void LoginConnectErrorEventHandler(EOSG.Result resultCode);
+
+    /// <summary>
     /// Emitted with <c>result_code</c> when the SDK rejected the Epic Game Services login, or could not create the product user on a first login. <see cref="LoginError"/> follows when the login call returns
     /// </summary>
-    public static event Action<EOSG.Result> LoginConnectError { add => Signals.Connect(Node, "login_connect_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_connect_error", value); }
+    public static event LoginConnectErrorEventHandler LoginConnectError { add => Signals.Connect(Node, "login_connect_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_connect_error", value); }
 
     /// <summary>
     /// Emitted when the Epic Game Services login was refreshed before it expired: by HAuth itself, about once an hour after a device id or Epic account login, or by a <see cref="LoginGameServicesAsync"/> call with fresh external credentials after <see cref="ConnectAuthExpiring"/>. The user stays logged in with the same ids; <see cref="LoggedIn"/> is not emitted again
@@ -84,13 +99,18 @@ public static partial class HAuth
     public static event Action ConnectAuthExpiring { add => Signals.Connect(Node, "connect_auth_expiring", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "connect_auth_expiring", value); }
 
     /// <summary>
+    /// Handles <see cref="PinGrantRequested"/>.
+    /// </summary>
+    public delegate void PinGrantRequestedEventHandler(GDictionary pinGrantInfo);
+
+    /// <summary>
     /// Emitted while logging in to Epic Account Services when the user has to finish the login on another device (PIN grant, used on consoles). Show the code and the URL to the user. The pending <see cref="LoginAsync"/> call returns once they complete it, or with an error when it expires.<br/> <c>pin_grant_info</c> has the following keys:
     /// <code>user_code: String - code the user enters on the other device
     /// verification_uri: String - URL where the user enters the code
     /// verification_uri_complete: String - URL with the code already filled in
     /// expires_in: int - seconds the user has to complete the login</code>
     /// </summary>
-    public static event Action<GDictionary> PinGrantRequested { add => Signals.Connect(Node, "pin_grant_requested", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsGodotDictionary()); })); remove => Signals.Disconnect(Node, "pin_grant_requested", value); }
+    public static event PinGrantRequestedEventHandler PinGrantRequested { add => Signals.Connect(Node, "pin_grant_requested", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsGodotDictionary()); })); remove => Signals.Disconnect(Node, "pin_grant_requested", value); }
 
     /// <summary>
     /// Emitted when <see cref="DisplayName"/> changed: after an anonymous login, when the account's name arrives after a login with an Epic account or external credentials (with <see cref="AutoFetchExternalAccount"/> on), and when it is cleared on logout

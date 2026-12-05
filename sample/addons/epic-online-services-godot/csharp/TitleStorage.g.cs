@@ -48,7 +48,7 @@ public static partial class TitleStorage
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
 
-    public sealed class CopyFileMetadataAtIndexResult : Data
+    public sealed class CopyFileMetadataAtIndexResult : CallResult
     {
         public CopyFileMetadataAtIndexResult(GDictionary raw) : base(raw) { }
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
@@ -68,7 +68,7 @@ public static partial class TitleStorage
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
     }
 
-    public sealed class CopyFileMetadataByFilenameResult : Data
+    public sealed class CopyFileMetadataByFilenameResult : CallResult
     {
         public CopyFileMetadataByFilenameResult(GDictionary raw) : base(raw) { }
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
@@ -87,7 +87,7 @@ public static partial class TitleStorage
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class DeleteCacheResult : Data
+    public sealed class DeleteCacheResult : CallResult
     {
         public DeleteCacheResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -120,7 +120,7 @@ public static partial class TitleStorage
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
     }
 
-    public sealed class QueryFileResult : Data
+    public sealed class QueryFileResult : CallResult
     {
         public QueryFileResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -140,7 +140,7 @@ public static partial class TitleStorage
         public string[] ListOfTags { get => GetStrings("list_of_tags"); set => Set("list_of_tags", value); }
     }
 
-    public sealed class QueryFileListResult : Data
+    public sealed class QueryFileListResult : CallResult
     {
         public QueryFileListResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -162,7 +162,7 @@ public static partial class TitleStorage
         public long ReadChunkLengthBytes { get => GetLong("read_chunk_length_bytes"); set => Set("read_chunk_length_bytes", value); }
     }
 
-    public sealed class ReadFileResult : Data
+    public sealed class ReadFileResult : CallResult
     {
         public ReadFileResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

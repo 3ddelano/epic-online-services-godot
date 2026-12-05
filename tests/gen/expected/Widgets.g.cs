@@ -138,7 +138,7 @@ public static partial class Widgets
         public long PortIndex { get => GetLong("port_index"); set => Set("port_index", value); }
     }
 
-    public sealed class CopyPortByIndexResult : Data
+    public sealed class CopyPortByIndexResult : CallResult
     {
         public CopyPortByIndexResult(GDictionary raw) : base(raw) { }
         public Port? Port => GetStruct("port", d => new Port(d));
@@ -158,7 +158,7 @@ public static partial class Widgets
         public long WidgetIndex { get => GetLong("widget_index"); set => Set("widget_index", value); }
     }
 
-    public sealed class CopyWidgetByIndexResult : Data
+    public sealed class CopyWidgetByIndexResult : CallResult
     {
         public CopyWidgetByIndexResult(GDictionary raw) : base(raw) { }
         public Widget? WidgetInfo => GetStruct("widget_info", d => new Widget(d));
@@ -174,7 +174,7 @@ public static partial class Widgets
         public string WidgetId { get => GetString("widget_id"); set => Set("widget_id", value); }
     }
 
-    public sealed class CopyWidgetDetailsHandleResult : Data
+    public sealed class CopyWidgetDetailsHandleResult : CallResult
     {
         public CopyWidgetDetailsHandleResult(GDictionary raw) : base(raw) { }
         public WidgetDetails? WidgetDetails => GetHandle("widget_details", o => new WidgetDetails(o));
@@ -198,7 +198,7 @@ public static partial class Widgets
         public string[] SharedWith { get => GetStrings("shared_with"); set => Set("shared_with", value); }
     }
 
-    public sealed class CreateWidgetResult : Data
+    public sealed class CreateWidgetResult : CallResult
     {
         public CreateWidgetResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -242,7 +242,7 @@ public static partial class Widgets
         public string RoomId { get => GetString("room_id"); set => Set("room_id", value); }
     }
 
-    public sealed class GetRoomNameResult : Data
+    public sealed class GetRoomNameResult : CallResult
     {
         public GetRoomNameResult(GDictionary raw) : base(raw) { }
         public string RoomName => GetString("room_name");
@@ -257,7 +257,7 @@ public static partial class Widgets
         internal GetSecretOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class GetSecretResult : Data
+    public sealed class GetSecretResult : CallResult
     {
         public GetSecretResult(GDictionary raw) : base(raw) { }
         public string Secret => GetString("secret");
@@ -273,7 +273,7 @@ public static partial class Widgets
         public Widgets.WidgetShape Shape { get => GetEnum<Widgets.WidgetShape>("shape"); set => SetEnum("shape", value); }
     }
 
-    public sealed class GetSettingResult : Data
+    public sealed class GetSettingResult : CallResult
     {
         public GetSettingResult(GDictionary raw) : base(raw) { }
         public bool IsDefaultValue => GetBool("is_default_value");
@@ -294,7 +294,7 @@ public static partial class Widgets
         public int TagIndex { get => GetInt("tag_index"); set => Set("tag_index", value); }
     }
 
-    public sealed class GetTagByIndexResult : Data
+    public sealed class GetTagByIndexResult : CallResult
     {
         public GetTagByIndexResult(GDictionary raw) : base(raw) { }
         public string Tag => GetString("tag");
@@ -313,7 +313,7 @@ public static partial class Widgets
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class GetTagsCountResult : Data
+    public sealed class GetTagsCountResult : CallResult
     {
         public GetTagsCountResult(GDictionary raw) : base(raw) { }
         public long TagsCount => GetLong("tags_count");
@@ -342,7 +342,7 @@ public static partial class Widgets
         public string WidgetId { get => GetString("widget_id"); set => Set("widget_id", value); }
     }
 
-    public sealed class GetWidgetNameResult : Data
+    public sealed class GetWidgetNameResult : CallResult
     {
         public GetWidgetNameResult(GDictionary raw) : base(raw) { }
         public string WidgetName => GetString("widget_name");
@@ -358,7 +358,7 @@ public static partial class Widgets
         public string WidgetId { get => GetString("widget_id"); set => Set("widget_id", value); }
     }
 
-    public sealed class GetWidgetStatusResult : Data
+    public sealed class GetWidgetStatusResult : CallResult
     {
         public GetWidgetStatusResult(GDictionary raw) : base(raw) { }
         public Widgets.WidgetShape Shape => GetEnum<Widgets.WidgetShape>("shape");
@@ -388,7 +388,7 @@ public static partial class Widgets
         internal QueryPortsOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class QueryPortsResult : Data
+    public sealed class QueryPortsResult : CallResult
     {
         public QueryPortsResult(GDictionary raw) : base(raw) { }
         public Port[] Ports => GetStructs("ports", d => new Port(d));
@@ -409,7 +409,7 @@ public static partial class Widgets
         public long ReadChunkLengthBytes { get => GetLong("read_chunk_length_bytes"); set => Set("read_chunk_length_bytes", value); }
     }
 
-    public sealed class ReadWidgetResult : Data
+    public sealed class ReadWidgetResult : CallResult
     {
         public ReadWidgetResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -435,7 +435,7 @@ public static partial class Widgets
         public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
     }
 
-    public sealed class WriteWidgetResult : Data
+    public sealed class WriteWidgetResult : CallResult
     {
         public WriteWidgetResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

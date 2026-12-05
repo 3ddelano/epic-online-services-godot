@@ -36,7 +36,7 @@ public static partial class Platform
         Online = 2,
     }
 
-    public enum RTCBackgroundMode : long
+    public enum RtcBackgroundMode : long
     {
         LeaveRooms = 0,
         KeepRoomsAlive = 1,
@@ -66,13 +66,13 @@ public static partial class Platform
         public int ServiceInitResult => GetInt("service_init_result");
     }
 
-    public sealed class GetActiveCountryCodeResult : Data
+    public sealed class GetActiveCountryCodeResult : CallResult
     {
         public GetActiveCountryCodeResult(GDictionary raw) : base(raw) { }
         public string CountryCode => GetString("country_code");
     }
 
-    public sealed class GetActiveLocaleCodeResult : Data
+    public sealed class GetActiveLocaleCodeResult : CallResult
     {
         public GetActiveLocaleCodeResult(GDictionary raw) : base(raw) { }
         public string LocaleCode => GetString("locale_code");
@@ -87,19 +87,19 @@ public static partial class Platform
         internal GetDesktopCrossplayStatusOptions(GodotObject native) : base(native) { }
     }
 
-    public sealed class GetDesktopCrossplayStatusResult : Data
+    public sealed class GetDesktopCrossplayStatusResult : CallResult
     {
         public GetDesktopCrossplayStatusResult(GDictionary raw) : base(raw) { }
         public DesktopCrossplayStatusInfo? DesktopCrossplayStatusInfo => GetStruct("desktop_crossplay_status_info", d => new DesktopCrossplayStatusInfo(d));
     }
 
-    public sealed class GetOverrideCountryCodeResult : Data
+    public sealed class GetOverrideCountryCodeResult : CallResult
     {
         public GetOverrideCountryCodeResult(GDictionary raw) : base(raw) { }
         public string CountryCode => GetString("country_code");
     }
 
-    public sealed class GetOverrideLocaleCodeResult : Data
+    public sealed class GetOverrideLocaleCodeResult : CallResult
     {
         public GetOverrideLocaleCodeResult(GDictionary raw) : base(raw) { }
         public string LocaleCode => GetString("locale_code");

@@ -23,9 +23,14 @@ public static partial class HStorage
     public const long MaxFileSizeBytes = 209715156;
 
     /// <summary>
+    /// Handles <see cref="TransferProgressed"/>.
+    /// </summary>
+    public delegate void TransferProgressedEventHandler(string fileName, long bytesTransferred, long totalBytes);
+
+    /// <summary>
     /// Emitted while a file is uploaded or downloaded by <see cref="SaveAsync"/>, <see cref="SaveBytesAsync"/>, <see cref="LoadAsync"/>, <see cref="LoadBytesAsync"/> or <see cref="LoadTitleFileAsync"/>.<br/> <c>total_bytes</c> is the size of the file as stored, which includes EOS's file header, so it is a little larger than the data
     /// </summary>
-    public static event Action<string, long, long> TransferProgressed { add => Signals.Connect(Node, "transfer_progressed", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), a1.AsInt64(), a2.AsInt64()); })); remove => Signals.Disconnect(Node, "transfer_progressed", value); }
+    public static event TransferProgressedEventHandler TransferProgressed { add => Signals.Connect(Node, "transfer_progressed", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), a1.AsInt64(), a2.AsInt64()); })); remove => Signals.Disconnect(Node, "transfer_progressed", value); }
 
     /// <summary>
     /// Read-only. Result of the last call that talked to EOS. <c>EOS.Result.Success</c> when it worked

@@ -29,7 +29,7 @@ public static partial class UI
         Default = 1,
         Text = 2,
         TelephoneNumber = 3,
-        URL = 4,
+        Url = 4,
         Email = 5,
         Numeric = 6,
         Decimal = 7,
@@ -307,7 +307,7 @@ public static partial class UI
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class HideFriendsResult : Data
+    public sealed class HideFriendsResult : CallResult
     {
         public HideFriendsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -406,7 +406,7 @@ public static partial class UI
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class ShowBlockPlayerResult : Data
+    public sealed class ShowBlockPlayerResult : CallResult
     {
         public ShowBlockPlayerResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -426,7 +426,7 @@ public static partial class UI
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
-    public sealed class ShowFriendsResult : Data
+    public sealed class ShowFriendsResult : CallResult
     {
         public ShowFriendsResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -446,7 +446,7 @@ public static partial class UI
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class ShowNativeProfileResult : Data
+    public sealed class ShowNativeProfileResult : CallResult
     {
         public ShowNativeProfileResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
@@ -467,7 +467,7 @@ public static partial class UI
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
-    public sealed class ShowReportPlayerResult : Data
+    public sealed class ShowReportPlayerResult : CallResult
     {
         public ShowReportPlayerResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");

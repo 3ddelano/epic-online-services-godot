@@ -59,7 +59,7 @@ static Variant eosg_lobby_lobby_details_member_info_to_dict_and_release(EOS_Lobb
     }
     Dictionary ret;
     ret["user_id"] = eosg_product_user_id_to_string(lobby_details_member_info->UserId);
-    ret["platform"] = lobby_details_member_info->Platform;
+    ret["platform"] = static_cast<int>(lobby_details_member_info->Platform);
     ret["allows_crossplay"] = EOSG_GET_BOOL(lobby_details_member_info->bAllowsCrossplay);
     EOS_LobbyDetails_MemberInfo_Release(lobby_details_member_info);
     return ret;

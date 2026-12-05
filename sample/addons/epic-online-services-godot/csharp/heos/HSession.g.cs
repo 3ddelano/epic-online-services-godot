@@ -33,9 +33,14 @@ public sealed partial class HSession : HObject
     public event Action Updated { add => Signals.Connect(Native, "updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "updated", value); }
 
     /// <summary>
+    /// Handles <see cref="Left"/>.
+    /// </summary>
+    public delegate void LeftEventHandler(LeaveReason reason);
+
+    /// <summary>
     /// Emitted once when the local player is no longer in the session, with the <see cref="LeaveReason"/>: after <see cref="LeaveAsync"/> or <see cref="DestroyAsync"/>, when the social overlay asks to leave it, or when the local player logs out, which leaves every session <see cref="HSessions"/> tracks.<br/> EOS doesn't tell other players when the owner destroys the session: for them <see cref="RefreshAsync"/> returns <c>false</c>.
     /// </summary>
-    public event Action<LeaveReason> Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
+    public event LeftEventHandler Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
 
     /// <summary>
     /// Read-only. Result of the last call on this session that talked to EOS: <c>EOS.Result.Success</c> when it worked
