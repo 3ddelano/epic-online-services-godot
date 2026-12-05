@@ -16,6 +16,8 @@ The EOS terms these docs use. Epic's [Developer Portal introduction](https://dev
 
 **Client policy**: what a client is allowed to do: which features and actions it can use, and whether a logged in player is required. A game's client gets the features the game uses; a server's client gets a trusted server policy. A call the policy doesn't allow fails. See Epic's [Client policies](https://dev.epicgames.com/docs/epic-online-services/eos-fundamentals/client-and-client-policy/client-policy-guide).
 
+**Trusted server policy**: a client policy for a game server you run, not for players: the `TrustedServer` policy type, or a custom one with **User is required** turned off. A server uses it to make calls without a logged in player, like creating sessions. Its client secret stays on the server and never ships with the game. See [Dedicated servers](./topics/dedicated-servers.md).
+
 **Identity provider**: a service whose accounts can log in to your game, like Steam, PlayStation Network, Apple or your own OpenID provider. Each one is set up in the Developer Portal. See [External logins](./topics/external-logins.md).
 
 **Epic Account Services application**: the settings for logging in with Epic accounts: the permissions the game asks players for and the clients that may ask. See [Log in with Epic accounts](./getting-started.md#6-optional-log-in-with-epic-accounts).
@@ -39,6 +41,42 @@ The EOS terms these docs use. Epic's [Developer Portal introduction](https://dev
 **External account**: a player's account with an identity provider, like their Steam account. See [External logins](./topics/external-logins.md).
 
 **Display name**: the name shown for a player. For an Epic account it is their Epic display name; for an anonymous login it is the name the game passed to `login_anonymous_async()`.
+
+## Features
+
+**Lobby**: a group of players who are together before or during a match. Every member sees the others and the lobby's attributes, one member owns it, and it can have a voice room. `HLobbies` creates and joins lobbies; see [Lobbies](./topics/lobbies.md).
+
+**Session**: an advertised game, often one on a dedicated server, that players find by its attributes and connect to at its `host_address`. Use a lobby when players gather before a match, and a session to list games to join. `HSessions` creates and joins sessions; see [Sessions](./topics/sessions.md).
+
+**P2P**: the EOS service that connects players directly, or through Epic's relays when a direct connection isn't possible, addressed by product user id. `HMultiplayer` uses it when the transport is EOS, and `HP2P` holds its settings; see [Multiplayer](./topics/multiplayer.md).
+
+**Socket name**: the name of a P2P connection. Both players must use the same one to connect. `HMultiplayer` uses the `eosg/multiplayer/eos_socket_name` Project Setting (`EOSGGame` by default).
+
+**Transport**: the network `HMultiplayer` plays over: ENet (IP addresses, handy during development) or EOS (P2P through a lobby). Set it with the `eosg/multiplayer/transport` Project Setting; see [Multiplayer](./topics/multiplayer.md).
+
+**RTC**: Real Time Communication, EOS's voice chat. A lobby created with `rtc_room_enabled` has a voice room and a data channel; see [Voice and data](./topics/lobbies.md#voice-and-data).
+
+**Presence**: what a player's friends see next to their name: online status, a rich text like "Racing in Margao", and join info. It needs an Epic account. `HPresence` sets and reads it; see [Presence](./topics/presence.md).
+
+**Player Data Storage**: cloud files that belong to one player, which the game writes and reads for them, like save games. See [Cloud saves](./topics/cloud-saves.md).
+
+**Title Storage**: read-only files that you upload in the Developer Portal for every player, like configuration or news. The game can only list and download them. See [Cloud saves](./topics/cloud-saves.md).
+
+**Catalog item**: something a player can own in the Epic Games Store, like the game, a DLC or a pack of coins. Its id comes from the Developer Portal; `HEcom.owns_item_async()` checks ownership of one. See [Store](./topics/store.md).
+
+**Offer**: how one or more catalog items are sold, with a title and a price. `HEcom.get_offers_async()` lists them, and `HEcom.checkout_async()` buys one.
+
+**Entitlement**: a player's ownership of a catalog item, created when they buy it. A consumable one, like coins, is redeemed once the game has given its contents. See [Ownership, entitlements and checkout](./topics/store.md#ownership-entitlements-and-checkout).
+
+## The plugin
+
+**High-level API**: the `H*` autoloads and classes (`HAuth`, `HLobbies`, `HLobby`, ...). They wrap the EOS calls in async methods, signals and typed objects, report failures through `last_result` and `HPlatform.operation_failed`, and are what most games use. See the [High-level API reference](./heos-reference.md).
+
+**Low-level API**: the `EOS.*` classes in `eos.gd`, close to one to one with the EOS C SDK: Options objects in, an `EOS.Result` or a Dictionary with a `result_code` out. Use it for what the high-level API doesn't cover; see [Features without a high-level class](./topics/low-level-features.md) and the [Low-level API reference](./api-reference.md).
+
+**EOSGRequest**: what an async low-level call returns. `await request.completed` gives the call's result Dictionary. Some calls also emit `progressed` with results that aren't final, like the PIN of a login on another device.
+
+**Notification**: an event the SDK sends without a call, like a lobby update or a received invite. The plugin subscribes to every notification when the platform is created and emits each one as a signal on `IEOS`, like `IEOS.lobby_interface_lobby_update_received`. The `H*` autoloads turn the ones they use into their own signals.
 
 ## Other terms
 
