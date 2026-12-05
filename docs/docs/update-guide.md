@@ -60,7 +60,7 @@ options.local_user_id = "..."
 | `to_dict()` | Removed. Read the fields |
 | `__name__`, `__options__` | Removed |
 | `get_class()` returned the class name, such as `"LoginOptions"` | Returns `"RefCounted"`. `print(object)` shows the class name |
-| `print(object)` printed every field, secrets included | Prints the class and its public fields on one line, like `HStat(name="KILLS", value=3, ...)` or `EOS.Connect.LoginOptions(credentials=EOS.Connect.Credentials(token=<hidden>, ...), ...)`. Tokens, `client_secret` and `encryption_key` show `<hidden>`, and `HLogMessage` keeps its `category \| level \| message` text |
+| `print(object)` printed every field, secrets included | Prints the class and its public fields on one line, like `HStat(name="KILLS", value=3, ...)` or `EOS.Connect.LoginOptions(credentials=EOS.Connect.Credentials(token=<hidden>, ...), ...)`. Tokens, `client_secret` and `encryption_key` show `<hidden>`, and `HLogMessage` keeps its `category \| level \| message` text, with the level by name (`Warning`) |
 
 ### HSessions returns `HSession` objects
 
