@@ -186,10 +186,10 @@ if lobby.is_owner() and member and not member.is_self():
 
 | Reason | When |
 | --- | --- |
-| `LEFT` | The player called `leave_async()`, or left from the social overlay |
+| `LEFT` | The player called `leave_async()` or `HAuth.logout_async()`, or left from the social overlay |
 | `KICKED` | The owner kicked the player |
-| `DESTROYED` | The owner destroyed the lobby, also when that was the local player |
-| `DISCONNECTED` | The player lost the connection to the lobby |
+| `DESTROYED` | The owner destroyed the lobby, also when that was the local player, with `destroy_async()` or by logging out |
+| `DISCONNECTED` | The player lost the connection to the lobby, or the SDK logged them out |
 
 ```gdscript
 func _on_left(reason: HLobby.LeaveReason) -> void:
@@ -204,6 +204,8 @@ func _on_left(reason: HLobby.LeaveReason) -> void:
 ```
 
 After `left`, `lobby.lobby_id` is empty and `lobby.is_active()` is `false`, so drop the `HLobby`.
+
+`HAuth.logout_async()` first leaves every lobby in `HLobbies.get_joined_lobbies()` and destroys the ones the player owns, so the other members see the player leave or the lobby close. When the SDK logs the player out on its own, for example when a login refresh fails, the lobbies can no longer be left, and they emit `left` with `DISCONNECTED`.
 
 ## Voice and data
 

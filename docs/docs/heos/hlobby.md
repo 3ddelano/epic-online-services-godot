@@ -381,7 +381,7 @@ Emitted when anything about the lobby changes, except when the local user stops 
 signal left(reason: LeaveReason)
 ```
 
-Emitted once when the local user stops being in the lobby, with the [`LeaveReason`](#LeaveReason): after [`leave_async()`](#leave_async) or [`destroy_async()`](#destroy_async), when the owner kicks them, the lobby is closed, or the connection to it is lost. [`lobby_id`](#lobby_id) is already empty when it is emitted
+Emitted once when the local user stops being in the lobby, with the [`LeaveReason`](#LeaveReason): after [`leave_async()`](#leave_async) or [`destroy_async()`](#destroy_async), when the owner kicks them, the lobby is closed, the connection to it is lost, or the local user logs out. [`lobby_id`](#lobby_id) is already empty when it is emitted
 
 ### kicked_from_lobby {#kicked_from_lobby}
 
@@ -422,7 +422,7 @@ enum LeaveReason {
 
 Why the local user stopped being in the lobby. See [`left`](#left).
 
-- `LEFT` = `0`: The local user left with [`leave_async()`](#leave_async), or from the social overlay.
+- `LEFT` = `0`: The local user left with [`leave_async()`](#leave_async), from the social overlay, or by logging out with [`HAuth.logout_async()`](./hauth.md#logout_async).
 - `KICKED` = `1`: The lobby owner kicked the local user.
-- `DESTROYED` = `2`: The lobby was destroyed, by the local user with [`destroy_async()`](#destroy_async) or by its owner.
-- `DISCONNECTED` = `3`: The local user lost its connection to the lobby.
+- `DESTROYED` = `2`: The lobby was destroyed, by the local user with [`destroy_async()`](#destroy_async) or by logging out of a lobby they own, or by its owner.
+- `DISCONNECTED` = `3`: The local user lost its connection to the lobby, or the SDK logged them out, for example when a login refresh failed.
