@@ -31,7 +31,7 @@ Before pushing, run `python3 scripts/ci-axi`. It runs the Lint workflow's checks
 ## Layout
 
 - `src/`: one `*_interface.cpp` per EOS interface, the `IEOS` singleton (`ieos.*`, registered in `register_types.cpp`), and P2P (`EOSGMultiplayerPeer`, `EOSGPacketPeerMediator`).
-- `src/gen/`: interfaces and their `EOSG*` handle classes (`EOSGLobbyDetails`, ...) generated from the SDK headers (`adr/0009-generated-bindings.md`). Never edit by hand: change `scripts/gen/specs/<interface>.toml` or the generator, then run `python3 scripts/gen` (needs the extracted SDK). This also rewrites the interface's `#region ... (GENERATED ...)` block in `eos.gd`.
+- `src/gen/`: interfaces and their `EOSG*` handle classes (`EOSGLobbyDetails`, ...) generated from the SDK headers (`adr/0009-generated-bindings.md`). Never edit by hand: change `scripts/gen/specs/<interface>.toml` or the generator, then run `python3 scripts/gen` (needs the extracted SDK). This also rewrites the interface's `#region ... (GENERATED ...)` block in `eos.gd`. `SConstruct` compiles the generated `.cpp` files through `src/gen/unity_1.cpp` to `unity_4.cpp` (`adr/0032-unity-build.md`).
 - `sample/missions/`, `sample/ui/`: the sample's playground, one script per mission plus shared component scenes and theme (`adr/0020-sample-playground.md`).
 - `sample/addons/epic-online-services-godot/`: the shipped plugin.
   - `eos.gd`: low-level `EOS.*` API, close to 1:1 with the C SDK. Typed Options classes (plain `RefCounted` whose `_to_string()` calls `object_string.gd`); results are Dictionaries with a `result_code`. Async calls return an `EOSGRequest` (`await request.completed`, `adr/0018-async-calls-return-requests.md`).

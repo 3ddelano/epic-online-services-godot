@@ -684,7 +684,9 @@ def render(iface, out_dir):
     ctx = Ctx(iface.handle, anticheat_handles=iface.anticheat_handles, interface=iface.name)
     lifetime = [f for f in iface.functions if f.platform]
     blocks = [_function(ctx, f) for f in iface.functions] + ([_register_notifications(iface, lifetime)] if lifetime else [])
-    source = ['#include "ieos.h"', "", "using namespace godot;", "", *_blocks(blocks)]
+    paths = any(o.type == "string" and o.path for f in iface.functions for o in f.options or ())
+    includes = ['#include "godot_cpp/classes/project_settings.hpp"'] if paths else []
+    source = [*includes, '#include "ieos.h"', "", "using namespace godot;", "", *_blocks(blocks)]
     declarations = [_declaration(f) for f in iface.functions] + ([f"void {prefix}_register_notifications();"] if lifetime else [])
     files = {
         out_dir / f"{prefix}.cpp": _file(source),
@@ -759,6 +761,21 @@ def render_wiring(ifaces, out_dir):
     }
 
 
+UNITY_FILES = 4
+
+
+def render_unity(files, out_dir, count=UNITY_FILES):
+    sources = sorted((path.name, len(text)) for path, text in files.items() if path.suffix == ".cpp")
+    total = sum(size for _, size in sources)
+    groups, done = [[]], 0
+    for name, size in sources:
+        if groups[-1] and len(groups) < count and done + size / 2 > total * len(groups) / count:
+            groups.append([])
+        groups[-1].append(name)
+        done += size
+    return {out_dir / f"unity_{i}.cpp": _file([f'#include "gen/{name}"' for name in names]) for i, names in enumerate(groups, 1) if names}
+
+
 def emit(sdk, ifaces, repo, shared):
     out_dir = repo / "src" / "gen"
     files = {}
@@ -766,4 +783,5 @@ def emit(sdk, ifaces, repo, shared):
         files.update(render(iface, out_dir))
     files.update(render_handles(ifaces, out_dir))
     files.update(render_wiring(ifaces, out_dir))
+    files.update(render_unity(files, out_dir))
     return files

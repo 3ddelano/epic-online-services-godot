@@ -147,6 +147,40 @@ class NativeCodeTest(unittest.TestCase):
         self.assertFalse(any("_anticheat_find_handle" in line for line in register))
 
 
+class UnityBuildTest(unittest.TestCase):
+    def test_every_generated_source_is_in_one_unity_file(self):
+        gen = pathlib.Path("gen")
+        files = {gen / "a.cpp": "x" * 50, gen / "b.cpp": "x" * 40, gen / "c.cpp": "x" * 30, gen / "d.cpp": "x" * 20, gen / "a.h": "x" * 999}
+        unity = render_cpp.render_unity(files, gen, count=2)
+        self.assertEqual(sorted(unity), [gen / "unity_1.cpp", gen / "unity_2.cpp"])
+        self.assertEqual(unity[gen / "unity_1.cpp"], f'{render_cpp.MARKER}\n#include "gen/a.cpp"\n#include "gen/b.cpp"\n')
+        self.assertEqual(unity[gen / "unity_2.cpp"], f'{render_cpp.MARKER}\n#include "gen/c.cpp"\n#include "gen/d.cpp"\n')
+
+    def test_growing_one_source_moves_only_the_source_at_the_boundary(self):
+        gen = pathlib.Path("gen")
+        files = {gen / f"{name}.cpp": "x" * 10 for name in "abcdefgh"}
+
+        def includes(unity):
+            return [line.split('"')[1] for line in unity.splitlines()[1:]]
+
+        before = render_cpp.render_unity(files, gen, count=2)
+        files[gen / "b.cpp"] = "x" * 25
+        after = render_cpp.render_unity(files, gen, count=2)
+        self.assertEqual([includes(before[gen / f"unity_{i}.cpp"]) for i in (1, 2)],
+                         [["gen/a.cpp", "gen/b.cpp", "gen/c.cpp", "gen/d.cpp"], ["gen/e.cpp", "gen/f.cpp", "gen/g.cpp", "gen/h.cpp"]])
+        self.assertEqual([includes(after[gen / f"unity_{i}.cpp"]) for i in (1, 2)],
+                         [["gen/a.cpp", "gen/b.cpp", "gen/c.cpp"], ["gen/d.cpp", "gen/e.cpp", "gen/f.cpp", "gen/g.cpp", "gen/h.cpp"]])
+
+    def test_fewer_sources_than_unity_files_write_no_empty_file(self):
+        gen = pathlib.Path("gen")
+        self.assertEqual(sorted(render_cpp.render_unity({gen / "a.cpp": "x"}, gen, count=4)), [gen / "unity_1.cpp"])
+
+    def test_only_interfaces_with_path_options_include_project_settings(self):
+        source = _outputs(eos_sdk.load(FIXTURE))["widgets_interface.cpp"]
+        self.assertNotIn("ProjectSettings::", source)
+        self.assertNotIn("project_settings.hpp", source)
+
+
 class AntiCheatCallbackTest(unittest.TestCase):
     def test_client_peer_handles_map_the_local_peer_to_self(self):
         field = model.CallbackField("ClientHandle", "anticheat_handle", "client_handle", handle_map="anticheat_client_handles")

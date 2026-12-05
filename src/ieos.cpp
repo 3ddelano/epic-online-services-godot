@@ -1,5 +1,8 @@
 #include "ieos.h"
 #include "eosg_platform_generation.h"
+#include "godot_cpp/classes/engine.hpp"
+#include "godot_cpp/classes/scene_tree.hpp"
+#include "godot_cpp/classes/window.hpp"
 
 using namespace godot;
 

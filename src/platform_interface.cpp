@@ -1,4 +1,6 @@
 #include "eosg_packet_peer_mediator.h"
+#include "godot_cpp/classes/os.hpp"
+#include "godot_cpp/classes/project_settings.hpp"
 #include "ieos.h"
 #ifdef __ANDROID__
 #include "Android/eos_android.h"
