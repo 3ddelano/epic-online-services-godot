@@ -16,6 +16,9 @@ signal transfer_progressed(file_name: String, bytes_transferred: int, total_byte
 ## Read-only. Result of the last call that talked to EOS. [code]EOS.Result.Success[/code] when it worked
 var last_result: EOS.Result = EOS.Result.Success
 
+## Largest file [method save_bytes_async] can store: 200 MiB minus the 44 bytes EOS adds to each file. [method save_async] stores the [code]var_to_bytes()[/code] form of the value, which is a little bigger than the value. A bigger file fails at once with [code]EOS.Result.PlayerDataStorageFileSizeTooLarge[/code].
+const MAX_FILE_SIZE_BYTES := 209715156
+
 ## Largest number of bytes sent or received per chunk. Files bigger than this are transferred in several chunks
 var chunk_length_bytes: int = 64 * 1024
 
@@ -177,6 +180,9 @@ func load_title_file_async(file_name: String) -> PackedByteArray:
 #region Private methods
 
 func _write_async(file_name: String, bytes: PackedByteArray) -> EOS.Result:
+	if bytes.size() > MAX_FILE_SIZE_BYTES:
+		_log.error("Failed to save %s: %d bytes is more than the %d bytes a file can hold" % [file_name, bytes.size(), MAX_FILE_SIZE_BYTES])
+		return EOS.Result.PlayerDataStorageFileSizeTooLarge
 	var opts := EOS.PlayerDataStorage.WriteFileOptions.new()
 	opts.filename = file_name
 	opts.chunk_length_bytes = chunk_length_bytes

@@ -83,6 +83,12 @@ To test networked gameplay without any login, use the ENet transport of [Multipl
 
 A failed login returns `false`, `HAuth.last_result` holds the `EOS.Result`, `HAuth.login_error` is emitted, and `HPlatform.operation_failed` is emitted with the call's name (`"HAuth.login_account_portal_async"`). A failed `login_auto_async()` attempt at the stored login is expected and not reported.
 
+With the Dev Auth Tool, `login_devtool_async()` fails with:
+
+- `EOS.Result.NoConnection` when nothing answers at `server_url`: start the tool and check the port.
+- `EOS.Result.UnexpectedError` when the tool has no credential with that name: check the spelling against the names the tool shows.
+- `EOS.Result.InvalidParameters` when the credential name is empty.
+
 ## Reference
 
 - [HAuth](../heos/hauth.md), [HUserInfo](../heos/huserinfo.md) and [HExternalAccount](../heos/hexternalaccount.md)

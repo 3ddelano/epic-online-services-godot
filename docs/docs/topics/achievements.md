@@ -33,13 +33,13 @@ var achievements := await HAchievements.get_player_achievements_async()
 for achievement in achievements:
 	if achievement.is_hidden and not achievement.is_unlocked():
 		continue
-	print("%s: %s (%.0f%%)" % [achievement.get_display_name(), achievement.get_description(), achievement.progress])
+	print("%s: %s (%.0f%%)" % [achievement.get_display_name(), achievement.get_description(), achievement.progress * 100.0])
 	for stat in achievement.stats:
 		print("  %s %d / %d" % [stat.name, stat.current_value, stat.threshold_value])
 ```
 
 - `get_player_achievements_async()` returns the local player's achievements as `HAchievementData`, with their progress. `get_achievement_definitions_async()` returns every achievement of the game, as defined in the Developer Portal.
-- `is_unlocked()`, `unlock_time` and `progress` (a percentage) tell how far the player is. `get_display_name()`, `get_description()` and `get_icon_url()` return the locked or unlocked text and icon, whichever applies.
+- `is_unlocked()`, `unlock_time` and `progress` tell how far the player is. `progress` goes from `0.0` to `1.0`, for example `0.25` at 50 of 200, so multiply it by 100 to show a percentage. The SDK header calls it a percentage, but the backend returns a fraction. `get_display_name()`, `get_description()` and `get_icon_url()` return the locked or unlocked text and icon, whichever applies.
 - `is_hidden` is `true` for an achievement the game should not show before it is unlocked.
 - `stats` lists the stats that unlock the achievement, each a Dictionary with `name`, `current_value` and `threshold_value`.
 - The icons are URLs. Download them with an `HTTPRequest` node.

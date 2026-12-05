@@ -137,7 +137,7 @@ The `H*` autoloads return `false`, `null` or an empty array when a call fails, s
 EOS needs to know when the game is suspended and whether it can reach the internet.
 
 - On Android and iOS, `EOSGRuntime` sets the application status to `BackgroundSuspended` when the OS pauses the game and back to `Foreground` when it resumes. Set `EOSGRuntime.handle_application_status = false` to call `EOS.Platform.PlatformInterface.set_application_status()` yourself. Desktop games stay in `Foreground`.
-- `HPlatform.set_network_status(status)` tells EOS whether the game is online. Desktop platforms start `Online`. While the status is `Offline` or `Disabled`, calls that need the backend wait for `Online` and fail with `EOS.Result.TimedOut` after `HPlatform.task_network_timeout_seconds` (30 seconds by default). `HPlatform.get_network_status()` returns the current status.
+- `HPlatform.set_network_status(status)` tells EOS whether the game is online. Desktop platforms start `Online`. While the status is `Offline` or `Disabled`, calls that need the backend wait for `Online` and fail with `EOS.Result.TimedOut` after `HPlatform.task_network_timeout_seconds` (30 seconds by default). Set `task_network_timeout_seconds` before `setup_eos_async()`: it is read when the platform is created, so a later change has no effect. `HPlatform.get_network_status()` returns the current status.
 
 ```gdscript
 func _on_connection_lost() -> void:

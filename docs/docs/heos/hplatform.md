@@ -75,7 +75,7 @@ Budget, measured in milliseconds, for EOS\_Platform\_Tick to do its work. Set it
 var task_network_timeout_seconds: float = 0.0
 ```
 
-Number of seconds for a task to wait for the network to become available before timing out with an EOS\_TimedOut error. `0` uses the SDK default
+Number of seconds for a task to wait for the network to become available before timing out with an EOS\_TimedOut error. `0` uses the SDK default (30 seconds). Set it before [`setup_eos_async()`](#setup_eos_async): it is read when the platform is created, so a later change has no effect
 
 ### rtc_options_background_mode {#rtc_options_background_mode}
 

@@ -17,7 +17,7 @@ if not session:
 	printerr("Create failed: ", EOS.result_str(HSessions.last_result))
 ```
 
-The first argument is the session's local name, which the local game uses to find it again with `HSessions.get_session("Match")`. The settings and their defaults are listed in [`HSessions.create_session_async()`](../heos/hsessions.md#create_session_async).
+The first argument is the session's local name, which the local game uses to find it again with `HSessions.get_session("Match")`. The settings and their defaults are listed in [`HSessions.create_session_async()`](../heos/hsessions.md#create_session_async). A custom `session_id` must be 16 to 64 characters; otherwise the call fails with `EOS.Result.InvalidParameters` before anything is sent.
 
 ## Find and join
 
