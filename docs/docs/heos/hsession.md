@@ -187,7 +187,7 @@ Returns the value of the session attribute `key`, or `default` if the session ha
 func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions.SessionAttributeAdvertisementType = EOS.Sessions.SessionAttributeAdvertisementType.Advertise) -> bool
 ```
 
-Set a session attribute, replacing any earlier value for `key`.<br /> `value` is a `bool`, `int`, `float` or `String`. An advertised attribute can be searched with [`HSessions.search_by_attribute_async()`](./hsessions.md#search_by_attribute_async). Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty or `value` has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission` in [`last_result`](#last_result).
+Set a session attribute, replacing any earlier value for `key`.<br /> `value` is a `bool`, `int`, `float` or `String`. An advertised attribute can be searched with [`HSessions.search_by_attribute_async()`](./hsessions.md#search_by_attribute_async). Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidParameters` in [`last_result`](#last_result) if `key` is empty or `value` has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission`.
 
 ### remove_attribute {#remove_attribute}
 
@@ -195,7 +195,7 @@ Set a session attribute, replacing any earlier value for `key`.<br /> `value` is
 func remove_attribute(key: String) -> bool
 ```
 
-Remove the session attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission` in [`last_result`](#last_result).
+Remove the session attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` with `EOS.Result.InvalidParameters` in [`last_result`](#last_result) if `key` is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission`.
 
 ### update_async {#update_async}
 

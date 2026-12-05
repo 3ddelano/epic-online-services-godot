@@ -35,6 +35,16 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### Lobby and session attributes of an unsupported type fail
+
+`HLobbies.create_lobby_async()` used to drop an attribute or member attribute with an empty key or a value that isn't a `bool`, `int`, `float` or `String`, and return the lobby without it. It now returns `null` with `EOS.Result.InvalidParameters` before it creates the lobby, like `HSessions.create_session_async()`, and logs the attribute. The attribute setters of `HLobby` and `HSession` now report their failures like the other calls.
+
+| Before | After |
+| --- | --- |
+| `create_lobby_async({attributes = {pos = Vector2.ONE}})` returned the lobby without `pos` | Returns `null`, `last_result` is `InvalidParameters`, `HPlatform.operation_failed` is emitted and the log names `pos` |
+| `HLobby.set_attribute()`, `remove_attribute()`, `set_current_member_attribute()`, `remove_current_member_attribute()`, `HSession.set_attribute()` and `remove_attribute()` returned `false` for an empty key or a bad value and left `last_result` as it was | Set `last_result` to `InvalidParameters` (`InvalidState` for a member attribute when the player isn't in the lobby), emit `operation_failed` and log the attribute; `Success` when they worked |
+| `HLobbies.search_async(null)` printed script errors and returned an empty array with `Success`; `HLobbies.create_search(null)` and `HSessions.create_search(null)` crashed the game | Return an empty array or `null` with `InvalidParameters` |
+
 ### Logging out leaves lobbies
 
 `HAuth.logout_async()` now leaves every lobby `HLobbies` tracks before it logs out, like it already did for sessions, and destroys the lobbies the player owns. Each `HLobby` emits `left`, and `HLobbies.get_joined_lobbies()` is empty afterwards. Before, the lobbies stayed in EOS with the logged-out player in them and their `HLobby` objects failed with `NotFound` after the next login.
