@@ -1301,6 +1301,16 @@
    "autoload": true
   },
   {
+   "case": "HPlatform.is_interface_available",
+   "class": "HPlatform",
+   "method": "is_interface_available",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
    "case": "HPlatform.is_ready",
    "class": "HPlatform",
    "method": "is_ready",

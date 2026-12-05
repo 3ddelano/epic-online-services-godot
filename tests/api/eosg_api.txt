@@ -1919,6 +1919,7 @@ func IEOS.platform_interface_get_active_country_code(_unnamed_arg0: String) -> D
 func IEOS.platform_interface_get_active_locale_code(_unnamed_arg0: String) -> Dictionary
 func IEOS.platform_interface_get_application_status() -> int
 func IEOS.platform_interface_get_desktop_crossplay_status(_unnamed_arg0: RefCounted) -> Dictionary
+func IEOS.platform_interface_get_interface_availability() -> Dictionary
 func IEOS.platform_interface_get_network_status() -> int
 func IEOS.platform_interface_get_notification_ids() -> Dictionary
 func IEOS.platform_interface_get_override_country_code() -> Dictionary
@@ -2175,6 +2176,7 @@ func heos/hplatform.gd.create_platform_async(opts: RefCounted) -> bool
 func heos/hplatform.gd.get_network_status() -> EOS.Platform.NetworkStatus
 func heos/hplatform.gd.initialize_async(opts: RefCounted) -> bool
 func heos/hplatform.gd.is_anticheat_client_available() -> bool
+func heos/hplatform.gd.is_interface_available(interface_name: String) -> bool
 func heos/hplatform.gd.is_ready() -> bool
 func heos/hplatform.gd.set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Logging.LogLevel) -> bool
 func heos/hplatform.gd.set_network_status(status: EOS.Platform.NetworkStatus) -> bool
@@ -2623,6 +2625,7 @@ static func EOS.Platform.PlatformInterface.get_active_country_code(local_user_id
 static func EOS.Platform.PlatformInterface.get_active_locale_code(local_user_id: String = null) -> Dictionary
 static func EOS.Platform.PlatformInterface.get_application_status() -> EOS.Platform.ApplicationStatus
 static func EOS.Platform.PlatformInterface.get_desktop_crossplay_status(options: RefCounted = null) -> Dictionary
+static func EOS.Platform.PlatformInterface.get_interface_availability() -> Dictionary
 static func EOS.Platform.PlatformInterface.get_network_status() -> EOS.Platform.NetworkStatus
 static func EOS.Platform.PlatformInterface.get_notification_ids() -> Dictionary
 static func EOS.Platform.PlatformInterface.get_override_country_code() -> Dictionary

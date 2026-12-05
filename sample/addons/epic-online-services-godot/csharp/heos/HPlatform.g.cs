@@ -41,5 +41,6 @@ public static partial class HPlatform
     public static bool IsReady() => Node.Call("is_ready").AsBool();
     public static bool SetNetworkStatus(EOSG.Platform.NetworkStatus status) => Node.Call("set_network_status", (long)status).AsBool();
     public static EOSG.Platform.NetworkStatus GetNetworkStatus() => (EOSG.Platform.NetworkStatus)Node.Call("get_network_status").AsInt64();
+    public static bool IsInterfaceAvailable(string interfaceName) => Node.Call("is_interface_available", interfaceName).AsBool();
     public static bool IsAnticheatClientAvailable() => Node.Call("is_anticheat_client_available").AsBool();
 }

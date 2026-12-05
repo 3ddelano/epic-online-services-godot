@@ -135,12 +135,24 @@ func get_network_status() -> EOS.Platform.NetworkStatus:
 	return EOS.Platform.PlatformInterface.get_network_status()
 
 
-## Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an [code]EOS.AntiCheatClient[/code] function, this logs no error when the interface is missing. It reads the anti-cheat client subscriptions in [method EOS.Platform.PlatformInterface.get_notification_ids], so it returns [code]false[/code] after the game removes all of them.
+## Whether the platform provides the EOS interface [param interface_name], named as in [code]EOS[/code]: [code]"Mods"[/code], [code]"AntiCheatClient"[/code], [code]"Lobby"[/code], ... Some interfaces exist only on some platforms or setups, for example Mods only on Windows and macOS, and the anti-cheat client only in a game started through the Easy Anti-Cheat bootstrapper. Calling a missing interface prints an engine error, so check first to hide a feature instead.[br]
+## An available interface can still fail its calls, for example when the feature isn't set up in the Developer Portal, or the social overlay outside Windows.[br]
+## Returns [code]false[/code] for a missing interface. Also fails with [code]EOS.Result.NotConfigured[/code] before [method setup_eos_async], and with [code]EOS.Result.InvalidParameters[/code] for a name that isn't an interface.
+func is_interface_available(interface_name: String) -> bool:
+	if not HUtil._check_ready(self, "HPlatform.is_interface_available", HUtil._NEEDS_PLATFORM):
+		return false
+	var availability: Dictionary = EOS.Platform.PlatformInterface.get_interface_availability()
+	if not availability.has(interface_name):
+		_log.error("HPlatform.is_interface_available failed: %s is not an interface, use one of %s" % [interface_name, ", ".join(PackedStringArray(availability.keys()))])
+		HUtil._report_result(self, "HPlatform.is_interface_available", EOS.Result.InvalidParameters, false)
+		return false
+	HUtil._report_result(self, "HPlatform.is_interface_available", EOS.Result.Success)
+	return availability[interface_name]
+
+
+## Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an [code]EOS.AntiCheatClient[/code] function, this logs no error when the interface is missing. The same as [code]is_interface_available("AntiCheatClient")[/code], but without reporting a failure before [method setup_eos_async]
 func is_anticheat_client_available() -> bool:
-	for signal_name: String in EOS.Platform.PlatformInterface.get_notification_ids():
-		if signal_name.begins_with("anticheat_client_interface_"):
-			return true
-	return false
+	return EOS.Platform.PlatformInterface.get_interface_availability().get("AntiCheatClient", false)
 
 #endregion
 

@@ -13,6 +13,7 @@ void IEOS::_bind_methods() {
 #include "gen/interface_bind_methods.h"
     IEOS_BIND_METHOD(platform_interface_create);
     IEOS_BIND_METHOD(platform_interface_get_notification_ids);
+    IEOS_BIND_METHOD(platform_interface_get_interface_availability);
     IEOS_BIND_METHOD(platform_interface_initialize);
     IEOS_BIND_METHOD(platform_interface_release);
     IEOS_BIND_METHOD(platform_interface_shutdown);

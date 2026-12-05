@@ -1138,6 +1138,10 @@ class Platform:
 		static func get_desktop_crossplay_status(options: GetDesktopCrossplayStatusOptions = GetDesktopCrossplayStatusOptions.new()) -> Dictionary:
 			return IEOS.platform_interface_get_desktop_crossplay_status(options)
 
+		## Whether the SDK gave the plugin each interface, by the interface's name in [code]EOS[/code] ([code]"Mods"[/code], [code]"AntiCheatClient"[/code], ...). An interface the platform doesn't provide, such as Mods on Linux, is [code]false[/code], and calling it prints an engine error. Every interface is [code]false[/code] while no platform exists.
+		static func get_interface_availability() -> Dictionary:
+			return IEOS.platform_interface_get_interface_availability()
+
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-network-status]EOS_Platform_GetNetworkStatus[/url].
 		static func get_network_status() -> NetworkStatus:
 			return IEOS.platform_interface_get_network_status()

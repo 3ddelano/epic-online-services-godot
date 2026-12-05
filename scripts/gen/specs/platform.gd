@@ -45,6 +45,10 @@ class PlatformInterface:
 	static func get_notification_ids() -> Dictionary:
 		return IEOS.platform_interface_get_notification_ids()
 
+	## Whether the SDK gave the plugin each interface, by the interface's name in [code]EOS[/code] ([code]"Mods"[/code], [code]"AntiCheatClient"[/code], ...). An interface the platform doesn't provide, such as Mods on Linux, is [code]false[/code], and calling it prints an engine error. Every interface is [code]false[/code] while no platform exists.
+	static func get_interface_availability() -> Dictionary:
+		return IEOS.platform_interface_get_interface_availability()
+
 	static func initialize(options: InitializeOptions) -> Result:
 		return IEOS.platform_interface_initialize(options)
 

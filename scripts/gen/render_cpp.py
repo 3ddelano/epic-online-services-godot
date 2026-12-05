@@ -703,6 +703,8 @@ def render_wiring(ifaces, out_dir):
         if any(f.platform for f in iface.functions):
             acquire.append(f"{INDENT}{iface.godot_prefix}_register_notifications();")
     release = [f"{INDENT}{iface.handle} = nullptr;" for iface in reversed(wired)]
+    availability = [f'{INDENT}availability["{iface.name}"] = {iface.handle} != nullptr;'
+                    for iface in sorted(wired, key=lambda i: i.name)]
     by_prefix = sorted(ifaces, key=lambda i: i.godot_prefix)
     return {
         out_dir / "interface_sdk_includes.h": _file(["#pragma once", *sorted({f'#include "{i.header}"' for i in ifaces})]),
@@ -711,6 +713,7 @@ def render_wiring(ifaces, out_dir):
             "",
             "void _acquire_interfaces();",
             "void _release_interfaces();",
+            "Dictionary _interface_availability() const;",
         ]),
         out_dir / "interface_methods.h": _file([f'#include "gen/{i.godot_prefix}_methods.h"' for i in by_prefix]),
         out_dir / "interface_bind_methods.h": _file([f'#include "gen/{i.godot_prefix}_bind_methods.h"' for i in by_prefix]),
@@ -718,7 +721,10 @@ def render_wiring(ifaces, out_dir):
         out_dir / "interface_utils.h": _file([f'#include "gen/{i.godot_prefix}_utils.h"' for i in by_prefix]),
         out_dir / "interface_wiring.cpp": _file(['#include "ieos.h"', "", "using namespace godot;", "",
                                            "void IEOS::_acquire_interfaces() {", *acquire, "}", "",
-                                           "void IEOS::_release_interfaces() {", *release, "}"]),
+                                           "void IEOS::_release_interfaces() {", *release, "}", "",
+                                           "Dictionary IEOS::_interface_availability() const {",
+                                           f"{INDENT}Dictionary availability;", *availability,
+                                           f"{INDENT}return availability;", "}"]),
     }
 
 
