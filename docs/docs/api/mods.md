@@ -6,6 +6,8 @@ title: Mods
 
 GDScript: `EOS.Mods`. C#: `EOSG.Mods`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+Guide: [Mods](../topics/low-level-features.md#mods).
+
 ## Enums
 
 ### ModEnumerationType
@@ -34,14 +36,14 @@ Options: `CopyModInfoOptions` ([EOS_Mods_CopyModInfoOptions](https://dev.epicgam
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `type` | ModEnumerationType |  |
+| `type` | [ModEnumerationType](#modenumerationtype) |  |
 
 Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `enumerated_mods` | Dictionary (EOS_Mods_ModInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `enumerated_mods` | [Dictionary (EOS_Mods_ModInfo)](#eos_mods_modinfo) |
 
 ### enumerate_mods
 
@@ -58,13 +60,13 @@ Options: `EnumerateModsOptions` ([EOS_Mods_EnumerateModsOptions](https://dev.epi
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `type` | ModEnumerationType |  |
+| `type` | [ModEnumerationType](#modenumerationtype) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `type` | int |
 
@@ -83,16 +85,16 @@ Options: `InstallModOptions` ([EOS_Mods_InstallModOptions](https://dev.epicgames
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `mod` | Dictionary |  |
+| `mod` | [Dictionary (EOS_Mod_Identifier)](#eos_mod_identifier) |  |
 | `remove_after_exit` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `mod` | Dictionary |
+| `mod` | Dictionary, the `mod` passed in the Options |
 
 ### uninstall_mod
 
@@ -109,15 +111,15 @@ Options: `UninstallModOptions` ([EOS_Mods_UninstallModOptions](https://dev.epicg
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `mod` | Dictionary |  |
+| `mod` | [Dictionary (EOS_Mod_Identifier)](#eos_mod_identifier) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `mod` | Dictionary |
+| `mod` | Dictionary, the `mod` passed in the Options |
 
 ### update_mod
 
@@ -134,12 +136,37 @@ Options: `UpdateModOptions` ([EOS_Mods_UpdateModOptions](https://dev.epicgames.c
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `mod` | Dictionary |  |
+| `mod` | [Dictionary (EOS_Mod_Identifier)](#eos_mod_identifier) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `mod` | Dictionary |
+| `mod` | Dictionary, the `mod` passed in the Options |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_Mod_Identifier
+
+SDK: [EOS_Mod_Identifier](https://dev.epicgames.com/docs/api-ref/structs/eos-mod-identifier)
+
+| Key | Type |
+| --- | --- |
+| `namespace_id` | String |
+| `item_id` | String |
+| `artifact_id` | String |
+| `title` | String |
+| `version` | String |
+
+### EOS_Mods_ModInfo
+
+SDK: [EOS_Mods_ModInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-mods-mod-info)
+
+| Key | Type |
+| --- | --- |
+| `type` | [ModEnumerationType](#modenumerationtype) |
+| `mods` | Array of Dictionary with `namespace_id` (String), `item_id` (String), `artifact_id` (String), `title` (String), `version` (String) |

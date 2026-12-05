@@ -6,6 +6,8 @@ title: RTCAdmin
 
 GDScript: `EOS.RTCAdmin`. C#: `EOSG.RtcAdmin`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HLobbies](../heos/hlobbies.md). Guide: [Lobbies](../topics/lobbies.md).
+
 ## Functions
 
 ### copy_user_token_by_index
@@ -29,8 +31,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `user_token` | Dictionary (EOS_RTCAdmin_UserToken) |
+| `result_code` | [Result](./enums.md#result) |
+| `user_token` | [Dictionary (EOS_RTCAdmin_UserToken)](#eos_rtcadmin_usertoken) |
 
 ### copy_user_token_by_user_id
 
@@ -53,8 +55,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `user_token` | Dictionary (EOS_RTCAdmin_UserToken) |
+| `result_code` | [Result](./enums.md#result) |
+| `user_token` | [Dictionary (EOS_RTCAdmin_UserToken)](#eos_rtcadmin_usertoken) |
 
 ### kick
 
@@ -73,11 +75,11 @@ Options: `KickOptions` ([EOS_RTCAdmin_KickOptions](https://dev.epicgames.com/doc
 | `room_name` | String |  |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### query_join_room_token
 
@@ -98,11 +100,11 @@ Options: `QueryJoinRoomTokenOptions` ([EOS_RTCAdmin_QueryJoinRoomTokenOptions](h
 | `target_user_ids` | PackedStringArray |  |
 | `target_user_ip_addresses` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `room_name` | String |
 | `client_base_url` | String |
 | `query_id` | int |
@@ -126,8 +128,21 @@ Options: `SetParticipantHardMuteOptions` ([EOS_RTCAdmin_SetParticipantHardMuteOp
 | `target_user_id` | String |  |
 | `mute` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_RTCAdmin_UserToken
+
+SDK: [EOS_RTCAdmin_UserToken](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-user-token)
+
+| Key | Type |
+| --- | --- |
+| `product_user_id` | String |
+| `token` | String |

@@ -1,0 +1,10 @@
+[[feature]]
+name = "Widgets"
+guides = ["widgets", "widgets#advanced-use"]
+heos = ["HWidgets", "HGadget"]
+api = ["Widgets"]
+classes = ["EOS", "EOSGWidgetPeer", "EOSGRuntime"]
+
+[[feature]]
+name = "Gadgets"
+api = ["Gadgets"]

@@ -6,6 +6,8 @@ title: Stats
 
 GDScript: `EOS.Stats`. C#: `EOSG.Stats`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HStats](../heos/hstats.md), [HLeaderboards](../heos/hleaderboards.md). Guide: [Stats and leaderboards](../topics/stats-and-leaderboards.md).
+
 ## Constants
 
 | Name | Type | Value |
@@ -24,7 +26,7 @@ C#: `Stats.StatsInterface.CopyAllStats` returns `Stat[]`.
 
 SDK: [EOS_Stats_CopyStatByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index)
 
-Calls `get_stats_count`, then `copy_stat_by_index` for each index, and returns every item, each a Dictionary (EOS_Stats_Stat). An item the SDK fails to copy is left out with a warning.
+Calls `get_stats_count`, then `copy_stat_by_index` for each index, and returns every item, each a [Dictionary (EOS_Stats_Stat)](#eos_stats_stat). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllStatsOptions` ([EOS_Stats_CopyStatByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options))
 
@@ -53,8 +55,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `stat` | Dictionary (EOS_Stats_Stat) |
+| `result_code` | [Result](./enums.md#result) |
+| `stat` | [Dictionary (EOS_Stats_Stat)](#eos_stats_stat) |
 
 ### copy_stat_by_name
 
@@ -77,8 +79,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `stat` | Dictionary (EOS_Stats_Stat) |
+| `result_code` | [Result](./enums.md#result) |
+| `stat` | [Dictionary (EOS_Stats_Stat)](#eos_stats_stat) |
 
 ### get_stats_count
 
@@ -112,13 +114,13 @@ Options: `IngestStatOptions` ([EOS_Stats_IngestStatOptions](https://dev.epicgame
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String | defaults to the local user |
-| `stats` | Array |  |
+| `stats` | [Array of Dictionary (EOS_Stats_IngestData)](#eos_stats_ingestdata) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -142,10 +144,34 @@ Options: `QueryStatsOptions` ([EOS_Stats_QueryStatsOptions](https://dev.epicgame
 | `target_user_id` | String | defaults to the local user |
 | `stat_names` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_Stats_IngestData
+
+SDK: [EOS_Stats_IngestData](https://dev.epicgames.com/docs/api-ref/structs/eos-stats-ingest-data)
+
+| Key | Type |
+| --- | --- |
+| `stat_name` | String |
+| `ingest_amount` | int |
+
+### EOS_Stats_Stat
+
+SDK: [EOS_Stats_Stat](https://dev.epicgames.com/docs/api-ref/structs/eos-stats-stat)
+
+| Key | Type |
+| --- | --- |
+| `name` | String |
+| `start_time` | int |
+| `end_time` | int |
+| `value` | int |

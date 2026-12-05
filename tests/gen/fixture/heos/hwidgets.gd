@@ -76,7 +76,7 @@ var _private: int
 ## name: String
 ##     indented: int
 ## [/codeblock]
-## Uses [enum Kind] and [enum EOS.Widgets.Shape], see [method HGadget.spin] and [member HGadget.label].
+## Uses [enum Kind] and [enum EOS.Widgets.WidgetShape], see [method HGadget.spin] and [member HGadget.label].
 func make_async(
 	opts: Dictionary,
 	kind: Kind = Kind.PLAIN,

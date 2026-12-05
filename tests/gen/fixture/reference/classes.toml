@@ -1,0 +1,15 @@
+[EOSGWidgetPeer]
+source = "src/eosg_widget_peer.h"
+merge = ["EOSGWidgetPeerChild"]
+description = """
+Connects widgets over [HWidgets].
+
+Started with [method connect_to]. See [enum EOS.Widgets.WidgetShape] and [EOSGWidgetDetails]."""
+
+[EOSGWidgetPeer.members]
+connect_to = "Connects to [param remote_user_id]. Emits [signal connected]."
+local_id = "The local user id."
+cancel = "Cancels it, returning an [enum EOS.Result]."
+connected = "Emitted with [param data] once connected."
+Mode = "How it was started."
+MODE_A = "Started with [method connect_to]."

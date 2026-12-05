@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// The P2P port range, returned by <c>HP2P.get_port_range</c>
+/// The P2P port range, returned by <see cref="HP2P.GetPortRange"/>.
 /// </summary>
 public sealed partial class HP2PPortRange : HObject
 {

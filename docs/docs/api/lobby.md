@@ -6,6 +6,8 @@ title: Lobby
 
 GDScript: `EOS.Lobby`. C#: `EOSG.Lobby`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HLobbies](../heos/hlobbies.md). Guide: [Lobbies](../topics/lobbies.md).
+
 ## Enums
 
 ### LobbyAttributeVisibility
@@ -222,8 +224,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `lobby_details` | EOSGLobbyDetails |
+| `result_code` | [Result](./enums.md#result) |
+| `lobby_details` | [EOSGLobbyDetails](#eosglobbydetails) |
 
 ### copy_lobby_details_handle_by_invite_id
 
@@ -245,8 +247,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `lobby_details` | EOSGLobbyDetails |
+| `result_code` | [Result](./enums.md#result) |
+| `lobby_details` | [EOSGLobbyDetails](#eosglobbydetails) |
 
 ### copy_lobby_details_handle_by_ui_event_id
 
@@ -268,8 +270,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `lobby_details` | EOSGLobbyDetails |
+| `result_code` | [Result](./enums.md#result) |
+| `lobby_details` | [EOSGLobbyDetails](#eosglobbydetails) |
 
 ### create_lobby
 
@@ -287,25 +289,25 @@ Options: `CreateLobbyOptions` ([EOS_Lobby_CreateLobbyOptions](https://dev.epicga
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `max_lobby_members` | int |  |
-| `permission_level` | LobbyPermissionLevel |  |
+| `permission_level` | [LobbyPermissionLevel](#lobbypermissionlevel) |  |
 | `presence_enabled` | bool |  |
 | `allow_invites` | bool |  |
 | `bucket_id` | String |  |
 | `disable_host_migration` | bool |  |
 | `enable_rtc_room` | bool |  |
-| `local_rtc_options` | Dictionary | optional |
+| `local_rtc_options` | [Dictionary (EOS_Lobby_LocalRTCOptions)](#eos_lobby_localrtcoptions) | optional |
 | `lobby_id` | String | optional |
 | `enable_join_by_id` | bool |  |
 | `rejoin_after_kick_requires_invite` | bool |  |
 | `crossplay_opt_out` | bool |  |
-| `rtc_room_join_action_type` | LobbyRTCRoomJoinActionType |  |
+| `rtc_room_join_action_type` | [LobbyRTCRoomJoinActionType](#lobbyrtcroomjoinactiontype) |  |
 | `allowed_platform_ids` | PackedInt64Array |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### create_lobby_search
@@ -328,8 +330,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `lobby_search` | EOSGLobbySearch |
+| `result_code` | [Result](./enums.md#result) |
+| `lobby_search` | [EOSGLobbySearch](#eosglobbysearch) |
 
 ### destroy_lobby
 
@@ -348,11 +350,11 @@ Options: `DestroyLobbyOptions` ([EOS_Lobby_DestroyLobbyOptions](https://dev.epic
 | `local_user_id` | String | defaults to the local user |
 | `lobby_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### get_all_invite_ids
@@ -394,7 +396,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `connect_string` | String |
 
 ### get_invite_count
@@ -434,7 +436,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `invite_id` | String |
 
 ### get_rtc_room_name
@@ -458,7 +460,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `rtc_room_name` | String |
 
 ### hard_mute_member
@@ -480,11 +482,11 @@ Options: `HardMuteMemberOptions` ([EOS_Lobby_HardMuteMemberOptions](https://dev.
 | `target_user_id` | String |  |
 | `hard_mute` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 | `target_user_id` | String |
 
@@ -509,7 +511,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `is_connected` | bool |
 
 ### join_lobby
@@ -527,17 +529,17 @@ Options: `JoinLobbyOptions` ([EOS_Lobby_JoinLobbyOptions](https://dev.epicgames.
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `lobby_details` | EOSGLobbyDetails |  |
+| `lobby_details` | [EOSGLobbyDetails](#eosglobbydetails) |  |
 | `presence_enabled` | bool |  |
-| `local_rtc_options` | Dictionary | optional |
+| `local_rtc_options` | [Dictionary (EOS_Lobby_LocalRTCOptions)](#eos_lobby_localrtcoptions) | optional |
 | `crossplay_opt_out` | bool |  |
-| `rtc_room_join_action_type` | LobbyRTCRoomJoinActionType |  |
+| `rtc_room_join_action_type` | [LobbyRTCRoomJoinActionType](#lobbyrtcroomjoinactiontype) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### join_lobby_by_id
@@ -557,15 +559,15 @@ Options: `JoinLobbyByIdOptions` ([EOS_Lobby_JoinLobbyByIdOptions](https://dev.ep
 | `local_user_id` | String | defaults to the local user |
 | `lobby_id` | String |  |
 | `presence_enabled` | bool |  |
-| `local_rtc_options` | Dictionary | optional |
+| `local_rtc_options` | [Dictionary (EOS_Lobby_LocalRTCOptions)](#eos_lobby_localrtcoptions) | optional |
 | `crossplay_opt_out` | bool |  |
-| `rtc_room_join_action_type` | LobbyRTCRoomJoinActionType |  |
+| `rtc_room_join_action_type` | [LobbyRTCRoomJoinActionType](#lobbyrtcroomjoinactiontype) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### join_rtc_room
@@ -584,13 +586,13 @@ Options: `JoinRTCRoomOptions` ([EOS_Lobby_JoinRTCRoomOptions](https://dev.epicga
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `lobby_id` | String |  |
-| `local_rtc_options` | Dictionary | optional |
+| `local_rtc_options` | [Dictionary (EOS_Lobby_LocalRTCOptions)](#eos_lobby_localrtcoptions) | optional |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### kick_member
@@ -611,11 +613,11 @@ Options: `KickMemberOptions` ([EOS_Lobby_KickMemberOptions](https://dev.epicgame
 | `lobby_id` | String |  |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### leave_lobby
@@ -635,11 +637,11 @@ Options: `LeaveLobbyOptions` ([EOS_Lobby_LeaveLobbyOptions](https://dev.epicgame
 | `local_user_id` | String | defaults to the local user |
 | `lobby_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### leave_rtc_room
@@ -659,11 +661,11 @@ Options: `LeaveRTCRoomOptions` ([EOS_Lobby_LeaveRTCRoomOptions](https://dev.epic
 | `local_user_id` | String | defaults to the local user |
 | `lobby_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### parse_connect_string
@@ -686,7 +688,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### promote_member
@@ -707,11 +709,11 @@ Options: `PromoteMemberOptions` ([EOS_Lobby_PromoteMemberOptions](https://dev.ep
 | `lobby_id` | String |  |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### query_invites
@@ -732,11 +734,11 @@ Options: `QueryInvitesOptions` ([EOS_Lobby_QueryInvitesOptions](https://dev.epic
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### reject_invite
@@ -756,11 +758,11 @@ Options: `RejectInviteOptions` ([EOS_Lobby_RejectInviteOptions](https://dev.epic
 | `local_user_id` | String | defaults to the local user |
 | `invite_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `invite_id` | String |
 
 ### remove_notify_join_lobby_accepted
@@ -881,11 +883,11 @@ Options: `SendInviteOptions` ([EOS_Lobby_SendInviteOptions](https://dev.epicgame
 | `lobby_id` | String |  |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### update_lobby
@@ -902,13 +904,13 @@ Options: `UpdateLobbyOptions` ([EOS_Lobby_UpdateLobbyOptions](https://dev.epicga
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `lobby_modification` | EOSGLobbyModification |  |
+| `lobby_modification` | [EOSGLobbyModification](#eosglobbymodification) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `lobby_id` | String |
 
 ### update_lobby_modification
@@ -932,14 +934,14 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `lobby_modification` | EOSGLobbyModification |
+| `result_code` | [Result](./enums.md#result) |
+| `lobby_modification` | [EOSGLobbyModification](#eosglobbymodification) |
 
 ## Notifications
 
 ### lobby_interface_join_lobby_accepted
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.JoinLobbyAccepted`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.JoinLobbyAccepted`.
 
 SDK: [EOS_Lobby_AddNotifyJoinLobbyAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted)
 
@@ -952,7 +954,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_leave_lobby_requested
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LeaveLobbyRequested`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.LeaveLobbyRequested`.
 
 SDK: [EOS_Lobby_AddNotifyLeaveLobbyRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested)
 
@@ -965,7 +967,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_lobby_invite_accepted
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteAccepted`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.LobbyInviteAccepted`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted)
 
@@ -980,7 +982,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_lobby_invite_received
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.LobbyInviteReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received)
 
@@ -996,7 +998,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_lobby_invite_rejected
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteRejected`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.LobbyInviteRejected`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected)
 
@@ -1011,7 +1013,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_lobby_member_status_received
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberStatusReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.LobbyMemberStatusReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyMemberStatusReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received)
 
@@ -1025,7 +1027,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_lobby_member_update_received
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberUpdateReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.LobbyMemberUpdateReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyMemberUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received)
 
@@ -1038,7 +1040,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_lobby_update_received
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyUpdateReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.LobbyUpdateReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received)
 
@@ -1050,7 +1052,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### lobby_interface_rtc_room_connection_changed
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.RtcRoomConnectionChanged`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.RtcRoomConnectionChanged`.
 
 SDK: [EOS_Lobby_AddNotifyRTCRoomConnectionChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed)
 
@@ -1061,11 +1063,11 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 | `local_user_id` | String |
 | `lobby_id` | String |
 | `is_connected` | bool |
-| `disconnect_reason` | Result |
+| `disconnect_reason` | [Result](./enums.md#result) |
 
 ### lobby_interface_send_lobby_native_invite_requested
 
-Signal on `IEOS`. C#: event `Lobby.LobbyInterface.SendLobbyNativeInviteRequested`.
+Signal on [`IEOS`](./ieos.md). C#: event `Lobby.LobbyInterface.SendLobbyNativeInviteRequested`.
 
 SDK: [EOS_Lobby_AddNotifySendLobbyNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested)
 
@@ -1093,7 +1095,7 @@ C#: `LobbyDetails.CopyAllAttributes` returns `Attribute[]`.
 
 SDK: [EOS_LobbyDetails_CopyAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-index)
 
-Calls `EOSGLobbyDetails.get_attribute_count`, then `EOSGLobbyDetails.copy_attribute_by_index` for each index, and returns every item, each a Dictionary (EOS_Lobby_Attribute). An item the SDK fails to copy is left out with a warning.
+Calls `EOSGLobbyDetails.get_attribute_count`, then `EOSGLobbyDetails.copy_attribute_by_index` for each index, and returns every item, each a [Dictionary (EOS_Lobby_Attribute)](#eos_lobby_attribute). An item the SDK fails to copy is left out with a warning.
 
 ### EOSGLobbyDetails.copy_all_member_attributes
 
@@ -1105,7 +1107,7 @@ C#: `LobbyDetails.CopyAllMemberAttributes` returns `Attribute[]`.
 
 SDK: [EOS_LobbyDetails_CopyMemberAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-index)
 
-Calls `EOSGLobbyDetails.get_member_attribute_count`, then `EOSGLobbyDetails.copy_member_attribute_by_index` for each index, and returns every item, each a Dictionary (EOS_Lobby_Attribute). An item the SDK fails to copy is left out with a warning.
+Calls `EOSGLobbyDetails.get_member_attribute_count`, then `EOSGLobbyDetails.copy_member_attribute_by_index` for each index, and returns every item, each a [Dictionary (EOS_Lobby_Attribute)](#eos_lobby_attribute). An item the SDK fails to copy is left out with a warning.
 
 Options: `LobbyDetailsCopyAllMemberAttributesOptions` ([EOS_LobbyDetails_CopyMemberAttributeByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options))
 
@@ -1133,8 +1135,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `attribute` | Dictionary (EOS_Lobby_Attribute) |
+| `result_code` | [Result](./enums.md#result) |
+| `attribute` | [Dictionary (EOS_Lobby_Attribute)](#eos_lobby_attribute) |
 
 ### EOSGLobbyDetails.copy_attribute_by_key
 
@@ -1156,8 +1158,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `attribute` | Dictionary (EOS_Lobby_Attribute) |
+| `result_code` | [Result](./enums.md#result) |
+| `attribute` | [Dictionary (EOS_Lobby_Attribute)](#eos_lobby_attribute) |
 
 ### EOSGLobbyDetails.copy_info
 
@@ -1173,8 +1175,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `lobby_details_info` | Dictionary (EOS_LobbyDetails_Info) |
+| `result_code` | [Result](./enums.md#result) |
+| `lobby_details_info` | [Dictionary (EOS_LobbyDetails_Info)](#eos_lobbydetails_info) |
 
 ### EOSGLobbyDetails.copy_member_attribute_by_index
 
@@ -1197,8 +1199,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `attribute` | Dictionary (EOS_Lobby_Attribute) |
+| `result_code` | [Result](./enums.md#result) |
+| `attribute` | [Dictionary (EOS_Lobby_Attribute)](#eos_lobby_attribute) |
 
 ### EOSGLobbyDetails.copy_member_attribute_by_key
 
@@ -1221,8 +1223,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `attribute` | Dictionary (EOS_Lobby_Attribute) |
+| `result_code` | [Result](./enums.md#result) |
+| `attribute` | [Dictionary (EOS_Lobby_Attribute)](#eos_lobby_attribute) |
 
 ### EOSGLobbyDetails.copy_member_info
 
@@ -1244,8 +1246,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `lobby_details_member_info` | Dictionary (EOS_LobbyDetails_MemberInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `lobby_details_member_info` | [Dictionary (EOS_LobbyDetails_MemberInfo)](#eos_lobbydetails_memberinfo) |
 
 ### EOSGLobbyDetails.get_all_members
 
@@ -1341,8 +1343,8 @@ Options: `LobbyModificationAddAttributeOptions` ([EOS_LobbyModification_AddAttri
 | --- | --- | --- |
 | `key` | String |  |
 | `value` | Variant | matching `value_type` |
-| `value_type` | AttributeType |  |
-| `visibility` | LobbyAttributeVisibility |  |
+| `value_type` | [AttributeType](./enums.md#attributetype) |  |
+| `visibility` | [LobbyAttributeVisibility](#lobbyattributevisibility) |  |
 
 ### EOSGLobbyModification.add_member_attribute
 
@@ -1360,8 +1362,8 @@ Options: `LobbyModificationAddMemberAttributeOptions` ([EOS_LobbyModification_Ad
 | --- | --- | --- |
 | `key` | String |  |
 | `value` | Variant | matching `value_type` |
-| `value_type` | AttributeType |  |
-| `visibility` | LobbyAttributeVisibility |  |
+| `value_type` | [AttributeType](./enums.md#attributetype) |  |
+| `visibility` | [LobbyAttributeVisibility](#lobbyattributevisibility) |  |
 
 ### EOSGLobbyModification.remove_attribute
 
@@ -1473,7 +1475,7 @@ Options: `LobbyModificationSetPermissionLevelOptions` ([EOS_LobbyModification_Se
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `permission_level` | LobbyPermissionLevel |  |
+| `permission_level` | [LobbyPermissionLevel](#lobbypermissionlevel) |  |
 
 ## EOSGLobbySearch
 
@@ -1489,7 +1491,7 @@ C#: `LobbySearch.CopyAllSearchResults` returns `LobbyDetails[]`.
 
 SDK: [EOS_LobbySearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index)
 
-Calls `EOSGLobbySearch.get_search_result_count`, then `EOSGLobbySearch.copy_search_result_by_index` for each index, and returns every item, each a EOSGLobbyDetails. An item the SDK fails to copy is left out with a warning.
+Calls `EOSGLobbySearch.get_search_result_count`, then `EOSGLobbySearch.copy_search_result_by_index` for each index, and returns every item, each a [EOSGLobbyDetails](#eosglobbydetails). An item the SDK fails to copy is left out with a warning.
 
 ### EOSGLobbySearch.copy_search_result_by_index
 
@@ -1511,8 +1513,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `lobby_details` | EOSGLobbyDetails |
+| `result_code` | [Result](./enums.md#result) |
+| `lobby_details` | [EOSGLobbyDetails](#eosglobbydetails) |
 
 ### EOSGLobbySearch.find
 
@@ -1530,11 +1532,11 @@ Options: `LobbySearchFindOptions` ([EOS_LobbySearch_FindOptions](https://dev.epi
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### EOSGLobbySearch.get_search_result_count
 
@@ -1561,7 +1563,7 @@ Options: `LobbySearchRemoveParameterOptions` ([EOS_LobbySearch_RemoveParameterOp
 | Field | Type | Notes |
 | --- | --- | --- |
 | `key` | String |  |
-| `comparison_op` | ComparisonOp |  |
+| `comparison_op` | [ComparisonOp](./enums.md#comparisonop) |  |
 
 ### EOSGLobbySearch.set_lobby_id
 
@@ -1611,8 +1613,8 @@ Options: `LobbySearchSetParameterOptions` ([EOS_LobbySearch_SetParameterOptions]
 | --- | --- | --- |
 | `key` | String |  |
 | `value` | Variant | matching `value_type` |
-| `value_type` | AttributeType |  |
-| `comparison_op` | ComparisonOp |  |
+| `value_type` | [AttributeType](./enums.md#attributetype) |  |
+| `comparison_op` | [ComparisonOp](./enums.md#comparisonop) |  |
 
 ### EOSGLobbySearch.set_target_user_id
 
@@ -1629,3 +1631,66 @@ Options: `LobbySearchSetTargetUserIdOptions` ([EOS_LobbySearch_SetTargetUserIdOp
 | Field | Type | Notes |
 | --- | --- | --- |
 | `target_user_id` | String |  |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_LobbyDetails_Info
+
+SDK: [EOS_LobbyDetails_Info](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-info)
+
+| Key | Type |
+| --- | --- |
+| `lobby_id` | String |
+| `lobby_owner_user_id` | String |
+| `permission_level` | [LobbyPermissionLevel](#lobbypermissionlevel) |
+| `available_slots` | int |
+| `max_members` | int |
+| `allow_invites` | bool |
+| `bucket_id` | String |
+| `allow_host_migration` | bool |
+| `rtc_room_enabled` | bool |
+| `allow_join_by_id` | bool |
+| `rejoin_after_kick_requires_invite` | bool |
+| `presence_enabled` | bool |
+| `allowed_platform_ids` | Array of int |
+
+### EOS_LobbyDetails_MemberInfo
+
+SDK: [EOS_LobbyDetails_MemberInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-member-info)
+
+| Key | Type |
+| --- | --- |
+| `user_id` | String |
+| `platform` | [OnlinePlatformType](./enums.md#onlineplatformtype) |
+| `allows_crossplay` | bool |
+
+### EOS_Lobby_Attribute
+
+SDK: [EOS_Lobby_Attribute](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-attribute)
+
+| Key | Type |
+| --- | --- |
+| `data` | [Dictionary (EOS_Lobby_AttributeData)](#eos_lobby_attributedata) |
+| `visibility` | [LobbyAttributeVisibility](#lobbyattributevisibility) |
+
+### EOS_Lobby_AttributeData
+
+SDK: [EOS_Lobby_AttributeData](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-attribute-data)
+
+| Key | Type |
+| --- | --- |
+| `key` | String |
+| `value` | Variant |
+
+### EOS_Lobby_LocalRTCOptions
+
+SDK: [EOS_Lobby_LocalRTCOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-local-rtc-options)
+
+| Key | Type |
+| --- | --- |
+| `flags` | int |
+| `use_manual_audio_input` | bool |
+| `use_manual_audio_output` | bool |
+| `local_audio_device_input_starts_muted` | bool |

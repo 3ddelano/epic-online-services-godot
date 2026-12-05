@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// A user's presence, returned by <c>HPresence.get_presence_async</c>
+/// A user's presence, returned by <see cref="HPresence.GetPresenceAsync"/>.
 /// </summary>
 public sealed partial class HPresenceInfo : HObject
 {
@@ -19,7 +19,7 @@ public sealed partial class HPresenceInfo : HObject
     public HPresenceInfo(GodotObject native) : base(native) { }
 
     /// <summary>
-    /// Presence data key under which EOS stores the join info set with <c>HPresence.set_join_info_async</c>. It is read into <see cref="JoinInfo"/>, not <see cref="Data"/>
+    /// Presence data key under which EOS stores the join info set with <see cref="HPresence.SetJoinInfoAsync"/>. It is read into <see cref="JoinInfo"/>, not <see cref="Data"/>
     /// </summary>
     public const string JoinInfoKey = "EOS_JoinInfo";
 
@@ -44,7 +44,7 @@ public sealed partial class HPresenceInfo : HObject
     public GDictionary Data { get => Native.Get("data").AsGodotDictionary(); set => Native.Set("data", value); }
 
     /// <summary>
-    /// Join info the user's game set with <c>HPresence.set_join_info_async</c>, empty when none is set
+    /// Join info the user's game set with <see cref="HPresence.SetJoinInfoAsync"/>, empty when none is set
     /// </summary>
     public string JoinInfo { get => Native.Get("join_info").AsString(); set => Native.Set("join_info", value); }
 

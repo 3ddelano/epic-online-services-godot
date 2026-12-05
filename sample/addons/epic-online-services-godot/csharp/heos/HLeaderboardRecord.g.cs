@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// A player's ranked record on a leaderboard, returned by <c>HLeaderboards</c>
+/// A player's ranked record on a leaderboard, returned by <see cref="HLeaderboards.GetLeaderboardRecordsAsync"/> and <see cref="HLeaderboards.GetUserRankAsync"/>.
 /// </summary>
 public sealed partial class HLeaderboardRecord : HObject
 {

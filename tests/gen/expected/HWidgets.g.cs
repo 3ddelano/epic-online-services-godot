@@ -81,7 +81,7 @@ public static partial class HWidgets
     /// Make a gadget. Returns <see cref="HGadget"/> or <c>null</c>. Emits <see cref="Changed"/>.<br/> <paramref name="opts"/> keys:
     /// <code>name: String
     ///     indented: int</code>
-    /// <para>Uses <see cref="Kind"/> and <c>EOS.Widgets.Shape</c>, see <see cref="HGadget.Spin"/> and <see cref="HGadget.Label"/>.</para>
+    /// <para>Uses <see cref="Kind"/> and <c>EOS.Widgets.WidgetShape</c>, see <see cref="HGadget.Spin"/> and <see cref="HGadget.Label"/>.</para>
     /// </summary>
     public static async Task<HGadget?> MakeAsync(GDictionary opts, Kind kind = Kind.Plain, IEnumerable<string>? tags = null) => Heos.Object(await Heos.Await(Node, Node.Call("make_async", opts, (long)kind, Heos.Typed(Variant.Type.String, tags ?? Array.Empty<string>(), v => v))), o => new HGadget(o));
     public static void Create(Variant a, long b = 2) => Heos.Script(ScriptPath).Call("create", a, b);

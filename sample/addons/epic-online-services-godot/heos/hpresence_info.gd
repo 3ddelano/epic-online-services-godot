@@ -1,9 +1,9 @@
-## A user's presence, returned by [code]HPresence.get_presence_async[/code]
+## A user's presence, returned by [method HPresence.get_presence_async].
 class_name HPresenceInfo
 extends RefCounted
 
 
-## Presence data key under which EOS stores the join info set with [code]HPresence.set_join_info_async[/code]. It is read into [member join_info], not [member data]
+## Presence data key under which EOS stores the join info set with [method HPresence.set_join_info_async]. It is read into [member join_info], not [member data]
 const JOIN_INFO_KEY: String = "EOS_JoinInfo"
 
 
@@ -19,7 +19,7 @@ var rich_text: String
 ## Custom key-value data the user's game set, with [String] keys and values. The join info is in [member join_info] instead
 var data: Dictionary = {}
 
-## Join info the user's game set with [code]HPresence.set_join_info_async[/code], empty when none is set
+## Join info the user's game set with [method HPresence.set_join_info_async], empty when none is set
 var join_info: String
 
 ## Id of the product the user is playing, empty when unknown

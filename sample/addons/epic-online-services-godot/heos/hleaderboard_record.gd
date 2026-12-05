@@ -1,4 +1,4 @@
-## A player's ranked record on a leaderboard, returned by [code]HLeaderboards[/code]
+## A player's ranked record on a leaderboard, returned by [method HLeaderboards.get_leaderboard_records_async] and [method HLeaderboards.get_user_rank_async].
 class_name HLeaderboardRecord
 extends RefCounted
 

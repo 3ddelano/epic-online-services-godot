@@ -6,6 +6,8 @@ title: PlayerDataStorage
 
 GDScript: `EOS.PlayerDataStorage`. C#: `EOSG.PlayerDataStorage`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HStorage](../heos/hstorage.md). Classes: [EOSGFileTransferRequest](./eosgfiletransferrequest.md). Guide: [Cloud saves](../topics/cloud-saves.md).
+
 ## Functions
 
 ### copy_all_file_metadata
@@ -18,7 +20,7 @@ C#: `PlayerDataStorage.PlayerDataStorageInterface.CopyAllFileMetadata` returns `
 
 SDK: [EOS_PlayerDataStorage_CopyFileMetadataAtIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index)
 
-Calls `get_file_metadata_count`, then `copy_file_metadata_at_index` for each index, and returns every item, each a Dictionary (EOS_PlayerDataStorage_FileMetadata). An item the SDK fails to copy is left out with a warning.
+Calls `get_file_metadata_count`, then `copy_file_metadata_at_index` for each index, and returns every item, each a [Dictionary (EOS_PlayerDataStorage_FileMetadata)](#eos_playerdatastorage_filemetadata). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllFileMetadataOptions` ([EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options))
 
@@ -47,8 +49,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `metadata` | Dictionary (EOS_PlayerDataStorage_FileMetadata) |
+| `result_code` | [Result](./enums.md#result) |
+| `metadata` | [Dictionary (EOS_PlayerDataStorage_FileMetadata)](#eos_playerdatastorage_filemetadata) |
 
 ### copy_file_metadata_by_filename
 
@@ -71,8 +73,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `metadata` | Dictionary (EOS_PlayerDataStorage_FileMetadata) |
+| `result_code` | [Result](./enums.md#result) |
+| `metadata` | [Dictionary (EOS_PlayerDataStorage_FileMetadata)](#eos_playerdatastorage_filemetadata) |
 
 ### delete_cache
 
@@ -90,11 +92,11 @@ Options: `DeleteCacheOptions` ([EOS_PlayerDataStorage_DeleteCacheOptions](https:
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### delete_file
@@ -114,11 +116,11 @@ Options: `DeleteFileOptions` ([EOS_PlayerDataStorage_DeleteFileOptions](https://
 | `local_user_id` | String | defaults to the local user |
 | `filename` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### duplicate_file
@@ -139,11 +141,11 @@ Options: `DuplicateFileOptions` ([EOS_PlayerDataStorage_DuplicateFileOptions](ht
 | `source_filename` | String |  |
 | `destination_filename` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### get_file_metadata_count
@@ -166,7 +168,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `file_metadata_count` | int |
 
 ### query_file
@@ -186,11 +188,11 @@ Options: `QueryFileOptions` ([EOS_PlayerDataStorage_QueryFileOptions](https://de
 | `local_user_id` | String | defaults to the local user |
 | `filename` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### query_file_list
@@ -209,11 +211,11 @@ Options: `QueryFileListOptions` ([EOS_PlayerDataStorage_QueryFileListOptions](ht
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `file_count` | int |
 
@@ -255,11 +257,11 @@ Emits `file_transfer_progress` on the request:
 | `bytes_transferred` | int |
 | `total_file_size_bytes` | int |
 
-Completes with:
+Returns [EOSGPlayerDataStorageFileTransferRequest](./eosgfiletransferrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `filename` | String |
 
@@ -299,10 +301,26 @@ Emits `file_transfer_progress` on the request:
 | `bytes_transferred` | int |
 | `total_file_size_bytes` | int |
 
-Completes with:
+Returns [EOSGPlayerDataStorageFileTransferRequest](./eosgfiletransferrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `filename` | String |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_PlayerDataStorage_FileMetadata
+
+SDK: [EOS_PlayerDataStorage_FileMetadata](https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-file-metadata)
+
+| Key | Type |
+| --- | --- |
+| `file_size_bytes` | int |
+| `md5_hash` | String |
+| `filename` | String |
+| `last_modified_time` | int |
+| `unencrypted_data_size_bytes` | int |

@@ -1,4 +1,4 @@
-## Achievement data from Epic Online Services
+## An achievement: its definition, and the local user's progress when it comes from [method HAchievements.get_player_achievements_async] or [method HAchievements.get_all_achievements_async]. Returned by [HAchievements].
 class_name HAchievementData
 extends RefCounted
 

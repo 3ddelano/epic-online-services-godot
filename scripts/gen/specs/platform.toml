@@ -1,6 +1,5 @@
 name = "Platform"
 prefix = "platform"
-manual = ["Release", "Tick"]
 skip = { GetIntegratedPlatformInterface = "the Integrated Platform interface is not wrapped" }
 
 enums = [
@@ -10,6 +9,10 @@ enums = [
   "EOS_ERTCBackgroundMode",
   { name = "PlatformFlags", flags = "EOS_PF_", rename = { EOS_PF_WINDOWS_ENABLE_OVERLAY_D3D9 = "WindowsEnableOverlayD3D9", EOS_PF_WINDOWS_ENABLE_OVERLAY_D3D10 = "WindowsEnableOverlayD3D10" } },
 ]
+
+[manual]
+Release = "Bound as [method EOS.Platform.PlatformInterface.release]."
+Tick = "Called by [method IEOS.tick], which the [EOSGRuntime] autoload runs every frame."
 
 [functions]
 CheckForLauncherAndRestart = {}

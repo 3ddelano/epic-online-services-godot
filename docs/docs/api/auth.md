@@ -6,6 +6,8 @@ title: Auth
 
 GDScript: `EOS.Auth`. C#: `EOSG.Auth`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HAuth](../heos/hauth.md). Classes: [EOSGContinuanceToken](./eosgcontinuancetoken.md). Guide: [Authentication](../topics/authentication.md), [External logins](../topics/external-logins.md).
+
 ## Enums
 
 ### AuthTokenType
@@ -91,11 +93,11 @@ C#: `Auth.AuthInterface.CancelLogin` returns `Request<CancelLoginResult>`.
 
 SDK: [EOS_Auth_CancelLogin](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-cancel-login)
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### copy_id_token
 
@@ -117,8 +119,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `id_token` | Dictionary (EOS_Auth_IdToken) |
+| `result_code` | [Result](./enums.md#result) |
+| `id_token` | [Dictionary (EOS_Auth_IdToken)](#eos_auth_idtoken) |
 
 ### copy_user_auth_token
 
@@ -134,8 +136,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `user_auth_token` | Dictionary (EOS_Auth_Token) |
+| `result_code` | [Result](./enums.md#result) |
+| `user_auth_token` | [Dictionary (EOS_Auth_Token)](#eos_auth_token) |
 
 ### delete_persistent_auth
 
@@ -153,11 +155,11 @@ Options: `DeletePersistentAuthOptions` ([EOS_Auth_DeletePersistentAuthOptions](h
 | --- | --- | --- |
 | `refresh_token` | String | optional |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### get_logged_in_account_by_index
 
@@ -234,16 +236,16 @@ Options: `LinkAccountOptions` ([EOS_Auth_LinkAccountOptions](https://dev.epicgam
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `link_account_flags` | LinkAccountFlags |  |
-| `continuance_token` | EOSGContinuanceToken |  |
+| `link_account_flags` | [LinkAccountFlags](#linkaccountflags) |  |
+| `continuance_token` | [EOSGContinuanceToken](./eosgcontinuancetoken.md) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `pin_grant_info` | Dictionary |
+| `pin_grant_info` | Dictionary with `user_code` (String), `verification_uri` (String), `expires_in` (int), `verification_uri_complete` (String) |
 
 ### login
 
@@ -259,18 +261,18 @@ Options: `LoginOptions` ([EOS_Auth_LoginOptions](https://dev.epicgames.com/docs/
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `credentials` | Credentials |  |
-| `scope_flags` | AuthScopeFlags |  |
+| `credentials` | [Credentials](#credentials) |  |
+| `scope_flags` | [AuthScopeFlags](#authscopeflags) |  |
 | `login_flags` | int |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `pin_grant_info` | Dictionary |
-| `continuance_token` | EOSGContinuanceToken |
+| `pin_grant_info` | Dictionary with `user_code` (String), `verification_uri` (String), `expires_in` (int), `verification_uri_complete` (String) |
+| `continuance_token` | [EOSGContinuanceToken](./eosgcontinuancetoken.md) |
 
 ### logout
 
@@ -288,11 +290,11 @@ Options: `LogoutOptions` ([EOS_Auth_LogoutOptions](https://dev.epicgames.com/doc
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### query_id_token
@@ -312,11 +314,11 @@ Options: `QueryIdTokenOptions` ([EOS_Auth_QueryIdTokenOptions](https://dev.epicg
 | `local_user_id` | String | defaults to the local user |
 | `target_account_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_account_id` | String |
 
@@ -344,13 +346,13 @@ Options: `VerifyIdTokenOptions` ([EOS_Auth_VerifyIdTokenOptions](https://dev.epi
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `id_token` | IdToken |  |
+| `id_token` | [IdToken](#idtoken) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `application_id` | String |
 | `client_id` | String |
 | `product_id` | String |
@@ -377,19 +379,19 @@ Options: `VerifyUserAuthOptions` ([EOS_Auth_VerifyUserAuthOptions](https://dev.e
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `auth_token` | Token |  |
+| `auth_token` | [Token](#token) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ## Notifications
 
 ### auth_interface_login_status_changed
 
-Signal on `IEOS`. C#: event `Auth.AuthInterface.LoginStatusChanged`.
+Signal on [`IEOS`](./ieos.md). C#: event `Auth.AuthInterface.LoginStatusChanged`.
 
 SDK: [EOS_Auth_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed)
 
@@ -400,3 +402,74 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 | `local_user_id` | String |
 | `prev_status` | int |
 | `current_status` | int |
+
+## Classes
+
+Classes that Options fields take.
+
+### Credentials
+
+GDScript: `EOS.Auth.Credentials`. SDK: [EOS_Auth_Credentials](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-credentials)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | String |  |
+| `token` | String |  |
+| `type` | [LoginCredentialType](#logincredentialtype) |  |
+| `external_type` | [ExternalCredentialType](./enums.md#externalcredentialtype) |  |
+
+### IdToken
+
+GDScript: `EOS.Auth.IdToken`. SDK: [EOS_Auth_IdToken](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-id-token)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `account_id` | String |  |
+| `json_web_token` | String |  |
+
+### Token
+
+GDScript: `EOS.Auth.Token`. SDK: [EOS_Auth_Token](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-token)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `app` | String |  |
+| `client_id` | String |  |
+| `account_id` | String |  |
+| `access_token` | String |  |
+| `expires_in` | float |  |
+| `expires_at` | String |  |
+| `auth_type` | [AuthTokenType](#authtokentype) |  |
+| `refresh_token` | String |  |
+| `refresh_expires_in` | float |  |
+| `refresh_expires_at` | String |  |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_Auth_IdToken
+
+SDK: [EOS_Auth_IdToken](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-id-token)
+
+| Key | Type |
+| --- | --- |
+| `account_id` | String |
+| `json_web_token` | String |
+
+### EOS_Auth_Token
+
+SDK: [EOS_Auth_Token](https://dev.epicgames.com/docs/api-ref/structs/eos-auth-token)
+
+| Key | Type |
+| --- | --- |
+| `app` | String |
+| `client_id` | String |
+| `account_id` | String |
+| `access_token` | String |
+| `expires_in` | float |
+| `expires_at` | String |
+| `auth_type` | [AuthTokenType](#authtokentype) |
+| `refresh_token` | String |
+| `refresh_expires_in` | float |
+| `refresh_expires_at` | String |

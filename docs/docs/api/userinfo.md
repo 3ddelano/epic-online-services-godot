@@ -6,6 +6,8 @@ title: UserInfo
 
 GDScript: `EOS.UserInfo`. C#: `EOSG.UserInfo`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HAuth](../heos/hauth.md). Classes: [EOSGContinuanceToken](./eosgcontinuancetoken.md). Guide: [Authentication](../topics/authentication.md), [External logins](../topics/external-logins.md).
+
 ## Functions
 
 ### copy_all_external_user_info
@@ -18,7 +20,7 @@ C#: `UserInfo.UserInfoInterface.CopyAllExternalUserInfo` returns `ExternalUserIn
 
 SDK: [EOS_UserInfo_CopyExternalUserInfoByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index)
 
-Calls `get_external_user_info_count`, then `copy_external_user_info_by_index` for each index, and returns every item, each a Dictionary (EOS_UserInfo_ExternalUserInfo). An item the SDK fails to copy is left out with a warning.
+Calls `get_external_user_info_count`, then `copy_external_user_info_by_index` for each index, and returns every item, each a [Dictionary (EOS_UserInfo_ExternalUserInfo)](#eos_userinfo_externaluserinfo). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllExternalUserInfoOptions` ([EOS_UserInfo_CopyExternalUserInfoByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-index-options))
 
@@ -48,8 +50,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `best_display_name` | Dictionary (EOS_UserInfo_BestDisplayName) |
+| `result_code` | [Result](./enums.md#result) |
+| `best_display_name` | [Dictionary (EOS_UserInfo_BestDisplayName)](#eos_userinfo_bestdisplayname) |
 
 ### copy_best_display_name_with_platform
 
@@ -67,14 +69,14 @@ Options: `CopyBestDisplayNameWithPlatformOptions` ([EOS_UserInfo_CopyBestDisplay
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String | defaults to the local user |
-| `target_platform_type` | OnlinePlatformType |  |
+| `target_platform_type` | [OnlinePlatformType](./enums.md#onlineplatformtype) |  |
 
 Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `best_display_name` | Dictionary (EOS_UserInfo_BestDisplayName) |
+| `result_code` | [Result](./enums.md#result) |
+| `best_display_name` | [Dictionary (EOS_UserInfo_BestDisplayName)](#eos_userinfo_bestdisplayname) |
 
 ### copy_external_user_info_by_account_id
 
@@ -98,8 +100,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `external_user_info` | Dictionary (EOS_UserInfo_ExternalUserInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `external_user_info` | [Dictionary (EOS_UserInfo_ExternalUserInfo)](#eos_userinfo_externaluserinfo) |
 
 ### copy_external_user_info_by_account_type
 
@@ -117,14 +119,14 @@ Options: `CopyExternalUserInfoByAccountTypeOptions` ([EOS_UserInfo_CopyExternalU
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String | defaults to the local user |
-| `account_type` | ExternalAccountType |  |
+| `account_type` | [ExternalAccountType](./enums.md#externalaccounttype) |  |
 
 Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `external_user_info` | Dictionary (EOS_UserInfo_ExternalUserInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `external_user_info` | [Dictionary (EOS_UserInfo_ExternalUserInfo)](#eos_userinfo_externaluserinfo) |
 
 ### copy_external_user_info_by_index
 
@@ -148,8 +150,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `external_user_info` | Dictionary (EOS_UserInfo_ExternalUserInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `external_user_info` | [Dictionary (EOS_UserInfo_ExternalUserInfo)](#eos_userinfo_externaluserinfo) |
 
 ### copy_user_info
 
@@ -172,8 +174,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `user_info` | Dictionary (EOS_UserInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `user_info` | [Dictionary (EOS_UserInfo)](#eos_userinfo) |
 
 ### get_external_user_info_count
 
@@ -219,11 +221,11 @@ Options: `QueryUserInfoOptions` ([EOS_UserInfo_QueryUserInfoOptions](https://dev
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -244,11 +246,11 @@ Options: `QueryUserInfoByDisplayNameOptions` ([EOS_UserInfo_QueryUserInfoByDispl
 | `local_user_id` | String | defaults to the local user |
 | `display_name` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 | `display_name` | String |
@@ -269,14 +271,54 @@ Options: `QueryUserInfoByExternalAccountOptions` ([EOS_UserInfo_QueryUserInfoByE
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `external_account_id` | String |  |
-| `account_type` | ExternalAccountType |  |
+| `account_type` | [ExternalAccountType](./enums.md#externalaccounttype) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `external_account_id` | String |
 | `account_type` | int |
 | `target_user_id` | String |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_UserInfo
+
+SDK: [EOS_UserInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-user-info)
+
+| Key | Type |
+| --- | --- |
+| `user_id` | String |
+| `country` | String |
+| `display_name` | String |
+| `preferred_language` | String |
+| `nickname` | String |
+| `display_name_sanitized` | String |
+
+### EOS_UserInfo_BestDisplayName
+
+SDK: [EOS_UserInfo_BestDisplayName](https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-best-display-name)
+
+| Key | Type |
+| --- | --- |
+| `user_id` | String |
+| `display_name` | String |
+| `display_name_sanitized` | String |
+| `nickname` | String |
+| `platform_type` | [OnlinePlatformType](./enums.md#onlineplatformtype) |
+
+### EOS_UserInfo_ExternalUserInfo
+
+SDK: [EOS_UserInfo_ExternalUserInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-external-user-info)
+
+| Key | Type |
+| --- | --- |
+| `account_type` | [ExternalAccountType](./enums.md#externalaccounttype) |
+| `account_id` | String |
+| `display_name` | String |
+| `display_name_sanitized` | String |

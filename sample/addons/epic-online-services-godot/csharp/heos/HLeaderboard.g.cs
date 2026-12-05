@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// A leaderboard definition, returned by <c>HLeaderboards.get_leaderboard_definitions_async</c>
+/// A leaderboard definition, returned by <see cref="HLeaderboards.GetLeaderboardDefinitionsAsync"/>.
 /// </summary>
 public sealed partial class HLeaderboard : HObject
 {

@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// A high-level lobby member wrapper for EOSG
+/// A member of an <see cref="HLobby"/>, in <see cref="HLobby.Members"/>: their ids, display name, member attributes and voice room state.
 /// </summary>
 public sealed partial class HLobbyMember : HObject
 {

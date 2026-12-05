@@ -6,6 +6,8 @@ title: Metrics
 
 GDScript: `EOS.Metrics`. C#: `EOSG.Metrics`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+Guide: [Other interfaces](../topics/low-level-features.md#other-interfaces).
+
 ## Enums
 
 ### MetricsAccountIdType
@@ -44,10 +46,10 @@ Options: `BeginPlayerSessionOptions` ([EOS_Metrics_BeginPlayerSessionOptions](ht
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `account_id_type` | MetricsAccountIdType |  |
+| `account_id_type` | [MetricsAccountIdType](#metricsaccountidtype) |  |
 | `account_id` | String |  |
 | `display_name` | String |  |
-| `controller_type` | UserControllerType |  |
+| `controller_type` | [UserControllerType](#usercontrollertype) |  |
 | `server_ip` | String | optional |
 | `game_session_id` | String | optional |
 
@@ -65,5 +67,5 @@ Options: `EndPlayerSessionOptions` ([EOS_Metrics_EndPlayerSessionOptions](https:
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `account_id_type` | MetricsAccountIdType |  |
+| `account_id_type` | [MetricsAccountIdType](#metricsaccountidtype) |  |
 | `account_id` | String |  |

@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// An external account linked to a product user, returned by <c>HAuth</c>
+/// An external account linked to a product user, returned by <see cref="HAuth.GetExternalAccountsAsync"/>, <see cref="HAuth.GetExternalAccountByTypeAsync"/> and <see cref="HAuth.GetProductUserInfoAsync"/>.
 /// </summary>
 public sealed partial class HExternalAccount : HObject
 {

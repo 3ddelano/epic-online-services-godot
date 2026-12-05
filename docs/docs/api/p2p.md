@@ -6,6 +6,8 @@ title: P2P
 
 GDScript: `EOS.P2P`. C#: `EOSG.P2P`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HMultiplayer](../heos/hmultiplayer.md), [HP2P](../heos/hp2p.md). Classes: [EOSGMultiplayerPeer](./eosgmultiplayerpeer.md), [EOSGPacketPeerMediator](./eosgpacketpeermediator.md). Guide: [Multiplayer](../topics/multiplayer.md).
+
 ## Enums
 
 ### ConnectionClosedReason
@@ -107,8 +109,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `nat_type` | NATType |
+| `result_code` | [Result](./enums.md#result) |
+| `nat_type` | [NATType](#nattype) |
 
 ### get_packet_queue_info
 
@@ -124,8 +126,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `packet_queue_info` | Dictionary (EOS_P2P_PacketQueueInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `packet_queue_info` | [Dictionary (EOS_P2P_PacketQueueInfo)](#eos_p2p_packetqueueinfo) |
 
 ### get_port_range
 
@@ -141,7 +143,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `port` | int |
 | `num_additional_ports_to_try` | int |
 
@@ -159,8 +161,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `relay_control` | RelayControl |
+| `result_code` | [Result](./enums.md#result) |
+| `relay_control` | [RelayControl](#relaycontrol) |
 
 ### query_nat_type
 
@@ -172,11 +174,11 @@ C#: `P2P.P2PInterface.QueryNatType` returns `Request<QueryNatTypeResult>`.
 
 SDK: [EOS_P2P_QueryNATType](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-query-nat-type)
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `nat_type` | int |
 
 ### remove_notify_incoming_packet_queue_full
@@ -237,13 +239,35 @@ Options: `SetRelayControlOptions` ([EOS_P2P_SetRelayControlOptions](https://dev.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `relay_control` | RelayControl |  |
+| `relay_control` | [RelayControl](#relaycontrol) |  |
+
+## Hand-written SDK calls
+
+These SDK functions have no generated binding; the plugin's own code calls them.
+
+| SDK function | Where |
+| --- | --- |
+| [EOS_P2P_AcceptConnection](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-accept-connection) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_AddNotifyPeerConnectionClosed](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-peer-connection-closed) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_AddNotifyPeerConnectionEstablished](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-peer-connection-established) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_AddNotifyPeerConnectionInterrupted](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-peer-connection-interrupted) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_AddNotifyPeerConnectionRequest](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-peer-connection-request) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_ClearPacketQueue](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-clear-packet-queue) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_CloseConnection](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-close-connection) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_CloseConnections](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-close-connections) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_GetNextReceivedPacketSize](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-next-received-packet-size) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_ReceivePacket](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-receive-packet) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_RemoveNotifyPeerConnectionClosed](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-remove-notify-peer-connection-closed) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_RemoveNotifyPeerConnectionEstablished](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-remove-notify-peer-connection-established) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_RemoveNotifyPeerConnectionInterrupted](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-remove-notify-peer-connection-interrupted) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_RemoveNotifyPeerConnectionRequest](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-remove-notify-peer-connection-request) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
+| [EOS_P2P_SendPacket](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-send-packet) | Used by [`EOSGMultiplayerPeer`](./eosgmultiplayerpeer.md) and [`EOSGPacketPeerMediator`](./eosgpacketpeermediator.md) to run Godot's high-level multiplayer over P2P. Not bound to GDScript. |
 
 ## Notifications
 
 ### p2p_interface_incoming_packet_queue_full
 
-Signal on `IEOS`. C#: event `P2P.P2PInterface.IncomingPacketQueueFull`.
+Signal on [`IEOS`](./ieos.md). C#: event `P2P.P2PInterface.IncomingPacketQueueFull`.
 
 SDK: [EOS_P2P_AddNotifyIncomingPacketQueueFull](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full)
 
@@ -256,3 +280,20 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 | `overflow_packet_local_user_id` | String |
 | `overflow_packet_channel` | int |
 | `overflow_packet_size_bytes` | int |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_P2P_PacketQueueInfo
+
+SDK: [EOS_P2P_PacketQueueInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-packet-queue-info)
+
+| Key | Type |
+| --- | --- |
+| `incoming_packet_queue_max_size_bytes` | int |
+| `incoming_packet_queue_current_size_bytes` | int |
+| `incoming_packet_queue_current_packet_count` | int |
+| `outgoing_packet_queue_max_size_bytes` | int |
+| `outgoing_packet_queue_current_size_bytes` | int |
+| `outgoing_packet_queue_current_packet_count` | int |

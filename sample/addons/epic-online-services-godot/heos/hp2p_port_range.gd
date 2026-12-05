@@ -1,4 +1,4 @@
-## The P2P port range, returned by [code]HP2P.get_port_range[/code]
+## The P2P port range, returned by [method HP2P.get_port_range].
 class_name HP2PPortRange
 extends RefCounted
 

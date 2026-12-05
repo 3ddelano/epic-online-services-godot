@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// The P2P packet queue sizes, returned by <c>HP2P.get_packet_queue_info</c>
+/// The P2P packet queue sizes, returned by <see cref="HP2P.GetPacketQueueInfo"/>.
 /// </summary>
 public sealed partial class HP2PPacketQueueInfo : HObject
 {

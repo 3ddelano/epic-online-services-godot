@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// An Epic account's user info, returned by <c>HAuth.get_user_info_async</c> and <c>HFriends</c>
+/// An Epic account's user info, returned by <see cref="HAuth.GetUserInfoAsync"/> and <see cref="HFriends.GetFriendsAsync"/>.
 /// </summary>
 public sealed partial class HUserInfo : HObject
 {

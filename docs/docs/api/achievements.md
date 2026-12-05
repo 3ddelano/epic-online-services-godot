@@ -6,6 +6,8 @@ title: Achievements
 
 GDScript: `EOS.Achievements`. C#: `EOSG.Achievements`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HAchievements](../heos/hachievements.md). Guide: [Achievements](../topics/achievements.md).
+
 ## Constants
 
 | Name | Type | Value |
@@ -48,8 +50,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `definition` | Dictionary (EOS_Achievements_DefinitionV2) |
+| `result_code` | [Result](./enums.md#result) |
+| `definition` | [Dictionary (EOS_Achievements_DefinitionV2)](#eos_achievements_definitionv2) |
 
 ### copy_achievement_definition_v2_by_index
 
@@ -71,8 +73,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `definition` | Dictionary (EOS_Achievements_DefinitionV2) |
+| `result_code` | [Result](./enums.md#result) |
+| `definition` | [Dictionary (EOS_Achievements_DefinitionV2)](#eos_achievements_definitionv2) |
 
 ### copy_all_achievement_definitions_v2
 
@@ -84,7 +86,7 @@ C#: `Achievements.AchievementsInterface.CopyAllAchievementDefinitionsV2` returns
 
 SDK: [EOS_Achievements_CopyAchievementDefinitionV2ByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index)
 
-Calls `get_achievement_definition_count`, then `copy_achievement_definition_v2_by_index` for each index, and returns every item, each a Dictionary (EOS_Achievements_DefinitionV2). An item the SDK fails to copy is left out with a warning.
+Calls `get_achievement_definition_count`, then `copy_achievement_definition_v2_by_index` for each index, and returns every item, each a [Dictionary (EOS_Achievements_DefinitionV2)](#eos_achievements_definitionv2). An item the SDK fails to copy is left out with a warning.
 
 ### copy_all_player_achievements
 
@@ -96,7 +98,7 @@ C#: `Achievements.AchievementsInterface.CopyAllPlayerAchievements` returns `Play
 
 SDK: [EOS_Achievements_CopyPlayerAchievementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index)
 
-Calls `get_player_achievement_count`, then `copy_player_achievement_by_index` for each index, and returns every item, each a Dictionary (EOS_Achievements_PlayerAchievement). An item the SDK fails to copy is left out with a warning.
+Calls `get_player_achievement_count`, then `copy_player_achievement_by_index` for each index, and returns every item, each a [Dictionary (EOS_Achievements_PlayerAchievement)](#eos_achievements_playerachievement). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllPlayerAchievementsOptions` ([EOS_Achievements_CopyPlayerAchievementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options))
 
@@ -127,8 +129,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `achievement` | Dictionary (EOS_Achievements_PlayerAchievement) |
+| `result_code` | [Result](./enums.md#result) |
+| `achievement` | [Dictionary (EOS_Achievements_PlayerAchievement)](#eos_achievements_playerachievement) |
 
 ### copy_player_achievement_by_index
 
@@ -152,8 +154,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `achievement` | Dictionary (EOS_Achievements_PlayerAchievement) |
+| `result_code` | [Result](./enums.md#result) |
+| `achievement` | [Dictionary (EOS_Achievements_PlayerAchievement)](#eos_achievements_playerachievement) |
 
 ### get_achievement_definition_count
 
@@ -197,11 +199,11 @@ Options: `QueryDefinitionsOptions` ([EOS_Achievements_QueryDefinitionsOptions](h
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### query_player_achievements
 
@@ -220,11 +222,11 @@ Options: `QueryPlayerAchievementsOptions` ([EOS_Achievements_QueryPlayerAchievem
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -255,11 +257,11 @@ Options: `UnlockAchievementsOptions` ([EOS_Achievements_UnlockAchievementsOption
 | `user_id` | String | defaults to the local user |
 | `achievement_ids` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `user_id` | String |
 | `achievements_count` | int |
 
@@ -267,7 +269,7 @@ Completes with:
 
 ### achievements_interface_achievements_unlocked_v2
 
-Signal on `IEOS`. C#: event `Achievements.AchievementsInterface.AchievementsUnlockedV2`.
+Signal on [`IEOS`](./ieos.md). C#: event `Achievements.AchievementsInterface.AchievementsUnlockedV2`.
 
 SDK: [EOS_Achievements_AddNotifyAchievementsUnlockedV2](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2)
 
@@ -278,3 +280,39 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 | `user_id` | String |
 | `achievement_id` | String |
 | `unlock_time` | int |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_Achievements_DefinitionV2
+
+SDK: [EOS_Achievements_DefinitionV2](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-definition-v-2)
+
+| Key | Type |
+| --- | --- |
+| `achievement_id` | String |
+| `unlocked_display_name` | String |
+| `unlocked_description` | String |
+| `locked_display_name` | String |
+| `locked_description` | String |
+| `flavor_text` | String |
+| `unlocked_icon_url` | String |
+| `locked_icon_url` | String |
+| `is_hidden` | bool |
+| `stat_thresholds` | Array of Dictionary with `name` (String), `threshold` (int) |
+
+### EOS_Achievements_PlayerAchievement
+
+SDK: [EOS_Achievements_PlayerAchievement](https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-player-achievement)
+
+| Key | Type |
+| --- | --- |
+| `achievement_id` | String |
+| `progress` | float |
+| `unlock_time` | int |
+| `display_name` | String |
+| `description` | String |
+| `icon_url` | String |
+| `flavor_text` | String |
+| `stat_infos` | Array of Dictionary with `name` (String), `current_value` (int), `threshold_value` (int) |

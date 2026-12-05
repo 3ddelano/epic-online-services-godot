@@ -1,4 +1,4 @@
-## The P2P packet queue sizes, returned by [code]HP2P.get_packet_queue_info[/code]
+## The P2P packet queue sizes, returned by [method HP2P.get_packet_queue_info].
 class_name HP2PPacketQueueInfo
 extends RefCounted
 

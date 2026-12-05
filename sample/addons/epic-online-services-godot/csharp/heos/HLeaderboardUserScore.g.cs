@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// A player's score on a leaderboard, returned by <c>HLeaderboards</c>. Unlike <see cref="HLeaderboardRecord"/> it has no rank
+/// A player's score on a leaderboard, returned by <see cref="HLeaderboards.GetUserScoresAsync"/>. Unlike <see cref="HLeaderboardRecord"/> it has no rank.
 /// </summary>
 public sealed partial class HLeaderboardUserScore : HObject
 {

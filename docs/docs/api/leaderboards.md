@@ -6,6 +6,8 @@ title: Leaderboards
 
 GDScript: `EOS.Leaderboards`. C#: `EOSG.Leaderboards`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HStats](../heos/hstats.md), [HLeaderboards](../heos/hleaderboards.md). Guide: [Stats and leaderboards](../topics/stats-and-leaderboards.md).
+
 ## Enums
 
 ### LeaderboardAggregation
@@ -37,7 +39,7 @@ C#: `Leaderboards.LeaderboardsInterface.CopyAllLeaderboardDefinitions` returns `
 
 SDK: [EOS_Leaderboards_CopyLeaderboardDefinitionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index)
 
-Calls `get_leaderboard_definition_count`, then `copy_leaderboard_definition_by_index` for each index, and returns every item, each a Dictionary (EOS_Leaderboards_Definition). An item the SDK fails to copy is left out with a warning.
+Calls `get_leaderboard_definition_count`, then `copy_leaderboard_definition_by_index` for each index, and returns every item, each a [Dictionary (EOS_Leaderboards_Definition)](#eos_leaderboards_definition). An item the SDK fails to copy is left out with a warning.
 
 ### copy_all_leaderboard_records
 
@@ -49,7 +51,7 @@ C#: `Leaderboards.LeaderboardsInterface.CopyAllLeaderboardRecords` returns `Lead
 
 SDK: [EOS_Leaderboards_CopyLeaderboardRecordByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index)
 
-Calls `get_leaderboard_record_count`, then `copy_leaderboard_record_by_index` for each index, and returns every item, each a Dictionary (EOS_Leaderboards_LeaderboardRecord). An item the SDK fails to copy is left out with a warning.
+Calls `get_leaderboard_record_count`, then `copy_leaderboard_record_by_index` for each index, and returns every item, each a [Dictionary (EOS_Leaderboards_LeaderboardRecord)](#eos_leaderboards_leaderboardrecord). An item the SDK fails to copy is left out with a warning.
 
 ### copy_all_leaderboard_user_scores
 
@@ -61,7 +63,7 @@ C#: `Leaderboards.LeaderboardsInterface.CopyAllLeaderboardUserScores` returns `L
 
 SDK: [EOS_Leaderboards_CopyLeaderboardUserScoreByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-index)
 
-Calls `get_leaderboard_user_score_count`, then `copy_leaderboard_user_score_by_index` for each index, and returns every item, each a Dictionary (EOS_Leaderboards_LeaderboardUserScore). An item the SDK fails to copy is left out with a warning.
+Calls `get_leaderboard_user_score_count`, then `copy_leaderboard_user_score_by_index` for each index, and returns every item, each a [Dictionary (EOS_Leaderboards_LeaderboardUserScore)](#eos_leaderboards_leaderboarduserscore). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllLeaderboardUserScoresOptions` ([EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-index-options))
 
@@ -89,8 +91,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `leaderboard_definition` | Dictionary (EOS_Leaderboards_Definition) |
+| `result_code` | [Result](./enums.md#result) |
+| `leaderboard_definition` | [Dictionary (EOS_Leaderboards_Definition)](#eos_leaderboards_definition) |
 
 ### copy_leaderboard_definition_by_leaderboard_id
 
@@ -112,8 +114,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `leaderboard_definition` | Dictionary (EOS_Leaderboards_Definition) |
+| `result_code` | [Result](./enums.md#result) |
+| `leaderboard_definition` | [Dictionary (EOS_Leaderboards_Definition)](#eos_leaderboards_definition) |
 
 ### copy_leaderboard_record_by_index
 
@@ -135,8 +137,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `leaderboard_record` | Dictionary (EOS_Leaderboards_LeaderboardRecord) |
+| `result_code` | [Result](./enums.md#result) |
+| `leaderboard_record` | [Dictionary (EOS_Leaderboards_LeaderboardRecord)](#eos_leaderboards_leaderboardrecord) |
 
 ### copy_leaderboard_record_by_user_id
 
@@ -158,8 +160,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `leaderboard_record` | Dictionary (EOS_Leaderboards_LeaderboardRecord) |
+| `result_code` | [Result](./enums.md#result) |
+| `leaderboard_record` | [Dictionary (EOS_Leaderboards_LeaderboardRecord)](#eos_leaderboards_leaderboardrecord) |
 
 ### copy_leaderboard_user_score_by_index
 
@@ -182,8 +184,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `leaderboard_user_score` | Dictionary (EOS_Leaderboards_LeaderboardUserScore) |
+| `result_code` | [Result](./enums.md#result) |
+| `leaderboard_user_score` | [Dictionary (EOS_Leaderboards_LeaderboardUserScore)](#eos_leaderboards_leaderboarduserscore) |
 
 ### copy_leaderboard_user_score_by_user_id
 
@@ -206,8 +208,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `leaderboard_user_score` | Dictionary (EOS_Leaderboards_LeaderboardUserScore) |
+| `result_code` | [Result](./enums.md#result) |
+| `leaderboard_user_score` | [Dictionary (EOS_Leaderboards_LeaderboardUserScore)](#eos_leaderboards_leaderboarduserscore) |
 
 ### get_leaderboard_definition_count
 
@@ -263,11 +265,11 @@ Options: `QueryLeaderboardDefinitionsOptions` ([EOS_Leaderboards_QueryLeaderboar
 | `start_time` | int | defaults to LEADERBOARD_TIME_UNDEFINED |
 | `end_time` | int | defaults to LEADERBOARD_TIME_UNDEFINED |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### query_leaderboard_ranks
 
@@ -286,11 +288,11 @@ Options: `QueryLeaderboardRanksOptions` ([EOS_Leaderboards_QueryLeaderboardRanks
 | `local_user_id` | String | defaults to the local user |
 | `leaderboard_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `leaderboard_id` | String |
 
 ### query_leaderboard_user_scores
@@ -311,10 +313,55 @@ Options: `QueryLeaderboardUserScoresOptions` ([EOS_Leaderboards_QueryLeaderboard
 | `start_time` | int | defaults to LEADERBOARD_TIME_UNDEFINED |
 | `end_time` | int | defaults to LEADERBOARD_TIME_UNDEFINED |
 | `user_ids` | PackedStringArray |  |
-| `stat_info` | Array |  |
+| `stat_info` | [Array of Dictionary (EOS_Leaderboards_UserScoresQueryStatInfo)](#eos_leaderboards_userscoresquerystatinfo) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_Leaderboards_Definition
+
+SDK: [EOS_Leaderboards_Definition](https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-definition)
+
+| Key | Type |
+| --- | --- |
+| `leaderboard_id` | String |
+| `stat_name` | String |
+| `aggregation` | [LeaderboardAggregation](#leaderboardaggregation) |
+| `start_time` | int |
+| `end_time` | int |
+
+### EOS_Leaderboards_LeaderboardRecord
+
+SDK: [EOS_Leaderboards_LeaderboardRecord](https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-leaderboard-record)
+
+| Key | Type |
+| --- | --- |
+| `user_id` | String |
+| `rank` | int |
+| `score` | int |
+| `user_display_name` | String |
+
+### EOS_Leaderboards_LeaderboardUserScore
+
+SDK: [EOS_Leaderboards_LeaderboardUserScore](https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-leaderboard-user-score)
+
+| Key | Type |
+| --- | --- |
+| `user_id` | String |
+| `score` | int |
+
+### EOS_Leaderboards_UserScoresQueryStatInfo
+
+SDK: [EOS_Leaderboards_UserScoresQueryStatInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-user-scores-query-stat-info)
+
+| Key | Type |
+| --- | --- |
+| `stat_name` | String |
+| `aggregation` | [LeaderboardAggregation](#leaderboardaggregation) |

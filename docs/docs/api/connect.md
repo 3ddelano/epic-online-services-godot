@@ -6,6 +6,8 @@ title: Connect
 
 GDScript: `EOS.Connect`. C#: `EOSG.Connect`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HAuth](../heos/hauth.md). Classes: [EOSGContinuanceToken](./eosgcontinuancetoken.md). Guide: [Authentication](../topics/authentication.md), [External logins](../topics/external-logins.md).
+
 ## Constants
 
 | Name | Type | Value |
@@ -52,7 +54,7 @@ C#: `Connect.ConnectInterface.CopyAllProductUserExternalAccounts` returns `Exter
 
 SDK: [EOS_Connect_CopyProductUserExternalAccountByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index)
 
-Calls `get_product_user_external_account_count`, then `copy_product_user_external_account_by_index` for each index, and returns every item, each a Dictionary (EOS_Connect_ExternalAccountInfo). An item the SDK fails to copy is left out with a warning.
+Calls `get_product_user_external_account_count`, then `copy_product_user_external_account_by_index` for each index, and returns every item, each a [Dictionary (EOS_Connect_ExternalAccountInfo)](#eos_connect_externalaccountinfo). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllProductUserExternalAccountsOptions` ([EOS_Connect_CopyProductUserExternalAccountByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options))
 
@@ -80,8 +82,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `id_token` | Dictionary (EOS_Connect_IdToken) |
+| `result_code` | [Result](./enums.md#result) |
+| `id_token` | [Dictionary (EOS_Connect_IdToken)](#eos_connect_idtoken) |
 
 ### copy_product_user_external_account_by_account_id
 
@@ -104,8 +106,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `external_account_info` | Dictionary (EOS_Connect_ExternalAccountInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `external_account_info` | [Dictionary (EOS_Connect_ExternalAccountInfo)](#eos_connect_externalaccountinfo) |
 
 ### copy_product_user_external_account_by_account_type
 
@@ -122,14 +124,14 @@ Options: `CopyProductUserExternalAccountByAccountTypeOptions` ([EOS_Connect_Copy
 | Field | Type | Notes |
 | --- | --- | --- |
 | `target_user_id` | String | defaults to the local user |
-| `account_id_type` | ExternalAccountType |  |
+| `account_id_type` | [ExternalAccountType](./enums.md#externalaccounttype) |  |
 
 Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `external_account_info` | Dictionary (EOS_Connect_ExternalAccountInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `external_account_info` | [Dictionary (EOS_Connect_ExternalAccountInfo)](#eos_connect_externalaccountinfo) |
 
 ### copy_product_user_external_account_by_index
 
@@ -152,8 +154,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `external_account_info` | Dictionary (EOS_Connect_ExternalAccountInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `external_account_info` | [Dictionary (EOS_Connect_ExternalAccountInfo)](#eos_connect_externalaccountinfo) |
 
 ### copy_product_user_info
 
@@ -175,8 +177,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `external_account_info` | Dictionary (EOS_Connect_ExternalAccountInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `external_account_info` | [Dictionary (EOS_Connect_ExternalAccountInfo)](#eos_connect_externalaccountinfo) |
 
 ### create_device_id
 
@@ -194,11 +196,11 @@ Options: `CreateDeviceIdOptions` ([EOS_Connect_CreateDeviceIdOptions](https://de
 | --- | --- | --- |
 | `device_model` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### create_user
 
@@ -214,13 +216,13 @@ Options: `CreateUserOptions` ([EOS_Connect_CreateUserOptions](https://dev.epicga
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `continuance_token` | EOSGContinuanceToken |  |
+| `continuance_token` | [EOSGContinuanceToken](./eosgcontinuancetoken.md) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### delete_device_id
@@ -233,11 +235,11 @@ C#: `Connect.ConnectInterface.DeleteDeviceId` returns `Request<DeleteDeviceIdRes
 
 SDK: [EOS_Connect_DeleteDeviceId](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-delete-device-id)
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### get_external_account_mapping
 
@@ -254,7 +256,7 @@ Options: `GetExternalAccountMappingsOptions` ([EOS_Connect_GetExternalAccountMap
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `account_id_type` | ExternalAccountType |  |
+| `account_id_type` | [ExternalAccountType](./enums.md#externalaccounttype) |  |
 | `target_external_user_id` | String |  |
 
 ### get_logged_in_user_by_index
@@ -318,14 +320,14 @@ Options: `GetProductUserIdMappingOptions` ([EOS_Connect_GetProductUserIdMappingO
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `account_id_type` | ExternalAccountType |  |
+| `account_id_type` | [ExternalAccountType](./enums.md#externalaccounttype) |  |
 | `target_product_user_id` | String | defaults to the local user |
 
 Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `account_id` | String |
 
 ### link_account
@@ -343,13 +345,13 @@ Options: `LinkAccountOptions` ([EOS_Connect_LinkAccountOptions](https://dev.epic
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `continuance_token` | EOSGContinuanceToken |  |
+| `continuance_token` | [EOSGContinuanceToken](./eosgcontinuancetoken.md) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### login
@@ -366,16 +368,16 @@ Options: `LoginOptions` ([EOS_Connect_LoginOptions](https://dev.epicgames.com/do
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `credentials` | Credentials |  |
-| `user_login_info` | UserLoginInfo | optional |
+| `credentials` | [Credentials](#credentials) |  |
+| `user_login_info` | [UserLoginInfo](#userlogininfo) | optional |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `continuance_token` | EOSGContinuanceToken |
+| `continuance_token` | [EOSGContinuanceToken](./eosgcontinuancetoken.md) |
 
 ### logout
 
@@ -393,11 +395,11 @@ Options: `LogoutOptions` ([EOS_Connect_LogoutOptions](https://dev.epicgames.com/
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### query_external_account_mappings
@@ -415,14 +417,14 @@ Options: `QueryExternalAccountMappingsOptions` ([EOS_Connect_QueryExternalAccoun
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `account_id_type` | ExternalAccountType |  |
+| `account_id_type` | [ExternalAccountType](./enums.md#externalaccounttype) |  |
 | `external_account_ids` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### query_product_user_id_mappings
@@ -442,11 +444,11 @@ Options: `QueryProductUserIdMappingsOptions` ([EOS_Connect_QueryProductUserIdMap
 | `local_user_id` | String | defaults to the local user |
 | `product_user_ids` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### remove_notify_auth_expiration
@@ -487,11 +489,11 @@ Options: `TransferDeviceIdAccountOptions` ([EOS_Connect_TransferDeviceIdAccountO
 | `local_device_user_id` | String |  |
 | `product_user_id_to_preserve` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### unlink_account
@@ -510,11 +512,11 @@ Options: `UnlinkAccountOptions` ([EOS_Connect_UnlinkAccountOptions](https://dev.
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### verify_id_token
@@ -531,13 +533,13 @@ Options: `VerifyIdTokenOptions` ([EOS_Connect_VerifyIdTokenOptions](https://dev.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `id_token` | IdToken |  |
+| `id_token` | [IdToken](#idtoken) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `product_user_id` | String |
 | `is_account_info_present` | bool |
 | `account_id_type` | int |
@@ -553,7 +555,7 @@ Completes with:
 
 ### connect_interface_auth_expiration
 
-Signal on `IEOS`. C#: event `Connect.ConnectInterface.AuthExpiration`.
+Signal on [`IEOS`](./ieos.md). C#: event `Connect.ConnectInterface.AuthExpiration`.
 
 SDK: [EOS_Connect_AddNotifyAuthExpiration](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration)
 
@@ -565,7 +567,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### connect_interface_login_status_changed
 
-Signal on `IEOS`. C#: event `Connect.ConnectInterface.LoginStatusChanged`.
+Signal on [`IEOS`](./ieos.md). C#: event `Connect.ConnectInterface.LoginStatusChanged`.
 
 SDK: [EOS_Connect_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed)
 
@@ -576,3 +578,59 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 | `local_user_id` | String |
 | `previous_status` | int |
 | `current_status` | int |
+
+## Classes
+
+Classes that Options fields take.
+
+### Credentials
+
+GDScript: `EOS.Connect.Credentials`. SDK: [EOS_Connect_Credentials](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-credentials)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `token` | String |  |
+| `type` | [ExternalCredentialType](./enums.md#externalcredentialtype) |  |
+
+### IdToken
+
+GDScript: `EOS.Connect.IdToken`. SDK: [EOS_Connect_IdToken](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-id-token)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `product_user_id` | String |  |
+| `json_web_token` | String |  |
+
+### UserLoginInfo
+
+GDScript: `EOS.Connect.UserLoginInfo`. SDK: [EOS_Connect_UserLoginInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-user-login-info)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `display_name` | String |  |
+| `nsa_id_token` | String |  |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_Connect_ExternalAccountInfo
+
+SDK: [EOS_Connect_ExternalAccountInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-external-account-info)
+
+| Key | Type |
+| --- | --- |
+| `product_user_id` | String |
+| `display_name` | String |
+| `account_id` | String |
+| `account_id_type` | [ExternalAccountType](./enums.md#externalaccounttype) |
+| `last_login_time` | int |
+
+### EOS_Connect_IdToken
+
+SDK: [EOS_Connect_IdToken](https://dev.epicgames.com/docs/api-ref/structs/eos-connect-id-token)
+
+| Key | Type |
+| --- | --- |
+| `product_user_id` | String |
+| `json_web_token` | String |

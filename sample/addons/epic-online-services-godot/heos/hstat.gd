@@ -1,4 +1,4 @@
-## A player's stat, returned by [code]HStats.get_stats_async[/code]
+## A player's stat, returned by [method HStats.get_stats_async] and [method HStats.get_stat_async].
 class_name HStat
 extends RefCounted
 

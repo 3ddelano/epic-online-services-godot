@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// Used for logging by HEOS classes
+/// Sets how much the <c>H*</c> autoloads and classes log, and makes loggers for your own scripts.
 /// <para>See also <c>EOS.Logging</c> for EOS SDK logging</para>
 /// </summary>
 public static partial class HLog

@@ -184,6 +184,7 @@ class StructField:
     variant: VariantUnion | None = None
     converter: str | None = None
     channels: str | None = None
+    enum: "Enum | None" = None
 
 
 @dataclass(frozen=True)
@@ -374,6 +375,7 @@ class Interface:
     functions: tuple
     manual_members: tuple = ()
     manual_functions: tuple = ()
+    manual: tuple = ()
     handles: tuple = ()
     getter: str | None = None
     parent: str | None = None
@@ -893,7 +895,7 @@ def _without_tags(fields, unions):
 def _scalar_struct_field(sdk, field, enums, where):
     field_type = field.type if field.type in enums else sdk.resolve(field.type)
     if field_type in enums:
-        return StructField(field.name, "enum", snake(field.name))
+        return StructField(field.name, "enum", snake(field.name), enum=enums[field_type])
     if kind := _kind(sdk, field.type, OUTPUT_KINDS):
         return StructField(field.name, kind, snake(field.name))
     if _unmapped_enum(sdk, field_type):
@@ -1451,9 +1453,12 @@ def _getter(sdk, name):
     return found[0] if found else None
 
 
-def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual=(), hand_written="", wired=()):
+def _check_coverage(sdk, prefix, c_type, members, functions, skip, where, manual=None, hand_written="", wired=()):
+    manual = {} if manual is None else manual
     if not isinstance(skip, dict) or not all(isinstance(v, str) and v for v in skip.values()):
         raise SpecError(f"{where}: skip must map each function name to the reason it is not bound")
+    if not isinstance(manual, dict) or not all(isinstance(v, str) and v for v in manual.values()):
+        raise SpecError(f"{where}: manual must map each function name to where the hand-written code exposes it")
     listed, skipped, manual = set(functions), set(skip), set(manual)
     getter_results = {f"EOS_H{n}" for n in wired}
     misplaced = sorted(m for m in manual | listed if sdk.function(f"{prefix}_{m}").result in getter_results)
@@ -1644,7 +1649,7 @@ def load(path, sdk, hand_written="", wired=()):
     else:
         eos_prefix, members = _free_functions(sdk, name, header, where)
         handle_type = None
-    _check_coverage(sdk, eos_prefix, handle_type or header, members, functions, skip or {}, where, manual or (), hand_written, wired)
+    _check_coverage(sdk, eos_prefix, handle_type or header, members, functions, skip or {}, where, manual or {}, hand_written, wired)
     snake_name = prefix or snake(name)
     godot_prefix = f"{snake_name}_interface"
     parsed_enums = _enum_list(sdk, enums or [], f"{where}.enums")
@@ -1671,6 +1676,7 @@ def load(path, sdk, hand_written="", wired=()):
         functions=tuple(sorted(parsed, key=lambda f: f.godot_name)),
         manual_members=manual_members,
         manual_functions=manual_functions,
+        manual=tuple(sorted((manual or {}).items())),
         handles=parsed_handles,
         getter=getter.name if getter else None,
         parent=getter.params[0].type if getter else None,

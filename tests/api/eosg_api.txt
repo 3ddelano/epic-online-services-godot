@@ -1515,11 +1515,11 @@ func EOSGMultiplayerPeer.set_auto_accept_connection_requests(enable: bool) -> vo
 func EOSGMultiplayerPeer.set_is_polling(polling: bool) -> void
 func EOSGPacketPeerMediator.get_connection_request_count() -> int
 func EOSGPacketPeerMediator.get_packet_count_for_socket(socket_id: String) -> int
-func EOSGPacketPeerMediator.get_packet_count_from_remote_user(_unnamed_arg0: String, _unnamed_arg1: String) -> int
+func EOSGPacketPeerMediator.get_packet_count_from_remote_user(remote_user_id: String, socket_id: String) -> int
 func EOSGPacketPeerMediator.get_queue_size_limit() -> int
 func EOSGPacketPeerMediator.get_sockets() -> Array
 func EOSGPacketPeerMediator.get_total_packet_count() -> int
-func EOSGPacketPeerMediator.has_socket(_unnamed_arg0: String) -> bool
+func EOSGPacketPeerMediator.has_socket(socket_id: String) -> bool
 func EOSGPacketPeerMediator.set_queue_size_limit(limit: int) -> void
 func EOSGPlayerDataStorageFileTransferRequest.cancel_request() -> int
 func EOSGPlayerDataStorageFileTransferRequest.get_file_request_state() -> int

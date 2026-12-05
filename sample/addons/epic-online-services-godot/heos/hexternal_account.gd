@@ -1,4 +1,4 @@
-## An external account linked to a product user, returned by [code]HAuth[/code]
+## An external account linked to a product user, returned by [method HAuth.get_external_accounts_async], [method HAuth.get_external_account_by_type_async] and [method HAuth.get_product_user_info_async].
 class_name HExternalAccount
 extends RefCounted
 

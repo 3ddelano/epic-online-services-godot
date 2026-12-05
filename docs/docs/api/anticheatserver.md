@@ -6,6 +6,8 @@ title: AntiCheatServer
 
 GDScript: `EOS.AntiCheatServer`. C#: `EOSG.AntiCheatServer`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+Guide: [Anti-cheat](../topics/low-level-features.md#anti-cheat).
+
 ## Functions
 
 ### add_notify_client_action_required
@@ -99,7 +101,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `buffer_size_bytes` | int |
 
 ### log_event
@@ -118,7 +120,7 @@ Options: `LogEventOptions` ([EOS_AntiCheatCommon_LogEventOptions](https://dev.ep
 | --- | --- | --- |
 | `client_handle` | String |  |
 | `event_id` | int |  |
-| `params` | Array |  |
+| `params` | Array of Variant |  |
 
 ### log_game_round_end
 
@@ -154,7 +156,7 @@ Options: `LogGameRoundStartOptions` ([EOS_AntiCheatCommon_LogGameRoundStartOptio
 | `level_name` | String | optional |
 | `mode_name` | String | optional |
 | `round_time_seconds` | int |  |
-| `competition_type` | AntiCheatCommonGameRoundCompetitionType |  |
+| `competition_type` | [AntiCheatCommonGameRoundCompetitionType](./enums.md#anticheatcommongameroundcompetitiontype) |  |
 
 ### log_player_despawn
 
@@ -232,10 +234,10 @@ Options: `LogPlayerTakeDamageOptions` ([EOS_AntiCheatCommon_LogPlayerTakeDamageO
 | `is_critical_hit` | bool |  |
 | `damage_taken` | float |  |
 | `health_remaining` | float |  |
-| `damage_source` | AntiCheatCommonPlayerTakeDamageSource |  |
-| `damage_type` | AntiCheatCommonPlayerTakeDamageType |  |
-| `damage_result` | AntiCheatCommonPlayerTakeDamageResult |  |
-| `player_use_weapon_data` | Dictionary | optional |
+| `damage_source` | [AntiCheatCommonPlayerTakeDamageSource](./enums.md#anticheatcommonplayertakedamagesource) |  |
+| `damage_type` | [AntiCheatCommonPlayerTakeDamageType](./enums.md#anticheatcommonplayertakedamagetype) |  |
+| `damage_result` | [AntiCheatCommonPlayerTakeDamageResult](./enums.md#anticheatcommonplayertakedamageresult) |  |
+| `player_use_weapon_data` | [Dictionary (EOS_AntiCheatCommon_LogPlayerUseWeaponData)](#eos_anticheatcommon_logplayeruseweapondata) | optional |
 | `time_since_player_use_weapon_ms` | int |  |
 | `damage_position` | Vector3 | optional |
 | `attacker_player_view_position` | Vector3 | optional |
@@ -259,7 +261,7 @@ Options: `LogPlayerTickOptions` ([EOS_AntiCheatCommon_LogPlayerTickOptions](http
 | `player_view_rotation` | Quaternion |  |
 | `is_player_view_zoomed` | bool |  |
 | `player_health` | float |  |
-| `player_movement_state` | AntiCheatCommonPlayerMovementState |  |
+| `player_movement_state` | [AntiCheatCommonPlayerMovementState](./enums.md#anticheatcommonplayermovementstate) |  |
 | `player_view_position` | Vector3 |  |
 
 ### log_player_use_ability
@@ -295,7 +297,7 @@ Options: `LogPlayerUseWeaponOptions` ([EOS_AntiCheatCommon_LogPlayerUseWeaponOpt
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `use_weapon_data` | Dictionary |  |
+| `use_weapon_data` | [Dictionary (EOS_AntiCheatCommon_LogPlayerUseWeaponData)](#eos_anticheatcommon_logplayeruseweapondata) |  |
 
 ### protect_message
 
@@ -319,7 +321,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `out_buffer` | PackedByteArray |
 | `out_bytes_written` | int |
 
@@ -355,11 +357,11 @@ Options: `RegisterClientOptions` ([EOS_AntiCheatServer_RegisterClientOptions](ht
 | Field | Type | Notes |
 | --- | --- | --- |
 | `client_handle` | String |  |
-| `client_type` | AntiCheatCommonClientType |  |
-| `client_platform` | AntiCheatCommonClientPlatform |  |
+| `client_type` | [AntiCheatCommonClientType](./enums.md#anticheatcommonclienttype) |  |
+| `client_platform` | [AntiCheatCommonClientPlatform](./enums.md#anticheatcommonclientplatform) |  |
 | `ip_address` | String | optional |
 | `user_id` | String |  |
-| `required_system_config` | AntiCheatCommonClientSystemConfig |  |
+| `required_system_config` | [AntiCheatCommonClientSystemConfig](./enums.md#anticheatcommonclientsystemconfig) |  |
 
 ### register_event
 
@@ -377,8 +379,8 @@ Options: `RegisterEventOptions` ([EOS_AntiCheatCommon_RegisterEventOptions](http
 | --- | --- | --- |
 | `event_id` | int |  |
 | `event_name` | String |  |
-| `event_type` | AntiCheatCommonEventType |  |
-| `param_defs` | Array |  |
+| `event_type` | [AntiCheatCommonEventType](./enums.md#anticheatcommoneventtype) |  |
+| `param_defs` | [Array of Dictionary (EOS_AntiCheatCommon_RegisterEventParamDef)](#eos_anticheatcommon_registereventparamdef) |  |
 
 ### remove_notify_client_action_required
 
@@ -425,8 +427,8 @@ Options: `SetClientDetailsOptions` ([EOS_AntiCheatCommon_SetClientDetailsOptions
 | Field | Type | Notes |
 | --- | --- | --- |
 | `client_handle` | String |  |
-| `client_flags` | AntiCheatCommonClientFlags |  |
-| `client_input_method` | AntiCheatCommonClientInput |  |
+| `client_flags` | [AntiCheatCommonClientFlags](./enums.md#anticheatcommonclientflags) |  |
+| `client_input_method` | [AntiCheatCommonClientInput](./enums.md#anticheatcommonclientinput) |  |
 
 ### set_client_network_state
 
@@ -483,7 +485,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `out_buffer` | PackedByteArray |
 | `out_bytes_written` | int |
 
@@ -507,7 +509,7 @@ Options: `UnregisterClientOptions` ([EOS_AntiCheatServer_UnregisterClientOptions
 
 ### anticheat_server_interface_client_action_required
 
-Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.ClientActionRequired`.
+Signal on [`IEOS`](./ieos.md). C#: event `AntiCheatServer.AntiCheatServerInterface.ClientActionRequired`.
 
 SDK: [EOS_AntiCheatServer_AddNotifyClientActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required)
 
@@ -522,7 +524,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### anticheat_server_interface_client_auth_status_changed
 
-Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.ClientAuthStatusChanged`.
+Signal on [`IEOS`](./ieos.md). C#: event `AntiCheatServer.AntiCheatServerInterface.ClientAuthStatusChanged`.
 
 SDK: [EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed)
 
@@ -535,7 +537,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### anticheat_server_interface_message_to_client
 
-Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.MessageToClient`.
+Signal on [`IEOS`](./ieos.md). C#: event `AntiCheatServer.AntiCheatServerInterface.MessageToClient`.
 
 SDK: [EOS_AntiCheatServer_AddNotifyMessageToClient](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client)
 
@@ -545,3 +547,29 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 | --- | --- |
 | `client_handle` | String |
 | `message_data` | PackedByteArray |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_AntiCheatCommon_LogPlayerUseWeaponData
+
+SDK: [EOS_AntiCheatCommon_LogPlayerUseWeaponData](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-use-weapon-data)
+
+| Key | Type |
+| --- | --- |
+| `player_handle` | String |
+| `player_position` | Vector3 |
+| `player_view_rotation` | Quaternion |
+| `is_player_view_zoomed` | bool |
+| `is_melee_attack` | bool |
+| `weapon_name` | String |
+
+### EOS_AntiCheatCommon_RegisterEventParamDef
+
+SDK: [EOS_AntiCheatCommon_RegisterEventParamDef](https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-register-event-param-def)
+
+| Key | Type |
+| --- | --- |
+| `param_name` | String |
+| `param_type` | [AntiCheatCommonEventParamType](./enums.md#anticheatcommoneventparamtype) |
