@@ -15,7 +15,6 @@ PLUGIN_AUTOLOAD = re.compile(r'"(\w+)"\s*[,:]\s*"(res://addons/epic-online-servi
 MARK = "HEOS_SMOKE "
 CONTINUATION = re.compile(r"^\s+(at: |GDScript backtrace|\[\d+\] )")
 EMPTY_HANDLE = re.compile(r'^ERROR: Parameter "m_internal" is null\.$')
-EXIT_LEAK = re.compile(r"^ERROR: (\d+ resources still in use|\d+ RID allocations of type '\w+' were leaked) at exit\b")
 PHASES = ("before", "after")
 
 
@@ -75,9 +74,7 @@ def parse(lines):
                 finished = True
             allowed = False
             continue
-        if finished and EXIT_LEAK.match(line):
-            allowed = True
-        elif CONTINUATION.match(line) and allowed:
+        if CONTINUATION.match(line) and allowed:
             continue
         elif line.startswith(("ERROR:", "SCRIPT ERROR:")):
             allowed = True
