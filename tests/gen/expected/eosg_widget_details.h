@@ -34,8 +34,8 @@ public:
         m_platform_generation = eosg_current_platform_generation();
     }
 
-    EOS_HWidgetDetails get_internal() {
-        return m_internal;
+    EOS_HWidgetDetails get_internal() const {
+        return eosg_is_current_platform(m_platform_generation) ? m_internal : nullptr;
     }
 };
 

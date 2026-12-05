@@ -16,7 +16,7 @@ void EOSGLobbySearch::_bind_methods() {
 }
 
 TypedArray<EOSGLobbyDetails> EOSGLobbySearch::copy_all_search_results(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, TypedArray<EOSGLobbyDetails>());
+    ERR_FAIL_NULL_V_MSG(get_internal(), TypedArray<EOSGLobbyDetails>(), "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     EOS_LobbySearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
@@ -42,7 +42,7 @@ TypedArray<EOSGLobbyDetails> EOSGLobbySearch::copy_all_search_results(Ref<RefCou
 
 Dictionary EOSGLobbySearch::copy_search_result_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     EOS_LobbySearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
@@ -59,7 +59,7 @@ Dictionary EOSGLobbySearch::copy_search_result_by_index(Ref<RefCounted> p_option
 
 Ref<EOSGRequest> EOSGLobbySearch::find(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_LobbySearch_FindOptions options;
@@ -81,7 +81,7 @@ Ref<EOSGRequest> EOSGLobbySearch::find(Ref<RefCounted> p_options) {
 }
 
 int EOSGLobbySearch::get_search_result_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, 0);
+    ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     EOS_LobbySearch_GetSearchResultCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYSEARCH_GETSEARCHRESULTCOUNT_API_LATEST;
@@ -91,7 +91,7 @@ int EOSGLobbySearch::get_search_result_count(Ref<RefCounted> p_options) {
 
 int EOSGLobbySearch::remove_parameter(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_LobbySearch_RemoveParameterOptions options;
@@ -105,7 +105,7 @@ int EOSGLobbySearch::remove_parameter(Ref<RefCounted> p_options) {
 
 int EOSGLobbySearch::set_lobby_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
     EOS_LobbySearch_SetLobbyIdOptions options;
@@ -118,7 +118,7 @@ int EOSGLobbySearch::set_lobby_id(Ref<RefCounted> p_options) {
 
 int EOSGLobbySearch::set_max_results(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     EOS_LobbySearch_SetMaxResultsOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYSEARCH_SETMAXRESULTS_API_LATEST;
@@ -129,7 +129,7 @@ int EOSGLobbySearch::set_max_results(Ref<RefCounted> p_options) {
 
 int EOSGLobbySearch::set_parameter(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     CharString parameter_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Lobby_AttributeData parameter;
@@ -167,7 +167,7 @@ int EOSGLobbySearch::set_parameter(Ref<RefCounted> p_options) {
 
 int EOSGLobbySearch::set_target_user_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbySearch has no EOS handle, or the platform it came from was released.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbySearch_SetTargetUserIdOptions options;

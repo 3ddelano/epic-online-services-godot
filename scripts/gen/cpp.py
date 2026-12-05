@@ -102,8 +102,8 @@ def _invalid_parameters(function):
     return _failure(function)
 
 
-def _fail_null(function, value, message=None):
-    failure = _failure(function) if message is None else _invalid_parameters(function)
+def _fail_null(function, value, message=None, state=False):
+    failure = _failure(function) if message is None or state else _invalid_parameters(function)
     if message is None:
         return f"ERR_FAIL_NULL({value});" if failure is None else f"ERR_FAIL_NULL_V({value}, {failure});"
     return f'ERR_FAIL_NULL_MSG({value}, "{message}");' if failure is None else f'ERR_FAIL_NULL_V_MSG({value}, {failure}, "{message}");'

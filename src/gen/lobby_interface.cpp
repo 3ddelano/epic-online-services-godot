@@ -487,7 +487,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGLobbyDetails> lobby_details = Object::cast_to<EOSGLobbyDetails>(p_options->get("lobby_details"));
     ERR_FAIL_NULL_V_MSG(lobby_details, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinLobbyOptions.lobby_details is null.");
-    ERR_FAIL_NULL_V_MSG(lobby_details->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinLobbyOptions.lobby_details has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(lobby_details->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinLobbyOptions.lobby_details has no EOS handle, or the platform it came from was released.");
     Dictionary p_local_rtc_options = p_options->get("local_rtc_options");
     bool has_local_rtc_options = !p_local_rtc_options.is_empty();
 
@@ -867,7 +867,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_update_lobby(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Ref<EOSGLobbyModification> lobby_modification = Object::cast_to<EOSGLobbyModification>(p_options->get("lobby_modification"));
     ERR_FAIL_NULL_V_MSG(lobby_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateLobbyOptions.lobby_modification is null.");
-    ERR_FAIL_NULL_V_MSG(lobby_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateLobbyOptions.lobby_modification has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(lobby_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateLobbyOptions.lobby_modification has no EOS handle, or the platform it came from was released.");
 
     EOS_Lobby_UpdateLobbyOptions options;
     memset(&options, 0, sizeof(options));

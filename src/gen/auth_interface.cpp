@@ -148,7 +148,7 @@ Ref<EOSGRequest> IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
     ERR_FAIL_NULL_V_MSG(continuance_token, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "LinkAccountOptions.continuance_token is null.");
-    ERR_FAIL_NULL_V_MSG(continuance_token->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "LinkAccountOptions.continuance_token has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(continuance_token->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "LinkAccountOptions.continuance_token has no EOS handle, or the platform it came from was released.");
 
     EOS_Auth_LinkAccountOptions options;
     memset(&options, 0, sizeof(options));

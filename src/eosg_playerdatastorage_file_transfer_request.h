@@ -32,8 +32,8 @@ public:
         m_platform_generation = eosg_current_platform_generation();
     }
 
-    EOS_HPlayerDataStorageFileTransferRequest get_internal() {
-        return m_internal;
+    EOS_HPlayerDataStorageFileTransferRequest get_internal() const {
+        return eosg_is_current_platform(m_platform_generation) ? m_internal : nullptr;
     }
 };
 

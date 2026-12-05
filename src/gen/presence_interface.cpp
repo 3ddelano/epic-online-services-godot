@@ -166,7 +166,7 @@ Ref<EOSGRequest> IEOS::presence_interface_set_presence(Ref<RefCounted> p_options
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGPresenceModification> presence_modification = Object::cast_to<EOSGPresenceModification>(p_options->get("presence_modification"));
     ERR_FAIL_NULL_V_MSG(presence_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "SetPresenceOptions.presence_modification is null.");
-    ERR_FAIL_NULL_V_MSG(presence_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "SetPresenceOptions.presence_modification has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(presence_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "SetPresenceOptions.presence_modification has no EOS handle, or the platform it came from was released.");
 
     EOS_Presence_SetPresenceOptions options;
     memset(&options, 0, sizeof(options));

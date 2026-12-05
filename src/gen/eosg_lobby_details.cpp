@@ -21,7 +21,7 @@ void EOSGLobbyDetails::_bind_methods() {
 }
 
 TypedArray<Dictionary> EOSGLobbyDetails::copy_all_attributes(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(get_internal(), TypedArray<Dictionary>(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     EOS_LobbyDetails_CopyAttributeByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_COPYATTRIBUTEBYINDEX_API_LATEST;
@@ -47,7 +47,7 @@ TypedArray<Dictionary> EOSGLobbyDetails::copy_all_attributes(Ref<RefCounted> p_o
 
 TypedArray<Dictionary> EOSGLobbyDetails::copy_all_member_attributes(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(get_internal(), TypedArray<Dictionary>(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbyDetails_CopyMemberAttributeByIndexOptions options;
@@ -77,7 +77,7 @@ TypedArray<Dictionary> EOSGLobbyDetails::copy_all_member_attributes(Ref<RefCount
 
 Dictionary EOSGLobbyDetails::copy_attribute_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     EOS_LobbyDetails_CopyAttributeByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_COPYATTRIBUTEBYINDEX_API_LATEST;
@@ -94,7 +94,7 @@ Dictionary EOSGLobbyDetails::copy_attribute_by_index(Ref<RefCounted> p_options) 
 
 Dictionary EOSGLobbyDetails::copy_attribute_by_key(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     CharString attr_key = VARIANT_TO_CHARSTRING(p_options->get("attr_key"));
 
     EOS_LobbyDetails_CopyAttributeByKeyOptions options;
@@ -112,7 +112,7 @@ Dictionary EOSGLobbyDetails::copy_attribute_by_key(Ref<RefCounted> p_options) {
 }
 
 Dictionary EOSGLobbyDetails::copy_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     EOS_LobbyDetails_CopyInfoOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_COPYINFO_API_LATEST;
@@ -128,7 +128,7 @@ Dictionary EOSGLobbyDetails::copy_info(Ref<RefCounted> p_options) {
 
 Dictionary EOSGLobbyDetails::copy_member_attribute_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbyDetails_CopyMemberAttributeByIndexOptions options;
@@ -148,7 +148,7 @@ Dictionary EOSGLobbyDetails::copy_member_attribute_by_index(Ref<RefCounted> p_op
 
 Dictionary EOSGLobbyDetails::copy_member_attribute_by_key(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString attr_key = VARIANT_TO_CHARSTRING(p_options->get("attr_key"));
 
@@ -169,7 +169,7 @@ Dictionary EOSGLobbyDetails::copy_member_attribute_by_key(Ref<RefCounted> p_opti
 
 Dictionary EOSGLobbyDetails::copy_member_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbyDetails_CopyMemberInfoOptions options;
@@ -187,7 +187,7 @@ Dictionary EOSGLobbyDetails::copy_member_info(Ref<RefCounted> p_options) {
 }
 
 PackedStringArray EOSGLobbyDetails::get_all_members(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(get_internal(), PackedStringArray(), "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     EOS_LobbyDetails_GetMemberByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERBYINDEX_API_LATEST;
@@ -206,7 +206,7 @@ PackedStringArray EOSGLobbyDetails::get_all_members(Ref<RefCounted> p_options) {
 }
 
 int EOSGLobbyDetails::get_attribute_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, 0);
+    ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     EOS_LobbyDetails_GetAttributeCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_GETATTRIBUTECOUNT_API_LATEST;
@@ -215,7 +215,7 @@ int EOSGLobbyDetails::get_attribute_count(Ref<RefCounted> p_options) {
 }
 
 String EOSGLobbyDetails::get_lobby_owner(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, "");
+    ERR_FAIL_NULL_V_MSG(get_internal(), "", "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     EOS_LobbyDetails_GetLobbyOwnerOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_GETLOBBYOWNER_API_LATEST;
@@ -225,7 +225,7 @@ String EOSGLobbyDetails::get_lobby_owner(Ref<RefCounted> p_options) {
 
 int EOSGLobbyDetails::get_member_attribute_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(m_internal, 0);
+    ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbyDetails_GetMemberAttributeCountOptions options;
@@ -238,7 +238,7 @@ int EOSGLobbyDetails::get_member_attribute_count(Ref<RefCounted> p_options) {
 
 String EOSGLobbyDetails::get_member_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
-    ERR_FAIL_NULL_V(m_internal, "");
+    ERR_FAIL_NULL_V_MSG(get_internal(), "", "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     EOS_LobbyDetails_GetMemberByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERBYINDEX_API_LATEST;
@@ -248,7 +248,7 @@ String EOSGLobbyDetails::get_member_by_index(Ref<RefCounted> p_options) {
 }
 
 int EOSGLobbyDetails::get_member_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, 0);
+    ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGLobbyDetails has no EOS handle, or the platform it came from was released.");
     EOS_LobbyDetails_GetMemberCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERCOUNT_API_LATEST;

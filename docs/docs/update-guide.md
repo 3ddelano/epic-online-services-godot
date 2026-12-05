@@ -35,6 +35,15 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### Handles from a released platform fail instead of crashing
+
+An `EOSG*` handle (`EOSGLobbySearch`, `EOSGLobbyDetails`, ...), a file transfer request or a continuance token belongs to the platform it came from. After `IEOS.platform_interface_release()` its methods now log `<class> has no EOS handle, or the platform it came from was released.` and return their failure value, and passing it in an Options object fails with `InvalidParameters`. This holds after a new platform is created too, so create new handles instead.
+
+| Before | After |
+| --- | --- |
+| `search.set_lobby_id(opts)` on a search from a released platform returned `Success` and `await search.find(opts).completed` crashed the game | Return `InvalidState` and an `EOSGRequest` already completed with `InvalidState` |
+| A handle with no EOS handle logged `Parameter "m_internal" is null.` | Logs `<class> has no EOS handle, or the platform it came from was released.` |
+
 ### More user id options default to the local user, and `eos.gd` works without `EOSGRuntime`
 
 Options fields for the local player's own achievements and leaderboard records now default to the logged in user, like `local_user_id` and the stats and presence targets already did. The defaults are read through `EOS.get_local_product_user_id()` and `EOS.get_local_epic_account_id()` when the Options object is made, so `eos.gd` compiles in a `--script` run or a project where the plugin isn't enabled yet, and the defaults there are the user logged in through `EOS.Connect` or `EOS.Auth` when exactly one is. `EOSGRuntime.local_product_user_id` and `local_epic_account_id` keep working.

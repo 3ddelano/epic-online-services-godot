@@ -11,12 +11,12 @@ void EOSGTitleStorageFileTransferRequest::_bind_methods() {
 }
 
 int EOSGTitleStorageFileTransferRequest::get_file_request_state() {
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGTitleStorageFileTransferRequest has no EOS handle, or the platform it came from was released.");
     return static_cast<int>(EOS_TitleStorageFileTransferRequest_GetFileRequestState(m_internal));
 }
 
 Dictionary EOSGTitleStorageFileTransferRequest::get_filename() {
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGTitleStorageFileTransferRequest has no EOS handle, or the platform it came from was released.");
     char outBuffer[EOS_TITLESTORAGE_FILENAME_MAX_LENGTH_BYTES + 1] = {};
     int32_t outBufferLength = 0;
     EOS_EResult result = EOS_TitleStorageFileTransferRequest_GetFilename(m_internal, sizeof(outBuffer), outBuffer, &outBufferLength);
@@ -27,6 +27,6 @@ Dictionary EOSGTitleStorageFileTransferRequest::get_filename() {
 }
 
 int EOSGTitleStorageFileTransferRequest::cancel_request() {
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGTitleStorageFileTransferRequest has no EOS handle, or the platform it came from was released.");
     return static_cast<int>(EOS_TitleStorageFileTransferRequest_CancelRequest(m_internal));
 }

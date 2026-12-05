@@ -25,7 +25,13 @@ def _file(lines):
 
 
 def _guard(ctx, function):
-    return _fail_null(function, ctx.handle)
+    if ctx.cls == "IEOS":
+        return _fail_null(function, ctx.handle)
+    return _fail_null(function, "get_internal()", stale_handle_message(ctx.cls), state=True)
+
+
+def stale_handle_message(cls):
+    return f"{cls} has no EOS handle, or the platform it came from was released."
 
 
 def _union_assignments(option):
@@ -594,8 +600,8 @@ def _handle_header(handle):
         f"{INDENT}m_platform_generation = eosg_current_platform_generation();",
         "}",
         "",
-        f"{handle.c_type} get_internal() {{",
-        f"{INDENT}return m_internal;",
+        f"{handle.c_type} get_internal() const {{",
+        f"{INDENT}return eosg_is_current_platform(m_platform_generation) ? m_internal : nullptr;",
         "}",
     ]
     wrappers = sorted({f'#include "gen/eosg_{snake_var(f.out.wrapper)}.h"' for f in handle.functions if f.kind == "copy_all" and f.copy_all.item == "handle"})

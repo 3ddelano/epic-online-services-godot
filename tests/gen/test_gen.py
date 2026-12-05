@@ -81,6 +81,18 @@ class GoldenTest(unittest.TestCase):
                 self.assertEqual(text, (EXPECTED / name).read_text(encoding="utf-8"))
 
 
+class NativeCodeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = _outputs(eos_sdk.load(FIXTURE))
+
+    def test_handles_from_a_released_platform_have_no_eos_handle(self):
+        header, source = self.files["eosg_widget_details.h"], self.files["eosg_widget_details.cpp"]
+        self.assertIn("return eosg_is_current_platform(m_platform_generation) ? m_internal : nullptr;", header)
+        self.assertNotIn("ERR_FAIL_NULL_V(m_internal", source)
+        self.assertIn('ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGWidgetDetails has no EOS handle, or the platform it came from was released.");', source)
+
+
 class HeosDocTest(unittest.TestCase):
     def _render(self, file, old, new, autoloads=None):
         sources = _heos_sources()

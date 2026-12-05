@@ -374,7 +374,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_join_session(Ref<RefCounted> p_options
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     Ref<EOSGSessionDetails> session_details = Object::cast_to<EOSGSessionDetails>(p_options->get("session_details"));
     ERR_FAIL_NULL_V_MSG(session_details, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinSessionOptions.session_details is null.");
-    ERR_FAIL_NULL_V_MSG(session_details->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinSessionOptions.session_details has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(session_details->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinSessionOptions.session_details has no EOS handle, or the platform it came from was released.");
 
     EOS_Sessions_JoinSessionOptions options;
     memset(&options, 0, sizeof(options));
@@ -615,7 +615,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_update_session(Ref<RefCounted> p_optio
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Ref<EOSGSessionModification> session_modification = Object::cast_to<EOSGSessionModification>(p_options->get("session_modification"));
     ERR_FAIL_NULL_V_MSG(session_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateSessionOptions.session_modification is null.");
-    ERR_FAIL_NULL_V_MSG(session_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateSessionOptions.session_modification has no EOS handle.");
+    ERR_FAIL_NULL_V_MSG(session_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateSessionOptions.session_modification has no EOS handle, or the platform it came from was released.");
 
     EOS_Sessions_UpdateSessionOptions options;
     memset(&options, 0, sizeof(options));

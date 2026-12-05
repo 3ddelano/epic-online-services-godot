@@ -11,7 +11,7 @@ void EOSGTransaction::_bind_methods() {
 }
 
 TypedArray<Dictionary> EOSGTransaction::copy_all_entitlements(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(get_internal(), TypedArray<Dictionary>(), "EOSGTransaction has no EOS handle, or the platform it came from was released.");
     EOS_Ecom_Transaction_CopyEntitlementByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_TRANSACTION_COPYENTITLEMENTBYINDEX_API_LATEST;
@@ -37,7 +37,7 @@ TypedArray<Dictionary> EOSGTransaction::copy_all_entitlements(Ref<RefCounted> p_
 
 Dictionary EOSGTransaction::copy_entitlement_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGTransaction has no EOS handle, or the platform it came from was released.");
     EOS_Ecom_Transaction_CopyEntitlementByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_TRANSACTION_COPYENTITLEMENTBYINDEX_API_LATEST;
@@ -53,7 +53,7 @@ Dictionary EOSGTransaction::copy_entitlement_by_index(Ref<RefCounted> p_options)
 }
 
 int EOSGTransaction::get_entitlements_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, 0);
+    ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGTransaction has no EOS handle, or the platform it came from was released.");
     EOS_Ecom_Transaction_GetEntitlementsCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_TRANSACTION_GETENTITLEMENTSCOUNT_API_LATEST;
@@ -62,7 +62,7 @@ int EOSGTransaction::get_entitlements_count(Ref<RefCounted> p_options) {
 }
 
 String EOSGTransaction::get_transaction_id() {
-    ERR_FAIL_NULL_V(m_internal, "");
+    ERR_FAIL_NULL_V_MSG(get_internal(), "", "EOSGTransaction has no EOS handle, or the platform it came from was released.");
     char outBuffer[EOS_ECOM_TRANSACTIONID_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);
     EOS_EResult res = EOS_Ecom_Transaction_GetTransactionId(m_internal, outBuffer, &outBufferLength);

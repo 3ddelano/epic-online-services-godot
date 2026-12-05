@@ -1,6 +1,12 @@
 extends SceneTree
 
 const DIR_ARG := "--eosg-conformance-dir="
+const DUMMY_ID := "0123456789abcdef0123456789abcdef"
+const DUMMY_SECRET := "conformance-test-client-secret-0123456789"
+const RELEASED_HANDLES := {
+	"EOSGLobbySearch": [["Lobby", "LobbyInterface", "create_lobby_search"], ["Lobby", "CreateLobbySearchOptions"], "lobby_search"],
+	"EOSGSessionSearch": [["Sessions", "SessionsInterface", "create_session_search"], ["Sessions", "CreateSessionSearchOptions"], "session_search"],
+}
 
 
 func _initialize() -> void:
@@ -24,6 +30,7 @@ func _run() -> void:
 		for case in cases:
 			if case.get("platform", false):
 				_run_case(eos, case, "after setup ")
+		await _run_after_release(eos, cases)
 	else:
 		printerr("CASE fail setup: HPlatform.setup_eos_async with dummy credentials failed")
 	for method in ClassDB.class_get_method_list("IEOS", true):
@@ -39,7 +46,7 @@ func _run() -> void:
 	quit()
 
 
-func _run_case(eos: GDScript, case: Dictionary, prefix: String) -> void:
+func _run_case(eos: GDScript, case: Dictionary, prefix: String, target: Object = null) -> void:
 	if case.has("skip"):
 		printerr("CASE skip %s%s: %s" % [prefix, case.binding, case.skip])
 		return
@@ -49,12 +56,39 @@ func _run_case(eos: GDScript, case: Dictionary, prefix: String) -> void:
 	elif case.has("options"):
 		args.push_front(_constant(eos, case.options).new())
 	var result
-	if case.has("handle"):
+	if target != null:
+		result = target.callv(case.method, args)
+	elif case.has("handle"):
 		result = ClassDB.instantiate(case.handle).callv(case.method, args)
 	else:
 		result = _constant(eos, case.path.slice(0, -1)).callv(case.path[-1], args)
 	var problem := _problem(case.expected, result, eos)
 	printerr("CASE %s %s%s%s" % ["ok" if problem.is_empty() else "fail", prefix, case.binding, "" if problem.is_empty() else ": " + problem])
+
+
+func _run_after_release(eos: GDScript, cases: Array) -> void:
+	var handles := {}
+	for name in RELEASED_HANDLES:
+		var creator: Array = RELEASED_HANDLES[name]
+		var ret: Dictionary = _constant(eos, creator[0].slice(0, -1)).callv(creator[0][-1], [_constant(eos, creator[1]).new()])
+		if ret.get(creator[2]) == null:
+			printerr("CASE fail release: %s did not return a %s" % [creator[0][-1], name])
+			return
+		handles[name] = ret[creator[2]]
+	IEOS.platform_interface_release()
+	for case in cases:
+		if handles.has(case.get("handle", "")) and not case.has("skip"):
+			_run_case(eos, case, "after release ", handles[case.handle])
+	var opts: RefCounted = eos.Platform.CreateOptions.new()
+	for key in ["product_id", "sandbox_id", "deployment_id", "client_id"]:
+		opts.set(key, DUMMY_ID)
+	opts.client_secret = DUMMY_SECRET
+	if not IEOS.platform_interface_create(opts):
+		printerr("CASE fail release: the platform could not be created again")
+		return
+	for case in cases:
+		if handles.has(case.get("handle", "")) and not case.has("skip"):
+			_run_case(eos, case, "after a new platform ", handles[case.handle])
 
 
 func _setup() -> bool:
@@ -65,8 +99,8 @@ func _setup() -> bool:
 	creds.set(&"product_name", "conformance test")
 	creds.set(&"product_version", "1.0")
 	for key in ["product_id", "sandbox_id", "deployment_id", "client_id"]:
-		creds.set(key, "0123456789abcdef0123456789abcdef")
-	creds.set(&"client_secret", "conformance-test-client-secret-0123456789")
+		creds.set(key, DUMMY_ID)
+	creds.set(&"client_secret", DUMMY_SECRET)
 	return await root.get_node(^"/root/HPlatform").call(&"setup_eos_async", creds)
 
 
