@@ -11,13 +11,17 @@ extends Control
 
 @onready var shell: Shell = $Shell
 
+const QUIT_TIMEOUT := 3.0
+
 var _in_game := false
+var _shut_down := false
 
 
 func _ready() -> void:
 	if _check_for_dedicated_server_sample():
 		return
 	print("Ready!")
+	get_tree().auto_accept_quit = false
 	Store._main_node = self
 	_size_window_for_screen()
 	get_window().size_changed.connect(_fit_window)
@@ -144,12 +148,37 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_DPI_CHANGE and is_node_ready():
 		_fit_window()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		Playground.shutting_down = true
-		print("Shutting down EOS...")
-		EOS.Platform.PlatformInterface.release()
-		var res := EOS.Platform.PlatformInterface.shutdown()
-		if not EOS.is_success(res):
-			printerr("Failed to shutdown EOS: ", EOS.result_str(res))
+		if get_tree().auto_accept_quit:
+			_shutdown_eos()
+		else:
+			_quit_async()
+
+
+func _quit_async() -> void:
+	if Playground.shutting_down:
+		return
+	Playground.shutting_down = true
+	get_tree().create_timer(QUIT_TIMEOUT).timeout.connect(_shutdown_and_quit)
+	if HMultiplayer.is_active():
+		await HMultiplayer.leave_async()
+	await Pairing.leave()
+	_shutdown_and_quit()
+
+
+func _shutdown_and_quit() -> void:
+	_shutdown_eos()
+	get_tree().quit()
+
+
+func _shutdown_eos() -> void:
+	if _shut_down:
+		return
+	_shut_down = true
+	print("Shutting down EOS...")
+	EOS.Platform.PlatformInterface.release()
+	var res := EOS.Platform.PlatformInterface.shutdown()
+	if not EOS.is_success(res):
+		printerr("Failed to shutdown EOS: ", EOS.result_str(res))
 
 
 func _check_for_dedicated_server_sample() -> bool:

@@ -5,6 +5,7 @@ const BUCKET := "eosg-sample:p2p"
 var _map: OptionButton
 var _results: DataTable
 var _overlay: CanvasLayer
+var _leave_lobby_btn: Button
 var _in_match := false
 
 
@@ -47,7 +48,11 @@ func build_guest() -> void:
 	find.add_body(_results)
 	find.add_action("Search", _find, true)
 	find.repeatable = true
-	add_step("wait", "Wait for the match to start", "The map arrives through Player 1's MultiplayerSpawner.")
+	var wait := add_step("wait", "Wait for the match to start", "The map arrives through Player 1's MultiplayerSpawner.")
+	_leave_lobby_btn = small_button("Leave the lobby", _leave_lobby)
+	_leave_lobby_btn.set_meta("always_enabled", true)
+	_leave_lobby_btn.hide()
+	wait.add_body(_leave_lobby_btn)
 	var back := add_step("back", "Back to the playground", "Leave the match and the lobby. Esc in the match does the same.")
 	back.add_action("Leave match", _end, true)
 	_connect_signals()
@@ -56,6 +61,7 @@ func build_guest() -> void:
 
 func _connect_signals() -> void:
 	HMultiplayer.peer_joined.connect(_on_peer_joined)
+	HMultiplayer.peer_left.connect(_on_peer_left)
 	HMultiplayer.ended.connect(_on_ended)
 	Store.network.game_shown.connect(_on_game_shown)
 
@@ -88,6 +94,21 @@ func _on_peer_joined(peer_id: int) -> void:
 	var player_name := HMultiplayer.get_peer_display_name(peer_id)
 	#endregion
 	done("partner", "Peer %d is %s, signed in as %s, connected over EOS P2P." % [peer_id, player_name, who(user_id)])
+
+
+func _on_peer_left(peer_id: int) -> void:
+	if not guest:
+		_after_peer_left.call_deferred(HMultiplayer.get_peer_display_name(peer_id))
+
+
+func _after_peer_left(player_name: String) -> void:
+	if not HMultiplayer.is_active():
+		return
+	if _in_match:
+		toast("%s left the match." % player_name)
+	elif HMultiplayer.get_peer_ids().is_empty() and is_step_done("partner"):
+		step("partner").set_state(StepRow.State.TODO)
+		waiting("partner", "%s left the lobby. Waiting for %s to connect" % [player_name, partner_name()])
 
 
 func _start() -> void:
@@ -142,7 +163,17 @@ func _join(found: HLobby) -> void:
 		return
 	done("find", "Joined lobby %s and connected to Player 1 over EOS P2P as peer %d." % [short_id(HMultiplayer.lobby.lobby_id), multiplayer.get_unique_id()])
 	if not is_step_done("wait"):
+		_leave_lobby_btn.show()
 		waiting("wait", "Waiting for Player 1 to start the match")
+
+
+func _leave_lobby() -> void:
+	_leave_lobby_btn.hide()
+	if HMultiplayer.is_active():
+		await HMultiplayer.leave_async()
+	_results.clear()
+	skip("wait", "You left the lobby before the match started.")
+	done("back", "Left Player 1's lobby. Search again to join Player 1's next match.")
 
 
 func _on_game_shown() -> void:
@@ -150,17 +181,21 @@ func _on_game_shown() -> void:
 		return
 	_in_match = true
 	_overlay.show()
+	_leave_lobby_btn.hide()
 	done("wait", "The map arrived. You are in the match.")
 
 
 func _on_ended(reason: HMultiplayer.EndReason) -> void:
 	if reason == HMultiplayer.EndReason.LEFT:
+		if _in_match:
+			_leave_match()
 		return
 	var text := "Player 1 ended the match." if reason == HMultiplayer.EndReason.HOST_LEFT else "The match ended: %s." % HMultiplayer.EndReason.find_key(reason)
 	toast(text)
 	_leave_match()
 	if not guest:
 		return
+	_leave_lobby_btn.hide()
 	_results.clear()
 	if not is_step_done("wait"):
 		skip("wait", "The match ended before it started.")

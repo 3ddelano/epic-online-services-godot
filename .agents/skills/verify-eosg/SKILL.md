@@ -144,8 +144,8 @@ $E stop host          # or: $E stop --all
 ```
 
 Sends `quit`, which raises the same `WM_CLOSE_REQUEST` as closing the window (so `Main.gd`
-shuts EOS down), then SIGTERM and SIGKILL only to the PID this tool started, verified by its
-command line. Never kill Godot by name: the user may have the editor or their own game open.
+leaves the P2P match and the pairing lobby, shuts EOS down and quits), then SIGTERM and SIGKILL
+only to the PID this tool started, verified by its command line. Never kill Godot by name: the user may have the editor or their own game open.
 Stopping the last instance closes the session and removes `.verification/eosg/.run/`; the
 evidence folder stays. Run `$E stop --all` after failed attempts too.
 

@@ -108,16 +108,19 @@ func join(entered_code: String) -> void:
 
 
 func leave() -> void:
-	if lobby_id != "":
-		if _owner:
-			var d := EOS.Lobby.DestroyLobbyOptions.new()
-			d.lobby_id = lobby_id
-			Activity.track(EOS.Lobby.LobbyInterface.destroy_lobby(d), "destroy_lobby", "pairing")
-		else:
-			var l := EOS.Lobby.LeaveLobbyOptions.new()
-			l.lobby_id = lobby_id
-			Activity.track(EOS.Lobby.LobbyInterface.leave_lobby(l), "leave_lobby", "pairing")
+	var left_lobby_id := lobby_id
+	var was_owner := _owner
 	_reset(State.IDLE)
+	if left_lobby_id == "":
+		return
+	if was_owner:
+		var d := EOS.Lobby.DestroyLobbyOptions.new()
+		d.lobby_id = left_lobby_id
+		await Activity.track(EOS.Lobby.LobbyInterface.destroy_lobby(d), "destroy_lobby", "pairing").completed
+	else:
+		var l := EOS.Lobby.LeaveLobbyOptions.new()
+		l.lobby_id = left_lobby_id
+		await Activity.track(EOS.Lobby.LobbyInterface.leave_lobby(l), "leave_lobby", "pairing").completed
 
 
 func _reset(new_state: State) -> void:
@@ -207,6 +210,8 @@ func _on_member_status(data: Dictionary) -> void:
 			elif _owner:
 				PlayerLink.clear_remote()
 				_set_state(State.HOSTING)
+			else:
+				leave()
 		EOS.Lobby.LobbyMemberStatus.Closed:
 			_reset(State.IDLE)
 
