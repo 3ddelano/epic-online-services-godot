@@ -6,6 +6,7 @@ const MAP_KEY := "LEVEL"
 
 var _lobby_id := ""
 var _invite_id := ""
+var _host_left := false
 var _map: OptionButton
 var _members: DataTable
 
@@ -51,6 +52,7 @@ func build() -> void:
 func build_guest() -> void:
 	var receive := add_step("receive", "Receive the invite", "Wait for Player 1 to send it, or check for invites that already arrived.")
 	receive.add_action("Check invites", _query_invites)
+	receive.actions_while_waiting = true
 	var join := add_step("join", "Join the lobby", "Copy the lobby from the invite and join it.")
 	join.add_action("Join", _join, true)
 	add_step("see_map", "See the map change", "Player 1 changes the map. This completes when lobby_update_received arrives here.")
@@ -190,6 +192,12 @@ func _join() -> void:
 	opts.presence_enabled = false
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.join_lobby(opts), "join_lobby").completed
 	#endregion
+	if ret.get("result_code") == EOS.Result.NotFound:
+		_invite_id = ""
+		failed("join", "Failed: NotFound. The lobby is gone because Player 1 left or closed it. Ask Player 1 to create a lobby and send a new invite.")
+		step("receive").set_state(StepRow.State.TODO)
+		waiting("receive", "Waiting for a new invite from Player 1.")
+		return
 	if not ok(ret):
 		failed("join", ret)
 		return
@@ -227,8 +235,12 @@ func _on_member_status(data: Dictionary) -> void:
 			done("joined", "lobby_member_status_received: %s joined." % who(target))
 		elif target == partner_user_id() and status == EOS.Lobby.LobbyMemberStatus.Promoted:
 			done("promote", "%s is the owner now." % who(target))
+	elif target != local_user_id() and status in [EOS.Lobby.LobbyMemberStatus.Left, EOS.Lobby.LobbyMemberStatus.Disconnected, EOS.Lobby.LobbyMemberStatus.Kicked]:
+		_host_left = true
+		if not is_step_done("see_map"):
+			skip("see_map", "Player 1 left before changing the map, so no lobby update is coming.")
 	elif target == local_user_id() and status == EOS.Lobby.LobbyMemberStatus.Promoted:
-		done("owner", "lobby_member_status_received: you were promoted.")
+		done("owner", "lobby_member_status_received: Player 1 left, so EOS made you the owner." if _host_left else "lobby_member_status_received: you were promoted.")
 	elif target == local_user_id() and status in [EOS.Lobby.LobbyMemberStatus.Kicked, EOS.Lobby.LobbyMemberStatus.Closed]:
 		_lobby_id = ""
 		_refresh_members()
@@ -246,7 +258,7 @@ func _leave() -> void:
 		return
 	_lobby_id = ""
 	_refresh_members()
-	done("leave", "You left. Player 1 gets lobby_member_status_received with Left.")
+	done("leave", "You left. You were the last member, so EOS closed the lobby." if _host_left else "You left. Player 1 gets lobby_member_status_received with Left.")
 
 
 func _refresh_members() -> void:

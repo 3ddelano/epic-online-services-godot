@@ -111,5 +111,7 @@ func _set_location() -> void:
 	record("set_display_preference", result, corner)
 	if ok(result):
 		done("notifications", "Notifications now appear %s." % str(EOS.UI.NotificationLocation.find_key(current)))
+	elif OS.get_name() != "Windows":
+		skip("notifications", "set_display_preference returned %s: the Epic overlay only runs on Windows, so there are no notifications to place on %s. On Windows this moves them." % [result_text(result), OS.get_name()])
 	else:
-		failed("notifications", "%s. The overlay is not available here." % result_text(result))
+		failed("notifications", "%s. Check that the overlay is enabled for your product and the Epic Games Launcher is installed." % result_text(result))

@@ -53,6 +53,9 @@ func build() -> void:
 
 
 func _create() -> void:
+	if _bucket.text.strip_edges() == "":
+		failed("create", "Type a bucket ID. Every lobby needs one, and searches use it to find the lobby.")
+		return
 	waiting("create", "Creating the lobby")
 	#region create
 	var opts := EOS.Lobby.CreateLobbyOptions.new()

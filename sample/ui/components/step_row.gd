@@ -9,6 +9,7 @@ var id := ""
 var region := ""
 var index := 0
 var repeatable := false
+var actions_while_waiting := false
 var state := State.TODO
 var _interactive := false
 var _compact := false
@@ -170,7 +171,7 @@ func _apply() -> void:
 			_detail.add_theme_color_override("font_color", Palette.ERROR_TEXT)
 		_:
 			_detail.add_theme_color_override("font_color", Palette.INK_3)
-	var enabled := _interactive and (not is_finished() or repeatable) and state != State.WAITING
+	var enabled := _interactive and (not is_finished() or repeatable) and (state != State.WAITING or actions_while_waiting)
 	var mirrored_action: BaseButton = primary_action() if _mirrored else null
 	for b in _actions.get_children():
 		if b != _code_btn and b is BaseButton:
