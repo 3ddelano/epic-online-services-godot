@@ -76,3 +76,7 @@ static func from_offer(offer: Dictionary) -> HOffer:
 		result.original_price = offer.get("original_price64", 0)
 		result.discount_percentage = 100 - clampi(offer.get("discount_percentage", 100), 0, 100)
 	return result
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HOffer")

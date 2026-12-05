@@ -128,6 +128,10 @@ func _notification(what: int) -> void:
 		if _connected_to_rtc_events and _is_platform_ready():
 			_remove_rtc_notification_ids(_notif_rtc_parti_status_changed, _notif_rtc_audio_parti_updated, _notif_rtc_data_parti_updated, _notif_rtc_data_data_received)
 
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HLobby")
+
 #endregion
 
 

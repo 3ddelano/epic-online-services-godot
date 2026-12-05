@@ -41,3 +41,7 @@ static func from_presence(presence: Dictionary) -> HPresenceInfo:
 	for record: Dictionary in presence.get("records", []):
 		info.data[record.get("key", "")] = record.get("value", "")
 	return info
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HPresenceInfo")

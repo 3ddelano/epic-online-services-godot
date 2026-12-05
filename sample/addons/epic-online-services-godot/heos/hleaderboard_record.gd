@@ -28,3 +28,7 @@ static func from_record(p_leaderboard_id: String, record: Dictionary) -> HLeader
 	ret.score = record.get("score", 0)
 	ret.display_name = record.get("user_display_name", "")
 	return ret
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HLeaderboardRecord")

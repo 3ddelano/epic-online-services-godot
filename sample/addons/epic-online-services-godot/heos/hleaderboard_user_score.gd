@@ -24,3 +24,7 @@ static func from_user_score(p_leaderboard_id: String, p_stat_name: String, user_
 	ret.product_user_id = user_score.get("user_id", "")
 	ret.score = user_score.get("score", 0)
 	return ret
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HLeaderboardUserScore")

@@ -39,3 +39,7 @@ static func from_user_info(user_info: Dictionary) -> HUserInfo:
 	ret.preferred_language = user_info.get("preferred_language", "")
 	ret.nickname = user_info.get("nickname", "")
 	return ret
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HUserInfo")

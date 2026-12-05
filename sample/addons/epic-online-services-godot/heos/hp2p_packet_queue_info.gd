@@ -32,3 +32,7 @@ static func from_packet_queue_info(info: Dictionary) -> HP2PPacketQueueInfo:
 	ret.outgoing_packet_queue_current_size_bytes = info.get("outgoing_packet_queue_current_size_bytes", 0)
 	ret.outgoing_packet_queue_max_size_bytes = info.get("outgoing_packet_queue_max_size_bytes", 0)
 	return ret
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HP2PPacketQueueInfo")

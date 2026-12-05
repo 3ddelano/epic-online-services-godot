@@ -28,3 +28,7 @@ static func from_stat(p_product_user_id: String, stat: Dictionary) -> HStat:
 	ret.start_time = stat.get("start_time", EOS.Stats.STATS_TIME_UNDEFINED)
 	ret.end_time = stat.get("end_time", EOS.Stats.STATS_TIME_UNDEFINED)
 	return ret
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HStat")

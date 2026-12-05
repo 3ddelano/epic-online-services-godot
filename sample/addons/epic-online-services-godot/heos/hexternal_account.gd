@@ -28,3 +28,7 @@ static func from_external_account_info(info: Dictionary) -> HExternalAccount:
 	ret.account_id_type = info.get("account_id_type", EOS.ExternalAccountType.Epic)
 	ret.last_login_time = info.get("last_login_time", EOS.Connect.CONNECT_TIME_UNDEFINED)
 	return ret
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HExternalAccount")

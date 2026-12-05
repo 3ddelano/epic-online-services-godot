@@ -78,3 +78,7 @@ func update_stat(p_stat: Dictionary) -> void:
 	
 	if not found:
 		stats.append(p_stat) 
+
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HAchievementData")

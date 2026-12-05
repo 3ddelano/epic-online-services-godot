@@ -403,5 +403,5 @@ public abstract class HObject : IEquatable<HObject>
 
     public static bool operator !=(HObject? left, HObject? right) => !(left == right);
 
-    public override string ToString() => Native.ToString();
+    public override string ToString() => Native.Call("to_string").AsString();
 }

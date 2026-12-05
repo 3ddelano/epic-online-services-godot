@@ -61,6 +61,10 @@ var _log := HLog.logger("HLobbyMember")
 func _init(p_lobby: HLobby) -> void:
 	_lobby_ref = weakref(p_lobby)
 
+
+func _to_string() -> String:
+	return preload("res://addons/epic-online-services-godot/object_string.gd").describe(self, "HLobbyMember")
+
 #endregion
 
 
