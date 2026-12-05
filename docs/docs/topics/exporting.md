@@ -36,17 +36,18 @@ The plugin's macOS library is a framework, `bin/macos/libeosg.macos.<target>.fra
 
 ## iOS
 
-The iOS export writes an Xcode project, which you build and sign in Xcode on a Mac, as Godot's [Exporting for iOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html) page describes. The plugin's iOS libraries are xcframeworks for arm64 devices and the arm64 simulator, and `eosg.gdextension` adds `EOSSDK.xcframework` and `libgodot-cpp` to the export. The plugin's library is built for iOS 15 and links Apple's `AuthenticationServices` framework, which the EOS SDK uses for logins.
+The iOS export writes an Xcode project, which you build and sign in Xcode on a Mac, as Godot's [Exporting for iOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html) page describes. The plugin's iOS libraries are xcframeworks for arm64 devices and the arm64 simulator, and `eosg.gdextension` adds `EOSSDK.xcframework` and `libgodot-cpp` to the export. The plugin's library is built for iOS 15 and links Apple's `AuthenticationServices` framework, which the EOS SDK uses for logins. Set **Min iOS Version** (`application/min_ios_version`) in the iOS export preset to 15.0 or higher; with a lower value Xcode warns that the plugin's libraries were built for a newer iOS.
 
 For the Account Portal login, the plugin sets up what Epic's [EOS SDK for iOS](https://dev.epicgames.com/docs/epic-online-services/platforms/i-os) page describes, plus the URL scheme the Android export adds:
 
 - Every `EOS.Auth.AuthInterface.login()` on iOS, which `HAuth` uses, passes `EOS_IOS_Auth_CredentialsOptions` with a presentation context provider that returns the game's key window, so the SDK knows where to show the login.
-- The export adds the `eos.<client id>` URL scheme to the app's `Info.plist`. Set **Client ID** under **Epic Online Services** in the iOS export preset to your product's Client ID; the export dialog warns while it is empty, and the export then leaves the scheme out. If the preset's **Additional Plist Content** has its own `CFBundleURLTypes`, the export doesn't add a second one: add `eos.<client id>` to your `CFBundleURLSchemes` there.
+- The export adds the `eos.<client id>` URL scheme to the app's `Info.plist`, in lower case. The SDK's redirect keeps the Client ID's case, which works because iOS compares URL schemes without case. Set **Client ID** under **Epic Online Services** in the iOS export preset to your product's Client ID; the export dialog warns while it is empty, and the export then leaves the scheme out. If the preset's **Additional Plist Content** has its own `CFBundleURLTypes`, the export doesn't add a second one: add `eos.<client id>` to your `CFBundleURLSchemes` there.
 
-We haven't built an iOS game with the plugin ourselves, so check these in the exported Xcode project and on a device:
+We have built the exported sample in Xcode and run it in the iOS simulator: the anonymous login works, and the Account Portal login shows Epic's sign-in sheet over the game and returns `EOS.Result.Canceled` when it is closed. A finished Epic sign-in and a run on a device aren't tested yet, so check these on a device:
 
 - The project builds in Xcode and links `EOSSDK.xcframework`. [Initialization on iOS](./initialization.md#initialization-on-ios) notes an error during the export from Godot that doesn't stop the Xcode build.
-- The Account Portal login opens and returns to the game. It isn't tested on a device yet; until you have tried it, you can use a login that doesn't open a browser, like the anonymous login or an [external login](./external-logins.md).
+- The Account Portal login returns to the game after you sign in. Until you have tried it, you can use a login that doesn't open a browser, like the anonymous login or an [external login](./external-logins.md).
+- On a Mac with Apple silicon, the iOS simulator needs an arm64 simulator slice in Godot's iOS export template. The Godot 4.7 template's simulator library is x86_64 only, so its Xcode build fails with `Undefined symbols ... _main` for the arm64 simulator; test on a device, or build the template from Godot's source.
 - Epic's page also lists the iOS versions and devices the SDK supports.
 
 ## Android

@@ -18,3 +18,5 @@ On iOS the EOS SDK shows the Account Portal login in an `ASWebAuthenticationSess
 - iOS builds compile one Objective-C++ file and link UIKit, Foundation and CoreFoundation in addition to AuthenticationServices.
 - Universal Links (`AccountPortalRedirectURL`, `EOS_IOS_Auth_HandleRedirectURL`) and the background snapshot view are not supported; the options leave them zero, which the SDK treats as unset.
 - Nothing here runs outside iOS, and it isn't tested on a device yet.
+- `SConstruct` sets godot-cpp's `ios_min_version` to 15.0 unless the build passes another one, so the compiler targets the same iOS version as the linker (`IPHONEOS_DEPLOYMENT_TARGET`). With godot-cpp's default of 12.0, `src/ios/eosg_system_auth.mm` gets availability warnings for the scene APIs, which exist since iOS 13.
+- The scheme is written in lower case. The SDK's redirect URI keeps the client id's case; iOS compares URL schemes without case, so both match.
