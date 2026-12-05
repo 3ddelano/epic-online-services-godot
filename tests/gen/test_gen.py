@@ -93,6 +93,18 @@ class NativeCodeTest(unittest.TestCase):
         self.assertIn('ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGWidgetDetails has no EOS handle, or the platform it came from was released.");', source)
 
 
+class AntiCheatCallbackTest(unittest.TestCase):
+    def test_client_peer_handles_map_the_local_peer_to_self(self):
+        field = model.CallbackField("ClientHandle", "anticheat_handle", "client_handle", handle_map="anticheat_client_handles")
+        self.assertEqual(render_cpp._callback_lines(field),
+                         ['ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);'])
+
+    def test_server_client_handles_use_their_own_map(self):
+        field = model.CallbackField("ClientHandle", "anticheat_handle", "client_handle", handle_map="anticheat_server_handles")
+        self.assertEqual(render_cpp._callback_lines(field), [
+            'ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_server_handles, data->ClientHandle);'])
+
+
 class HeosDocTest(unittest.TestCase):
     def _render(self, file, old, new, autoloads=None):
         sources = _heos_sources()

@@ -38,7 +38,7 @@ int IEOS::anticheat_client_interface_add_notify_message_to_peer(Ref<RefCounted> 
 
     return static_cast<int>(EOS_AntiCheatClient_AddNotifyMessageToPeer(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnMessageToClientCallbackInfo *data) {
         Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_client_handles, data->ClientHandle);
+        ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
 
         PackedByteArray message_data_bytes;
         message_data_bytes.resize(data->MessageDataSizeBytes);
@@ -77,7 +77,7 @@ int IEOS::anticheat_client_interface_add_notify_peer_action_required(Ref<RefCoun
 
     return static_cast<int>(EOS_AntiCheatClient_AddNotifyPeerActionRequired(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientActionRequiredCallbackInfo *data) {
         Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_client_handles, data->ClientHandle);
+        ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
         ret["client_action"] = static_cast<int>(data->ClientAction);
         ret["action_reason_code"] = static_cast<int>(data->ActionReasonCode);
         ret["action_reason_details_string"] = EOSG_GET_STRING(data->ActionReasonDetailsString);
@@ -93,7 +93,7 @@ int IEOS::anticheat_client_interface_add_notify_peer_auth_status_changed(Ref<Ref
 
     return static_cast<int>(EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged(s_antiCheatClientInterface, &options, nullptr, [](const EOS_AntiCheatCommon_OnClientAuthStatusChangedCallbackInfo *data) {
         Dictionary ret;
-        ret["client_handle"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->anticheat_client_handles, data->ClientHandle);
+        ret["client_handle"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->ClientHandle);
         ret["client_auth_status"] = static_cast<int>(data->ClientAuthStatus);
         IEOS::get_singleton()->emit_signal("anticheat_client_interface_peer_auth_status_changed", ret);
     }));
