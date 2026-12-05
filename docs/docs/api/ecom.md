@@ -8,6 +8,8 @@ GDScript: `EOS.Ecom`. C#: `EOSG.Ecom`. Generated from `scripts/gen/specs`. Each 
 
 High-level API: [HEcom](../heos/hecom.md). Guide: [Store and ownership](../topics/store.md).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### CheckoutOrientation

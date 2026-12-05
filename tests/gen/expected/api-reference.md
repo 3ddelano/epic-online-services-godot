@@ -13,7 +13,7 @@ Each interface page lists the interface's enums, constants, functions and notifi
 - The GDScript signature under `EOS.<Interface>.<Interface>Interface`, and the C# method with its return type.
 - A link to the SDK function in Epic's API reference, which says what the call does.
 - **Options**: the fields of the Options object it takes. Fields that default to the local user are filled in for you.
-- **Returns**: the keys of the Dictionary it returns, or that its [`EOSGRequest`](./api/eosgrequest.md) completes with. `result_code` is an [`EOS.Result`](./api/enums.md#result).
+- **Returns**: the keys of the Dictionary it returns, or that its [`EOSGRequest`](./api/eosgrequest.md) completes with. `result_code` is an [`EOS.Result`](./api/enums.md#result). On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
 
 For example, [`create_lobby_search`](./api/lobby.md#create_lobby_search) takes `CreateLobbySearchOptions` with a `max_results` field, and returns a Dictionary with `result_code` and `lobby_search`, an [`EOSGLobbySearch`](./api/lobby.md#eosglobbysearch):
 

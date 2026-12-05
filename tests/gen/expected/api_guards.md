@@ -6,6 +6,8 @@ title: Guards
 
 GDScript: `EOS.Guards`. C#: `EOSG.Guards`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### GuardIdType

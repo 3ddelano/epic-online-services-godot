@@ -8,6 +8,8 @@ GDScript: `EOS.CustomInvites`. C#: `EOSG.CustomInvites`. Generated from `scripts
 
 Guide: [Custom invites](../topics/low-level-features.md#custom-invites).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### RequestToJoinResponse

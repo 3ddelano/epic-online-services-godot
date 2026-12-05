@@ -8,6 +8,8 @@ GDScript: `EOS.Platform`. C#: `EOSG.Platform`. Generated from `scripts/gen/specs
 
 High-level API: [HPlatform](../heos/hplatform.md). Classes: [EOS](./eos.md), [EOSGRuntime](./eosgruntime.md), [IEOS](./ieos.md), [EOSGRequest](./eosgrequest.md). Guide: [Initialization](../topics/initialization.md), [Logging](../topics/logging.md), [Error handling](../topics/error-handling.md).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### ApplicationStatus

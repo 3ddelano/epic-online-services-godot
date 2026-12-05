@@ -8,6 +8,8 @@ GDScript: `EOS.P2P`. C#: `EOSG.P2P`. Generated from `scripts/gen/specs`. Each en
 
 High-level API: [HMultiplayer](../heos/hmultiplayer.md), [HP2P](../heos/hp2p.md). Classes: [EOSGMultiplayerPeer](./eosgmultiplayerpeer.md), [EOSGPacketPeerMediator](./eosgpacketpeermediator.md). Guide: [Multiplayer](../topics/multiplayer.md).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### ConnectionClosedReason

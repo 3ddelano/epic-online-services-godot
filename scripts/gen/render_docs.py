@@ -7,7 +7,7 @@ from links import Links, slug
 from model import ElementField, option_array_type
 from naming import epic_slug, snake
 from render_cs import Names, _notify_name, _result_name, class_name, dotnet, pascal, wrapper_name
-from render_gd import GD_DEFAULTS, GD_TYPES, callback_type, check_spec_text, result_rows, return_type, spec_text
+from render_gd import GD_DEFAULTS, GD_TYPES, callback_type, check_spec_text, failure_doc, result_rows, return_type, returns_results, spec_text
 
 DOCS_DIR = ("docs", "docs", "api")
 API_DIR = "api"
@@ -390,6 +390,8 @@ def render(iface, links=None, related=(), structs=None):
               "Each entry links to Epic's API reference for what the call does.", ""]
     if related:
         lines += [" ".join(related), ""]
+    if returns_results(iface.all_functions):
+        lines += [failure_doc(_code, _code("EOS.Result.Success")), ""]
     enums = [e for e in iface.enums if not e.shared]
     if enums:
         lines += ["## Enums", ""]

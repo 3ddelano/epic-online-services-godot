@@ -181,6 +181,7 @@ class Achievements:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Achievements.UnlockAchievementsOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class AchievementsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2]EOS_Achievements_AddNotifyAchievementsUnlockedV2[/url].
 		## Emits [signal IEOS.achievements_interface_achievements_unlocked_v2] on each event until the returned id is passed to [method remove_notify_achievements_unlocked].
@@ -439,6 +440,7 @@ class Connect:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Connect.VerifyIdTokenOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class ConnectInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration]EOS_Connect_AddNotifyAuthExpiration[/url].
 		## Emits [signal IEOS.connect_interface_auth_expiration] on each event until the returned id is passed to [method remove_notify_auth_expiration].
@@ -729,6 +731,7 @@ class Auth:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Auth.VerifyUserAuthOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class AuthInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed]EOS_Auth_AddNotifyLoginStatusChanged[/url].
 		## Emits [signal IEOS.auth_interface_login_status_changed] on each event until the returned id is passed to [method remove_notify_login_status_changed].
@@ -922,6 +925,7 @@ class CustomInvites:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.CustomInvites.SetCustomInviteOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class CustomInvitesInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-accept-request-to-join]EOS_CustomInvites_AcceptRequestToJoin[/url].
 		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
@@ -1101,6 +1105,7 @@ class Stats:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Stats.QueryStatsOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class StatsInterface:
 		## Calls [method get_stats_count], then [method copy_stat_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index]EOS_Stats_CopyStatByIndex[/url].
@@ -1243,6 +1248,7 @@ class Platform:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Platform.GetDesktopCrossplayStatusOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class PlatformInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-check-for-launcher-and-restart]EOS_Platform_CheckForLauncherAndRestart[/url].
 		static func check_for_launcher_and_restart() -> Result:
@@ -1706,6 +1712,7 @@ class Ecom:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.TransactionGetEntitlementsCountOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class EcomInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-checkout]EOS_Ecom_Checkout[/url].
 		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]transaction_id[/code]: String, [code]ctc_token[/code]: String, [code]ctc_token_type[/code]: String, [code]catalog_region[/code]: String.
@@ -2008,6 +2015,7 @@ class Friends:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Friends.SendInviteOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class FriendsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-accept-invite]EOS_Friends_AcceptInvite[/url].
 		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
@@ -2166,6 +2174,7 @@ class KWS:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.KWS.UpdateParentEmailOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class KWSInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received]EOS_KWS_AddNotifyPermissionsUpdateReceived[/url].
 		## Emits [signal IEOS.kws_interface_permissions_update_received] on each event until the returned id is passed to [method remove_notify_permissions_update_received].
@@ -2344,6 +2353,7 @@ class Leaderboards:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Leaderboards.QueryLeaderboardUserScoresOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class LeaderboardsInterface:
 		## Calls [method get_leaderboard_definition_count], then [method copy_leaderboard_definition_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].
@@ -2991,6 +3001,7 @@ class Lobby:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchSetTargetUserIdOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class LobbyInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted]EOS_Lobby_AddNotifyJoinLobbyAccepted[/url].
 		## Emits [signal IEOS.lobby_interface_join_lobby_accepted] on each event until the returned id is passed to [method remove_notify_join_lobby_accepted].
@@ -3336,6 +3347,7 @@ class Mods:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Mods.UpdateModOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class ModsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-copy-mod-info]EOS_Mods_CopyModInfo[/url].
 		## Returns a Dictionary with [code]result_code[/code]: Result, [code]enumerated_mods[/code]: Dictionary (EOS_Mods_ModInfo).
@@ -3471,6 +3483,7 @@ class P2P:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.P2P.SetRelayControlOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class P2PInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full]EOS_P2P_AddNotifyIncomingPacketQueueFull[/url].
 		## Emits [signal IEOS.p2p_interface_incoming_packet_queue_full] on each event until the returned id is passed to [method remove_notify_incoming_packet_queue_full].
@@ -3665,6 +3678,7 @@ class Presence:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetTemplateIdOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class PresenceInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted]EOS_Presence_AddNotifyJoinGameAccepted[/url].
 		## Emits [signal IEOS.presence_interface_join_game_accepted] on each event until the returned id is passed to [method remove_notify_join_game_accepted].
@@ -3749,6 +3763,7 @@ class Reports:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Reports.SendPlayerBehaviorReportOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class ReportsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-reports-send-player-behavior-report]EOS_Reports_SendPlayerBehaviorReport[/url].
 		## Completes with [code]result_code[/code]: Result.
@@ -3797,6 +3812,7 @@ class ProgressionSnapshot:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.ProgressionSnapshot.SubmitSnapshotOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class ProgressionSnapshotInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-add-progression]EOS_ProgressionSnapshot_AddProgression[/url].
 		static func add_progression(options: AddProgressionOptions) -> Result:
@@ -4150,6 +4166,7 @@ class UI:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.UI.ShowReportPlayerOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class UIInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-acknowledge-event-id]EOS_UI_AcknowledgeEventId[/url].
 		static func acknowledge_event_id(options: AcknowledgeEventIdOptions) -> Result:
@@ -4373,6 +4390,7 @@ class UserInfo:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.UserInfo.QueryUserInfoByExternalAccountOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class UserInfoInterface:
 		## Calls [method get_external_user_info_count], then [method copy_external_user_info_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index]EOS_UserInfo_CopyExternalUserInfoByIndex[/url].
@@ -4558,6 +4576,7 @@ class TitleStorage:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.TitleStorage.ReadFileOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class TitleStorageInterface:
 		## Calls [method get_file_metadata_count], then [method copy_file_metadata_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].
@@ -4695,6 +4714,7 @@ class PlayerDataStorage:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.PlayerDataStorage.WriteFileOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class PlayerDataStorageInterface:
 		## Calls [method get_file_metadata_count], then [method copy_file_metadata_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index]EOS_PlayerDataStorage_CopyFileMetadataAtIndex[/url].
@@ -4810,6 +4830,7 @@ class Sanctions:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sanctions.QueryActivePlayerSanctionsOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class SanctionsInterface:
 		## Calls [method get_player_sanction_count], then [method copy_player_sanction_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index]EOS_Sanctions_CopyPlayerSanctionByIndex[/url].
@@ -5280,6 +5301,7 @@ class Sessions:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchSetTargetUserIdOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class SessionsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted]EOS_Sessions_AddNotifyJoinSessionAccepted[/url].
 		## Emits [signal IEOS.sessions_interface_join_session_accepted] on each event until the returned id is passed to [method remove_notify_join_session_accepted].
@@ -5556,6 +5578,7 @@ class RTC:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.RTC.SetSettingOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class RTCInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected]EOS_RTC_AddNotifyDisconnected[/url].
 		## Emits [signal IEOS.rtc_interface_disconnected] on each event until the returned id is passed to [method remove_notify_disconnected].
@@ -5827,6 +5850,7 @@ class RTCAudio:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.RTCAudio.UpdateSendingVolumeOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class RTCAudioInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render]EOS_RTCAudio_AddNotifyAudioBeforeRender[/url].
 		## Emits [signal IEOS.rtc_audio_interface_audio_before_render] on each event until the returned id is passed to [method remove_notify_audio_before_render].
@@ -6016,6 +6040,7 @@ class RTCAdmin:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.RTCAdmin.SetParticipantHardMuteOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class RTCAdminInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-index]EOS_RTCAdmin_CopyUserTokenByIndex[/url].
 		## Returns a Dictionary with [code]result_code[/code]: Result, [code]user_token[/code]: Dictionary (EOS_RTCAdmin_UserToken).
@@ -6099,6 +6124,7 @@ class RTCData:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.RTCData.UpdateSendingOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class RTCDataInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received]EOS_RTCData_AddNotifyDataReceived[/url].
 		## Emits [signal IEOS.rtc_data_interface_data_received] on each event until the returned id is passed to [method remove_notify_data_received].
@@ -6367,6 +6393,7 @@ class AntiCheatServer:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.AntiCheatServer.UnregisterClientOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class AntiCheatServerInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required]EOS_AntiCheatServer_AddNotifyClientActionRequired[/url].
 		## Emits [signal IEOS.anticheat_server_interface_client_action_required] on each event until the returned id is passed to [method remove_notify_client_action_required].
@@ -6673,6 +6700,7 @@ class AntiCheatClient:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.AntiCheatClient.UnregisterPeerOptions")
 
+	## On failure only [code]result_code[/code] is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is [constant EOS.Success], unless their description says they are set on failure.
 	class AntiCheatClientInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-external-integrity-catalog]EOS_AntiCheatClient_AddExternalIntegrityCatalog[/url].
 		static func add_external_integrity_catalog(options: AddExternalIntegrityCatalogOptions) -> Result:

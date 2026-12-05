@@ -8,6 +8,8 @@ GDScript: `EOS.Auth`. C#: `EOSG.Auth`. Generated from `scripts/gen/specs`. Each 
 
 High-level API: [HAuth](../heos/hauth.md). Classes: [EOSGContinuanceToken](./eosgcontinuancetoken.md). Guide: [Authentication](../topics/authentication.md), [External logins](../topics/external-logins.md).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Enums
 
 ### AuthTokenType

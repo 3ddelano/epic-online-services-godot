@@ -8,6 +8,8 @@ GDScript: `EOS.Stats`. C#: `EOSG.Stats`. Generated from `scripts/gen/specs`. Eac
 
 High-level API: [HStats](../heos/hstats.md), [HLeaderboards](../heos/hleaderboards.md). Guide: [Stats and leaderboards](../topics/stats-and-leaderboards.md).
 
+On failure only `result_code` is set reliably: the other keys can be missing or null, or hold what the request sent, so read them only when it is `EOS.Result.Success`, unless their description says they are set on failure.
+
 ## Constants
 
 | Name | Type | Value |
