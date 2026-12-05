@@ -35,6 +35,14 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### Anti-cheat client callbacks name the local peer `"self"`
+
+The anti-cheat client signals sent an empty `client_handle` when the SDK meant the local player (`EOS_ANTICHEATCLIENT_PEER_SELF`), as they did before 3.0.0.
+
+| Before | After |
+| --- | --- |
+| `IEOS.anticheat_client_interface_peer_action_required`, `peer_auth_status_changed` and `message_to_peer` gave `client_handle = ""` for the local player | Give `client_handle = "self"` |
+
 ### Handles from a released platform fail instead of crashing
 
 An `EOSG*` handle (`EOSGLobbySearch`, `EOSGLobbyDetails`, ...), a file transfer request or a continuance token belongs to the platform it came from. After `IEOS.platform_interface_release()` its methods now log `<class> has no EOS handle, or the platform it came from was released.` and return their failure value, and passing it in an Options object fails with `InvalidParameters`. This holds after a new platform is created too, so create new handles instead.

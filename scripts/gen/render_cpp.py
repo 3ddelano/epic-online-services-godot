@@ -3,6 +3,9 @@ from kinds import kind as option_kind
 from naming import singular, snake
 
 
+ANTICHEAT_PEER_HANDLES = "anticheat_client_handles"
+
+
 def snake_var(wrapper):
     return snake(wrapper.removeprefix("EOSG"))
 
@@ -47,6 +50,8 @@ def _callback_lines(field):
         return [f'ret["{field.name}"] = {field.handle.converter}(data->{field.field});']
     if field.type == "echo":
         return [f'ret["{field.name}"] = pending.options->get("{field.name}");']
+    if field.type == "anticheat_handle" and field.handle_map == ANTICHEAT_PEER_HANDLES:
+        return [f'ret["{field.name}"] = IEOS::get_singleton()->_anticheat_peer_handle_to_id(data->{field.field});']
     if field.type == "anticheat_handle":
         return [f'ret["{field.name}"] = IEOS::get_singleton()->_anticheat_handle_to_id(IEOS::get_singleton()->{field.handle_map}, data->{field.field});']
     if field.type == "struct":
