@@ -28,7 +28,10 @@ const sidebars: SidebarsConfig = {
         'topics/presence',
         'topics/overlay',
         'topics/store',
+        'topics/low-level-features',
         'topics/csharp',
+        'topics/exporting',
+        'topics/troubleshooting',
       ],
       collapsed: false
     },
