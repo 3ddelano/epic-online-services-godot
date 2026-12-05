@@ -32,6 +32,7 @@ int IEOS::connect_interface_add_notify_login_status_changed(Ref<RefCounted> p_op
 }
 
 TypedArray<Dictionary> IEOS::connect_interface_copy_all_product_user_external_accounts(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, TypedArray<Dictionary>());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -61,6 +62,7 @@ TypedArray<Dictionary> IEOS::connect_interface_copy_all_product_user_external_ac
 }
 
 Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -79,6 +81,7 @@ Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
@@ -99,6 +102,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account_type(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -118,6 +122,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -137,6 +142,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_index(R
 }
 
 Dictionary IEOS::connect_interface_copy_product_user_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -155,6 +161,7 @@ Dictionary IEOS::connect_interface_copy_product_user_info(Ref<RefCounted> p_opti
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_create_device_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString device_model = VARIANT_TO_CHARSTRING(p_options->get("device_model"));
 
@@ -177,6 +184,7 @@ Ref<EOSGRequest> IEOS::connect_interface_create_device_id(Ref<RefCounted> p_opti
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_create_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
     ERR_FAIL_NULL_V_MSG(continuance_token, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "CreateUserOptions.continuance_token is null.");
@@ -221,6 +229,7 @@ Ref<EOSGRequest> IEOS::connect_interface_delete_device_id(Ref<RefCounted> p_opti
 }
 
 String IEOS::connect_interface_get_external_account_mapping(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, "");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_external_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_external_user_id"));
@@ -253,6 +262,7 @@ int IEOS::connect_interface_get_login_status(const String &p_local_user_id) {
 }
 
 int IEOS::connect_interface_get_product_user_external_account_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, 0);
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -265,6 +275,7 @@ int IEOS::connect_interface_get_product_user_external_account_count(Ref<RefCount
 }
 
 Dictionary IEOS::connect_interface_get_product_user_id_mapping(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_product_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_product_user_id"));
@@ -287,6 +298,7 @@ Dictionary IEOS::connect_interface_get_product_user_id_mapping(Ref<RefCounted> p
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_link_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
@@ -314,6 +326,7 @@ Ref<EOSGRequest> IEOS::connect_interface_link_account(Ref<RefCounted> p_options)
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_login(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Variant p_credentials = p_options->get("credentials");
     CharString credentials_token = VARIANT_TO_CHARSTRING(p_credentials.get("token"));
@@ -364,6 +377,7 @@ Ref<EOSGRequest> IEOS::connect_interface_login(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -387,6 +401,7 @@ Ref<EOSGRequest> IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_query_external_account_mappings(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_external_account_ids = p_options->get("external_account_ids");
@@ -420,6 +435,7 @@ Ref<EOSGRequest> IEOS::connect_interface_query_external_account_mappings(Ref<Ref
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_query_product_user_id_mappings(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_product_user_ids = p_options->get("product_user_ids");
@@ -463,6 +479,7 @@ void IEOS::connect_interface_remove_notify_login_status_changed(int p_notificati
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_transfer_device_id_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString primary_local_user_id = VARIANT_TO_CHARSTRING(p_options->get("primary_local_user_id"));
     CharString local_device_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_device_user_id"));
@@ -490,6 +507,7 @@ Ref<EOSGRequest> IEOS::connect_interface_transfer_device_id_account(Ref<RefCount
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_unlink_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -513,6 +531,7 @@ Ref<EOSGRequest> IEOS::connect_interface_unlink_account(Ref<RefCounted> p_option
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Variant p_id_token = p_options->get("id_token");
     CharString id_token_product_user_id = VARIANT_TO_CHARSTRING(p_id_token.get("product_user_id"));

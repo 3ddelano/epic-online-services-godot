@@ -4,6 +4,7 @@
 using namespace godot;
 
 int IEOS::rtc_interface_add_notify_disconnected(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -24,6 +25,7 @@ int IEOS::rtc_interface_add_notify_disconnected(Ref<RefCounted> p_options) {
 }
 
 int IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -55,6 +57,7 @@ int IEOS::rtc_interface_add_notify_participant_status_changed(Ref<RefCounted> p_
 }
 
 int IEOS::rtc_interface_add_notify_room_before_join(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -72,6 +75,7 @@ int IEOS::rtc_interface_add_notify_room_before_join(Ref<RefCounted> p_options) {
 }
 
 int IEOS::rtc_interface_add_notify_room_statistics_updated(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -92,6 +96,7 @@ int IEOS::rtc_interface_add_notify_room_statistics_updated(Ref<RefCounted> p_opt
 }
 
 Ref<EOSGRequest> IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -123,6 +128,7 @@ Ref<EOSGRequest> IEOS::rtc_interface_block_participant(Ref<RefCounted> p_options
 }
 
 Ref<EOSGRequest> IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -167,6 +173,7 @@ Ref<EOSGRequest> IEOS::rtc_interface_join_room(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::rtc_interface_leave_room(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -213,6 +220,7 @@ void IEOS::rtc_interface_remove_notify_room_statistics_updated(int p_notificatio
 }
 
 int IEOS::rtc_interface_set_room_setting(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -231,6 +239,7 @@ int IEOS::rtc_interface_set_room_setting(Ref<RefCounted> p_options) {
 }
 
 int IEOS::rtc_interface_set_setting(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString setting_name = VARIANT_TO_CHARSTRING(p_options->get("setting_name"));
     CharString setting_value = VARIANT_TO_CHARSTRING(p_options->get("setting_value"));

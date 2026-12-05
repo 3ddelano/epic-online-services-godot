@@ -45,8 +45,8 @@ PackedStringArray EOSGActiveSession::get_all_registered_players(Ref<RefCounted> 
 }
 
 String EOSGActiveSession::get_registered_player_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, "");
     ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
+    ERR_FAIL_NULL_V(m_internal, "");
     EOS_ActiveSession_GetRegisteredPlayerByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACTIVESESSION_GETREGISTEREDPLAYERBYINDEX_API_LATEST;

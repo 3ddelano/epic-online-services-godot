@@ -8,6 +8,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 CASES = REPO / "tests" / "conformance"
 NULL_HANDLE = re.compile(r'^ERROR: Parameter "(s_\w+Interface|m_internal)" is null\.$')
+NULL_OPTIONS = re.compile(r'^ERROR: (options is null|Parameter "p_ptr" is null)\.$')
 CONTINUATION = re.compile(r"^\s+(at: |GDScript backtrace|\[\d+\] )")
 
 
@@ -17,13 +18,17 @@ def main():
     parser.add_argument("--godot", default=os.environ.get("EOSG_GODOT", "godot4.7"), help="Godot binary matching sample/project.godot")
     args = parser.parse_args()
     run = subprocess.run([args.godot, "--headless", "--path", str(REPO / "sample"), "--script", str(CASES / "run.gd"), "--",
-                          f"--eosg-conformance-dir={CASES}"], capture_output=True, text=True)
-    lines = (run.stdout + run.stderr).splitlines()
+                          f"--eosg-conformance-dir={CASES}"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    lines = run.stdout.splitlines()
     failures, unexpected, counts = [], [], {"ok": 0, "skip": 0}
+    errors = []
     allowed = False
     for line in lines:
         if line.startswith("CASE "):
             status, _, rest = line[5:].partition(" ")
+            null_options = rest.split(": ", 1)[0].endswith("(null)")
+            unexpected += [error for error in errors if not NULL_OPTIONS.match(error) or not null_options]
+            errors = []
             if status == "fail":
                 failures.append(rest)
             else:
@@ -33,10 +38,11 @@ def main():
         elif CONTINUATION.match(line) and allowed:
             continue
         elif line.startswith(("ERROR:", "SCRIPT ERROR:")):
-            unexpected.append(line)
-            allowed = False
+            errors.append(line)
+            allowed = True
         else:
             allowed = False
+    unexpected += errors
     for failure in failures:
         print(f"fail: {failure}")
     for line in unexpected:

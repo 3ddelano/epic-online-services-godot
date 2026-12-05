@@ -4,6 +4,7 @@
 using namespace godot;
 
 int IEOS::progression_snapshot_interface_add_progression(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_progressionSnapshotInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
     CharString value = VARIANT_TO_CHARSTRING(p_options->get("value"));
@@ -19,6 +20,7 @@ int IEOS::progression_snapshot_interface_add_progression(Ref<RefCounted> p_optio
 }
 
 Dictionary IEOS::progression_snapshot_interface_begin_snapshot(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_progressionSnapshotInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -37,6 +39,7 @@ Dictionary IEOS::progression_snapshot_interface_begin_snapshot(Ref<RefCounted> p
 }
 
 Ref<EOSGRequest> IEOS::progression_snapshot_interface_delete_snapshot(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_progressionSnapshotInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -60,6 +63,7 @@ Ref<EOSGRequest> IEOS::progression_snapshot_interface_delete_snapshot(Ref<RefCou
 }
 
 int IEOS::progression_snapshot_interface_end_snapshot(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_progressionSnapshotInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_ProgressionSnapshot_EndSnapshotOptions options;
     memset(&options, 0, sizeof(options));
@@ -70,6 +74,7 @@ int IEOS::progression_snapshot_interface_end_snapshot(Ref<RefCounted> p_options)
 }
 
 Ref<EOSGRequest> IEOS::progression_snapshot_interface_submit_snapshot(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_progressionSnapshotInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     EOS_ProgressionSnapshot_SubmitSnapshotOptions options;
     memset(&options, 0, sizeof(options));

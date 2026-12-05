@@ -46,8 +46,8 @@ TypedArray<Dictionary> EOSGLobbyDetails::copy_all_attributes(Ref<RefCounted> p_o
 }
 
 TypedArray<Dictionary> EOSGLobbyDetails::copy_all_member_attributes(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
+    ERR_FAIL_NULL_V(m_internal, TypedArray<Dictionary>());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbyDetails_CopyMemberAttributeByIndexOptions options;
@@ -76,8 +76,8 @@ TypedArray<Dictionary> EOSGLobbyDetails::copy_all_member_attributes(Ref<RefCount
 }
 
 Dictionary EOSGLobbyDetails::copy_attribute_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     EOS_LobbyDetails_CopyAttributeByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_COPYATTRIBUTEBYINDEX_API_LATEST;
@@ -93,8 +93,8 @@ Dictionary EOSGLobbyDetails::copy_attribute_by_index(Ref<RefCounted> p_options) 
 }
 
 Dictionary EOSGLobbyDetails::copy_attribute_by_key(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     CharString attr_key = VARIANT_TO_CHARSTRING(p_options->get("attr_key"));
 
     EOS_LobbyDetails_CopyAttributeByKeyOptions options;
@@ -127,8 +127,8 @@ Dictionary EOSGLobbyDetails::copy_info(Ref<RefCounted> p_options) {
 }
 
 Dictionary EOSGLobbyDetails::copy_member_attribute_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbyDetails_CopyMemberAttributeByIndexOptions options;
@@ -147,8 +147,8 @@ Dictionary EOSGLobbyDetails::copy_member_attribute_by_index(Ref<RefCounted> p_op
 }
 
 Dictionary EOSGLobbyDetails::copy_member_attribute_by_key(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString attr_key = VARIANT_TO_CHARSTRING(p_options->get("attr_key"));
 
@@ -168,8 +168,8 @@ Dictionary EOSGLobbyDetails::copy_member_attribute_by_key(Ref<RefCounted> p_opti
 }
 
 Dictionary EOSGLobbyDetails::copy_member_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbyDetails_CopyMemberInfoOptions options;
@@ -224,8 +224,8 @@ String EOSGLobbyDetails::get_lobby_owner(Ref<RefCounted> p_options) {
 }
 
 int EOSGLobbyDetails::get_member_attribute_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, 0);
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
+    ERR_FAIL_NULL_V(m_internal, 0);
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_LobbyDetails_GetMemberAttributeCountOptions options;
@@ -237,8 +237,8 @@ int EOSGLobbyDetails::get_member_attribute_count(Ref<RefCounted> p_options) {
 }
 
 String EOSGLobbyDetails::get_member_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, "");
     ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
+    ERR_FAIL_NULL_V(m_internal, "");
     EOS_LobbyDetails_GetMemberByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERBYINDEX_API_LATEST;

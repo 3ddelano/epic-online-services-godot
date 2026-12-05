@@ -4,6 +4,7 @@
 using namespace godot;
 
 TypedArray<Dictionary> IEOS::stats_interface_copy_all_stats(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_statsInterface, TypedArray<Dictionary>());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -33,6 +34,7 @@ TypedArray<Dictionary> IEOS::stats_interface_copy_all_stats(Ref<RefCounted> p_op
 }
 
 Dictionary IEOS::stats_interface_copy_stat_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_statsInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -52,6 +54,7 @@ Dictionary IEOS::stats_interface_copy_stat_by_index(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::stats_interface_copy_stat_by_name(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_statsInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString name = VARIANT_TO_CHARSTRING(p_options->get("name"));
@@ -72,6 +75,7 @@ Dictionary IEOS::stats_interface_copy_stat_by_name(Ref<RefCounted> p_options) {
 }
 
 int IEOS::stats_interface_get_stats_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_statsInterface, 0);
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -84,6 +88,7 @@ int IEOS::stats_interface_get_stats_count(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -125,6 +130,7 @@ Ref<EOSGRequest> IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::stats_interface_query_stats(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));

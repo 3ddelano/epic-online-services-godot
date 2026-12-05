@@ -4,6 +4,7 @@
 using namespace godot;
 
 int IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -41,6 +42,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_o
 }
 
 int IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -88,6 +90,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_devices_changed(Ref<RefCounted> p
 }
 
 int IEOS::rtc_audio_interface_add_notify_audio_input_state(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -108,6 +111,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_input_state(Ref<RefCounted> p_opt
 }
 
 int IEOS::rtc_audio_interface_add_notify_audio_output_state(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -128,6 +132,7 @@ int IEOS::rtc_audio_interface_add_notify_audio_output_state(Ref<RefCounted> p_op
 }
 
 int IEOS::rtc_audio_interface_add_notify_participant_updated(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -150,6 +155,7 @@ int IEOS::rtc_audio_interface_add_notify_participant_updated(Ref<RefCounted> p_o
 }
 
 Dictionary IEOS::rtc_audio_interface_copy_input_device_information_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, eosg_invalid_state_result());
     EOS_RTCAudio_CopyInputDeviceInformationByIndexOptions options;
     memset(&options, 0, sizeof(options));
@@ -166,6 +172,7 @@ Dictionary IEOS::rtc_audio_interface_copy_input_device_information_by_index(Ref<
 }
 
 Dictionary IEOS::rtc_audio_interface_copy_output_device_information_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, eosg_invalid_state_result());
     EOS_RTCAudio_CopyOutputDeviceInformationByIndexOptions options;
     memset(&options, 0, sizeof(options));
@@ -276,6 +283,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_query_output_devices_information(Ref<
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_register_platform_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString platform_user_id = VARIANT_TO_CHARSTRING(p_options->get("platform_user_id"));
 
@@ -329,6 +337,7 @@ void IEOS::rtc_audio_interface_remove_notify_participant_updated(int p_notificat
 }
 
 int IEOS::rtc_audio_interface_send_audio(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -367,6 +376,7 @@ int IEOS::rtc_audio_interface_send_audio(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString real_device_id = VARIANT_TO_CHARSTRING(p_options->get("real_device_id"));
@@ -393,6 +403,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCoun
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString real_device_id = VARIANT_TO_CHARSTRING(p_options->get("real_device_id"));
@@ -418,6 +429,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCou
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString platform_user_id = VARIANT_TO_CHARSTRING(p_options->get("platform_user_id"));
 
@@ -441,6 +453,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCount
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -472,6 +485,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCoun
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -503,6 +517,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_op
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -531,6 +546,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounte
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -559,6 +575,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_opti
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending_volume(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));

@@ -4,6 +4,7 @@
 using namespace godot;
 
 Ref<EOSGRequest> IEOS::custom_invites_interface_accept_request_to_join(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -161,6 +162,7 @@ int IEOS::custom_invites_interface_disable_request_to_join(Ref<RefCounted> p_opt
 }
 
 int IEOS::custom_invites_interface_finalize_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -178,6 +180,7 @@ int IEOS::custom_invites_interface_finalize_invite(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::custom_invites_interface_reject_request_to_join(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -244,6 +247,7 @@ void IEOS::custom_invites_interface_remove_notify_send_custom_native_invite_requ
 }
 
 Ref<EOSGRequest> IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_target_user_ids = p_options->get("target_user_ids");
@@ -283,6 +287,7 @@ Ref<EOSGRequest> IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounte
 }
 
 Ref<EOSGRequest> IEOS::custom_invites_interface_send_request_to_join(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -309,6 +314,7 @@ Ref<EOSGRequest> IEOS::custom_invites_interface_send_request_to_join(Ref<RefCoun
 }
 
 int IEOS::custom_invites_interface_set_custom_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_customInvitesInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString payload = VARIANT_TO_CHARSTRING(p_options->get("payload"));

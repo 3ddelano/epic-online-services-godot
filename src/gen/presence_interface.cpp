@@ -34,6 +34,7 @@ int IEOS::presence_interface_add_notify_on_presence_changed(Ref<RefCounted> p_op
 }
 
 Dictionary IEOS::presence_interface_copy_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -54,6 +55,7 @@ Dictionary IEOS::presence_interface_copy_presence(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::presence_interface_create_presence_modification(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -72,6 +74,7 @@ Dictionary IEOS::presence_interface_create_presence_modification(Ref<RefCounted>
 }
 
 Dictionary IEOS::presence_interface_get_join_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_presenceInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -93,6 +96,7 @@ Dictionary IEOS::presence_interface_get_join_info(Ref<RefCounted> p_options) {
 }
 
 bool IEOS::presence_interface_has_explicit_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
     ERR_FAIL_NULL_V(s_presenceInterface, false);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -105,6 +109,7 @@ bool IEOS::presence_interface_has_explicit_presence(Ref<RefCounted> p_options) {
 }
 
 bool IEOS::presence_interface_has_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
     ERR_FAIL_NULL_V(s_presenceInterface, false);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -119,6 +124,7 @@ bool IEOS::presence_interface_has_presence(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::presence_interface_query_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_presenceInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -155,6 +161,7 @@ void IEOS::presence_interface_remove_notify_on_presence_changed(int p_notificati
 }
 
 Ref<EOSGRequest> IEOS::presence_interface_set_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_presenceInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGPresenceModification> presence_modification = Object::cast_to<EOSGPresenceModification>(p_options->get("presence_modification"));

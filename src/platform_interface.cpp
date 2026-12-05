@@ -6,6 +6,7 @@
 using namespace godot;
 
 bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
     ERR_FAIL_COND_V_MSG(s_platformInterface != nullptr, false, "An EOS platform already exists. Release it before creating another.");
     ERR_FAIL_COND_V_MSG(!isEOSInitialized, false, "The EOS SDK is not initialized. Call EOS.Platform.PlatformInterface.initialize() before creating the platform.");
     CharString productId = VARIANT_TO_CHARSTRING(p_options->get("product_id"));
@@ -113,6 +114,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
 }
 
 int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     CharString productName = VARIANT_TO_CHARSTRING(p_options->get("product_name"));
     CharString productVersion = VARIANT_TO_CHARSTRING(p_options->get("product_version"));
 

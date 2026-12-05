@@ -13,8 +13,8 @@ void EOSGWidgetDetails::_bind_methods() {
 }
 
 int EOSGWidgetDetails::add_parts(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     Dictionary p_parts = p_options->get("parts");
     int parts_count = p_parts.size();
 
@@ -69,8 +69,8 @@ int EOSGWidgetDetails::get_part_count(Ref<RefCounted> p_options) {
 }
 
 String EOSGWidgetDetails::get_part_owner_by_index(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, "");
     ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
+    ERR_FAIL_NULL_V(m_internal, "");
     EOS_WidgetDetails_GetPartOwnerByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETDETAILS_GETPARTOWNERBYINDEX_API_LATEST;
@@ -80,8 +80,8 @@ String EOSGWidgetDetails::get_part_owner_by_index(Ref<RefCounted> p_options) {
 }
 
 int EOSGWidgetDetails::set_attribute(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString attribute_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Widgets_AttributeData attribute;
@@ -118,8 +118,8 @@ int EOSGWidgetDetails::set_attribute(Ref<RefCounted> p_options) {
 }
 
 int EOSGWidgetDetails::set_label(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
+    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString label = VARIANT_TO_CHARSTRING(p_options->get("label"));
 
     EOS_WidgetDetails_SetLabelOptions options;

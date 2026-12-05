@@ -38,6 +38,7 @@ Ref<EOSGRequest> IEOS::auth_interface_cancel_login(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::auth_interface_copy_id_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_authInterface, eosg_invalid_state_result());
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
 
@@ -73,6 +74,7 @@ Dictionary IEOS::auth_interface_copy_user_auth_token(Ref<RefCounted> p_options, 
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_delete_persistent_auth(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString refresh_token = VARIANT_TO_CHARSTRING(p_options->get("refresh_token"));
 
@@ -141,6 +143,7 @@ Dictionary IEOS::auth_interface_get_selected_account_id(const String &p_local_us
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
@@ -180,6 +183,7 @@ Ref<EOSGRequest> IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_login(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Variant p_credentials = p_options->get("credentials");
     CharString credentials_id = VARIANT_TO_CHARSTRING(p_credentials.get("id"));
@@ -231,6 +235,7 @@ Ref<EOSGRequest> IEOS::auth_interface_login(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_logout(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -254,6 +259,7 @@ Ref<EOSGRequest> IEOS::auth_interface_logout(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_query_id_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_account_id = VARIANT_TO_CHARSTRING(p_options->get("target_account_id"));
@@ -285,6 +291,7 @@ void IEOS::auth_interface_remove_notify_login_status_changed(int p_notification_
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_verify_id_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Variant p_id_token = p_options->get("id_token");
     CharString id_token_account_id = VARIANT_TO_CHARSTRING(p_id_token.get("account_id"));
@@ -326,6 +333,7 @@ Ref<EOSGRequest> IEOS::auth_interface_verify_id_token(Ref<RefCounted> p_options)
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_verify_user_auth(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Variant p_auth_token = p_options->get("auth_token");
     CharString auth_token_app = VARIANT_TO_CHARSTRING(p_auth_token.get("app"));
