@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// A high-level lobby wrapper for EOSG
+/// A lobby, returned by <see cref="HLobbies"/>: one the local user created or joined, which keeps itself up to date and emits signals when it changes, or a search result to join with <see cref="HLobbies.JoinAsync"/>.
 /// </summary>
 public sealed partial class HLobby : HObject
 {
@@ -45,7 +45,7 @@ public sealed partial class HLobby : HObject
     public event LeftEventHandler Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
 
     /// <summary>
-    /// Emitted when another member is promoted to the lobby owner. Use get_owner to get the new owner
+    /// Emitted when another member is promoted to the lobby owner. Use <see cref="GetOwner"/> to get the new owner.
     /// </summary>
     public event Action LobbyOwnerChanged { add => Signals.Connect(Native, "lobby_owner_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "lobby_owner_changed", value); }
 

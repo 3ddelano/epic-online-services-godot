@@ -1,23 +1,70 @@
 ---
 title: HLobbyMember
 sidebar_position: 24
-description: "A high-level lobby member wrapper for EOSG"
+description: "A member of an HLobby, in HLobby.members: their ids, display name, member attributes and voice room state."
 custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hlobbymember.gd
 ---
 
 # HLobbyMember
 
-Class, defined in `heos/hlobbymember.gd`, extends `RefCounted`. Generated from the script's `##` comments.
+Class, defined in `heos/hlobbymember.gd`, extends [`RefCounted`](https://docs.godotengine.org/en/stable/classes/class_refcounted.html). C#: `EOSG.HLobbyMember`. Generated from the script's `##` comments.
 
-A high-level lobby member wrapper for EOSG
+Guide: [Lobbies](../topics/lobbies.md). Low-level API: [Lobby](../api/lobby.md), [RTC](../api/rtc.md), [RTCAudio](../api/rtcaudio.md), [RTCData](../api/rtcdata.md), [RTCAdmin](../api/rtcadmin.md).
+
+A member of an [`HLobby`](./hlobby.md), in [`HLobby.members`](./hlobby.md#members): their ids, display name, member attributes and voice room state.
 
 ## Properties
+
+| Type | Name | Default |
+| --- | --- | --- |
+| [`EOS.Result`](../api/enums.md#result) | [`last_result`](#last_result) | `EOS.Result.Success` |
+| `String` | [`product_user_id`](#product_user_id) |  |
+| `String` | [`epic_account_id`](#epic_account_id) |  |
+| `String` | [`display_name`](#display_name) |  |
+| `Array[Dictionary]` | [`attributes`](#attributes) | `[]` |
+| `Dictionary` | [`rtc_state`](#rtc_state) | `{` |
+
+## Methods
+
+| Returns | Method |
+| --- | --- |
+| `Dictionary` | [`get_attribute`](#get_attribute)`(key: String)` |
+| `Variant` | [`get_attribute_value`](#get_attribute_value)`(key: String, default: Variant = null)` |
+| `bool` | [`is_muted`](#is_muted)`()` |
+| `bool` | [`is_hard_muted`](#is_hard_muted)`()` |
+| `bool` | [`is_owner`](#is_owner)`()` |
+| `bool` | [`set_muted_async`](#set_muted_async)`(muted: bool)` |
+| `bool` | [`set_hard_muted_async`](#set_hard_muted_async)`(muted: bool)` |
+| `bool` | [`kick_async`](#kick_async)`()` |
+| `bool` | [`promote_async`](#promote_async)`()` |
+| `bool` | [`is_self`](#is_self)`()` |
+| [`HLobby`](./hlobby.md) | [`get_lobby`](#get_lobby)`()` |
+| `bool` | [`toggle_mute_member_async`](#toggle_mute_member_async)`()` <span className="badge badge--warning">Deprecated</span> |
+| `bool` | [`toggle_hard_mute_member_async`](#toggle_hard_mute_member_async)`()` <span className="badge badge--warning">Deprecated</span> |
+| `bool` | [`kick_member_async`](#kick_member_async)`()` <span className="badge badge--warning">Deprecated</span> |
+| `bool` | [`promote_member_async`](#promote_member_async)`()` <span className="badge badge--warning">Deprecated</span> |
+
+## Signals
+
+### rtc_state_updated {#rtc_state_updated}
+
+```gdscript
+signal rtc_state_updated
+```
+
+C#: `HLobbyMember.RtcStateUpdated`
+
+Emitted when the member's rtc state changes
+
+## Property descriptions
 
 ### last_result {#last_result}
 
 ```gdscript
 var last_result: EOS.Result = EOS.Result.Success
 ```
+
+C#: `HLobbyMember.LastResult`
 
 Read-only. Result of the last call on this member that talked to EOS: `EOS.Result.Success` when it worked
 
@@ -27,6 +74,8 @@ Read-only. Result of the last call on this member that talked to EOS: `EOS.Resul
 var product_user_id: String
 ```
 
+C#: `HLobbyMember.ProductUserId`
+
 Read-only. The member's product user id
 
 ### epic_account_id {#epic_account_id}
@@ -34,6 +83,8 @@ Read-only. The member's product user id
 ```gdscript
 var epic_account_id: String
 ```
+
+C#: `HLobbyMember.EpicAccountId`
 
 Read-only. The member's Epic account id, or empty if they have no linked Epic account.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
 
@@ -43,6 +94,8 @@ Read-only. The member's Epic account id, or empty if they have no linked Epic ac
 var display_name: String
 ```
 
+C#: `HLobbyMember.DisplayName`
+
 Read-only. The member's display name, or empty if they have none.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
 
 ### attributes {#attributes}
@@ -51,7 +104,9 @@ Read-only. The member's display name, or empty if they have none.<br /> Filled i
 var attributes: Array[Dictionary] = []
 ```
 
-`Array` of `Dictionary` having \{"key": String, "value": Variant, "visibility": `EOS.Lobby.LobbyAttributeVisibility` \}
+C#: `HLobbyMember.Attributes`
+
+`Array` of `Dictionary` having \{"key": String, "value": Variant, "visibility": [`EOS.Lobby.LobbyAttributeVisibility`](../api/lobby.md#lobbyattributevisibility) \}
 
 ### rtc_state {#rtc_state}
 
@@ -65,15 +120,19 @@ var rtc_state: Dictionary = {
 }
 ```
 
+C#: `HLobbyMember.RtcState`
+
 Read-only. The member's voice state: `is_in_rtc_room`, `is_talking`, `is_locally_muted`, `is_hard_muted` and `is_audio_output_disabled` (`bool` each)
 
-## Methods
+## Method descriptions
 
 ### get_attribute {#get_attribute}
 
 ```gdscript
 func get_attribute(key: String) -> Dictionary
 ```
+
+C#: `HLobbyMember.GetAttribute`
 
 Returns the member's attribute `key` as a `Dictionary` with `key`, `value` and `visibility`, or an empty `Dictionary` if not found. Keys are case-insensitive
 
@@ -83,6 +142,8 @@ Returns the member's attribute `key` as a `Dictionary` with `key`, `value` and `
 func get_attribute_value(key: String, default: Variant = null) -> Variant
 ```
 
+C#: `HLobbyMember.GetAttributeValue`
+
 Returns the value of the member's attribute `key`, or `default` if the member has none
 
 ### is_muted {#is_muted}
@@ -90,6 +151,8 @@ Returns the value of the member's attribute `key`, or `default` if the member ha
 ```gdscript
 func is_muted() -> bool
 ```
+
+C#: `HLobbyMember.IsMuted`
 
 Returns true if this member is muted
 
@@ -99,6 +162,8 @@ Returns true if this member is muted
 func is_hard_muted() -> bool
 ```
 
+C#: `HLobbyMember.IsHardMuted`
+
 Returns true if this member is hard muted
 
 ### is_owner {#is_owner}
@@ -106,6 +171,8 @@ Returns true if this member is hard muted
 ```gdscript
 func is_owner() -> bool
 ```
+
+C#: `HLobbyMember.IsOwner`
 
 Returns true if this member is the lobby owner
 
@@ -115,6 +182,8 @@ Returns true if this member is the lobby owner
 func set_muted_async(muted: bool) -> bool
 ```
 
+C#: `HLobbyMember.SetMutedAsync`
+
 Mute or unmute this member, depending on `muted`. Needs the lobby's RTC room ([`HLobby.rtc_room_enabled`](./hlobby.md#rtc_room_enabled)).<br /> For the local member it stops or resumes sending its audio; for another member it stops or resumes playing their audio on this device only. Another member has to be in the voice room (`rtc_state.is_in_rtc_room`), otherwise it fails with `EOS.Result.NotFound`; wait for [`rtc_state_updated`](#rtc_state_updated).<br /> Returns `true` when it worked
 
 ### set_hard_muted_async {#set_hard_muted_async}
@@ -122,6 +191,8 @@ Mute or unmute this member, depending on `muted`. Needs the lobby's RTC room ([`
 ```gdscript
 func set_hard_muted_async(muted: bool) -> bool
 ```
+
+C#: `HLobbyMember.SetHardMutedAsync`
 
 Hard mute or unhard mute this member for everyone in the lobby, depending on `muted`. A hard muted member can't speak but still hears the others. Only the lobby owner can do this.<br /> Returns `true` when it worked
 
@@ -131,6 +202,8 @@ Hard mute or unhard mute this member for everyone in the lobby, depending on `mu
 func kick_async() -> bool
 ```
 
+C#: `HLobbyMember.KickAsync`
+
 Kick this member from the lobby. Only the lobby owner can kick a member. Returns `true` when it worked
 
 ### promote_async {#promote_async}
@@ -139,45 +212,17 @@ Kick this member from the lobby. Only the lobby owner can kick a member. Returns
 func promote_async() -> bool
 ```
 
+C#: `HLobbyMember.PromoteAsync`
+
 Make this member the lobby owner. Only the lobby owner can promote a member. Returns `true` when it worked
-
-### toggle_mute_member_async {#toggle_mute_member_async}
-
-```gdscript
-func toggle_mute_member_async() -> bool
-```
-
-Deprecated: use [`set_muted_async()`](#set_muted_async) instead.
-
-### toggle_hard_mute_member_async {#toggle_hard_mute_member_async}
-
-```gdscript
-func toggle_hard_mute_member_async() -> bool
-```
-
-Deprecated: use [`set_hard_muted_async()`](#set_hard_muted_async) instead.
-
-### kick_member_async {#kick_member_async}
-
-```gdscript
-func kick_member_async() -> bool
-```
-
-Deprecated: use [`kick_async()`](#kick_async) instead.
-
-### promote_member_async {#promote_member_async}
-
-```gdscript
-func promote_member_async() -> bool
-```
-
-Deprecated: use [`promote_async()`](#promote_async) instead.
 
 ### is_self {#is_self}
 
 ```gdscript
 func is_self() -> bool
 ```
+
+C#: `HLobbyMember.IsSelf`
 
 Returns true if the member is the current logged in user
 
@@ -187,14 +232,38 @@ Returns true if the member is the current logged in user
 func get_lobby() -> HLobby
 ```
 
+C#: `HLobbyMember.GetLobby`
+
 Returns the [`HLobby`](./hlobby.md) this member belongs to, or `null` if the lobby no longer exists.
 
-## Signals
-
-### rtc_state_updated {#rtc_state_updated}
+### toggle_mute_member_async <span className="badge badge--warning">Deprecated</span> {#toggle_mute_member_async}
 
 ```gdscript
-signal rtc_state_updated
+func toggle_mute_member_async() -> bool
 ```
 
-Emitted when the member's rtc state changes
+Deprecated: use [`set_muted_async()`](#set_muted_async) instead.
+
+### toggle_hard_mute_member_async <span className="badge badge--warning">Deprecated</span> {#toggle_hard_mute_member_async}
+
+```gdscript
+func toggle_hard_mute_member_async() -> bool
+```
+
+Deprecated: use [`set_hard_muted_async()`](#set_hard_muted_async) instead.
+
+### kick_member_async <span className="badge badge--warning">Deprecated</span> {#kick_member_async}
+
+```gdscript
+func kick_member_async() -> bool
+```
+
+Deprecated: use [`kick_async()`](#kick_async) instead.
+
+### promote_member_async <span className="badge badge--warning">Deprecated</span> {#promote_member_async}
+
+```gdscript
+func promote_member_async() -> bool
+```
+
+Deprecated: use [`promote_async()`](#promote_async) instead.

@@ -6,6 +6,8 @@ title: TitleStorage
 
 GDScript: `EOS.TitleStorage`. C#: `EOSG.TitleStorage`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HStorage](../heos/hstorage.md). Classes: [EOSGFileTransferRequest](./eosgfiletransferrequest.md). Guide: [Cloud saves](../topics/cloud-saves.md).
+
 ## Functions
 
 ### copy_all_file_metadata
@@ -18,7 +20,7 @@ C#: `TitleStorage.TitleStorageInterface.CopyAllFileMetadata` returns `FileMetada
 
 SDK: [EOS_TitleStorage_CopyFileMetadataAtIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index)
 
-Calls `get_file_metadata_count`, then `copy_file_metadata_at_index` for each index, and returns every item, each a Dictionary (EOS_TitleStorage_FileMetadata). An item the SDK fails to copy is left out with a warning.
+Calls `get_file_metadata_count`, then `copy_file_metadata_at_index` for each index, and returns every item, each a [Dictionary (EOS_TitleStorage_FileMetadata)](#eos_titlestorage_filemetadata). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllFileMetadataOptions` ([EOS_TitleStorage_CopyFileMetadataAtIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options))
 
@@ -47,8 +49,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `metadata` | Dictionary (EOS_TitleStorage_FileMetadata) |
+| `result_code` | [Result](./enums.md#result) |
+| `metadata` | [Dictionary (EOS_TitleStorage_FileMetadata)](#eos_titlestorage_filemetadata) |
 
 ### copy_file_metadata_by_filename
 
@@ -71,8 +73,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `metadata` | Dictionary (EOS_TitleStorage_FileMetadata) |
+| `result_code` | [Result](./enums.md#result) |
+| `metadata` | [Dictionary (EOS_TitleStorage_FileMetadata)](#eos_titlestorage_filemetadata) |
 
 ### delete_cache
 
@@ -90,11 +92,11 @@ Options: `DeleteCacheOptions` ([EOS_TitleStorage_DeleteCacheOptions](https://dev
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### get_file_metadata_count
@@ -130,11 +132,11 @@ Options: `QueryFileOptions` ([EOS_TitleStorage_QueryFileOptions](https://dev.epi
 | `local_user_id` | String | defaults to the local user |
 | `filename` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### query_file_list
@@ -154,11 +156,11 @@ Options: `QueryFileListOptions` ([EOS_TitleStorage_QueryFileListOptions](https:/
 | `local_user_id` | String | defaults to the local user |
 | `list_of_tags` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `file_count` | int |
 
@@ -200,10 +202,25 @@ Emits `file_transfer_progress` on the request:
 | `bytes_transferred` | int |
 | `total_file_size_bytes` | int |
 
-Completes with:
+Returns [EOSGTitleStorageFileTransferRequest](./eosgfiletransferrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `filename` | String |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_TitleStorage_FileMetadata
+
+SDK: [EOS_TitleStorage_FileMetadata](https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-file-metadata)
+
+| Key | Type |
+| --- | --- |
+| `file_size_bytes` | int |
+| `md5_hash` | String |
+| `filename` | String |
+| `unencrypted_data_size_bytes` | int |

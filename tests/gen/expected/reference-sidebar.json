@@ -1,0 +1,32 @@
+{
+  "heos": [
+    {
+      "type": "category",
+      "label": "Widgets",
+      "items": [
+        "heos/hwidgets",
+        "heos/hgadget"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "type": "category",
+      "label": "Classes",
+      "items": [
+        "api/eos",
+        "api/eosgwidgetpeer",
+        "api/eosgruntime"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Interfaces",
+      "items": [
+        "api/gadgets",
+        "api/widgets",
+        "api/enums"
+      ]
+    }
+  ]
+}

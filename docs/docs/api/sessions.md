@@ -6,6 +6,8 @@ title: Sessions
 
 GDScript: `EOS.Sessions`. C#: `EOSG.Sessions`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HSessions](../heos/hsessions.md). Guide: [Sessions](../topics/sessions.md), [Dedicated servers](../topics/dedicated-servers.md).
+
 ## Enums
 
 ### OnlineSessionPermissionLevel
@@ -157,8 +159,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `active_session` | EOSGActiveSession |
+| `result_code` | [Result](./enums.md#result) |
+| `active_session` | [EOSGActiveSession](#eosgactivesession) |
 
 ### copy_session_handle_by_invite_id
 
@@ -180,8 +182,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_details` | EOSGSessionDetails |
+| `result_code` | [Result](./enums.md#result) |
+| `session_details` | [EOSGSessionDetails](#eosgsessiondetails) |
 
 ### copy_session_handle_by_ui_event_id
 
@@ -203,8 +205,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_details` | EOSGSessionDetails |
+| `result_code` | [Result](./enums.md#result) |
+| `session_details` | [EOSGSessionDetails](#eosgsessiondetails) |
 
 ### copy_session_handle_for_presence
 
@@ -226,8 +228,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_details` | EOSGSessionDetails |
+| `result_code` | [Result](./enums.md#result) |
+| `session_details` | [EOSGSessionDetails](#eosgsessiondetails) |
 
 ### create_session_modification
 
@@ -256,8 +258,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_modification` | EOSGSessionModification |
+| `result_code` | [Result](./enums.md#result) |
+| `session_modification` | [EOSGSessionModification](#eosgsessionmodification) |
 
 ### create_session_search
 
@@ -279,8 +281,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_search` | EOSGSessionSearch |
+| `result_code` | [Result](./enums.md#result) |
+| `session_search` | [EOSGSessionSearch](#eosgsessionsearch) |
 
 ### destroy_session
 
@@ -298,11 +300,11 @@ Options: `DestroySessionOptions` ([EOS_Sessions_DestroySessionOptions](https://d
 | --- | --- | --- |
 | `session_name` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### dump_session_state
 
@@ -336,11 +338,11 @@ Options: `EndSessionOptions` ([EOS_Sessions_EndSessionOptions](https://dev.epicg
 | --- | --- | --- |
 | `session_name` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### get_all_invite_ids
 
@@ -397,7 +399,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `invite_id` | String |
 
 ### is_user_in_session
@@ -433,14 +435,14 @@ Options: `JoinSessionOptions` ([EOS_Sessions_JoinSessionOptions](https://dev.epi
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `session_name` | String |  |
-| `session_details` | EOSGSessionDetails |  |
+| `session_details` | [EOSGSessionDetails](#eosgsessiondetails) |  |
 | `presence_enabled` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### query_invites
 
@@ -458,11 +460,11 @@ Options: `QueryInvitesOptions` ([EOS_Sessions_QueryInvitesOptions](https://dev.e
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### register_players
@@ -482,13 +484,13 @@ Options: `RegisterPlayersOptions` ([EOS_Sessions_RegisterPlayersOptions](https:/
 | `session_name` | String |  |
 | `players_to_register` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `registered_players` | Array |
-| `sanctioned_players` | Array |
+| `result_code` | [Result](./enums.md#result) |
+| `registered_players` | Array of String |
+| `sanctioned_players` | Array of String |
 
 ### reject_invite
 
@@ -507,11 +509,11 @@ Options: `RejectInviteOptions` ([EOS_Sessions_RejectInviteOptions](https://dev.e
 | `local_user_id` | String | defaults to the local user |
 | `invite_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### remove_notify_join_session_accepted
 
@@ -591,11 +593,11 @@ Options: `SendInviteOptions` ([EOS_Sessions_SendInviteOptions](https://dev.epicg
 | `session_name` | String |  |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### start_session
 
@@ -613,11 +615,11 @@ Options: `StartSessionOptions` ([EOS_Sessions_StartSessionOptions](https://dev.e
 | --- | --- | --- |
 | `session_name` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### unregister_players
 
@@ -636,12 +638,12 @@ Options: `UnregisterPlayersOptions` ([EOS_Sessions_UnregisterPlayersOptions](htt
 | `session_name` | String |  |
 | `players_to_unregister` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `unregistered_players` | Array |
+| `result_code` | [Result](./enums.md#result) |
+| `unregistered_players` | Array of String |
 
 ### update_session
 
@@ -657,13 +659,13 @@ Options: `UpdateSessionOptions` ([EOS_Sessions_UpdateSessionOptions](https://dev
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `session_modification` | EOSGSessionModification |  |
+| `session_modification` | [EOSGSessionModification](#eosgsessionmodification) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `session_name` | String |
 | `session_id` | String |
 
@@ -687,14 +689,14 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_modification` | EOSGSessionModification |
+| `result_code` | [Result](./enums.md#result) |
+| `session_modification` | [EOSGSessionModification](#eosgsessionmodification) |
 
 ## Notifications
 
 ### sessions_interface_join_session_accepted
 
-Signal on `IEOS`. C#: event `Sessions.SessionsInterface.JoinSessionAccepted`.
+Signal on [`IEOS`](./ieos.md). C#: event `Sessions.SessionsInterface.JoinSessionAccepted`.
 
 SDK: [EOS_Sessions_AddNotifyJoinSessionAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted)
 
@@ -707,7 +709,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### sessions_interface_leave_session_requested
 
-Signal on `IEOS`. C#: event `Sessions.SessionsInterface.LeaveSessionRequested`.
+Signal on [`IEOS`](./ieos.md). C#: event `Sessions.SessionsInterface.LeaveSessionRequested`.
 
 SDK: [EOS_Sessions_AddNotifyLeaveSessionRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested)
 
@@ -720,7 +722,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### sessions_interface_send_session_native_invite_requested
 
-Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SendSessionNativeInviteRequested`.
+Signal on [`IEOS`](./ieos.md). C#: event `Sessions.SessionsInterface.SendSessionNativeInviteRequested`.
 
 SDK: [EOS_Sessions_AddNotifySendSessionNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested)
 
@@ -736,7 +738,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### sessions_interface_session_invite_accepted
 
-Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteAccepted`.
+Signal on [`IEOS`](./ieos.md). C#: event `Sessions.SessionsInterface.SessionInviteAccepted`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted)
 
@@ -751,7 +753,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### sessions_interface_session_invite_received
 
-Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `Sessions.SessionsInterface.SessionInviteReceived`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received)
 
@@ -765,7 +767,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### sessions_interface_session_invite_rejected
 
-Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteRejected`.
+Signal on [`IEOS`](./ieos.md). C#: event `Sessions.SessionsInterface.SessionInviteRejected`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected)
 
@@ -796,8 +798,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `active_session_info` | Dictionary (EOS_ActiveSession_Info) |
+| `result_code` | [Result](./enums.md#result) |
+| `active_session_info` | [Dictionary (EOS_ActiveSession_Info)](#eos_activesession_info) |
 
 ### EOSGActiveSession.get_all_registered_players
 
@@ -851,7 +853,7 @@ C#: `SessionDetails.CopyAllSessionAttributes` returns `SessionDetailsAttribute[]
 
 SDK: [EOS_SessionDetails_CopySessionAttributeByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-index)
 
-Calls `EOSGSessionDetails.get_session_attribute_count`, then `EOSGSessionDetails.copy_session_attribute_by_index` for each index, and returns every item, each a Dictionary (EOS_SessionDetails_Attribute). An item the SDK fails to copy is left out with a warning.
+Calls `EOSGSessionDetails.get_session_attribute_count`, then `EOSGSessionDetails.copy_session_attribute_by_index` for each index, and returns every item, each a [Dictionary (EOS_SessionDetails_Attribute)](#eos_sessiondetails_attribute). An item the SDK fails to copy is left out with a warning.
 
 ### EOSGSessionDetails.copy_info
 
@@ -867,8 +869,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_info` | Dictionary (EOS_SessionDetails_Info) |
+| `result_code` | [Result](./enums.md#result) |
+| `session_info` | [Dictionary (EOS_SessionDetails_Info)](#eos_sessiondetails_info) |
 
 ### EOSGSessionDetails.copy_session_attribute_by_index
 
@@ -890,8 +892,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_attribute` | Dictionary (EOS_SessionDetails_Attribute) |
+| `result_code` | [Result](./enums.md#result) |
+| `session_attribute` | [Dictionary (EOS_SessionDetails_Attribute)](#eos_sessiondetails_attribute) |
 
 ### EOSGSessionDetails.copy_session_attribute_by_key
 
@@ -913,8 +915,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_attribute` | Dictionary (EOS_SessionDetails_Attribute) |
+| `result_code` | [Result](./enums.md#result) |
+| `session_attribute` | [Dictionary (EOS_SessionDetails_Attribute)](#eos_sessiondetails_attribute) |
 
 ### EOSGSessionDetails.get_session_attribute_count
 
@@ -946,8 +948,8 @@ Options: `SessionModificationAddAttributeOptions` ([EOS_SessionModification_AddA
 | --- | --- | --- |
 | `key` | String |  |
 | `value` | Variant | matching `value_type` |
-| `value_type` | AttributeType |  |
-| `advertisement_type` | SessionAttributeAdvertisementType |  |
+| `value_type` | [AttributeType](./enums.md#attributetype) |  |
+| `advertisement_type` | [SessionAttributeAdvertisementType](#sessionattributeadvertisementtype) |  |
 
 ### EOSGSessionModification.remove_attribute
 
@@ -1075,7 +1077,7 @@ Options: `SessionModificationSetPermissionLevelOptions` ([EOS_SessionModificatio
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `permission_level` | OnlineSessionPermissionLevel |  |
+| `permission_level` | [OnlineSessionPermissionLevel](#onlinesessionpermissionlevel) |  |
 
 ## EOSGSessionSearch
 
@@ -1091,7 +1093,7 @@ C#: `SessionSearch.CopyAllSearchResults` returns `SessionDetails[]`.
 
 SDK: [EOS_SessionSearch_CopySearchResultByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-copy-search-result-by-index)
 
-Calls `EOSGSessionSearch.get_search_result_count`, then `EOSGSessionSearch.copy_search_result_by_index` for each index, and returns every item, each a EOSGSessionDetails. An item the SDK fails to copy is left out with a warning.
+Calls `EOSGSessionSearch.get_search_result_count`, then `EOSGSessionSearch.copy_search_result_by_index` for each index, and returns every item, each a [EOSGSessionDetails](#eosgsessiondetails). An item the SDK fails to copy is left out with a warning.
 
 ### EOSGSessionSearch.copy_search_result_by_index
 
@@ -1113,8 +1115,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `session_details` | EOSGSessionDetails |
+| `result_code` | [Result](./enums.md#result) |
+| `session_details` | [EOSGSessionDetails](#eosgsessiondetails) |
 
 ### EOSGSessionSearch.find
 
@@ -1132,11 +1134,11 @@ Options: `SessionSearchFindOptions` ([EOS_SessionSearch_FindOptions](https://dev
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 
 ### EOSGSessionSearch.get_search_result_count
 
@@ -1163,7 +1165,7 @@ Options: `SessionSearchRemoveParameterOptions` ([EOS_SessionSearch_RemoveParamet
 | Field | Type | Notes |
 | --- | --- | --- |
 | `key` | String |  |
-| `comparison_op` | ComparisonOp |  |
+| `comparison_op` | [ComparisonOp](./enums.md#comparisonop) |  |
 
 ### EOSGSessionSearch.set_max_results
 
@@ -1197,8 +1199,8 @@ Options: `SessionSearchSetParameterOptions` ([EOS_SessionSearch_SetParameterOpti
 | --- | --- | --- |
 | `key` | String |  |
 | `value` | Variant | matching `value_type` |
-| `value_type` | AttributeType |  |
-| `comparison_op` | ComparisonOp |  |
+| `value_type` | [AttributeType](./enums.md#attributetype) |  |
+| `comparison_op` | [ComparisonOp](./enums.md#comparisonop) |  |
 
 ### EOSGSessionSearch.set_session_id
 
@@ -1231,3 +1233,63 @@ Options: `SessionSearchSetTargetUserIdOptions` ([EOS_SessionSearch_SetTargetUser
 | Field | Type | Notes |
 | --- | --- | --- |
 | `target_user_id` | String |  |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_ActiveSession_Info
+
+SDK: [EOS_ActiveSession_Info](https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-info)
+
+| Key | Type |
+| --- | --- |
+| `local_user_id` | String |
+| `session_name` | String |
+| `state` | [OnlineSessionState](#onlinesessionstate) |
+| `session_details` | [Dictionary (EOS_SessionDetails_Info)](#eos_sessiondetails_info) |
+
+### EOS_SessionDetails_Attribute
+
+SDK: [EOS_SessionDetails_Attribute](https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-attribute)
+
+| Key | Type |
+| --- | --- |
+| `data` | [Dictionary (EOS_Sessions_AttributeData)](#eos_sessions_attributedata) |
+| `advertisement_type` | [SessionAttributeAdvertisementType](#sessionattributeadvertisementtype) |
+
+### EOS_SessionDetails_Info
+
+SDK: [EOS_SessionDetails_Info](https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-info)
+
+| Key | Type |
+| --- | --- |
+| `session_id` | String |
+| `host_address` | String |
+| `num_open_public_connections` | int |
+| `settings` | [Dictionary (EOS_SessionDetails_Settings)](#eos_sessiondetails_settings) |
+| `owner_user_id` | String |
+| `owner_server_client_id` | String |
+
+### EOS_SessionDetails_Settings
+
+SDK: [EOS_SessionDetails_Settings](https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-settings)
+
+| Key | Type |
+| --- | --- |
+| `bucket_id` | String |
+| `num_public_connections` | int |
+| `allow_join_in_progress` | bool |
+| `permission_level` | [OnlineSessionPermissionLevel](#onlinesessionpermissionlevel) |
+| `invites_allowed` | bool |
+| `sanctions_enabled` | bool |
+| `allowed_platform_ids` | Array of int |
+
+### EOS_Sessions_AttributeData
+
+SDK: [EOS_Sessions_AttributeData](https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-attribute-data)
+
+| Key | Type |
+| --- | --- |
+| `key` | String |
+| `value` | Variant |

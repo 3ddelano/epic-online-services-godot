@@ -6,6 +6,8 @@ title: Version
 
 GDScript: `EOS.Version`. C#: `EOSG.Version`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HPlatform](../heos/hplatform.md). Classes: [EOS](./eos.md), [EOSGRuntime](./eosgruntime.md), [IEOS](./ieos.md), [EOSGRequest](./eosgrequest.md). Guide: [Initialization](../topics/initialization.md), [Logging](../topics/logging.md), [Error handling](../topics/error-handling.md).
+
 ## Constants
 
 | Name | Type | Value |

@@ -1,4 +1,4 @@
-## A player's score on a leaderboard, returned by [code]HLeaderboards[/code]. Unlike [HLeaderboardRecord] it has no rank
+## A player's score on a leaderboard, returned by [method HLeaderboards.get_user_scores_async]. Unlike [HLeaderboardRecord] it has no rank.
 class_name HLeaderboardUserScore
 extends RefCounted
 

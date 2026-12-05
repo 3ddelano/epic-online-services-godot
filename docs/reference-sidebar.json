@@ -1,0 +1,158 @@
+{
+  "heos": [
+    {
+      "type": "category",
+      "label": "Platform and logging",
+      "items": [
+        "heos/hplatform",
+        "heos/hcredentials",
+        "heos/hlog",
+        "heos/heoslogger",
+        "heos/hlogmessage"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Login",
+      "items": [
+        "heos/hauth",
+        "heos/hexternalaccount",
+        "heos/huserinfo"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Friends and presence",
+      "items": [
+        "heos/hfriends",
+        "heos/hpresence",
+        "heos/hpresenceinfo"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Lobbies",
+      "items": [
+        "heos/hlobbies",
+        "heos/hlobby",
+        "heos/hlobbymember"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Multiplayer",
+      "items": [
+        "heos/hmultiplayer",
+        "heos/hp2p",
+        "heos/hp2ppacketqueueinfo",
+        "heos/hp2pportrange"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Sessions",
+      "items": [
+        "heos/hsessions",
+        "heos/hsession"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Cloud saves",
+      "items": [
+        "heos/hstorage",
+        "heos/hstoragefile"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Achievements",
+      "items": [
+        "heos/hachievements",
+        "heos/hachievementdata"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Stats and leaderboards",
+      "items": [
+        "heos/hstats",
+        "heos/hstat",
+        "heos/hleaderboards",
+        "heos/hleaderboard",
+        "heos/hleaderboardrecord",
+        "heos/hleaderboarduserscore"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Store",
+      "items": [
+        "heos/hecom",
+        "heos/hentitlement",
+        "heos/hoffer"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Overlay",
+      "items": [
+        "heos/hui"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "type": "category",
+      "label": "Classes",
+      "items": [
+        "api/eos",
+        "api/eosgruntime",
+        "api/ieos",
+        "api/eosgrequest",
+        "api/eosgcontinuancetoken",
+        "api/eosgmultiplayerpeer",
+        "api/eosgpacketpeermediator",
+        "api/eosgfiletransferrequest"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Interfaces",
+      "items": [
+        "api/achievements",
+        "api/anticheatclient",
+        "api/anticheatserver",
+        "api/auth",
+        "api/connect",
+        "api/custominvites",
+        "api/ecom",
+        "api/friends",
+        "api/kws",
+        "api/leaderboards",
+        "api/lobby",
+        "api/logging",
+        "api/metrics",
+        "api/mods",
+        "api/p2p",
+        "api/platform",
+        "api/playerdatastorage",
+        "api/presence",
+        "api/progressionsnapshot",
+        "api/reports",
+        "api/rtc",
+        "api/rtcadmin",
+        "api/rtcaudio",
+        "api/rtcdata",
+        "api/sanctions",
+        "api/sessions",
+        "api/stats",
+        "api/titlestorage",
+        "api/ui",
+        "api/userinfo",
+        "api/version",
+        "api/enums"
+      ]
+    }
+  ]
+}

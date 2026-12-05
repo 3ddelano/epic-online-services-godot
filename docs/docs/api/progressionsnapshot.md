@@ -6,6 +6,8 @@ title: ProgressionSnapshot
 
 GDScript: `EOS.ProgressionSnapshot`. C#: `EOSG.ProgressionSnapshot`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+Guide: [Progression snapshots](../topics/low-level-features.md#progression-snapshots).
+
 ## Functions
 
 ### add_progression
@@ -46,7 +48,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `snapshot_id` | int |
 
 ### delete_snapshot
@@ -65,11 +67,11 @@ Options: `DeleteSnapshotOptions` ([EOS_ProgressionSnapshot_DeleteSnapshotOptions
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### end_snapshot
@@ -104,9 +106,9 @@ Options: `SubmitSnapshotOptions` ([EOS_ProgressionSnapshot_SubmitSnapshotOptions
 | --- | --- | --- |
 | `snapshot_id` | int |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `snapshot_id` | int |

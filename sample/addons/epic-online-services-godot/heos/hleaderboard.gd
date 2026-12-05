@@ -1,4 +1,4 @@
-## A leaderboard definition, returned by [code]HLeaderboards.get_leaderboard_definitions_async[/code]
+## A leaderboard definition, returned by [method HLeaderboards.get_leaderboard_definitions_async].
 class_name HLeaderboard
 extends RefCounted
 

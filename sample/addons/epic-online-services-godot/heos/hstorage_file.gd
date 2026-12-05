@@ -1,4 +1,4 @@
-## A file in Player Data Storage or Title Storage, returned by [code]HStorage[/code]
+## A file in Player Data Storage or Title Storage, returned by [method HStorage.get_file_async], [method HStorage.list_async] and [method HStorage.list_title_files_async].
 class_name HStorageFile
 extends RefCounted
 

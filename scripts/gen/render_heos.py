@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 
 import gdscript
 from gdscript import GdScriptError
+from links import href
 
 ADDON = ("sample", "addons", "epic-online-services-godot")
 DOCS = ("docs", "docs")
@@ -16,7 +17,13 @@ CONSTANT_NAME = re.compile(r"[A-Z0-9]+(_[A-Z0-9]+)+")
 LOWERCASE_TYPES = ("bool", "int", "float")
 REF_KINDS = ("method", "signal", "member", "constant", "enum", "param")
 KIND_NAMES = {"var": "property", "func": "method", "signal": "signal", "enum": "enum", "const": "constant"}
-SECTIONS = (("var", "Properties"), ("func", "Methods"), ("signal", "Signals"), ("enum", "Enumerations"), ("const", "Constants"))
+DETAILS = (("signal", "Signals"), ("enum", "Enumerations"), ("const", "Constants"), ("var", "Property descriptions"), ("func", "Method descriptions"))
+DOC_KINDS = {"func": "method", "var": "member", "signal": "signal", "const": "constant", "enum": "enum"}
+DEPRECATED_BADGE = '<span className="badge badge--warning">Deprecated</span>'
+VAR_DECL = re.compile(r"^(?:static\s+)?var\s+\w+\s*(?::\s*([^=]*?))?\s*(?::?=\s*(.*))?$", re.S)
+TYPED_ARRAY = re.compile(r"^Array\[(.+)\]$")
+GODOT_DOCS = "https://docs.godotengine.org/en/stable/classes/class_{}.html"
+GODOT_CLASSES = ("Node", "RefCounted", "Object", "MultiplayerPeer", "MultiplayerPeerExtension")
 STYLE = {"b": "**", "i": "*"}
 LIST_ITEM = re.compile(r"^\s*- (.*)$")
 LIST_KEY = re.compile(r"^(\w+):\s")
@@ -37,23 +44,38 @@ class Page:
     autoload: bool
     position: int = 0
     source: str = ""
+    dir: str = PAGES_DIR
+    origin: str = ""
+    edit_url: str = ""
+    cs: str = ""
+    cs_members: dict = field(default_factory=dict)
+    related: list = field(default_factory=list)
+    docs_from: str = "the script's `##` comments"
+    aliases: tuple = ()
 
     @property
     def slug(self):
         return self.name.lower()
+
+    @property
+    def path(self):
+        return f"{self.dir}/{self.slug}.md"
 
 
 @dataclass
 class Context:
     pages: dict
     page: Page
-    prefix: str
+    path: str
     params: list = field(default_factory=list)
     line: int = 0
-    index: bool = False
+    links: object = None
 
     def fail(self, message):
         raise GdScriptError(f"{self.page.script.path}:{self.line}: {message}")
+
+    def href(self, page, anchor=None):
+        return href(self.path, page.path, anchor)
 
 
 def _escape(text):
@@ -67,8 +89,22 @@ def _code(text):
 
 
 def _link(ctx, text, page, anchor=None):
-    target = "" if page is ctx.page and anchor and not ctx.index else f"{ctx.prefix}{page.slug}.md"
-    return f"[{_code(text)}]({target}{'#' + anchor if anchor else ''})"
+    return f"[{_code(text)}]({ctx.href(page, anchor)})"
+
+
+def _global(ctx, text, ref):
+    target = ctx.links.href(ref, ctx.path) if ctx.links else None
+    if target:
+        return f"[{_code(text)}]({target})"
+    if ctx.links and ctx.links.owns(ref):
+        ctx.fail(f"[{ref}] does not name anything in the API reference")
+    return _code(text)
+
+
+def _constant_anchor(script, ref):
+    if "." in ref:
+        return ref.split(".")[0]
+    return next((e.name for e in script.public("enum") if any(v.name == ref for v in e.values)), ref)
 
 
 def _reference(ctx, kind, ref):
@@ -78,15 +114,18 @@ def _reference(ctx, kind, ref):
             ctx.fail(f"[param {ref}] is not a parameter here")
         return _code(ref)
     if ctx.page.script.has(kind, ref):
-        anchor = ref.split(".")[0] if kind == "constant" and "." in ref else ref
+        anchor = _constant_anchor(ctx.page.script, ref) if kind == "constant" else ref
         return _link(ctx, shown, ctx.page, anchor)
     owner, _, name = ref.partition(".")
     page = ctx.pages.get(owner)
     if page and name and page.script.has(kind, name):
-        return _link(ctx, shown, page, name.split(".")[0] if kind == "constant" else name)
-    if page or not name:
+        return _link(ctx, shown, page, _constant_anchor(page.script, name) if kind == "constant" else name)
+    own = f"{ctx.page.name}.{ref}"
+    if ctx.links and ctx.links.get(own):
+        return f"[{_code(shown)}]({ctx.links.href(own, ctx.path)})"
+    if (page and page.dir == PAGES_DIR) or not name:
         ctx.fail(f"[{kind} {ref}] does not name a public {kind} of {owner if page else ctx.page.name}")
-    return _code(shown)
+    return _global(ctx, shown, ref)
 
 
 def _class_reference(ctx, ref):
@@ -95,7 +134,7 @@ def _class_reference(ctx, ref):
     if not CLASS_REF.fullmatch(ref) or ref[0].islower() or CONSTANT_NAME.fullmatch(ref.split(".")[-1]):
         ctx.fail(f"[{ref}] is not a class, use [code], [method], [member], [signal], [constant] or [enum]")
     page = ctx.pages.get(ref)
-    return _link(ctx, ref, page) if page else _code(ref)
+    return _link(ctx, ref, page) if page else _global(ctx, ref, ref)
 
 
 def _closing(ctx, text, start, tag):
@@ -247,9 +286,21 @@ def _plain(text):
     return " ".join(PLAIN_TOKEN.sub(_plain_token, text).split())
 
 
+def deprecated(member):
+    return member.doc.deprecated is not None or member.doc.text().startswith("Deprecated")
+
+
+def _ordered(members):
+    return [m for m in members if not deprecated(m)] + [m for m in members if deprecated(m)]
+
+
 def _member(ctx, member):
     ctx.params = member.params
-    lines = [f"### {member.name} {{#{member.name}}}", "", "```gdscript", member.declaration, "```", ""]
+    badge = f" {DEPRECATED_BADGE}" if deprecated(member) else ""
+    lines = [f"### {member.name}{badge} {{#{member.name}}}", "", "```gdscript", member.declaration, "```", ""]
+    cs = ctx.page.cs_members.get((DOC_KINDS[member.kind], member.name))
+    if cs:
+        lines += [f"C#: {_code(cs)}", ""]
     for block in markdown(ctx, member.doc):
         lines += [block, ""]
     documented = [v for v in member.values if v.doc.lines or v.doc.deprecated is not None]
@@ -306,25 +357,89 @@ def _check_unique(page):
         seen[member.name] = member
 
 
-def render_page(pages, page):
-    ctx = Context(pages, page, "./")
+def _type_cell(ctx, gd):
+    gd = (gd or "").strip()
+    if not gd:
+        return ""
+    match = TYPED_ARRAY.match(gd)
+    target = match.group(1) if match else gd
+    owner, _, name = target.rpartition(".")
+    if not owner and ctx.page.script.has("enum", name):
+        return f"[{_code(gd)}]({ctx.href(ctx.page, name)})"
+    page = ctx.pages.get(owner or name)
+    if page is not None and not owner:
+        return f"[{_code(gd)}]({ctx.href(page)})"
+    if page is not None and page.script.has("enum", name):
+        return f"[{_code(gd)}]({ctx.href(page, name)})"
+    url = ctx.links.href(target, ctx.path) if ctx.links else None
+    if url is None and target in GODOT_CLASSES:
+        url = GODOT_DOCS.format(target.lower())
+    return f"[{_code(gd)}]({url})" if url else _code(gd)
+
+
+def _signature(member):
+    text = member.declaration
+    static = text.startswith("static ")
+    if "(" not in text:
+        return static, "", ""
+    close = gdscript._params(text)[1]
+    returns = text[close + 1:].strip().removeprefix("->").strip()
+    return static, text[text.index("("):close + 1], returns
+
+
+def _cell(text):
+    return text.replace("|", "\\|")
+
+
+def _summary(ctx, members, kind):
+    rows = []
+    for member in _ordered(members):
+        badge = f" {DEPRECATED_BADGE}" if deprecated(member) else ""
+        link = f"[{_code(member.name)}](#{member.name})"
+        if kind == "var":
+            match = VAR_DECL.match(" ".join(member.declaration.split("\n")[0].split()))
+            gd, default = (match.group(1), match.group(2)) if match else (None, None)
+            default = (default or "").removesuffix(":").strip()
+            rows.append([_type_cell(ctx, gd) or _code("Variant"), link + badge, _cell(_code(default)) if default else ""])
+        else:
+            static, params, returns = _signature(member)
+            rows.append([_type_cell(ctx, returns or "Variant"), link + _cell(_code(params)) + (" static" if static else "") + badge])
+    headers = ["Type", "Name", "Default"] if kind == "var" else ["Returns", "Method"]
+    lines = [f"| {' | '.join(headers)} |", f"| {' | '.join('---' for _ in headers)} |"]
+    return [*lines, *(f"| {' | '.join(row)} |" for row in rows), ""]
+
+
+def _origin(ctx, page):
     script = page.script
     kind = "Autoload" if page.autoload else "Class"
+    owner = ctx.pages.get(script.owner) if script.owner else None
+    origin = f"{kind}, defined in {_code(page.origin or 'heos/' + page.file)}" + (f" inside {_link(ctx, script.owner, owner)}" if owner else "")
+    origin += f", extends {_type_cell(ctx, script.extends)}" if script.extends else ""
+    origin += f". C#: {_code(page.cs)}" if page.cs else ""
+    return origin + f". Generated from {page.docs_from}."
+
+
+def render_page(pages, page, links=None):
+    ctx = Context(pages, page, page.path, links=links)
+    script = page.script
     lines = ["---", f"title: {page.name}", f"sidebar_position: {page.position}",
              f"description: {json.dumps(_plain(brief(ctx, script.doc)), ensure_ascii=False)}",
-             f"custom_edit_url: {SOURCE_URL}{page.file}", "---", "", f"# {page.name}", ""]
-    source = f"heos/{page.file}"
-    origin = f"{kind}, defined in {_code(source)}" + (f" inside [{_code(script.owner)}](./{script.owner.lower()}.md)" if script.owner else "")
-    origin += f", extends {_code(script.extends)}" if script.extends else ""
-    lines += [origin + ". Generated from the script's `##` comments.", ""]
+             f"custom_edit_url: {page.edit_url or SOURCE_URL + page.file}", "---", "", f"# {page.name}", ""]
+    lines += [_origin(ctx, page), ""]
+    if page.related:
+        lines += [" ".join(page.related), ""]
     for block in markdown(ctx, script.doc):
         lines += [block, ""]
     _check_unique(page)
-    for member_kind, title in SECTIONS:
+    for kind, title in (("var", "Properties"), ("func", "Methods")):
+        members = script.public(kind)
+        if members:
+            lines += [f"## {title}", "", *_summary(ctx, members, kind)]
+    for member_kind, title in DETAILS:
         members = script.public(member_kind)
         if members:
             lines += [f"## {title}", ""]
-            for member in members:
+            for member in _ordered(members):
                 lines += _member(ctx, member)
             ctx.params = []
     return "\n".join(lines).rstrip("\n") + "\n"
@@ -337,21 +452,23 @@ def _table(ctx, pages):
         text = brief(ctx, page.script.doc)
         if "\n" in text:
             ctx.fail("the first paragraph of a class description must not hold a [codeblock]")
-        rows.append(f"| [{page.name}]({ctx.prefix}{page.slug}.md) | {text} |")
+        rows.append(f"| [{page.name}]({ctx.href(page)}) | {text} |")
     return [*rows, ""]
 
 
-def render_index(pages):
-    ordered = sorted(pages.values(), key=lambda p: p.position)
-    ctx = Context(pages, ordered[0], f"./{PAGES_DIR}/", index=True)
+def render_index(pages, links=None, features=()):
+    ordered = sorted((p for p in pages.values() if p.dir == PAGES_DIR), key=lambda p: p.position)
+    ctx = Context(pages, ordered[0], INDEX, links=links)
     lines = ["---", "title: High-level API reference", "---", "", "# High-level API reference", ""]
     lines += ["The high-level API in `addons/epic-online-services-godot/heos/`: autoloads with async methods and signals, "
               "and the classes they return. Generated by `scripts/gen` from the scripts' `##` comments, the same text "
               "Godot's editor help shows. For the EOS SDK bindings under `EOS.*`, see the [low-level API reference](./api-reference.md).", ""]
-    for autoload, title in ((True, "Autoloads"), (False, "Classes")):
-        group = [p for p in ordered if p.autoload == autoload]
+    groups = [(f.name, [pages[n] for n in f.heos], f.guides) for f in features if f.heos]
+    groups = groups or [(title, [p for p in ordered if p.autoload == autoload], ()) for autoload, title in ((True, "Autoloads"), (False, "Classes"))]
+    for title, group, guides in groups:
         if group:
-            lines += [f"## {title}", "", *_table(ctx, group)]
+            guide = ", ".join(f"[{g.title}]({href(INDEX, g.path, g.anchor)})" for g in guides)
+            lines += [f"## {title}", "", *([f"Guide: {guide}.", ""] if guide else []), *_table(ctx, group)]
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
@@ -378,24 +495,17 @@ def load(sources, autoloads):
     return pages
 
 
-def render(sources, autoloads, strict=False):
-    pages = load(sources, autoloads)
+def render(sources, autoloads, strict=False, pages=None, links=None, features=()):
+    pages = load(sources, autoloads) if pages is None else pages
+    heos = {name: page for name, page in pages.items() if page.dir == PAGES_DIR}
     if strict:
-        check_documented(pages)
-        check_operations(pages)
-    files = {INDEX: render_index(pages)}
+        check_documented(heos)
+        check_operations(heos)
+    files = {INDEX: render_index(pages, links, features)}
     for page in pages.values():
-        files[f"{PAGES_DIR}/{page.slug}.md"] = render_page(pages, page)
+        files[page.path] = render_page(pages, page, links)
     return files
 
 
 def read_autoloads(plugin_text):
     return {file: name for name, file in AUTOLOAD.findall(plugin_text)}
-
-
-def emit(sdk, ifaces, repo, shared):
-    addon = repo.joinpath(*ADDON)
-    sources = {p.name: p.read_text(encoding="utf-8") for p in sorted((addon / "heos").glob("*.gd"))}
-    autoloads = read_autoloads((addon / "plugin.gd").read_text(encoding="utf-8"))
-    docs = repo.joinpath(*DOCS)
-    return {docs / path: text for path, text in render(sources, autoloads, strict=True).items()}

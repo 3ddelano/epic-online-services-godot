@@ -1,0 +1,99 @@
+[[feature]]
+name = "Platform and logging"
+guides = ["initialization", "logging", "error-handling"]
+heos = ["HPlatform", "HCredentials", "HLog", "HEOSLogger", "HLogMessage"]
+api = ["Platform", "Logging", "Version"]
+classes = ["EOS", "EOSGRuntime", "IEOS", "EOSGRequest"]
+
+[[feature]]
+name = "Login"
+guides = ["authentication", "external-logins"]
+heos = ["HAuth", "HExternalAccount", "HUserInfo"]
+api = ["Auth", "Connect", "UserInfo"]
+classes = ["EOSGContinuanceToken"]
+
+[[feature]]
+name = "Friends and presence"
+guides = ["friends", "presence"]
+heos = ["HFriends", "HPresence", "HPresenceInfo"]
+api = ["Friends", "Presence"]
+
+[[feature]]
+name = "Lobbies"
+guides = ["lobbies"]
+heos = ["HLobbies", "HLobby", "HLobbyMember"]
+api = ["Lobby", "RTC", "RTCAudio", "RTCData", "RTCAdmin"]
+
+[[feature]]
+name = "Multiplayer"
+guides = ["multiplayer"]
+heos = ["HMultiplayer", "HP2P", "HP2PPacketQueueInfo", "HP2PPortRange"]
+api = ["P2P"]
+classes = ["EOSGMultiplayerPeer", "EOSGPacketPeerMediator"]
+
+[[feature]]
+name = "Sessions"
+guides = ["sessions", "dedicated-servers"]
+heos = ["HSessions", "HSession"]
+api = ["Sessions"]
+
+[[feature]]
+name = "Cloud saves"
+guides = ["cloud-saves"]
+heos = ["HStorage", "HStorageFile"]
+api = ["PlayerDataStorage", "TitleStorage"]
+classes = ["EOSGFileTransferRequest"]
+
+[[feature]]
+name = "Achievements"
+guides = ["achievements"]
+heos = ["HAchievements", "HAchievementData"]
+api = ["Achievements"]
+
+[[feature]]
+name = "Stats and leaderboards"
+guides = ["stats-and-leaderboards"]
+heos = ["HStats", "HStat", "HLeaderboards", "HLeaderboard", "HLeaderboardRecord", "HLeaderboardUserScore"]
+api = ["Stats", "Leaderboards"]
+
+[[feature]]
+name = "Store"
+guides = ["store"]
+heos = ["HEcom", "HEntitlement", "HOffer"]
+api = ["Ecom"]
+
+[[feature]]
+name = "Overlay"
+guides = ["overlay"]
+heos = ["HUI"]
+api = ["UI"]
+
+[[feature]]
+name = "Anti-cheat"
+guides = ["low-level-features#anti-cheat"]
+api = ["AntiCheatClient", "AntiCheatServer"]
+
+[[feature]]
+name = "Mods"
+guides = ["low-level-features#mods"]
+api = ["Mods"]
+
+[[feature]]
+name = "Reports and sanctions"
+guides = ["low-level-features#reports-and-sanctions"]
+api = ["Reports", "Sanctions"]
+
+[[feature]]
+name = "Progression snapshots"
+guides = ["low-level-features#progression-snapshots"]
+api = ["ProgressionSnapshot"]
+
+[[feature]]
+name = "Custom invites"
+guides = ["low-level-features#custom-invites"]
+api = ["CustomInvites"]
+
+[[feature]]
+name = "Other interfaces"
+guides = ["low-level-features#other-interfaces"]
+api = ["KWS", "Metrics"]

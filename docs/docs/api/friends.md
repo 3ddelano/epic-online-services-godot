@@ -6,6 +6,8 @@ title: Friends
 
 GDScript: `EOS.Friends`. C#: `EOSG.Friends`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HFriends](../heos/hfriends.md), [HPresence](../heos/hpresence.md). Guide: [Friends](../topics/friends.md), [Presence](../topics/presence.md).
+
 ## Enums
 
 ### FriendsStatus
@@ -38,11 +40,11 @@ Options: `AcceptInviteOptions` ([EOS_Friends_AcceptInviteOptions](https://dev.ep
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -209,11 +211,11 @@ Options: `QueryFriendsOptions` ([EOS_Friends_QueryFriendsOptions](https://dev.ep
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### reject_invite
@@ -233,11 +235,11 @@ Options: `RejectInviteOptions` ([EOS_Friends_RejectInviteOptions](https://dev.ep
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -278,11 +280,11 @@ Options: `SendInviteOptions` ([EOS_Friends_SendInviteOptions](https://dev.epicga
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -290,7 +292,7 @@ Completes with:
 
 ### friends_interface_blocked_users_update
 
-Signal on `IEOS`. C#: event `Friends.FriendsInterface.BlockedUsersUpdate`.
+Signal on [`IEOS`](./ieos.md). C#: event `Friends.FriendsInterface.BlockedUsersUpdate`.
 
 SDK: [EOS_Friends_AddNotifyBlockedUsersUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update)
 
@@ -304,7 +306,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### friends_interface_friends_update
 
-Signal on `IEOS`. C#: event `Friends.FriendsInterface.FriendsUpdate`.
+Signal on [`IEOS`](./ieos.md). C#: event `Friends.FriendsInterface.FriendsUpdate`.
 
 SDK: [EOS_Friends_AddNotifyFriendsUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update)
 

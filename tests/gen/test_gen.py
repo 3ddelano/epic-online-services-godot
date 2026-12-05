@@ -1,4 +1,5 @@
 import dataclasses
+import json
 import os
 import pathlib
 import sys
@@ -22,6 +23,7 @@ import render_docs
 import render_gd
 import render_heos
 import render_heos_tests
+import render_reference
 import render_tests
 import sdk as eos_sdk
 
@@ -32,6 +34,7 @@ SHARED = HERE / "enums.toml"
 SHARED_TEMPLATE = "class Widgets:\n\tconst Size = 1\n"
 EXPECTED = HERE / "expected"
 HEOS = HERE / "fixture" / "heos"
+REFERENCE = HERE / "fixture" / "reference"
 
 
 def _heos_sources():
@@ -48,6 +51,18 @@ def _heos_cs_outputs(ifaces, top_enums):
     return render_cs_heos.render(_heos_sources(), autoloads, render_cs_heos.eos_types(ifaces, top_enums))
 
 
+def _reference(ifaces, shared, **changes):
+    autoloads = render_heos.read_autoloads((HEOS / "plugin.gd").read_text(encoding="utf-8"))
+    texts = {name: (REFERENCE / name).read_text(encoding="utf-8") for name in ("eos.gd", "runtime.gd", "classes.toml", "reference.toml")}
+    for name, (old, new) in changes.items():
+        if old not in texts[name]:
+            raise AssertionError(f"{old!r} is not in {name}")
+        texts[name] = texts[name].replace(old, new, 1)
+    manifest = (REFERENCE / "eosg_api.txt").read_text(encoding="utf-8").splitlines()
+    return render_reference.render(_heos_sources(), autoloads, texts["eos.gd"], texts["runtime.gd"], texts["classes.toml"], texts["reference.toml"],
+                                   manifest, REFERENCE, ifaces, shared, strict=False)
+
+
 def _outputs(sdk, spec=SPEC):
     iface = model.load(spec, sdk, wired=["Widgets", "Gadgets"])
     free = model.load(FREE_SPEC, sdk, wired=["Widgets", "Gadgets"])
@@ -58,14 +73,14 @@ def _outputs(sdk, spec=SPEC):
     files["cases.json"] = render_tests.render([iface, free])
     files["Widgets.g.cs"] = render_cs.render(sdk, iface, {})
     files["Gadgets.g.cs"] = render_cs.render(sdk, free, {})
-    files["gadgets.md"] = render_docs.render(free)
     files.update({path.name: text for path, text in render_cpp.render_wiring([iface, free], pathlib.Path("gen")).items()})
     shared = model.load_shared(SHARED, sdk)
     files["shared_enums.gd"] = render_gd.splice_shared(SHARED_TEMPLATE, shared)
     top_enums = render_cs.top_enums(files["shared_enums.gd"], shared)
     files["Enums.g.cs"] = render_cs.render_enums(top_enums)
-    files["enums.md"] = render_docs.render_shared(shared)
-    files.update(_heos_outputs())
+    docs, sidebar = _reference([iface, free], shared)
+    files.update({path.replace("/", "_"): text for path, text in docs.items()})
+    files["reference-sidebar.json"] = sidebar
     autoloads = render_heos.read_autoloads((HEOS / "plugin.gd").read_text(encoding="utf-8"))
     files["heos_smoke_cases.json"] = render_heos_tests.render(_heos_sources(), autoloads)
     files.update(_heos_cs_outputs([iface, free], top_enums))
@@ -192,7 +207,8 @@ class OptionArrayTest(unittest.TestCase):
         for option in (self._option("string_array"), self._option("product_user_id_array"), self._option("struct_array", "list", "string")):
             self.assertEqual(model.option_array_type(option), "PackedStringArray")
             self.assertEqual(render_gd._var(option), "var ids: PackedStringArray")
-            self.assertEqual(render_docs._option_type(option), "PackedStringArray")
+            iface = types.SimpleNamespace(name="Widgets", structs=(), enums=(), struct_classes=(), manual_members=())
+            self.assertEqual(render_docs._Types(iface, None, {}).option(option), "PackedStringArray")
 
     def test_uint32_lists_are_packed_int64_arrays(self):
         option = self._option("uint32_array")
@@ -289,7 +305,7 @@ class HeosDocTest(unittest.TestCase):
 
     def test_documented_inner_class_gets_a_page(self):
         files = self._render("hwidgets.gd", "class Inner extends RefCounted:", "## A helper inside [HWidgets]\nclass Inner extends RefCounted:")
-        self.assertIn("Class, defined in `heos/hwidgets.gd` inside [`HWidgets`](./hwidgets.md), extends `RefCounted`", files["heos/inner.md"])
+        self.assertIn("Class, defined in `heos/hwidgets.gd` inside [`HWidgets`](./hwidgets.md), extends [`RefCounted`](https://docs.godotengine.org/en/stable/classes/class_refcounted.html)", files["heos/inner.md"])
         self.assertIn("### hidden {#hidden}", files["heos/inner.md"])
         self.assertNotIn("hidden", files["heos/hwidgets.md"])
 
@@ -323,6 +339,90 @@ class HeosDocTest(unittest.TestCase):
         render_heos.check_operations(render_heos.load(sources, {"hwidgets.gd": "HWidgets"}))
         self.assertIn('_report_result operation "widgets make" is not <Class>.<method>',
                       self._operation_error('HUtil._report_result(self, "widgets make", 1)'))
+
+
+class ReferenceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        sdk = eos_sdk.load(FIXTURE)
+        cls.ifaces = [model.load(SPEC, sdk, wired=["Widgets", "Gadgets"]), model.load(FREE_SPEC, sdk, wired=["Widgets", "Gadgets"])]
+        cls.shared = model.load_shared(SHARED, sdk)
+        cls.docs = _reference(cls.ifaces, cls.shared)[0]
+
+    def _render(self, **changes):
+        return _reference(self.ifaces, self.shared, **changes)[0]
+
+    def assertReferenceError(self, error, message, **changes):
+        with self.assertRaises(error) as raised:
+            self._render(**changes)
+        self.assertIn(message, str(raised.exception))
+
+    def test_reference_to_an_eos_symbol_links_to_its_page(self):
+        self.assertIn("[`EOS.Widgets.WidgetShape`](../api/widgets.md#widgetshape)", self.docs["heos/hwidgets.md"])
+        self.assertIn("[`EOSGWidgetDetails`](./widgets.md#eosgwidgetdetails)", self.docs["api/eosgwidgetpeer.md"])
+        self.assertIn("| [EOSGWidgetPeer](./api/eosgwidgetpeer.md) | Connects widgets over [`HWidgets`](./heos/hwidgets.md). |", self.docs["api-reference.md"])
+
+    def test_reference_to_an_enum_value_links_to_its_enum(self):
+        docs = self._render(**{"classes.toml": ('local_id = "The local user id."', 'local_id = "The local user id, or [constant MODE_B]."')})
+        self.assertIn("The local user id, or [`MODE_B`](#Mode).", docs["api/eosgwidgetpeer.md"])
+
+    def test_reference_to_a_missing_eos_symbol_fails(self):
+        self.assertReferenceError(gdscript.GdScriptError, "[EOS.Widgets.Missing] does not name anything in the API reference",
+                                  **{"classes.toml": ("Connects widgets over [HWidgets].", "Connects [enum EOS.Widgets.Missing].")})
+
+    def test_heos_page_has_member_tables_csharp_names_and_related_pages(self):
+        page = self.docs["heos/hgadget.md"]
+        self.assertIn("| Returns | Method |", page)
+        self.assertIn("| [`Array[HGadget]`](./hgadget.md) | [`children`](#children) | `[]` |", page)
+        self.assertIn("C#: `HGadget.Spin`", page)
+        self.assertIn("Guide: [Widgets](../topics/widgets.md), [Advanced use](../topics/widgets.md#advanced-use). Low-level API: [Widgets](../api/widgets.md).", page)
+        self.assertLess(page.index("## Signals"), page.index("## Method descriptions"))
+
+    def test_deprecated_members_get_a_badge_and_come_last(self):
+        page = self.docs["heos/hgadget.md"]
+        badge = '<span className="badge badge--warning">Deprecated</span>'
+        self.assertIn(f"| `bool` | [`twirl`](#twirl)`()` {badge} |", page)
+        self.assertIn(f"### twirl {badge} {{#twirl}}", page)
+        self.assertLess(page.index("### find_async"), page.index("### twirl"))
+
+    def test_heos_index_and_sidebar_group_pages_by_feature(self):
+        self.assertIn("## Widgets\n\nGuide: [Widgets](./topics/widgets.md), [Advanced use](./topics/widgets.md#advanced-use).", self.docs["heos-reference.md"])
+        sidebar = json.loads(_reference(self.ifaces, self.shared)[1])
+        self.assertEqual(sidebar["heos"], [{"type": "category", "label": "Widgets", "items": ["heos/hwidgets", "heos/hgadget"]}])
+        self.assertEqual(sidebar["api"][0]["items"], ["api/eos", "api/eosgwidgetpeer", "api/eosgruntime"])
+
+    def test_every_page_and_interface_belongs_to_one_feature(self):
+        self.assertReferenceError(model.SpecError, "heos ['HGadget'] in no feature",
+                                  **{"reference.toml": ('heos = ["HWidgets", "HGadget"]', 'heos = ["HWidgets"]')})
+        self.assertReferenceError(model.SpecError, "api ['Widgets'] listed in more than one feature",
+                                  **{"reference.toml": ('api = ["Gadgets"]', 'api = ["Gadgets", "Widgets"]')})
+        self.assertReferenceError(model.SpecError, "has no heading with the anchor #missing",
+                                  **{"reference.toml": ('"widgets#advanced-use"', '"widgets#missing"')})
+
+    def test_class_pages_come_from_the_manifest_and_need_every_member_described(self):
+        page = self.docs["api/eosgwidgetpeer.md"]
+        self.assertIn("| `Error` | [`connect_to`](#connect_to)`(remote_user_id: String)` |", page)
+        self.assertIn("enum Mode { MODE_A = 0, MODE_B = 1 }", page)
+        self.assertNotIn("_hidden", page)
+        self.assertReferenceError(model.SpecError, "add a description of EOSGWidgetPeer.local_id",
+                                  **{"classes.toml": ('local_id = "The local user id."\n', "")})
+        self.assertReferenceError(model.SpecError, "EOSGWidgetPeer has no members ['gone']",
+                                  **{"classes.toml": ('local_id = "The local user id."\n', 'local_id = "The local user id."\ngone = "Gone."\n')})
+
+    def test_interface_page_links_types_and_lists_dictionary_keys(self):
+        page = self.docs["api/widgets.md"]
+        self.assertIn("High-level API: [HWidgets](../heos/hwidgets.md). Classes: [EOS](./eos.md)", page)
+        self.assertIn("[Result](./enums.md#result)", page)
+        self.assertIn("## Dictionaries", page)
+        self.assertRegex(page, r"\[Dictionary \((EOS_\w+)\)\]\(#eos_\w+\)")
+
+    def test_manual_sdk_functions_are_listed_with_where_they_are_used(self):
+        iface = dataclasses.replace(self.ifaces[0], manual=(("GetWidgetCount", "Used by [EOSGWidgetPeer]."),))
+        links = render_reference.build_links(self.ifaces, self.shared, {})
+        links.add("EOSGWidgetPeer", "api/eosgwidgetpeer.md")
+        page = render_docs.render(iface, links)
+        self.assertIn("| [EOS_Widgets_GetWidgetCount](https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-count) "
+                      "| Used by [`EOSGWidgetPeer`](./eosgwidgetpeer.md). |", page)
 
 
 class HeosCSharpTest(unittest.TestCase):
@@ -426,6 +526,9 @@ class SpecErrorTest(unittest.TestCase):
 
     def test_skip_needs_a_reason(self):
         self.assertSpecError("name = \"Widgets\"\n", "name = \"Widgets\"\nskip = { OldThing = \"\" }\n", "skip must map each function name")
+
+    def test_manual_needs_where_it_is_exposed(self):
+        self.assertSpecError("name = \"Widgets\"\n", "name = \"Widgets\"\nmanual = [\"GetWidgetCount\"]\n", "manual must map each function name")
 
     def test_unknown_key(self):
         self.assertSpecError("GetWidgetCount = {}", "GetWidgetCount = { colour = 1 }", "unknown keys ['colour']")

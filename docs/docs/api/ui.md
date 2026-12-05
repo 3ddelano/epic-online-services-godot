@@ -6,6 +6,8 @@ title: UI
 
 GDScript: `EOS.UI`. C#: `EOSG.UI`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HUI](../heos/hui.md). Guide: [Social overlay](../topics/overlay.md).
+
 ## Enums
 
 ### NotificationLocation
@@ -219,7 +221,7 @@ Options: `AcknowledgeEventIdOptions` ([EOS_UI_AcknowledgeEventIdOptions](https:/
 | Field | Type | Notes |
 | --- | --- | --- |
 | `ui_event_id` | int |  |
-| `result` | Result |  |
+| `result` | [Result](./enums.md#result) |  |
 
 ### add_notify_display_settings_updated
 
@@ -275,7 +277,7 @@ Options: `ConfigureOnScreenKeyboardOptions` ([EOS_UI_ConfigureOnScreenKeyboardOp
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `behavior` | OnScreenKeyboardBehavior |  |
+| `behavior` | [OnScreenKeyboardBehavior](#onscreenkeyboardbehavior) |  |
 | `is_device_checks_enabled` | bool |  |
 
 ### get_friends_exclusive_input
@@ -356,11 +358,11 @@ Options: `HideFriendsOptions` ([EOS_UI_HideFriendsOptions](https://dev.epicgames
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### is_social_overlay_paused
@@ -463,7 +465,7 @@ Options: `ReportInputStateOptions` ([EOS_UI_ReportInputStateOptions](https://dev
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `button_down_flags` | InputStateButtonFlags |  |
+| `button_down_flags` | [InputStateButtonFlags](#inputstatebuttonflags) |  |
 | `accept_is_face_button_right` | bool |  |
 | `mouse_button_down` | bool |  |
 | `mouse_pos_x` | int |  |
@@ -490,7 +492,7 @@ Options: `SetDisplayPreferenceOptions` ([EOS_UI_SetDisplayPreferenceOptions](htt
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `notification_location` | NotificationLocation |  |
+| `notification_location` | [NotificationLocation](#notificationlocation) |  |
 
 ### set_toggle_friends_button
 
@@ -506,7 +508,7 @@ Options: `SetToggleFriendsButtonOptions` ([EOS_UI_SetToggleFriendsButtonOptions]
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `button_combination` | InputStateButtonFlags |  |
+| `button_combination` | [InputStateButtonFlags](#inputstatebuttonflags) |  |
 
 ### set_toggle_friends_key
 
@@ -522,7 +524,7 @@ Options: `SetToggleFriendsKeyOptions` ([EOS_UI_SetToggleFriendsKeyOptions](https
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `key_combination` | KeyCombination |  |
+| `key_combination` | [KeyCombination](#keycombination) |  |
 
 ### show_block_player
 
@@ -541,11 +543,11 @@ Options: `ShowBlockPlayerOptions` ([EOS_UI_ShowBlockPlayerOptions](https://dev.e
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -565,11 +567,11 @@ Options: `ShowFriendsOptions` ([EOS_UI_ShowFriendsOptions](https://dev.epicgames
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### show_native_profile
@@ -589,11 +591,11 @@ Options: `ShowNativeProfileOptions` ([EOS_UI_ShowNativeProfileOptions](https://d
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -614,11 +616,11 @@ Options: `ShowReportPlayerOptions` ([EOS_UI_ShowReportPlayerOptions](https://dev
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -626,7 +628,7 @@ Completes with:
 
 ### ui_interface_display_settings_updated
 
-Signal on `IEOS`. C#: event `UI.UIInterface.DisplaySettingsUpdated`.
+Signal on [`IEOS`](./ieos.md). C#: event `UI.UIInterface.DisplaySettingsUpdated`.
 
 SDK: [EOS_UI_AddNotifyDisplaySettingsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated)
 
@@ -639,7 +641,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### ui_interface_memory_monitor
 
-Signal on `IEOS`. C#: event `UI.UIInterface.MemoryMonitor`.
+Signal on [`IEOS`](./ieos.md). C#: event `UI.UIInterface.MemoryMonitor`.
 
 SDK: [EOS_UI_AddNotifyMemoryMonitor](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor)
 
@@ -647,7 +649,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### ui_interface_on_screen_keyboard_requested
 
-Signal on `IEOS`. C#: event `UI.UIInterface.OnScreenKeyboardRequested`.
+Signal on [`IEOS`](./ieos.md). C#: event `UI.UIInterface.OnScreenKeyboardRequested`.
 
 SDK: [EOS_UI_AddNotifyOnScreenKeyboardRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested)
 

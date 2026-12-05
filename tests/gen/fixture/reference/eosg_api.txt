@@ -1,0 +1,9 @@
+class EOSGWidgetPeer extends MultiplayerPeerExtension
+class EOSGWidgetPeerChild extends EOSGWidgetPeer
+enum EOSGWidgetPeer.Mode.MODE_B = 1
+enum EOSGWidgetPeer.Mode.MODE_A = 0
+func EOSGWidgetPeer._hidden() -> void
+func EOSGWidgetPeer.connect_to(remote_user_id: String) -> godot.Error
+func EOSGWidgetPeerChild.cancel() -> int
+signal EOSGWidgetPeer.connected(data: Dictionary)
+static func EOSGWidgetPeer.local_id() -> String

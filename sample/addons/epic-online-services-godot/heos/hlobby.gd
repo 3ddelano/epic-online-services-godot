@@ -1,4 +1,4 @@
-## A high-level lobby wrapper for EOSG
+## A lobby, returned by [HLobbies]: one the local user created or joined, which keeps itself up to date and emits signals when it changes, or a search result to join with [method HLobbies.join_async].
 class_name HLobby
 extends RefCounted
 
@@ -14,7 +14,7 @@ signal left(reason: LeaveReason)
 ## Deprecated: use [signal left] instead. Emitted when the local user is kicked, the lobby is closed or destroyed, or the connection to it is lost
 signal kicked_from_lobby
 
-## Emitted when another member is promoted to the lobby owner. Use get_owner to get the new owner
+## Emitted when another member is promoted to the lobby owner. Use [method get_owner] to get the new owner.
 signal lobby_owner_changed
 
 ## Emitted when the current user in the lobby receives data through the RTC data channel.[br]

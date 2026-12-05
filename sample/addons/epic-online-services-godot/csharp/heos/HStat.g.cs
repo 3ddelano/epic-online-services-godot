@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// A player's stat, returned by <c>HStats.get_stats_async</c>
+/// A player's stat, returned by <see cref="HStats.GetStatsAsync"/> and <see cref="HStats.GetStatAsync"/>.
 /// </summary>
 public sealed partial class HStat : HObject
 {

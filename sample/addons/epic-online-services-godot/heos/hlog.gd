@@ -1,4 +1,4 @@
-## Used for logging by HEOS classes
+## Sets how much the [code]H*[/code] autoloads and classes log, and makes loggers for your own scripts.
 ##
 ## See also [EOS.Logging] for EOS SDK logging
 class_name HLog
@@ -30,7 +30,7 @@ static func logger(clazz_name: String) -> HEOSLogger:
 	return HEOSLogger.new(clazz_name)
 
 
-## Used internally by HEOS classes for logging. Get one with [method HLog.logger]. A message is printed when its level is at most [member HLog.log_level]
+## A named logger, used by the [code]H*[/code] classes and available to your own scripts. Get one with [method HLog.logger]. A message is printed when its level is at most [member HLog.log_level]
 class HEOSLogger extends RefCounted:
 	## The name printed with each message
 	var clazz_name: String

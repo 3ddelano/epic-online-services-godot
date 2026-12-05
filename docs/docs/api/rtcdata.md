@@ -6,6 +6,8 @@ title: RTCData
 
 GDScript: `EOS.RTCData`. C#: `EOSG.RtcData`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HLobbies](../heos/hlobbies.md). Guide: [Lobbies](../topics/lobbies.md).
+
 ## Enums
 
 ### RTCDataStatus
@@ -121,11 +123,11 @@ Options: `UpdateReceivingOptions` ([EOS_RTCData_UpdateReceivingOptions](https://
 | `participant_id` | String |  |
 | `data_enabled` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 | `participant_id` | String |
@@ -149,11 +151,11 @@ Options: `UpdateSendingOptions` ([EOS_RTCData_UpdateSendingOptions](https://dev.
 | `room_name` | String |  |
 | `data_enabled` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 | `data_enabled` | bool |
@@ -162,7 +164,7 @@ Completes with:
 
 ### rtc_data_interface_data_received
 
-Signal on `IEOS`. C#: event `RtcData.RtcDataInterface.DataReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `RtcData.RtcDataInterface.DataReceived`.
 
 SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received)
 
@@ -175,7 +177,7 @@ SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/
 
 ### rtc_data_interface_participant_updated
 
-Signal on `IEOS`. C#: event `RtcData.RtcDataInterface.ParticipantUpdated`.
+Signal on [`IEOS`](./ieos.md). C#: event `RtcData.RtcDataInterface.ParticipantUpdated`.
 
 SDK: [EOS_RTCData_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated)
 

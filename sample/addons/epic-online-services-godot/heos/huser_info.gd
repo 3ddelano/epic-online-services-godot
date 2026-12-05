@@ -1,4 +1,4 @@
-## An Epic account's user info, returned by [code]HAuth.get_user_info_async[/code] and [code]HFriends[/code]
+## An Epic account's user info, returned by [method HAuth.get_user_info_async] and [method HFriends.get_friends_async].
 class_name HUserInfo
 extends RefCounted
 

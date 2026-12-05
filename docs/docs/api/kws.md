@@ -6,6 +6,8 @@ title: KWS
 
 GDScript: `EOS.KWS`. C#: `EOSG.Kws`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+Guide: [Other interfaces](../topics/low-level-features.md#other-interfaces).
+
 ## Enums
 
 ### KWSPermissionStatus
@@ -44,7 +46,7 @@ C#: `Kws.KwsInterface.CopyAllPermissions` returns `PermissionStatus[]`.
 
 SDK: [EOS_KWS_CopyPermissionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index)
 
-Calls `get_permissions_count`, then `copy_permission_by_index` for each index, and returns every item, each a Dictionary (EOS_KWS_PermissionStatus). An item the SDK fails to copy is left out with a warning.
+Calls `get_permissions_count`, then `copy_permission_by_index` for each index, and returns every item, each a [Dictionary (EOS_KWS_PermissionStatus)](#eos_kws_permissionstatus). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllPermissionsOptions` ([EOS_KWS_CopyPermissionByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options))
 
@@ -73,8 +75,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `permission` | Dictionary (EOS_KWS_PermissionStatus) |
+| `result_code` | [Result](./enums.md#result) |
+| `permission` | [Dictionary (EOS_KWS_PermissionStatus)](#eos_kws_permissionstatus) |
 
 ### create_user
 
@@ -94,11 +96,11 @@ Options: `CreateUserOptions` ([EOS_KWS_CreateUserOptions](https://dev.epicgames.
 | `date_of_birth` | String |  |
 | `parent_email` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `kws_user_id` | String |
 | `is_minor` | bool |
@@ -124,8 +126,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `permission` | KWSPermissionStatus |
+| `result_code` | [Result](./enums.md#result) |
+| `permission` | [KWSPermissionStatus](#kwspermissionstatus) |
 
 ### get_permissions_count
 
@@ -153,11 +155,11 @@ C#: `Kws.KwsInterface.QueryAgeGate` returns `Request<QueryAgeGateResult>`.
 
 SDK: [EOS_KWS_QueryAgeGate](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-age-gate)
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `country_code` | String |
 | `age_of_consent` | int |
 
@@ -177,11 +179,11 @@ Options: `QueryPermissionsOptions` ([EOS_KWS_QueryPermissionsOptions](https://de
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `kws_user_id` | String |
 | `date_of_birth` | String |
@@ -215,11 +217,11 @@ Options: `RequestPermissionsOptions` ([EOS_KWS_RequestPermissionsOptions](https:
 | `local_user_id` | String | defaults to the local user |
 | `permission_keys` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### update_parent_email
@@ -239,18 +241,18 @@ Options: `UpdateParentEmailOptions` ([EOS_KWS_UpdateParentEmailOptions](https://
 | `local_user_id` | String | defaults to the local user |
 | `parent_email` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ## Notifications
 
 ### kws_interface_permissions_update_received
 
-Signal on `IEOS`. C#: event `Kws.KwsInterface.PermissionsUpdateReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `Kws.KwsInterface.PermissionsUpdateReceived`.
 
 SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
 
@@ -263,3 +265,16 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 | `date_of_birth` | String |
 | `is_minor` | bool |
 | `parent_email` | String |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_KWS_PermissionStatus
+
+SDK: [EOS_KWS_PermissionStatus](https://dev.epicgames.com/docs/api-ref/structs/eos-kws-permission-status)
+
+| Key | Type |
+| --- | --- |
+| `name` | String |
+| `status` | [KWSPermissionStatus](#kwspermissionstatus) |

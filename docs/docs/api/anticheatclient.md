@@ -6,6 +6,8 @@ title: AntiCheatClient
 
 GDScript: `EOS.AntiCheatClient`. C#: `EOSG.AntiCheatClient`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+Guide: [Anti-cheat](../topics/low-level-features.md#anti-cheat).
+
 ## Enums
 
 ### AntiCheatClientViolationType
@@ -153,7 +155,7 @@ Options: `BeginSessionOptions` ([EOS_AntiCheatClient_BeginSessionOptions](https:
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `mode` | AntiCheatClientMode |  |
+| `mode` | [AntiCheatClientMode](./enums.md#anticheatclientmode) |  |
 
 ### end_session
 
@@ -179,7 +181,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `module_build_id` | int |
 
 ### get_persistent_setting
@@ -196,13 +198,13 @@ Options: `GetPersistentSettingOptions` ([EOS_AntiCheatClient_GetPersistentSettin
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `setting` | AntiCheatClientPersistentSetting |  |
+| `setting` | [AntiCheatClientPersistentSetting](#anticheatclientpersistentsetting) |  |
 
 Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `is_default_value` | bool |
 | `value_type` | int |
 | `value` | Variant |
@@ -227,7 +229,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `buffer_size_bytes` | int |
 
 ### get_system_config
@@ -244,7 +246,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `system_config` | AntiCheatCommonClientSystemConfig |
 
 ### get_system_requirement_status
@@ -261,14 +263,14 @@ Options: `GetSystemRequirementStatusOptions` ([EOS_AntiCheatClient_GetSystemRequ
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `client_system_config` | AntiCheatCommonClientSystemConfig |  |
+| `client_system_config` | [AntiCheatCommonClientSystemConfig](./enums.md#anticheatcommonclientsystemconfig) |  |
 
 Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `requirement_status` | AntiCheatClientSystemRequirementStatus |
+| `result_code` | [Result](./enums.md#result) |
+| `requirement_status` | [AntiCheatClientSystemRequirementStatus](#anticheatclientsystemrequirementstatus) |
 | `reason` | String |
 
 ### protect_message
@@ -292,7 +294,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `out_buffer` | PackedByteArray |
 | `out_bytes_written` | int |
 
@@ -344,8 +346,8 @@ Options: `RegisterPeerOptions` ([EOS_AntiCheatClient_RegisterPeerOptions](https:
 | Field | Type | Notes |
 | --- | --- | --- |
 | `peer_handle` | String |  |
-| `client_type` | AntiCheatCommonClientType |  |
-| `client_platform` | AntiCheatCommonClientPlatform |  |
+| `client_type` | [AntiCheatCommonClientType](./enums.md#anticheatcommonclienttype) |  |
+| `client_platform` | [AntiCheatCommonClientPlatform](./enums.md#anticheatcommonclientplatform) |  |
 | `authentication_timeout` | int | defaults to 60 |
 | `ip_address` | String | optional |
 | `peer_product_user_id` | String |  |
@@ -432,7 +434,7 @@ Options: `SetPersistentSettingOptions` ([EOS_AntiCheatClient_SetPersistentSettin
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `setting` | AntiCheatClientPersistentSetting |  |
+| `setting` | [AntiCheatClientPersistentSetting](#anticheatclientpersistentsetting) |  |
 | `value` | Variant |  |
 
 ### unprotect_message
@@ -456,7 +458,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `out_buffer` | PackedByteArray |
 | `out_bytes_written` | int |
 
@@ -480,7 +482,7 @@ Options: `UnregisterPeerOptions` ([EOS_AntiCheatClient_UnregisterPeerOptions](ht
 
 ### anticheat_client_interface_client_integrity_violated
 
-Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.ClientIntegrityViolated`.
+Signal on [`IEOS`](./ieos.md). C#: event `AntiCheatClient.AntiCheatClientInterface.ClientIntegrityViolated`.
 
 SDK: [EOS_AntiCheatClient_AddNotifyClientIntegrityViolated](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated)
 
@@ -493,7 +495,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### anticheat_client_interface_message_to_peer
 
-Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToPeer`.
+Signal on [`IEOS`](./ieos.md). C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToPeer`.
 
 SDK: [EOS_AntiCheatClient_AddNotifyMessageToPeer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer)
 
@@ -506,7 +508,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### anticheat_client_interface_message_to_server
 
-Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToServer`.
+Signal on [`IEOS`](./ieos.md). C#: event `AntiCheatClient.AntiCheatClientInterface.MessageToServer`.
 
 SDK: [EOS_AntiCheatClient_AddNotifyMessageToServer](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server)
 
@@ -518,7 +520,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### anticheat_client_interface_peer_action_required
 
-Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.PeerActionRequired`.
+Signal on [`IEOS`](./ieos.md). C#: event `AntiCheatClient.AntiCheatClientInterface.PeerActionRequired`.
 
 SDK: [EOS_AntiCheatClient_AddNotifyPeerActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required)
 
@@ -533,7 +535,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### anticheat_client_interface_peer_auth_status_changed
 
-Signal on `IEOS`. C#: event `AntiCheatClient.AntiCheatClientInterface.PeerAuthStatusChanged`.
+Signal on [`IEOS`](./ieos.md). C#: event `AntiCheatClient.AntiCheatClientInterface.PeerAuthStatusChanged`.
 
 SDK: [EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed)
 

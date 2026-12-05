@@ -6,6 +6,8 @@ title: RTC
 
 GDScript: `EOS.RTC`. C#: `EOSG.Rtc`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HLobbies](../heos/hlobbies.md). Guide: [Lobbies](../topics/lobbies.md).
+
 ## Enums
 
 ### RTCParticipantStatus
@@ -125,11 +127,11 @@ Options: `BlockParticipantOptions` ([EOS_RTC_BlockParticipantOptions](https://de
 | `participant_id` | String |  |
 | `blocked` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 | `participant_id` | String |
@@ -158,14 +160,14 @@ Options: `JoinRoomOptions` ([EOS_RTC_JoinRoomOptions](https://dev.epicgames.com/
 | `manual_audio_input_enabled` | bool |  |
 | `manual_audio_output_enabled` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
-| `room_options` | Array |
+| `room_options` | Array of Dictionary with `key` (String), `value` (String) |
 
 ### leave_room
 
@@ -184,11 +186,11 @@ Options: `LeaveRoomOptions` ([EOS_RTC_LeaveRoomOptions](https://dev.epicgames.co
 | `local_user_id` | String | defaults to the local user |
 | `room_name` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 
@@ -272,19 +274,19 @@ Options: `SetSettingOptions` ([EOS_RTC_SetSettingOptions](https://dev.epicgames.
 
 ### rtc_interface_disconnected
 
-Signal on `IEOS`. C#: event `Rtc.RtcInterface.Disconnected`.
+Signal on [`IEOS`](./ieos.md). C#: event `Rtc.RtcInterface.Disconnected`.
 
 SDK: [EOS_RTC_AddNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected)
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 
 ### rtc_interface_participant_status_changed
 
-Signal on `IEOS`. C#: event `Rtc.RtcInterface.ParticipantStatusChanged`.
+Signal on [`IEOS`](./ieos.md). C#: event `Rtc.RtcInterface.ParticipantStatusChanged`.
 
 SDK: [EOS_RTC_AddNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed)
 
@@ -295,11 +297,11 @@ SDK: [EOS_RTC_AddNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/
 | `participant_id` | String |
 | `participant_status` | int |
 | `participant_in_blocklist` | bool |
-| `participant_metadata` | Array |
+| `participant_metadata` | Array of Dictionary with `key` (String), `value` (String) |
 
 ### rtc_interface_room_before_join
 
-Signal on `IEOS`. C#: event `Rtc.RtcInterface.RoomBeforeJoin`.
+Signal on [`IEOS`](./ieos.md). C#: event `Rtc.RtcInterface.RoomBeforeJoin`.
 
 SDK: [EOS_RTC_AddNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join)
 
@@ -310,7 +312,7 @@ SDK: [EOS_RTC_AddNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/fu
 
 ### rtc_interface_room_statistics_updated
 
-Signal on `IEOS`. C#: event `Rtc.RtcInterface.RoomStatisticsUpdated`.
+Signal on [`IEOS`](./ieos.md). C#: event `Rtc.RtcInterface.RoomStatisticsUpdated`.
 
 SDK: [EOS_RTC_AddNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated)
 

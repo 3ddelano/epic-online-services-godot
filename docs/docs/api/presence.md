@@ -6,6 +6,8 @@ title: Presence
 
 GDScript: `EOS.Presence`. C#: `EOSG.Presence`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HFriends](../heos/hfriends.md), [HPresence](../heos/hpresence.md). Guide: [Friends](../topics/friends.md), [Presence](../topics/presence.md).
+
 ## Enums
 
 ### PresenceModificationTemplateType
@@ -80,8 +82,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `presence` | Dictionary (EOS_Presence_Info) |
+| `result_code` | [Result](./enums.md#result) |
+| `presence` | [Dictionary (EOS_Presence_Info)](#eos_presence_info) |
 
 ### create_presence_modification
 
@@ -103,8 +105,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `presence_modification` | EOSGPresenceModification |
+| `result_code` | [Result](./enums.md#result) |
+| `presence_modification` | [EOSGPresenceModification](#eosgpresencemodification) |
 
 ### get_join_info
 
@@ -127,7 +129,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `join_info` | String |
 
 ### has_explicit_presence
@@ -180,11 +182,11 @@ Options: `QueryPresenceOptions` ([EOS_Presence_QueryPresenceOptions](https://dev
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String | defaults to the local user |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -223,21 +225,21 @@ Options: `SetPresenceOptions` ([EOS_Presence_SetPresenceOptions](https://dev.epi
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `presence_modification` | EOSGPresenceModification |  |
+| `presence_modification` | [EOSGPresenceModification](#eosgpresencemodification) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `rich_presence_result_code` | Result |
+| `rich_presence_result_code` | [Result](./enums.md#result) |
 
 ## Notifications
 
 ### presence_interface_join_game_accepted
 
-Signal on `IEOS`. C#: event `Presence.PresenceInterface.JoinGameAccepted`.
+Signal on [`IEOS`](./ieos.md). C#: event `Presence.PresenceInterface.JoinGameAccepted`.
 
 SDK: [EOS_Presence_AddNotifyJoinGameAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted)
 
@@ -252,7 +254,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### presence_interface_on_presence_changed
 
-Signal on `IEOS`. C#: event `Presence.PresenceInterface.OnPresenceChanged`.
+Signal on [`IEOS`](./ieos.md). C#: event `Presence.PresenceInterface.OnPresenceChanged`.
 
 SDK: [EOS_Presence_AddNotifyOnPresenceChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed)
 
@@ -297,7 +299,7 @@ Options: `PresenceModificationSetDataOptions` ([EOS_PresenceModification_SetData
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `records` | Dictionary |  |
+| `records` | Dictionary (String keys and values) |  |
 
 ### EOSGPresenceModification.set_join_info
 
@@ -345,7 +347,7 @@ Options: `PresenceModificationSetStatusOptions` ([EOS_PresenceModification_SetSt
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `status` | Status |  |
+| `status` | [Status](#status) |  |
 
 ### EOSGPresenceModification.set_template_data
 
@@ -363,7 +365,7 @@ Options: `PresenceModificationSetTemplateDataOptions` ([EOS_PresenceModification
 | --- | --- | --- |
 | `key` | String |  |
 | `value` | Variant | matching `value_type` |
-| `value_type` | PresenceModificationTemplateType |  |
+| `value_type` | [PresenceModificationTemplateType](#presencemodificationtemplatetype) |  |
 
 ### EOSGPresenceModification.set_template_id
 
@@ -380,3 +382,23 @@ Options: `PresenceModificationSetTemplateIdOptions` ([EOS_PresenceModification_S
 | Field | Type | Notes |
 | --- | --- | --- |
 | `template_id` | String |  |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_Presence_Info
+
+SDK: [EOS_Presence_Info](https://dev.epicgames.com/docs/api-ref/structs/eos-presence-info)
+
+| Key | Type |
+| --- | --- |
+| `status` | [Status](#status) |
+| `user_id` | String |
+| `product_id` | String |
+| `product_version` | String |
+| `platform` | String |
+| `rich_text` | String |
+| `product_name` | String |
+| `integrated_platform` | String |
+| `records` | Array of Dictionary with `key` (String), `value` (String) |

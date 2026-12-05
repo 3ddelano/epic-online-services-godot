@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// A file in Player Data Storage or Title Storage, returned by <c>HStorage</c>
+/// A file in Player Data Storage or Title Storage, returned by <see cref="HStorage.GetFileAsync"/>, <see cref="HStorage.ListAsync"/> and <see cref="HStorage.ListTitleFilesAsync"/>.
 /// </summary>
 public sealed partial class HStorageFile : HObject
 {

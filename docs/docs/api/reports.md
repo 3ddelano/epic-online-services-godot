@@ -6,6 +6,8 @@ title: Reports
 
 GDScript: `EOS.Reports`. C#: `EOSG.Reports`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+Guide: [Reports and sanctions](../topics/low-level-features.md#reports-and-sanctions).
+
 ## Enums
 
 ### PlayerReportsCategory
@@ -41,12 +43,12 @@ Options: `SendPlayerBehaviorReportOptions` ([EOS_Reports_SendPlayerBehaviorRepor
 | --- | --- | --- |
 | `reporter_user_id` | String | defaults to the local user |
 | `reported_user_id` | String |  |
-| `category` | PlayerReportsCategory |  |
+| `category` | [PlayerReportsCategory](#playerreportscategory) |  |
 | `message` | String | optional |
 | `context` | String | optional |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |

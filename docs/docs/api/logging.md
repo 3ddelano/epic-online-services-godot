@@ -6,6 +6,8 @@ title: Logging
 
 GDScript: `EOS.Logging`. C#: `EOSG.Logging`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HPlatform](../heos/hplatform.md). Classes: [EOS](./eos.md), [EOSGRuntime](./eosgruntime.md), [IEOS](./ieos.md), [EOSGRequest](./eosgrequest.md). Guide: [Initialization](../topics/initialization.md), [Logging](../topics/logging.md), [Error handling](../topics/error-handling.md).
+
 ## Enums
 
 ### LogCategory
@@ -74,3 +76,11 @@ EOS.Logging.LoggingInterface.set_log_level(log_category: LogCategory, log_level:
 C#: `Logging.LoggingInterface.SetLogLevel` returns `Result`.
 
 SDK: [EOS_Logging_SetLogLevel](https://dev.epicgames.com/docs/api-ref/functions/eos-logging-set-log-level)
+
+## Hand-written SDK calls
+
+These SDK functions have no generated binding; the plugin's own code calls them.
+
+| SDK function | Where |
+| --- | --- |
+| [EOS_Logging_SetCallback](https://dev.epicgames.com/docs/api-ref/functions/eos-logging-set-callback) | Set by [`EOS.Platform.PlatformInterface.initialize()`](./platform.md#initialize). Each line the SDK logs is emitted as [`IEOS.logging_interface_log_message`](./ieos.md#logging_interface_log_message). |

@@ -1,11 +1,13 @@
 name = "Logging"
 header = "eos_logging.h"
-manual = ["SetCallback"]
 
 enums = [
   { type = "EOS_ELogCategory", join = true, rename = { EOS_LC_ALL_CATEGORIES = "AllCategories" } },
   "EOS_ELogLevel",
 ]
+
+[manual]
+SetCallback = "Set by [method EOS.Platform.PlatformInterface.initialize]. Each line the SDK logs is emitted as [signal IEOS.logging_interface_log_message]."
 
 [functions]
 SetLogLevel = {}

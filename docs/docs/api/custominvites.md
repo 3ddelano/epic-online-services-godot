@@ -6,6 +6,8 @@ title: CustomInvites
 
 GDScript: `EOS.CustomInvites`. C#: `EOSG.CustomInvites`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+Guide: [Custom invites](../topics/low-level-features.md#custom-invites).
+
 ## Enums
 
 ### RequestToJoinResponse
@@ -36,11 +38,11 @@ Options: `AcceptRequestToJoinOptions` ([EOS_CustomInvites_AcceptRequestToJoinOpt
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -183,7 +185,7 @@ Options: `FinalizeInviteOptions` ([EOS_CustomInvites_FinalizeInviteOptions](http
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 | `custom_invite_id` | String |  |
-| `processing_result` | Result |  |
+| `processing_result` | [Result](./enums.md#result) |  |
 
 ### reject_request_to_join
 
@@ -202,11 +204,11 @@ Options: `RejectRequestToJoinOptions` ([EOS_CustomInvites_RejectRequestToJoinOpt
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -307,13 +309,13 @@ Options: `SendCustomInviteOptions` ([EOS_CustomInvites_SendCustomInviteOptions](
 | `local_user_id` | String | defaults to the local user |
 | `target_user_ids` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `target_user_ids` | Array |
+| `target_user_ids` | Array of String |
 
 ### send_request_to_join
 
@@ -332,11 +334,11 @@ Options: `SendRequestToJoinOptions` ([EOS_CustomInvites_SendRequestToJoinOptions
 | `local_user_id` | String | defaults to the local user |
 | `target_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `target_user_id` | String |
 
@@ -361,7 +363,7 @@ Options: `SetCustomInviteOptions` ([EOS_CustomInvites_SetCustomInviteOptions](ht
 
 ### custom_invites_interface_custom_invite_accepted
 
-Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteAccepted`.
+Signal on [`IEOS`](./ieos.md). C#: event `CustomInvites.CustomInvitesInterface.CustomInviteAccepted`.
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted)
 
@@ -376,7 +378,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### custom_invites_interface_custom_invite_received
 
-Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `CustomInvites.CustomInvitesInterface.CustomInviteReceived`.
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received)
 
@@ -391,7 +393,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### custom_invites_interface_custom_invite_rejected
 
-Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteRejected`.
+Signal on [`IEOS`](./ieos.md). C#: event `CustomInvites.CustomInvitesInterface.CustomInviteRejected`.
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected)
 
@@ -406,7 +408,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### custom_invites_interface_request_to_join_accepted
 
-Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinAccepted`.
+Signal on [`IEOS`](./ieos.md). C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinAccepted`.
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted)
 
@@ -419,7 +421,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### custom_invites_interface_request_to_join_received
 
-Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinReceived`.
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received)
 
@@ -432,7 +434,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### custom_invites_interface_request_to_join_rejected
 
-Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinRejected`.
+Signal on [`IEOS`](./ieos.md). C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinRejected`.
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected)
 
@@ -445,7 +447,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### custom_invites_interface_request_to_join_response_received
 
-Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinResponseReceived`.
+Signal on [`IEOS`](./ieos.md). C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinResponseReceived`.
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received)
 
@@ -459,7 +461,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### custom_invites_interface_send_custom_native_invite_requested
 
-Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.SendCustomNativeInviteRequested`.
+Signal on [`IEOS`](./ieos.md). C#: event `CustomInvites.CustomInvitesInterface.SendCustomNativeInviteRequested`.
 
 SDK: [EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested)
 

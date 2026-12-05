@@ -6,6 +6,8 @@ title: Ecom
 
 GDScript: `EOS.Ecom`. C#: `EOSG.Ecom`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HEcom](../heos/hecom.md). Guide: [Store and ownership](../topics/store.md).
+
 ## Enums
 
 ### CheckoutOrientation
@@ -65,14 +67,14 @@ Options: `CheckoutOptions` ([EOS_Ecom_CheckoutOptions](https://dev.epicgames.com
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `override_catalog_namespace` | String | optional |
-| `preferred_orientation` | CheckoutOrientation |  |
-| `entries` | Array |  |
+| `preferred_orientation` | [CheckoutOrientation](#checkoutorientation) |  |
+| `entries` | [Array of Dictionary (EOS_Ecom_CheckoutEntry)](#eos_ecom_checkoutentry) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `transaction_id` | String |
 | `ctc_token` | String |
@@ -89,7 +91,7 @@ C#: `Ecom.EcomInterface.CopyAllEntitlements` returns `Entitlement[]`.
 
 SDK: [EOS_Ecom_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index)
 
-Calls `get_entitlements_count`, then `copy_entitlement_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_Entitlement). An item the SDK fails to copy is left out with a warning.
+Calls `get_entitlements_count`, then `copy_entitlement_by_index` for each index, and returns every item, each a [Dictionary (EOS_Ecom_Entitlement)](#eos_ecom_entitlement). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllEntitlementsOptions` ([EOS_Ecom_CopyEntitlementByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options))
 
@@ -107,7 +109,7 @@ C#: `Ecom.EcomInterface.CopyAllItemImageInfo` returns `KeyImageInfo[]`.
 
 SDK: [EOS_Ecom_CopyItemImageInfoByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index)
 
-Calls `get_item_image_info_count`, then `copy_item_image_info_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_KeyImageInfo). An item the SDK fails to copy is left out with a warning.
+Calls `get_item_image_info_count`, then `copy_item_image_info_by_index` for each index, and returns every item, each a [Dictionary (EOS_Ecom_KeyImageInfo)](#eos_ecom_keyimageinfo). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllItemImageInfoOptions` ([EOS_Ecom_CopyItemImageInfoByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options))
 
@@ -126,7 +128,7 @@ C#: `Ecom.EcomInterface.CopyAllItemReleases` returns `CatalogRelease[]`.
 
 SDK: [EOS_Ecom_CopyItemReleaseByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index)
 
-Calls `get_item_release_count`, then `copy_item_release_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_CatalogRelease). An item the SDK fails to copy is left out with a warning.
+Calls `get_item_release_count`, then `copy_item_release_by_index` for each index, and returns every item, each a [Dictionary (EOS_Ecom_CatalogRelease)](#eos_ecom_catalogrelease). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllItemReleasesOptions` ([EOS_Ecom_CopyItemReleaseByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options))
 
@@ -152,7 +154,7 @@ Options: `CopyAllLastRedeemEntitlementsResultsOptions` ([EOS_Ecom_CopyLastRedeem
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `result_type` | RedeemEntitlementsResultListType |  |
+| `result_type` | [RedeemEntitlementsResultListType](#redeementitlementsresultlisttype) |  |
 
 ### copy_all_last_redeemed_entitlements
 
@@ -182,7 +184,7 @@ C#: `Ecom.EcomInterface.CopyAllOfferImageInfo` returns `KeyImageInfo[]`.
 
 SDK: [EOS_Ecom_CopyOfferImageInfoByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index)
 
-Calls `get_offer_image_info_count`, then `copy_offer_image_info_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_KeyImageInfo). An item the SDK fails to copy is left out with a warning.
+Calls `get_offer_image_info_count`, then `copy_offer_image_info_by_index` for each index, and returns every item, each a [Dictionary (EOS_Ecom_KeyImageInfo)](#eos_ecom_keyimageinfo). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllOfferImageInfoOptions` ([EOS_Ecom_CopyOfferImageInfoByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options))
 
@@ -201,7 +203,7 @@ C#: `Ecom.EcomInterface.CopyAllOfferItems` returns `CatalogItem[]`.
 
 SDK: [EOS_Ecom_CopyOfferItemByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index)
 
-Calls `get_offer_item_count`, then `copy_offer_item_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_CatalogItem). An item the SDK fails to copy is left out with a warning.
+Calls `get_offer_item_count`, then `copy_offer_item_by_index` for each index, and returns every item, each a [Dictionary (EOS_Ecom_CatalogItem)](#eos_ecom_catalogitem). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllOfferItemsOptions` ([EOS_Ecom_CopyOfferItemByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options))
 
@@ -220,7 +222,7 @@ C#: `Ecom.EcomInterface.CopyAllOffers` returns `CatalogOffer[]`.
 
 SDK: [EOS_Ecom_CopyOfferByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index)
 
-Calls `get_offer_count`, then `copy_offer_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_CatalogOffer). An item the SDK fails to copy is left out with a warning.
+Calls `get_offer_count`, then `copy_offer_by_index` for each index, and returns every item, each a [Dictionary (EOS_Ecom_CatalogOffer)](#eos_ecom_catalogoffer). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllOffersOptions` ([EOS_Ecom_CopyOfferByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options))
 
@@ -238,7 +240,7 @@ C#: `Ecom.EcomInterface.CopyAllTransactions` returns `Transaction[]`.
 
 SDK: [EOS_Ecom_CopyTransactionByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index)
 
-Calls `get_transaction_count`, then `copy_transaction_by_index` for each index, and returns every item, each a EOSGTransaction. An item the SDK fails to copy is left out with a warning.
+Calls `get_transaction_count`, then `copy_transaction_by_index` for each index, and returns every item, each a [EOSGTransaction](#eosgtransaction). An item the SDK fails to copy is left out with a warning.
 
 Options: `CopyAllTransactionsOptions` ([EOS_Ecom_CopyTransactionByIndexOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options))
 
@@ -267,8 +269,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `entitlement` | Dictionary (EOS_Ecom_Entitlement) |
+| `result_code` | [Result](./enums.md#result) |
+| `entitlement` | [Dictionary (EOS_Ecom_Entitlement)](#eos_ecom_entitlement) |
 
 ### copy_entitlement_by_index
 
@@ -291,8 +293,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `entitlement` | Dictionary (EOS_Ecom_Entitlement) |
+| `result_code` | [Result](./enums.md#result) |
+| `entitlement` | [Dictionary (EOS_Ecom_Entitlement)](#eos_ecom_entitlement) |
 
 ### copy_entitlement_by_name_and_index
 
@@ -316,8 +318,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `entitlement` | Dictionary (EOS_Ecom_Entitlement) |
+| `result_code` | [Result](./enums.md#result) |
+| `entitlement` | [Dictionary (EOS_Ecom_Entitlement)](#eos_ecom_entitlement) |
 
 ### copy_item_by_id
 
@@ -340,8 +342,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `item` | Dictionary (EOS_Ecom_CatalogItem) |
+| `result_code` | [Result](./enums.md#result) |
+| `item` | [Dictionary (EOS_Ecom_CatalogItem)](#eos_ecom_catalogitem) |
 
 ### copy_item_image_info_by_index
 
@@ -365,8 +367,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `image_info` | Dictionary (EOS_Ecom_KeyImageInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `image_info` | [Dictionary (EOS_Ecom_KeyImageInfo)](#eos_ecom_keyimageinfo) |
 
 ### copy_item_release_by_index
 
@@ -390,8 +392,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `release` | Dictionary (EOS_Ecom_CatalogRelease) |
+| `result_code` | [Result](./enums.md#result) |
+| `release` | [Dictionary (EOS_Ecom_CatalogRelease)](#eos_ecom_catalogrelease) |
 
 ### copy_last_redeem_entitlements_result_by_index
 
@@ -409,13 +411,13 @@ Options: `CopyLastRedeemEntitlementsResultByIndexOptions` ([EOS_Ecom_CopyLastRed
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `entitlement_index` | int |  |
-| `result_type` | RedeemEntitlementsResultListType |  |
+| `result_type` | [RedeemEntitlementsResultListType](#redeementitlementsresultlisttype) |  |
 
 Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `entitlement_id` | String |
 
 ### copy_last_redeemed_entitlement_by_index
@@ -439,7 +441,7 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `redeemed_entitlement_id` | String |
 
 ### copy_offer_by_id
@@ -463,8 +465,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `offer` | Dictionary (EOS_Ecom_CatalogOffer) |
+| `result_code` | [Result](./enums.md#result) |
+| `offer` | [Dictionary (EOS_Ecom_CatalogOffer)](#eos_ecom_catalogoffer) |
 
 ### copy_offer_by_index
 
@@ -487,8 +489,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `offer` | Dictionary (EOS_Ecom_CatalogOffer) |
+| `result_code` | [Result](./enums.md#result) |
+| `offer` | [Dictionary (EOS_Ecom_CatalogOffer)](#eos_ecom_catalogoffer) |
 
 ### copy_offer_image_info_by_index
 
@@ -512,8 +514,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `image_info` | Dictionary (EOS_Ecom_KeyImageInfo) |
+| `result_code` | [Result](./enums.md#result) |
+| `image_info` | [Dictionary (EOS_Ecom_KeyImageInfo)](#eos_ecom_keyimageinfo) |
 
 ### copy_offer_item_by_index
 
@@ -537,8 +539,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `item` | Dictionary (EOS_Ecom_CatalogItem) |
+| `result_code` | [Result](./enums.md#result) |
+| `item` | [Dictionary (EOS_Ecom_CatalogItem)](#eos_ecom_catalogitem) |
 
 ### copy_transaction_by_id
 
@@ -561,8 +563,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `transaction` | EOSGTransaction |
+| `result_code` | [Result](./enums.md#result) |
+| `transaction` | [EOSGTransaction](#eosgtransaction) |
 
 ### copy_transaction_by_index
 
@@ -585,8 +587,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `transaction` | EOSGTransaction |
+| `result_code` | [Result](./enums.md#result) |
+| `transaction` | [EOSGTransaction](#eosgtransaction) |
 
 ### get_entitlements_by_name_count
 
@@ -670,7 +672,7 @@ Options: `GetLastRedeemEntitlementsResultCountOptions` ([EOS_Ecom_GetLastRedeemE
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `result_type` | RedeemEntitlementsResultListType |  |
+| `result_type` | [RedeemEntitlementsResultListType](#redeementitlementsresultlisttype) |  |
 
 ### get_last_redeemed_entitlements_count
 
@@ -771,11 +773,11 @@ Options: `QueryEntitlementTokenOptions` ([EOS_Ecom_QueryEntitlementTokenOptions]
 | `local_user_id` | String | defaults to the local user |
 | `entitlement_names` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `entitlement_token` | String |
 
@@ -798,11 +800,11 @@ Options: `QueryEntitlementsOptions` ([EOS_Ecom_QueryEntitlementsOptions](https:/
 | `override_catalog_namespace` | String | optional |
 | `entitlement_names` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### query_offers
@@ -822,11 +824,11 @@ Options: `QueryOffersOptions` ([EOS_Ecom_QueryOffersOptions](https://dev.epicgam
 | `local_user_id` | String | defaults to the local user |
 | `override_catalog_namespace` | String | optional |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 
 ### query_ownership
@@ -847,13 +849,13 @@ Options: `QueryOwnershipOptions` ([EOS_Ecom_QueryOwnershipOptions](https://dev.e
 | `catalog_namespace` | String | optional |
 | `catalog_item_ids` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `item_ownership` | Array |
+| `item_ownership` | Array of Dictionary with `id` (String), `ownership_status` ([OwnershipStatus](#ownershipstatus)) |
 
 ### query_ownership_by_sandbox_ids
 
@@ -872,13 +874,13 @@ Options: `QueryOwnershipBySandboxIdsOptions` ([EOS_Ecom_QueryOwnershipBySandboxI
 | `local_user_id` | String | defaults to the local user |
 | `sandbox_ids` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
-| `sandbox_id_item_ownerships` | Array |
+| `sandbox_id_item_ownerships` | Array of Dictionary with `sandbox_id` (String), `owned_catalog_item_ids` (Array of String) |
 
 ### query_ownership_token
 
@@ -898,11 +900,11 @@ Options: `QueryOwnershipTokenOptions` ([EOS_Ecom_QueryOwnershipTokenOptions](htt
 | `catalog_namespace` | String | optional |
 | `catalog_item_ids` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `ownership_token` | String |
 
@@ -923,11 +925,11 @@ Options: `RedeemEntitlementsOptions` ([EOS_Ecom_RedeemEntitlementsOptions](https
 | `local_user_id` | String | defaults to the local user |
 | `entitlement_ids` | PackedStringArray |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `redeemed_entitlement_ids_count` | int |
 | `previously_redeemed_entitlement_ids_count` | int |
@@ -947,7 +949,7 @@ C#: `Transaction.CopyAllEntitlements` returns `Entitlement[]`.
 
 SDK: [EOS_Ecom_Transaction_CopyEntitlementByIndex](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-copy-entitlement-by-index)
 
-Calls `EOSGTransaction.get_entitlements_count`, then `EOSGTransaction.copy_entitlement_by_index` for each index, and returns every item, each a Dictionary (EOS_Ecom_Entitlement). An item the SDK fails to copy is left out with a warning.
+Calls `EOSGTransaction.get_entitlements_count`, then `EOSGTransaction.copy_entitlement_by_index` for each index, and returns every item, each a [Dictionary (EOS_Ecom_Entitlement)](#eos_ecom_entitlement). An item the SDK fails to copy is left out with a warning.
 
 ### EOSGTransaction.copy_entitlement_by_index
 
@@ -969,8 +971,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `entitlement` | Dictionary (EOS_Ecom_Entitlement) |
+| `result_code` | [Result](./enums.md#result) |
+| `entitlement` | [Dictionary (EOS_Ecom_Entitlement)](#eos_ecom_entitlement) |
 
 ### EOSGTransaction.get_entitlements_count
 
@@ -991,3 +993,90 @@ get_transaction_id() -> String
 C#: `Transaction.GetTransactionId` returns `string`.
 
 SDK: [EOS_Ecom_Transaction_GetTransactionId](https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-transaction-id)
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_Ecom_CatalogItem
+
+SDK: [EOS_Ecom_CatalogItem](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-catalog-item)
+
+| Key | Type |
+| --- | --- |
+| `catalog_namespace` | String |
+| `id` | String |
+| `entitlement_name` | String |
+| `title_text` | String |
+| `description_text` | String |
+| `long_description_text` | String |
+| `technical_details_text` | String |
+| `developer_text` | String |
+| `item_type` | [EcomItemType](#ecomitemtype) |
+| `entitlement_end_timestamp` | int |
+
+### EOS_Ecom_CatalogOffer
+
+SDK: [EOS_Ecom_CatalogOffer](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-catalog-offer)
+
+| Key | Type |
+| --- | --- |
+| `server_index` | int |
+| `catalog_namespace` | String |
+| `id` | String |
+| `title_text` | String |
+| `description_text` | String |
+| `long_description_text` | String |
+| `currency_code` | String |
+| `price_result` | Result |
+| `discount_percentage` | int |
+| `expiration_timestamp` | int |
+| `purchase_limit` | int |
+| `available_for_purchase` | bool |
+| `original_price64` | int |
+| `current_price64` | int |
+| `decimal_point` | int |
+| `release_date_timestamp` | int |
+| `effective_date_timestamp` | int |
+
+### EOS_Ecom_CatalogRelease
+
+SDK: [EOS_Ecom_CatalogRelease](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-catalog-release)
+
+| Key | Type |
+| --- | --- |
+| `release_note` | String |
+| `compatible_app_ids` | Array of String |
+| `compatible_platforms` | Array of String |
+
+### EOS_Ecom_CheckoutEntry
+
+SDK: [EOS_Ecom_CheckoutEntry](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-checkout-entry)
+
+| Key | Type |
+| --- | --- |
+| `offer_id` | String |
+
+### EOS_Ecom_Entitlement
+
+SDK: [EOS_Ecom_Entitlement](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-entitlement)
+
+| Key | Type |
+| --- | --- |
+| `entitlement_name` | String |
+| `entitlement_id` | String |
+| `catalog_item_id` | String |
+| `server_index` | int |
+| `redeemed` | bool |
+| `end_timestamp` | int |
+
+### EOS_Ecom_KeyImageInfo
+
+SDK: [EOS_Ecom_KeyImageInfo](https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-key-image-info)
+
+| Key | Type |
+| --- | --- |
+| `type` | String |
+| `url` | String |
+| `width` | int |
+| `height` | int |

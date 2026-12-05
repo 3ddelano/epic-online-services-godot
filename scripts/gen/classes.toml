@@ -1,0 +1,134 @@
+[IEOS]
+source = "src/ieos.h"
+description = """
+The engine singleton that holds the EOS platform and that [code]eos.gd[/code] calls.
+
+Each [code]EOS.<Interface>.<Interface>Interface.<function>()[/code] binding calls the [code]IEOS[/code] method named [code]<interface>_interface_<function>[/code]. Call the bindings under [code]EOS.*[/code] or the [code]H*[/code] autoloads instead of these methods: they take typed Options and fill in defaults.
+
+SDK notifications arrive as signals on [code]IEOS[/code], named [code]<interface>_interface_<notification>[/code], like [code]lobby_interface_lobby_update_received[/code]. Each interface page lists its signals under Notifications. This page lists the members that are not generated from an interface."""
+
+[IEOS.members]
+tick = "Ticks the EOS platform: runs the SDK's work and calls the callbacks of finished requests and notifications. The [EOSGRuntime] autoload calls it every frame; call it yourself only without that autoload, such as in a [code]--script[/code] run."
+is_operation_complete = "Whether [param result_code] ends an operation, the SDK's [code]EOS_EResult_IsOperationComplete[/code]. [method EOS.is_operation_complete] calls it."
+platform_interface_create = "Creates the platform. Called by [method EOS.Platform.PlatformInterface.create]."
+platform_interface_initialize = "Initializes the SDK. Called by [method EOS.Platform.PlatformInterface.initialize]."
+platform_interface_release = "Releases the platform. Called by [method EOS.Platform.PlatformInterface.release]."
+platform_interface_shutdown = "Shuts the SDK down. Called by [method EOS.Platform.PlatformInterface.shutdown]."
+platform_interface_get_notification_ids = "Called by [method EOS.Platform.PlatformInterface.get_notification_ids]."
+platform_interface_get_interface_availability = "Called by [method EOS.Platform.PlatformInterface.get_interface_availability]."
+logging_interface_log_message = "Emitted for each line the SDK logs, from [method EOS.Platform.PlatformInterface.initialize] on. [param log_message] has [code]category[/code] (String), [code]message[/code] (String) and [code]level[/code] ([enum EOS.Logging.LogLevel]). [HPlatform] forwards it as [signal HPlatform.log_msg]; set the level with [method EOS.Logging.LoggingInterface.set_log_level]."
+
+[EOSGRequest]
+source = "src/eosg_request.h"
+csharp = "EOSG.Request<T>"
+description = """
+An EOS call that completes later, returned by each async binding such as [method EOS.Lobby.LobbyInterface.create_lobby].
+
+Await [signal completed] to get the result Dictionary, whose keys each binding lists. The request keeps itself alive until it completes, so you don't need to hold a reference to it. A request that fails before it reaches the SDK, such as one made without a platform, completes right after the call returns, with its [code]result_code[/code] set. To await a request that may already be done, use [method EOS.wait].
+[codeblock]
+var request: EOSGRequest = EOS.Lobby.LobbyInterface.destroy_lobby(options)
+var result: Dictionary = await request.completed
+if not EOS.is_success(result):
+\tprint("Failed: ", EOS.result_str(result))
+[/codeblock]"""
+
+[EOSGRequest.members]
+is_done = "Whether [signal completed] was emitted. Stays [code]false[/code] while the SDK reports progress with [signal progressed]."
+get_result = "The Dictionary [signal completed] was emitted with, or an empty Dictionary while the request is not done."
+completed = "Emitted once, when the SDK finished the call, with the result Dictionary. [param result] always has a [code]result_code[/code] ([enum EOS.Result])."
+progressed = "Emitted when the SDK calls back with a result that doesn't end the operation, such as [constant EOS.Result.OperationWillRetry]. The request keeps waiting for [signal completed]."
+
+[EOSGFileTransferRequest]
+source = "src/eosg_file_transfer_request.h"
+csharp = "EOSG.FileTransferRequest<T>"
+merge = ["EOSGPlayerDataStorageFileTransferRequest", "EOSGTitleStorageFileTransferRequest"]
+description = """
+A file read or write in progress, an [EOSGRequest] with the progress of the transfer.
+
+[method EOS.PlayerDataStorage.PlayerDataStorageInterface.read_file] and [method EOS.PlayerDataStorage.PlayerDataStorageInterface.write_file] return it as an [code]EOSGPlayerDataStorageFileTransferRequest[/code], and [method EOS.TitleStorage.TitleStorageInterface.read_file] as an [code]EOSGTitleStorageFileTransferRequest[/code]. Both have the members on this page. Await [signal EOSGRequest.completed] for the result; each binding lists the keys of its signals. [HStorage] does all of this for you."""
+
+[EOSGFileTransferRequest.members]
+cancel_request = "Cancels the transfer and returns an [enum EOS.Result]. The request then completes with [constant EOS.Result.Canceled]."
+get_file_request_state = "The transfer's state as an [enum EOS.Result]: [constant EOS.Result.RequestInProgress] while it runs, then how it ended."
+get_filename = "Returns a Dictionary with [code]result_code[/code] ([enum EOS.Result]) and [code]filename[/code] (String), the name of the file being transferred."
+read_file_data = "Emitted for each chunk of a file being read. [param data] holds the chunk in [code]data_chunk[/code] (PackedByteArray) and [code]is_last_chunk[/code] (bool)."
+write_file_data = "Emitted each time the SDK takes the next chunk of a file being written. The data itself comes from the write call's Options."
+file_transfer_progress = "Emitted as the transfer goes on. [param data] has [code]bytes_transferred[/code] and [code]total_file_size_bytes[/code]."
+
+[EOSGContinuanceToken]
+source = "src/eosg_continuance_token.h"
+csharp = "EOSG.ContinuanceToken"
+description = """
+A token that finishes a login whose external credentials have no account yet.
+
+[method EOS.Connect.ConnectInterface.login] completes with [constant EOS.Result.InvalidUser] and a [code]continuance_token[/code] when the credentials have no product user. Pass the token as [code]continuance_token[/code] to [method EOS.Connect.ConnectInterface.create_user] or [method EOS.Connect.ConnectInterface.link_account]. In the same way, [method EOS.Auth.AuthInterface.login] with an external account that has no Epic account returns one for [method EOS.Auth.AuthInterface.link_account]. It has no methods, and it is only valid with the platform it came from. [HAuth] handles this for you."""
+
+[EOSGMultiplayerPeer]
+source = "src/eosg_multiplayer_peer.h"
+description = """
+A [url=https://docs.godotengine.org/en/stable/classes/class_multiplayerpeer.html]MultiplayerPeer[/url] that runs Godot's high-level multiplayer over EOS P2P.
+
+[code]@rpc[/code], [code]MultiplayerSpawner[/code] and [code]MultiplayerSynchronizer[/code] work between players with no server and no port forwarding: EOS connects the players directly through NAT, or through a relay. Each player is identified by their product user id, so a peer needs a logged in user ([method EOS.Connect.ConnectInterface.login] or [HAuth]) before it can start.
+
+[HMultiplayer] creates and runs this peer for you, together with a lobby. Use the class directly for a game that needs other lobby options, such as invites, presence or voice, or that finds the host some other way:
+[codeblock]
+var peer := EOSGMultiplayerPeer.new()
+var err: Error = peer.create_server("GameSocket")
+if err == OK:
+\tmultiplayer.multiplayer_peer = peer
+[/codeblock]
+A client calls [method create_client] with the same socket name and the host's product user id, which it can read from the lobby ([member HLobby.owner_product_user_id]). Every method and signal of [code]MultiplayerPeer[/code] works as on any other peer, including [code]peer_connected[/code] and [code]peer_disconnected[/code] with Godot peer ids; the methods below map them to product user ids."""
+
+[EOSGMultiplayerPeer.members]
+get_local_user_id = "The product user id the peers use, of the user who most recently logged in with [code]EOS.Connect[/code], or an empty String when no one is logged in."
+create_server = "Starts hosting on the socket [param socket_id], with Godot peer id 1. The socket name is 1 to 32 letters and digits, the same for every player. Fails with [code]ERR_UNCONFIGURED[/code] without a logged in user, [code]ERR_ALREADY_IN_USE[/code] when the peer is already active and [code]ERR_CANT_CREATE[/code] for an invalid socket name."
+create_client = "Connects to the host whose product user id is [param remote_user_id] on the socket [param socket_id]. [code]peer_connected[/code] is emitted once the host answers. Fails with [code]ERR_INVALID_PARAMETER[/code] when [param remote_user_id] is the local user's own id."
+create_mesh = "Starts a mesh on the socket [param socket_id], where every player connects to every other one. Add the others with [method add_mesh_peer]."
+add_mesh_peer = "Connects to [param remote_user_id] in a mesh started with [method create_mesh]."
+get_active_mode = "Whether the peer is a server, a client or a mesh, or [constant MODE_NONE] while it isn't started."
+get_socket = "The socket name the peer was started with."
+get_peer_id = "The Godot peer id of the peer whose product user id is [param remote_user_id], or [code]0[/code] when it isn't connected."
+get_peer_user_id = "The product user id of the peer [param peer_id], or an empty String when it isn't connected."
+has_peer = "Whether a peer with the Godot peer id [param peer_id] is connected."
+has_user_id = "Whether a peer with the product user id [param remote_user_id] is connected."
+get_all_peers = "Every connected peer: Godot peer ids as keys and product user ids as values."
+get_all_connection_requests = "The product user ids of the players waiting for [method accept_connection_request] or [method deny_connection_request]."
+accept_connection_request = "Accepts the connection request from [param remote_user_id]. Does nothing when there is no such request."
+deny_connection_request = "Denies the connection request from [param remote_user_id]."
+accept_all_connection_requests = "Accepts every waiting connection request."
+deny_all_connection_requests = "Denies every waiting connection request."
+set_auto_accept_connection_requests = "When [param enable] is [code]true[/code] (the default), connection requests are accepted as they arrive. When [code]false[/code], they wait in [method get_all_connection_requests] until the game accepts or denies them. [signal incoming_connection_request] is emitted for each request either way."
+is_auto_accepting_connection_requests = "Whether connection requests are accepted as they arrive. See [method set_auto_accept_connection_requests]."
+set_allow_delayed_delivery = "When [param allow] is [code]true[/code] (the default), packets sent to a peer whose connection isn't open yet wait for it instead of being dropped."
+is_allowing_delayed_delivery = "Whether packets wait for a connection that isn't open yet. See [method set_allow_delayed_delivery]."
+set_is_polling = "Turns the peer's polling for packets on or off. The peer turns it on when it starts and off when it closes."
+is_polling = "Whether the peer polls for packets. See [method set_is_polling]."
+peer_connection_established = "Emitted when the EOS connection to a player opens. [param callback_data] has [code]local_user_id[/code], [code]remote_user_id[/code], [code]socket[/code], [code]connection_type[/code] ([enum EOS.P2P.ConnectionEstablishedType]) and [code]network_type[/code] ([enum EOS.P2P.NetworkConnectionType])."
+peer_connection_interrupted = "Emitted when the EOS connection to a player drops for a moment. EOS tries to restore it; [signal peer_connection_established] follows when it does and [signal peer_connection_closed] when it can't. [param callback_data] has [code]local_user_id[/code], [code]remote_user_id[/code] and [code]socket[/code]."
+peer_connection_closed = "Emitted when the EOS connection to a player closes. [param callback_data] has [code]local_user_id[/code], [code]remote_user_id[/code], [code]socket[/code] and [code]reason[/code] ([enum EOS.P2P.ConnectionClosedReason]). A client closes when its connection to the host closes."
+incoming_connection_request = "Emitted when a player asks to connect. [param callback_data] has [code]local_user_id[/code], [code]remote_user_id[/code] and [code]socket[/code]. See [method set_auto_accept_connection_requests]."
+Mode = "What the peer was started as."
+MODE_NONE = "Not started."
+MODE_SERVER = "Started with [method create_server]."
+MODE_CLIENT = "Started with [method create_client]."
+MODE_MESH = "Started with [method create_mesh]."
+
+[EOSGPacketPeerMediator]
+source = "src/eosg_packet_peer_mediator.h"
+description = """
+An engine singleton that receives the P2P packets of every [EOSGMultiplayerPeer] and sorts them into a queue per socket.
+
+It lets several peers run on different sockets. It starts when a user logs in with [code]EOS.Connect[/code] and stops when they log out. Most games never use it; it helps to watch the queues, or to see connection requests that arrive before a peer is listening on their socket."""
+
+[EOSGPacketPeerMediator.members]
+get_sockets = "The socket names of the active [EOSGMultiplayerPeer] instances."
+has_socket = "Whether an [EOSGMultiplayerPeer] is active on the socket [param socket_id]."
+get_total_packet_count = "How many received packets wait in all the queues."
+get_packet_count_for_socket = "How many received packets wait for the socket [param socket_id]."
+get_packet_count_from_remote_user = "How many received packets from [param remote_user_id] wait for the socket [param socket_id]."
+get_connection_request_count = "How many connection requests arrived for a socket no peer is active on yet. They go to the peer that starts on that socket."
+get_queue_size_limit = "The most received packets the queues hold, 5000 by default. See [method set_queue_size_limit]."
+set_queue_size_limit = "Sets the most received packets the queues hold to [param limit]. Once they are full, the mediator stops receiving packets until the peers read some, and [signal packet_queue_full] is emitted."
+packet_queue_full = "Emitted when the queues hold [method get_queue_size_limit] packets."
+connection_request_received = "Emitted when a player asks to connect on a socket no peer is active on yet. [param callback_data] has [code]local_user_id[/code], [code]remote_user_id[/code] and [code]socket_id[/code]."
+connection_request_removed = "Emitted when a request from [signal connection_request_received] goes away: the player closed it, a peer took it, or the user logged out. [param callback_data] has the same keys."

@@ -1,4 +1,4 @@
-## A high-level lobby member wrapper for EOSG
+## A member of an [HLobby], in [member HLobby.members]: their ids, display name, member attributes and voice room state.
 class_name HLobbyMember
 extends RefCounted
 

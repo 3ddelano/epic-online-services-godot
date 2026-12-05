@@ -10,7 +10,7 @@ using GDictionary = Godot.Collections.Dictionary;
 namespace EOSG;
 
 /// <summary>
-/// Achievement data from Epic Online Services
+/// An achievement: its definition, and the local user's progress when it comes from <see cref="HAchievements.GetPlayerAchievementsAsync"/> or <c>HAchievements.get_all_achievements_async()</c>. Returned by <see cref="HAchievements"/>.
 /// </summary>
 public sealed partial class HAchievementData : HObject
 {

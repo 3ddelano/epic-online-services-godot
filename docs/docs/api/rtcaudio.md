@@ -6,6 +6,8 @@ title: RTCAudio
 
 GDScript: `EOS.RTCAudio`. C#: `EOSG.RtcAudio`. Generated from `scripts/gen/specs`. Each entry links to Epic's API reference for what the call does.
 
+High-level API: [HLobbies](../heos/hlobbies.md). Guide: [Lobbies](../topics/lobbies.md).
+
 ## Enums
 
 ### RTCAudioStatus
@@ -176,8 +178,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `input_device_information` | Dictionary (EOS_RTCAudio_InputDeviceInformation) |
+| `result_code` | [Result](./enums.md#result) |
+| `input_device_information` | [Dictionary (EOS_RTCAudio_InputDeviceInformation)](#eos_rtcaudio_inputdeviceinformation) |
 
 ### copy_output_device_information_by_index
 
@@ -199,8 +201,8 @@ Returns:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `output_device_information` | Dictionary (EOS_RTCAudio_OutputDeviceInformation) |
+| `result_code` | [Result](./enums.md#result) |
+| `output_device_information` | [Dictionary (EOS_RTCAudio_OutputDeviceInformation)](#eos_rtcaudio_outputdeviceinformation) |
 
 ### get_input_devices_count
 
@@ -232,12 +234,12 @@ C#: `RtcAudio.RtcAudioInterface.QueryInputDevicesInformation` returns `Request<Q
 
 SDK: [EOS_RTCAudio_QueryInputDevicesInformation](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-input-devices-information)
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `input_devices` | Array of Dictionary (EOS_RTCAudio_InputDeviceInformation) |
+| `result_code` | [Result](./enums.md#result) |
+| `input_devices` | [Array of Dictionary (EOS_RTCAudio_InputDeviceInformation)](#eos_rtcaudio_inputdeviceinformation) |
 
 ### query_output_devices_information
 
@@ -249,12 +251,12 @@ C#: `RtcAudio.RtcAudioInterface.QueryOutputDevicesInformation` returns `Request<
 
 SDK: [EOS_RTCAudio_QueryOutputDevicesInformation](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-output-devices-information)
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
-| `output_devices` | Array of Dictionary (EOS_RTCAudio_OutputDeviceInformation) |
+| `result_code` | [Result](./enums.md#result) |
+| `output_devices` | [Array of Dictionary (EOS_RTCAudio_OutputDeviceInformation)](#eos_rtcaudio_outputdeviceinformation) |
 
 ### register_platform_user
 
@@ -272,11 +274,11 @@ Options: `RegisterPlatformUserOptions` ([EOS_RTCAudio_RegisterPlatformUserOption
 | --- | --- | --- |
 | `platform_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `platform_user_id` | String |
 
 ### remove_notify_audio_before_render
@@ -355,7 +357,7 @@ Options: `SendAudioOptions` ([EOS_RTCAudio_SendAudioOptions](https://dev.epicgam
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `room_name` | String |  |
-| `buffer` | AudioBuffer |  |
+| `buffer` | [AudioBuffer](#audiobuffer) |  |
 
 ### set_input_device_settings
 
@@ -375,11 +377,11 @@ Options: `SetInputDeviceSettingsOptions` ([EOS_RTCAudio_SetInputDeviceSettingsOp
 | `real_device_id` | String |  |
 | `platform_aec` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `real_device_id` | String |
 
 ### set_output_device_settings
@@ -399,11 +401,11 @@ Options: `SetOutputDeviceSettingsOptions` ([EOS_RTCAudio_SetOutputDeviceSettings
 | `local_user_id` | String | defaults to the local user |
 | `real_device_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `real_device_id` | String |
 
 ### unregister_platform_user
@@ -422,11 +424,11 @@ Options: `UnregisterPlatformUserOptions` ([EOS_RTCAudio_UnregisterPlatformUserOp
 | --- | --- | --- |
 | `platform_user_id` | String |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `platform_user_id` | String |
 
 ### update_participant_volume
@@ -448,11 +450,11 @@ Options: `UpdateParticipantVolumeOptions` ([EOS_RTCAudio_UpdateParticipantVolume
 | `participant_id` | String |  |
 | `volume` | float |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 | `participant_id` | String |
@@ -477,11 +479,11 @@ Options: `UpdateReceivingOptions` ([EOS_RTCAudio_UpdateReceivingOptions](https:/
 | `participant_id` | String |  |
 | `audio_enabled` | bool |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 | `participant_id` | String |
@@ -505,11 +507,11 @@ Options: `UpdateReceivingVolumeOptions` ([EOS_RTCAudio_UpdateReceivingVolumeOpti
 | `room_name` | String |  |
 | `volume` | float |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 | `volume` | float |
@@ -530,13 +532,13 @@ Options: `UpdateSendingOptions` ([EOS_RTCAudio_UpdateSendingOptions](https://dev
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `room_name` | String |  |
-| `audio_status` | RTCAudioStatus |  |
+| `audio_status` | [RTCAudioStatus](#rtcaudiostatus) |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 | `audio_status` | int |
@@ -559,11 +561,11 @@ Options: `UpdateSendingVolumeOptions` ([EOS_RTCAudio_UpdateSendingVolumeOptions]
 | `room_name` | String |  |
 | `volume` | float |  |
 
-Completes with:
+Returns [EOSGRequest](./eosgrequest.md), which completes with:
 
 | Key | Type |
 | --- | --- |
-| `result_code` | Result |
+| `result_code` | [Result](./enums.md#result) |
 | `local_user_id` | String |
 | `room_name` | String |
 | `volume` | float |
@@ -572,7 +574,7 @@ Completes with:
 
 ### rtc_audio_interface_audio_before_render
 
-Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioBeforeRender`.
+Signal on [`IEOS`](./ieos.md). C#: event `RtcAudio.RtcAudioInterface.AudioBeforeRender`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render)
 
@@ -580,12 +582,12 @@ SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/ap
 | --- | --- |
 | `local_user_id` | String |
 | `room_name` | String |
-| `buffer` | Dictionary |
+| `buffer` | Dictionary with `frames_count` (int), `sample_rate` (int), `channels` (int), `frames` (PackedInt32Array) |
 | `participant_id` | String |
 
 ### rtc_audio_interface_audio_before_send
 
-Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioBeforeSend`.
+Signal on [`IEOS`](./ieos.md). C#: event `RtcAudio.RtcAudioInterface.AudioBeforeSend`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send)
 
@@ -595,11 +597,11 @@ Fires only for audio captured from an input device while someone else is in the 
 | --- | --- |
 | `local_user_id` | String |
 | `room_name` | String |
-| `buffer` | Dictionary |
+| `buffer` | Dictionary with `frames_count` (int), `sample_rate` (int), `channels` (int), `frames` (PackedInt32Array) |
 
 ### rtc_audio_interface_audio_devices_changed
 
-Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioDevicesChanged`.
+Signal on [`IEOS`](./ieos.md). C#: event `RtcAudio.RtcAudioInterface.AudioDevicesChanged`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed)
 
@@ -607,7 +609,7 @@ Subscribed when the platform is created, so connect to it without calling `add_n
 
 ### rtc_audio_interface_audio_input_state
 
-Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioInputState`.
+Signal on [`IEOS`](./ieos.md). C#: event `RtcAudio.RtcAudioInterface.AudioInputState`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioInputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state)
 
@@ -619,7 +621,7 @@ SDK: [EOS_RTCAudio_AddNotifyAudioInputState](https://dev.epicgames.com/docs/api-
 
 ### rtc_audio_interface_audio_output_state
 
-Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.AudioOutputState`.
+Signal on [`IEOS`](./ieos.md). C#: event `RtcAudio.RtcAudioInterface.AudioOutputState`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioOutputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-output-state)
 
@@ -631,7 +633,7 @@ SDK: [EOS_RTCAudio_AddNotifyAudioOutputState](https://dev.epicgames.com/docs/api
 
 ### rtc_audio_interface_participant_updated
 
-Signal on `IEOS`. C#: event `RtcAudio.RtcAudioInterface.ParticipantUpdated`.
+Signal on [`IEOS`](./ieos.md). C#: event `RtcAudio.RtcAudioInterface.ParticipantUpdated`.
 
 SDK: [EOS_RTCAudio_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-participant-updated)
 
@@ -642,3 +644,41 @@ SDK: [EOS_RTCAudio_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/a
 | `participant_id` | String |
 | `speaking` | bool |
 | `audio_status` | int |
+
+## Classes
+
+Classes that Options fields take.
+
+### AudioBuffer
+
+GDScript: `EOS.RTCAudio.AudioBuffer`. SDK: [EOS_RTCAudio_AudioBuffer](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-audio-buffer)
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `frames` | PackedInt32Array |  |
+| `sample_rate` | int |  |
+| `channels` | int |  |
+
+## Dictionaries
+
+The keys of the Dictionaries that the entries above take and return.
+
+### EOS_RTCAudio_InputDeviceInformation
+
+SDK: [EOS_RTCAudio_InputDeviceInformation](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-input-device-information)
+
+| Key | Type |
+| --- | --- |
+| `default_device` | bool |
+| `device_id` | String |
+| `device_name` | String |
+
+### EOS_RTCAudio_OutputDeviceInformation
+
+SDK: [EOS_RTCAudio_OutputDeviceInformation](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-output-device-information)
+
+| Key | Type |
+| --- | --- |
+| `default_device` | bool |
+| `device_id` | String |
+| `device_name` | String |
