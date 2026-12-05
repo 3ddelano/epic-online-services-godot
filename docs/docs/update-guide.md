@@ -35,6 +35,16 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### C# events behave like other C# events
+
+The C# events of the heos wrappers and the low-level notification events now keep every handler you add, and drop handlers of freed objects.
+
+| Before | After |
+| --- | --- |
+| `HPlatform.OperationFailed += OnFailed` twice called `OnFailed` once, and one `-=` removed it | Calls it twice, and each `-=` removes one, like any C# event |
+| `Lobby.LobbyInterface.LobbyUpdateReceived += OnUpdate` twice and `-=` twice kept calling `OnUpdate` | Two `-=` remove both |
+| A `Node` that added one of its methods to a low-level notification event and was freed without `-=` was still called, and threw `ObjectDisposedException` | Its handler is not called and the connection is removed, as the heos events already did |
+
 ### Anti-cheat client callbacks name the local peer `"self"`
 
 The anti-cheat client signals sent an empty `client_handle` when the SDK meant the local player (`EOS_ANTICHEATCLIENT_PEER_SELF`), as they did before 3.0.0.

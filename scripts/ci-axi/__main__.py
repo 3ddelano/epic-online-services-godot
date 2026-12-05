@@ -17,7 +17,7 @@ CLANG_FORMAT_VERSION = "16.0.2"
 CLANG_FORMAT_FILES = re.compile(r"\.(c|h|cc|cpp|cxx|c\+\+|hh|hpp|hxx|h\+\+|inl|ipp|tcc|tpp|cu|cuh)$")
 DETAIL_LIMIT = 1200
 LINT = ["comments", "gdscript-types", "clang-format", "unit-tests", "gen", "csharp"]
-NATIVE = ["build", "api", "conformance", "heos-smoke", "doc-snippets"]
+NATIVE = ["build", "api", "conformance", "heos-smoke", "doc-snippets", "csharp-runtime"]
 CI_JOBS = {
     "comments": "Lint / No comments (ratchet)",
     "gdscript-types": "Lint / Typed heos GDScript",
@@ -30,10 +30,11 @@ CI_JOBS = {
     "conformance": "Builds / Public API and conformance",
     "heos-smoke": "Builds / Public API and conformance",
     "doc-snippets": "Builds / Public API and conformance",
+    "csharp-runtime": "Builds / Public API and conformance",
 }
 COMMANDS = {
     "lint": "run the Lint workflow's checks and the generated-bindings check (default)",
-    "all": "lint, then build the plugin and run the public API, conformance, heos smoke and doc snippet checks",
+    "all": "lint, then build the plugin and run the public API, conformance, heos smoke, doc snippet and C# runtime checks",
     "run": "run the named checks: run <check> [<check> ...]",
     "fix": "apply the automatic fixes: clang-format and regenerated bindings",
     "list": "list the checks, the CI job each mirrors, and whether it can run here",
@@ -129,6 +130,15 @@ def find_dotnet():
 def find_godot(option):
     for candidate in (option, os.environ.get("EOSG_GODOT"), shutil.which("godot4.7"), str(Path.home() / ".local" / "bin" / "godot4.7"), shutil.which("godot")):
         if candidate and (Path(candidate).exists() or shutil.which(candidate)):
+            return candidate
+    return None
+
+
+def find_godot_mono():
+    candidates = [os.environ.get("EOSG_GODOT_MONO"), shutil.which("godot4.7-mono"), shutil.which("godot-mono")]
+    candidates += [str(p) for p in sorted((Path.home() / ".local" / "opt").glob("Godot_v4.7*_mono_linux_x86_64/Godot_v4.7*_mono_linux.x86_64"), reverse=True)]
+    for candidate in candidates:
+        if candidate and Path(candidate).exists():
             return candidate
     return None
 
@@ -295,6 +305,20 @@ def check_doc_snippets(opts):
     return result("doc-snippets", "pass", last, "", seconds)
 
 
+def check_csharp_runtime(opts):
+    godot = find_godot_mono()
+    dotnet = find_dotnet()
+    if godot is None or dotnet is None:
+        missing = "the .NET build of Godot 4.7" if godot is None else "dotnet"
+        return result("csharp-runtime", "skip", f"{missing} not found", "", 0, "set EOSG_GODOT_MONO to the Godot 4.7 .NET binary and install the .NET 8 SDK")
+    code, output, seconds = run([sys.executable, "scripts/csharp_runtime.py", "--godot", godot, "--dotnet", dotnet], timeout=1800)
+    last = output.splitlines()[-1] if output else ""
+    if code == 0:
+        return result("csharp-runtime", "pass", last, "", seconds)
+    return result("csharp-runtime", "fail", last or "C# runtime test failed", tail(output, 40), seconds,
+                  "fix csharp/EOSG.cs or the C# generators, or the test in tests/csharp_runtime")
+
+
 CHECKS = {
     "comments": check_comments,
     "gdscript-types": check_gdscript_types,
@@ -307,6 +331,7 @@ CHECKS = {
     "conformance": check_conformance,
     "heos-smoke": check_heos_smoke,
     "doc-snippets": check_doc_snippets,
+    "csharp-runtime": check_csharp_runtime,
 }
 
 
@@ -320,7 +345,7 @@ def run_checks(names, opts):
             for name, res in zip(parallel, pool.map(lambda n: CHECKS[n](opts), parallel)):
                 results[name] = res
     for name in sequential:
-        if name in ("api", "conformance", "heos-smoke", "doc-snippets") and results.get("build", {}).get("status") == "fail":
+        if name in ("api", "conformance", "heos-smoke", "doc-snippets", "csharp-runtime") and results.get("build", {}).get("status") == "fail":
             results[name] = result(name, "skip", "the build failed", "", 0, "fix the build first")
             continue
         progress(f"running {name}")
@@ -387,6 +412,7 @@ def command_help(command):
             "--full: show untruncated failure output",
             "--base <ref>: branch to compare against for the comment baseline and breaking API changes (default origin/main)",
             "--godot <path>: Godot 4.7 binary for api, conformance, heos-smoke and doc-snippets (default $EOSG_GODOT, then godot4.7 on PATH)",
+            "$EOSG_GODOT_MONO: Godot 4.7 .NET binary for csharp-runtime (default godot4.7-mono on PATH, then ~/.local/opt/Godot_v4.7*_mono_linux_x86_64)",
             "--title <text>: PR title for the breaking-change check (default the last commit's subject)",
         ])
         lines += toon_list("examples", [f"{TOOL}", f"{TOOL} run clang-format gen", f"{TOOL} all --godot ~/bin/godot4.7"])
@@ -410,6 +436,7 @@ def list_checks():
         "conformance": find_godot(None) is not None,
         "heos-smoke": find_godot(None) is not None,
         "doc-snippets": find_godot(None) is not None,
+        "csharp-runtime": find_godot_mono() is not None and find_dotnet() is not None,
     }
     for name in CHECKS:
         rows.append({"name": name, "ci_job": CI_JOBS[name], "runs_here": "yes" if availability.get(name, True) else "no",

@@ -244,7 +244,7 @@ class HeosCSharpTest(unittest.TestCase):
 
     def test_events_skip_freed_subscribers(self):
         files = self._render("hgadget.gd", "func spin(", "func spin(")
-        self.assertIn('Heos.Connect(Native, "spun", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(', files["HGadget.g.cs"])
+        self.assertIn('Signals.Connect(Native, "spun", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(', files["HGadget.g.cs"])
 
     def test_async_calls_watch_their_object(self):
         files = self._render("hgadget.gd", "func spin(", "func spin(")

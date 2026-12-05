@@ -16,7 +16,7 @@ public static partial class HStorage
 
     public const long MaxFileSizeBytes = 209715156;
 
-    public static event Action<string, long, long> TransferProgressed { add => Heos.Connect(Node, "transfer_progressed", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), a1.AsInt64(), a2.AsInt64()); })); remove => Heos.Disconnect(Node, "transfer_progressed", value); }
+    public static event Action<string, long, long> TransferProgressed { add => Signals.Connect(Node, "transfer_progressed", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), a1.AsInt64(), a2.AsInt64()); })); remove => Signals.Disconnect(Node, "transfer_progressed", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
     public static long ChunkLengthBytes { get => Node.Get("chunk_length_bytes").AsInt64(); set => Node.Set("chunk_length_bytes", value); }

@@ -14,7 +14,7 @@ public static partial class HUI
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hui.gd";
     public static Godot.Node Node => Heos.Autoload("HUI");
 
-    public static event Action<bool, bool> OverlayVisibilityChanged { add => Heos.Connect(Node, "overlay_visibility_changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsBool(), a1.AsBool()); })); remove => Heos.Disconnect(Node, "overlay_visibility_changed", value); }
+    public static event Action<bool, bool> OverlayVisibilityChanged { add => Signals.Connect(Node, "overlay_visibility_changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsBool(), a1.AsBool()); })); remove => Signals.Disconnect(Node, "overlay_visibility_changed", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 

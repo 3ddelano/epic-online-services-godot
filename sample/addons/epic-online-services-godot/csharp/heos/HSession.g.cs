@@ -21,8 +21,8 @@ public sealed partial class HSession : HObject
         Destroyed = 1,
     }
 
-    public event Action Updated { add => Heos.Connect(Native, "updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Native, "updated", value); }
-    public event Action<LeaveReason> Left { add => Heos.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Heos.Disconnect(Native, "left", value); }
+    public event Action Updated { add => Signals.Connect(Native, "updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "updated", value); }
+    public event Action<LeaveReason> Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
 
     public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
     public string SessionName => Native.Get("session_name").AsString();

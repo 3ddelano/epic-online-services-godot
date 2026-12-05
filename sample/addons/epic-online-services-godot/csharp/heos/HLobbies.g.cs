@@ -14,8 +14,8 @@ public static partial class HLobbies
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hlobbies.gd";
     public static Godot.Node Node => Heos.Autoload("HLobbies");
 
-    public static event Action<string, string> LobbyInviteReceived { add => Heos.Connect(Node, "lobby_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Heos.Disconnect(Node, "lobby_invite_received", value); }
-    public static event Action<HLobby?, string> JoinRequested { add => Heos.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HLobby(o)), a1.AsString()); })); remove => Heos.Disconnect(Node, "join_requested", value); }
+    public static event Action<string, string> LobbyInviteReceived { add => Signals.Connect(Node, "lobby_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "lobby_invite_received", value); }
+    public static event Action<HLobby?, string> JoinRequested { add => Signals.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HLobby(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_requested", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
     public static long MaxSearchResults { get => Node.Get("max_search_results").AsInt64(); set => Node.Set("max_search_results", value); }

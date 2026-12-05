@@ -19,10 +19,10 @@ public static partial class HPlatform
     public const long CreateRetryCount = 10;
     public const double CreateRetryDelaySec = 0.2;
 
-    public static event Action PlatformInitialized { add => Heos.Connect(Node, "platform_initialized", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "platform_initialized", value); }
-    public static event Action PlatformCreated { add => Heos.Connect(Node, "platform_created", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "platform_created", value); }
-    public static event Action<HLogMessage?> LogMsg { add => Heos.Connect(Node, "log_msg", value, live => Callable.From((Variant a0) => { if (live()) value(Heos.Object(a0, o => new HLogMessage(o))); })); remove => Heos.Disconnect(Node, "log_msg", value); }
-    public static event Action<string, EOSG.Result> OperationFailed { add => Heos.Connect(Node, "operation_failed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), (EOSG.Result)a1.AsInt64()); })); remove => Heos.Disconnect(Node, "operation_failed", value); }
+    public static event Action PlatformInitialized { add => Signals.Connect(Node, "platform_initialized", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "platform_initialized", value); }
+    public static event Action PlatformCreated { add => Signals.Connect(Node, "platform_created", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "platform_created", value); }
+    public static event Action<HLogMessage?> LogMsg { add => Signals.Connect(Node, "log_msg", value, live => Callable.From((Variant a0) => { if (live()) value(Heos.Object(a0, o => new HLogMessage(o))); })); remove => Signals.Disconnect(Node, "log_msg", value); }
+    public static event Action<string, EOSG.Result> OperationFailed { add => Signals.Connect(Node, "operation_failed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), (EOSG.Result)a1.AsInt64()); })); remove => Signals.Disconnect(Node, "operation_failed", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
     public static string CacheDirectory { get => Node.Get("cache_directory").AsString(); set => Node.Set("cache_directory", value); }

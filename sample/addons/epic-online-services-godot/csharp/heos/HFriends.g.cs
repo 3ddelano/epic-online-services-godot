@@ -14,7 +14,7 @@ public static partial class HFriends
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hfriends.gd";
     public static Godot.Node Node => Heos.Autoload("HFriends");
 
-    public static event Action<string, EOSG.Friends.FriendsStatus, EOSG.Friends.FriendsStatus> FriendsUpdated { add => Heos.Connect(Node, "friends_updated", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), (EOSG.Friends.FriendsStatus)a1.AsInt64(), (EOSG.Friends.FriendsStatus)a2.AsInt64()); })); remove => Heos.Disconnect(Node, "friends_updated", value); }
+    public static event Action<string, EOSG.Friends.FriendsStatus, EOSG.Friends.FriendsStatus> FriendsUpdated { add => Signals.Connect(Node, "friends_updated", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), (EOSG.Friends.FriendsStatus)a1.AsInt64(), (EOSG.Friends.FriendsStatus)a2.AsInt64()); })); remove => Signals.Disconnect(Node, "friends_updated", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
     public static IReadOnlyList<HUserInfo> Friends => Heos.Objects(Node.Get("friends"), o => new HUserInfo(o));

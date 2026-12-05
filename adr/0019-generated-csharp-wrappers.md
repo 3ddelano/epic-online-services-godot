@@ -12,7 +12,7 @@ Godot's .NET build does not generate C# bindings for GDExtension classes. C# cod
 
 - The wrappers call the GDScript API in `eos.gd` (`EOS.Lobby.LobbyInterface.create_lobby`), not `IEOS`, and their Options classes are views over the GDScript Options objects. Defaults such as the local user ids, default constants and result conversions are therefore the GDScript ones, with no second copy to keep in sync.
 - Options, results, struct outputs, notification payloads, handle classes and enums are typed. A result reads its values from the result Dictionary on access and keeps it as `Raw`, so a key the SDK did not fill reads as the type's default.
-- Async calls return `Request<T>`, awaitable directly and also after it completed (`adr/0018-async-calls-return-requests.md`). Notifications are C# events.
+- Async calls return `Request<T>`, awaitable directly and also after it completed (`adr/0018-async-calls-return-requests.md`). Notifications are C# events, connected to the `IEOS` signals the same way as the heos events (`adr/0027-csharp-heos-wrappers.md`).
 - Nested Options structs without a spec class and callback structs stay `Godot.Collections.Dictionary`.
 - `tests/csharp/` compiles the generated files, the hand-written runtime and the fixture's `Widgets.g.cs` with warnings as errors, in the lint workflow. The .NET SDK is all it needs, not the EOS SDK.
 

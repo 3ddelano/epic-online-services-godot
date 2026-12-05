@@ -33,8 +33,8 @@ public static partial class HWidgets
     public const long LooseA = 0;
     public const long LooseB = 4;
 
-    public static event Action<HGadget?, string> Changed { add => Heos.Connect(Node, "changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HGadget(o)), a1.AsString()); })); remove => Heos.Disconnect(Node, "changed", value); }
-    public static event Action Reset { add => Heos.Connect(Node, "reset", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "reset", value); }
+    public static event Action<HGadget?, string> Changed { add => Signals.Connect(Node, "changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HGadget(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "changed", value); }
+    public static event Action Reset { add => Signals.Connect(Node, "reset", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "reset", value); }
 
     public static long Size { get => Node.Get("size").AsInt64(); set => Node.Set("size", value); }
     public static Variant Untyped { get => Node.Get("untyped"); set => Node.Set("untyped", value); }

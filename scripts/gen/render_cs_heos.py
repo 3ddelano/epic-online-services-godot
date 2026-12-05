@@ -355,8 +355,8 @@ class Page:
         variants = ", ".join(f"Variant a{i}" for i in range(len(types)))
         values = ", ".join(t.reads(f"a{i}") for i, t in enumerate(types))
         source = "Node" if self.autoload else "Native"
-        add = f'Heos.Connect({source}, "{member.name}", value, live => Callable.From(({variants}) => {{ if (live()) value({values}); }}))'
-        remove = f'Heos.Disconnect({source}, "{member.name}", value)'
+        add = f'Signals.Connect({source}, "{member.name}", value, live => Callable.From(({variants}) => {{ if (live()) value({values}); }}))'
+        remove = f'Signals.Disconnect({source}, "{member.name}", value)'
         return [f"public {self.modifier(False)}event {handler} {name} {{ add => {add}; remove => {remove}; }}"]
 
     def constructors(self):
