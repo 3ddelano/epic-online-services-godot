@@ -10,7 +10,7 @@ String eosg_epic_account_id_to_string(EOS_EpicAccountId accountId) {
     EOS_EResult Result = EOS_EpicAccountId_ToString(accountId, tempBuffer, &tempBufferSize);
 
     if (Result == EOS_EResult::EOS_Success) {
-        return String(tempBuffer);
+        return String::utf8(tempBuffer);
     }
 
     if (IEOS::get_singleton()->isEOSPlatformCreated) {
@@ -30,7 +30,7 @@ String eosg_product_user_id_to_string(EOS_ProductUserId localUserId) {
     EOS_EResult Result = EOS_ProductUserId_ToString(localUserId, tempBuffer, &tempBufferSize);
 
     if (Result == EOS_EResult::EOS_Success) {
-        return String(tempBuffer);
+        return String::utf8(tempBuffer);
     }
 
     if (IEOS::get_singleton()->isEOSPlatformCreated) {

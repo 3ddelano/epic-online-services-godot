@@ -70,7 +70,7 @@ void EOSGPacketPeerMediator::_on_process_frame() {
             EOS_P2P_SocketId socket;
             EOS_ProductUserId remote_user;
             result = IEOS::get_singleton()->_p2p_receive_packet(&recieve_packet_options, packet_data.ptrw(), &buffer_size, &channel, &remote_user, &socket);
-            String socket_id_str = socket.SocketName;
+            String socket_id_str = String::utf8(socket.SocketName);
 
             ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to get packet! Invalid parameters.");
             ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_NotFound, "Failed to get packet! Packet is too large. This should not have happened.");
@@ -244,21 +244,21 @@ bool EOSGPacketPeerMediator::next_packet_is_peer_id_packet(const String &socket_
 }
 
 void EOS_CALL EOSGPacketPeerMediator::_on_peer_connection_established(const EOS_P2P_OnPeerConnectionEstablishedInfo *data) {
-    String socket_id = data->SocketId->SocketName;
+    String socket_id = String::utf8(data->SocketId->SocketName);
     if (!singleton->active_peers.has(socket_id))
         return;
     singleton->active_peers[socket_id]->peer_connection_established_callback(data);
 }
 
 void EOS_CALL EOSGPacketPeerMediator::_on_peer_connection_interrupted(const EOS_P2P_OnPeerConnectionInterruptedInfo *data) {
-    String socket_id = data->SocketId->SocketName;
+    String socket_id = String::utf8(data->SocketId->SocketName);
     if (!singleton->active_peers.has(socket_id))
         return;
     singleton->active_peers[socket_id]->peer_connection_interrupted_callback(data);
 }
 
 void EOS_CALL EOSGPacketPeerMediator::_on_remote_connection_closed(const EOS_P2P_OnRemoteConnectionClosedInfo *data) {
-    String socket_name = data->SocketId->SocketName;
+    String socket_name = String::utf8(data->SocketId->SocketName);
     List<ConnectionRequestData>::Element *e = singleton->pending_connection_requests.front();
     for (; e != nullptr; e = e->next()) {
         String request_remote_user_id = e->get().remote_user_id;
@@ -283,7 +283,7 @@ void EOS_CALL EOSGPacketPeerMediator::_on_incoming_connection_request(const EOS_
     ConnectionRequestData request_data;
     request_data.local_user_id = eosg_product_user_id_to_string(data->LocalUserId);
     request_data.remote_user_id = eosg_product_user_id_to_string(data->RemoteUserId);
-    request_data.socket_name = data->SocketId->SocketName;
+    request_data.socket_name = String::utf8(data->SocketId->SocketName);
     if (!singleton->active_peers.has(request_data.socket_name)) {
         singleton->pending_connection_requests.push_back(request_data);
         Dictionary ret;

@@ -89,7 +89,7 @@ bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
 
         EOS_EResult createIntegratedPlatformOptionsContainerResult = EOS_IntegratedPlatform_CreateIntegratedPlatformOptionsContainer(&createIntegratedPlatformOptionsContainerOptions, &platformOptions.IntegratedPlatformOptionsContainerHandle);
         if (createIntegratedPlatformOptionsContainerResult != EOS_EResult::EOS_Success) {
-            UtilityFunctions::printerr("\n[EOSG] Failed to create integrated platform options container:" + String(EOS_EResult_ToString(createIntegratedPlatformOptionsContainerResult)));
+            UtilityFunctions::printerr("\n[EOSG] Failed to create integrated platform options container:" + EOSG_GET_STRING(EOS_EResult_ToString(createIntegratedPlatformOptionsContainerResult)));
         }
     }
 
@@ -154,14 +154,14 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
             return;
         }
         Dictionary logMsg;
-        logMsg["category"] = logMessage->Category;
-        logMsg["message"] = logMessage->Message;
+        logMsg["category"] = EOSG_GET_STRING(logMessage->Category);
+        logMsg["message"] = EOSG_GET_STRING(logMessage->Message);
         logMsg["level"] = (int)logMessage->Level;
         IEOS::get_singleton()->emit_signal("logging_interface_log_message", logMsg);
     });
 
     if (setCallbackResult != EOS_EResult::EOS_Success) {
-        UtilityFunctions::print("[EOSG] Failed to set logging callback: " + String(EOS_EResult_ToString(setCallbackResult)));
+        UtilityFunctions::print("[EOSG] Failed to set logging callback: " + EOSG_GET_STRING(EOS_EResult_ToString(setCallbackResult)));
     }
 
     return static_cast<int>(res);

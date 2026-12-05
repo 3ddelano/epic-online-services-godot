@@ -15,8 +15,6 @@
 #include "godot_cpp/core/class_db.hpp"
 #include "godot_cpp/templates/hash_map.hpp"
 #include "godot_cpp/variant/utility_functions.hpp"
-#include "string"
-#include "unordered_map"
 #include "utils.h"
 #ifdef _WIN32
 #include "Windows/eos_Windows.h"
@@ -44,8 +42,8 @@ protected:
     EOS_HPlatform s_platformInterface = nullptr;
 
     struct AntiCheatHandles {
-        std::unordered_map<std::string, void *> by_id;
-        std::unordered_map<void *, std::string> by_handle;
+        HashMap<String, void *> by_id;
+        HashMap<void *, String> by_handle;
     };
     AntiCheatHandles anticheat_server_handles;
     AntiCheatHandles anticheat_client_handles;
@@ -109,35 +107,33 @@ public:
     EOS_EResult _p2p_send_packet(const EOS_P2P_SendPacketOptions *options);
 
     void *_anticheat_id_to_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
-        std::string id = p_id.get_data();
-        auto it = p_handles.by_id.find(id);
-        if (it != p_handles.by_id.end()) {
-            return it->second;
+        String id = String::utf8(p_id.get_data());
+        void **existing = p_handles.by_id.getptr(id);
+        if (existing != nullptr) {
+            return *existing;
         }
         void *handle;
         do {
             handle = reinterpret_cast<void *>(++anticheat_last_handle);
         } while (handle == nullptr || handle == EOS_ANTICHEATCLIENT_PEER_SELF);
-        p_handles.by_id[id] = handle;
-        p_handles.by_handle[handle] = id;
+        p_handles.by_id.insert(id, handle);
+        p_handles.by_handle.insert(handle, id);
         return handle;
     }
 
     String _anticheat_handle_to_id(const AntiCheatHandles &p_handles, void *p_handle) {
-        auto it = p_handles.by_handle.find(p_handle);
-        if (it == p_handles.by_handle.end()) {
-            return String("");
-        }
-        return String(it->second.c_str());
+        const String *id = p_handles.by_handle.getptr(p_handle);
+        return id == nullptr ? String() : *id;
     }
 
     void _anticheat_release_handle(AntiCheatHandles &p_handles, const CharString &p_id) {
-        auto it = p_handles.by_id.find(p_id.get_data());
-        if (it == p_handles.by_id.end()) {
+        String id = String::utf8(p_id.get_data());
+        void **handle = p_handles.by_id.getptr(id);
+        if (handle == nullptr) {
             return;
         }
-        p_handles.by_handle.erase(it->second);
-        p_handles.by_id.erase(it);
+        p_handles.by_handle.erase(*handle);
+        p_handles.by_id.erase(id);
     }
 
     String _anticheat_peer_handle_to_id(void *p_peer_handle) {
