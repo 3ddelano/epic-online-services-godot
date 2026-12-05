@@ -24,6 +24,7 @@
       "label": "Interfaces",
       "items": [
         "api/gadgets",
+        "api/guards",
         "api/widgets",
         "api/enums"
       ]

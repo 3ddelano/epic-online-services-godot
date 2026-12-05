@@ -45,5 +45,6 @@ var result: Dictionary = await EOS.Lobby.LobbyInterface.create_lobby(options).co
 | --- | --- | --- |
 | [Widgets](./api/widgets.md) | [HWidgets](./heos/hwidgets.md) | [Widgets](./topics/widgets.md), [Advanced use](./topics/widgets.md#advanced-use) |
 | [Gadgets](./api/gadgets.md) |  |  |
+| [Guards](./api/guards.md) |  |  |
 
 Enums used by several interfaces, such as `EOS.Result`, are on the [Shared enums](./api/enums.md) page.

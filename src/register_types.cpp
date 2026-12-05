@@ -46,8 +46,6 @@ void initialize_eosg_module(ModuleInitializationLevel p_level) {
 
     ClassDB::register_class<godot::EOSGRequest>();
     ClassDB::register_abstract_class<godot::EOSGFileTransferRequest>();
-    ClassDB::register_class<godot::EOSGPlayerDataStorageFileTransferRequest>();
-    ClassDB::register_class<godot::EOSGTitleStorageFileTransferRequest>();
 
 #include "gen/register_handles.h"
     ClassDB::register_class<godot::EOSGContinuanceToken>();

@@ -34,6 +34,10 @@ def option_array_type(option):
     return OPTION_ARRAY_TYPES.get(option.type)
 
 
+def off_thread(declaration):
+    return OFF_THREAD_NOTE in " ".join(declaration.doc)
+
+
 def _kind(sdk, c_type, allowed, table=SCALARS):
     kind = table.get(c_type) or table.get(sdk.resolve(c_type))
     return kind if kind in allowed else None
@@ -67,9 +71,7 @@ CALLBACK_HANDLE_TYPES = ("EOS_ContinuanceToken",)
 BUFFER_LENGTH_TYPES = ("int32_t*", "uint32_t*")
 HANDLE_TYPE = re.compile(r"EOS_(\w+_)?H[A-Z]\w*")
 UNBOUND_HANDLES = {"EOS_HIntegratedPlatform": "the Integrated Platform interface is not wrapped",
-                   "EOS_HIntegratedPlatformOptionsContainer": "the Integrated Platform interface is not wrapped",
-                   "EOS_HPlayerDataStorageFileTransferRequest": "wrapped by the hand-written EOSGPlayerDataStorageFileTransferRequest",
-                   "EOS_HTitleStorageFileTransferRequest": "wrapped by the hand-written EOSGTitleStorageFileTransferRequest"}
+                   "EOS_HIntegratedPlatformOptionsContainer": "the Integrated Platform interface is not wrapped"}
 CHUNK_SUFFIX = "Callback"
 UPLOAD_PARAMS = ("void*", "uint32_t*")
 UPLOAD_DOC = "The bytes to send. The call keeps the bytes it was given, so changing this field later does not affect the transfer."
@@ -358,6 +360,19 @@ class Handle:
 
 
 @dataclass(frozen=True)
+class Transfer:
+    c_type: str
+    wrapper: str
+    eos_prefix: str
+    filename_length: str
+    header: str
+
+    @property
+    def snake_name(self):
+        return snake(self.wrapper.removeprefix("EOSG"))
+
+
+@dataclass(frozen=True)
 class Constant:
     name: str
     type: str
@@ -377,6 +392,7 @@ class Interface:
     manual_functions: tuple = ()
     manual: tuple = ()
     handles: tuple = ()
+    transfers: tuple = ()
     getter: str | None = None
     parent: str | None = None
     header: str = ""
@@ -1200,7 +1216,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         async_result=kind == "async" and declaration.result == "EOS_EResult",
         signal=signal,
         callback_result=kind in ("async", "transfer") or "ResultCode" in callback_fields,
-        off_thread=kind == "notify" and OFF_THREAD_NOTE in " ".join(declaration.doc),
+        off_thread=kind == "notify" and off_thread(declaration),
         release_handle=released.name if released else None,
         outs=tuple(outs),
         eos_function=eos_name,
@@ -1678,11 +1694,29 @@ def load(path, sdk, hand_written="", wired=()):
         manual_functions=manual_functions,
         manual=tuple(sorted((manual or {}).items())),
         handles=parsed_handles,
+        transfers=_transfers(sdk, name, parsed, header or _header(sdk, name, functions)),
         getter=getter.name if getter else None,
         parent=getter.params[0].type if getter else None,
         header=header or _header(sdk, name, functions),
         shared_enums=shared,
     )
+
+
+TRANSFER_FUNCTIONS = ("GetFileRequestState", "GetFilename", "CancelRequest", "Release")
+
+
+def _transfers(sdk, name, functions, header):
+    transfers = {}
+    for function in functions:
+        if function.kind != "transfer" or function.out.c_type in transfers:
+            continue
+        prefix = function.out.c_type.replace("_H", "_", 1)
+        for suffix in TRANSFER_FUNCTIONS:
+            sdk.function(f"{prefix}_{suffix}")
+        length = f"EOS_{name.upper()}_FILENAME_MAX_LENGTH_BYTES"
+        sdk.define(length)
+        transfers[function.out.c_type] = Transfer(function.out.c_type, function.out.wrapper, prefix, length, header)
+    return tuple(sorted(transfers.values(), key=lambda t: t.wrapper))
 
 
 def _free_functions(sdk, name, header, where):
@@ -1698,7 +1732,7 @@ def _free_functions(sdk, name, header, where):
 
 def check_handles(sdk, ifaces):
     used = {f.params[0].type for f in sdk.functions.values() if f.params and HANDLE_TYPE.fullmatch(f.params[0].type)}
-    bound = {f"EOS_H{i.name}" for i in ifaces} | {h.c_type for i in ifaces for h in i.handles}
+    bound = {f"EOS_H{i.name}" for i in ifaces} | {h.c_type for i in ifaces for h in i.handles} | {t.c_type for i in ifaces for t in i.transfers}
     for problem, names in (("neither bound by a spec nor listed in UNBOUND_HANDLES", used - bound - set(UNBOUND_HANDLES)),
                            ("listed in UNBOUND_HANDLES but bound by a spec or unused by the SDK", set(UNBOUND_HANDLES) - (used - bound))):
         if names:

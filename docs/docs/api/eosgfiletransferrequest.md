@@ -65,7 +65,7 @@ Cancels the transfer and returns an [`EOS.Result`](./enums.md#result). The reque
 func get_file_request_state() -> int
 ```
 
-The transfer's state as an [`EOS.Result`](./enums.md#result): [`EOS.Result.RequestInProgress`](./enums.md#result) while it runs, then how it ended.
+The transfer's state as an [`EOS.Result`](./enums.md#result): an in-progress code while it runs, such as [`EOS.Result.PlayerDataStorageRequestInProgress`](./enums.md#result) for Player Data Storage, then how it ended.
 
 ### get_filename {#get_filename}
 

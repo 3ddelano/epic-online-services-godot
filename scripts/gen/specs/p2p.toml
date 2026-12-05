@@ -2,6 +2,7 @@ name = "P2P"
 handle = "s_p2pInterface"
 prefix = "p2p"
 enums = ["EOS_EConnectionClosedReason", "EOS_EConnectionEstablishedType", "EOS_ENATType", "EOS_ENetworkConnectionType", "EOS_EPacketReliability", "EOS_ERelayControl"]
+skip = { ClearPacketQueue = "EOSGMultiplayerPeer and EOSGPacketPeerMediator keep their own packet queues, so the SDK queue is never cleared" }
 
 [manual]
 AcceptConnection = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPeerMediator] to run Godot's high-level multiplayer over P2P. Not bound to GDScript."
@@ -9,7 +10,6 @@ AddNotifyPeerConnectionClosed = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPe
 AddNotifyPeerConnectionEstablished = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPeerMediator] to run Godot's high-level multiplayer over P2P. Not bound to GDScript."
 AddNotifyPeerConnectionInterrupted = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPeerMediator] to run Godot's high-level multiplayer over P2P. Not bound to GDScript."
 AddNotifyPeerConnectionRequest = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPeerMediator] to run Godot's high-level multiplayer over P2P. Not bound to GDScript."
-ClearPacketQueue = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPeerMediator] to run Godot's high-level multiplayer over P2P. Not bound to GDScript."
 CloseConnection = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPeerMediator] to run Godot's high-level multiplayer over P2P. Not bound to GDScript."
 CloseConnections = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPeerMediator] to run Godot's high-level multiplayer over P2P. Not bound to GDScript."
 GetNextReceivedPacketSize = "Used by [EOSGMultiplayerPeer] and [EOSGPacketPeerMediator] to run Godot's high-level multiplayer over P2P. Not bound to GDScript."

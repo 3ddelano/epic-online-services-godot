@@ -2,6 +2,7 @@
 #pragma once
 #include "eos_lobby_types.h"
 #include "eosg_platform_generation.h"
+#include "eosg_request.h"
 #include "gen/eosg_lobby_details.h"
 #include "godot_cpp/classes/ref_counted.hpp"
 

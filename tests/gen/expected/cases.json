@@ -1,6 +1,61 @@
 {
  "cases": [
   {
+   "binding": "EOSGGuardPass.get_level",
+   "handle": "EOSGGuardPass",
+   "method": "get_level",
+   "options": [
+    "Guards",
+    "GuardPassGetLevelOptions"
+   ],
+   "args": [],
+   "expected": {
+    "int": 0
+   }
+  },
+  {
+   "binding": "EOSGGuardPass.get_level(null)",
+   "handle": "EOSGGuardPass",
+   "method": "get_level",
+   "options": [
+    "Guards",
+    "GuardPassGetLevelOptions"
+   ],
+   "args": [],
+   "expected": {
+    "int": 0
+   },
+   "null_options": true
+  },
+  {
+   "binding": "EOSGGuardPass.set_tags",
+   "handle": "EOSGGuardPass",
+   "method": "set_tags",
+   "options": [
+    "Guards",
+    "GuardPassSetTagsOptions"
+   ],
+   "args": [],
+   "expected": {
+    "result": "InvalidState"
+   }
+  },
+  {
+   "binding": "EOSGGuardPass.set_tags(null)",
+   "handle": "EOSGGuardPass",
+   "method": "set_tags",
+   "options": [
+    "Guards",
+    "GuardPassSetTagsOptions"
+   ],
+   "args": [],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "EOSGWidgetDetails.add_parts",
    "handle": "EOSGWidgetDetails",
    "method": "add_parts",
@@ -167,6 +222,476 @@
    "platform": true
   },
   {
+   "binding": "anticheat_server_interface_add_notify_message_to_client",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "add_notify_message_to_client"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Guards",
+    "AddNotifyMessageToClientOptions"
+   ],
+   "args": [],
+   "remove": "remove_notify_message_to_client"
+  },
+  {
+   "binding": "anticheat_server_interface_add_notify_message_to_client(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "add_notify_message_to_client"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Guards",
+    "AddNotifyMessageToClientOptions"
+   ],
+   "args": [],
+   "null_options": true
+  },
+  {
+   "binding": "anticheat_server_interface_apply_pass",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "apply_pass"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "ApplyPassOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_apply_pass(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "apply_pass"
+   ],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "ApplyPassOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_copy_all_pass",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "copy_all_pass"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Guards",
+    "CopyAllPassOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_copy_all_pass(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "copy_all_pass"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Guards",
+    "CopyAllPassOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_copy_pass_by_index",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "copy_pass_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "CopyPassByIndexOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_copy_pass_by_index(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "copy_pass_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "CopyPassByIndexOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_copy_record",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "copy_record"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "CopyRecordOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_copy_record(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "copy_record"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "CopyRecordOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_get_pass_count",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "get_pass_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Guards",
+    "GetPassCountOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_get_pass_count(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "get_pass_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Guards",
+    "GetPassCountOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_get_selected_account_id",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "get_selected_account_id"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "args": [
+    "String"
+   ]
+  },
+  {
+   "binding": "anticheat_server_interface_is_watching",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "is_watching"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "options": [
+    "Guards",
+    "IsWatchingOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_is_watching(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "is_watching"
+   ],
+   "expected": {
+    "bool": false
+   },
+   "options": [
+    "Guards",
+    "IsWatchingOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_load_catalog",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "load_catalog"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "LoadCatalogOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_load_catalog(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "load_catalog"
+   ],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "LoadCatalogOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_protect_message",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "protect_message"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "ProtectMessageOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_protect_message(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "protect_message"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "ProtectMessageOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_query_rules",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "query_rules"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "QueryRulesOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_query_rules(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "query_rules"
+   ],
+   "expected": {
+    "request": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "QueryRulesOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_register_client",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "register_client"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "RegisterClientOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_register_client(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "register_client"
+   ],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "RegisterClientOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_remove_notify_message_to_client",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "remove_notify_message_to_client"
+   ],
+   "expected": {
+    "void": null
+   },
+   "args": [
+    "int"
+   ]
+  },
+  {
+   "binding": "anticheat_server_interface_scan",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "scan"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "ScanOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_scan(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "scan"
+   ],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "ScanOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
+   "binding": "anticheat_server_interface_unregister_client",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "unregister_client"
+   ],
+   "expected": {
+    "result": "InvalidState"
+   },
+   "options": [
+    "Guards",
+    "UnregisterClientOptions"
+   ],
+   "args": []
+  },
+  {
+   "binding": "anticheat_server_interface_unregister_client(null)",
+   "path": [
+    "Guards",
+    "GuardsInterface",
+    "unregister_client"
+   ],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "options": [
+    "Guards",
+    "UnregisterClientOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "gadgets_interface_get_vendor",
    "path": [
     "Gadgets",
@@ -206,7 +731,8 @@
     "Widgets",
     "AddNotifySoundBeforePlayOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_sound_before_play"
   },
   {
    "binding": "widgets_interface_add_notify_sound_before_play(null)",
@@ -239,7 +765,8 @@
     "Widgets",
     "AddNotifyWidgetChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_widget_changed"
   },
   {
    "binding": "widgets_interface_add_notify_widget_changed(null)",
@@ -272,7 +799,8 @@
     "Widgets",
     "AddNotifyWidgetDeletedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_widget_deleted"
   },
   {
    "binding": "widgets_interface_add_notify_widget_deleted(null)",

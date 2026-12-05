@@ -36,6 +36,7 @@ void EOSGPacketPeerMediator::_on_process_frame() {
     if (local_user_id_str.is_empty())
         return;
     EOS_ProductUserId local_user_id = eosg_string_to_product_user_id(local_user_id_str.utf8().get_data());
+    EOS_HP2P p2p = IEOS::get_singleton()->get_p2p_interface();
     EOS_P2P_GetNextReceivedPacketSizeOptions packet_size_options;
     packet_size_options.ApiVersion = EOS_P2P_GETNEXTRECEIVEDPACKETSIZE_API_LATEST;
     packet_size_options.LocalUserId = local_user_id;
@@ -52,7 +53,7 @@ void EOSGPacketPeerMediator::_on_process_frame() {
     EOS_EResult result = EOS_EResult::EOS_Success;
 
     do {
-        result = IEOS::get_singleton()->_p2p_get_next_packet_size(&packet_size_options, &max_packet_size);
+        result = p2p ? EOS_P2P_GetNextReceivedPacketSize(p2p, &packet_size_options, &max_packet_size) : EOS_EResult::EOS_InvalidState;
 
         ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to get packet size! Invalid parameters.");
 
@@ -69,7 +70,7 @@ void EOSGPacketPeerMediator::_on_process_frame() {
             uint8_t channel;
             EOS_P2P_SocketId socket;
             EOS_ProductUserId remote_user;
-            result = IEOS::get_singleton()->_p2p_receive_packet(&recieve_packet_options, packet_data.ptrw(), &buffer_size, &channel, &remote_user, &socket);
+            result = p2p ? EOS_P2P_ReceivePacket(p2p, &recieve_packet_options, &remote_user, &socket, &channel, packet_data.ptrw(), &buffer_size) : EOS_EResult::EOS_InvalidState;
             String socket_id_str = String::utf8(socket.SocketName);
 
             ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to get packet! Invalid parameters.");
@@ -184,12 +185,12 @@ void EOSGPacketPeerMediator::_terminate() {
         main_loop->disconnect("process_frame", process_frame_callback);
     }
 
-    IEOS *ieos = IEOS::get_singleton();
-    if (ieos != nullptr) {
-        ieos->_p2p_remove_notify_peer_connection_established(connection_established_callback_id);
-        ieos->_p2p_remove_notify_peer_connection_interrupted(connection_interrupted_callback_id);
-        ieos->_p2p_remove_notify_peer_connection_closed(connection_closed_callback_id);
-        ieos->_p2p_remove_notify_peer_connection_request(connection_request_callback_id);
+    EOS_HP2P p2p = IEOS::get_singleton() != nullptr ? IEOS::get_singleton()->get_p2p_interface() : nullptr;
+    if (p2p != nullptr) {
+        EOS_P2P_RemoveNotifyPeerConnectionEstablished(p2p, connection_established_callback_id);
+        EOS_P2P_RemoveNotifyPeerConnectionInterrupted(p2p, connection_interrupted_callback_id);
+        EOS_P2P_RemoveNotifyPeerConnectionClosed(p2p, connection_closed_callback_id);
+        EOS_P2P_RemoveNotifyPeerConnectionRequest(p2p, connection_request_callback_id);
     }
     connection_established_callback_id = EOS_INVALID_NOTIFICATIONID;
     connection_interrupted_callback_id = EOS_INVALID_NOTIFICATIONID;
@@ -323,8 +324,8 @@ bool EOSGPacketPeerMediator::_add_connection_established_callback() {
     connection_established_options.ApiVersion = EOS_P2P_ADDNOTIFYPEERCONNECTIONESTABLISHED_API_LATEST;
     connection_established_options.LocalUserId = local_user_id;
     connection_established_options.SocketId = nullptr;
-    connection_established_callback_id = IEOS::get_singleton()->_p2p_add_notify_peer_connection_established(&connection_established_options,
-            _on_peer_connection_established);
+    EOS_HP2P p2p = IEOS::get_singleton()->get_p2p_interface();
+    connection_established_callback_id = p2p ? EOS_P2P_AddNotifyPeerConnectionEstablished(p2p, &connection_established_options, nullptr, _on_peer_connection_established) : EOS_INVALID_NOTIFICATIONID;
     ERR_FAIL_COND_V_MSG(connection_established_callback_id == EOS_INVALID_NOTIFICATIONID, false, "Failed to add connection established callback.");
     return true;
 }
@@ -336,8 +337,8 @@ bool EOSGPacketPeerMediator::_add_connection_interrupted_callback() {
     connection_interrupted_options.ApiVersion = EOS_P2P_ADDNOTIFYPEERCONNECTIONINTERRUPTED_API_LATEST;
     connection_interrupted_options.LocalUserId = local_user_id;
     connection_interrupted_options.SocketId = nullptr;
-    connection_interrupted_callback_id = IEOS::get_singleton()->_p2p_add_notify_peer_connection_interrupted(&connection_interrupted_options,
-            _on_peer_connection_interrupted);
+    EOS_HP2P p2p = IEOS::get_singleton()->get_p2p_interface();
+    connection_interrupted_callback_id = p2p ? EOS_P2P_AddNotifyPeerConnectionInterrupted(p2p, &connection_interrupted_options, nullptr, _on_peer_connection_interrupted) : EOS_INVALID_NOTIFICATIONID;
     ERR_FAIL_COND_V_MSG(connection_interrupted_callback_id == EOS_INVALID_NOTIFICATIONID, false, "Failed to add connection interrupted callback.");
     return true;
 }
@@ -349,8 +350,8 @@ bool EOSGPacketPeerMediator::_add_connection_closed_callback() {
     connection_closed_options.ApiVersion = EOS_P2P_ADDNOTIFYPEERCONNECTIONCLOSED_API_LATEST;
     connection_closed_options.LocalUserId = local_user_id;
     connection_closed_options.SocketId = nullptr;
-    connection_closed_callback_id = IEOS::get_singleton()->_p2p_add_notify_peer_connection_closed(&connection_closed_options,
-            _on_remote_connection_closed);
+    EOS_HP2P p2p = IEOS::get_singleton()->get_p2p_interface();
+    connection_closed_callback_id = p2p ? EOS_P2P_AddNotifyPeerConnectionClosed(p2p, &connection_closed_options, nullptr, _on_remote_connection_closed) : EOS_INVALID_NOTIFICATIONID;
     ERR_FAIL_COND_V_MSG(connection_closed_callback_id == EOS_INVALID_NOTIFICATIONID, false, "Failed to add connection closed callback.");
     return true;
 }
@@ -362,8 +363,8 @@ bool EOSGPacketPeerMediator::_add_connection_request_callback() {
     connection_request_options.ApiVersion = EOS_P2P_ADDNOTIFYPEERCONNECTIONREQUEST_API_LATEST;
     connection_request_options.LocalUserId = local_user_id;
     connection_request_options.SocketId = nullptr;
-    connection_request_callback_id = IEOS::get_singleton()->_p2p_add_notify_peer_connection_request(&connection_request_options,
-            _on_incoming_connection_request);
+    EOS_HP2P p2p = IEOS::get_singleton()->get_p2p_interface();
+    connection_request_callback_id = p2p ? EOS_P2P_AddNotifyPeerConnectionRequest(p2p, &connection_request_options, nullptr, _on_incoming_connection_request) : EOS_INVALID_NOTIFICATIONID;
     ERR_FAIL_COND_V_MSG(connection_request_callback_id == EOS_INVALID_NOTIFICATIONID, false, "Failed to add connection request callback.");
     return true;
 }

@@ -1937,7 +1937,8 @@
     "Achievements",
     "AddNotifyAchievementsUnlockedV2Options"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_achievements_unlocked"
   },
   {
    "binding": "achievements_interface_add_notify_achievements_unlocked_v2(null)",
@@ -2390,7 +2391,8 @@
     "AntiCheatClient",
     "AddNotifyClientIntegrityViolatedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_client_integrity_violated"
   },
   {
    "binding": "anticheat_client_interface_add_notify_client_integrity_violated(null)",
@@ -2423,7 +2425,8 @@
     "AntiCheatClient",
     "AddNotifyMessageToPeerOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_message_to_peer"
   },
   {
    "binding": "anticheat_client_interface_add_notify_message_to_peer(null)",
@@ -2456,7 +2459,8 @@
     "AntiCheatClient",
     "AddNotifyMessageToServerOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_message_to_server"
   },
   {
    "binding": "anticheat_client_interface_add_notify_message_to_server(null)",
@@ -2489,7 +2493,8 @@
     "AntiCheatClient",
     "AddNotifyPeerActionRequiredOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_peer_action_required"
   },
   {
    "binding": "anticheat_client_interface_add_notify_peer_action_required(null)",
@@ -2522,7 +2527,8 @@
     "AntiCheatClient",
     "AddNotifyPeerAuthStatusChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_peer_auth_status_changed"
   },
   {
    "binding": "anticheat_client_interface_add_notify_peer_auth_status_changed(null)",
@@ -3132,7 +3138,8 @@
     "AntiCheatServer",
     "AddNotifyClientActionRequiredOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_client_action_required"
   },
   {
    "binding": "anticheat_server_interface_add_notify_client_action_required(null)",
@@ -3165,7 +3172,8 @@
     "AntiCheatServer",
     "AddNotifyClientAuthStatusChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_client_auth_status_changed"
   },
   {
    "binding": "anticheat_server_interface_add_notify_client_auth_status_changed(null)",
@@ -3198,7 +3206,8 @@
     "AntiCheatServer",
     "AddNotifyMessageToClientOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_message_to_client"
   },
   {
    "binding": "anticheat_server_interface_add_notify_message_to_client(null)",
@@ -4020,7 +4029,8 @@
     "Auth",
     "AddNotifyLoginStatusChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_login_status_changed"
   },
   {
    "binding": "auth_interface_add_notify_login_status_changed(null)",
@@ -4492,7 +4502,8 @@
     "Connect",
     "AddNotifyAuthExpirationOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_auth_expiration"
   },
   {
    "binding": "connect_interface_add_notify_auth_expiration(null)",
@@ -4525,7 +4536,8 @@
     "Connect",
     "AddNotifyLoginStatusChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_login_status_changed"
   },
   {
    "binding": "connect_interface_add_notify_login_status_changed(null)",
@@ -5339,7 +5351,8 @@
     "CustomInvites",
     "AddNotifyCustomInviteAcceptedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_custom_invite_accepted"
   },
   {
    "binding": "custom_invites_interface_add_notify_custom_invite_accepted(null)",
@@ -5372,7 +5385,8 @@
     "CustomInvites",
     "AddNotifyCustomInviteReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_custom_invite_received"
   },
   {
    "binding": "custom_invites_interface_add_notify_custom_invite_received(null)",
@@ -5405,7 +5419,8 @@
     "CustomInvites",
     "AddNotifyCustomInviteRejectedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_custom_invite_rejected"
   },
   {
    "binding": "custom_invites_interface_add_notify_custom_invite_rejected(null)",
@@ -5438,7 +5453,8 @@
     "CustomInvites",
     "AddNotifyRequestToJoinAcceptedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_request_to_join_accepted"
   },
   {
    "binding": "custom_invites_interface_add_notify_request_to_join_accepted(null)",
@@ -5471,7 +5487,8 @@
     "CustomInvites",
     "AddNotifyRequestToJoinReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_request_to_join_received"
   },
   {
    "binding": "custom_invites_interface_add_notify_request_to_join_received(null)",
@@ -5504,7 +5521,8 @@
     "CustomInvites",
     "AddNotifyRequestToJoinRejectedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_request_to_join_rejected"
   },
   {
    "binding": "custom_invites_interface_add_notify_request_to_join_rejected(null)",
@@ -5537,7 +5555,8 @@
     "CustomInvites",
     "AddNotifyRequestToJoinResponseReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_request_to_join_response_received"
   },
   {
    "binding": "custom_invites_interface_add_notify_request_to_join_response_received(null)",
@@ -5570,7 +5589,8 @@
     "CustomInvites",
     "AddNotifySendCustomNativeInviteRequestedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_send_custom_native_invite_requested"
   },
   {
    "binding": "custom_invites_interface_add_notify_send_custom_native_invite_requested(null)",
@@ -7346,7 +7366,8 @@
     "Friends",
     "AddNotifyBlockedUsersUpdateOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_blocked_users_update"
   },
   {
    "binding": "friends_interface_add_notify_blocked_users_update(null)",
@@ -7379,7 +7400,8 @@
     "Friends",
     "AddNotifyFriendsUpdateOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_friends_update"
   },
   {
    "binding": "friends_interface_add_notify_friends_update(null)",
@@ -7780,7 +7802,8 @@
     "KWS",
     "AddNotifyPermissionsUpdateReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_permissions_update_received"
   },
   {
    "binding": "kws_interface_add_notify_permissions_update_received(null)",
@@ -8638,7 +8661,8 @@
     "Lobby",
     "AddNotifyJoinLobbyAcceptedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_join_lobby_accepted"
   },
   {
    "binding": "lobby_interface_add_notify_join_lobby_accepted(null)",
@@ -8671,7 +8695,8 @@
     "Lobby",
     "AddNotifyLeaveLobbyRequestedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_leave_lobby_requested"
   },
   {
    "binding": "lobby_interface_add_notify_leave_lobby_requested(null)",
@@ -8704,7 +8729,8 @@
     "Lobby",
     "AddNotifyLobbyInviteAcceptedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_lobby_invite_accepted"
   },
   {
    "binding": "lobby_interface_add_notify_lobby_invite_accepted(null)",
@@ -8737,7 +8763,8 @@
     "Lobby",
     "AddNotifyLobbyInviteReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_lobby_invite_received"
   },
   {
    "binding": "lobby_interface_add_notify_lobby_invite_received(null)",
@@ -8770,7 +8797,8 @@
     "Lobby",
     "AddNotifyLobbyInviteRejectedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_lobby_invite_rejected"
   },
   {
    "binding": "lobby_interface_add_notify_lobby_invite_rejected(null)",
@@ -8803,7 +8831,8 @@
     "Lobby",
     "AddNotifyLobbyMemberStatusReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_lobby_member_status_received"
   },
   {
    "binding": "lobby_interface_add_notify_lobby_member_status_received(null)",
@@ -8836,7 +8865,8 @@
     "Lobby",
     "AddNotifyLobbyMemberUpdateReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_lobby_member_update_received"
   },
   {
    "binding": "lobby_interface_add_notify_lobby_member_update_received(null)",
@@ -8869,7 +8899,8 @@
     "Lobby",
     "AddNotifyLobbyUpdateReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_lobby_update_received"
   },
   {
    "binding": "lobby_interface_add_notify_lobby_update_received(null)",
@@ -8902,7 +8933,8 @@
     "Lobby",
     "AddNotifyRTCRoomConnectionChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_rtc_room_connection_changed"
   },
   {
    "binding": "lobby_interface_add_notify_rtc_room_connection_changed(null)",
@@ -8935,7 +8967,8 @@
     "Lobby",
     "AddNotifySendLobbyNativeInviteRequestedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_send_lobby_native_invite_requested"
   },
   {
    "binding": "lobby_interface_add_notify_send_lobby_native_invite_requested(null)",
@@ -10245,7 +10278,8 @@
     "P2P",
     "AddNotifyIncomingPacketQueueFullOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_incoming_packet_queue_full"
   },
   {
    "binding": "p2p_interface_add_notify_incoming_packet_queue_full(null)",
@@ -11110,7 +11144,8 @@
     "Presence",
     "AddNotifyJoinGameAcceptedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_join_game_accepted"
   },
   {
    "binding": "presence_interface_add_notify_join_game_accepted(null)",
@@ -11143,7 +11178,8 @@
     "Presence",
     "AddNotifyOnPresenceChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_on_presence_changed"
   },
   {
    "binding": "presence_interface_add_notify_on_presence_changed(null)",
@@ -11816,7 +11852,8 @@
     "RTCAudio",
     "AddNotifyAudioBeforeRenderOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_audio_before_render"
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_before_render(null)",
@@ -11850,7 +11887,8 @@
     "RTCAudio",
     "AddNotifyAudioBeforeSendOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_audio_before_send"
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_before_send(null)",
@@ -11884,7 +11922,8 @@
     "RTCAudio",
     "AddNotifyAudioDevicesChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_audio_devices_changed"
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_devices_changed(null)",
@@ -11917,7 +11956,8 @@
     "RTCAudio",
     "AddNotifyAudioInputStateOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_audio_input_state"
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_input_state(null)",
@@ -11951,7 +11991,8 @@
     "RTCAudio",
     "AddNotifyAudioOutputStateOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_audio_output_state"
   },
   {
    "binding": "rtc_audio_interface_add_notify_audio_output_state(null)",
@@ -11985,7 +12026,8 @@
     "RTCAudio",
     "AddNotifyParticipantUpdatedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_participant_updated"
   },
   {
    "binding": "rtc_audio_interface_add_notify_participant_updated(null)",
@@ -12643,7 +12685,8 @@
     "RTCData",
     "AddNotifyDataReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_data_received"
   },
   {
    "binding": "rtc_data_interface_add_notify_data_received(null)",
@@ -12677,7 +12720,8 @@
     "RTCData",
     "AddNotifyParticipantUpdatedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_participant_updated"
   },
   {
    "binding": "rtc_data_interface_add_notify_participant_updated(null)",
@@ -12841,7 +12885,8 @@
     "RTC",
     "AddNotifyDisconnectedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_disconnected"
   },
   {
    "binding": "rtc_interface_add_notify_disconnected(null)",
@@ -12875,7 +12920,8 @@
     "RTC",
     "AddNotifyParticipantStatusChangedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_participant_status_changed"
   },
   {
    "binding": "rtc_interface_add_notify_participant_status_changed(null)",
@@ -12909,7 +12955,8 @@
     "RTC",
     "AddNotifyRoomBeforeJoinOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_room_before_join"
   },
   {
    "binding": "rtc_interface_add_notify_room_before_join(null)",
@@ -12943,7 +12990,8 @@
     "RTC",
     "AddNotifyRoomStatisticsUpdatedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_room_statistics_updated"
   },
   {
    "binding": "rtc_interface_add_notify_room_statistics_updated(null)",
@@ -13373,7 +13421,8 @@
     "Sessions",
     "AddNotifyJoinSessionAcceptedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_join_session_accepted"
   },
   {
    "binding": "sessions_interface_add_notify_join_session_accepted(null)",
@@ -13406,7 +13455,8 @@
     "Sessions",
     "AddNotifyLeaveSessionRequestedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_leave_session_requested"
   },
   {
    "binding": "sessions_interface_add_notify_leave_session_requested(null)",
@@ -13439,7 +13489,8 @@
     "Sessions",
     "AddNotifySendSessionNativeInviteRequestedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_send_session_native_invite_requested"
   },
   {
    "binding": "sessions_interface_add_notify_send_session_native_invite_requested(null)",
@@ -13472,7 +13523,8 @@
     "Sessions",
     "AddNotifySessionInviteAcceptedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_session_invite_accepted"
   },
   {
    "binding": "sessions_interface_add_notify_session_invite_accepted(null)",
@@ -13505,7 +13557,8 @@
     "Sessions",
     "AddNotifySessionInviteReceivedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_session_invite_received"
   },
   {
    "binding": "sessions_interface_add_notify_session_invite_received(null)",
@@ -13538,7 +13591,8 @@
     "Sessions",
     "AddNotifySessionInviteRejectedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_session_invite_rejected"
   },
   {
    "binding": "sessions_interface_add_notify_session_invite_rejected(null)",
@@ -14913,7 +14967,8 @@
     "UI",
     "AddNotifyDisplaySettingsUpdatedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_display_settings_updated"
   },
   {
    "binding": "ui_interface_add_notify_display_settings_updated(null)",
@@ -14946,7 +15001,8 @@
     "UI",
     "AddNotifyMemoryMonitorOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_memory_monitor"
   },
   {
    "binding": "ui_interface_add_notify_memory_monitor(null)",
@@ -14979,7 +15035,8 @@
     "UI",
     "AddNotifyOnScreenKeyboardRequestedOptions"
    ],
-   "args": []
+   "args": [],
+   "remove": "remove_notify_on_screen_keyboard_requested"
   },
   {
    "binding": "ui_interface_add_notify_on_screen_keyboard_requested(null)",
