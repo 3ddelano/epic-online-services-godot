@@ -4,6 +4,7 @@
 using namespace godot;
 
 Dictionary IEOS::rtc_admin_interface_copy_user_token_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAdminInterface, eosg_invalid_state_result());
     EOS_RTCAdmin_CopyUserTokenByIndexOptions options;
     memset(&options, 0, sizeof(options));
@@ -21,6 +22,7 @@ Dictionary IEOS::rtc_admin_interface_copy_user_token_by_index(Ref<RefCounted> p_
 }
 
 Dictionary IEOS::rtc_admin_interface_copy_user_token_by_user_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAdminInterface, eosg_invalid_state_result());
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -40,6 +42,7 @@ Dictionary IEOS::rtc_admin_interface_copy_user_token_by_user_id(Ref<RefCounted> 
 }
 
 Ref<EOSGRequest> IEOS::rtc_admin_interface_kick(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -64,6 +67,7 @@ Ref<EOSGRequest> IEOS::rtc_admin_interface_kick(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
@@ -111,6 +115,7 @@ Ref<EOSGRequest> IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted>
 }
 
 Ref<EOSGRequest> IEOS::rtc_admin_interface_set_participant_hard_mute(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));

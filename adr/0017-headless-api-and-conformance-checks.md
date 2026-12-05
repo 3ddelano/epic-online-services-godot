@@ -19,4 +19,4 @@ Two checks run headless in Godot against the built plugin, locally after `scons 
 
 - An API change needs `python3 scripts/api_check.py --update` and a committed manifest, and a breaking one needs a `!` in the PR title.
 - Godot reflection reports arguments typed with an inner class (`options: CreateLobbyOptions`) as `RefCounted`, so those types are not compared. The classes themselves and their fields are.
-- The conformance test covers the null-handle path only. Behaviour against the EOS backend still needs the sample and the `verify-eosg` skill.
+- The conformance test covers the null-handle path, and null options before and after a platform setup with dummy credentials (ADR 0031). Behaviour against the EOS backend still needs the sample and the `verify-eosg` skill.

@@ -52,8 +52,8 @@ Dictionary EOSGSessionDetails::copy_info(Ref<RefCounted> p_options) {
 }
 
 Dictionary EOSGSessionDetails::copy_session_attribute_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     EOS_SessionDetails_CopySessionAttributeByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONDETAILS_COPYSESSIONATTRIBUTEBYINDEX_API_LATEST;
@@ -69,8 +69,8 @@ Dictionary EOSGSessionDetails::copy_session_attribute_by_index(Ref<RefCounted> p
 }
 
 Dictionary EOSGSessionDetails::copy_session_attribute_by_key(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     CharString attr_key = VARIANT_TO_CHARSTRING(p_options->get("attr_key"));
 
     EOS_SessionDetails_CopySessionAttributeByKeyOptions options;

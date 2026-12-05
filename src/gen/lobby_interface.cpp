@@ -154,6 +154,7 @@ int IEOS::lobby_interface_add_notify_send_lobby_native_invite_requested(Ref<RefC
 }
 
 Dictionary IEOS::lobby_interface_copy_lobby_details_handle(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -174,6 +175,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details_handle(Ref<RefCounted> p_opt
 }
 
 Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_invite_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
@@ -192,6 +194,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_invite_id(Ref<RefC
 }
 
 Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_ui_event_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -208,6 +211,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_ui_event_id(Ref<Re
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
@@ -270,6 +274,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_create_lobby_search(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     EOS_Lobby_CreateLobbySearchOptions options;
     memset(&options, 0, sizeof(options));
@@ -286,6 +291,7 @@ Dictionary IEOS::lobby_interface_create_lobby_search(Ref<RefCounted> p_options) 
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_destroy_lobby(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -311,6 +317,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_destroy_lobby(Ref<RefCounted> p_options) 
 }
 
 PackedStringArray IEOS::lobby_interface_get_all_invite_ids(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, PackedStringArray());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -341,6 +348,7 @@ PackedStringArray IEOS::lobby_interface_get_all_invite_ids(Ref<RefCounted> p_opt
 }
 
 Dictionary IEOS::lobby_interface_get_connect_string(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -362,6 +370,7 @@ Dictionary IEOS::lobby_interface_get_connect_string(Ref<RefCounted> p_options) {
 }
 
 int IEOS::lobby_interface_get_invite_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -374,6 +383,7 @@ int IEOS::lobby_interface_get_invite_count(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_get_invite_id_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -394,6 +404,7 @@ Dictionary IEOS::lobby_interface_get_invite_id_by_index(Ref<RefCounted> p_option
 }
 
 Dictionary IEOS::lobby_interface_get_rtc_room_name(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -420,6 +431,7 @@ Dictionary IEOS::lobby_interface_get_rtc_room_name(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_hard_mute_member(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -449,6 +461,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_hard_mute_member(Ref<RefCounted> p_option
 }
 
 Dictionary IEOS::lobby_interface_is_rtc_room_connected(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -469,6 +482,7 @@ Dictionary IEOS::lobby_interface_is_rtc_room_connected(Ref<RefCounted> p_options
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGLobbyDetails> lobby_details = Object::cast_to<EOSGLobbyDetails>(p_options->get("lobby_details"));
@@ -512,6 +526,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -553,6 +568,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_option
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_join_rtc_room(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -591,6 +607,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_rtc_room(Ref<RefCounted> p_options) 
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_kick_member(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -618,6 +635,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_kick_member(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_leave_lobby(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -643,6 +661,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_leave_lobby(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_leave_rtc_room(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -668,6 +687,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_leave_rtc_room(Ref<RefCounted> p_options)
 }
 
 Dictionary IEOS::lobby_interface_parse_connect_string(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString connect_string = VARIANT_TO_CHARSTRING(p_options->get("connect_string"));
 
@@ -687,6 +707,7 @@ Dictionary IEOS::lobby_interface_parse_connect_string(Ref<RefCounted> p_options)
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_promote_member(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -714,6 +735,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_promote_member(Ref<RefCounted> p_options)
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_query_invites(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -737,6 +759,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_query_invites(Ref<RefCounted> p_options) 
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_reject_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
@@ -812,6 +835,7 @@ void IEOS::lobby_interface_remove_notify_send_lobby_native_invite_requested(int 
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_send_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
@@ -839,6 +863,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_send_invite(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_update_lobby(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Ref<EOSGLobbyModification> lobby_modification = Object::cast_to<EOSGLobbyModification>(p_options->get("lobby_modification"));
     ERR_FAIL_NULL_V_MSG(lobby_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateLobbyOptions.lobby_modification is null.");
@@ -864,6 +889,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_update_lobby(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::lobby_interface_update_lobby_modification(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));

@@ -4,6 +4,7 @@
 using namespace godot;
 
 TypedArray<Dictionary> IEOS::titlestorage_interface_copy_all_file_metadata(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_titleStorageInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -33,6 +34,7 @@ TypedArray<Dictionary> IEOS::titlestorage_interface_copy_all_file_metadata(Ref<R
 }
 
 Dictionary IEOS::titlestorage_interface_copy_file_metadata_at_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_titleStorageInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -52,6 +54,7 @@ Dictionary IEOS::titlestorage_interface_copy_file_metadata_at_index(Ref<RefCount
 }
 
 Dictionary IEOS::titlestorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_titleStorageInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
@@ -72,6 +75,7 @@ Dictionary IEOS::titlestorage_interface_copy_file_metadata_by_filename(Ref<RefCo
 }
 
 Ref<EOSGRequest> IEOS::titlestorage_interface_delete_cache(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -102,6 +106,7 @@ Ref<EOSGRequest> IEOS::titlestorage_interface_delete_cache(Ref<RefCounted> p_opt
 }
 
 int IEOS::titlestorage_interface_get_file_metadata_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_titleStorageInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -114,6 +119,7 @@ int IEOS::titlestorage_interface_get_file_metadata_count(Ref<RefCounted> p_optio
 }
 
 Ref<EOSGRequest> IEOS::titlestorage_interface_query_file(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
@@ -139,6 +145,7 @@ Ref<EOSGRequest> IEOS::titlestorage_interface_query_file(Ref<RefCounted> p_optio
 }
 
 Ref<EOSGRequest> IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_list_of_tags = p_options->get("list_of_tags");
@@ -172,6 +179,7 @@ Ref<EOSGRequest> IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_
 }
 
 Ref<EOSGTitleStorageFileTransferRequest> IEOS::titlestorage_interface_read_file(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed<EOSGTitleStorageFileTransferRequest>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_titleStorageInterface, EOSGRequest::failed<EOSGTitleStorageFileTransferRequest>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));

@@ -59,6 +59,7 @@ int IEOS::widgets_interface_add_notify_widget_deleted(Ref<RefCounted> p_options)
 }
 
 TypedArray<Dictionary> IEOS::widgets_interface_copy_all_widgets(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -88,6 +89,7 @@ TypedArray<Dictionary> IEOS::widgets_interface_copy_all_widgets(Ref<RefCounted> 
 }
 
 Dictionary IEOS::widgets_interface_copy_port_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     EOS_Widgets_CopyPortByIndexOptions options;
     memset(&options, 0, sizeof(options));
@@ -104,6 +106,7 @@ Dictionary IEOS::widgets_interface_copy_port_by_index(Ref<RefCounted> p_options)
 }
 
 Dictionary IEOS::widgets_interface_copy_widget_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -123,6 +126,7 @@ Dictionary IEOS::widgets_interface_copy_widget_by_index(Ref<RefCounted> p_option
 }
 
 Dictionary IEOS::widgets_interface_copy_widget_details_handle(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString widget_id = VARIANT_TO_CHARSTRING(p_options->get("widget_id"));
 
@@ -141,6 +145,7 @@ Dictionary IEOS::widgets_interface_copy_widget_details_handle(Ref<RefCounted> p_
 }
 
 Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString name = VARIANT_TO_CHARSTRING(p_options->get("name"));
@@ -209,6 +214,7 @@ Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options
 }
 
 PackedStringArray IEOS::widgets_interface_get_all_tags(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, PackedStringArray());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -251,6 +257,7 @@ int IEOS::widgets_interface_get_ports_count(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::widgets_interface_get_room_name(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_id = VARIANT_TO_CHARSTRING(p_options->get("room_id"));
@@ -293,6 +300,7 @@ Dictionary IEOS::widgets_interface_get_secret(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::widgets_interface_get_setting(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     EOS_Widgets_GetSettingOptions options;
     memset(&options, 0, sizeof(options));
@@ -318,6 +326,7 @@ Dictionary IEOS::widgets_interface_get_setting(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::widgets_interface_get_tag_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -338,6 +347,7 @@ Dictionary IEOS::widgets_interface_get_tag_by_index(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::widgets_interface_get_tags_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -356,6 +366,7 @@ Dictionary IEOS::widgets_interface_get_tags_count(Ref<RefCounted> p_options) {
 }
 
 int IEOS::widgets_interface_get_widget_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -368,6 +379,7 @@ int IEOS::widgets_interface_get_widget_count(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::widgets_interface_get_widget_name(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString widget_id = VARIANT_TO_CHARSTRING(p_options->get("widget_id"));
 
@@ -387,6 +399,7 @@ Dictionary IEOS::widgets_interface_get_widget_name(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::widgets_interface_get_widget_status(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
     CharString widget_id = VARIANT_TO_CHARSTRING(p_options->get("widget_id"));
 
@@ -408,6 +421,7 @@ Dictionary IEOS::widgets_interface_get_widget_status(Ref<RefCounted> p_options) 
 }
 
 int IEOS::widgets_interface_play_sound(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Variant p_buffer = p_options->get("buffer");
@@ -482,6 +496,7 @@ Ref<EOSGRequest> IEOS::widgets_interface_query_ports(Ref<RefCounted> p_options) 
 }
 
 Ref<EOSGWidgetTransfer> IEOS::widgets_interface_read_widget(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
@@ -551,6 +566,7 @@ void IEOS::widgets_interface_remove_notify_widget_deleted(int p_notification_id)
 }
 
 Ref<EOSGWidgetTransfer> IEOS::widgets_interface_write_widget(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));

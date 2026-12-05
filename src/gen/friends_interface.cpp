@@ -4,6 +4,7 @@
 using namespace godot;
 
 Ref<EOSGRequest> IEOS::friends_interface_accept_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -61,6 +62,7 @@ int IEOS::friends_interface_add_notify_friends_update(Ref<RefCounted> p_options)
 }
 
 PackedStringArray IEOS::friends_interface_get_all_blocked_users(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, PackedStringArray());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -84,6 +86,7 @@ PackedStringArray IEOS::friends_interface_get_all_blocked_users(Ref<RefCounted> 
 }
 
 PackedStringArray IEOS::friends_interface_get_all_friends(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, PackedStringArray());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -107,6 +110,7 @@ PackedStringArray IEOS::friends_interface_get_all_friends(Ref<RefCounted> p_opti
 }
 
 String IEOS::friends_interface_get_blocked_user_at_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, "");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -120,6 +124,7 @@ String IEOS::friends_interface_get_blocked_user_at_index(Ref<RefCounted> p_optio
 }
 
 int IEOS::friends_interface_get_blocked_users_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -132,6 +137,7 @@ int IEOS::friends_interface_get_blocked_users_count(Ref<RefCounted> p_options) {
 }
 
 String IEOS::friends_interface_get_friend_at_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, "");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -145,6 +151,7 @@ String IEOS::friends_interface_get_friend_at_index(Ref<RefCounted> p_options) {
 }
 
 int IEOS::friends_interface_get_friends_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -157,6 +164,7 @@ int IEOS::friends_interface_get_friends_count(Ref<RefCounted> p_options) {
 }
 
 int IEOS::friends_interface_get_status(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -171,6 +179,7 @@ int IEOS::friends_interface_get_status(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::friends_interface_query_friends(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -194,6 +203,7 @@ Ref<EOSGRequest> IEOS::friends_interface_query_friends(Ref<RefCounted> p_options
 }
 
 Ref<EOSGRequest> IEOS::friends_interface_reject_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -230,6 +240,7 @@ void IEOS::friends_interface_remove_notify_friends_update(int p_notification_id)
 }
 
 Ref<EOSGRequest> IEOS::friends_interface_send_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_friendsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));

@@ -109,6 +109,7 @@ void IEOS::p2p_interface_remove_notify_incoming_packet_queue_full(int p_notifica
 }
 
 int IEOS::p2p_interface_set_packet_queue_size(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_P2P_SetPacketQueueSizeOptions options;
     memset(&options, 0, sizeof(options));
@@ -120,6 +121,7 @@ int IEOS::p2p_interface_set_packet_queue_size(Ref<RefCounted> p_options) {
 }
 
 int IEOS::p2p_interface_set_port_range(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_P2P_SetPortRangeOptions options;
     memset(&options, 0, sizeof(options));
@@ -131,6 +133,7 @@ int IEOS::p2p_interface_set_port_range(Ref<RefCounted> p_options) {
 }
 
 int IEOS::p2p_interface_set_relay_control(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_p2pInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_P2P_SetRelayControlOptions options;
     memset(&options, 0, sizeof(options));

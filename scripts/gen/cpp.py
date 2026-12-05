@@ -63,10 +63,13 @@ def copy_all_type(function):
     return "PackedStringArray"
 
 
+DICT_RESULTS = ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out")
+
+
 def _failure(function):
     if function.kind == "copy_all":
         return f"{copy_all_type(function)}()"
-    if function.return_kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
+    if function.return_kind in DICT_RESULTS:
         return "eosg_invalid_state_result()"
     if function.kind == "count" and function.null_result:
         return f"static_cast<int>({function.return_enum.c_type}::{function.null_result})"
@@ -88,6 +91,8 @@ def _failure(function):
 
 
 def _invalid_parameters(function):
+    if function.kind != "copy_all" and function.return_kind in DICT_RESULTS:
+        return "eosg_invalid_parameters_result()"
     if function.kind == "async":
         return "EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters)"
     if function.kind == "transfer":

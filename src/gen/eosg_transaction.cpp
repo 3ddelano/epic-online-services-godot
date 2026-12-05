@@ -36,8 +36,8 @@ TypedArray<Dictionary> EOSGTransaction::copy_all_entitlements(Ref<RefCounted> p_
 }
 
 Dictionary EOSGTransaction::copy_entitlement_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
-    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_state_result(), "options is null.");
     EOS_Ecom_Transaction_CopyEntitlementByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_TRANSACTION_COPYENTITLEMENTBYINDEX_API_LATEST;

@@ -35,6 +35,17 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### Low-level calls with `null` options fail with `InvalidParameters`
+
+A low-level `EOS.*` call or `EOSG*` handle method given `null` instead of its Options object crashed the game once the platform existed. It now logs `options is null` and returns its failure value, with or without a platform. Calls whose Options class has no fields still accept `null`.
+
+| Before | After |
+| --- | --- |
+| `EOS.Sessions.SessionsInterface.create_session_search(null)` after the platform setup crashed the game, and returned `InvalidState` before it | Returns `{result_code = InvalidParameters}` |
+| An async call such as `EOS.Lobby.LobbyInterface.create_lobby(null)` crashed the game once the platform existed | Returns an `EOSGRequest` already completed with `InvalidParameters` |
+| `EOS.Platform.PlatformInterface.initialize(null)` crashed the game | Returns `InvalidParameters`; `create(null)` returns `false` |
+| Handle methods that return a Dictionary, such as `EOSGLobbyDetails.copy_attribute_by_key(null)`, returned `InvalidState` | Return `{result_code = InvalidParameters}` |
+
 ### HP2P checks its port range and packet queue sizes
 
 `HP2P.set_port_range()` and `HP2P.set_packet_queue_size()` passed any value to the SDK, which cut it to the size of its field. They now fail with `InvalidParameters` for values outside the SDK's range, and log which value is wrong.

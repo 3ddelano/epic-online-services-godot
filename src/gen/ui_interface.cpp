@@ -4,6 +4,7 @@
 using namespace godot;
 
 int IEOS::ui_interface_acknowledge_event_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_UI_AcknowledgeEventIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -54,6 +55,7 @@ int IEOS::ui_interface_add_notify_on_screen_keyboard_requested(Ref<RefCounted> p
 }
 
 int IEOS::ui_interface_configure_on_screen_keyboard(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_UI_ConfigureOnScreenKeyboardOptions options;
     memset(&options, 0, sizeof(options));
@@ -65,6 +67,7 @@ int IEOS::ui_interface_configure_on_screen_keyboard(Ref<RefCounted> p_options) {
 }
 
 bool IEOS::ui_interface_get_friends_exclusive_input(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, false);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -77,6 +80,7 @@ bool IEOS::ui_interface_get_friends_exclusive_input(Ref<RefCounted> p_options) {
 }
 
 bool IEOS::ui_interface_get_friends_visible(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, false, "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, false);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -112,6 +116,7 @@ int IEOS::ui_interface_get_toggle_friends_key(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::ui_interface_hide_friends(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -154,6 +159,7 @@ bool IEOS::ui_interface_is_valid_key_combination(int p_key_combination) {
 }
 
 int IEOS::ui_interface_pause_social_overlay(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_UI_PauseSocialOverlayOptions options;
     memset(&options, 0, sizeof(options));
@@ -188,6 +194,7 @@ void IEOS::ui_interface_remove_notify_on_screen_keyboard_requested(int p_notific
 }
 
 int IEOS::ui_interface_report_input_state(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_UI_ReportInputStateOptions options;
     memset(&options, 0, sizeof(options));
@@ -209,6 +216,7 @@ int IEOS::ui_interface_report_input_state(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ui_interface_set_display_preference(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_UI_SetDisplayPreferenceOptions options;
     memset(&options, 0, sizeof(options));
@@ -219,6 +227,7 @@ int IEOS::ui_interface_set_display_preference(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ui_interface_set_toggle_friends_button(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_UI_SetToggleFriendsButtonOptions options;
     memset(&options, 0, sizeof(options));
@@ -229,6 +238,7 @@ int IEOS::ui_interface_set_toggle_friends_button(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ui_interface_set_toggle_friends_key(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_UI_SetToggleFriendsKeyOptions options;
     memset(&options, 0, sizeof(options));
@@ -239,6 +249,7 @@ int IEOS::ui_interface_set_toggle_friends_key(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::ui_interface_show_block_player(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -265,6 +276,7 @@ Ref<EOSGRequest> IEOS::ui_interface_show_block_player(Ref<RefCounted> p_options)
 }
 
 Ref<EOSGRequest> IEOS::ui_interface_show_friends(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -288,6 +300,7 @@ Ref<EOSGRequest> IEOS::ui_interface_show_friends(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::ui_interface_show_native_profile(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -314,6 +327,7 @@ Ref<EOSGRequest> IEOS::ui_interface_show_native_profile(Ref<RefCounted> p_option
 }
 
 Ref<EOSGRequest> IEOS::ui_interface_show_report_player(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_uiInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));

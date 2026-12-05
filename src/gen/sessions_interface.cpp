@@ -96,6 +96,7 @@ int IEOS::sessions_interface_add_notify_session_invite_rejected(Ref<RefCounted> 
 }
 
 Dictionary IEOS::sessions_interface_copy_active_session_handle(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
@@ -114,6 +115,7 @@ Dictionary IEOS::sessions_interface_copy_active_session_handle(Ref<RefCounted> p
 }
 
 Dictionary IEOS::sessions_interface_copy_session_handle_by_invite_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
@@ -132,6 +134,7 @@ Dictionary IEOS::sessions_interface_copy_session_handle_by_invite_id(Ref<RefCoun
 }
 
 Dictionary IEOS::sessions_interface_copy_session_handle_by_ui_event_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     EOS_Sessions_CopySessionHandleByUiEventIdOptions options;
     memset(&options, 0, sizeof(options));
@@ -148,6 +151,7 @@ Dictionary IEOS::sessions_interface_copy_session_handle_by_ui_event_id(Ref<RefCo
 }
 
 Dictionary IEOS::sessions_interface_copy_session_handle_for_presence(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -166,6 +170,7 @@ Dictionary IEOS::sessions_interface_copy_session_handle_for_presence(Ref<RefCoun
 }
 
 Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
@@ -207,6 +212,7 @@ Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> 
 }
 
 Dictionary IEOS::sessions_interface_create_session_search(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     EOS_Sessions_CreateSessionSearchOptions options;
     memset(&options, 0, sizeof(options));
@@ -223,6 +229,7 @@ Dictionary IEOS::sessions_interface_create_session_search(Ref<RefCounted> p_opti
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_destroy_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
@@ -245,6 +252,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_destroy_session(Ref<RefCounted> p_opti
 }
 
 int IEOS::sessions_interface_dump_session_state(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
@@ -257,6 +265,7 @@ int IEOS::sessions_interface_dump_session_state(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_end_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
@@ -279,6 +288,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_end_session(Ref<RefCounted> p_options)
 }
 
 PackedStringArray IEOS::sessions_interface_get_all_invite_ids(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, PackedStringArray());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -309,6 +319,7 @@ PackedStringArray IEOS::sessions_interface_get_all_invite_ids(Ref<RefCounted> p_
 }
 
 int IEOS::sessions_interface_get_invite_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -321,6 +332,7 @@ int IEOS::sessions_interface_get_invite_count(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::sessions_interface_get_invite_id_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -341,6 +353,7 @@ Dictionary IEOS::sessions_interface_get_invite_id_by_index(Ref<RefCounted> p_opt
 }
 
 int IEOS::sessions_interface_is_user_in_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -355,6 +368,7 @@ int IEOS::sessions_interface_is_user_in_session(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_join_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
@@ -384,6 +398,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_join_session(Ref<RefCounted> p_options
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_query_invites(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -407,6 +422,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_query_invites(Ref<RefCounted> p_option
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_register_players(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     Array p_players_to_register = p_options->get("players_to_register");
@@ -451,6 +467,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_register_players(Ref<RefCounted> p_opt
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_reject_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
@@ -505,6 +522,7 @@ void IEOS::sessions_interface_remove_notify_session_invite_rejected(int p_notifi
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_send_invite(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
@@ -531,6 +549,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_send_invite(Ref<RefCounted> p_options)
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_start_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 
@@ -553,6 +572,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_start_session(Ref<RefCounted> p_option
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_unregister_players(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     Array p_players_to_unregister = p_options->get("players_to_unregister");
@@ -591,6 +611,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_unregister_players(Ref<RefCounted> p_o
 }
 
 Ref<EOSGRequest> IEOS::sessions_interface_update_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     Ref<EOSGSessionModification> session_modification = Object::cast_to<EOSGSessionModification>(p_options->get("session_modification"));
     ERR_FAIL_NULL_V_MSG(session_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateSessionOptions.session_modification is null.");
@@ -617,6 +638,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_update_session(Ref<RefCounted> p_optio
 }
 
 Dictionary IEOS::sessions_interface_update_session_modification(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_sessionsInterface, eosg_invalid_state_result());
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
 

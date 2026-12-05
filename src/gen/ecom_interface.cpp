@@ -4,6 +4,7 @@
 using namespace godot;
 
 Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
@@ -50,6 +51,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_checkout(Ref<RefCounted> p_options) {
 }
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -79,6 +81,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_entitlements(Ref<RefCounted
 }
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_image_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
@@ -111,6 +114,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_image_info(Ref<RefCoun
 }
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_releases(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
@@ -143,6 +147,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_item_releases(Ref<RefCounte
 }
 
 PackedStringArray IEOS::ecom_interface_copy_all_last_redeem_entitlements_results(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, PackedStringArray());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -175,6 +180,7 @@ PackedStringArray IEOS::ecom_interface_copy_all_last_redeem_entitlements_results
 }
 
 PackedStringArray IEOS::ecom_interface_copy_all_last_redeemed_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, PackedStringArray());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -205,6 +211,7 @@ PackedStringArray IEOS::ecom_interface_copy_all_last_redeemed_entitlements(Ref<R
 }
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_image_info(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
@@ -237,6 +244,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_image_info(Ref<RefCou
 }
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_items(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
@@ -269,6 +277,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offer_items(Ref<RefCounted>
 }
 
 TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offers(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -298,6 +307,7 @@ TypedArray<Dictionary> IEOS::ecom_interface_copy_all_offers(Ref<RefCounted> p_op
 }
 
 TypedArray<EOSGTransaction> IEOS::ecom_interface_copy_all_transactions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<EOSGTransaction>(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, TypedArray<EOSGTransaction>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -327,6 +337,7 @@ TypedArray<EOSGTransaction> IEOS::ecom_interface_copy_all_transactions(Ref<RefCo
 }
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString entitlement_id = VARIANT_TO_CHARSTRING(p_options->get("entitlement_id"));
@@ -347,6 +358,7 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_id(Ref<RefCounted> p_options
 }
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -366,6 +378,7 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_index(Ref<RefCounted> p_opti
 }
 
 Dictionary IEOS::ecom_interface_copy_entitlement_by_name_and_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString entitlement_name = VARIANT_TO_CHARSTRING(p_options->get("entitlement_name"));
@@ -387,6 +400,7 @@ Dictionary IEOS::ecom_interface_copy_entitlement_by_name_and_index(Ref<RefCounte
 }
 
 Dictionary IEOS::ecom_interface_copy_item_by_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
@@ -407,6 +421,7 @@ Dictionary IEOS::ecom_interface_copy_item_by_id(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::ecom_interface_copy_item_image_info_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
@@ -428,6 +443,7 @@ Dictionary IEOS::ecom_interface_copy_item_image_info_by_index(Ref<RefCounted> p_
 }
 
 Dictionary IEOS::ecom_interface_copy_item_release_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
@@ -449,6 +465,7 @@ Dictionary IEOS::ecom_interface_copy_item_release_by_index(Ref<RefCounted> p_opt
 }
 
 Dictionary IEOS::ecom_interface_copy_last_redeem_entitlements_result_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -470,6 +487,7 @@ Dictionary IEOS::ecom_interface_copy_last_redeem_entitlements_result_by_index(Re
 }
 
 Dictionary IEOS::ecom_interface_copy_last_redeemed_entitlement_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -490,6 +508,7 @@ Dictionary IEOS::ecom_interface_copy_last_redeemed_entitlement_by_index(Ref<RefC
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_by_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
@@ -510,6 +529,7 @@ Dictionary IEOS::ecom_interface_copy_offer_by_id(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -529,6 +549,7 @@ Dictionary IEOS::ecom_interface_copy_offer_by_index(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_image_info_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
@@ -550,6 +571,7 @@ Dictionary IEOS::ecom_interface_copy_offer_image_info_by_index(Ref<RefCounted> p
 }
 
 Dictionary IEOS::ecom_interface_copy_offer_item_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
@@ -571,6 +593,7 @@ Dictionary IEOS::ecom_interface_copy_offer_item_by_index(Ref<RefCounted> p_optio
 }
 
 Dictionary IEOS::ecom_interface_copy_transaction_by_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString transaction_id = VARIANT_TO_CHARSTRING(p_options->get("transaction_id"));
@@ -591,6 +614,7 @@ Dictionary IEOS::ecom_interface_copy_transaction_by_id(Ref<RefCounted> p_options
 }
 
 Dictionary IEOS::ecom_interface_copy_transaction_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -610,6 +634,7 @@ Dictionary IEOS::ecom_interface_copy_transaction_by_index(Ref<RefCounted> p_opti
 }
 
 int IEOS::ecom_interface_get_entitlements_by_name_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString entitlement_name = VARIANT_TO_CHARSTRING(p_options->get("entitlement_name"));
@@ -624,6 +649,7 @@ int IEOS::ecom_interface_get_entitlements_by_name_count(Ref<RefCounted> p_option
 }
 
 int IEOS::ecom_interface_get_entitlements_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -636,6 +662,7 @@ int IEOS::ecom_interface_get_entitlements_count(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ecom_interface_get_item_image_info_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
@@ -650,6 +677,7 @@ int IEOS::ecom_interface_get_item_image_info_count(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ecom_interface_get_item_release_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString item_id = VARIANT_TO_CHARSTRING(p_options->get("item_id"));
@@ -664,6 +692,7 @@ int IEOS::ecom_interface_get_item_release_count(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ecom_interface_get_last_redeem_entitlements_result_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -677,6 +706,7 @@ int IEOS::ecom_interface_get_last_redeem_entitlements_result_count(Ref<RefCounte
 }
 
 int IEOS::ecom_interface_get_last_redeemed_entitlements_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -689,6 +719,7 @@ int IEOS::ecom_interface_get_last_redeemed_entitlements_count(Ref<RefCounted> p_
 }
 
 int IEOS::ecom_interface_get_offer_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -701,6 +732,7 @@ int IEOS::ecom_interface_get_offer_count(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ecom_interface_get_offer_image_info_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
@@ -715,6 +747,7 @@ int IEOS::ecom_interface_get_offer_image_info_count(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ecom_interface_get_offer_item_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString offer_id = VARIANT_TO_CHARSTRING(p_options->get("offer_id"));
@@ -729,6 +762,7 @@ int IEOS::ecom_interface_get_offer_item_count(Ref<RefCounted> p_options) {
 }
 
 int IEOS::ecom_interface_get_transaction_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -741,6 +775,7 @@ int IEOS::ecom_interface_get_transaction_count(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_entitlement_names = p_options->get("entitlement_names");
@@ -774,6 +809,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_
 }
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
@@ -811,6 +847,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_entitlements(Ref<RefCounted> p_optio
 }
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_offers(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
@@ -838,6 +875,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_offers(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("catalog_namespace"));
@@ -883,6 +921,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options)
 }
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_sandbox_ids = p_options->get("sandbox_ids");
@@ -929,6 +968,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCoun
 }
 
 Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("catalog_namespace"));
@@ -966,6 +1006,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_op
 }
 
 Ref<EOSGRequest> IEOS::ecom_interface_redeem_entitlements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_entitlement_ids = p_options->get("entitlement_ids");

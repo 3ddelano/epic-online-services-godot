@@ -4,6 +4,7 @@
 using namespace godot;
 
 int IEOS::anticheat_client_interface_add_external_integrity_catalog(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString path_to_bin_file = ProjectSettings::get_singleton()->globalize_path(String::utf8(VARIANT_TO_CHARSTRING(p_options->get("path_to_bin_file")).get_data())).utf8();
 
@@ -99,6 +100,7 @@ int IEOS::anticheat_client_interface_add_notify_peer_auth_status_changed(Ref<Ref
 }
 
 int IEOS::anticheat_client_interface_begin_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -136,6 +138,7 @@ Dictionary IEOS::anticheat_client_interface_get_module_build_id(Ref<RefCounted> 
 }
 
 Dictionary IEOS::anticheat_client_interface_get_persistent_setting(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     EOS_AntiCheatClient_GetPersistentSettingOptions options;
     memset(&options, 0, sizeof(options));
@@ -161,6 +164,7 @@ Dictionary IEOS::anticheat_client_interface_get_persistent_setting(Ref<RefCounte
 }
 
 Dictionary IEOS::anticheat_client_interface_get_protect_message_output_length(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions options;
     memset(&options, 0, sizeof(options));
@@ -192,6 +196,7 @@ Dictionary IEOS::anticheat_client_interface_get_system_config(Ref<RefCounted> p_
 }
 
 Dictionary IEOS::anticheat_client_interface_get_system_requirement_status(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     EOS_AntiCheatClient_GetSystemRequirementStatusOptions options;
     memset(&options, 0, sizeof(options));
@@ -211,6 +216,7 @@ Dictionary IEOS::anticheat_client_interface_get_system_requirement_status(Ref<Re
 }
 
 Dictionary IEOS::anticheat_client_interface_protect_message(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     PackedByteArray data = p_options->get("data");
 
@@ -239,6 +245,7 @@ Dictionary IEOS::anticheat_client_interface_protect_message(Ref<RefCounted> p_op
 }
 
 int IEOS::anticheat_client_interface_receive_message_from_peer(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString peer_handle = VARIANT_TO_CHARSTRING(p_options->get("peer_handle"));
     PackedByteArray data = p_options->get("data");
@@ -254,6 +261,7 @@ int IEOS::anticheat_client_interface_receive_message_from_peer(Ref<RefCounted> p
 }
 
 int IEOS::anticheat_client_interface_receive_message_from_server(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     PackedByteArray data = p_options->get("data");
 
@@ -267,6 +275,7 @@ int IEOS::anticheat_client_interface_receive_message_from_server(Ref<RefCounted>
 }
 
 int IEOS::anticheat_client_interface_register_peer(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString peer_handle = VARIANT_TO_CHARSTRING(p_options->get("peer_handle"));
     CharString ip_address = VARIANT_TO_CHARSTRING(p_options->get("ip_address"));
@@ -313,6 +322,7 @@ void IEOS::anticheat_client_interface_remove_notify_peer_auth_status_changed(int
 }
 
 int IEOS::anticheat_client_interface_reserved02(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_AntiCheatClient_Reserved02Options options;
     memset(&options, 0, sizeof(options));
@@ -325,6 +335,7 @@ int IEOS::anticheat_client_interface_reserved02(Ref<RefCounted> p_options) {
 }
 
 int IEOS::anticheat_client_interface_set_persistent_setting(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_AntiCheatClient_SetPersistentSettingOptions options;
     memset(&options, 0, sizeof(options));
@@ -349,6 +360,7 @@ int IEOS::anticheat_client_interface_set_persistent_setting(Ref<RefCounted> p_op
 }
 
 Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, eosg_invalid_state_result());
     PackedByteArray data = p_options->get("data");
 
@@ -377,6 +389,7 @@ Dictionary IEOS::anticheat_client_interface_unprotect_message(Ref<RefCounted> p_
 }
 
 int IEOS::anticheat_client_interface_unregister_peer(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatClientInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString peer_handle = VARIANT_TO_CHARSTRING(p_options->get("peer_handle"));
 

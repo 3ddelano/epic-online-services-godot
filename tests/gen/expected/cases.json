@@ -14,6 +14,21 @@
    }
   },
   {
+   "binding": "EOSGWidgetDetails.add_parts(null)",
+   "handle": "EOSGWidgetDetails",
+   "method": "add_parts",
+   "options": [
+    "Widgets",
+    "WidgetDetailsAddPartsOptions"
+   ],
+   "args": [],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "EOSGWidgetDetails.get_all_part_owners",
    "handle": "EOSGWidgetDetails",
    "method": "get_all_part_owners",
@@ -25,6 +40,20 @@
    "expected": {
     "empty": "PackedStringArray"
    }
+  },
+  {
+   "binding": "EOSGWidgetDetails.get_all_part_owners(null)",
+   "handle": "EOSGWidgetDetails",
+   "method": "get_all_part_owners",
+   "options": [
+    "Widgets",
+    "WidgetDetailsGetAllPartOwnersOptions"
+   ],
+   "args": [],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "null_options": true
   },
   {
    "binding": "EOSGWidgetDetails.get_part_count",
@@ -40,6 +69,20 @@
    }
   },
   {
+   "binding": "EOSGWidgetDetails.get_part_count(null)",
+   "handle": "EOSGWidgetDetails",
+   "method": "get_part_count",
+   "options": [
+    "Widgets",
+    "WidgetDetailsGetPartCountOptions"
+   ],
+   "args": [],
+   "expected": {
+    "int": 0
+   },
+   "null_options": true
+  },
+  {
    "binding": "EOSGWidgetDetails.get_part_owner_by_index",
    "handle": "EOSGWidgetDetails",
    "method": "get_part_owner_by_index",
@@ -51,6 +94,21 @@
    "expected": {
     "string": ""
    }
+  },
+  {
+   "binding": "EOSGWidgetDetails.get_part_owner_by_index(null)",
+   "handle": "EOSGWidgetDetails",
+   "method": "get_part_owner_by_index",
+   "options": [
+    "Widgets",
+    "WidgetDetailsGetPartOwnerByIndexOptions"
+   ],
+   "args": [],
+   "expected": {
+    "string": ""
+   },
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "EOSGWidgetDetails.set_attribute",
@@ -66,6 +124,21 @@
    }
   },
   {
+   "binding": "EOSGWidgetDetails.set_attribute(null)",
+   "handle": "EOSGWidgetDetails",
+   "method": "set_attribute",
+   "options": [
+    "Widgets",
+    "WidgetDetailsSetAttributeOptions"
+   ],
+   "args": [],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "EOSGWidgetDetails.set_label",
    "handle": "EOSGWidgetDetails",
    "method": "set_label",
@@ -77,6 +150,21 @@
    "expected": {
     "result": "InvalidState"
    }
+  },
+  {
+   "binding": "EOSGWidgetDetails.set_label(null)",
+   "handle": "EOSGWidgetDetails",
+   "method": "set_label",
+   "options": [
+    "Widgets",
+    "WidgetDetailsSetLabelOptions"
+   ],
+   "args": [],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "gadgets_interface_get_vendor",
@@ -121,6 +209,23 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_add_notify_sound_before_play(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "add_notify_sound_before_play"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "AddNotifySoundBeforePlayOptions"
+   ],
+   "args": [],
+   "null_options": true
+  },
+  {
    "binding": "widgets_interface_add_notify_widget_changed",
    "path": [
     "Widgets",
@@ -135,6 +240,23 @@
     "AddNotifyWidgetChangedOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_add_notify_widget_changed(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "add_notify_widget_changed"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "AddNotifyWidgetChangedOptions"
+   ],
+   "args": [],
+   "null_options": true
   },
   {
    "binding": "widgets_interface_add_notify_widget_deleted",
@@ -153,6 +275,23 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_add_notify_widget_deleted(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "add_notify_widget_deleted"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "AddNotifyWidgetDeletedOptions"
+   ],
+   "args": [],
+   "null_options": true
+  },
+  {
    "binding": "widgets_interface_copy_all_widgets",
    "path": [
     "Widgets",
@@ -167,6 +306,24 @@
     "CopyAllWidgetsOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_copy_all_widgets(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "copy_all_widgets"
+   ],
+   "expected": {
+    "empty": "Array"
+   },
+   "options": [
+    "Widgets",
+    "CopyAllWidgetsOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "widgets_interface_copy_port_by_index",
@@ -185,6 +342,24 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_copy_port_by_index(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "copy_port_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "CopyPortByIndexOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "widgets_interface_copy_widget_by_index",
    "path": [
     "Widgets",
@@ -199,6 +374,24 @@
     "CopyWidgetByIndexOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_copy_widget_by_index(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "copy_widget_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "CopyWidgetByIndexOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "widgets_interface_copy_widget_details_handle",
@@ -217,6 +410,24 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_copy_widget_details_handle(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "copy_widget_details_handle"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "CopyWidgetDetailsHandleOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "widgets_interface_create_widget",
    "path": [
     "Widgets",
@@ -231,6 +442,24 @@
     "CreateWidgetOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_create_widget(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "create_widget"
+   ],
+   "expected": {
+    "request": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "CreateWidgetOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "widgets_interface_get_all_tags",
@@ -249,6 +478,24 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_all_tags(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_all_tags"
+   ],
+   "expected": {
+    "empty": "PackedStringArray"
+   },
+   "options": [
+    "Widgets",
+    "GetAllTagsOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "widgets_interface_get_ports_count",
    "path": [
     "Widgets",
@@ -263,6 +510,23 @@
     "GetPortsCountOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_get_ports_count(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_ports_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "GetPortsCountOptions"
+   ],
+   "args": [],
+   "null_options": true
   },
   {
    "binding": "widgets_interface_get_room_name",
@@ -281,6 +545,24 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_room_name(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_room_name"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "GetRoomNameOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "widgets_interface_get_secret",
    "path": [
     "Widgets",
@@ -295,6 +577,23 @@
     "GetSecretOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_get_secret(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_secret"
+   ],
+   "expected": {
+    "dict": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "GetSecretOptions"
+   ],
+   "args": [],
+   "null_options": true
   },
   {
    "binding": "widgets_interface_get_setting",
@@ -313,6 +612,24 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_setting(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_setting"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "GetSettingOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "widgets_interface_get_tag_by_index",
    "path": [
     "Widgets",
@@ -327,6 +644,24 @@
     "GetTagByIndexOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_get_tag_by_index(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_tag_by_index"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "GetTagByIndexOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "widgets_interface_get_tags_count",
@@ -345,6 +680,24 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_tags_count(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_tags_count"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "GetTagsCountOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "widgets_interface_get_widget_count",
    "path": [
     "Widgets",
@@ -359,6 +712,24 @@
     "GetWidgetCountOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_get_widget_count(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_widget_count"
+   ],
+   "expected": {
+    "int": 0
+   },
+   "options": [
+    "Widgets",
+    "GetWidgetCountOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "widgets_interface_get_widget_name",
@@ -377,6 +748,24 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_get_widget_name(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_widget_name"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "GetWidgetNameOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "widgets_interface_get_widget_status",
    "path": [
     "Widgets",
@@ -391,6 +780,24 @@
     "GetWidgetStatusOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_get_widget_status(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "get_widget_status"
+   ],
+   "expected": {
+    "dict": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "GetWidgetStatusOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "widgets_interface_play_sound",
@@ -409,6 +816,24 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_play_sound(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "play_sound"
+   ],
+   "expected": {
+    "result": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "PlaySoundOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
+  },
+  {
    "binding": "widgets_interface_query_ports",
    "path": [
     "Widgets",
@@ -425,6 +850,23 @@
    "args": []
   },
   {
+   "binding": "widgets_interface_query_ports(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "query_ports"
+   ],
+   "expected": {
+    "request": "InvalidState"
+   },
+   "options": [
+    "Widgets",
+    "QueryPortsOptions"
+   ],
+   "args": [],
+   "null_options": true
+  },
+  {
    "binding": "widgets_interface_read_widget",
    "path": [
     "Widgets",
@@ -439,6 +881,24 @@
     "ReadWidgetOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_read_widget(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "read_widget"
+   ],
+   "expected": {
+    "request": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "ReadWidgetOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
   },
   {
    "binding": "widgets_interface_remove_notify_sound_before_play",
@@ -497,6 +957,24 @@
     "WriteWidgetOptions"
    ],
    "args": []
+  },
+  {
+   "binding": "widgets_interface_write_widget(null)",
+   "path": [
+    "Widgets",
+    "WidgetsInterface",
+    "write_widget"
+   ],
+   "expected": {
+    "request": "InvalidParameters"
+   },
+   "options": [
+    "Widgets",
+    "WriteWidgetOptions"
+   ],
+   "args": [],
+   "null_options": true,
+   "platform": true
   }
  ]
 }

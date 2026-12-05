@@ -469,10 +469,8 @@ def _function(ctx, function):
     locals_ = [line for option in function.options for line in option_kind(option.type).locals(ctx, option, function)]
     locals_ += [f"CharString {a.name} = p_{a.name}.utf8();" for a in function.extra_args if a.type in (*USER_ID_C_TYPES, "string")]
     setups = [setup for option in function.options if (setup := option_kind(option.type).setup(ctx, option, function))]
-    body = [_guard(ctx, function)]
-    if ctx.flat and function.options:
-        body.append(_fail_null(function, "p_options", "options is null."))
-    body += locals_
+    body = [_fail_null(function, "p_options", "options is null.")] if function.options else []
+    body += [_guard(ctx, function), *locals_]
     for setup in setups:
         body += ["", *setup]
     if locals_ or setups:

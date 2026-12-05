@@ -19,30 +19,55 @@ func _run() -> void:
 	var covered := {}
 	for case in cases:
 		covered[case.binding] = true
-		if case.has("skip"):
-			print("CASE skip %s: %s" % [case.binding, case.skip])
-			continue
-		var args: Array = case.args.map(_default)
-		if case.has("options"):
-			args.push_front(_constant(eos, case.options).new())
-		var result
-		if case.has("handle"):
-			result = ClassDB.instantiate(case.handle).callv(case.method, args)
-		else:
-			result = _constant(eos, case.path.slice(0, -1)).callv(case.path[-1], args)
-		var problem := _problem(case.expected, result, eos)
-		print("CASE %s %s%s" % ["ok" if problem.is_empty() else "fail", case.binding, "" if problem.is_empty() else ": " + problem])
+		_run_case(eos, case, "")
+	if await _setup():
+		for case in cases:
+			if case.get("platform", false):
+				_run_case(eos, case, "after setup ")
+	else:
+		printerr("CASE fail setup: HPlatform.setup_eos_async with dummy credentials failed")
 	for method in ClassDB.class_get_method_list("IEOS", true):
 		if not method.name.begins_with("_") and not covered.has(method.name):
-			print("CASE fail %s: no conformance case" % method.name)
+			printerr("CASE fail %s: no conformance case" % method.name)
 	for name in ClassDB.get_class_list():
 		if name.begins_with("EOSG") and ClassDB.can_instantiate(name):
 			for method in ClassDB.class_get_method_list(name, true):
 				var binding: String = "%s.%s" % [name, method.name]
 				if not method.name.begins_with("_") and not covered.has(binding) and not _hand_written_class(name):
-					print("CASE fail %s: no conformance case" % binding)
+					printerr("CASE fail %s: no conformance case" % binding)
 	print("CONFORMANCE DONE")
 	quit()
+
+
+func _run_case(eos: GDScript, case: Dictionary, prefix: String) -> void:
+	if case.has("skip"):
+		printerr("CASE skip %s%s: %s" % [prefix, case.binding, case.skip])
+		return
+	var args: Array = case.args.map(_default)
+	if case.get("null_options", false):
+		args.push_front(null)
+	elif case.has("options"):
+		args.push_front(_constant(eos, case.options).new())
+	var result
+	if case.has("handle"):
+		result = ClassDB.instantiate(case.handle).callv(case.method, args)
+	else:
+		result = _constant(eos, case.path.slice(0, -1)).callv(case.path[-1], args)
+	var problem := _problem(case.expected, result, eos)
+	printerr("CASE %s %s%s%s" % ["ok" if problem.is_empty() else "fail", prefix, case.binding, "" if problem.is_empty() else ": " + problem])
+
+
+func _setup() -> bool:
+	var classes := {}
+	for entry: Dictionary in ProjectSettings.get_global_class_list():
+		classes[entry["class"]] = entry.path
+	var creds: Object = load(classes["HCredentials"]).new()
+	creds.set(&"product_name", "conformance test")
+	creds.set(&"product_version", "1.0")
+	for key in ["product_id", "sandbox_id", "deployment_id", "client_id"]:
+		creds.set(key, "0123456789abcdef0123456789abcdef")
+	creds.set(&"client_secret", "conformance-test-client-secret-0123456789")
+	return await root.get_node(^"/root/HPlatform").call(&"setup_eos_async", creds)
 
 
 func _default(kind: String):

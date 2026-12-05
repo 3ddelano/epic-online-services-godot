@@ -54,6 +54,7 @@ TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_records
 }
 
 TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_user_scores(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, TypedArray<Dictionary>());
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 
@@ -83,6 +84,7 @@ TypedArray<Dictionary> IEOS::leaderboards_interface_copy_all_leaderboard_user_sc
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions options;
     memset(&options, 0, sizeof(options));
@@ -99,6 +101,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_index(Ref
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     CharString leaderboard_id = VARIANT_TO_CHARSTRING(p_options->get("leaderboard_id"));
 
@@ -117,6 +120,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_definition_by_leaderboa
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions options;
     memset(&options, 0, sizeof(options));
@@ -133,6 +137,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_index(Ref<Ref
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_user_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
 
@@ -151,6 +156,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_record_by_user_id(Ref<R
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 
@@ -170,6 +176,7 @@ Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_index(Ref
 }
 
 Dictionary IEOS::leaderboards_interface_copy_leaderboard_user_score_by_user_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, eosg_invalid_state_result());
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
@@ -208,6 +215,7 @@ int IEOS::leaderboards_interface_get_leaderboard_record_count(Ref<RefCounted> p_
 }
 
 int IEOS::leaderboards_interface_get_leaderboard_user_score_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, 0);
     CharString stat_name = VARIANT_TO_CHARSTRING(p_options->get("stat_name"));
 
@@ -220,6 +228,7 @@ int IEOS::leaderboards_interface_get_leaderboard_user_score_count(Ref<RefCounted
 }
 
 Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_definitions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -244,6 +253,7 @@ Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_definitions(Ref<
 }
 
 Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_ranks(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString leaderboard_id = VARIANT_TO_CHARSTRING(p_options->get("leaderboard_id"));
@@ -269,6 +279,7 @@ Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_ranks(Ref<RefCou
 }
 
 Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_user_ids = p_options->get("user_ids");

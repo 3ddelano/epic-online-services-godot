@@ -54,6 +54,7 @@ int IEOS::anticheat_server_interface_add_notify_message_to_client(Ref<RefCounted
 }
 
 int IEOS::anticheat_server_interface_begin_session(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString server_name = VARIANT_TO_CHARSTRING(p_options->get("server_name"));
@@ -83,6 +84,7 @@ int IEOS::anticheat_server_interface_end_session(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::anticheat_server_interface_get_protect_message_output_length(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, eosg_invalid_state_result());
     EOS_AntiCheatServer_GetProtectMessageOutputLengthOptions options;
     memset(&options, 0, sizeof(options));
@@ -99,6 +101,7 @@ Dictionary IEOS::anticheat_server_interface_get_protect_message_output_length(Re
 }
 
 int IEOS::anticheat_server_interface_log_event(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
     Array p_params = p_options->get("params");
@@ -142,6 +145,7 @@ int IEOS::anticheat_server_interface_log_event(Ref<RefCounted> p_options) {
 }
 
 int IEOS::anticheat_server_interface_log_game_round_end(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     EOS_AntiCheatCommon_LogGameRoundEndOptions options;
     memset(&options, 0, sizeof(options));
@@ -152,6 +156,7 @@ int IEOS::anticheat_server_interface_log_game_round_end(Ref<RefCounted> p_option
 }
 
 int IEOS::anticheat_server_interface_log_game_round_start(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString session_identifier = VARIANT_TO_CHARSTRING(p_options->get("session_identifier"));
     CharString level_name = VARIANT_TO_CHARSTRING(p_options->get("level_name"));
@@ -176,6 +181,7 @@ int IEOS::anticheat_server_interface_log_game_round_start(Ref<RefCounted> p_opti
 }
 
 int IEOS::anticheat_server_interface_log_player_despawn(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString despawned_player_handle = VARIANT_TO_CHARSTRING(p_options->get("despawned_player_handle"));
 
@@ -188,6 +194,7 @@ int IEOS::anticheat_server_interface_log_player_despawn(Ref<RefCounted> p_option
 }
 
 int IEOS::anticheat_server_interface_log_player_revive(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString revived_player_handle = VARIANT_TO_CHARSTRING(p_options->get("revived_player_handle"));
     CharString reviver_player_handle = VARIANT_TO_CHARSTRING(p_options->get("reviver_player_handle"));
@@ -202,6 +209,7 @@ int IEOS::anticheat_server_interface_log_player_revive(Ref<RefCounted> p_options
 }
 
 int IEOS::anticheat_server_interface_log_player_spawn(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString spawned_player_handle = VARIANT_TO_CHARSTRING(p_options->get("spawned_player_handle"));
 
@@ -216,6 +224,7 @@ int IEOS::anticheat_server_interface_log_player_spawn(Ref<RefCounted> p_options)
 }
 
 int IEOS::anticheat_server_interface_log_player_take_damage(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString victim_player_handle = VARIANT_TO_CHARSTRING(p_options->get("victim_player_handle"));
     EOS_AntiCheatCommon_Vec3f victim_player_position = eosg_variant_to_anticheat_vec3f(p_options->get("victim_player_position"));
@@ -281,6 +290,7 @@ int IEOS::anticheat_server_interface_log_player_take_damage(Ref<RefCounted> p_op
 }
 
 int IEOS::anticheat_server_interface_log_player_tick(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString player_handle = VARIANT_TO_CHARSTRING(p_options->get("player_handle"));
     EOS_AntiCheatCommon_Vec3f player_position = eosg_variant_to_anticheat_vec3f(p_options->get("player_position"));
@@ -302,6 +312,7 @@ int IEOS::anticheat_server_interface_log_player_tick(Ref<RefCounted> p_options) 
 }
 
 int IEOS::anticheat_server_interface_log_player_use_ability(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString player_handle = VARIANT_TO_CHARSTRING(p_options->get("player_handle"));
 
@@ -317,6 +328,7 @@ int IEOS::anticheat_server_interface_log_player_use_ability(Ref<RefCounted> p_op
 }
 
 int IEOS::anticheat_server_interface_log_player_use_weapon(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     Dictionary p_use_weapon_data = p_options->get("use_weapon_data");
     CharString use_weapon_data_player_handle = VARIANT_TO_CHARSTRING(p_use_weapon_data.get("player_handle", Variant()));
@@ -342,6 +354,7 @@ int IEOS::anticheat_server_interface_log_player_use_weapon(Ref<RefCounted> p_opt
 }
 
 Dictionary IEOS::anticheat_server_interface_protect_message(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, eosg_invalid_state_result());
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
     PackedByteArray data = p_options->get("data");
@@ -372,6 +385,7 @@ Dictionary IEOS::anticheat_server_interface_protect_message(Ref<RefCounted> p_op
 }
 
 int IEOS::anticheat_server_interface_receive_message_from_client(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
     PackedByteArray data = p_options->get("data");
@@ -387,6 +401,7 @@ int IEOS::anticheat_server_interface_receive_message_from_client(Ref<RefCounted>
 }
 
 int IEOS::anticheat_server_interface_register_client(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
     CharString ip_address = VARIANT_TO_CHARSTRING(p_options->get("ip_address"));
@@ -408,6 +423,7 @@ int IEOS::anticheat_server_interface_register_client(Ref<RefCounted> p_options) 
 }
 
 int IEOS::anticheat_server_interface_register_event(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString event_name = VARIANT_TO_CHARSTRING(p_options->get("event_name"));
     Array p_param_defs = p_options->get("param_defs");
@@ -451,6 +467,7 @@ void IEOS::anticheat_server_interface_remove_notify_message_to_client(int p_noti
 }
 
 int IEOS::anticheat_server_interface_set_client_details(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
 
@@ -465,6 +482,7 @@ int IEOS::anticheat_server_interface_set_client_details(Ref<RefCounted> p_option
 }
 
 int IEOS::anticheat_server_interface_set_client_network_state(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
 
@@ -478,6 +496,7 @@ int IEOS::anticheat_server_interface_set_client_network_state(Ref<RefCounted> p_
 }
 
 int IEOS::anticheat_server_interface_set_game_session_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString game_session_id = VARIANT_TO_CHARSTRING(p_options->get("game_session_id"));
 
@@ -490,6 +509,7 @@ int IEOS::anticheat_server_interface_set_game_session_id(Ref<RefCounted> p_optio
 }
 
 Dictionary IEOS::anticheat_server_interface_unprotect_message(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, eosg_invalid_state_result());
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
     PackedByteArray data = p_options->get("data");
@@ -520,6 +540,7 @@ Dictionary IEOS::anticheat_server_interface_unprotect_message(Ref<RefCounted> p_
 }
 
 int IEOS::anticheat_server_interface_unregister_client(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_antiCheatServerInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
     CharString client_handle = VARIANT_TO_CHARSTRING(p_options->get("client_handle"));
 

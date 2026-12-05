@@ -19,6 +19,7 @@ int IEOS::achievements_interface_add_notify_achievements_unlocked_v2(Ref<RefCoun
 }
 
 Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_achievement_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     CharString achievement_id = VARIANT_TO_CHARSTRING(p_options->get("achievement_id"));
 
@@ -37,6 +38,7 @@ Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_achiev
 }
 
 Dictionary IEOS::achievements_interface_copy_achievement_definition_v2_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions options;
     memset(&options, 0, sizeof(options));
@@ -78,6 +80,7 @@ TypedArray<Dictionary> IEOS::achievements_interface_copy_all_achievement_definit
 }
 
 TypedArray<Dictionary> IEOS::achievements_interface_copy_all_player_achievements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -109,6 +112,7 @@ TypedArray<Dictionary> IEOS::achievements_interface_copy_all_player_achievements
 }
 
 Dictionary IEOS::achievements_interface_copy_player_achievement_by_achievement_id(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -131,6 +135,7 @@ Dictionary IEOS::achievements_interface_copy_player_achievement_by_achievement_i
 }
 
 Dictionary IEOS::achievements_interface_copy_player_achievement_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -161,6 +166,7 @@ int IEOS::achievements_interface_get_achievement_definition_count(Ref<RefCounted
 }
 
 int IEOS::achievements_interface_get_player_achievement_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, 0);
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
 
@@ -173,6 +179,7 @@ int IEOS::achievements_interface_get_player_achievement_count(Ref<RefCounted> p_
 }
 
 Ref<EOSGRequest> IEOS::achievements_interface_query_definitions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -195,6 +202,7 @@ Ref<EOSGRequest> IEOS::achievements_interface_query_definitions(Ref<RefCounted> 
 }
 
 Ref<EOSGRequest> IEOS::achievements_interface_query_player_achievements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -226,6 +234,7 @@ void IEOS::achievements_interface_remove_notify_achievements_unlocked(int p_noti
 }
 
 Ref<EOSGRequest> IEOS::achievements_interface_unlock_achievements(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
     Array p_achievement_ids = p_options->get("achievement_ids");

@@ -1,5 +1,7 @@
 import json
 
+from cpp import DICT_RESULTS
+
 
 FREE_TYPES = {"string": "String", "result": "int", "count": "int", "bool": "bool", "id": "String", "buffer": "Dictionary", "id_result": "Dictionary"}
 
@@ -10,7 +12,7 @@ def expected(function):
         return {"type": FREE_TYPES[kind]}
     if kind == "copy_all":
         return {"empty": "PackedStringArray" if function.copy_all.item in ("id", "buffer") else "Array"}
-    if kind in ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out"):
+    if kind in DICT_RESULTS:
         return {"dict": "InvalidState"}
     if function.kind == "count" and function.null_result:
         names = dict(zip(function.return_enum.c_names, (value for _, value in function.return_enum.members)))
@@ -26,6 +28,24 @@ def expected(function):
     if function.kind in ("async", "transfer"):
         return {"request": "InvalidState"}
     return {"void": None}
+
+
+def invalid_parameters(function):
+    kind = function.return_kind
+    if function.kind != "copy_all" and kind in DICT_RESULTS:
+        return {"dict": "InvalidParameters"}
+    if function.kind in ("async", "transfer"):
+        return {"request": "InvalidParameters"}
+    if kind == "result":
+        return {"result": "InvalidParameters"}
+    return expected(function)
+
+
+def _null_options(case, function):
+    null_case = {**case, "binding": f"{case['binding']}(null)", "null_options": True}
+    if function.options:
+        null_case.update(expected=invalid_parameters(function), platform=True)
+    return null_case
 
 
 def _arg_kind(arg):
@@ -45,6 +65,7 @@ def render(ifaces):
             else:
                 case["options"] = [iface.name, function.options_class]
                 case["args"] = [_arg_kind(a) for a in function.extra_args]
+                cases.append(_null_options(case, function))
             cases.append(case)
         for handle in iface.handles:
             for function in handle.functions:
@@ -54,6 +75,7 @@ def render(ifaces):
                 else:
                     case["options"] = [iface.name, function.options_class]
                     case["args"] = []
+                    cases.append(_null_options({**case, "expected": expected(function)}, function))
                 cases.append({**case, "expected": expected(function)})
     return json.dumps({"cases": sorted(cases, key=lambda c: c["binding"])}, indent=1) + "\n"
 

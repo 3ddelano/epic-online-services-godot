@@ -21,6 +21,7 @@ int IEOS::kws_interface_add_notify_permissions_update_received(Ref<RefCounted> p
 }
 
 TypedArray<Dictionary> IEOS::kws_interface_copy_all_permissions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
     ERR_FAIL_NULL_V(s_kwsInterface, TypedArray<Dictionary>());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -50,6 +51,7 @@ TypedArray<Dictionary> IEOS::kws_interface_copy_all_permissions(Ref<RefCounted> 
 }
 
 Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_kwsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -69,6 +71,7 @@ Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_option
 }
 
 Ref<EOSGRequest> IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString date_of_birth = VARIANT_TO_CHARSTRING(p_options->get("date_of_birth"));
@@ -98,6 +101,7 @@ Ref<EOSGRequest> IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::kws_interface_get_permission_by_key(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
     ERR_FAIL_NULL_V(s_kwsInterface, eosg_invalid_state_result());
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
@@ -118,6 +122,7 @@ Dictionary IEOS::kws_interface_get_permission_by_key(Ref<RefCounted> p_options) 
 }
 
 int IEOS::kws_interface_get_permissions_count(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
     ERR_FAIL_NULL_V(s_kwsInterface, 0);
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -151,6 +156,7 @@ Ref<EOSGRequest> IEOS::kws_interface_query_age_gate(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::kws_interface_query_permissions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
@@ -183,6 +189,7 @@ void IEOS::kws_interface_remove_notify_permissions_update_received(int p_notific
 }
 
 Ref<EOSGRequest> IEOS::kws_interface_request_permissions(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_permission_keys = p_options->get("permission_keys");
@@ -215,6 +222,7 @@ Ref<EOSGRequest> IEOS::kws_interface_request_permissions(Ref<RefCounted> p_optio
 }
 
 Ref<EOSGRequest> IEOS::kws_interface_update_parent_email(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString parent_email = VARIANT_TO_CHARSTRING(p_options->get("parent_email"));
