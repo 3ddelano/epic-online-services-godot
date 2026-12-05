@@ -8,7 +8,7 @@ extends RefCounted
 ## Emitted when anything about the lobby changes, except when the local user stops being in it: see [signal left] for that.
 signal lobby_updated
 
-## Emitted once when the local user stops being in the lobby, with the [enum LeaveReason]: after [method leave_async] or [method destroy_async], when the owner kicks them, the lobby is closed, or the connection to it is lost. [member lobby_id] is already empty when it is emitted
+## Emitted once when the local user stops being in the lobby, with the [enum LeaveReason]: after [method leave_async] or [method destroy_async], when the owner kicks them, the lobby is closed, the connection to it is lost, or the local user logs out. [member lobby_id] is already empty when it is emitted
 signal left(reason: LeaveReason)
 
 ## Deprecated: use [signal left] instead. Emitted when the local user is kicked, the lobby is closed or destroyed, or the connection to it is lost
@@ -29,13 +29,13 @@ signal rtc_data_received(data: PackedByteArray, participant_id: String)
 
 ## Why the local user stopped being in the lobby. See [signal left].
 enum LeaveReason {
-	## The local user left with [method leave_async], or from the social overlay.
+	## The local user left with [method leave_async], from the social overlay, or by logging out with [method HAuth.logout_async].
 	LEFT,
 	## The lobby owner kicked the local user.
 	KICKED,
-	## The lobby was destroyed, by the local user with [method destroy_async] or by its owner.
+	## The lobby was destroyed, by the local user with [method destroy_async] or by logging out of a lobby they own, or by its owner.
 	DESTROYED,
-	## The local user lost its connection to the lobby.
+	## The local user lost its connection to the lobby, or the SDK logged them out, for example when a login refresh failed.
 	DISCONNECTED,
 }
 
@@ -379,7 +379,7 @@ func _init_from_id(p_lobby_id: String) -> EOS.Result:
 	return res
 
 
-func _leave_async() -> EOS.Result:
+func _leave_async(p_always_leave: bool = false) -> EOS.Result:
 	if lobby_id == "":
 		return EOS.Result.InvalidState
 
@@ -389,16 +389,15 @@ func _leave_async() -> EOS.Result:
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.leave_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to leave lobby: result_code=%s" % EOS.result_str(ret))
-		return ret.result_code
-	
-	_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
-	lobby_id = ""
-	_disconnect_from_signals()
-	left.emit(LeaveReason.LEFT)
+		if not p_always_leave:
+			return ret.result_code
+	else:
+		_log.debug("Leave lobby successful: lobby_id=%s" % lobby_id)
+	_mark_left(LeaveReason.LEFT)
 	return EOS.Result.Success
 
 
-func _destroy_async() -> EOS.Result:
+func _destroy_async(p_always_leave: bool = false) -> EOS.Result:
 	if lobby_id == "":
 		return EOS.Result.InvalidState
 	
@@ -411,15 +410,22 @@ func _destroy_async() -> EOS.Result:
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.destroy_lobby(opts).completed
 	if not EOS.is_success(ret):
 		_log.error("Failed to destroy lobby: result_code=%s" % EOS.result_str(ret))
-		return ret.result_code
-	
-	_log.debug("Destroy lobby successful: lobby_id=%s" % lobby_id)
+		if not p_always_leave:
+			return ret.result_code
+	else:
+		_log.debug("Destroy lobby successful: lobby_id=%s" % lobby_id)
+	_mark_left(LeaveReason.DESTROYED)
+	return EOS.Result.Success
 
+
+func _mark_left(reason: LeaveReason) -> void:
+	if lobby_id == "":
+		return
 	lobby_id = ""
 	_disconnect_from_signals()
-	kicked_from_lobby.emit()
-	left.emit(LeaveReason.DESTROYED)
-	return EOS.Result.Success
+	if reason != LeaveReason.LEFT:
+		kicked_from_lobby.emit()
+	left.emit(reason)
 
 
 func _update_async() -> EOS.Result:
@@ -691,11 +697,7 @@ func _on_lobby_member_status_received(data: Dictionary) -> void:
 
 	if HAuth.product_user_id == data.target_user_id and _LEAVE_REASONS.has(status):
 		_log.debug("Not in lobby anymore: lobby_id=%s, status=%s" % [lobby_id, EOS.Lobby.LobbyMemberStatus.find_key(status)])
-		lobby_id = ""
-		_disconnect_from_signals()
-		if status != EOS.Lobby.LobbyMemberStatus.Left:
-			kicked_from_lobby.emit()
-		left.emit(_LEAVE_REASONS[status])
+		_mark_left(_LEAVE_REASONS[status])
 		return
 
 	_copy_lobby_data(lobby_id)

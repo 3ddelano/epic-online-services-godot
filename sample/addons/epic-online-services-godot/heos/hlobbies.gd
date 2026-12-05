@@ -531,6 +531,9 @@ func _query_member_info_async(product_user_ids: Array[String]) -> void:
 
 	for puid: String in product_user_ids:
 		_member_info_in_flight.erase(puid)
+	if ret.result_code == EOS.Result.Canceled or opts.local_user_id != HAuth.product_user_id:
+		_log.debug("Dropped lobby member info queried before a logout: result_code=%s" % EOS.result_str(ret))
+		return
 	if EOS.is_success(ret):
 		for puid: String in product_user_ids:
 			_member_infos[puid] = _copy_member_info(puid)
@@ -633,7 +636,22 @@ func _on_join_lobby_accepted(data: Dictionary) -> void:
 
 func _on_logged_out() -> void:
 	_member_infos.clear()
+	_member_info_queue.clear()
+	_member_info_lobbies.clear()
 	for lobby_id: String in _ui_event_ids.keys():
 		_acknowledge_join(lobby_id, EOS.Result.Canceled)
+	for lobby: HLobby in _lobbies.values():
+		_log.debug("Lost lobby on logout: lobby_id=%s" % lobby.lobby_id)
+		lobby._mark_left(HLobby.LeaveReason.DISCONNECTED)
+	_lobbies.clear()
+
+
+func _leave_all_async() -> void:
+	for lobby: HLobby in _lobbies.values():
+		_log.debug("Leaving lobby on logout: lobby_id=%s" % lobby.lobby_id)
+		if lobby.is_owner():
+			await lobby._destroy_async(true)
+		else:
+			await lobby._leave_async(true)
 
 #endregion

@@ -35,6 +35,15 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### Logging out leaves lobbies
+
+`HAuth.logout_async()` now leaves every lobby `HLobbies` tracks before it logs out, like it already did for sessions, and destroys the lobbies the player owns. Each `HLobby` emits `left`, and `HLobbies.get_joined_lobbies()` is empty afterwards. Before, the lobbies stayed in EOS with the logged-out player in them and their `HLobby` objects failed with `NotFound` after the next login.
+
+| Before | After |
+| --- | --- |
+| `logout_async()` kept the player in their lobbies, and the other members still saw them, as owner too | Leaves each lobby, or destroys it when the player owns it, and the other members see the player leave or the lobby close |
+| No `left` signal; `get_joined_lobbies()` still returned the lobbies after logout and the next login | `left` with `LEFT` or `DESTROYED`, or `DISCONNECTED` when the SDK logged the player out on its own; `get_joined_lobbies()` is empty |
+
 ### `Dataclass` and `BaseClass` are removed
 
 `dataclass.gd` and `base_class.gd` are gone. The `EOS.*` Options classes and the heos objects (`HLobby`, `HLobbyMember`, `HSession`, `HCredentials`, `HLogMessage` and the result classes `HStat`, `HAchievementData`, `HLeaderboard`, `HLeaderboardRecord`, `HLeaderboardUserScore`, `HUserInfo`, `HExternalAccount`, `HPresenceInfo`, `HStorageFile`, `HOffer`, `HEntitlement`, `HP2PPortRange`, `HP2PPacketQueueInfo`) extend `RefCounted`, so they no longer have the dataclass helpers. Their fields and methods are unchanged.
