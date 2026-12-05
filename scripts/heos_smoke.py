@@ -14,7 +14,7 @@ CASES = REPO / "tests" / "heos_smoke"
 PLUGIN_AUTOLOAD = re.compile(r'"(\w+)"\s*[,:]\s*"(res://addons/epic-online-services-godot/[\w/.]+\.gd)"')
 MARK = "HEOS_SMOKE "
 CONTINUATION = re.compile(r"^\s+(at: |GDScript backtrace|\[\d+\] )")
-EMPTY_HANDLE = re.compile(r'^ERROR: Parameter "m_internal" is null\.$')
+EMPTY_HANDLE = re.compile(r'^ERROR: EOSG\w+ has no EOS handle, or the platform it came from was released\.$')
 HEOS_ERROR = re.compile(r" UTC \[ERROR\] \[\w+\] (.*)$")
 PHASES = ("before", "after")
 

@@ -11,7 +11,7 @@ void EOSGActiveSession::_bind_methods() {
 }
 
 Dictionary EOSGActiveSession::copy_info(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGActiveSession has no EOS handle, or the platform it came from was released.");
     EOS_ActiveSession_CopyInfoOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACTIVESESSION_COPYINFO_API_LATEST;
@@ -26,7 +26,7 @@ Dictionary EOSGActiveSession::copy_info(Ref<RefCounted> p_options) {
 }
 
 PackedStringArray EOSGActiveSession::get_all_registered_players(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(get_internal(), PackedStringArray(), "EOSGActiveSession has no EOS handle, or the platform it came from was released.");
     EOS_ActiveSession_GetRegisteredPlayerByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACTIVESESSION_GETREGISTEREDPLAYERBYINDEX_API_LATEST;
@@ -46,7 +46,7 @@ PackedStringArray EOSGActiveSession::get_all_registered_players(Ref<RefCounted> 
 
 String EOSGActiveSession::get_registered_player_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
-    ERR_FAIL_NULL_V(m_internal, "");
+    ERR_FAIL_NULL_V_MSG(get_internal(), "", "EOSGActiveSession has no EOS handle, or the platform it came from was released.");
     EOS_ActiveSession_GetRegisteredPlayerByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACTIVESESSION_GETREGISTEREDPLAYERBYINDEX_API_LATEST;
@@ -56,7 +56,7 @@ String EOSGActiveSession::get_registered_player_by_index(Ref<RefCounted> p_optio
 }
 
 int EOSGActiveSession::get_registered_player_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, 0);
+    ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGActiveSession has no EOS handle, or the platform it came from was released.");
     EOS_ActiveSession_GetRegisteredPlayerCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ACTIVESESSION_GETREGISTEREDPLAYERCOUNT_API_LATEST;

@@ -17,7 +17,7 @@ void EOSGSessionModification::_bind_methods() {
 
 int EOSGSessionModification::add_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     CharString session_attribute_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Sessions_AttributeData session_attribute;
@@ -55,7 +55,7 @@ int EOSGSessionModification::add_attribute(Ref<RefCounted> p_options) {
 
 int EOSGSessionModification::remove_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_SessionModification_RemoveAttributeOptions options;
@@ -68,7 +68,7 @@ int EOSGSessionModification::remove_attribute(Ref<RefCounted> p_options) {
 
 int EOSGSessionModification::set_allowed_platform_ids(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
     int allowed_platform_ids_count = p_allowed_platform_ids.size();
 
@@ -89,7 +89,7 @@ int EOSGSessionModification::set_allowed_platform_ids(Ref<RefCounted> p_options)
 
 int EOSGSessionModification::set_bucket_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
 
     EOS_SessionModification_SetBucketIdOptions options;
@@ -102,7 +102,7 @@ int EOSGSessionModification::set_bucket_id(Ref<RefCounted> p_options) {
 
 int EOSGSessionModification::set_host_address(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     CharString host_address = VARIANT_TO_CHARSTRING(p_options->get("host_address"));
 
     EOS_SessionModification_SetHostAddressOptions options;
@@ -115,7 +115,7 @@ int EOSGSessionModification::set_host_address(Ref<RefCounted> p_options) {
 
 int EOSGSessionModification::set_invites_allowed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     EOS_SessionModification_SetInvitesAllowedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETINVITESALLOWED_API_LATEST;
@@ -126,7 +126,7 @@ int EOSGSessionModification::set_invites_allowed(Ref<RefCounted> p_options) {
 
 int EOSGSessionModification::set_join_in_progress_allowed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     EOS_SessionModification_SetJoinInProgressAllowedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETJOININPROGRESSALLOWED_API_LATEST;
@@ -137,7 +137,7 @@ int EOSGSessionModification::set_join_in_progress_allowed(Ref<RefCounted> p_opti
 
 int EOSGSessionModification::set_max_players(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     EOS_SessionModification_SetMaxPlayersOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETMAXPLAYERS_API_LATEST;
@@ -148,7 +148,7 @@ int EOSGSessionModification::set_max_players(Ref<RefCounted> p_options) {
 
 int EOSGSessionModification::set_permission_level(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionModification has no EOS handle, or the platform it came from was released.");
     EOS_SessionModification_SetPermissionLevelOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETPERMISSIONLEVEL_API_LATEST;

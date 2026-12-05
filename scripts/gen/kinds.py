@@ -125,7 +125,7 @@ class Handle(Kind):
         return [
             f"Ref<{option.wrapper}> {n} = Object::cast_to<{option.wrapper}>({ctx.get(n)});",
             _fail_null(function, n, f"{where} is null."),
-            _fail_null(function, f"{n}->get_internal()", f"{where} has no EOS handle."),
+            _fail_null(function, f"{n}->get_internal()", f"{where} has no EOS handle, or the platform it came from was released."),
         ]
 
     def assign(self, ctx, option, function):

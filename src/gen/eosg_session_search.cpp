@@ -16,7 +16,7 @@ void EOSGSessionSearch::_bind_methods() {
 }
 
 TypedArray<EOSGSessionDetails> EOSGSessionSearch::copy_all_search_results(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, TypedArray<EOSGSessionDetails>());
+    ERR_FAIL_NULL_V_MSG(get_internal(), TypedArray<EOSGSessionDetails>(), "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     EOS_SessionSearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
@@ -42,7 +42,7 @@ TypedArray<EOSGSessionDetails> EOSGSessionSearch::copy_all_search_results(Ref<Re
 
 Dictionary EOSGSessionSearch::copy_search_result_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     EOS_SessionSearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
@@ -59,7 +59,7 @@ Dictionary EOSGSessionSearch::copy_search_result_by_index(Ref<RefCounted> p_opti
 
 Ref<EOSGRequest> EOSGSessionSearch::find(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_SessionSearch_FindOptions options;
@@ -81,7 +81,7 @@ Ref<EOSGRequest> EOSGSessionSearch::find(Ref<RefCounted> p_options) {
 }
 
 int EOSGSessionSearch::get_search_result_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(m_internal, 0);
+    ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     EOS_SessionSearch_GetSearchResultCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_GETSEARCHRESULTCOUNT_API_LATEST;
@@ -91,7 +91,7 @@ int EOSGSessionSearch::get_search_result_count(Ref<RefCounted> p_options) {
 
 int EOSGSessionSearch::remove_parameter(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_SessionSearch_RemoveParameterOptions options;
@@ -105,7 +105,7 @@ int EOSGSessionSearch::remove_parameter(Ref<RefCounted> p_options) {
 
 int EOSGSessionSearch::set_max_results(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     EOS_SessionSearch_SetMaxResultsOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_SETMAXSEARCHRESULTS_API_LATEST;
@@ -116,7 +116,7 @@ int EOSGSessionSearch::set_max_results(Ref<RefCounted> p_options) {
 
 int EOSGSessionSearch::set_parameter(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     CharString parameter_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Sessions_AttributeData parameter;
@@ -154,7 +154,7 @@ int EOSGSessionSearch::set_parameter(Ref<RefCounted> p_options) {
 
 int EOSGSessionSearch::set_session_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     CharString session_id = VARIANT_TO_CHARSTRING(p_options->get("session_id"));
 
     EOS_SessionSearch_SetSessionIdOptions options;
@@ -167,7 +167,7 @@ int EOSGSessionSearch::set_session_id(Ref<RefCounted> p_options) {
 
 int EOSGSessionSearch::set_target_user_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGSessionSearch has no EOS handle, or the platform it came from was released.");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_SessionSearch_SetTargetUserIdOptions options;

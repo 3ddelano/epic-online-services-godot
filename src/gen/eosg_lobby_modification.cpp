@@ -17,7 +17,7 @@ void EOSGLobbyModification::_bind_methods() {
 
 int EOSGLobbyModification::add_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     CharString attribute_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Lobby_AttributeData attribute;
@@ -55,7 +55,7 @@ int EOSGLobbyModification::add_attribute(Ref<RefCounted> p_options) {
 
 int EOSGLobbyModification::add_member_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     CharString attribute_key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_Lobby_AttributeData attribute;
@@ -93,7 +93,7 @@ int EOSGLobbyModification::add_member_attribute(Ref<RefCounted> p_options) {
 
 int EOSGLobbyModification::remove_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_LobbyModification_RemoveAttributeOptions options;
@@ -106,7 +106,7 @@ int EOSGLobbyModification::remove_attribute(Ref<RefCounted> p_options) {
 
 int EOSGLobbyModification::remove_member_attribute(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
     EOS_LobbyModification_RemoveMemberAttributeOptions options;
@@ -119,7 +119,7 @@ int EOSGLobbyModification::remove_member_attribute(Ref<RefCounted> p_options) {
 
 int EOSGLobbyModification::set_allowed_platform_ids(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
     int allowed_platform_ids_count = p_allowed_platform_ids.size();
 
@@ -140,7 +140,7 @@ int EOSGLobbyModification::set_allowed_platform_ids(Ref<RefCounted> p_options) {
 
 int EOSGLobbyModification::set_bucket_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
 
     EOS_LobbyModification_SetBucketIdOptions options;
@@ -153,7 +153,7 @@ int EOSGLobbyModification::set_bucket_id(Ref<RefCounted> p_options) {
 
 int EOSGLobbyModification::set_invites_allowed(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     EOS_LobbyModification_SetInvitesAllowedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETINVITESALLOWED_API_LATEST;
@@ -164,7 +164,7 @@ int EOSGLobbyModification::set_invites_allowed(Ref<RefCounted> p_options) {
 
 int EOSGLobbyModification::set_max_members(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     EOS_LobbyModification_SetMaxMembersOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETMAXMEMBERS_API_LATEST;
@@ -175,7 +175,7 @@ int EOSGLobbyModification::set_max_members(Ref<RefCounted> p_options) {
 
 int EOSGLobbyModification::set_permission_level(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(m_internal, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
     EOS_LobbyModification_SetPermissionLevelOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETPERMISSIONLEVEL_API_LATEST;
