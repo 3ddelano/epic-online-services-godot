@@ -77,6 +77,7 @@ const _SETTING_KEYS: Array[String] = ["max_players", "port", "bucket_id", "bucke
 const _QUIT_LEAVE_TIMEOUT: float = 2.0
 const _RECHECK_INTERVAL: float = 1.0
 const _RECHECK_JOIN_TIMEOUT: float = 5.0
+const _HOST_WAIT_INTERVAL: float = 1.0
 
 #endregion
 
@@ -92,7 +93,7 @@ var enet_port: int = DEFAULT_ENET_PORT
 ## The EOS P2P socket name, from the [code]eosg/multiplayer/eos_socket_name[/code] Project Setting. Every player must use the same one.
 var eos_socket_name: String = DEFAULT_EOS_SOCKET_NAME
 
-## Seconds [method join_async] waits for the host to answer before it fails with [constant EOS.Result.TimedOut].
+## Seconds [method join_async] waits for the host to answer before it fails with [constant EOS.Result.TimedOut]. On EOS it first waits at most as long for a host that lost its connection to its lobby (for example while its app was in the background) to reconnect, and fails with [constant EOS.Result.NoConnection] when it is not back in time.
 var join_timeout: float = 10.0
 
 ## EOS only: the most lobbies [method quick_join_async] tries to join before it hosts, so lobbies left behind by a host that crashed or lost its connection don't block it.
@@ -110,7 +111,7 @@ var display_name: String = ""
 ## Read-only. The EOS lobby of the current game, or [code]null[/code] on ENet or when no game is running.
 var lobby: HLobby
 
-## Read-only. The result of the last public call, [constant EOS.Result.Success] when it worked. Failures are also reported through [signal HPlatform.operation_failed]. On ENet, [constant EOS.Result.NoConnection] means the port was busy or the host could not be reached, and [constant EOS.Result.InvalidUser] on EOS means no user is logged in.
+## Read-only. The result of the last public call, [constant EOS.Result.Success] when it worked. Failures are also reported through [signal HPlatform.operation_failed]. On ENet, [constant EOS.Result.NoConnection] means the port was busy or the host could not be reached. On EOS, [constant EOS.Result.NoConnection] from [method join_async] means the host lost its connection to its lobby and was not back within [member join_timeout] seconds, so joining again a bit later can work, and [constant EOS.Result.InvalidUser] means no user is logged in.
 var last_result: EOS.Result = EOS.Result.Success
 
 #endregion
@@ -171,7 +172,7 @@ func host_async(settings: Dictionary = {}) -> bool:
 
 ## Join a hosted game.[br]
 ## On ENet [param target] is an address [String], optionally with a port ([code]"192.168.1.5:7777"[/code]); empty or [code]null[/code] joins [code]127.0.0.1[/code] on [member enet_port].[br]
-## On EOS [param target] is an [HLobby] (e.g. from [method HLobbies.search_by_bucket_id_async]) or a lobby id [String]. It joins the lobby and connects to its owner over P2P.[br]
+## On EOS [param target] is an [HLobby] (e.g. from [method HLobbies.search_by_bucket_id_async]) or a lobby id [String]. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most [member join_timeout] seconds for the owner to reconnect, and fails with [constant EOS.Result.NoConnection] when it is not back in time.[br]
 ## Returns [code]true[/code] and emits [signal joined] when connected, otherwise emits [signal join_failed].
 func join_async(target: Variant = null) -> bool:
 	var operation: String = "HMultiplayer.join_async"
@@ -354,10 +355,10 @@ func _quick_join(settings: Dictionary, operation: String) -> bool:
 	for candidate: HLobby in found.lobbies:
 		known_lobby_ids.append(candidate.lobby_id)
 	for candidate: HLobby in found.lobbies:
-		var seconds_left: float = (deadline - Time.get_ticks_msec()) / 1000.0
+		var seconds_left: float = _seconds_left(deadline)
 		if _cancelled or attempts >= quick_join_max_attempts or seconds_left <= 0.0:
 			break
-		if candidate.open_slots <= 0 or candidate.is_owner():
+		if candidate.open_slots <= 0 or not _has_host(candidate):
 			continue
 		attempts += 1
 		if await _join_eos(candidate, operation, false, minf(join_timeout, seconds_left)):
@@ -501,42 +502,35 @@ func _host_eos(settings: Dictionary, operation: String) -> bool:
 
 
 func _join_eos(target: Variant, operation: String, report: bool, timeout: float) -> bool:
-	var found: HLobby = null
-	if target is HLobby:
-		found = target
-	elif target is String and target != "":
-		var search: Dictionary = await HLobbies._try_search_by_lobby_id_async(target)
-		if search.result_code != EOS.Result.Success:
-			return _fail(operation, search.result_code, report)
-		if _cancelled:
-			return _fail(operation, EOS.Result.Canceled, report)
-		if search.lobbies.is_empty():
-			return _fail(operation, EOS.Result.NotFound, report)
-		found = search.lobbies[0]
-	if found == null or found._lobby_details == null:
+	var given: HLobby = target if target is HLobby else null
+	var lobby_id: String = given.lobby_id if given else (str(target) if target is String else "")
+	if lobby_id == "" or (given != null and given._lobby_details == null):
 		return _fail(operation, EOS.Result.InvalidParameters, report)
 
-	var join_opts: EOS.Lobby.JoinLobbyOptions = EOS.Lobby.JoinLobbyOptions.new()
-	join_opts.lobby_details = found._lobby_details
-	join_opts.presence_enabled = false
-	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(join_opts).completed
-	HLobbies._acknowledge_join(found.lobby_id, ret.result_code)
-	if not EOS.is_success(ret):
-		return _fail(operation, ret.result_code, report)
-	var joined_lobby: HLobby = HLobby.new()
-	var init_result: EOS.Result = joined_lobby._init_from_id(ret.lobby_id)
-	if init_result == EOS.Result.Success and (joined_lobby.owner_product_user_id == "" or joined_lobby.is_owner()):
-		init_result = EOS.Result.InvalidState
-	if init_result == EOS.Result.Success and _cancelled:
-		init_result = EOS.Result.Canceled
-	if init_result != EOS.Result.Success:
-		if joined_lobby.lobby_id != "":
-			await joined_lobby._leave_async()
-		else:
-			var leave_opts: EOS.Lobby.LeaveLobbyOptions = EOS.Lobby.LeaveLobbyOptions.new()
-			leave_opts.lobby_id = ret.lobby_id
-			await EOS.Lobby.LobbyInterface.leave_lobby(leave_opts).completed
-		return _fail(operation, init_result, report)
+	var deadline: int = Time.get_ticks_msec() + int(timeout * 1000.0)
+	var joined_lobby: HLobby = null
+	while true:
+		var found: Dictionary = await _find_lobby_async(lobby_id, given)
+		given = null
+		if found.result_code == EOS.Result.Success and _cancelled:
+			found.result_code = EOS.Result.Canceled
+		if found.result_code != EOS.Result.Success:
+			return _fail(operation, found.result_code, report)
+		if _has_host(found.lobby):
+			var joined: Dictionary = await _try_join_lobby_async(found.lobby)
+			if joined.result_code != EOS.Result.Success:
+				return _fail(operation, joined.result_code, report)
+			joined_lobby = joined.lobby
+		if joined_lobby != null:
+			break
+		var seconds_left: float = _seconds_left(deadline)
+		if seconds_left <= 0.0:
+			_log.error("The host of lobby %s is not connected to it" % lobby_id)
+			return _fail(operation, EOS.Result.NoConnection, report)
+		_log.debug("Waiting for the host of lobby %s to reconnect to it" % lobby_id)
+		await get_tree().create_timer(minf(_HOST_WAIT_INTERVAL, seconds_left)).timeout
+		if _cancelled:
+			return _fail(operation, EOS.Result.Canceled, report)
 
 	HLobbies._track(joined_lobby)
 	var peer: EOSGMultiplayerPeer = EOSGMultiplayerPeer.new()
@@ -548,6 +542,48 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 	_use_lobby(joined_lobby)
 	_start_peer(peer, false)
 	return await _await_connection(operation, EOS.Result.TimedOut, report, timeout)
+
+
+func _find_lobby_async(lobby_id: String, given: HLobby) -> Dictionary:
+	var search: Dictionary = await HLobbies._try_search_by_lobby_id_async(lobby_id)
+	if search.result_code == EOS.Result.Success and not search.lobbies.is_empty():
+		return {result_code = EOS.Result.Success, lobby = search.lobbies[0]}
+	if given != null:
+		return {result_code = EOS.Result.Success, lobby = given}
+	if search.result_code != EOS.Result.Success:
+		return {result_code = search.result_code, lobby = null}
+	return {result_code = EOS.Result.NotFound, lobby = null}
+
+
+func _try_join_lobby_async(found: HLobby) -> Dictionary:
+	var join_opts: EOS.Lobby.JoinLobbyOptions = EOS.Lobby.JoinLobbyOptions.new()
+	join_opts.lobby_details = found._lobby_details
+	join_opts.presence_enabled = false
+	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(join_opts).completed
+	HLobbies._acknowledge_join(found.lobby_id, ret.result_code)
+	if not EOS.is_success(ret):
+		return {result_code = ret.result_code, lobby = null}
+	var joined_lobby: HLobby = HLobby.new()
+	var result: EOS.Result = joined_lobby._init_from_id(ret.lobby_id)
+	if result == EOS.Result.Success and _cancelled:
+		result = EOS.Result.Canceled
+	if result == EOS.Result.Success and _has_host(joined_lobby):
+		return {result_code = result, lobby = joined_lobby}
+	if joined_lobby.lobby_id != "":
+		await joined_lobby._leave_async()
+	else:
+		var leave_opts: EOS.Lobby.LeaveLobbyOptions = EOS.Lobby.LeaveLobbyOptions.new()
+		leave_opts.lobby_id = ret.lobby_id
+		await EOS.Lobby.LobbyInterface.leave_lobby(leave_opts).completed
+	return {result_code = result, lobby = null}
+
+
+func _has_host(p_lobby: HLobby) -> bool:
+	return p_lobby.owner_product_user_id != "" and not p_lobby.is_owner()
+
+
+func _seconds_left(deadline: int) -> float:
+	return (deadline - Time.get_ticks_msec()) / 1000.0
 
 
 func _search_filters(settings: Dictionary) -> Array:
