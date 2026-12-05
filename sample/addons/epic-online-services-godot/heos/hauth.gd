@@ -227,7 +227,7 @@ func login_async(opts: EOS.Auth.LoginOptions) -> bool:
 	return _report_login("HAuth.login_async", await _login_async(opts))
 
 
-## Logout from EOS Auth and or EOS Connect. It first leaves every session [HSessions] tracks and every lobby [HLobbies] tracks, which destroys the ones the user owns, and each emits its [code]left[/code] signal. Returns true when it logged out. Returns false with [member last_result] [code]EOS.Result.InvalidUser[/code] when no user is logged in
+## Logout from EOS Auth and or EOS Connect. It first leaves the [code]HMultiplayer[/code] game on EOS (which emits its [code]ended[/code] signal), then every session [HSessions] tracks and every lobby [HLobbies] tracks, which destroys the ones the user owns, and each emits its [code]left[/code] signal. Returns true when it logged out. Returns false with [member last_result] [code]EOS.Result.InvalidUser[/code] when no user is logged in
 func logout_async() -> bool:
 	if not HUtil._check_ready(self, "HAuth.logout_async", HUtil._NEEDS_PLATFORM):
 		return false
@@ -483,7 +483,7 @@ func _logout_async() -> EOS.Result:
 	_log.verbose("Logging out from EOS...")
 	_logging_out = true
 	if is_logged_in():
-		for path: NodePath in [^"/root/HSessions", ^"/root/HLobbies"]:
+		for path: NodePath in [^"/root/HMultiplayer", ^"/root/HSessions", ^"/root/HLobbies"]:
 			var node: Node = get_node_or_null(path)
 			if node:
 				await node.call(&"_leave_all_async")

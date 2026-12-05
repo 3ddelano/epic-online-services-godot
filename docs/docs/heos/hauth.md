@@ -165,7 +165,7 @@ Login using EOS Auth by either using an Identity provider or Epic games Account.
 func logout_async() -> bool
 ```
 
-Logout from EOS Auth and or EOS Connect. It first leaves every session [`HSessions`](./hsessions.md) tracks and every lobby [`HLobbies`](./hlobbies.md) tracks, which destroys the ones the user owns, and each emits its `left` signal. Returns true when it logged out. Returns false with [`last_result`](#last_result) `EOS.Result.InvalidUser` when no user is logged in
+Logout from EOS Auth and or EOS Connect. It first leaves the `HMultiplayer` game on EOS (which emits its `ended` signal), then every session [`HSessions`](./hsessions.md) tracks and every lobby [`HLobbies`](./hlobbies.md) tracks, which destroys the ones the user owns, and each emits its `left` signal. Returns true when it logged out. Returns false with [`last_result`](#last_result) `EOS.Result.InvalidUser` when no user is logged in
 
 ### login_game_services_async {#login_game_services_async}
 

@@ -105,6 +105,7 @@ The join info set with `HPresence.set_join_info_async()` is now in the new `HPre
 | --- | --- |
 | `logout_async()` kept the player in their lobbies, and the other members still saw them, as owner too | Leaves each lobby, or destroys it when the player owns it, and the other members see the player leave or the lobby close |
 | No `left` signal; `get_joined_lobbies()` still returned the lobbies after logout and the next login | `left` with `LEFT` or `DESTROYED`, or `DISCONNECTED` when the SDK logged the player out on its own; `get_joined_lobbies()` is empty |
+| On EOS, `HMultiplayer` kept its peer and `lobby` after logout, and `host_async()` failed with `AlreadyPending` until the game called `leave_async()` | `HMultiplayer` leaves the game first: it emits `peer_left` and `ended` (`LEFT`, or `DISCONNECTED` when the SDK logged the player out), and can host or join again after the next login. ENet games are not affected |
 
 ### `Dataclass` and `BaseClass` are removed
 
