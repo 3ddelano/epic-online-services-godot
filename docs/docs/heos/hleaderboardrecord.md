@@ -1,6 +1,8 @@
 ---
 title: HLeaderboardRecord
 sidebar_position: 21
+description: "A player's ranked record on a leaderboard, returned by HLeaderboards"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hleaderboard_record.gd
 ---
 
 # HLeaderboardRecord

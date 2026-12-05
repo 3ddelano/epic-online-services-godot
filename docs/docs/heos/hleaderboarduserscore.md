@@ -1,6 +1,8 @@
 ---
 title: HLeaderboardUserScore
 sidebar_position: 22
+description: "A player's score on a leaderboard, returned by HLeaderboards. Unlike HLeaderboardRecord it has no rank"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hleaderboard_user_score.gd
 ---
 
 # HLeaderboardUserScore

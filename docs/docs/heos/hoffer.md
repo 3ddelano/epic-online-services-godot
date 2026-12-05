@@ -1,6 +1,8 @@
 ---
 title: HOffer
 sidebar_position: 27
+description: "An offer in the Epic Games Store that the local user can buy, returned by HEcom.get_offers_async()"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hoffer.gd
 ---
 
 # HOffer

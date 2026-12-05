@@ -1,6 +1,8 @@
 ---
 title: HEOSLogger
 sidebar_position: 17
+description: "Used internally by HEOS classes for logging. Get one with HLog.logger(). A message is printed when its level is at most HLog.log_level"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hlog.gd
 ---
 
 # HEOSLogger

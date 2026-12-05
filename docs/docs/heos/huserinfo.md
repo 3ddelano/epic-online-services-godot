@@ -1,6 +1,8 @@
 ---
 title: HUserInfo
 sidebar_position: 34
+description: "An Epic account's user info, returned by HAuth.get_user_info_async and HFriends"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/huser_info.gd
 ---
 
 # HUserInfo

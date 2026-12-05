@@ -1,6 +1,8 @@
 ---
 title: HP2P
 sidebar_position: 8
+description: "Autoload for the P2P interface settings: NAT type, relay control, port range and packet queue size."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hp2p.gd
 ---
 
 # HP2P

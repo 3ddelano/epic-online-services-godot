@@ -1,6 +1,8 @@
 ---
 title: HLobbyMember
 sidebar_position: 24
+description: "A high-level lobby member wrapper for EOSG"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hlobbymember.gd
 ---
 
 # HLobbyMember

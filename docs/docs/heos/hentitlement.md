@@ -1,6 +1,8 @@
 ---
 title: HEntitlement
 sidebar_position: 18
+description: "An entitlement the local user owns, returned by HEcom.get_entitlements_async()"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hentitlement.gd
 ---
 
 # HEntitlement

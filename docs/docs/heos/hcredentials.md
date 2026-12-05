@@ -1,6 +1,8 @@
 ---
 title: HCredentials
 sidebar_position: 16
+description: "Credentials required by Epic Online Services. Get these values from the Dev Portal. HPlatform.setup_eos_async() reads them from the eosg/credentials/* Project Settings when no HCredentials is passed. See from_project_settings()"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hcredentials.gd
 ---
 
 # HCredentials

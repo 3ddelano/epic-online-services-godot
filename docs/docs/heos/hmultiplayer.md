@@ -1,6 +1,8 @@
 ---
 title: HMultiplayer
 sidebar_position: 12
+description: "Autoload that hosts, joins and leaves multiplayer games with the same calls over Godot's ENet or over EOS P2P (an EOS lobby and EOSGMultiplayerPeer), picked by the eosg/multiplayer/transport Project Setting."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hmultiplayer.gd
 ---
 
 # HMultiplayer

@@ -1,6 +1,8 @@
 ---
 title: HAchievements
 sidebar_position: 3
+description: "Autoload that queries the achievement definitions and the local user's achievements, and unlocks achievements."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hachievements.gd
 ---
 
 # HAchievements

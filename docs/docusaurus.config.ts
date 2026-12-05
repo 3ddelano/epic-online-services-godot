@@ -1,6 +1,13 @@
 import { themes as prismThemes } from "prism-react-renderer";
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
+import {
+  RELEASE_NOTICE,
+  RELEASE_NOTICE_LINK,
+  RELEASED_DOCS_URL,
+} from "./src/release";
+
+const GENERATED_DOCS = /^(api\/|heos\/|api-reference\.md$|heos-reference\.md$)/;
 
 const config: Config = {
   title: "Epic Online Services Godot",
@@ -17,7 +24,12 @@ const config: Config = {
   trailingSlash: false,
 
   onBrokenLinks: "throw",
-  onBrokenMarkdownLinks: "warn",
+
+  markdown: {
+    hooks: {
+      onBrokenMarkdownLinks: "warn",
+    },
+  },
 
   i18n: {
     defaultLocale: "en",
@@ -30,8 +42,10 @@ const config: Config = {
       {
         docs: {
           sidebarPath: "./sidebars.ts",
-          editUrl:
-            "https://github.com/3ddelano/epic-online-services-godot/tree/main/docs",
+          editUrl: ({ docPath }) =>
+            GENERATED_DOCS.test(docPath)
+              ? undefined
+              : `https://github.com/3ddelano/epic-online-services-godot/tree/main/docs/docs/${docPath}`,
         },
         theme: {
           customCss: "./src/css/custom.css",
@@ -41,6 +55,13 @@ const config: Config = {
   ],
 
   themeConfig: {
+    announcementBar: {
+      id: "unreleased-docs",
+      content: `${RELEASE_NOTICE} <a href="${RELEASED_DOCS_URL}" target="_blank" rel="noopener noreferrer">${RELEASE_NOTICE_LINK}</a>.`,
+      backgroundColor: "#172554",
+      textColor: "#e5e7eb",
+      isCloseable: false,
+    },
     colorMode: {
       defaultMode: "dark",
       disableSwitch: true,
@@ -98,7 +119,7 @@ const config: Config = {
           items: [
             {
               label: "GitHub",
-              href: "https://github.com/facebook/docusaurus",
+              href: "https://github.com/3ddelano/epic-online-services-godot",
             },
             {
               label: "Sponsor",
@@ -117,6 +138,20 @@ const config: Config = {
   } satisfies Preset.ThemeConfig,
 
   plugins: ["./src/plugins/tailwind-config.ts"],
+
+  themes: [
+    [
+      "@easyops-cn/docusaurus-search-local",
+      {
+        hashed: true,
+        indexBlog: false,
+        indexPages: false,
+        docsRouteBasePath: "docs",
+        highlightSearchTermsOnTargetPage: true,
+        explicitSearchResultPath: true,
+      },
+    ],
+  ],
 };
 
 export default config;

@@ -1,6 +1,8 @@
 ---
 title: HLog
 sidebar_position: 25
+description: "Used for logging by HEOS classes"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hlog.gd
 ---
 
 # HLog

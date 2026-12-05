@@ -1,6 +1,8 @@
 ---
 title: HEcom
 sidebar_position: 13
+description: "Autoload that lists the offers of the Epic Games Store, checks what the local user owns, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hecom.gd
 ---
 
 # HEcom

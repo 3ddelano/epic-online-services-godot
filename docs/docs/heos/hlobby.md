@@ -1,6 +1,8 @@
 ---
 title: HLobby
 sidebar_position: 23
+description: "A high-level lobby wrapper for EOSG"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hlobby.gd
 ---
 
 # HLobby

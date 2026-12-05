@@ -1,6 +1,8 @@
 ---
 title: HAuth
 sidebar_position: 2
+description: "Autoload that logs the local user in and out: anonymously with a device id, with an Epic account, or with an external identity provider."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hauth.gd
 ---
 
 # HAuth

@@ -1,6 +1,8 @@
 ---
 title: HSession
 sidebar_position: 31
+description: "A session from HSessions: one the local player is in, which it can update, start, end and leave, or a search result to join with HSessions.join_async()."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hsession.gd
 ---
 
 # HSession

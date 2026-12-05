@@ -131,6 +131,13 @@ class HeosDocTest(unittest.TestCase):
         files = self._render("hgadget.gd", "## Label shown", "## Label keys:[br]\n## - name: [String][br]\n## - [code]size[/code]: [int]\n## Label shown")
         self.assertIn("Label keys:\n\n- `name`: `String`\n- `size`: `int`\n\nLabel shown", files["heos/hgadget.md"])
 
+    def test_meta_description_is_the_plain_class_summary(self):
+        files = self._render("hgadget.gd", "## A gadget made by [signal HWidgets.changed]\n",
+                             "## A [b]gadget[/b] with [code]a*b[/code], [HWidgets], {x} <y> and [url=https://example.com]a link[/url].\n")
+        self.assertIn('description: "A gadget with a*b, HWidgets, {x} <y> and a link."\n', files["heos/hgadget.md"])
+        self.assertIn("custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hgadget.gd\n",
+                      files["heos/hgadget.md"])
+
     def test_documented_inner_class_gets_a_page(self):
         files = self._render("hwidgets.gd", "class Inner extends RefCounted:", "## A helper inside [HWidgets]\nclass Inner extends RefCounted:")
         self.assertIn("Class, defined in `heos/hwidgets.gd` inside [`HWidgets`](./hwidgets.md), extends `RefCounted`", files["heos/inner.md"])

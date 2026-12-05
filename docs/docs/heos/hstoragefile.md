@@ -1,6 +1,8 @@
 ---
 title: HStorageFile
 sidebar_position: 33
+description: "A file in Player Data Storage or Title Storage, returned by HStorage"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hstorage_file.gd
 ---
 
 # HStorageFile

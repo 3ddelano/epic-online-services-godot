@@ -1,6 +1,8 @@
 ---
 title: HPresence
 sidebar_position: 10
+description: "Autoload that sets the local user's presence (status, rich text and custom data) and reads the presence of their friends. Needs an Epic account login."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hpresence.gd
 ---
 
 # HPresence

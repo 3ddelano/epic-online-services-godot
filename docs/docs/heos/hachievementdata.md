@@ -1,6 +1,8 @@
 ---
 title: HAchievementData
 sidebar_position: 15
+description: "Achievement data from Epic Online Services"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hachievement_data.gd
 ---
 
 # HAchievementData

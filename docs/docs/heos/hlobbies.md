@@ -1,6 +1,8 @@
 ---
 title: HLobbies
 sidebar_position: 7
+description: "Autoload that creates, searches and joins lobbies, which it returns as HLobby objects, and handles lobby invites."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hlobbies.gd
 ---
 
 # HLobbies

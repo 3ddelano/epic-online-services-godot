@@ -1,6 +1,8 @@
 ---
 title: HP2PPortRange
 sidebar_position: 29
+description: "The P2P port range, returned by HP2P.get_port_range"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hp2p_port_range.gd
 ---
 
 # HP2PPortRange

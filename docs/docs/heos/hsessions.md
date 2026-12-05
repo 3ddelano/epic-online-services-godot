@@ -1,6 +1,8 @@
 ---
 title: HSessions
 sidebar_position: 9
+description: "Autoload that creates, searches and joins sessions, which it returns as HSession objects, and handles session invites."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hsessions.gd
 ---
 
 # HSessions
