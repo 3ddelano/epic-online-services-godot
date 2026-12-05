@@ -35,6 +35,16 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### Options fields that take lists are typed, and audio samples arrive as `PackedInt32Array`
+
+Options fields that hold a list of strings or ids are `PackedStringArray`, and the lists of platform ids are `PackedInt64Array`, so the editor checks and completes them. Assigning an `Array` still works: Godot converts it, so `opts.achievement_ids = ["a", "b"]` is unchanged. Code that reads such a field back into an `Array` variable needs the new type.
+
+| Before | After |
+| --- | --- |
+| `var achievement_ids: Array` in `EOS.Achievements.UnlockAchievementsOptions`, and the same for `Connect.QueryExternalAccountMappingsOptions.external_account_ids`, `QueryProductUserIdMappingsOptions.product_user_ids`, `CustomInvites.SendCustomInviteOptions.target_user_ids`, `Ecom.QueryEntitlementsOptions.entitlement_names`, `QueryEntitlementTokenOptions.entitlement_names`, `QueryOwnershipOptions.catalog_item_ids`, `QueryOwnershipBySandboxIdsOptions.sandbox_ids`, `QueryOwnershipTokenOptions.catalog_item_ids`, `RedeemEntitlementsOptions.entitlement_ids`, `KWS.RequestPermissionsOptions.permission_keys`, `Leaderboards.QueryLeaderboardUserScoresOptions.user_ids`, `Presence.PresenceModificationDeleteDataOptions.records`, `RTCAdmin.QueryJoinRoomTokenOptions.target_user_ids` and `target_user_ip_addresses`, `Sessions.RegisterPlayersOptions.players_to_register`, `UnregisterPlayersOptions.players_to_unregister`, `Stats.QueryStatsOptions.stat_names` and `TitleStorage.QueryFileListOptions.list_of_tags` | `PackedStringArray` |
+| `var allowed_platform_ids: Array` in `EOS.Lobby.CreateLobbyOptions`, `LobbyModificationSetAllowedPlatformIdsOptions`, `EOS.Sessions.CreateSessionModificationOptions` and `SessionModificationSetAllowedPlatformIdsOptions` | `PackedInt64Array` |
+| `buffer.frames` of the `IEOS.rtc_audio_interface_audio_before_render` and `rtc_audio_interface_audio_before_send` signals was an `Array` of `int` | A `PackedInt32Array`, the type `EOS.RTCAudio.AudioBuffer.frames` already takes, so a buffer can be passed on to `send_audio()` as is. `var frames: Array = data.buffer.frames` now fails; use `PackedInt32Array` |
+
 ### C# names follow Godot's C# style, and more C# types are typed
 
 The C# wrappers name everything with one rule, the one Godot's C# API uses: GDScript snake_case names become PascalCase word by word, SCREAMING_CASE constants become PascalCase, and in names that come from the SDK an acronym of three or more letters is written as a word (`RTC` becomes `Rtc`), while two-letter acronyms such as `UI` stay upper case. Methods already followed it, so only classes, enums, events, enum members and constants change. GDScript names are unchanged.
