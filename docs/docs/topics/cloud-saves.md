@@ -18,6 +18,7 @@ if loaded == null and HStorage.last_result == EOS.Result.NotFound:
 
 - `save_async(file_name, data)` stores any built-in value (numbers, strings, vectors, arrays, dictionaries) with `var_to_bytes()`, and `load_async(file_name)` reads it back. Objects are not saved, and `load_async()` never decodes one, so a save file cannot run code.
 - `save_bytes_async()` and `load_bytes_async()` store and read raw bytes, for your own format.
+- File names may only contain ASCII letters and digits and `-`, `_`, `.`, `(`, `)` and `/` (directories); a name with any other character fails with `EOS.Result.PlayerDataStorageFilenameInvalidChars`. A file above the backend's size limit fails with `EOS.Result.FileSizeTooLarge` only after the whole upload has run (a 201 MB upload took about 36 seconds to fail), so check the size up front when it matters.
 - `list_async()` returns the player's files as `HStorageFile` (name, size, MD5 hash, last modified time). `get_file_async()`, `exists_async()`, `copy_async()` and `delete_async()` work on one file.
 - `list_title_files_async(tags)` and `load_title_file_async(file_name)` read Title Storage files, which you upload in the Developer Portal.
 - Large files are sent in chunks of `HStorage.chunk_length_bytes`. `HStorage.transfer_progressed` reports the progress.

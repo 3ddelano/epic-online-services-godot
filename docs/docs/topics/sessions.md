@@ -32,7 +32,7 @@ if sessions:
 		connect_to(session.host_address)
 ```
 
-A search returns `HSession` search results with the session's info and attributes (`get_attribute_value("map")`). `join_async()` returns a new `HSession` for the joined session. Joining a session the player is already in, under any local name, fails with `EOS.Result.SessionsSessionAlreadyExists`; use the `HSession` you have. `search_by_session_id_async()` and `search_by_product_user_id_async()` find a known session or the sessions a registered player is in.
+A search returns `HSession` search results with the session's info and attributes (`get_attribute_value("map")`). `join_async()` returns a new `HSession` for the joined session. A custom `session_id` in the session settings must be 16–64 characters; a shorter one is refused by the backend with a bare `EOS.Result.LimitExceeded`, so check the length yourself before creating the session. Joining a session the player is already in, under any local name, fails with `EOS.Result.SessionsSessionAlreadyExists`; use the `HSession` you have. `search_by_session_id_async()` and `search_by_product_user_id_async()` find a known session or the sessions a registered player is in.
 
 ## Run a match
 

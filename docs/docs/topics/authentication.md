@@ -48,7 +48,7 @@ if await HAuth.login_auto_async("Player 1"):
 | `login_account_portal_async()` | Yes | Logging in through the Epic Account Portal in the browser. The login is stored on the device for next time |
 | `login_persistent_auth_async()` | Yes | Logging in with the login stored by an earlier Account Portal login, without a browser |
 | `login_launcher_async()` | Yes | A game started from the Epic Games Launcher or the Epic Games Store |
-| `login_devtool_async(server_url, credential_name)` | Yes | Development: logs in with a credential of the Dev Auth Tool |
+| `login_devtool_async(server_url, credential_name)` | Yes | Development: logs in with a credential of the Dev Auth Tool. The credential name must be one the Dev Auth Tool shows: a name that does not exist fails with `Sign-in failed: UnexpectedError`, and the fix is to check the name, not the connection |
 | `login_async(opts)` | Yes | Any Epic Account Services login, with an `EOS.Auth.LoginOptions` |
 | `login_game_services_async(opts)` | No | Any login with external credentials (Steam, PlayStation, Apple, OpenID, ...), with an `EOS.Connect.LoginOptions`. See [External logins](./external-logins.md) |
 
