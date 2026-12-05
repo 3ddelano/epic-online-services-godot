@@ -145,7 +145,7 @@ Decline a lobby invite, e.g. one from [`lobby_invite_received`](#lobby_invite_re
 func search_by_product_user_id_async(product_user_id: String) -> Array[HLobby]
 ```
 
-Search for public lobbies that a user is in. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
+Search for the public lobbies the player `product_user_id` is in.<br /> Returns an `Array` of [`HLobby`](./hlobby.md), empty if none match or the search failed. Fails with `EOS.Result.InvalidParameters` when `product_user_id` is not a product user id
 
 ### search_by_attribute_async {#search_by_attribute_async}
 
@@ -153,7 +153,7 @@ Search for public lobbies that a user is in. Returns an `Array` of [`HLobby`](./
 func search_by_attribute_async(attributes: Variant) -> Array[HLobby]
 ```
 
-Search for public lobbies with the given attributes, all of which must match.<br /> `attributes` takes the same form as the `attributes` setting of [`create_lobby_async()`](#create_lobby_async), attribute key to value (`bool`, `int`, `float` or `String`), each compared with `Equal`: `{map = "desert", mode = "ranked"}`.<br /> For another comparison, pass a filter `Dictionary` with the keys `key`, `value` and `comparison` (`EOS.ComparisonOp`, default `Equal`), or an `Array` of such filters and attribute Dictionaries: `[{key = "level", value = 10, comparison = EOS.ComparisonOp.GreaterThanOrEqual}]`. A Dictionary with a `key` entry is read as a filter, so an attribute named `key` needs the filter form.<br /> Fails with `EOS.Result.InvalidParameters` for an empty or malformed filter. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
+Search for public lobbies with the given attributes, all of which must match.<br /> `attributes` takes the same form as the `attributes` setting of [`create_lobby_async()`](#create_lobby_async), attribute key to value (`bool`, `int`, `float` or `String`), each compared with `Equal`: `{map = "desert", mode = "ranked"}`.<br /> For another comparison, pass a filter `Dictionary` with the keys `key`, `value` and `comparison` (`EOS.ComparisonOp`, default `Equal`), or an `Array` of such filters and attribute Dictionaries: `[{key = "level", value = 10, comparison = EOS.ComparisonOp.GreaterThanOrEqual}]`. A Dictionary with a `key` entry is read as a filter, so an attribute named `key` needs the filter form.<br /> Fails with `EOS.Result.InvalidParameters` for an empty or malformed filter. Returns an `Array` of [`HLobby`](./hlobby.md), empty if none match or the search failed
 
 ### search_by_lobby_id_async {#search_by_lobby_id_async}
 
@@ -161,7 +161,7 @@ Search for public lobbies with the given attributes, all of which must match.<br
 func search_by_lobby_id_async(lobby_id: String) -> Array[HLobby]
 ```
 
-Search for lobby by id. At most will return one lobby. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
+Search for a lobby by its id. Returns an `Array` with at most one [`HLobby`](./hlobby.md), empty if none match or the search failed. A lobby that doesn't exist is no match: [`last_result`](#last_result) is `EOS.Result.Success`
 
 ### search_by_bucket_id_async {#search_by_bucket_id_async}
 
@@ -169,7 +169,7 @@ Search for lobby by id. At most will return one lobby. Returns an `Array` of [`H
 func search_by_bucket_id_async(bucket_id: String) -> Array[HLobby]
 ```
 
-Search for lobby by bucket id. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure
+Search for lobbies in a bucket, set with the `bucket_id` setting of [`create_lobby_async()`](#create_lobby_async).<br /> Returns an `Array` of [`HLobby`](./hlobby.md), empty if none match or the search failed
 
 ### create_search {#create_search}
 
@@ -185,7 +185,7 @@ func create_search(opts: EOS.Lobby.CreateLobbySearchOptions) -> EOSGLobbySearch
 func search_async(lobby_search: EOSGLobbySearch) -> Array[HLobby]
 ```
 
-(Advanced) Perform the lobby search. Returns an `Array` of [`HLobby`](./hlobby.md), empty on failure, with `EOS.Result.InvalidParameters` when `lobby_search` is `null`
+(Advanced) Perform the lobby search. Returns an `Array` of [`HLobby`](./hlobby.md), empty if none match or the search failed, with `EOS.Result.InvalidParameters` when `lobby_search` is `null`
 
 ## Signals
 

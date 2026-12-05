@@ -67,6 +67,8 @@ func get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -
 	if not HUtil._check_ready(self, "HLeaderboards.get_user_rank_async", HUtil._NEEDS_PLATFORM if product_user_id != "" else HUtil._NEEDS_LOGIN):
 		return null
 	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
+	if not HUtil._check_product_user_ids(self, "HLeaderboards.get_user_rank_async", PackedStringArray([user_id])):
+		return null
 
 	await _begin_query_async()
 	var result: EOS.Result = await _query_ranks_async(leaderboard_id)
@@ -79,7 +81,7 @@ func get_user_rank_async(leaderboard_id: String, product_user_id: String = "") -
 ## [param product_user_ids] are the players to look up; empty means the local player. A player with no score is left out.[br]
 ## The score is computed from the leaderboard's stat, aggregation and time window. Returns an empty [Array] on failure.
 func get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStringArray = PackedStringArray()) -> Array[HLeaderboardUserScore]:
-	if not HUtil._check_ready(self, "HLeaderboards.get_user_scores_async", HUtil._NEEDS_PLATFORM if not product_user_ids.is_empty() else HUtil._NEEDS_LOGIN):
+	if not HUtil._check_ready(self, "HLeaderboards.get_user_scores_async", HUtil._NEEDS_PLATFORM if not product_user_ids.is_empty() else HUtil._NEEDS_LOGIN) or not HUtil._check_product_user_ids(self, "HLeaderboards.get_user_scores_async", product_user_ids):
 		return []
 	await _begin_query_async()
 	var scores: Array[HLeaderboardUserScore] = await _get_user_scores_async(leaderboard_id, product_user_ids)

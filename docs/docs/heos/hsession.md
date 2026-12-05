@@ -243,7 +243,7 @@ Unregister players from the session, e.g. when they leave the game server.<br />
 func invite_async(product_user_id: String) -> bool
 ```
 
-Invite another player to this session. The session must allow invites (see [`allow_invites`](#allow_invites)).<br /> Their game gets [`HSessions.session_invite_received`](./hsessions.md#session_invite_received) and joins with [`HSessions.join_by_invite_async()`](./hsessions.md#join_by_invite_async).<br /> Returns `true` if EOS sent the invite
+Invite another player to this session. The session must allow invites (see [`allow_invites`](#allow_invites)).<br /> Their game gets [`HSessions.session_invite_received`](./hsessions.md#session_invite_received) and joins with [`HSessions.join_by_invite_async()`](./hsessions.md#join_by_invite_async).<br /> Returns `true` if EOS sent the invite. An id that is not a product user id fails with `EOS.Result.InvalidParameters`; EOS doesn't tell whether a well-formed id belongs to a player
 
 ### refresh_async {#refresh_async}
 

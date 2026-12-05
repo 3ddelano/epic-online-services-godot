@@ -5,6 +5,7 @@ extends RefCounted
 const _NEEDS_PLATFORM := 0
 const _NEEDS_LOGIN := 1
 const _NEEDS_EPIC_ACCOUNT := 2
+const _PRODUCT_USER_ID_LENGTH := 32
 
 
 static func _check_diff_and_set(p_obj: Object, p_key: String, p_value: Variant, p_name: String = "") -> bool:
@@ -162,9 +163,13 @@ static func _report_result(source: Object, operation: String, result_code: EOS.R
 	source.set(&"last_result", result_code)
 	if result_code == EOS.Result.Success:
 		return true
-	if log_failure:
-		HLog.logger(operation.get_slice(".", 0)).error("%s failed: result_code=%s" % [operation, EOS.result_str(result_code)])
 	var tree := Engine.get_main_loop() as SceneTree
+	if log_failure:
+		var auth: Node = tree.root.get_node_or_null(^"/root/HAuth") if tree else null
+		var reason := "result_code=%s" % EOS.result_str(result_code)
+		if result_code == EOS.Result.InvalidUser and auth and not auth.call(&"is_logged_in"):
+			reason = "no user is logged in"
+		HLog.logger(operation.get_slice(".", 0)).error("%s failed: %s" % [operation, reason])
 	var platform: Node = tree.root.get_node_or_null(^"/root/HPlatform") if tree else null
 	if platform:
 		platform.emit_signal(&"operation_failed", operation, result_code)
@@ -195,6 +200,15 @@ static func _ready_result(operation: String, needs: int = _NEEDS_LOGIN) -> EOS.R
 		return EOS.Result.Success
 	logger.error("%s failed: no user is logged in" % operation)
 	return EOS.Result.InvalidUser
+
+
+static func _check_product_user_ids(source: Object, operation: String, product_user_ids: PackedStringArray) -> bool:
+	for product_user_id: String in product_user_ids:
+		if product_user_id.length() != _PRODUCT_USER_ID_LENGTH or not product_user_id.to_lower().lstrip("0123456789abcdef").is_empty():
+			var reason := "the product user id is empty" if product_user_id.is_empty() else "a product user id has %d hexadecimal characters, like HAuth.product_user_id" % _PRODUCT_USER_ID_LENGTH
+			HLog.logger(operation.get_slice(".", 0)).error("%s failed: %s" % [operation, reason])
+			return _report_result(source, operation, EOS.Result.InvalidParameters, false)
+	return true
 
 
 static func _acknowledge_ui_event(ui_event_id: int, result_code: EOS.Result) -> void:

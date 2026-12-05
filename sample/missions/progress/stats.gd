@@ -92,6 +92,6 @@ func _copy() -> void:
 	if ok(ret):
 		done("copy", "%s is %d." % [stat_name, ret.stat.value])
 	elif ret.result_code == EOS.Result.NotFound:
-		failed("copy", "%s is not in the cache. Ingest it first, then query again." % stat_name)
+		failed("copy", "No value for %s in the cache. Query after an ingest, and check the name under Stats in the Developer Portal: an ingest of a name that isn't a stat succeeds too." % stat_name)
 	else:
 		failed("copy", ret)

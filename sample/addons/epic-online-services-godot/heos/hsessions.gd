@@ -127,7 +127,7 @@ func search_by_bucket_id_async(bucket_id: String) -> Array[HSession]:
 	return await _search_by_attribute_async({key = EOS.Sessions.SEARCH_BUCKET_ID, value = bucket_id}, "HSessions.search_by_bucket_id_async")
 
 
-## Search for a session by its id. Returns an [Array] with at most one [HSession], empty if none match or the search failed
+## Search for a session by its id. Returns an [Array] with at most one [HSession], empty if none match or the search failed. A session that doesn't exist is no match: [member last_result] is [code]EOS.Result.Success[/code]
 func search_by_session_id_async(session_id: String) -> Array[HSession]:
 	if not HUtil._check_ready(self, "HSessions.search_by_session_id_async", HUtil._NEEDS_PLATFORM):
 		return []
@@ -141,9 +141,9 @@ func search_by_session_id_async(session_id: String) -> Array[HSession]:
 
 
 ## Search for the public sessions a player is registered in with [method HSession.register_players_async]. Creating or joining a session doesn't register the player.[br]
-## Returns an [Array] of [HSession], empty if none match or the search failed
+## Returns an [Array] of [HSession], empty if none match or the search failed. Fails with [code]EOS.Result.InvalidParameters[/code] when [param product_user_id] is not a product user id
 func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]:
-	if not HUtil._check_ready(self, "HSessions.search_by_product_user_id_async", HUtil._NEEDS_PLATFORM):
+	if not HUtil._check_ready(self, "HSessions.search_by_product_user_id_async", HUtil._NEEDS_PLATFORM) or not HUtil._check_product_user_ids(self, "HSessions.search_by_product_user_id_async", PackedStringArray([product_user_id])):
 		return []
 	var search := _create_search(_search_options(), "HSessions.search_by_product_user_id_async")
 	if not search:
@@ -406,6 +406,10 @@ func _search_async(session_search: EOSGSessionSearch, operation: String) -> Arra
 		return sessions
 	_log.debug("Searching for sessions...")
 	var ret: Dictionary = await session_search.find(EOS.Sessions.SessionSearchFindOptions.new()).completed
+	if ret.result_code == EOS.Result.NotFound:
+		_log.debug("Found no sessions")
+		HUtil._report_result(self, operation, EOS.Result.Success)
+		return sessions
 	if not EOS.is_success(ret):
 		HUtil._report_result(self, operation, ret.result_code)
 		return sessions
