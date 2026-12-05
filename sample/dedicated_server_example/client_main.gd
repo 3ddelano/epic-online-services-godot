@@ -13,6 +13,8 @@ extends Control
 const SESSION_SEARCH_TIMEOUT_SEC = 60.0
 const SESSION_SEARCH_MAX_DELAY_SEC = 8.0
 
+signal _connection_settled(connected: bool)
+
 func _log(msg: String):
 	print_rich("[color=WEB_GREEN]Client " + HAuth.product_user_id + ": " + msg + "[/color]")
 
@@ -34,31 +36,36 @@ func _ready() -> void:
 		_log("Failed to setup EOS. See logs for error details")
 		return
 	
-	var args = OS.get_cmdline_user_args()
-	for arg in args:
-		if arg.begins_with("--devuser="):
-			var username = arg.replace("--devuser=", "")
-			_login_as_client(username)
-
-
-func _login_as_client(devusername: String):
-	_log("Logging in as client... %s" % devusername)
-	var success := await HAuth.login_devtool_async("localhost:4545", devusername)
-	if not success:
+	if not await _login():
+		_log("Login failed: %s" % EOS.result_str(HAuth.last_result))
 		return
-	
 	_log("Client logged in")
-	
-	var found: HSession = await _find_session()
-	if not found:
-		_log("No session found within %s seconds" % SESSION_SEARCH_TIMEOUT_SEC)
+
+	var sessions: Array[HSession] = await _find_sessions()
+	if sessions.is_empty():
+		_log("No session with open slots found within %s seconds" % SESSION_SEARCH_TIMEOUT_SEC)
 		return
-	
-	_log("Joining session: %s" % found)
-	
+	for found in sessions:
+		if await _join_server(found):
+			return
+	_log("Could not connect to any server")
+
+
+func _login() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--devuser="):
+			var username := arg.trim_prefix("--devuser=")
+			_log("Logging in with the Dev Auth Tool as %s..." % username)
+			return await HAuth.login_devtool_async("localhost:4545", username)
+	_log("Logging in anonymously (start with -- --devuser=<credential> to use the Dev Auth Tool)...")
+	return await HAuth.login_anonymous_async("Dedicated client")
+
+
+func _join_server(found: HSession) -> bool:
+	_log("Joining session: session_id=%s" % found.session_id)
 	var session := await HSessions.join_async(found, "Party")
 	if not session:
-		return
+		return false
 
 	var peer = ENetMultiplayerPeer.new()
 	var addr_parts = session.host_address.split(":")
@@ -66,27 +73,45 @@ func _login_as_client(devusername: String):
 	var port = int(addr_parts[1])
 	peer.create_client(ip, port)
 	multiplayer.multiplayer_peer = peer
-	
-	await multiplayer.connected_to_server
+
+	var on_connected := func() -> void: _connection_settled.emit(true)
+	var on_failed := func() -> void: _connection_settled.emit(false)
+	multiplayer.connected_to_server.connect(on_connected)
+	multiplayer.connection_failed.connect(on_failed)
+	var connected: bool = await _connection_settled
+	multiplayer.connected_to_server.disconnect(on_connected)
+	multiplayer.connection_failed.disconnect(on_failed)
+	if not connected:
+		_log("Could not connect to %s, leaving the session" % session.host_address)
+		multiplayer.multiplayer_peer = null
+		await session.leave_async()
+		return false
+
 	var id_token_ret := EOS.Connect.ConnectInterface.copy_id_token(EOS.Connect.CopyIdTokenOptions.new())
 	if not EOS.is_success(id_token_ret):
 		_log("Failed to copy id token: result_code=%s" % EOS.result_str(id_token_ret))
-		return
+		return true
 	c_s_register_player.rpc_id(1, id_token_ret.id_token.product_user_id, id_token_ret.id_token.json_web_token)
+	return true
 
 
-func _find_session():
+func _find_sessions() -> Array[HSession]:
 	var deadline := Time.get_ticks_msec() + SESSION_SEARCH_TIMEOUT_SEC * 1000
 	var delay := 1.0
 	while true:
-		var sessions := await HSessions.search_by_attribute_async({level = "margao"})
-		if sessions:
-			return sessions[-1]
+		var sessions: Array[HSession] = []
+		for session in await HSessions.search_by_attribute_async({level = "margao"}):
+			if session.open_slots > 0:
+				sessions.append(session)
+		if not sessions.is_empty():
+			sessions.sort_custom(func(a: HSession, b: HSession) -> bool: return int(a.get_attribute_value("started_at", 0)) > int(b.get_attribute_value("started_at", 0)))
+			return sessions
 		if Time.get_ticks_msec() + delay * 1000 > deadline:
-			return null
+			return []
 		_log("No session found yet, searching again in %s seconds" % delay)
 		await get_tree().create_timer(delay).timeout
 		delay = minf(delay * 2, SESSION_SEARCH_MAX_DELAY_SEC)
+	return []
 
 	
 @rpc("any_peer", "reliable")

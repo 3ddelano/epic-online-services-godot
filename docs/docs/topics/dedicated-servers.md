@@ -81,7 +81,9 @@ func join_server() -> void:
 	multiplayer.multiplayer_peer = peer
 ```
 
-A session the server just created may not show up in searches right away, so the sample's client searches again with a growing delay.
+A session the server just created may not show up in searches right away, so the sample's client searches again with a growing delay. A server that was killed leaves its session listed until it expires (see [End a match](#end-a-match)), so the sample's server also stores its start time in a `started_at` attribute, and the client tries the sessions with open slots newest first, moving on to the next one when it can't connect.
+
+To try the sample, start the server as above, then the client with `godot --path sample res://dedicated_server_example/client_main.tscn`. It logs in anonymously, or with the Dev Auth Tool when you add `-- --devuser=<credential>`.
 
 ## Check who connected
 
@@ -134,7 +136,7 @@ func end_match() -> void:
 		printerr("Could not destroy the session: ", EOS.result_str(session.last_result))
 ```
 
-When the server exits normally, it removes its sessions too. A server that is killed (for example with `SIGKILL`) leaves its session listed until it expires.
+When the server exits normally, it removes its sessions too. A server that is killed (for example with `SIGTERM` or `SIGKILL`) leaves its session listed until it expires.
 
 ## When a call fails
 
