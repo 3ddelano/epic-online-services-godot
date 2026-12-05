@@ -139,21 +139,26 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 	return attr.value if attr else default
 
 
-## Set a session attribute, replacing any earlier value for [param key]. Only the owner can change attributes.[br]
+## Set a session attribute, replacing any earlier value for [param key].[br]
 ## [param value] is a [bool], [int], [float] or [String]. An advertised attribute can be searched with [method HSessions.search_by_attribute_async]. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if [param key] is empty or [param value] has another type
+## Returns [code]false[/code] if [param key] is empty or [param value] has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code] in [member last_result].
 func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions.SessionAttributeAdvertisementType = EOS.Sessions.SessionAttributeAdvertisementType.Advertise) -> bool:
+	if not HUtil._report_result(self, "HSession.set_attribute", _owner_write_result()):
+		return false
 	return HUtil._queue_attribute(_attributes_to_add, _attributes_to_remove, HUtil._new_attribute(key, value, &"advertisement_type", advertisement_type))
 
 
-## Remove the session attribute [param key]. Only the owner can change attributes. Call [method update_async] to send the change.[br]
-## Returns [code]false[/code] if [param key] is empty
+## Remove the session attribute [param key]. Call [method update_async] to send the change.[br]
+## Returns [code]false[/code] if [param key] is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with [code]EOS.Result.SessionsNoPermission[/code] in [member last_result].
 func remove_attribute(key: String) -> bool:
+	if not HUtil._report_result(self, "HSession.remove_attribute", _owner_write_result()):
+		return false
 	return HUtil._queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key)
 
 
-## Send the pending attribute changes and the current [member bucket_id], [member max_players], [member permission_level], [member allow_join_in_progress], [member allow_invites], [member host_address], and the platforms added to [member allowed_platform_ids]. Only the owner can update a session.[br]
-## Returns [code]true[/code] if it worked, [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if a platform was removed from [member allowed_platform_ids], which EOS can't do, and then nothing is sent
+## Send the pending attribute changes and the current [member bucket_id], [member max_players], [member permission_level], [member allow_join_in_progress], [member allow_invites], [member host_address], and the platforms added to [member allowed_platform_ids].[br]
+## Returns [code]true[/code] if it worked, [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if a platform was removed from [member allowed_platform_ids], which EOS can't do, and then nothing is sent.[br]
+## Only the owner can update a session. For a player who doesn't own it, EOS would change only the copy on this device, so it fails with [code]EOS.Result.SessionsNoPermission[/code], nothing is sent, the settings go back to the session's values and pending attribute changes are dropped.
 func update_async() -> bool:
 	if not HUtil._check_ready(self, "HSession.update_async", HUtil._NEEDS_PLATFORM):
 		return false
@@ -161,6 +166,7 @@ func update_async() -> bool:
 
 
 ## Start the session, e.g. when the match begins. Players can still join if [member allow_join_in_progress] is [code]true[/code].[br]
+## For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.[br]
 ## Returns [code]true[/code] if it worked
 func start_async() -> bool:
 	if not HUtil._check_ready(self, "HSession.start_async", HUtil._NEEDS_PLATFORM):
@@ -180,6 +186,7 @@ func start_async() -> bool:
 
 
 ## End the session, e.g. when the match is over. It can be started again with [method start_async].[br]
+## For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.[br]
 ## Returns [code]true[/code] if it worked
 func end_async() -> bool:
 	if not HUtil._check_ready(self, "HSession.end_async", HUtil._NEEDS_PLATFORM):
@@ -199,6 +206,7 @@ func end_async() -> bool:
 
 
 ## Register players with the session, e.g. when they connect to the game server. Registered players count towards [member max_players].[br]
+## For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.[br]
 ## Returns [code]true[/code] if it worked. Players sanctioned by Epic are not registered when [member sanctions_enabled] is [code]true[/code].
 func register_players_async(product_user_ids: PackedStringArray) -> bool:
 	if not HUtil._check_ready(self, "HSession.register_players_async", HUtil._NEEDS_PLATFORM):
@@ -221,6 +229,7 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool:
 
 
 ## Unregister players from the session, e.g. when they leave the game server.[br]
+## For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.[br]
 ## Returns [code]true[/code] if it worked
 func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 	if not HUtil._check_ready(self, "HSession.unregister_players_async", HUtil._NEEDS_PLATFORM):
@@ -398,6 +407,12 @@ func _refresh_async() -> EOS.Result:
 func _update_async() -> EOS.Result:
 	if not is_active():
 		return EOS.Result.InvalidState
+	if not is_owner():
+		_log.error("Failed to update session: only the owner can update it")
+		_restore_settings()
+		_attributes_to_add.clear()
+		_attributes_to_remove.clear()
+		return EOS.Result.SessionsNoPermission
 	for platform_id: Variant in _known_allowed_platform_ids:
 		if not platform_id in allowed_platform_ids:
 			_log.error("Failed to update session: platforms can't be removed from allowed_platform_ids after the session is created")
@@ -446,6 +461,30 @@ func _update_async() -> EOS.Result:
 	_refresh_active()
 	updated.emit()
 	return EOS.Result.Success
+
+
+func _owner_write_result() -> EOS.Result:
+	if is_active() and not is_owner():
+		return EOS.Result.SessionsNoPermission
+	return EOS.Result.Success
+
+
+func _restore_settings() -> void:
+	if not _session_details:
+		return
+	var info_ret: Dictionary = _session_details.copy_info()
+	if not EOS.is_success(info_ret):
+		return
+	var info: Dictionary = info_ret.session_info
+	var settings: Dictionary = info.settings
+	host_address = info.host_address
+	bucket_id = settings.bucket_id
+	max_players = settings.num_public_connections
+	permission_level = settings.permission_level
+	allow_join_in_progress = settings.allow_join_in_progress
+	allow_invites = settings.invites_allowed
+	_known_allowed_platform_ids = settings.allowed_platform_ids.duplicate()
+	allowed_platform_ids = settings.allowed_platform_ids.duplicate()
 
 
 func _destroy_async(reason: LeaveReason, p_always_leave: bool = false) -> EOS.Result:

@@ -187,7 +187,7 @@ Returns the value of the session attribute `key`, or `default` if the session ha
 func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions.SessionAttributeAdvertisementType = EOS.Sessions.SessionAttributeAdvertisementType.Advertise) -> bool
 ```
 
-Set a session attribute, replacing any earlier value for `key`. Only the owner can change attributes.<br /> `value` is a `bool`, `int`, `float` or `String`. An advertised attribute can be searched with [`HSessions.search_by_attribute_async()`](./hsessions.md#search_by_attribute_async). Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty or `value` has another type
+Set a session attribute, replacing any earlier value for `key`.<br /> `value` is a `bool`, `int`, `float` or `String`. An advertised attribute can be searched with [`HSessions.search_by_attribute_async()`](./hsessions.md#search_by_attribute_async). Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty or `value` has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission` in [`last_result`](#last_result).
 
 ### remove_attribute {#remove_attribute}
 
@@ -195,7 +195,7 @@ Set a session attribute, replacing any earlier value for `key`. Only the owner c
 func remove_attribute(key: String) -> bool
 ```
 
-Remove the session attribute `key`. Only the owner can change attributes. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty
+Remove the session attribute `key`. Call [`update_async()`](#update_async) to send the change.<br /> Returns `false` if `key` is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with `EOS.Result.SessionsNoPermission` in [`last_result`](#last_result).
 
 ### update_async {#update_async}
 
@@ -203,7 +203,7 @@ Remove the session attribute `key`. Only the owner can change attributes. Call [
 func update_async() -> bool
 ```
 
-Send the pending attribute changes and the current [`bucket_id`](#bucket_id), [`max_players`](#max_players), [`permission_level`](#permission_level), [`allow_join_in_progress`](#allow_join_in_progress), [`allow_invites`](#allow_invites), [`host_address`](#host_address), and the platforms added to [`allowed_platform_ids`](#allowed_platform_ids). Only the owner can update a session.<br /> Returns `true` if it worked, `false` with `EOS.Result.InvalidParameters` if a platform was removed from [`allowed_platform_ids`](#allowed_platform_ids), which EOS can't do, and then nothing is sent
+Send the pending attribute changes and the current [`bucket_id`](#bucket_id), [`max_players`](#max_players), [`permission_level`](#permission_level), [`allow_join_in_progress`](#allow_join_in_progress), [`allow_invites`](#allow_invites), [`host_address`](#host_address), and the platforms added to [`allowed_platform_ids`](#allowed_platform_ids).<br /> Returns `true` if it worked, `false` with `EOS.Result.InvalidParameters` if a platform was removed from [`allowed_platform_ids`](#allowed_platform_ids), which EOS can't do, and then nothing is sent.<br /> Only the owner can update a session. For a player who doesn't own it, EOS would change only the copy on this device, so it fails with `EOS.Result.SessionsNoPermission`, nothing is sent, the settings go back to the session's values and pending attribute changes are dropped.
 
 ### start_async {#start_async}
 
@@ -211,7 +211,7 @@ Send the pending attribute changes and the current [`bucket_id`](#bucket_id), [`
 func start_async() -> bool
 ```
 
-Start the session, e.g. when the match begins. Players can still join if [`allow_join_in_progress`](#allow_join_in_progress) is `true`.<br /> Returns `true` if it worked
+Start the session, e.g. when the match begins. Players can still join if [`allow_join_in_progress`](#allow_join_in_progress) is `true`.<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked
 
 ### end_async {#end_async}
 
@@ -219,7 +219,7 @@ Start the session, e.g. when the match begins. Players can still join if [`allow
 func end_async() -> bool
 ```
 
-End the session, e.g. when the match is over. It can be started again with [`start_async()`](#start_async).<br /> Returns `true` if it worked
+End the session, e.g. when the match is over. It can be started again with [`start_async()`](#start_async).<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked
 
 ### register_players_async {#register_players_async}
 
@@ -227,7 +227,7 @@ End the session, e.g. when the match is over. It can be started again with [`sta
 func register_players_async(product_user_ids: PackedStringArray) -> bool
 ```
 
-Register players with the session, e.g. when they connect to the game server. Registered players count towards [`max_players`](#max_players).<br /> Returns `true` if it worked. Players sanctioned by Epic are not registered when [`sanctions_enabled`](#sanctions_enabled) is `true`.
+Register players with the session, e.g. when they connect to the game server. Registered players count towards [`max_players`](#max_players).<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked. Players sanctioned by Epic are not registered when [`sanctions_enabled`](#sanctions_enabled) is `true`.
 
 ### unregister_players_async {#unregister_players_async}
 
@@ -235,7 +235,7 @@ Register players with the session, e.g. when they connect to the game server. Re
 func unregister_players_async(product_user_ids: PackedStringArray) -> bool
 ```
 
-Unregister players from the session, e.g. when they leave the game server.<br /> Returns `true` if it worked
+Unregister players from the session, e.g. when they leave the game server.<br /> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br /> Returns `true` if it worked
 
 ### invite_async {#invite_async}
 
