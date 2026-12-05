@@ -2,6 +2,8 @@
 import filecmp
 import json
 import os
+import plistlib
+import re
 import shutil
 import subprocess
 
@@ -47,6 +49,23 @@ def copy_folder(from_path, to_path):
 	shutil.rmtree(to_path, ignore_errors=True)
 	shutil.copytree(from_path, to_path)
 
+def write_framework_info_plist(framework_folder, name):
+	with open(plugin_bin_folder + "/../plugin.cfg") as plugin_cfg:
+		version = re.search(r'^version\s*=\s*"([^"]+)"', plugin_cfg.read(), re.M).group(1)
+	os.makedirs(framework_folder + "/Resources", exist_ok=True)
+	with open(framework_folder + "/Resources/Info.plist", "wb") as plist_file:
+		plistlib.dump({
+			"CFBundleExecutable": name,
+			"CFBundleIdentifier": "com.3ddelano.eosg." + name.replace("_", "-"),
+			"CFBundleInfoDictionaryVersion": "6.0",
+			"CFBundleName": name,
+			"CFBundlePackageType": "FMWK",
+			"CFBundleShortVersionString": version,
+			"CFBundleSupportedPlatforms": ["MacOSX"],
+			"CFBundleVersion": version,
+			"LSMinimumSystemVersion": genv["macos_deployment_target"],
+		}, plist_file)
+
 def extract_eos_android_libraries():
 	libs_path = eos_sdk_folder + "Bin/Android/static-stdc++/libs/"
 	aar_file = eos_sdk_folder + "Bin/Android/static-stdc++/aar/eossdk-StaticSTDC-release.aar"
@@ -86,6 +105,7 @@ def on_complete(target, source, env):
 		framework_folder = plugin_bin_folder + f"/macos/{lib_name}.{platform}.{build_target}.framework"
 		copy_file(eos_sdk_folder + "Bin/libEOSSDK-Mac-Shipping.dylib", framework_folder + f"/libEOSSDK-Mac-Shipping.dylib")
 		lib_path = f"{framework_folder}/{lib_name}.{platform}.{build_target}"
+		write_framework_info_plist(framework_folder, f"{lib_name}.{platform}.{build_target}")
 		print(f"Updating libEOSSDK-Mac-Shipping.dylib path in {lib_path}")
 		return subprocess.call(["install_name_tool", "-change", "@rpath/libEOSSDK-Mac-Shipping.dylib", "@loader_path/libEOSSDK-Mac-Shipping.dylib", lib_path])
 
