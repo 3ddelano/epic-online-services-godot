@@ -9,21 +9,61 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that sets the local user's presence (status, rich text and custom data) and reads the presence of their friends. Needs an Epic account login.
+/// </summary>
 public static partial class HPresence
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hpresence.gd";
     public static Godot.Node Node => Heos.Autoload("HPresence");
 
+    /// <summary>
+    /// Emitted when the presence of the local user or one of their friends changes. Call <see cref="GetPresenceAsync"/> to read it
+    /// </summary>
     public static event Action<string> PresenceChanged { add => Signals.Connect(Node, "presence_changed", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsString()); })); remove => Signals.Disconnect(Node, "presence_changed", value); }
+
+    /// <summary>
+    /// Emitted when the local player clicks Join on a friend in the Epic social overlay, for a friend whose presence has join info set with <see cref="SetJoinInfoAsync"/>.<br/> <c>join_info</c> is the friend's join info, which the game uses to join them. <c>epic_account_id</c> is the friend's Epic account id.<br/> Joining a friend's lobby or session from the overlay emits <see cref="HLobbies.JoinRequested"/> or <see cref="HSessions.JoinRequested"/> instead.
+    /// </summary>
     public static event Action<string, string> JoinGameRequested { add => Signals.Connect(Node, "join_game_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_game_requested", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on HPresence that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    /// <summary>
+    /// Sets the local user's online <paramref name="status"/> and <paramref name="richText"/> in one request, and adds or replaces the custom <paramref name="data"/> like <see cref="SetDataAsync"/>. Returns <c>true</c> when it worked.<br/> An empty <paramref name="richText"/> clears the rich text. Data keys not in <paramref name="data"/> keep their values.<br/> Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> SetPresenceAsync(EOSG.Presence.Status status, string richText, GDictionary? data = null) => (await Heos.Await(Node, Node.Call("set_presence_async", (long)status, richText, data ?? new GDictionary()))).AsBool();
+
+    /// <summary>
+    /// Sets the local user's online status, which their friends see. Returns <c>true</c> when it worked.<br/> Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> SetStatusAsync(EOSG.Presence.Status status) => (await Heos.Await(Node, Node.Call("set_status_async", (long)status))).AsBool();
+
+    /// <summary>
+    /// Sets the local user's rich text, a short line like <c>"Racing in Margao"</c> that their friends see. Returns <c>true</c> when it worked.<br/> Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> SetRichTextAsync(string text) => (await Heos.Await(Node, Node.Call("set_rich_text_async", text))).AsBool();
+
+    /// <summary>
+    /// Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as <c>String</c>s, other values are converted with <c>@GlobalScope.str()</c>. Keys not in <paramref name="data"/> keep their values. An empty <paramref name="data"/> changes nothing and returns <c>true</c>. Returns <c>true</c> when it worked.<br/> Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> SetDataAsync(GDictionary data) => (await Heos.Await(Node, Node.Call("set_data_async", data))).AsBool();
+
+    /// <summary>
+    /// Removes the custom data <paramref name="keys"/> from the local user's presence. An empty <paramref name="keys"/> changes nothing and returns <c>true</c>. Returns <c>true</c> when it worked.<br/> Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> RemoveDataAsync(IEnumerable<string> keys) => (await Heos.Await(Node, Node.Call("remove_data_async", Heos.Strings(keys)))).AsBool();
+
+    /// <summary>
+    /// Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits <see cref="JoinGameRequested"/> in their game. An empty <paramref name="joinInfo"/> removes the join info, and with it the Join button. Returns <c>true</c> when it worked.<br/> The overlay shows a Join button for only one of: a lobby with presence (<see cref="HLobbies.PresenceEnabled"/>), a session with presence, or join info. Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> SetJoinInfoAsync(string joinInfo) => (await Heos.Await(Node, Node.Call("set_join_info_async", joinInfo))).AsBool();
+
+    /// <summary>
+    /// Returns the presence of the user with <paramref name="epicAccountId"/>, or <c>null</c> on failure. Pass <see cref="HAuth.EpicAccountId"/> for the local user.<br/> Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<HPresenceInfo?> GetPresenceAsync(string epicAccountId) => Heos.Object(await Heos.Await(Node, Node.Call("get_presence_async", epicAccountId)), o => new HPresenceInfo(o));
 }

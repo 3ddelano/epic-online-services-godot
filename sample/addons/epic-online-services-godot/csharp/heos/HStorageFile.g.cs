@@ -9,16 +9,37 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A file in Player Data Storage or Title Storage, returned by <c>HStorage</c>
+/// </summary>
 public sealed partial class HStorageFile : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hstorage_file.gd";
     public HStorageFile() : base(Heos.New(ScriptPath)) { }
     public HStorageFile(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Name of the file
+    /// </summary>
     public string FileName { get => Native.Get("file_name").AsString(); set => Native.Set("file_name", value); }
+
+    /// <summary>
+    /// Size of the file's contents in bytes, before encryption
+    /// </summary>
     public long SizeBytes { get => Native.Get("size_bytes").AsInt64(); set => Native.Set("size_bytes", value); }
+
+    /// <summary>
+    /// MD5 hash of the file as stored, including EOS's file header, in hex digits
+    /// </summary>
     public string Md5Hash { get => Native.Get("md5_hash").AsString(); set => Native.Set("md5_hash", value); }
+
+    /// <summary>
+    /// Unix time in seconds when the file was last written, or <c>-1</c> when unknown. Title Storage files always have <c>-1</c>
+    /// </summary>
     public long LastModifiedTime { get => Native.Get("last_modified_time").AsInt64(); set => Native.Set("last_modified_time", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HStorageFile"/> from a Player Data Storage or Title Storage file metadata <c>Dictionary</c>
+    /// </summary>
     public static HStorageFile? FromMetadata(GDictionary metadata) => Heos.Object(Heos.Script(ScriptPath).Call("from_metadata", metadata), o => new HStorageFile(o));
 }

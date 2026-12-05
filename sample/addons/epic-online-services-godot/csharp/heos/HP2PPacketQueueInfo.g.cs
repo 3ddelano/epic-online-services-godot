@@ -9,18 +9,47 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// The P2P packet queue sizes, returned by <c>HP2P.get_packet_queue_info</c>
+/// </summary>
 public sealed partial class HP2PPacketQueueInfo : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hp2p_packet_queue_info.gd";
     public HP2PPacketQueueInfo() : base(Heos.New(ScriptPath)) { }
     public HP2PPacketQueueInfo(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Number of packets in the incoming queue
+    /// </summary>
     public long IncomingPacketQueueCurrentPacketCount { get => Native.Get("incoming_packet_queue_current_packet_count").AsInt64(); set => Native.Set("incoming_packet_queue_current_packet_count", value); }
+
+    /// <summary>
+    /// Bytes in the incoming queue
+    /// </summary>
     public long IncomingPacketQueueCurrentSizeBytes { get => Native.Get("incoming_packet_queue_current_size_bytes").AsInt64(); set => Native.Set("incoming_packet_queue_current_size_bytes", value); }
+
+    /// <summary>
+    /// Maximum bytes of the incoming queue
+    /// </summary>
     public long IncomingPacketQueueMaxSizeBytes { get => Native.Get("incoming_packet_queue_max_size_bytes").AsInt64(); set => Native.Set("incoming_packet_queue_max_size_bytes", value); }
+
+    /// <summary>
+    /// Number of packets in the outgoing queue
+    /// </summary>
     public long OutgoingPacketQueueCurrentPacketCount { get => Native.Get("outgoing_packet_queue_current_packet_count").AsInt64(); set => Native.Set("outgoing_packet_queue_current_packet_count", value); }
+
+    /// <summary>
+    /// Bytes in the outgoing queue
+    /// </summary>
     public long OutgoingPacketQueueCurrentSizeBytes { get => Native.Get("outgoing_packet_queue_current_size_bytes").AsInt64(); set => Native.Set("outgoing_packet_queue_current_size_bytes", value); }
+
+    /// <summary>
+    /// Maximum bytes of the outgoing queue
+    /// </summary>
     public long OutgoingPacketQueueMaxSizeBytes { get => Native.Get("outgoing_packet_queue_max_size_bytes").AsInt64(); set => Native.Set("outgoing_packet_queue_max_size_bytes", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HP2PPacketQueueInfo"/> from a packet queue info <c>Dictionary</c> of the low-level API
+    /// </summary>
     public static HP2PPacketQueueInfo? FromPacketQueueInfo(GDictionary info) => Heos.Object(Heos.Script(ScriptPath).Call("from_packet_queue_info", info), o => new HP2PPacketQueueInfo(o));
 }

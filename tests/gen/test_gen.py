@@ -8,6 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "scripts" / "gen"))
 
+import cs_doc
 import gdscript
 import model
 import naming
@@ -431,6 +432,29 @@ class SpecErrorTest(unittest.TestCase):
         self.assertIn("\t\tvar local_user_id: String = EOS.get_local_product_user_id()\n", text)
         self.assertNotIn("EOSGRuntime", text)
 
+    def _note(self, note):
+        return self._load('note = "Fires only for widgets that change shape."', f'note = "{note}"')
+
+    def test_note_references_are_qualified_for_the_editor_help(self):
+        text = render_gd.render(self._note("Call [method get_widget_count] first, see [signal IEOS.widgets_interface_widget_deleted] and [code]x[/code]."))
+        self.assertIn("## Call [method EOS.Widgets.WidgetsInterface.get_widget_count] first, see [signal IEOS.widgets_interface_widget_deleted] and [code]x[/code].", text)
+
+    def test_note_reference_must_name_a_binding(self):
+        with self.assertRaises(model.SpecError) as raised:
+            render_gd.render(self._note("Call [method query_nothing] first."))
+        self.assertIn("[method query_nothing] does not name a method of Widgets", str(raised.exception))
+
+    def test_note_rejects_other_bbcode(self):
+        with self.assertRaises(model.SpecError) as raised:
+            render_gd.render(self._note("A [b]bold[/b] note."))
+        self.assertIn("are supported in spec text", str(raised.exception))
+
+    def test_copy_all_help_starts_with_its_summary(self):
+        text = render_gd.render(self._load("GetWidgetCount = {}", "GetWidgetCount = {}"))
+        start = text.index("static func copy_all_widgets(")
+        doc = text[:start].rsplit("\n\n", 1)[1]
+        self.assertTrue(doc.lstrip("\t").startswith("## Calls [method get_widget_count]"), doc)
+
     def _copy_alls(self, old="GetWidgetCount = {}", new="GetWidgetCount = {}"):
         iface = self._load(old, new)
         functions = [*iface.functions, *(f for h in iface.handles for f in h.functions)]
@@ -621,6 +645,24 @@ class SdkParserTest(unittest.TestCase):
     def test_missing_headers_fail(self):
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(eos_sdk.SdkError):
             eos_sdk.load(tmp)
+
+
+class CsDocTest(unittest.TestCase):
+    def resolve(self, kind, name):
+        return cs_doc.see(render_cs.pascal(name)) if kind == "method" else cs_doc.code(name)
+
+    def test_bbcode_becomes_xml_doc(self):
+        text = "Call [method get_widget] with [code]a < b[/code], see [url=https://x.test/?a=1&b=2]docs[/url].[br]Done & [b]bold[/b]"
+        self.assertEqual(cs_doc.inline(text, self.resolve),
+                         'Call <see cref="GetWidget"/> with <c>a &lt; b</c>, see <see href="https://x.test/?a=1&amp;b=2">docs</see>.<br/>Done &amp; <b>bold</b>')
+
+    def test_lists_and_codeblocks_become_xml_blocks(self):
+        blocks = cs_doc.blocks("Keys:\n- a: one\n- b: two\n\n[codeblock]\n\tvar x := 1\n[/codeblock]", self.resolve)
+        self.assertEqual(blocks, ["Keys:", '<list type="bullet"><item><description>a: one</description></item><item><description>b: two</description></item></list>',
+                                  "<code>var x := 1</code>"])
+
+    def test_summary_wraps_later_paragraphs(self):
+        self.assertEqual(cs_doc.summary(["One.", "Two."], "    "), ["    /// <summary>", "    /// One.", "    /// <para>Two.</para>", "    /// </summary>"])
 
 
 class NamingTest(unittest.TestCase):

@@ -9,13 +9,27 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A log message from the EOS SDK, emitted by <see cref="HPlatform.LogMsg"/>
+/// </summary>
 public sealed partial class HLogMessage : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hlog_message.gd";
     public HLogMessage() : base(Heos.New(ScriptPath)) { }
     public HLogMessage(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Category of the message, such as <c>LogEOSAuth</c>
+    /// </summary>
     public string Category { get => Native.Get("category").AsString(); set => Native.Set("category", value); }
+
+    /// <summary>
+    /// Severity of the message
+    /// </summary>
     public EOSG.Logging.LogLevel Level { get => (EOSG.Logging.LogLevel)Native.Get("level").AsInt64(); set => Native.Set("level", (long)value); }
+
+    /// <summary>
+    /// Text of the message
+    /// </summary>
     public string Message { get => Native.Get("message").AsString(); set => Native.Set("message", value); }
 }

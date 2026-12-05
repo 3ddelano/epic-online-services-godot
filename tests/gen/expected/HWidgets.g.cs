@@ -9,11 +9,18 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that makes <see cref="HGadget"/> objects.
+/// <para>Second paragraph with <b>bold</b>, <i>italic</i>, <c>Ctrl+S</c> and a <see href="https://example.com/a">link</see>.<br/> MDX text such as {braces}, &lt;tags&gt;, a*b, snake_case_name and a | pipe stays literal.</para>
+/// </summary>
 public static partial class HWidgets
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hwidgets.gd";
     public static Godot.Node Node => Heos.Autoload("HWidgets");
 
+    /// <summary>
+    /// Widget kinds
+    /// </summary>
     public enum Kind : long
     {
         Plain = 0,
@@ -29,21 +36,48 @@ public static partial class HWidgets
         Big = 0x2,
     }
 
+    /// <summary>
+    /// Largest <see cref="Size"/>
+    /// </summary>
     public const long MaxSize = 10;
     public const long LooseA = 0;
     public const long LooseB = 4;
 
+    /// <summary>
+    /// Emitted when <c>gadget</c> changed. See <see cref="Size"/>.
+    /// </summary>
     public static event Action<HGadget?, string> Changed { add => Signals.Connect(Node, "changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HGadget(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "changed", value); }
+
+    /// <summary>
+    /// Emitted with no arguments
+    /// </summary>
     public static event Action Reset { add => Signals.Connect(Node, "reset", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "reset", value); }
 
+    /// <summary>
+    /// Current size, from 0 to <see cref="MaxSize"/>
+    /// </summary>
     public static long Size { get => Node.Get("size").AsInt64(); set => Node.Set("size", value); }
     public static Variant Untyped { get => Node.Get("untyped"); set => Node.Set("untyped", value); }
     public static Variant Options { get => Node.Get("options"); set => Node.Set("options", value); }
+
+    /// <summary>
+    /// Inline doc
+    /// </summary>
     public static string InlineDoc { get => Node.Get("inline_doc").AsString(); set => Node.Set("inline_doc", value); }
+
+    /// <summary>
+    /// Read-only. How many gadgets <see cref="MakeAsync"/> made
+    /// </summary>
     public static long Made => Node.Get("made").AsInt64();
     public static long Counter { get => Heos.Script(ScriptPath).Get("counter").AsInt64(); set => Heos.Script(ScriptPath).Set("counter", value); }
     public static bool Exported { get => Node.Get("exported").AsBool(); set => Node.Set("exported", value); }
 
+    /// <summary>
+    /// Make a gadget. Returns <see cref="HGadget"/> or <c>null</c>. Emits <see cref="Changed"/>.<br/> <paramref name="opts"/> keys:
+    /// <code>name: String
+    ///     indented: int</code>
+    /// <para>Uses <see cref="Kind"/> and <c>EOS.Widgets.Shape</c>, see <see cref="HGadget.Spin"/> and <see cref="HGadget.Label"/>.</para>
+    /// </summary>
     public static async Task<HGadget?> MakeAsync(GDictionary opts, Kind kind = Kind.Plain, IEnumerable<string>? tags = null) => Heos.Object(await Heos.Await(Node, Node.Call("make_async", opts, (long)kind, Heos.Typed(Variant.Type.String, tags ?? Array.Empty<string>(), v => v))), o => new HGadget(o));
     public static void Create(Variant a, long b = 2) => Heos.Script(ScriptPath).Call("create", a, b);
     public static Variant Undocumented() => Node.Call("undocumented");

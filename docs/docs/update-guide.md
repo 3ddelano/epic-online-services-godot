@@ -35,6 +35,15 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### `EOS.result_str()`, `is_operation_complete()` and `is_success()` check their argument
+
+They take a `Result` or a Dictionary with an int `result_code`. Anything else now logs an error naming the call and returns a failure value instead of stopping the script.
+
+| Before | After |
+| --- | --- |
+| `EOS.result_str({})`, `EOS.is_operation_complete({})` and `EOS.is_success({})` raised `Invalid access to property or key 'result_code'` | Log an error and return `""`, `false` and `false` |
+| `EOS.result_str(null)` returned `"<null>"`, and `EOS.is_operation_complete("x")` raised a type error | Log an error and return `""` and `false` |
+
 ### C# events behave like other C# events
 
 The C# events of the heos wrappers and the low-level notification events now keep every handler you add, and drop handlers of freed objects.

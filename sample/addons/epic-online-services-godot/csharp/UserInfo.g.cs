@@ -9,6 +9,9 @@ namespace EOSG;
 
 public static partial class UserInfo
 {
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-best-display-name">EOS_UserInfo_BestDisplayName</see>.
+    /// </summary>
     public sealed class BestDisplayName : Data
     {
         public BestDisplayName(GDictionary raw) : base(raw) { }
@@ -19,6 +22,9 @@ public static partial class UserInfo
         public OnlinePlatformType PlatformType => GetEnum<OnlinePlatformType>("platform_type");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-external-user-info">EOS_UserInfo_ExternalUserInfo</see>.
+    /// </summary>
     public sealed class ExternalUserInfo : Data
     {
         public ExternalUserInfo(GDictionary raw) : base(raw) { }
@@ -28,6 +34,9 @@ public static partial class UserInfo
         public string DisplayNameSanitized => GetString("display_name_sanitized");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info">EOS_UserInfo</see>.
+    /// </summary>
     public sealed class UserInfoData : Data
     {
         public UserInfoData(GDictionary raw) : base(raw) { }
@@ -39,19 +48,37 @@ public static partial class UserInfo
         public string DisplayNameSanitized => GetString("display_name_sanitized");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-index-options">EOS_UserInfo_CopyExternalUserInfoByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllExternalUserInfoOptions : Options
     {
         public CopyAllExternalUserInfoOptions() : base("UserInfo", "CopyAllExternalUserInfoOptions") { }
         internal CopyAllExternalUserInfoOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-best-display-name-options">EOS_UserInfo_CopyBestDisplayNameOptions</see>.
+    /// </summary>
     public sealed class CopyBestDisplayNameOptions : Options
     {
         public CopyBestDisplayNameOptions() : base("UserInfo", "CopyBestDisplayNameOptions") { }
         internal CopyBestDisplayNameOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -61,11 +88,20 @@ public static partial class UserInfo
         public BestDisplayName? BestDisplayName => GetStruct("best_display_name", d => new BestDisplayName(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-best-display-name-with-platform-options">EOS_UserInfo_CopyBestDisplayNameWithPlatformOptions</see>.
+    /// </summary>
     public sealed class CopyBestDisplayNameWithPlatformOptions : Options
     {
         public CopyBestDisplayNameWithPlatformOptions() : base("UserInfo", "CopyBestDisplayNameWithPlatformOptions") { }
         internal CopyBestDisplayNameWithPlatformOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public OnlinePlatformType TargetPlatformType { get => GetEnum<OnlinePlatformType>("target_platform_type"); set => SetEnum("target_platform_type", value); }
     }
@@ -76,11 +112,20 @@ public static partial class UserInfo
         public BestDisplayName? BestDisplayName => GetStruct("best_display_name", d => new BestDisplayName(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-account-id-options">EOS_UserInfo_CopyExternalUserInfoByAccountIdOptions</see>.
+    /// </summary>
     public sealed class CopyExternalUserInfoByAccountIdOptions : Options
     {
         public CopyExternalUserInfoByAccountIdOptions() : base("UserInfo", "CopyExternalUserInfoByAccountIdOptions") { }
         internal CopyExternalUserInfoByAccountIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public string AccountId { get => GetString("account_id"); set => Set("account_id", value); }
     }
@@ -91,11 +136,20 @@ public static partial class UserInfo
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-account-type-options">EOS_UserInfo_CopyExternalUserInfoByAccountTypeOptions</see>.
+    /// </summary>
     public sealed class CopyExternalUserInfoByAccountTypeOptions : Options
     {
         public CopyExternalUserInfoByAccountTypeOptions() : base("UserInfo", "CopyExternalUserInfoByAccountTypeOptions") { }
         internal CopyExternalUserInfoByAccountTypeOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public ExternalAccountType AccountType { get => GetEnum<ExternalAccountType>("account_type"); set => SetEnum("account_type", value); }
     }
@@ -106,11 +160,20 @@ public static partial class UserInfo
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-index-options">EOS_UserInfo_CopyExternalUserInfoByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyExternalUserInfoByIndexOptions : Options
     {
         public CopyExternalUserInfoByIndexOptions() : base("UserInfo", "CopyExternalUserInfoByIndexOptions") { }
         internal CopyExternalUserInfoByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
@@ -121,11 +184,20 @@ public static partial class UserInfo
         public ExternalUserInfo? ExternalUserInfo => GetStruct("external_user_info", d => new ExternalUserInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-user-info-options">EOS_UserInfo_CopyUserInfoOptions</see>.
+    /// </summary>
     public sealed class CopyUserInfoOptions : Options
     {
         public CopyUserInfoOptions() : base("UserInfo", "CopyUserInfoOptions") { }
         internal CopyUserInfoOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -135,25 +207,46 @@ public static partial class UserInfo
         public UserInfoData? UserInfo => GetStruct("user_info", d => new UserInfoData(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-get-external-user-info-count-options">EOS_UserInfo_GetExternalUserInfoCountOptions</see>.
+    /// </summary>
     public sealed class GetExternalUserInfoCountOptions : Options
     {
         public GetExternalUserInfoCountOptions() : base("UserInfo", "GetExternalUserInfoCountOptions") { }
         internal GetExternalUserInfoCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-get-local-platform-type-options">EOS_UserInfo_GetLocalPlatformTypeOptions</see>.
+    /// </summary>
     public sealed class GetLocalPlatformTypeOptions : Options
     {
         public GetLocalPlatformTypeOptions() : base("UserInfo", "GetLocalPlatformTypeOptions") { }
         internal GetLocalPlatformTypeOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-options">EOS_UserInfo_QueryUserInfoOptions</see>.
+    /// </summary>
     public sealed class QueryUserInfoOptions : Options
     {
         public QueryUserInfoOptions() : base("UserInfo", "QueryUserInfoOptions") { }
         internal QueryUserInfoOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -164,10 +257,16 @@ public static partial class UserInfo
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-by-display-name-options">EOS_UserInfo_QueryUserInfoByDisplayNameOptions</see>.
+    /// </summary>
     public sealed class QueryUserInfoByDisplayNameOptions : Options
     {
         public QueryUserInfoByDisplayNameOptions() : base("UserInfo", "QueryUserInfoByDisplayNameOptions") { }
         internal QueryUserInfoByDisplayNameOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string DisplayName { get => GetString("display_name"); set => Set("display_name", value); }
     }
@@ -180,10 +279,16 @@ public static partial class UserInfo
         public string DisplayName => GetString("display_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-by-external-account-options">EOS_UserInfo_QueryUserInfoByExternalAccountOptions</see>.
+    /// </summary>
     public sealed class QueryUserInfoByExternalAccountOptions : Options
     {
         public QueryUserInfoByExternalAccountOptions() : base("UserInfo", "QueryUserInfoByExternalAccountOptions") { }
         internal QueryUserInfoByExternalAccountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ExternalAccountId { get => GetString("external_account_id"); set => Set("external_account_id", value); }
         public ExternalAccountType AccountType { get => GetEnum<ExternalAccountType>("account_type"); set => SetEnum("account_type", value); }
@@ -200,17 +305,53 @@ public static partial class UserInfo
 
     public static partial class UserInfoInterface
     {
+        /// <summary>
+        /// Calls <see cref="GetExternalUserInfoCount"/>, then <see cref="CopyExternalUserInfoByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index">EOS_UserInfo_CopyExternalUserInfoByIndex</see>.
+        /// </summary>
         public static ExternalUserInfo[] CopyAllExternalUserInfo(CopyAllExternalUserInfoOptions options) => Native.CallStatic("UserInfo", "UserInfoInterface", "copy_all_external_user_info", options.Native).AsGodotArray().Select(v => new ExternalUserInfo(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-best-display-name">EOS_UserInfo_CopyBestDisplayName</see>.
+        /// </summary>
         public static CopyBestDisplayNameResult CopyBestDisplayName(CopyBestDisplayNameOptions options) => new CopyBestDisplayNameResult(Native.CallStatic("UserInfo", "UserInfoInterface", "copy_best_display_name", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-best-display-name-with-platform">EOS_UserInfo_CopyBestDisplayNameWithPlatform</see>.
+        /// </summary>
         public static CopyBestDisplayNameWithPlatformResult CopyBestDisplayNameWithPlatform(CopyBestDisplayNameWithPlatformOptions options) => new CopyBestDisplayNameWithPlatformResult(Native.CallStatic("UserInfo", "UserInfoInterface", "copy_best_display_name_with_platform", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-account-id">EOS_UserInfo_CopyExternalUserInfoByAccountId</see>.
+        /// </summary>
         public static CopyExternalUserInfoByAccountIdResult CopyExternalUserInfoByAccountId(CopyExternalUserInfoByAccountIdOptions options) => new CopyExternalUserInfoByAccountIdResult(Native.CallStatic("UserInfo", "UserInfoInterface", "copy_external_user_info_by_account_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-account-type">EOS_UserInfo_CopyExternalUserInfoByAccountType</see>.
+        /// </summary>
         public static CopyExternalUserInfoByAccountTypeResult CopyExternalUserInfoByAccountType(CopyExternalUserInfoByAccountTypeOptions options) => new CopyExternalUserInfoByAccountTypeResult(Native.CallStatic("UserInfo", "UserInfoInterface", "copy_external_user_info_by_account_type", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index">EOS_UserInfo_CopyExternalUserInfoByIndex</see>.
+        /// </summary>
         public static CopyExternalUserInfoByIndexResult CopyExternalUserInfoByIndex(CopyExternalUserInfoByIndexOptions options) => new CopyExternalUserInfoByIndexResult(Native.CallStatic("UserInfo", "UserInfoInterface", "copy_external_user_info_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-user-info">EOS_UserInfo_CopyUserInfo</see>.
+        /// </summary>
         public static CopyUserInfoResult CopyUserInfo(CopyUserInfoOptions options) => new CopyUserInfoResult(Native.CallStatic("UserInfo", "UserInfoInterface", "copy_user_info", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-get-external-user-info-count">EOS_UserInfo_GetExternalUserInfoCount</see>.
+        /// </summary>
         public static long GetExternalUserInfoCount(GetExternalUserInfoCountOptions options) => Native.CallStatic("UserInfo", "UserInfoInterface", "get_external_user_info_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-get-local-platform-type">EOS_UserInfo_GetLocalPlatformType</see>.
+        /// </summary>
         public static OnlinePlatformType GetLocalPlatformType(GetLocalPlatformTypeOptions? options = null) => (OnlinePlatformType)Native.CallStatic("UserInfo", "UserInfoInterface", "get_local_platform_type", (options ?? new GetLocalPlatformTypeOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info">EOS_UserInfo_QueryUserInfo</see>.
+        /// </summary>
         public static Request<QueryUserInfoResult> QueryUserInfo(QueryUserInfoOptions options) => new Request<QueryUserInfoResult>(Native.CallStatic("UserInfo", "UserInfoInterface", "query_user_info", options.Native), d => new QueryUserInfoResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info-by-display-name">EOS_UserInfo_QueryUserInfoByDisplayName</see>.
+        /// </summary>
         public static Request<QueryUserInfoByDisplayNameResult> QueryUserInfoByDisplayName(QueryUserInfoByDisplayNameOptions options) => new Request<QueryUserInfoByDisplayNameResult>(Native.CallStatic("UserInfo", "UserInfoInterface", "query_user_info_by_display_name", options.Native), d => new QueryUserInfoByDisplayNameResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info-by-external-account">EOS_UserInfo_QueryUserInfoByExternalAccount</see>.
+        /// </summary>
         public static Request<QueryUserInfoByExternalAccountResult> QueryUserInfoByExternalAccount(QueryUserInfoByExternalAccountOptions options) => new Request<QueryUserInfoByExternalAccountResult>(Native.CallStatic("UserInfo", "UserInfoInterface", "query_user_info_by_external_account", options.Native), d => new QueryUserInfoByExternalAccountResult(d));
     }
 }

@@ -9,17 +9,41 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that queries the achievement definitions and the local user's achievements, and unlocks achievements.
+/// </summary>
 public static partial class HAchievements
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hachievements.gd";
     public static Godot.Node Node => Heos.Autoload("HAchievements");
 
+    /// <summary>
+    /// Emitted once when the local player unlocks the achievement <c>achievement_id</c>, also when a stat unlocked it. <c>unlock_time</c> is a Unix timestamp.<br/> EOS sends the unlock over a connection it opens about a second after login, and sends nothing for an unlock in that time. An unlock by <see cref="UnlockAchievementAsync"/> or <see cref="UnlockAchievementsAsync"/> still emits it, when the call succeeds; an unlock by a stat in that time is seen with <see cref="GetPlayerAchievementsAsync"/>
+    /// </summary>
     public static event Action<string, long> Unlocked { add => Signals.Connect(Node, "unlocked", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsInt64()); })); remove => Signals.Disconnect(Node, "unlocked", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on HAchievements that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    /// <summary>
+    /// Returns the definitions of all the achievements in the game as an <c>Array</c> of <see cref="HAchievementData"/>, or an empty <c>Array</c> on failure. Each call returns new objects, without the player's progress
+    /// </summary>
     public static async Task<IReadOnlyList<HAchievementData>> GetAchievementDefinitionsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_achievement_definitions_async")), o => new HAchievementData(o));
+
+    /// <summary>
+    /// Returns an <c>Array</c> of <see cref="HAchievementData"/> representing all the player's achievements. Each call returns new objects. Queries the achievement definitions first when <see cref="GetAchievementDefinitionsAsync"/> wasn't called yet, so each result has its locked and unlocked texts, <see cref="HAchievementData.IsHidden"/> and the stat thresholds
+    /// </summary>
     public static async Task<IReadOnlyList<HAchievementData>> GetPlayerAchievementsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_player_achievements_async")), o => new HAchievementData(o));
+
+    /// <summary>
+    /// Unlock one achievement for the logged in user. Returns true if it worked
+    /// </summary>
     public static async Task<bool> UnlockAchievementAsync(string achievementId) => (await Heos.Await(Node, Node.Call("unlock_achievement_async", achievementId))).AsBool();
+
+    /// <summary>
+    /// Unlock several achievements for the logged in user. Returns true if it worked
+    /// </summary>
     public static async Task<bool> UnlockAchievementsAsync(IEnumerable<string> achievementIds) => (await Heos.Await(Node, Node.Call("unlock_achievements_async", Heos.Strings(achievementIds)))).AsBool();
 }

@@ -1,12 +1,11 @@
 from model import ElementField
 from naming import epic_slug, snake
 from render_cs import Names, _notify_name, _result_name, pascal, wrapper_name
-from render_gd import GD_DEFAULTS, GD_TYPES, notify_doc, return_type
+from render_gd import GD_DEFAULTS, GD_TYPES, RESULT_KINDS, callback_type, check_spec_text, notify_doc, result_rows, return_type, spec_text
 
 DOCS_DIR = ("docs", "docs", "api")
 EPIC = "https://dev.epicgames.com/docs/api-ref"
 SHARED_PAGE = "enums.md"
-RESULT_KINDS = ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out")
 
 
 def _epic(c_name, kind):
@@ -42,20 +41,24 @@ def _method_link(name):
     return _code(f"{name}()") if "." in name else f"[{_code(name + '()')}](#{name})"
 
 
-def _note(function):
-    return [function.note, ""] if function.note else []
+def _markdown_ref(kind, name):
+    if kind == "method":
+        return _method_link(name)
+    if kind == "signal":
+        name = name.removeprefix("IEOS.")
+        return f"[{_code(name)}](#{name})"
+    return _code(name)
 
 
-def _callback_type(field):
-    if field.type == "handle":
-        return field.handle.wrapper
-    if field.type == "anticheat_handle":
-        return "String"
-    if field.type == "echo":
-        return "Dictionary"
-    if field.type == "enum":
-        return "int"
-    return GD_TYPES.get(field.type, "Variant")
+def _note(iface, function):
+    if not function.note:
+        return []
+    check_spec_text(iface, function, function.note, f"{iface.name}.{function.name}")
+    return [spec_text(function.note, _markdown_ref), ""]
+
+
+def _result_rows(function):
+    return [[_code(key), kind] for key, kind in result_rows(function)]
 
 
 def _table(headers, rows):
@@ -64,33 +67,6 @@ def _table(headers, rows):
     lines = [f"| {' | '.join(headers)} |", f"| {' | '.join('---' for _ in headers)} |"]
     lines += [f"| {' | '.join(str(c) for c in row)} |" for row in rows]
     return [*lines, ""]
-
-
-def _result_rows(function):
-    if function.kind in ("async", "notify", "transfer"):
-        rows = [[_code("result_code"), "Result"]] if function.callback_result else []
-        rows += [[_code(f.name), _callback_type(f)] for f in function.callback]
-        return rows + ([[_code(function.snapshot.key), f"Array of Dictionary ({function.snapshot.struct})"]] if function.snapshot else [])
-    outs = function.outs or ((function.out,) if function.out else ())
-    rows = [[_code("result_code"), "Result"]]
-    if function.flatten:
-        return rows + [[_code(key), "int" if kind == "enum" else GD_TYPES.get(kind, "Variant")] for key, kind in function.flatten]
-    for out in outs:
-        if out.wrapper:
-            rows.append([_code(out.key), out.wrapper])
-        elif out.struct:
-            rows.append([_code(out.key), f"Dictionary ({out.struct})"])
-        elif out.enum:
-            rows.append([_code(out.key), out.enum.name])
-        elif out.c_type == "EOS_Bool":
-            rows.append([_code(out.key), "bool"])
-        elif function.kind in ("buffer", "id_result") or out.sized_by or out.c_type in ("EOS_ProductUserId", "EOS_EpicAccountId"):
-            rows.append([_code(out.key), "String"])
-        elif function.kind == "bytes_out":
-            rows.append([_code(out.key), "PackedByteArray" if out is outs[0] else "int"])
-        else:
-            rows.append([_code(out.key), "int"])
-    return rows
 
 
 def _gd_signature(iface, function):
@@ -141,7 +117,7 @@ def _function(iface, function):
     lines = [f"### {function.short_name}", "", f"```gdscript\nEOS.{iface.name}.{iface.gd_interface_class}.{_gd_signature(iface, function)}\n```", ""]
     result_cls = _notify_name(function) if function.kind == "notify" else _result_name(function)
     lines += [f"C#: {_code(f'{iface.name}.{iface.gd_interface_class}.{pascal(function.short_name)}')} returns {_code(_cs_return(iface, function, result_cls))}.", ""]
-    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(function), *_copy_all(function, lambda name: name)]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(iface, function), *_copy_all(function, lambda name: name)]
     if function.kind == "notify":
         for line in notify_doc(iface, function, lambda name: f"[{_code(name)}](#{name})", _method_link, _code):
             lines += [line, ""]
@@ -152,7 +128,7 @@ def _function(iface, function):
         lines += [f"Options: {_code(function.options_class)} ({_epic(function.options_struct, 'structs')})", ""]
         lines += _table(["Field", "Type", "Notes"], rows)
     for chunk in function.chunks:
-        lines += [f"Emits {_code(chunk.signal)} on the request:", ""] + _table(["Key", "Type"], [[_code(f.name), _callback_type(f)] for f in chunk.fields])
+        lines += [f"Emits {_code(chunk.signal)} on the request:", ""] + _table(["Key", "Type"], [[_code(f.name), callback_type(f)] for f in chunk.fields])
     if function.kind in ("async", "transfer"):
         lines += ["Completes with:", ""] + _table(["Key", "Type"], _result_rows(function))
     elif function.return_kind in RESULT_KINDS:
@@ -163,7 +139,7 @@ def _function(iface, function):
 def _notification(iface, function):
     event = pascal(function.name.removeprefix("AddNotify"))
     lines = [f"### {function.signal}", "", f"Signal on `IEOS`. C#: event {_code(f'{iface.name}.{iface.gd_interface_class}.{event}')}.", ""]
-    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(function)]
+    lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(iface, function)]
     if function.platform:
         lines += [f"Subscribed when the platform is created, so connect to it without calling {_code(function.short_name + '()')}, which would make it fire "
                   f"twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()[\"{function.signal}\"]`.", ""]

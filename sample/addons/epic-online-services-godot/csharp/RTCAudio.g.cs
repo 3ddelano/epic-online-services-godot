@@ -33,6 +33,9 @@ public static partial class RTCAudio
         Failed = 2,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-input-device-information">EOS_RTCAudio_InputDeviceInformation</see>.
+    /// </summary>
     public sealed class InputDeviceInformation : Data
     {
         public InputDeviceInformation(GDictionary raw) : base(raw) { }
@@ -41,6 +44,9 @@ public static partial class RTCAudio
         public string DeviceName => GetString("device_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-output-device-information">EOS_RTCAudio_OutputDeviceInformation</see>.
+    /// </summary>
     public sealed class OutputDeviceInformation : Data
     {
         public OutputDeviceInformation(GDictionary raw) : base(raw) { }
@@ -67,10 +73,16 @@ public static partial class RTCAudio
         public string ParticipantId => GetString("participant_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-render-options">EOS_RTCAudio_AddNotifyAudioBeforeRenderOptions</see>.
+    /// </summary>
     public sealed class AddNotifyAudioBeforeRenderOptions : Options
     {
         public AddNotifyAudioBeforeRenderOptions() : base("RTCAudio", "AddNotifyAudioBeforeRenderOptions") { }
         internal AddNotifyAudioBeforeRenderOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public bool UnmixedAudio { get => GetBool("unmixed_audio"); set => Set("unmixed_audio", value); }
@@ -84,10 +96,16 @@ public static partial class RTCAudio
         public GDictionary Buffer => GetDictionary("buffer");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-send-options">EOS_RTCAudio_AddNotifyAudioBeforeSendOptions</see>.
+    /// </summary>
     public sealed class AddNotifyAudioBeforeSendOptions : Options
     {
         public AddNotifyAudioBeforeSendOptions() : base("RTCAudio", "AddNotifyAudioBeforeSendOptions") { }
         internal AddNotifyAudioBeforeSendOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
@@ -97,6 +115,9 @@ public static partial class RTCAudio
         public AudioDevicesChangedInfo(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-devices-changed-options">EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyAudioDevicesChangedOptions : Options
     {
         public AddNotifyAudioDevicesChangedOptions() : base("RTCAudio", "AddNotifyAudioDevicesChangedOptions") { }
@@ -111,10 +132,16 @@ public static partial class RTCAudio
         public RTCAudio.RTCAudioInputStatus Status => GetEnum<RTCAudio.RTCAudioInputStatus>("status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-input-state-options">EOS_RTCAudio_AddNotifyAudioInputStateOptions</see>.
+    /// </summary>
     public sealed class AddNotifyAudioInputStateOptions : Options
     {
         public AddNotifyAudioInputStateOptions() : base("RTCAudio", "AddNotifyAudioInputStateOptions") { }
         internal AddNotifyAudioInputStateOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
@@ -127,10 +154,16 @@ public static partial class RTCAudio
         public RTCAudio.RTCAudioOutputStatus Status => GetEnum<RTCAudio.RTCAudioOutputStatus>("status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-output-state-options">EOS_RTCAudio_AddNotifyAudioOutputStateOptions</see>.
+    /// </summary>
     public sealed class AddNotifyAudioOutputStateOptions : Options
     {
         public AddNotifyAudioOutputStateOptions() : base("RTCAudio", "AddNotifyAudioOutputStateOptions") { }
         internal AddNotifyAudioOutputStateOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
@@ -145,14 +178,23 @@ public static partial class RTCAudio
         public RTCAudio.RTCAudioStatus AudioStatus => GetEnum<RTCAudio.RTCAudioStatus>("audio_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-participant-updated-options">EOS_RTCAudio_AddNotifyParticipantUpdatedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyParticipantUpdatedOptions : Options
     {
         public AddNotifyParticipantUpdatedOptions() : base("RTCAudio", "AddNotifyParticipantUpdatedOptions") { }
         internal AddNotifyParticipantUpdatedOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-copy-input-device-information-by-index-options">EOS_RTCAudio_CopyInputDeviceInformationByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyInputDeviceInformationByIndexOptions : Options
     {
         public CopyInputDeviceInformationByIndexOptions() : base("RTCAudio", "CopyInputDeviceInformationByIndexOptions") { }
@@ -166,6 +208,9 @@ public static partial class RTCAudio
         public InputDeviceInformation? InputDeviceInformation => GetStruct("input_device_information", d => new InputDeviceInformation(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-copy-output-device-information-by-index-options">EOS_RTCAudio_CopyOutputDeviceInformationByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyOutputDeviceInformationByIndexOptions : Options
     {
         public CopyOutputDeviceInformationByIndexOptions() : base("RTCAudio", "CopyOutputDeviceInformationByIndexOptions") { }
@@ -179,18 +224,27 @@ public static partial class RTCAudio
         public OutputDeviceInformation? OutputDeviceInformation => GetStruct("output_device_information", d => new OutputDeviceInformation(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-get-input-devices-count-options">EOS_RTCAudio_GetInputDevicesCountOptions</see>.
+    /// </summary>
     public sealed class GetInputDevicesCountOptions : Options
     {
         public GetInputDevicesCountOptions() : base("RTCAudio", "GetInputDevicesCountOptions") { }
         internal GetInputDevicesCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-get-output-devices-count-options">EOS_RTCAudio_GetOutputDevicesCountOptions</see>.
+    /// </summary>
     public sealed class GetOutputDevicesCountOptions : Options
     {
         public GetOutputDevicesCountOptions() : base("RTCAudio", "GetOutputDevicesCountOptions") { }
         internal GetOutputDevicesCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-query-input-devices-information-options">EOS_RTCAudio_QueryInputDevicesInformationOptions</see>.
+    /// </summary>
     public sealed class QueryInputDevicesInformationOptions : Options
     {
         public QueryInputDevicesInformationOptions() : base("RTCAudio", "QueryInputDevicesInformationOptions") { }
@@ -203,6 +257,9 @@ public static partial class RTCAudio
         public InputDeviceInformation[] InputDevices => GetStructs("input_devices", d => new InputDeviceInformation(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-query-output-devices-information-options">EOS_RTCAudio_QueryOutputDevicesInformationOptions</see>.
+    /// </summary>
     public sealed class QueryOutputDevicesInformationOptions : Options
     {
         public QueryOutputDevicesInformationOptions() : base("RTCAudio", "QueryOutputDevicesInformationOptions") { }
@@ -215,6 +272,9 @@ public static partial class RTCAudio
         public OutputDeviceInformation[] OutputDevices => GetStructs("output_devices", d => new OutputDeviceInformation(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-register-platform-user-options">EOS_RTCAudio_RegisterPlatformUserOptions</see>.
+    /// </summary>
     public sealed class RegisterPlatformUserOptions : Options
     {
         public RegisterPlatformUserOptions() : base("RTCAudio", "RegisterPlatformUserOptions") { }
@@ -228,19 +288,31 @@ public static partial class RTCAudio
         public string PlatformUserId => GetString("platform_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-send-audio-options">EOS_RTCAudio_SendAudioOptions</see>.
+    /// </summary>
     public sealed class SendAudioOptions : Options
     {
         public SendAudioOptions() : base("RTCAudio", "SendAudioOptions") { }
         internal SendAudioOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public AudioBuffer? Buffer { get => GetObject("buffer", o => new AudioBuffer(o)); set => SetObject("buffer", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-input-device-settings-options">EOS_RTCAudio_SetInputDeviceSettingsOptions</see>.
+    /// </summary>
     public sealed class SetInputDeviceSettingsOptions : Options
     {
         public SetInputDeviceSettingsOptions() : base("RTCAudio", "SetInputDeviceSettingsOptions") { }
         internal SetInputDeviceSettingsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RealDeviceId { get => GetString("real_device_id"); set => Set("real_device_id", value); }
         public bool PlatformAec { get => GetBool("platform_aec"); set => Set("platform_aec", value); }
@@ -252,10 +324,16 @@ public static partial class RTCAudio
         public string RealDeviceId => GetString("real_device_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-output-device-settings-options">EOS_RTCAudio_SetOutputDeviceSettingsOptions</see>.
+    /// </summary>
     public sealed class SetOutputDeviceSettingsOptions : Options
     {
         public SetOutputDeviceSettingsOptions() : base("RTCAudio", "SetOutputDeviceSettingsOptions") { }
         internal SetOutputDeviceSettingsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RealDeviceId { get => GetString("real_device_id"); set => Set("real_device_id", value); }
     }
@@ -266,6 +344,9 @@ public static partial class RTCAudio
         public string RealDeviceId => GetString("real_device_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-unregister-platform-user-options">EOS_RTCAudio_UnregisterPlatformUserOptions</see>.
+    /// </summary>
     public sealed class UnregisterPlatformUserOptions : Options
     {
         public UnregisterPlatformUserOptions() : base("RTCAudio", "UnregisterPlatformUserOptions") { }
@@ -279,10 +360,16 @@ public static partial class RTCAudio
         public string PlatformUserId => GetString("platform_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-participant-volume-options">EOS_RTCAudio_UpdateParticipantVolumeOptions</see>.
+    /// </summary>
     public sealed class UpdateParticipantVolumeOptions : Options
     {
         public UpdateParticipantVolumeOptions() : base("RTCAudio", "UpdateParticipantVolumeOptions") { }
         internal UpdateParticipantVolumeOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public string ParticipantId { get => GetString("participant_id"); set => Set("participant_id", value); }
@@ -298,10 +385,16 @@ public static partial class RTCAudio
         public double Volume => GetDouble("volume");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-receiving-options">EOS_RTCAudio_UpdateReceivingOptions</see>.
+    /// </summary>
     public sealed class UpdateReceivingOptions : Options
     {
         public UpdateReceivingOptions() : base("RTCAudio", "UpdateReceivingOptions") { }
         internal UpdateReceivingOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public string ParticipantId { get => GetString("participant_id"); set => Set("participant_id", value); }
@@ -317,10 +410,16 @@ public static partial class RTCAudio
         public bool AudioEnabled => GetBool("audio_enabled");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-receiving-volume-options">EOS_RTCAudio_UpdateReceivingVolumeOptions</see>.
+    /// </summary>
     public sealed class UpdateReceivingVolumeOptions : Options
     {
         public UpdateReceivingVolumeOptions() : base("RTCAudio", "UpdateReceivingVolumeOptions") { }
         internal UpdateReceivingVolumeOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public double Volume { get => GetDouble("volume"); set => Set("volume", value); }
@@ -334,10 +433,16 @@ public static partial class RTCAudio
         public double Volume => GetDouble("volume");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-sending-options">EOS_RTCAudio_UpdateSendingOptions</see>.
+    /// </summary>
     public sealed class UpdateSendingOptions : Options
     {
         public UpdateSendingOptions() : base("RTCAudio", "UpdateSendingOptions") { }
         internal UpdateSendingOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public RTCAudio.RTCAudioStatus AudioStatus { get => GetEnum<RTCAudio.RTCAudioStatus>("audio_status"); set => SetEnum("audio_status", value); }
@@ -351,10 +456,16 @@ public static partial class RTCAudio
         public RTCAudio.RTCAudioStatus AudioStatus => GetEnum<RTCAudio.RTCAudioStatus>("audio_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-sending-volume-options">EOS_RTCAudio_UpdateSendingVolumeOptions</see>.
+    /// </summary>
     public sealed class UpdateSendingVolumeOptions : Options
     {
         public UpdateSendingVolumeOptions() : base("RTCAudio", "UpdateSendingVolumeOptions") { }
         internal UpdateSendingVolumeOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public double Volume { get => GetDouble("volume"); set => Set("volume", value); }
@@ -370,39 +481,152 @@ public static partial class RTCAudio
 
     public static partial class RTCAudioInterface
     {
+        /// <summary>
+        /// Raised for each <c>rtc_audio_interface_audio_before_render</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render">EOS_RTCAudio_AddNotifyAudioBeforeRender</see>.
+        /// </summary>
         public static event Action<AudioBeforeRenderInfo> AudioBeforeRender { add => Signals.Add("rtc_audio_interface_audio_before_render", value, d => new AudioBeforeRenderInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_before_render", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render">EOS_RTCAudio_AddNotifyAudioBeforeRender</see>.
+        /// <para>Raises <see cref="AudioBeforeRender"/> on each event until the returned id is passed to <see cref="RemoveNotifyAudioBeforeRender"/>.</para>
+        /// </summary>
         public static long AddNotifyAudioBeforeRender(AddNotifyAudioBeforeRenderOptions options) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_before_render", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_audio_interface_audio_before_send</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send">EOS_RTCAudio_AddNotifyAudioBeforeSend</see>.
+        /// </summary>
         public static event Action<AudioBeforeSendInfo> AudioBeforeSend { add => Signals.Add("rtc_audio_interface_audio_before_send", value, d => new AudioBeforeSendInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_before_send", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send">EOS_RTCAudio_AddNotifyAudioBeforeSend</see>.
+        /// <para>Fires only for audio captured from an input device while someone else is in the room. Audio passed to <see cref="SendAudio"/> does not trigger it.</para>
+        /// <para>Raises <see cref="AudioBeforeSend"/> on each event until the returned id is passed to <see cref="RemoveNotifyAudioBeforeSend"/>.</para>
+        /// </summary>
         public static long AddNotifyAudioBeforeSend(AddNotifyAudioBeforeSendOptions options) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_before_send", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_audio_interface_audio_devices_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed">EOS_RTCAudio_AddNotifyAudioDevicesChanged</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyAudioDevicesChanged"/>.</para>
+        /// </summary>
         public static event Action<AudioDevicesChangedInfo> AudioDevicesChanged { add => Signals.Add("rtc_audio_interface_audio_devices_changed", value, d => new AudioDevicesChangedInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_devices_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed">EOS_RTCAudio_AddNotifyAudioDevicesChanged</see>.
+        /// <para>Raises <see cref="AudioDevicesChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyAudioDevicesChanged"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"rtc_audio_interface_audio_devices_changed"</c>, to <see cref="RemoveNotifyAudioDevicesChanged"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyAudioDevicesChanged(AddNotifyAudioDevicesChangedOptions? options = null) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_devices_changed", (options ?? new AddNotifyAudioDevicesChangedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_audio_interface_audio_input_state</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state">EOS_RTCAudio_AddNotifyAudioInputState</see>.
+        /// </summary>
         public static event Action<AudioInputStateInfo> AudioInputState { add => Signals.Add("rtc_audio_interface_audio_input_state", value, d => new AudioInputStateInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_input_state", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state">EOS_RTCAudio_AddNotifyAudioInputState</see>.
+        /// <para>Raises <see cref="AudioInputState"/> on each event until the returned id is passed to <see cref="RemoveNotifyAudioInputState"/>.</para>
+        /// </summary>
         public static long AddNotifyAudioInputState(AddNotifyAudioInputStateOptions options) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_input_state", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_audio_interface_audio_output_state</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-output-state">EOS_RTCAudio_AddNotifyAudioOutputState</see>.
+        /// </summary>
         public static event Action<AudioOutputStateInfo> AudioOutputState { add => Signals.Add("rtc_audio_interface_audio_output_state", value, d => new AudioOutputStateInfo(d)); remove => Signals.Remove("rtc_audio_interface_audio_output_state", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-output-state">EOS_RTCAudio_AddNotifyAudioOutputState</see>.
+        /// <para>Raises <see cref="AudioOutputState"/> on each event until the returned id is passed to <see cref="RemoveNotifyAudioOutputState"/>.</para>
+        /// </summary>
         public static long AddNotifyAudioOutputState(AddNotifyAudioOutputStateOptions options) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_audio_output_state", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_audio_interface_participant_updated</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-participant-updated">EOS_RTCAudio_AddNotifyParticipantUpdated</see>.
+        /// </summary>
         public static event Action<ParticipantUpdatedInfo> ParticipantUpdated { add => Signals.Add("rtc_audio_interface_participant_updated", value, d => new ParticipantUpdatedInfo(d)); remove => Signals.Remove("rtc_audio_interface_participant_updated", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-participant-updated">EOS_RTCAudio_AddNotifyParticipantUpdated</see>.
+        /// <para>Raises <see cref="ParticipantUpdated"/> on each event until the returned id is passed to <see cref="RemoveNotifyParticipantUpdated"/>.</para>
+        /// </summary>
         public static long AddNotifyParticipantUpdated(AddNotifyParticipantUpdatedOptions options) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "add_notify_participant_updated", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-copy-input-device-information-by-index">EOS_RTCAudio_CopyInputDeviceInformationByIndex</see>.
+        /// </summary>
         public static CopyInputDeviceInformationByIndexResult CopyInputDeviceInformationByIndex(CopyInputDeviceInformationByIndexOptions options) => new CopyInputDeviceInformationByIndexResult(Native.CallStatic("RTCAudio", "RTCAudioInterface", "copy_input_device_information_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-copy-output-device-information-by-index">EOS_RTCAudio_CopyOutputDeviceInformationByIndex</see>.
+        /// </summary>
         public static CopyOutputDeviceInformationByIndexResult CopyOutputDeviceInformationByIndex(CopyOutputDeviceInformationByIndexOptions options) => new CopyOutputDeviceInformationByIndexResult(Native.CallStatic("RTCAudio", "RTCAudioInterface", "copy_output_device_information_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-get-input-devices-count">EOS_RTCAudio_GetInputDevicesCount</see>.
+        /// </summary>
         public static long GetInputDevicesCount(GetInputDevicesCountOptions? options = null) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "get_input_devices_count", (options ?? new GetInputDevicesCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-get-output-devices-count">EOS_RTCAudio_GetOutputDevicesCount</see>.
+        /// </summary>
         public static long GetOutputDevicesCount(GetOutputDevicesCountOptions? options = null) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "get_output_devices_count", (options ?? new GetOutputDevicesCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-input-devices-information">EOS_RTCAudio_QueryInputDevicesInformation</see>.
+        /// <para>The result lists the items in <c>input_devices</c>, copied while the callback runs: the SDK keeps the list only until then, so <see cref="GetInputDevicesCount"/> and <see cref="CopyInputDeviceInformationByIndex"/> return nothing once the request completes.</para>
+        /// </summary>
         public static Request<QueryInputDevicesInformationResult> QueryInputDevicesInformation(QueryInputDevicesInformationOptions? options = null) => new Request<QueryInputDevicesInformationResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "query_input_devices_information", (options ?? new QueryInputDevicesInformationOptions()).Native), d => new QueryInputDevicesInformationResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-output-devices-information">EOS_RTCAudio_QueryOutputDevicesInformation</see>.
+        /// <para>The result lists the items in <c>output_devices</c>, copied while the callback runs: the SDK keeps the list only until then, so <see cref="GetOutputDevicesCount"/> and <see cref="CopyOutputDeviceInformationByIndex"/> return nothing once the request completes.</para>
+        /// </summary>
         public static Request<QueryOutputDevicesInformationResult> QueryOutputDevicesInformation(QueryOutputDevicesInformationOptions? options = null) => new Request<QueryOutputDevicesInformationResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "query_output_devices_information", (options ?? new QueryOutputDevicesInformationOptions()).Native), d => new QueryOutputDevicesInformationResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-register-platform-user">EOS_RTCAudio_RegisterPlatformUser</see>.
+        /// </summary>
         public static Request<RegisterPlatformUserResult> RegisterPlatformUser(RegisterPlatformUserOptions options) => new Request<RegisterPlatformUserResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "register_platform_user", options.Native), d => new RegisterPlatformUserResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-before-render">EOS_RTCAudio_RemoveNotifyAudioBeforeRender</see>.
+        /// </summary>
         public static void RemoveNotifyAudioBeforeRender(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_before_render", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-before-send">EOS_RTCAudio_RemoveNotifyAudioBeforeSend</see>.
+        /// </summary>
         public static void RemoveNotifyAudioBeforeSend(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_before_send", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-devices-changed">EOS_RTCAudio_RemoveNotifyAudioDevicesChanged</see>.
+        /// </summary>
         public static void RemoveNotifyAudioDevicesChanged(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_devices_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-input-state">EOS_RTCAudio_RemoveNotifyAudioInputState</see>.
+        /// </summary>
         public static void RemoveNotifyAudioInputState(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_input_state", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-audio-output-state">EOS_RTCAudio_RemoveNotifyAudioOutputState</see>.
+        /// </summary>
         public static void RemoveNotifyAudioOutputState(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_audio_output_state", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-remove-notify-participant-updated">EOS_RTCAudio_RemoveNotifyParticipantUpdated</see>.
+        /// </summary>
         public static void RemoveNotifyParticipantUpdated(long notificationId) => Native.CallStatic("RTCAudio", "RTCAudioInterface", "remove_notify_participant_updated", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-send-audio">EOS_RTCAudio_SendAudio</see>.
+        /// </summary>
         public static Result SendAudio(SendAudioOptions options) => (Result)Native.CallStatic("RTCAudio", "RTCAudioInterface", "send_audio", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-input-device-settings">EOS_RTCAudio_SetInputDeviceSettings</see>.
+        /// </summary>
         public static Request<SetInputDeviceSettingsResult> SetInputDeviceSettings(SetInputDeviceSettingsOptions options) => new Request<SetInputDeviceSettingsResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "set_input_device_settings", options.Native), d => new SetInputDeviceSettingsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-output-device-settings">EOS_RTCAudio_SetOutputDeviceSettings</see>.
+        /// </summary>
         public static Request<SetOutputDeviceSettingsResult> SetOutputDeviceSettings(SetOutputDeviceSettingsOptions options) => new Request<SetOutputDeviceSettingsResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "set_output_device_settings", options.Native), d => new SetOutputDeviceSettingsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-unregister-platform-user">EOS_RTCAudio_UnregisterPlatformUser</see>.
+        /// </summary>
         public static Request<UnregisterPlatformUserResult> UnregisterPlatformUser(UnregisterPlatformUserOptions options) => new Request<UnregisterPlatformUserResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "unregister_platform_user", options.Native), d => new UnregisterPlatformUserResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-participant-volume">EOS_RTCAudio_UpdateParticipantVolume</see>.
+        /// </summary>
         public static Request<UpdateParticipantVolumeResult> UpdateParticipantVolume(UpdateParticipantVolumeOptions options) => new Request<UpdateParticipantVolumeResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "update_participant_volume", options.Native), d => new UpdateParticipantVolumeResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-receiving">EOS_RTCAudio_UpdateReceiving</see>.
+        /// </summary>
         public static Request<UpdateReceivingResult> UpdateReceiving(UpdateReceivingOptions options) => new Request<UpdateReceivingResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "update_receiving", options.Native), d => new UpdateReceivingResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-receiving-volume">EOS_RTCAudio_UpdateReceivingVolume</see>.
+        /// </summary>
         public static Request<UpdateReceivingVolumeResult> UpdateReceivingVolume(UpdateReceivingVolumeOptions options) => new Request<UpdateReceivingVolumeResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "update_receiving_volume", options.Native), d => new UpdateReceivingVolumeResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-sending">EOS_RTCAudio_UpdateSending</see>.
+        /// </summary>
         public static Request<UpdateSendingResult> UpdateSending(UpdateSendingOptions options) => new Request<UpdateSendingResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "update_sending", options.Native), d => new UpdateSendingResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-sending-volume">EOS_RTCAudio_UpdateSendingVolume</see>.
+        /// </summary>
         public static Request<UpdateSendingVolumeResult> UpdateSendingVolume(UpdateSendingVolumeOptions options) => new Request<UpdateSendingVolumeResult>(Native.CallStatic("RTCAudio", "RTCAudioInterface", "update_sending_volume", options.Native), d => new UpdateSendingVolumeResult(d));
     }
 }

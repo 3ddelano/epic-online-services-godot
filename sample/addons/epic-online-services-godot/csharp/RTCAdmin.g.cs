@@ -8,6 +8,9 @@ namespace EOSG;
 
 public static partial class RTCAdmin
 {
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-user-token">EOS_RTCAdmin_UserToken</see>.
+    /// </summary>
     public sealed class UserToken : Data
     {
         public UserToken(GDictionary raw) : base(raw) { }
@@ -15,6 +18,9 @@ public static partial class RTCAdmin
         public string Token => GetString("token");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-copy-user-token-by-index-options">EOS_RTCAdmin_CopyUserTokenByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyUserTokenByIndexOptions : Options
     {
         public CopyUserTokenByIndexOptions() : base("RTCAdmin", "CopyUserTokenByIndexOptions") { }
@@ -29,6 +35,9 @@ public static partial class RTCAdmin
         public UserToken? UserToken => GetStruct("user_token", d => new UserToken(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-copy-user-token-by-user-id-options">EOS_RTCAdmin_CopyUserTokenByUserIdOptions</see>.
+    /// </summary>
     public sealed class CopyUserTokenByUserIdOptions : Options
     {
         public CopyUserTokenByUserIdOptions() : base("RTCAdmin", "CopyUserTokenByUserIdOptions") { }
@@ -43,6 +52,9 @@ public static partial class RTCAdmin
         public UserToken? UserToken => GetStruct("user_token", d => new UserToken(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-kick-options">EOS_RTCAdmin_KickOptions</see>.
+    /// </summary>
     public sealed class KickOptions : Options
     {
         public KickOptions() : base("RTCAdmin", "KickOptions") { }
@@ -56,13 +68,22 @@ public static partial class RTCAdmin
         public KickResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-query-join-room-token-options">EOS_RTCAdmin_QueryJoinRoomTokenOptions</see>.
+    /// </summary>
     public sealed class QueryJoinRoomTokenOptions : Options
     {
         public QueryJoinRoomTokenOptions() : base("RTCAdmin", "QueryJoinRoomTokenOptions") { }
         internal QueryJoinRoomTokenOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public string[] TargetUserIds { get => GetStrings("target_user_ids"); set => Set("target_user_ids", value); }
+        /// <summary>
+        /// One IP address per entry of <see cref="TargetUserIds"/>, or leave it empty to send none
+        /// </summary>
         public string[] TargetUserIpAddresses { get => GetStrings("target_user_ip_addresses"); set => Set("target_user_ip_addresses", value); }
     }
 
@@ -75,6 +96,9 @@ public static partial class RTCAdmin
         public long TokenCount => GetLong("token_count");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-set-participant-hard-mute-options">EOS_RTCAdmin_SetParticipantHardMuteOptions</see>.
+    /// </summary>
     public sealed class SetParticipantHardMuteOptions : Options
     {
         public SetParticipantHardMuteOptions() : base("RTCAdmin", "SetParticipantHardMuteOptions") { }
@@ -91,10 +115,25 @@ public static partial class RTCAdmin
 
     public static partial class RTCAdminInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-index">EOS_RTCAdmin_CopyUserTokenByIndex</see>.
+        /// </summary>
         public static CopyUserTokenByIndexResult CopyUserTokenByIndex(CopyUserTokenByIndexOptions options) => new CopyUserTokenByIndexResult(Native.CallStatic("RTCAdmin", "RTCAdminInterface", "copy_user_token_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-user-id">EOS_RTCAdmin_CopyUserTokenByUserId</see>.
+        /// </summary>
         public static CopyUserTokenByUserIdResult CopyUserTokenByUserId(CopyUserTokenByUserIdOptions options) => new CopyUserTokenByUserIdResult(Native.CallStatic("RTCAdmin", "RTCAdminInterface", "copy_user_token_by_user_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-kick">EOS_RTCAdmin_Kick</see>.
+        /// </summary>
         public static Request<KickResult> Kick(KickOptions options) => new Request<KickResult>(Native.CallStatic("RTCAdmin", "RTCAdminInterface", "kick", options.Native), d => new KickResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-query-join-room-token">EOS_RTCAdmin_QueryJoinRoomToken</see>.
+        /// </summary>
         public static Request<QueryJoinRoomTokenResult> QueryJoinRoomToken(QueryJoinRoomTokenOptions options) => new Request<QueryJoinRoomTokenResult>(Native.CallStatic("RTCAdmin", "RTCAdminInterface", "query_join_room_token", options.Native), d => new QueryJoinRoomTokenResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-set-participant-hard-mute">EOS_RTCAdmin_SetParticipantHardMute</see>.
+        /// </summary>
         public static Request<SetParticipantHardMuteResult> SetParticipantHardMute(SetParticipantHardMuteOptions options) => new Request<SetParticipantHardMuteResult>(Native.CallStatic("RTCAdmin", "RTCAdminInterface", "set_participant_hard_mute", options.Native), d => new SetParticipantHardMuteResult(d));
     }
 }

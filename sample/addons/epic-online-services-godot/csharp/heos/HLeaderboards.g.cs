@@ -9,15 +9,36 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that queries leaderboard definitions and records.
+/// </summary>
 public static partial class HLeaderboards
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hleaderboards.gd";
     public static Godot.Node Node => Heos.Autoload("HLeaderboards");
 
+    /// <summary>
+    /// Read-only. Result of the last call on HLeaderboards that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    /// <summary>
+    /// Returns all the leaderboards of the game as an <c>Array</c> of <see cref="HLeaderboard"/>, or an empty <c>Array</c> on failure
+    /// </summary>
     public static async Task<IReadOnlyList<HLeaderboard>> GetLeaderboardDefinitionsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_leaderboard_definitions_async")), o => new HLeaderboard(o));
+
+    /// <summary>
+    /// Returns the top records of the leaderboard <paramref name="leaderboardId"/> as an <c>Array</c> of <see cref="HLeaderboardRecord"/>, best first, or an empty <c>Array</c> on failure.<br/> <paramref name="limit"/> caps the number of records returned; <c>0</c> returns every record EOS sends. EOS has no limit on the query itself.<br/> Calls made at the same time run one after another, because EOS keeps the records of one leaderboard at a time.
+    /// </summary>
     public static async Task<IReadOnlyList<HLeaderboardRecord>> GetLeaderboardRecordsAsync(string leaderboardId, long limit = 0) => Heos.Objects(await Heos.Await(Node, Node.Call("get_leaderboard_records_async", leaderboardId, limit)), o => new HLeaderboardRecord(o));
+
+    /// <summary>
+    /// Returns a player's rank and score on the leaderboard <paramref name="leaderboardId"/> as an <see cref="HLeaderboardRecord"/>, or <c>null</c>.<br/> <paramref name="productUserId"/> defaults to the local player.<br/> Returns <c>null</c> with <see cref="LastResult"/> <c>EOS.Result.NotFound</c> when the player is not in the ranked records EOS returns: they have no score yet, or rank below the top records. That is expected, so it does not emit <see cref="HPlatform.OperationFailed"/>. Use <see cref="GetUserScoresAsync"/> for the score of such a player.<br/> Leaderboards are recalculated by EOS in the background, so a stat ingested a moment ago may not show up yet.
+    /// </summary>
     public static async Task<HLeaderboardRecord?> GetUserRankAsync(string leaderboardId, string productUserId = "") => Heos.Object(await Heos.Await(Node, Node.Call("get_user_rank_async", leaderboardId, productUserId)), o => new HLeaderboardRecord(o));
+
+    /// <summary>
+    /// Returns the scores of players on the leaderboard <paramref name="leaderboardId"/>, whatever their rank, as an <c>Array</c> of <see cref="HLeaderboardUserScore"/>.<br/> <paramref name="productUserIds"/> are the players to look up; empty means the local player. A player with no score is left out.<br/> The score is computed from the leaderboard's stat, aggregation and time window. Returns an empty <c>Array</c> on failure.
+    /// </summary>
     public static async Task<IReadOnlyList<HLeaderboardUserScore>> GetUserScoresAsync(string leaderboardId, IEnumerable<string>? productUserIds = null) => Heos.Objects(await Heos.Await(Node, Node.Call("get_user_scores_async", leaderboardId, Heos.Strings(productUserIds ?? Array.Empty<string>()))), o => new HLeaderboardUserScore(o));
 }

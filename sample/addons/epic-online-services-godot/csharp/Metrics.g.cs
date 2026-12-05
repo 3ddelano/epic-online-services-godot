@@ -22,6 +22,9 @@ public static partial class Metrics
         TouchControl = 3,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-metrics-begin-player-session-options">EOS_Metrics_BeginPlayerSessionOptions</see>.
+    /// </summary>
     public sealed class BeginPlayerSessionOptions : Options
     {
         public BeginPlayerSessionOptions() : base("Metrics", "BeginPlayerSessionOptions") { }
@@ -34,6 +37,9 @@ public static partial class Metrics
         public string GameSessionId { get => GetString("game_session_id"); set => Set("game_session_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-metrics-end-player-session-options">EOS_Metrics_EndPlayerSessionOptions</see>.
+    /// </summary>
     public sealed class EndPlayerSessionOptions : Options
     {
         public EndPlayerSessionOptions() : base("Metrics", "EndPlayerSessionOptions") { }
@@ -44,7 +50,13 @@ public static partial class Metrics
 
     public static partial class MetricsInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-metrics-begin-player-session">EOS_Metrics_BeginPlayerSession</see>.
+        /// </summary>
         public static Result BeginPlayerSession(BeginPlayerSessionOptions options) => (Result)Native.CallStatic("Metrics", "MetricsInterface", "begin_player_session", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-metrics-end-player-session">EOS_Metrics_EndPlayerSession</see>.
+        /// </summary>
         public static Result EndPlayerSession(EndPlayerSessionOptions options) => (Result)Native.CallStatic("Metrics", "MetricsInterface", "end_player_session", options.Native).AsInt64();
     }
 }

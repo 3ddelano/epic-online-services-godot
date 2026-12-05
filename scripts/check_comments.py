@@ -293,6 +293,8 @@ def is_allowed(path, comment, kind):
     text = comment.text.strip()
     if kind == "c" and comment.line == 1 and text == GENERATED_MARKER and (path.startswith(GENERATED_DIR) or path.endswith(".g.cs")):
         return True
+    if kind == "c" and path.endswith(".g.cs") and (comment.text.rstrip() == "/" or comment.text.startswith("/ ")):
+        return True
     if kind in ("c", "jsx", "css"):
         return C_DIRECTIVE.fullmatch(text) is not None
     if kind == "gd":

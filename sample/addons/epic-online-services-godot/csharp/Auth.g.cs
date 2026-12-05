@@ -50,6 +50,9 @@ public static partial class Auth
         NoInternalRetry = 2,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-id-token">EOS_Auth_IdToken</see>.
+    /// </summary>
     public sealed class IdTokenData : Data
     {
         public IdTokenData(GDictionary raw) : base(raw) { }
@@ -57,6 +60,9 @@ public static partial class Auth
         public string JsonWebToken => GetString("json_web_token");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-token">EOS_Auth_Token</see>.
+    /// </summary>
     public sealed class TokenData : Data
     {
         public TokenData(GDictionary raw) : base(raw) { }
@@ -114,12 +120,18 @@ public static partial class Auth
         public LoginStatus CurrentStatus => GetEnum<LoginStatus>("current_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-add-notify-login-status-changed-options">EOS_Auth_AddNotifyLoginStatusChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLoginStatusChangedOptions : Options
     {
         public AddNotifyLoginStatusChangedOptions() : base("Auth", "AddNotifyLoginStatusChangedOptions") { }
         internal AddNotifyLoginStatusChangedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-cancel-login-options">EOS_Auth_CancelLoginOptions</see>.
+    /// </summary>
     public sealed class CancelLoginOptions : Options
     {
         public CancelLoginOptions() : base("Auth", "CancelLoginOptions") { }
@@ -131,10 +143,16 @@ public static partial class Auth
         public CancelLoginResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-copy-id-token-options">EOS_Auth_CopyIdTokenOptions</see>.
+    /// </summary>
     public sealed class CopyIdTokenOptions : Options
     {
         public CopyIdTokenOptions() : base("Auth", "CopyIdTokenOptions") { }
         internal CopyIdTokenOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string AccountId { get => GetString("account_id"); set => Set("account_id", value); }
     }
 
@@ -144,6 +162,9 @@ public static partial class Auth
         public IdTokenData? IdToken => GetStruct("id_token", d => new IdTokenData(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-copy-user-auth-token-options">EOS_Auth_CopyUserAuthTokenOptions</see>.
+    /// </summary>
     public sealed class CopyUserAuthTokenOptions : Options
     {
         public CopyUserAuthTokenOptions() : base("Auth", "CopyUserAuthTokenOptions") { }
@@ -156,6 +177,9 @@ public static partial class Auth
         public TokenData? UserAuthToken => GetStruct("user_auth_token", d => new TokenData(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-delete-persistent-auth-options">EOS_Auth_DeletePersistentAuthOptions</see>.
+    /// </summary>
     public sealed class DeletePersistentAuthOptions : Options
     {
         public DeletePersistentAuthOptions() : base("Auth", "DeletePersistentAuthOptions") { }
@@ -174,10 +198,16 @@ public static partial class Auth
         public string SelectedAccountId => GetString("selected_account_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-link-account-options">EOS_Auth_LinkAccountOptions</see>.
+    /// </summary>
     public sealed class LinkAccountOptions : Options
     {
         public LinkAccountOptions() : base("Auth", "LinkAccountOptions") { }
         internal LinkAccountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public Auth.LinkAccountFlags LinkAccountFlags { get => GetEnum<Auth.LinkAccountFlags>("link_account_flags"); set => SetEnum("link_account_flags", value); }
         public ContinuanceToken? ContinuanceToken { get => GetHandle("continuance_token", o => new ContinuanceToken(o)); set => SetHandle("continuance_token", value); }
@@ -190,6 +220,9 @@ public static partial class Auth
         public GDictionary PinGrantInfo => GetDictionary("pin_grant_info");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-login-options">EOS_Auth_LoginOptions</see>.
+    /// </summary>
     public sealed class LoginOptions : Options
     {
         public LoginOptions() : base("Auth", "LoginOptions") { }
@@ -207,10 +240,16 @@ public static partial class Auth
         public ContinuanceToken? ContinuanceToken => GetHandle("continuance_token", o => new ContinuanceToken(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-logout-options">EOS_Auth_LogoutOptions</see>.
+    /// </summary>
     public sealed class LogoutOptions : Options
     {
         public LogoutOptions() : base("Auth", "LogoutOptions") { }
         internal LogoutOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -220,11 +259,20 @@ public static partial class Auth
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-query-id-token-options">EOS_Auth_QueryIdTokenOptions</see>.
+    /// </summary>
     public sealed class QueryIdTokenOptions : Options
     {
         public QueryIdTokenOptions() : base("Auth", "QueryIdTokenOptions") { }
         internal QueryIdTokenOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetAccountId { get => GetString("target_account_id"); set => Set("target_account_id", value); }
     }
 
@@ -235,6 +283,9 @@ public static partial class Auth
         public string TargetAccountId => GetString("target_account_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-id-token-options">EOS_Auth_VerifyIdTokenOptions</see>.
+    /// </summary>
     public sealed class VerifyIdTokenOptions : Options
     {
         public VerifyIdTokenOptions() : base("Auth", "VerifyIdTokenOptions") { }
@@ -258,6 +309,9 @@ public static partial class Auth
         public string Platform => GetString("platform");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-user-auth-options">EOS_Auth_VerifyUserAuthOptions</see>.
+    /// </summary>
     public sealed class VerifyUserAuthOptions : Options
     {
         public VerifyUserAuthOptions() : base("Auth", "VerifyUserAuthOptions") { }
@@ -272,24 +326,84 @@ public static partial class Auth
 
     public static partial class AuthInterface
     {
+        /// <summary>
+        /// Raised for each <c>auth_interface_login_status_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed">EOS_Auth_AddNotifyLoginStatusChanged</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLoginStatusChanged"/>.</para>
+        /// </summary>
         public static event Action<LoginStatusChangedInfo> LoginStatusChanged { add => Signals.Add("auth_interface_login_status_changed", value, d => new LoginStatusChangedInfo(d)); remove => Signals.Remove("auth_interface_login_status_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed">EOS_Auth_AddNotifyLoginStatusChanged</see>.
+        /// <para>Raises <see cref="LoginStatusChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyLoginStatusChanged"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"auth_interface_login_status_changed"</c>, to <see cref="RemoveNotifyLoginStatusChanged"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLoginStatusChanged(AddNotifyLoginStatusChangedOptions? options = null) => Native.CallStatic("Auth", "AuthInterface", "add_notify_login_status_changed", (options ?? new AddNotifyLoginStatusChangedOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-cancel-login">EOS_Auth_CancelLogin</see>.
+        /// </summary>
         public static Request<CancelLoginResult> CancelLogin(CancelLoginOptions? options = null) => new Request<CancelLoginResult>(Native.CallStatic("Auth", "AuthInterface", "cancel_login", (options ?? new CancelLoginOptions()).Native), d => new CancelLoginResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-id-token">EOS_Auth_CopyIdToken</see>.
+        /// </summary>
         public static CopyIdTokenResult CopyIdToken(CopyIdTokenOptions options) => new CopyIdTokenResult(Native.CallStatic("Auth", "AuthInterface", "copy_id_token", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-user-auth-token">EOS_Auth_CopyUserAuthToken</see>.
+        /// </summary>
         public static CopyUserAuthTokenResult CopyUserAuthToken(CopyUserAuthTokenOptions? options = null, string? localUserId = null) => new CopyUserAuthTokenResult(Native.CallStatic("Auth", "AuthInterface", "copy_user_auth_token", (options ?? new CopyUserAuthTokenOptions()).Native, localUserId ?? Runtime.LocalEpicAccountId).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-delete-persistent-auth">EOS_Auth_DeletePersistentAuth</see>.
+        /// </summary>
         public static Request<DeletePersistentAuthResult> DeletePersistentAuth(DeletePersistentAuthOptions options) => new Request<DeletePersistentAuthResult>(Native.CallStatic("Auth", "AuthInterface", "delete_persistent_auth", options.Native), d => new DeletePersistentAuthResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-logged-in-account-by-index">EOS_Auth_GetLoggedInAccountByIndex</see>.
+        /// </summary>
         public static string GetLoggedInAccountByIndex(int index) => Native.CallStatic("Auth", "AuthInterface", "get_logged_in_account_by_index", index).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-logged-in-accounts-count">EOS_Auth_GetLoggedInAccountsCount</see>.
+        /// </summary>
         public static long GetLoggedInAccountsCount() => Native.CallStatic("Auth", "AuthInterface", "get_logged_in_accounts_count").AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-login-status">EOS_Auth_GetLoginStatus</see>.
+        /// </summary>
         public static LoginStatus GetLoginStatus(string? localUserId = null) => (LoginStatus)Native.CallStatic("Auth", "AuthInterface", "get_login_status", localUserId ?? Runtime.LocalEpicAccountId).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-merged-account-by-index">EOS_Auth_GetMergedAccountByIndex</see>.
+        /// </summary>
         public static string GetMergedAccountByIndex(string localUserId, long index) => Native.CallStatic("Auth", "AuthInterface", "get_merged_account_by_index", localUserId, index).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-merged-accounts-count">EOS_Auth_GetMergedAccountsCount</see>.
+        /// </summary>
         public static long GetMergedAccountsCount(string? localUserId = null) => Native.CallStatic("Auth", "AuthInterface", "get_merged_accounts_count", localUserId ?? Runtime.LocalEpicAccountId).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-selected-account-id">EOS_Auth_GetSelectedAccountId</see>.
+        /// </summary>
         public static GetSelectedAccountIdResult GetSelectedAccountId(string? localUserId = null) => new GetSelectedAccountIdResult(Native.CallStatic("Auth", "AuthInterface", "get_selected_account_id", localUserId ?? Runtime.LocalEpicAccountId).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-link-account">EOS_Auth_LinkAccount</see>.
+        /// </summary>
         public static Request<LinkAccountResult> LinkAccount(LinkAccountOptions options) => new Request<LinkAccountResult>(Native.CallStatic("Auth", "AuthInterface", "link_account", options.Native), d => new LinkAccountResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-login">EOS_Auth_Login</see>.
+        /// </summary>
         public static Request<LoginResult> Login(LoginOptions options) => new Request<LoginResult>(Native.CallStatic("Auth", "AuthInterface", "login", options.Native), d => new LoginResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-logout">EOS_Auth_Logout</see>.
+        /// </summary>
         public static Request<LogoutResult> Logout(LogoutOptions options) => new Request<LogoutResult>(Native.CallStatic("Auth", "AuthInterface", "logout", options.Native), d => new LogoutResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-query-id-token">EOS_Auth_QueryIdToken</see>.
+        /// </summary>
         public static Request<QueryIdTokenResult> QueryIdToken(QueryIdTokenOptions options) => new Request<QueryIdTokenResult>(Native.CallStatic("Auth", "AuthInterface", "query_id_token", options.Native), d => new QueryIdTokenResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-remove-notify-login-status-changed">EOS_Auth_RemoveNotifyLoginStatusChanged</see>.
+        /// </summary>
         public static void RemoveNotifyLoginStatusChanged(long notificationId) => Native.CallStatic("Auth", "AuthInterface", "remove_notify_login_status_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-id-token">EOS_Auth_VerifyIdToken</see>.
+        /// </summary>
         public static Request<VerifyIdTokenResult> VerifyIdToken(VerifyIdTokenOptions options) => new Request<VerifyIdTokenResult>(Native.CallStatic("Auth", "AuthInterface", "verify_id_token", options.Native), d => new VerifyIdTokenResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-user-auth">EOS_Auth_VerifyUserAuth</see>.
+        /// </summary>
         public static Request<VerifyUserAuthResult> VerifyUserAuth(VerifyUserAuthOptions options) => new Request<VerifyUserAuthResult>(Native.CallStatic("Auth", "AuthInterface", "verify_user_auth", options.Native), d => new VerifyUserAuthResult(d));
     }
 }

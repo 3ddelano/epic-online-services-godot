@@ -177,6 +177,7 @@ class Widgets:
 			return _ObjectString.describe(self, "EOS.Widgets.WriteWidgetOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-add-parts-options]EOS_WidgetDetails_AddPartsOptions[/url].
+	## Pass it to [method EOSGWidgetDetails.add_parts].
 	class WidgetDetailsAddPartsOptions extends RefCounted:
 		## Dictionary of String keys to String values
 		var parts: Dictionary
@@ -185,16 +186,19 @@ class Widgets:
 			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsAddPartsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-owner-by-index-options]EOS_WidgetDetails_GetPartOwnerByIndexOptions[/url].
+	## Pass it to [method EOSGWidgetDetails.get_all_part_owners].
 	class WidgetDetailsGetAllPartOwnersOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsGetAllPartOwnersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-count-options]EOS_WidgetDetails_GetPartCountOptions[/url].
+	## Pass it to [method EOSGWidgetDetails.get_part_count].
 	class WidgetDetailsGetPartCountOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsGetPartCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-owner-by-index-options]EOS_WidgetDetails_GetPartOwnerByIndexOptions[/url].
+	## Pass it to [method EOSGWidgetDetails.get_part_owner_by_index].
 	class WidgetDetailsGetPartOwnerByIndexOptions extends RefCounted:
 		var part_index: int
 
@@ -202,6 +206,7 @@ class Widgets:
 			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsGetPartOwnerByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-attribute-options]EOS_WidgetDetails_SetAttributeOptions[/url].
+	## Pass it to [method EOSGWidgetDetails.set_attribute].
 	class WidgetDetailsSetAttributeOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
@@ -213,6 +218,7 @@ class Widgets:
 			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsSetAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-label-options]EOS_WidgetDetails_SetLabelOptions[/url].
+	## Pass it to [method EOSGWidgetDetails.set_label].
 	class WidgetDetailsSetLabelOptions extends RefCounted:
 		var label: String
 		var pinned: bool
@@ -223,44 +229,51 @@ class Widgets:
 	class WidgetsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-sound-before-play]EOS_Widgets_AddNotifySoundBeforePlay[/url].
 		## Emits [signal IEOS.widgets_interface_sound_before_play] on each event until the returned id is passed to [method remove_notify_sound_before_play].
+		## Each event's Dictionary has [code]buffer[/code]: Dictionary.
 		static func add_notify_sound_before_play(options: AddNotifySoundBeforePlayOptions = AddNotifySoundBeforePlayOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_sound_before_play(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-changed]EOS_Widgets_AddNotifyWidgetChanged[/url].
 		## Fires only for widgets that change shape.
 		## Emits [signal IEOS.widgets_interface_widget_changed] on each event until the returned id is passed to [method remove_notify_widget_changed].
+		## Each event's Dictionary has [code]widget_id[/code]: String, [code]shape[/code]: int.
 		static func add_notify_widget_changed(options: AddNotifyWidgetChangedOptions = AddNotifyWidgetChangedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-deleted]EOS_Widgets_AddNotifyWidgetDeleted[/url].
 		## Emits [signal IEOS.widgets_interface_widget_deleted] on each event until the returned id is passed to [method remove_notify_widget_deleted].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"widgets_interface_widget_deleted"[/code], to [method remove_notify_widget_deleted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]widget_id[/code]: String.
 		static func add_notify_widget_deleted(options: AddNotifyWidgetDeletedOptions = AddNotifyWidgetDeletedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_deleted(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-by-index]EOS_Widgets_CopyWidgetByIndex[/url].
 		## Calls [method get_widget_count], then [method copy_widget_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-by-index]EOS_Widgets_CopyWidgetByIndex[/url].
 		static func copy_all_widgets(options: CopyAllWidgetsOptions) -> Array[Dictionary]:
 			return IEOS.widgets_interface_copy_all_widgets(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-port-by-index]EOS_Widgets_CopyPortByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]port[/code]: Dictionary (EOS_Widgets_Port).
 		static func copy_port_by_index(options: CopyPortByIndexOptions) -> Dictionary:
 			return IEOS.widgets_interface_copy_port_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-by-index]EOS_Widgets_CopyWidgetByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]widget_info[/code]: Dictionary (EOS_Widgets_Widget).
 		static func copy_widget_by_index(options: CopyWidgetByIndexOptions) -> Dictionary:
 			return IEOS.widgets_interface_copy_widget_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-details-handle]EOS_Widgets_CopyWidgetDetailsHandle[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]widget_details[/code]: EOSGWidgetDetails.
 		static func copy_widget_details_handle(options: CopyWidgetDetailsHandleOptions) -> Dictionary:
 			return IEOS.widgets_interface_copy_widget_details_handle(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-create-widget]EOS_Widgets_CreateWidget[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]widget_id[/code]: String, [code]revision_count[/code]: int.
 		static func create_widget(options: CreateWidgetOptions) -> EOSGRequest:
 			return IEOS.widgets_interface_create_widget(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tag-by-index]EOS_Widgets_GetTagByIndex[/url].
 		## Calls [method get_tags_count], then [method get_tag_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tag-by-index]EOS_Widgets_GetTagByIndex[/url].
 		static func get_all_tags(options: GetAllTagsOptions) -> PackedStringArray:
 			return IEOS.widgets_interface_get_all_tags(options)
 
@@ -269,22 +282,27 @@ class Widgets:
 			return IEOS.widgets_interface_get_ports_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-room-name]EOS_Widgets_GetRoomName[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]room_name[/code]: String.
 		static func get_room_name(options: GetRoomNameOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_room_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-secret]EOS_Widgets_GetSecret[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]secret[/code]: String.
 		static func get_secret(options: GetSecretOptions = GetSecretOptions.new()) -> Dictionary:
 			return IEOS.widgets_interface_get_secret(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-setting]EOS_Widgets_GetSetting[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]is_default_value[/code]: bool, [code]value_type[/code]: int, [code]value[/code]: Variant.
 		static func get_setting(options: GetSettingOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_setting(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tag-by-index]EOS_Widgets_GetTagByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]tag[/code]: String.
 		static func get_tag_by_index(options: GetTagByIndexOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_tag_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tags-count]EOS_Widgets_GetTagsCount[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]tags_count[/code]: int.
 		static func get_tags_count(options: GetTagsCountOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_tags_count(options)
 
@@ -293,10 +311,12 @@ class Widgets:
 			return IEOS.widgets_interface_get_widget_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-name]EOS_Widgets_GetWidgetName[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]widget_name[/code]: String.
 		static func get_widget_name(options: GetWidgetNameOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_widget_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-status]EOS_Widgets_GetWidgetStatus[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]shape[/code]: WidgetShape, [code]reason[/code]: String.
 		static func get_widget_status(options: GetWidgetStatusOptions) -> Dictionary:
 			return IEOS.widgets_interface_get_widget_status(options)
 
@@ -306,11 +326,15 @@ class Widgets:
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-query-ports]EOS_Widgets_QueryPorts[/url].
 		## The result lists the items in [code]ports[/code], copied while the callback runs: the SDK keeps the list only until then, so [method get_ports_count] and [method copy_port_by_index] return nothing once the request completes.
+		## Completes with [code]result_code[/code]: Result, [code]ports[/code]: Array of Dictionary (EOS_Widgets_Port).
 		static func query_ports(options: QueryPortsOptions = QueryPortsOptions.new()) -> EOSGRequest:
 			return IEOS.widgets_interface_query_ports(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-read-widget]EOS_Widgets_ReadWidget[/url].
 		## The returned request emits [code]read_widget_data[/code] and [code]transfer_progress[/code] during the transfer, then [signal EOSGRequest.completed] once with the result.
+		## [code]read_widget_data[/code] gives [code]local_user_id[/code]: String, [code]filename[/code]: String, [code]is_last_chunk[/code]: bool, [code]data_chunk_length_bytes[/code]: int, [code]data_chunk[/code]: PackedByteArray.
+		## [code]transfer_progress[/code] gives [code]bytes_transferred[/code]: int, [code]total_file_size_bytes[/code]: int.
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]filename[/code]: String.
 		static func read_widget(options: ReadWidgetOptions) -> EOSGWidgetTransfer:
 			return IEOS.widgets_interface_read_widget(options)
 
@@ -328,6 +352,9 @@ class Widgets:
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-write-widget]EOS_Widgets_WriteWidget[/url].
 		## The returned request emits [code]write_widget_data[/code] and [code]transfer_progress[/code] during the transfer, then [signal EOSGRequest.completed] once with the result.
+		## [code]write_widget_data[/code] gives [code]local_user_id[/code]: String, [code]data_buffer_length_bytes[/code]: int.
+		## [code]transfer_progress[/code] gives [code]bytes_transferred[/code]: int, [code]total_file_size_bytes[/code]: int.
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]filename[/code]: String.
 		static func write_widget(options: WriteWidgetOptions) -> EOSGWidgetTransfer:
 			return IEOS.widgets_interface_write_widget(options)
 #endregion

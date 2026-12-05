@@ -59,6 +59,9 @@ public static partial class P2P
         ForceRelays = 2,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-packet-queue-info">EOS_P2P_PacketQueueInfo</see>.
+    /// </summary>
     public sealed class PacketQueueInfo : Data
     {
         public PacketQueueInfo(GDictionary raw) : base(raw) { }
@@ -80,12 +83,18 @@ public static partial class P2P
         public long OverflowPacketSizeBytes => GetLong("overflow_packet_size_bytes");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-add-notify-incoming-packet-queue-full-options">EOS_P2P_AddNotifyIncomingPacketQueueFullOptions</see>.
+    /// </summary>
     public sealed class AddNotifyIncomingPacketQueueFullOptions : Options
     {
         public AddNotifyIncomingPacketQueueFullOptions() : base("P2P", "AddNotifyIncomingPacketQueueFullOptions") { }
         internal AddNotifyIncomingPacketQueueFullOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-nat-type-options">EOS_P2P_GetNATTypeOptions</see>.
+    /// </summary>
     public sealed class GetNATTypeOptions : Options
     {
         public GetNATTypeOptions() : base("P2P", "GetNATTypeOptions") { }
@@ -98,6 +107,9 @@ public static partial class P2P
         public P2P.NATType NatType => GetEnum<P2P.NATType>("nat_type");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-packet-queue-info-options">EOS_P2P_GetPacketQueueInfoOptions</see>.
+    /// </summary>
     public sealed class GetPacketQueueInfoOptions : Options
     {
         public GetPacketQueueInfoOptions() : base("P2P", "GetPacketQueueInfoOptions") { }
@@ -110,6 +122,9 @@ public static partial class P2P
         public PacketQueueInfo? PacketQueueInfo => GetStruct("packet_queue_info", d => new PacketQueueInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-port-range-options">EOS_P2P_GetPortRangeOptions</see>.
+    /// </summary>
     public sealed class GetPortRangeOptions : Options
     {
         public GetPortRangeOptions() : base("P2P", "GetPortRangeOptions") { }
@@ -123,6 +138,9 @@ public static partial class P2P
         public long NumAdditionalPortsToTry => GetLong("num_additional_ports_to_try");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-relay-control-options">EOS_P2P_GetRelayControlOptions</see>.
+    /// </summary>
     public sealed class GetRelayControlOptions : Options
     {
         public GetRelayControlOptions() : base("P2P", "GetRelayControlOptions") { }
@@ -135,6 +153,9 @@ public static partial class P2P
         public P2P.RelayControl RelayControl => GetEnum<P2P.RelayControl>("relay_control");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-query-nat-type-options">EOS_P2P_QueryNATTypeOptions</see>.
+    /// </summary>
     public sealed class QueryNATTypeOptions : Options
     {
         public QueryNATTypeOptions() : base("P2P", "QueryNATTypeOptions") { }
@@ -147,6 +168,9 @@ public static partial class P2P
         public P2P.NATType NatType => GetEnum<P2P.NATType>("nat_type");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-packet-queue-size-options">EOS_P2P_SetPacketQueueSizeOptions</see>.
+    /// </summary>
     public sealed class SetPacketQueueSizeOptions : Options
     {
         public SetPacketQueueSizeOptions() : base("P2P", "SetPacketQueueSizeOptions") { }
@@ -155,6 +179,9 @@ public static partial class P2P
         public long OutgoingPacketQueueMaxSizeBytes { get => GetLong("outgoing_packet_queue_max_size_bytes"); set => Set("outgoing_packet_queue_max_size_bytes", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-port-range-options">EOS_P2P_SetPortRangeOptions</see>.
+    /// </summary>
     public sealed class SetPortRangeOptions : Options
     {
         public SetPortRangeOptions() : base("P2P", "SetPortRangeOptions") { }
@@ -163,6 +190,9 @@ public static partial class P2P
         public int MaxAdditionalPortsToTry { get => GetInt("max_additional_ports_to_try"); set => Set("max_additional_ports_to_try", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-relay-control-options">EOS_P2P_SetRelayControlOptions</see>.
+    /// </summary>
     public sealed class SetRelayControlOptions : Options
     {
         public SetRelayControlOptions() : base("P2P", "SetRelayControlOptions") { }
@@ -172,16 +202,52 @@ public static partial class P2P
 
     public static partial class P2PInterface
     {
+        /// <summary>
+        /// Raised for each <c>p2p_interface_incoming_packet_queue_full</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full">EOS_P2P_AddNotifyIncomingPacketQueueFull</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyIncomingPacketQueueFull"/>.</para>
+        /// </summary>
         public static event Action<IncomingPacketQueueFullInfo> IncomingPacketQueueFull { add => Signals.Add("p2p_interface_incoming_packet_queue_full", value, d => new IncomingPacketQueueFullInfo(d)); remove => Signals.Remove("p2p_interface_incoming_packet_queue_full", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full">EOS_P2P_AddNotifyIncomingPacketQueueFull</see>.
+        /// <para>Raises <see cref="IncomingPacketQueueFull"/> on each event until the returned id is passed to <see cref="RemoveNotifyIncomingPacketQueueFull"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"p2p_interface_incoming_packet_queue_full"</c>, to <see cref="RemoveNotifyIncomingPacketQueueFull"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyIncomingPacketQueueFull(AddNotifyIncomingPacketQueueFullOptions? options = null) => Native.CallStatic("P2P", "P2PInterface", "add_notify_incoming_packet_queue_full", (options ?? new AddNotifyIncomingPacketQueueFullOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-nat-type">EOS_P2P_GetNATType</see>.
+        /// </summary>
         public static GetNatTypeResult GetNatType(GetNATTypeOptions? options = null) => new GetNatTypeResult(Native.CallStatic("P2P", "P2PInterface", "get_nat_type", (options ?? new GetNATTypeOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-packet-queue-info">EOS_P2P_GetPacketQueueInfo</see>.
+        /// </summary>
         public static GetPacketQueueInfoResult GetPacketQueueInfo(GetPacketQueueInfoOptions? options = null) => new GetPacketQueueInfoResult(Native.CallStatic("P2P", "P2PInterface", "get_packet_queue_info", (options ?? new GetPacketQueueInfoOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-port-range">EOS_P2P_GetPortRange</see>.
+        /// </summary>
         public static GetPortRangeResult GetPortRange(GetPortRangeOptions? options = null) => new GetPortRangeResult(Native.CallStatic("P2P", "P2PInterface", "get_port_range", (options ?? new GetPortRangeOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-relay-control">EOS_P2P_GetRelayControl</see>.
+        /// </summary>
         public static GetRelayControlResult GetRelayControl(GetRelayControlOptions? options = null) => new GetRelayControlResult(Native.CallStatic("P2P", "P2PInterface", "get_relay_control", (options ?? new GetRelayControlOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-query-nat-type">EOS_P2P_QueryNATType</see>.
+        /// </summary>
         public static Request<QueryNatTypeResult> QueryNatType(QueryNATTypeOptions? options = null) => new Request<QueryNatTypeResult>(Native.CallStatic("P2P", "P2PInterface", "query_nat_type", (options ?? new QueryNATTypeOptions()).Native), d => new QueryNatTypeResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-remove-notify-incoming-packet-queue-full">EOS_P2P_RemoveNotifyIncomingPacketQueueFull</see>.
+        /// </summary>
         public static void RemoveNotifyIncomingPacketQueueFull(long notificationId) => Native.CallStatic("P2P", "P2PInterface", "remove_notify_incoming_packet_queue_full", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-set-packet-queue-size">EOS_P2P_SetPacketQueueSize</see>.
+        /// </summary>
         public static Result SetPacketQueueSize(SetPacketQueueSizeOptions options) => (Result)Native.CallStatic("P2P", "P2PInterface", "set_packet_queue_size", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-set-port-range">EOS_P2P_SetPortRange</see>.
+        /// </summary>
         public static Result SetPortRange(SetPortRangeOptions options) => (Result)Native.CallStatic("P2P", "P2PInterface", "set_port_range", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-set-relay-control">EOS_P2P_SetRelayControl</see>.
+        /// </summary>
         public static Result SetRelayControl(SetRelayControlOptions options) => (Result)Native.CallStatic("P2P", "P2PInterface", "set_relay_control", options.Native).AsInt64();
     }
 }

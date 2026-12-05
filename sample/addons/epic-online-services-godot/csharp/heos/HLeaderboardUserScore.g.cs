@@ -9,16 +9,37 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A player's score on a leaderboard, returned by <c>HLeaderboards</c>. Unlike <see cref="HLeaderboardRecord"/> it has no rank
+/// </summary>
 public sealed partial class HLeaderboardUserScore : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hleaderboard_user_score.gd";
     public HLeaderboardUserScore() : base(Heos.New(ScriptPath)) { }
     public HLeaderboardUserScore(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Id of the leaderboard the score is for
+    /// </summary>
     public string LeaderboardId { get => Native.Get("leaderboard_id").AsString(); set => Native.Set("leaderboard_id", value); }
+
+    /// <summary>
+    /// Name of the stat the leaderboard ranks by
+    /// </summary>
     public string StatName { get => Native.Get("stat_name").AsString(); set => Native.Set("stat_name", value); }
+
+    /// <summary>
+    /// Product user id of the player
+    /// </summary>
     public string ProductUserId { get => Native.Get("product_user_id").AsString(); set => Native.Set("product_user_id", value); }
+
+    /// <summary>
+    /// The player's score, aggregated the way the leaderboard aggregates its stat
+    /// </summary>
     public long Score { get => Native.Get("score").AsInt64(); set => Native.Set("score", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HLeaderboardUserScore"/> from a leaderboard user score <c>Dictionary</c> of the low-level API
+    /// </summary>
     public static HLeaderboardUserScore? FromUserScore(string leaderboardId, string statName, GDictionary userScore) => Heos.Object(Heos.Script(ScriptPath).Call("from_user_score", leaderboardId, statName, userScore), o => new HLeaderboardUserScore(o));
 }

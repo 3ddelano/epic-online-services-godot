@@ -19,6 +19,9 @@ public static partial class Leaderboards
 
     public const long LEADERBOARD_TIME_UNDEFINED = -1;
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-definition">EOS_Leaderboards_Definition</see>.
+    /// </summary>
     public sealed class Definition : Data
     {
         public Definition(GDictionary raw) : base(raw) { }
@@ -29,6 +32,9 @@ public static partial class Leaderboards
         public long EndTime => GetLong("end_time");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-leaderboard-record">EOS_Leaderboards_LeaderboardRecord</see>.
+    /// </summary>
     public sealed class LeaderboardRecord : Data
     {
         public LeaderboardRecord(GDictionary raw) : base(raw) { }
@@ -38,6 +44,9 @@ public static partial class Leaderboards
         public string UserDisplayName => GetString("user_display_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-leaderboard-user-score">EOS_Leaderboards_LeaderboardUserScore</see>.
+    /// </summary>
     public sealed class LeaderboardUserScore : Data
     {
         public LeaderboardUserScore(GDictionary raw) : base(raw) { }
@@ -45,18 +54,27 @@ public static partial class Leaderboards
         public int Score => GetInt("score");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-index-options">EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllLeaderboardDefinitionsOptions : Options
     {
         public CopyAllLeaderboardDefinitionsOptions() : base("Leaderboards", "CopyAllLeaderboardDefinitionsOptions") { }
         internal CopyAllLeaderboardDefinitionsOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-index-options">EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllLeaderboardRecordsOptions : Options
     {
         public CopyAllLeaderboardRecordsOptions() : base("Leaderboards", "CopyAllLeaderboardRecordsOptions") { }
         internal CopyAllLeaderboardRecordsOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-index-options">EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllLeaderboardUserScoresOptions : Options
     {
         public CopyAllLeaderboardUserScoresOptions() : base("Leaderboards", "CopyAllLeaderboardUserScoresOptions") { }
@@ -64,6 +82,9 @@ public static partial class Leaderboards
         public string StatName { get => GetString("stat_name"); set => Set("stat_name", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-index-options">EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyLeaderboardDefinitionByIndexOptions : Options
     {
         public CopyLeaderboardDefinitionByIndexOptions() : base("Leaderboards", "CopyLeaderboardDefinitionByIndexOptions") { }
@@ -77,6 +98,9 @@ public static partial class Leaderboards
         public Definition? LeaderboardDefinition => GetStruct("leaderboard_definition", d => new Definition(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-leaderboard-id-options">EOS_Leaderboards_CopyLeaderboardDefinitionByLeaderboardIdOptions</see>.
+    /// </summary>
     public sealed class CopyLeaderboardDefinitionByLeaderboardIdOptions : Options
     {
         public CopyLeaderboardDefinitionByLeaderboardIdOptions() : base("Leaderboards", "CopyLeaderboardDefinitionByLeaderboardIdOptions") { }
@@ -90,6 +114,9 @@ public static partial class Leaderboards
         public Definition? LeaderboardDefinition => GetStruct("leaderboard_definition", d => new Definition(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-index-options">EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyLeaderboardRecordByIndexOptions : Options
     {
         public CopyLeaderboardRecordByIndexOptions() : base("Leaderboards", "CopyLeaderboardRecordByIndexOptions") { }
@@ -103,10 +130,16 @@ public static partial class Leaderboards
         public LeaderboardRecord? LeaderboardRecord => GetStruct("leaderboard_record", d => new LeaderboardRecord(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-user-id-options">EOS_Leaderboards_CopyLeaderboardRecordByUserIdOptions</see>.
+    /// </summary>
     public sealed class CopyLeaderboardRecordByUserIdOptions : Options
     {
         public CopyLeaderboardRecordByUserIdOptions() : base("Leaderboards", "CopyLeaderboardRecordByUserIdOptions") { }
         internal CopyLeaderboardRecordByUserIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string UserId { get => GetString("user_id"); set => Set("user_id", value); }
     }
 
@@ -116,6 +149,9 @@ public static partial class Leaderboards
         public LeaderboardRecord? LeaderboardRecord => GetStruct("leaderboard_record", d => new LeaderboardRecord(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-index-options">EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyLeaderboardUserScoreByIndexOptions : Options
     {
         public CopyLeaderboardUserScoreByIndexOptions() : base("Leaderboards", "CopyLeaderboardUserScoreByIndexOptions") { }
@@ -130,10 +166,16 @@ public static partial class Leaderboards
         public LeaderboardUserScore? LeaderboardUserScore => GetStruct("leaderboard_user_score", d => new LeaderboardUserScore(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-user-id-options">EOS_Leaderboards_CopyLeaderboardUserScoreByUserIdOptions</see>.
+    /// </summary>
     public sealed class CopyLeaderboardUserScoreByUserIdOptions : Options
     {
         public CopyLeaderboardUserScoreByUserIdOptions() : base("Leaderboards", "CopyLeaderboardUserScoreByUserIdOptions") { }
         internal CopyLeaderboardUserScoreByUserIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string UserId { get => GetString("user_id"); set => Set("user_id", value); }
         public string StatName { get => GetString("stat_name"); set => Set("stat_name", value); }
     }
@@ -144,18 +186,27 @@ public static partial class Leaderboards
         public LeaderboardUserScore? LeaderboardUserScore => GetStruct("leaderboard_user_score", d => new LeaderboardUserScore(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-get-leaderboard-definition-count-options">EOS_Leaderboards_GetLeaderboardDefinitionCountOptions</see>.
+    /// </summary>
     public sealed class GetLeaderboardDefinitionCountOptions : Options
     {
         public GetLeaderboardDefinitionCountOptions() : base("Leaderboards", "GetLeaderboardDefinitionCountOptions") { }
         internal GetLeaderboardDefinitionCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-get-leaderboard-record-count-options">EOS_Leaderboards_GetLeaderboardRecordCountOptions</see>.
+    /// </summary>
     public sealed class GetLeaderboardRecordCountOptions : Options
     {
         public GetLeaderboardRecordCountOptions() : base("Leaderboards", "GetLeaderboardRecordCountOptions") { }
         internal GetLeaderboardRecordCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-get-leaderboard-user-score-count-options">EOS_Leaderboards_GetLeaderboardUserScoreCountOptions</see>.
+    /// </summary>
     public sealed class GetLeaderboardUserScoreCountOptions : Options
     {
         public GetLeaderboardUserScoreCountOptions() : base("Leaderboards", "GetLeaderboardUserScoreCountOptions") { }
@@ -163,10 +214,16 @@ public static partial class Leaderboards
         public string StatName { get => GetString("stat_name"); set => Set("stat_name", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-definitions-options">EOS_Leaderboards_QueryLeaderboardDefinitionsOptions</see>.
+    /// </summary>
     public sealed class QueryLeaderboardDefinitionsOptions : Options
     {
         public QueryLeaderboardDefinitionsOptions() : base("Leaderboards", "QueryLeaderboardDefinitionsOptions") { }
         internal QueryLeaderboardDefinitionsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long StartTime { get => GetLong("start_time"); set => Set("start_time", value); }
         public long EndTime { get => GetLong("end_time"); set => Set("end_time", value); }
@@ -177,10 +234,16 @@ public static partial class Leaderboards
         public QueryLeaderboardDefinitionsResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-ranks-options">EOS_Leaderboards_QueryLeaderboardRanksOptions</see>.
+    /// </summary>
     public sealed class QueryLeaderboardRanksOptions : Options
     {
         public QueryLeaderboardRanksOptions() : base("Leaderboards", "QueryLeaderboardRanksOptions") { }
         internal QueryLeaderboardRanksOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LeaderboardId { get => GetString("leaderboard_id"); set => Set("leaderboard_id", value); }
     }
@@ -191,10 +254,16 @@ public static partial class Leaderboards
         public string LeaderboardId => GetString("leaderboard_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-user-scores-options">EOS_Leaderboards_QueryLeaderboardUserScoresOptions</see>.
+    /// </summary>
     public sealed class QueryLeaderboardUserScoresOptions : Options
     {
         public QueryLeaderboardUserScoresOptions() : base("Leaderboards", "QueryLeaderboardUserScoresOptions") { }
         internal QueryLeaderboardUserScoresOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long StartTime { get => GetLong("start_time"); set => Set("start_time", value); }
         public long EndTime { get => GetLong("end_time"); set => Set("end_time", value); }
@@ -209,20 +278,65 @@ public static partial class Leaderboards
 
     public static partial class LeaderboardsInterface
     {
+        /// <summary>
+        /// Calls <see cref="GetLeaderboardDefinitionCount"/>, then <see cref="CopyLeaderboardDefinitionByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index">EOS_Leaderboards_CopyLeaderboardDefinitionByIndex</see>.
+        /// </summary>
         public static Definition[] CopyAllLeaderboardDefinitions(CopyAllLeaderboardDefinitionsOptions? options = null) => Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_all_leaderboard_definitions", (options ?? new CopyAllLeaderboardDefinitionsOptions()).Native).AsGodotArray().Select(v => new Definition(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetLeaderboardRecordCount"/>, then <see cref="CopyLeaderboardRecordByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index">EOS_Leaderboards_CopyLeaderboardRecordByIndex</see>.
+        /// </summary>
         public static LeaderboardRecord[] CopyAllLeaderboardRecords(CopyAllLeaderboardRecordsOptions? options = null) => Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_all_leaderboard_records", (options ?? new CopyAllLeaderboardRecordsOptions()).Native).AsGodotArray().Select(v => new LeaderboardRecord(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetLeaderboardUserScoreCount"/>, then <see cref="CopyLeaderboardUserScoreByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-index">EOS_Leaderboards_CopyLeaderboardUserScoreByIndex</see>.
+        /// </summary>
         public static LeaderboardUserScore[] CopyAllLeaderboardUserScores(CopyAllLeaderboardUserScoresOptions options) => Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_all_leaderboard_user_scores", options.Native).AsGodotArray().Select(v => new LeaderboardUserScore(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index">EOS_Leaderboards_CopyLeaderboardDefinitionByIndex</see>.
+        /// </summary>
         public static CopyLeaderboardDefinitionByIndexResult CopyLeaderboardDefinitionByIndex(CopyLeaderboardDefinitionByIndexOptions options) => new CopyLeaderboardDefinitionByIndexResult(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_leaderboard_definition_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-leaderboard-id">EOS_Leaderboards_CopyLeaderboardDefinitionByLeaderboardId</see>.
+        /// </summary>
         public static CopyLeaderboardDefinitionByLeaderboardIdResult CopyLeaderboardDefinitionByLeaderboardId(CopyLeaderboardDefinitionByLeaderboardIdOptions options) => new CopyLeaderboardDefinitionByLeaderboardIdResult(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_leaderboard_definition_by_leaderboard_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index">EOS_Leaderboards_CopyLeaderboardRecordByIndex</see>.
+        /// </summary>
         public static CopyLeaderboardRecordByIndexResult CopyLeaderboardRecordByIndex(CopyLeaderboardRecordByIndexOptions options) => new CopyLeaderboardRecordByIndexResult(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_leaderboard_record_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-user-id">EOS_Leaderboards_CopyLeaderboardRecordByUserId</see>.
+        /// </summary>
         public static CopyLeaderboardRecordByUserIdResult CopyLeaderboardRecordByUserId(CopyLeaderboardRecordByUserIdOptions options) => new CopyLeaderboardRecordByUserIdResult(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_leaderboard_record_by_user_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-index">EOS_Leaderboards_CopyLeaderboardUserScoreByIndex</see>.
+        /// </summary>
         public static CopyLeaderboardUserScoreByIndexResult CopyLeaderboardUserScoreByIndex(CopyLeaderboardUserScoreByIndexOptions options) => new CopyLeaderboardUserScoreByIndexResult(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_leaderboard_user_score_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-user-id">EOS_Leaderboards_CopyLeaderboardUserScoreByUserId</see>.
+        /// </summary>
         public static CopyLeaderboardUserScoreByUserIdResult CopyLeaderboardUserScoreByUserId(CopyLeaderboardUserScoreByUserIdOptions options) => new CopyLeaderboardUserScoreByUserIdResult(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "copy_leaderboard_user_score_by_user_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-get-leaderboard-definition-count">EOS_Leaderboards_GetLeaderboardDefinitionCount</see>.
+        /// </summary>
         public static long GetLeaderboardDefinitionCount(GetLeaderboardDefinitionCountOptions? options = null) => Native.CallStatic("Leaderboards", "LeaderboardsInterface", "get_leaderboard_definition_count", (options ?? new GetLeaderboardDefinitionCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-get-leaderboard-record-count">EOS_Leaderboards_GetLeaderboardRecordCount</see>.
+        /// </summary>
         public static long GetLeaderboardRecordCount(GetLeaderboardRecordCountOptions? options = null) => Native.CallStatic("Leaderboards", "LeaderboardsInterface", "get_leaderboard_record_count", (options ?? new GetLeaderboardRecordCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-get-leaderboard-user-score-count">EOS_Leaderboards_GetLeaderboardUserScoreCount</see>.
+        /// </summary>
         public static long GetLeaderboardUserScoreCount(GetLeaderboardUserScoreCountOptions options) => Native.CallStatic("Leaderboards", "LeaderboardsInterface", "get_leaderboard_user_score_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-definitions">EOS_Leaderboards_QueryLeaderboardDefinitions</see>.
+        /// </summary>
         public static Request<QueryLeaderboardDefinitionsResult> QueryLeaderboardDefinitions(QueryLeaderboardDefinitionsOptions options) => new Request<QueryLeaderboardDefinitionsResult>(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "query_leaderboard_definitions", options.Native), d => new QueryLeaderboardDefinitionsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-ranks">EOS_Leaderboards_QueryLeaderboardRanks</see>.
+        /// </summary>
         public static Request<QueryLeaderboardRanksResult> QueryLeaderboardRanks(QueryLeaderboardRanksOptions options) => new Request<QueryLeaderboardRanksResult>(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "query_leaderboard_ranks", options.Native), d => new QueryLeaderboardRanksResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-user-scores">EOS_Leaderboards_QueryLeaderboardUserScores</see>.
+        /// </summary>
         public static Request<QueryLeaderboardUserScoresResult> QueryLeaderboardUserScores(QueryLeaderboardUserScoresOptions options) => new Request<QueryLeaderboardUserScoresResult>(Native.CallStatic("Leaderboards", "LeaderboardsInterface", "query_leaderboard_user_scores", options.Native), d => new QueryLeaderboardUserScoresResult(d));
     }
 }

@@ -30,10 +30,16 @@ public static partial class RTC
         public string RoomName => GetString("room_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-disconnected-options">EOS_RTC_AddNotifyDisconnectedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyDisconnectedOptions : Options
     {
         public AddNotifyDisconnectedOptions() : base("RTC", "AddNotifyDisconnectedOptions") { }
         internal AddNotifyDisconnectedOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
@@ -49,10 +55,16 @@ public static partial class RTC
         public GDictionary[] ParticipantMetadata => GetDictionaries("participant_metadata");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-participant-status-changed-options">EOS_RTC_AddNotifyParticipantStatusChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyParticipantStatusChangedOptions : Options
     {
         public AddNotifyParticipantStatusChangedOptions() : base("RTC", "AddNotifyParticipantStatusChangedOptions") { }
         internal AddNotifyParticipantStatusChangedOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
@@ -64,10 +76,16 @@ public static partial class RTC
         public string RoomName => GetString("room_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-before-join-options">EOS_RTC_AddNotifyRoomBeforeJoinOptions</see>.
+    /// </summary>
     public sealed class AddNotifyRoomBeforeJoinOptions : Options
     {
         public AddNotifyRoomBeforeJoinOptions() : base("RTC", "AddNotifyRoomBeforeJoinOptions") { }
         internal AddNotifyRoomBeforeJoinOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -79,18 +97,30 @@ public static partial class RTC
         public string Statistic => GetString("statistic");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-statistics-updated-options">EOS_RTC_AddNotifyRoomStatisticsUpdatedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyRoomStatisticsUpdatedOptions : Options
     {
         public AddNotifyRoomStatisticsUpdatedOptions() : base("RTC", "AddNotifyRoomStatisticsUpdatedOptions") { }
         internal AddNotifyRoomStatisticsUpdatedOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-block-participant-options">EOS_RTC_BlockParticipantOptions</see>.
+    /// </summary>
     public sealed class BlockParticipantOptions : Options
     {
         public BlockParticipantOptions() : base("RTC", "BlockParticipantOptions") { }
         internal BlockParticipantOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public string ParticipantId { get => GetString("participant_id"); set => Set("participant_id", value); }
@@ -106,15 +136,24 @@ public static partial class RTC
         public bool Blocked => GetBool("blocked");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-join-room-options">EOS_RTC_JoinRoomOptions</see>.
+    /// </summary>
     public sealed class JoinRoomOptions : Options
     {
         public JoinRoomOptions() : base("RTC", "JoinRoomOptions") { }
         internal JoinRoomOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public string ClientBaseUrl { get => GetString("client_base_url"); set => Set("client_base_url", value); }
         public string ParticipantToken { get => GetString("participant_token"); set => Set("participant_token", value); }
         public string ParticipantId { get => GetString("participant_id"); set => Set("participant_id", value); }
+        /// <summary>
+        /// Bitwise OR of <see cref="RTC.JoinRoomFlags"/>
+        /// </summary>
         public long Flags { get => GetLong("flags"); set => Set("flags", value); }
         public bool ManualAudioInputEnabled { get => GetBool("manual_audio_input_enabled"); set => Set("manual_audio_input_enabled", value); }
         public bool ManualAudioOutputEnabled { get => GetBool("manual_audio_output_enabled"); set => Set("manual_audio_output_enabled", value); }
@@ -128,10 +167,16 @@ public static partial class RTC
         public GDictionary[] RoomOptions => GetDictionaries("room_options");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-leave-room-options">EOS_RTC_LeaveRoomOptions</see>.
+    /// </summary>
     public sealed class LeaveRoomOptions : Options
     {
         public LeaveRoomOptions() : base("RTC", "LeaveRoomOptions") { }
         internal LeaveRoomOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
@@ -143,16 +188,25 @@ public static partial class RTC
         public string RoomName => GetString("room_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-set-room-setting-options">EOS_RTC_SetRoomSettingOptions</see>.
+    /// </summary>
     public sealed class SetRoomSettingOptions : Options
     {
         public SetRoomSettingOptions() : base("RTC", "SetRoomSettingOptions") { }
         internal SetRoomSettingOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public string SettingName { get => GetString("setting_name"); set => Set("setting_name", value); }
         public string SettingValue { get => GetString("setting_value"); set => Set("setting_value", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-set-setting-options">EOS_RTC_SetSettingOptions</see>.
+    /// </summary>
     public sealed class SetSettingOptions : Options
     {
         public SetSettingOptions() : base("RTC", "SetSettingOptions") { }
@@ -163,22 +217,77 @@ public static partial class RTC
 
     public static partial class RTCInterface
     {
+        /// <summary>
+        /// Raised for each <c>rtc_interface_disconnected</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected">EOS_RTC_AddNotifyDisconnected</see>.
+        /// </summary>
         public static event Action<DisconnectedInfo> Disconnected { add => Signals.Add("rtc_interface_disconnected", value, d => new DisconnectedInfo(d)); remove => Signals.Remove("rtc_interface_disconnected", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected">EOS_RTC_AddNotifyDisconnected</see>.
+        /// <para>Raises <see cref="Disconnected"/> on each event until the returned id is passed to <see cref="RemoveNotifyDisconnected"/>.</para>
+        /// </summary>
         public static long AddNotifyDisconnected(AddNotifyDisconnectedOptions options) => Native.CallStatic("RTC", "RTCInterface", "add_notify_disconnected", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_interface_participant_status_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed">EOS_RTC_AddNotifyParticipantStatusChanged</see>.
+        /// </summary>
         public static event Action<ParticipantStatusChangedInfo> ParticipantStatusChanged { add => Signals.Add("rtc_interface_participant_status_changed", value, d => new ParticipantStatusChangedInfo(d)); remove => Signals.Remove("rtc_interface_participant_status_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed">EOS_RTC_AddNotifyParticipantStatusChanged</see>.
+        /// <para>Raises <see cref="ParticipantStatusChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyParticipantStatusChanged"/>.</para>
+        /// </summary>
         public static long AddNotifyParticipantStatusChanged(AddNotifyParticipantStatusChangedOptions options) => Native.CallStatic("RTC", "RTCInterface", "add_notify_participant_status_changed", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_interface_room_before_join</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join">EOS_RTC_AddNotifyRoomBeforeJoin</see>.
+        /// </summary>
         public static event Action<RoomBeforeJoinInfo> RoomBeforeJoin { add => Signals.Add("rtc_interface_room_before_join", value, d => new RoomBeforeJoinInfo(d)); remove => Signals.Remove("rtc_interface_room_before_join", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join">EOS_RTC_AddNotifyRoomBeforeJoin</see>.
+        /// <para>Raises <see cref="RoomBeforeJoin"/> on each event until the returned id is passed to <see cref="RemoveNotifyRoomBeforeJoin"/>.</para>
+        /// </summary>
         public static long AddNotifyRoomBeforeJoin(AddNotifyRoomBeforeJoinOptions options) => Native.CallStatic("RTC", "RTCInterface", "add_notify_room_before_join", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_interface_room_statistics_updated</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated">EOS_RTC_AddNotifyRoomStatisticsUpdated</see>.
+        /// </summary>
         public static event Action<RoomStatisticsUpdatedInfo> RoomStatisticsUpdated { add => Signals.Add("rtc_interface_room_statistics_updated", value, d => new RoomStatisticsUpdatedInfo(d)); remove => Signals.Remove("rtc_interface_room_statistics_updated", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated">EOS_RTC_AddNotifyRoomStatisticsUpdated</see>.
+        /// <para>Raises <see cref="RoomStatisticsUpdated"/> on each event until the returned id is passed to <see cref="RemoveNotifyRoomStatisticsUpdated"/>.</para>
+        /// </summary>
         public static long AddNotifyRoomStatisticsUpdated(AddNotifyRoomStatisticsUpdatedOptions options) => Native.CallStatic("RTC", "RTCInterface", "add_notify_room_statistics_updated", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-block-participant">EOS_RTC_BlockParticipant</see>.
+        /// </summary>
         public static Request<BlockParticipantResult> BlockParticipant(BlockParticipantOptions options) => new Request<BlockParticipantResult>(Native.CallStatic("RTC", "RTCInterface", "block_participant", options.Native), d => new BlockParticipantResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-join-room">EOS_RTC_JoinRoom</see>.
+        /// </summary>
         public static Request<JoinRoomResult> JoinRoom(JoinRoomOptions options) => new Request<JoinRoomResult>(Native.CallStatic("RTC", "RTCInterface", "join_room", options.Native), d => new JoinRoomResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-leave-room">EOS_RTC_LeaveRoom</see>.
+        /// </summary>
         public static Request<LeaveRoomResult> LeaveRoom(LeaveRoomOptions options) => new Request<LeaveRoomResult>(Native.CallStatic("RTC", "RTCInterface", "leave_room", options.Native), d => new LeaveRoomResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-disconnected">EOS_RTC_RemoveNotifyDisconnected</see>.
+        /// </summary>
         public static void RemoveNotifyDisconnected(long notificationId) => Native.CallStatic("RTC", "RTCInterface", "remove_notify_disconnected", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-participant-status-changed">EOS_RTC_RemoveNotifyParticipantStatusChanged</see>.
+        /// </summary>
         public static void RemoveNotifyParticipantStatusChanged(long notificationId) => Native.CallStatic("RTC", "RTCInterface", "remove_notify_participant_status_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-room-before-join">EOS_RTC_RemoveNotifyRoomBeforeJoin</see>.
+        /// </summary>
         public static void RemoveNotifyRoomBeforeJoin(long notificationId) => Native.CallStatic("RTC", "RTCInterface", "remove_notify_room_before_join", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-remove-notify-room-statistics-updated">EOS_RTC_RemoveNotifyRoomStatisticsUpdated</see>.
+        /// </summary>
         public static void RemoveNotifyRoomStatisticsUpdated(long notificationId) => Native.CallStatic("RTC", "RTCInterface", "remove_notify_room_statistics_updated", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-set-room-setting">EOS_RTC_SetRoomSetting</see>.
+        /// </summary>
         public static Result SetRoomSetting(SetRoomSettingOptions options) => (Result)Native.CallStatic("RTC", "RTCInterface", "set_room_setting", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-set-setting">EOS_RTC_SetSetting</see>.
+        /// </summary>
         public static Result SetSetting(SetSettingOptions options) => (Result)Native.CallStatic("RTC", "RTCInterface", "set_setting", options.Native).AsInt64();
     }
 }

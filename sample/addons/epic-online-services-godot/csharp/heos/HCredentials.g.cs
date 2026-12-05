@@ -9,22 +9,62 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Credentials required by Epic Online Services. Get these values from the <see href="https://dev.epicgames.com/portal/en-US/">Dev Portal</see>.<br/> <see cref="HPlatform.SetupEosAsync"/> reads them from the <c>eosg/credentials/*</c> Project Settings when no <see cref="HCredentials"/> is passed. See <see cref="FromProjectSettings"/>
+/// </summary>
 public sealed partial class HCredentials : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hcredentials.gd";
     public HCredentials() : base(Heos.New(ScriptPath)) { }
     public HCredentials(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// The Project Settings section the plugin adds the credentials to, one setting per member, like <c>eosg/credentials/product_id</c>
+    /// </summary>
     public const string ProjectSettingsPrefix = "eosg/credentials/";
 
+    /// <summary>
+    /// Game name (max 64 characters)<br/>Eg. "My Awesome Game"
+    /// </summary>
     public string ProductName { get => Native.Get("product_name").AsString(); set => Native.Set("product_name", value); }
+
+    /// <summary>
+    /// Game version<br/>Eg. "1.0"
+    /// </summary>
     public string ProductVersion { get => Native.Get("product_version").AsString(); set => Native.Set("product_version", value); }
+
+    /// <summary>
+    /// Product ID of the game, provided by Epic Games
+    /// </summary>
     public string ProductId { get => Native.Get("product_id").AsString(); set => Native.Set("product_id", value); }
+
+    /// <summary>
+    /// Sandbox ID of the game, provided by Epic Games
+    /// </summary>
     public string SandboxId { get => Native.Get("sandbox_id").AsString(); set => Native.Set("sandbox_id", value); }
+
+    /// <summary>
+    /// Deployment ID of the game, provided by Epic Games
+    /// </summary>
     public string DeploymentId { get => Native.Get("deployment_id").AsString(); set => Native.Set("deployment_id", value); }
+
+    /// <summary>
+    /// Client ID to use for the game, provided by Epic Games
+    /// </summary>
     public string ClientId { get => Native.Get("client_id").AsString(); set => Native.Set("client_id", value); }
+
+    /// <summary>
+    /// Client Secret to use for the game, provided by Epic Games
+    /// </summary>
     public string ClientSecret { get => Native.Get("client_secret").AsString(); set => Native.Set("client_secret", value); }
+
+    /// <summary>
+    /// 256-bit encryption key in hexadecimal format (64 hex characters). EOS encrypts cloud saves with it, so keep it the same for every release. Optional, but without it the SDK provides no Player Data Storage or Title Storage, and every <see cref="HStorage"/> call fails with <c>EOS.Result.NotConfigured</c>
+    /// </summary>
     public string EncryptionKey { get => Native.Get("encryption_key").AsString(); set => Native.Set("encryption_key", value); }
 
+    /// <summary>
+    /// Returns the credentials stored in the <c>eosg/credentials/*</c> Project Settings.<br/> An empty product name uses <c>application/config/name</c>, and an empty product version uses <c>application/config/version</c>, or <c>"1.0"</c> when that is empty too.<br/> Project Settings are exported with the game, so the client secret and encryption key end up in the exported game, as they do when set in a script.
+    /// </summary>
     public static HCredentials? FromProjectSettings() => Heos.Object(Heos.Script(ScriptPath).Call("from_project_settings"), o => new HCredentials(o));
 }

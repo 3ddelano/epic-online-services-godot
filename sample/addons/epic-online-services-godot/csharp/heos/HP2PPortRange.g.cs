@@ -9,12 +9,22 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// The P2P port range, returned by <c>HP2P.get_port_range</c>
+/// </summary>
 public sealed partial class HP2PPortRange : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hp2p_port_range.gd";
     public HP2PPortRange() : base(Heos.New(ScriptPath)) { }
     public HP2PPortRange(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// The port P2P tries first
+    /// </summary>
     public long Port { get => Native.Get("port").AsInt64(); set => Native.Set("port", value); }
+
+    /// <summary>
+    /// How many ports above <see cref="Port"/> P2P tries when <see cref="Port"/> is unavailable
+    /// </summary>
     public long MaxAdditionalPortsToTry { get => Native.Get("max_additional_ports_to_try").AsInt64(); set => Native.Set("max_additional_ports_to_try", value); }
 }

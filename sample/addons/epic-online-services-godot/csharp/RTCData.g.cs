@@ -26,10 +26,16 @@ public static partial class RTCData
         public string ParticipantId => GetString("participant_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-add-notify-data-received-options">EOS_RTCData_AddNotifyDataReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyDataReceivedOptions : Options
     {
         public AddNotifyDataReceivedOptions() : base("RTCData", "AddNotifyDataReceivedOptions") { }
         internal AddNotifyDataReceivedOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
@@ -43,27 +49,45 @@ public static partial class RTCData
         public RTCData.RTCDataStatus DataStatus => GetEnum<RTCData.RTCDataStatus>("data_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-add-notify-participant-updated-options">EOS_RTCData_AddNotifyParticipantUpdatedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyParticipantUpdatedOptions : Options
     {
         public AddNotifyParticipantUpdatedOptions() : base("RTCData", "AddNotifyParticipantUpdatedOptions") { }
         internal AddNotifyParticipantUpdatedOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-send-data-options">EOS_RTCData_SendDataOptions</see>.
+    /// </summary>
     public sealed class SendDataOptions : Options
     {
         public SendDataOptions() : base("RTCData", "SendDataOptions") { }
         internal SendDataOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-receiving-options">EOS_RTCData_UpdateReceivingOptions</see>.
+    /// </summary>
     public sealed class UpdateReceivingOptions : Options
     {
         public UpdateReceivingOptions() : base("RTCData", "UpdateReceivingOptions") { }
         internal UpdateReceivingOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public string ParticipantId { get => GetString("participant_id"); set => Set("participant_id", value); }
@@ -79,10 +103,16 @@ public static partial class RTCData
         public bool DataEnabled => GetBool("data_enabled");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-sending-options">EOS_RTCData_UpdateSendingOptions</see>.
+    /// </summary>
     public sealed class UpdateSendingOptions : Options
     {
         public UpdateSendingOptions() : base("RTCData", "UpdateSendingOptions") { }
         internal UpdateSendingOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomName { get => GetString("room_name"); set => Set("room_name", value); }
         public bool DataEnabled { get => GetBool("data_enabled"); set => Set("data_enabled", value); }
@@ -98,14 +128,43 @@ public static partial class RTCData
 
     public static partial class RTCDataInterface
     {
+        /// <summary>
+        /// Raised for each <c>rtc_data_interface_data_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received">EOS_RTCData_AddNotifyDataReceived</see>.
+        /// </summary>
         public static event Action<DataReceivedInfo> DataReceived { add => Signals.Add("rtc_data_interface_data_received", value, d => new DataReceivedInfo(d)); remove => Signals.Remove("rtc_data_interface_data_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received">EOS_RTCData_AddNotifyDataReceived</see>.
+        /// <para>Raises <see cref="DataReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyDataReceived"/>.</para>
+        /// </summary>
         public static long AddNotifyDataReceived(AddNotifyDataReceivedOptions options) => Native.CallStatic("RTCData", "RTCDataInterface", "add_notify_data_received", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>rtc_data_interface_participant_updated</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated">EOS_RTCData_AddNotifyParticipantUpdated</see>.
+        /// </summary>
         public static event Action<ParticipantUpdatedInfo> ParticipantUpdated { add => Signals.Add("rtc_data_interface_participant_updated", value, d => new ParticipantUpdatedInfo(d)); remove => Signals.Remove("rtc_data_interface_participant_updated", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated">EOS_RTCData_AddNotifyParticipantUpdated</see>.
+        /// <para>Raises <see cref="ParticipantUpdated"/> on each event until the returned id is passed to <see cref="RemoveNotifyParticipantUpdated"/>.</para>
+        /// </summary>
         public static long AddNotifyParticipantUpdated(AddNotifyParticipantUpdatedOptions options) => Native.CallStatic("RTCData", "RTCDataInterface", "add_notify_participant_updated", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-remove-notify-data-received">EOS_RTCData_RemoveNotifyDataReceived</see>.
+        /// </summary>
         public static void RemoveNotifyDataReceived(long notificationId) => Native.CallStatic("RTCData", "RTCDataInterface", "remove_notify_data_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-remove-notify-participant-updated">EOS_RTCData_RemoveNotifyParticipantUpdated</see>.
+        /// </summary>
         public static void RemoveNotifyParticipantUpdated(long notificationId) => Native.CallStatic("RTCData", "RTCDataInterface", "remove_notify_participant_updated", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-send-data">EOS_RTCData_SendData</see>.
+        /// </summary>
         public static Result SendData(SendDataOptions options) => (Result)Native.CallStatic("RTCData", "RTCDataInterface", "send_data", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-receiving">EOS_RTCData_UpdateReceiving</see>.
+        /// </summary>
         public static Request<UpdateReceivingResult> UpdateReceiving(UpdateReceivingOptions options) => new Request<UpdateReceivingResult>(Native.CallStatic("RTCData", "RTCDataInterface", "update_receiving", options.Native), d => new UpdateReceivingResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-sending">EOS_RTCData_UpdateSending</see>.
+        /// </summary>
         public static Request<UpdateSendingResult> UpdateSending(UpdateSendingOptions options) => new Request<UpdateSendingResult>(Native.CallStatic("RTCData", "RTCDataInterface", "update_sending", options.Native), d => new UpdateSendingResult(d));
     }
 }

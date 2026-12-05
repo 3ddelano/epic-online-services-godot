@@ -11,6 +11,9 @@ public static partial class Achievements
 {
     public const long UNLOCK_TIME_UNDEFINED = -1;
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-definition-v-2">EOS_Achievements_DefinitionV2</see>.
+    /// </summary>
     public sealed class DefinitionV2 : Data
     {
         public DefinitionV2(GDictionary raw) : base(raw) { }
@@ -26,6 +29,9 @@ public static partial class Achievements
         public GDictionary[] StatThresholds => GetDictionaries("stat_thresholds");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-player-achievement">EOS_Achievements_PlayerAchievement</see>.
+    /// </summary>
     public sealed class PlayerAchievement : Data
     {
         public PlayerAchievement(GDictionary raw) : base(raw) { }
@@ -47,12 +53,18 @@ public static partial class Achievements
         public long UnlockTime => GetLong("unlock_time");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-add-notify-achievements-unlocked-v-2-options">EOS_Achievements_AddNotifyAchievementsUnlockedV2Options</see>.
+    /// </summary>
     public sealed class AddNotifyAchievementsUnlockedV2Options : Options
     {
         public AddNotifyAchievementsUnlockedV2Options() : base("Achievements", "AddNotifyAchievementsUnlockedV2Options") { }
         internal AddNotifyAchievementsUnlockedV2Options(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-achievement-id-options">EOS_Achievements_CopyAchievementDefinitionV2ByAchievementIdOptions</see>.
+    /// </summary>
     public sealed class CopyAchievementDefinitionV2ByAchievementIdOptions : Options
     {
         public CopyAchievementDefinitionV2ByAchievementIdOptions() : base("Achievements", "CopyAchievementDefinitionV2ByAchievementIdOptions") { }
@@ -66,6 +78,9 @@ public static partial class Achievements
         public DefinitionV2? Definition => GetStruct("definition", d => new DefinitionV2(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-index-options">EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAchievementDefinitionV2ByIndexOptions : Options
     {
         public CopyAchievementDefinitionV2ByIndexOptions() : base("Achievements", "CopyAchievementDefinitionV2ByIndexOptions") { }
@@ -79,25 +94,46 @@ public static partial class Achievements
         public DefinitionV2? Definition => GetStruct("definition", d => new DefinitionV2(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-index-options">EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllAchievementDefinitionsV2Options : Options
     {
         public CopyAllAchievementDefinitionsV2Options() : base("Achievements", "CopyAllAchievementDefinitionsV2Options") { }
         internal CopyAllAchievementDefinitionsV2Options(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options">EOS_Achievements_CopyPlayerAchievementByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllPlayerAchievementsOptions : Options
     {
         public CopyAllPlayerAchievementsOptions() : base("Achievements", "CopyAllPlayerAchievementsOptions") { }
         internal CopyAllPlayerAchievementsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-achievement-id-options">EOS_Achievements_CopyPlayerAchievementByAchievementIdOptions</see>.
+    /// </summary>
     public sealed class CopyPlayerAchievementByAchievementIdOptions : Options
     {
         public CopyPlayerAchievementByAchievementIdOptions() : base("Achievements", "CopyPlayerAchievementByAchievementIdOptions") { }
         internal CopyPlayerAchievementByAchievementIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public string AchievementId { get => GetString("achievement_id"); set => Set("achievement_id", value); }
     }
@@ -108,11 +144,20 @@ public static partial class Achievements
         public PlayerAchievement? Achievement => GetStruct("achievement", d => new PlayerAchievement(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options">EOS_Achievements_CopyPlayerAchievementByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyPlayerAchievementByIndexOptions : Options
     {
         public CopyPlayerAchievementByIndexOptions() : base("Achievements", "CopyPlayerAchievementByIndexOptions") { }
         internal CopyPlayerAchievementByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public long AchievementIndex { get => GetLong("achievement_index"); set => Set("achievement_index", value); }
     }
@@ -123,23 +168,38 @@ public static partial class Achievements
         public PlayerAchievement? Achievement => GetStruct("achievement", d => new PlayerAchievement(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-get-achievement-definition-count-options">EOS_Achievements_GetAchievementDefinitionCountOptions</see>.
+    /// </summary>
     public sealed class GetAchievementDefinitionCountOptions : Options
     {
         public GetAchievementDefinitionCountOptions() : base("Achievements", "GetAchievementDefinitionCountOptions") { }
         internal GetAchievementDefinitionCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-get-player-achievement-count-options">EOS_Achievements_GetPlayerAchievementCountOptions</see>.
+    /// </summary>
     public sealed class GetPlayerAchievementCountOptions : Options
     {
         public GetPlayerAchievementCountOptions() : base("Achievements", "GetPlayerAchievementCountOptions") { }
         internal GetPlayerAchievementCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string UserId { get => GetString("user_id"); set => Set("user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-definitions-options">EOS_Achievements_QueryDefinitionsOptions</see>.
+    /// </summary>
     public sealed class QueryDefinitionsOptions : Options
     {
         public QueryDefinitionsOptions() : base("Achievements", "QueryDefinitionsOptions") { }
         internal QueryDefinitionsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -148,11 +208,20 @@ public static partial class Achievements
         public QueryDefinitionsResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-player-achievements-options">EOS_Achievements_QueryPlayerAchievementsOptions</see>.
+    /// </summary>
     public sealed class QueryPlayerAchievementsOptions : Options
     {
         public QueryPlayerAchievementsOptions() : base("Achievements", "QueryPlayerAchievementsOptions") { }
         internal QueryPlayerAchievementsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -163,10 +232,16 @@ public static partial class Achievements
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-unlock-achievements-options">EOS_Achievements_UnlockAchievementsOptions</see>.
+    /// </summary>
     public sealed class UnlockAchievementsOptions : Options
     {
         public UnlockAchievementsOptions() : base("Achievements", "UnlockAchievementsOptions") { }
         internal UnlockAchievementsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string UserId { get => GetString("user_id"); set => Set("user_id", value); }
         public string[] AchievementIds { get => GetStrings("achievement_ids"); set => Set("achievement_ids", value); }
     }
@@ -180,19 +255,64 @@ public static partial class Achievements
 
     public static partial class AchievementsInterface
     {
+        /// <summary>
+        /// Raised for each <c>achievements_interface_achievements_unlocked_v2</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2">EOS_Achievements_AddNotifyAchievementsUnlockedV2</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyAchievementsUnlockedV2"/>.</para>
+        /// </summary>
         public static event Action<AchievementsUnlockedV2Info> AchievementsUnlockedV2 { add => Signals.Add("achievements_interface_achievements_unlocked_v2", value, d => new AchievementsUnlockedV2Info(d)); remove => Signals.Remove("achievements_interface_achievements_unlocked_v2", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2">EOS_Achievements_AddNotifyAchievementsUnlockedV2</see>.
+        /// <para>Raises <see cref="AchievementsUnlockedV2"/> on each event until the returned id is passed to <see cref="RemoveNotifyAchievementsUnlocked"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"achievements_interface_achievements_unlocked_v2"</c>, to <see cref="RemoveNotifyAchievementsUnlocked"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyAchievementsUnlockedV2(AddNotifyAchievementsUnlockedV2Options? options = null) => Native.CallStatic("Achievements", "AchievementsInterface", "add_notify_achievements_unlocked_v2", (options ?? new AddNotifyAchievementsUnlockedV2Options()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-achievement-id">EOS_Achievements_CopyAchievementDefinitionV2ByAchievementId</see>.
+        /// </summary>
         public static CopyAchievementDefinitionV2ByAchievementIdResult CopyAchievementDefinitionV2ByAchievementId(CopyAchievementDefinitionV2ByAchievementIdOptions options) => new CopyAchievementDefinitionV2ByAchievementIdResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_achievement_definition_v2_by_achievement_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index">EOS_Achievements_CopyAchievementDefinitionV2ByIndex</see>.
+        /// </summary>
         public static CopyAchievementDefinitionV2ByIndexResult CopyAchievementDefinitionV2ByIndex(CopyAchievementDefinitionV2ByIndexOptions options) => new CopyAchievementDefinitionV2ByIndexResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_achievement_definition_v2_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// Calls <see cref="GetAchievementDefinitionCount"/>, then <see cref="CopyAchievementDefinitionV2ByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index">EOS_Achievements_CopyAchievementDefinitionV2ByIndex</see>.
+        /// </summary>
         public static DefinitionV2[] CopyAllAchievementDefinitionsV2(CopyAllAchievementDefinitionsV2Options? options = null) => Native.CallStatic("Achievements", "AchievementsInterface", "copy_all_achievement_definitions_v2", (options ?? new CopyAllAchievementDefinitionsV2Options()).Native).AsGodotArray().Select(v => new DefinitionV2(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetPlayerAchievementCount"/>, then <see cref="CopyPlayerAchievementByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index">EOS_Achievements_CopyPlayerAchievementByIndex</see>.
+        /// </summary>
         public static PlayerAchievement[] CopyAllPlayerAchievements(CopyAllPlayerAchievementsOptions options) => Native.CallStatic("Achievements", "AchievementsInterface", "copy_all_player_achievements", options.Native).AsGodotArray().Select(v => new PlayerAchievement(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-achievement-id">EOS_Achievements_CopyPlayerAchievementByAchievementId</see>.
+        /// </summary>
         public static CopyPlayerAchievementByAchievementIdResult CopyPlayerAchievementByAchievementId(CopyPlayerAchievementByAchievementIdOptions options) => new CopyPlayerAchievementByAchievementIdResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_player_achievement_by_achievement_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index">EOS_Achievements_CopyPlayerAchievementByIndex</see>.
+        /// </summary>
         public static CopyPlayerAchievementByIndexResult CopyPlayerAchievementByIndex(CopyPlayerAchievementByIndexOptions options) => new CopyPlayerAchievementByIndexResult(Native.CallStatic("Achievements", "AchievementsInterface", "copy_player_achievement_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-get-achievement-definition-count">EOS_Achievements_GetAchievementDefinitionCount</see>.
+        /// </summary>
         public static long GetAchievementDefinitionCount(GetAchievementDefinitionCountOptions? options = null) => Native.CallStatic("Achievements", "AchievementsInterface", "get_achievement_definition_count", (options ?? new GetAchievementDefinitionCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-get-player-achievement-count">EOS_Achievements_GetPlayerAchievementCount</see>.
+        /// </summary>
         public static long GetPlayerAchievementCount(GetPlayerAchievementCountOptions options) => Native.CallStatic("Achievements", "AchievementsInterface", "get_player_achievement_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-definitions">EOS_Achievements_QueryDefinitions</see>.
+        /// </summary>
         public static Request<QueryDefinitionsResult> QueryDefinitions(QueryDefinitionsOptions options) => new Request<QueryDefinitionsResult>(Native.CallStatic("Achievements", "AchievementsInterface", "query_definitions", options.Native), d => new QueryDefinitionsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-player-achievements">EOS_Achievements_QueryPlayerAchievements</see>.
+        /// </summary>
         public static Request<QueryPlayerAchievementsResult> QueryPlayerAchievements(QueryPlayerAchievementsOptions options) => new Request<QueryPlayerAchievementsResult>(Native.CallStatic("Achievements", "AchievementsInterface", "query_player_achievements", options.Native), d => new QueryPlayerAchievementsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-remove-notify-achievements-unlocked">EOS_Achievements_RemoveNotifyAchievementsUnlocked</see>.
+        /// </summary>
         public static void RemoveNotifyAchievementsUnlocked(long notificationId) => Native.CallStatic("Achievements", "AchievementsInterface", "remove_notify_achievements_unlocked", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-unlock-achievements">EOS_Achievements_UnlockAchievements</see>.
+        /// </summary>
         public static Request<UnlockAchievementsResult> UnlockAchievements(UnlockAchievementsOptions options) => new Request<UnlockAchievementsResult>(Native.CallStatic("Achievements", "AchievementsInterface", "unlock_achievements", options.Native), d => new UnlockAchievementsResult(d));
     }
 }

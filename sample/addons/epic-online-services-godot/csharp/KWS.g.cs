@@ -16,6 +16,9 @@ public static partial class KWS
         Pending = 2,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-permission-status">EOS_KWS_PermissionStatus</see>.
+    /// </summary>
     public sealed class PermissionStatus : Data
     {
         public PermissionStatus(GDictionary raw) : base(raw) { }
@@ -33,23 +36,38 @@ public static partial class KWS
         public string ParentEmail => GetString("parent_email");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-add-notify-permissions-update-received-options">EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyPermissionsUpdateReceivedOptions : Options
     {
         public AddNotifyPermissionsUpdateReceivedOptions() : base("KWS", "AddNotifyPermissionsUpdateReceivedOptions") { }
         internal AddNotifyPermissionsUpdateReceivedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options">EOS_KWS_CopyPermissionByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllPermissionsOptions : Options
     {
         public CopyAllPermissionsOptions() : base("KWS", "CopyAllPermissionsOptions") { }
         internal CopyAllPermissionsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options">EOS_KWS_CopyPermissionByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyPermissionByIndexOptions : Options
     {
         public CopyPermissionByIndexOptions() : base("KWS", "CopyPermissionByIndexOptions") { }
         internal CopyPermissionByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
@@ -60,11 +78,20 @@ public static partial class KWS
         public PermissionStatus? Permission => GetStruct("permission", d => new PermissionStatus(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-create-user-options">EOS_KWS_CreateUserOptions</see>.
+    /// </summary>
     public sealed class CreateUserOptions : Options
     {
         public CreateUserOptions() : base("KWS", "CreateUserOptions") { }
         internal CreateUserOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Date of birth in ISO8601 form (YYYY-MM-DD)
+        /// </summary>
         public string DateOfBirth { get => GetString("date_of_birth"); set => Set("date_of_birth", value); }
         public string ParentEmail { get => GetString("parent_email"); set => Set("parent_email", value); }
     }
@@ -77,10 +104,16 @@ public static partial class KWS
         public bool IsMinor => GetBool("is_minor");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permission-by-key-options">EOS_KWS_GetPermissionByKeyOptions</see>.
+    /// </summary>
     public sealed class GetPermissionByKeyOptions : Options
     {
         public GetPermissionByKeyOptions() : base("KWS", "GetPermissionByKeyOptions") { }
         internal GetPermissionByKeyOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Key { get => GetString("key"); set => Set("key", value); }
     }
@@ -91,13 +124,22 @@ public static partial class KWS
         public KWS.KWSPermissionStatus Permission => GetEnum<KWS.KWSPermissionStatus>("permission");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permissions-count-options">EOS_KWS_GetPermissionsCountOptions</see>.
+    /// </summary>
     public sealed class GetPermissionsCountOptions : Options
     {
         public GetPermissionsCountOptions() : base("KWS", "GetPermissionsCountOptions") { }
         internal GetPermissionsCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-query-age-gate-options">EOS_KWS_QueryAgeGateOptions</see>.
+    /// </summary>
     public sealed class QueryAgeGateOptions : Options
     {
         public QueryAgeGateOptions() : base("KWS", "QueryAgeGateOptions") { }
@@ -111,10 +153,16 @@ public static partial class KWS
         public long AgeOfConsent => GetLong("age_of_consent");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-query-permissions-options">EOS_KWS_QueryPermissionsOptions</see>.
+    /// </summary>
     public sealed class QueryPermissionsOptions : Options
     {
         public QueryPermissionsOptions() : base("KWS", "QueryPermissionsOptions") { }
         internal QueryPermissionsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -128,10 +176,16 @@ public static partial class KWS
         public string ParentEmail => GetString("parent_email");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-request-permissions-options">EOS_KWS_RequestPermissionsOptions</see>.
+    /// </summary>
     public sealed class RequestPermissionsOptions : Options
     {
         public RequestPermissionsOptions() : base("KWS", "RequestPermissionsOptions") { }
         internal RequestPermissionsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string[] PermissionKeys { get => GetStrings("permission_keys"); set => Set("permission_keys", value); }
     }
@@ -142,10 +196,16 @@ public static partial class KWS
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-kws-update-parent-email-options">EOS_KWS_UpdateParentEmailOptions</see>.
+    /// </summary>
     public sealed class UpdateParentEmailOptions : Options
     {
         public UpdateParentEmailOptions() : base("KWS", "UpdateParentEmailOptions") { }
         internal UpdateParentEmailOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ParentEmail { get => GetString("parent_email"); set => Set("parent_email", value); }
     }
@@ -158,17 +218,56 @@ public static partial class KWS
 
     public static partial class KWSInterface
     {
+        /// <summary>
+        /// Raised for each <c>kws_interface_permissions_update_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received">EOS_KWS_AddNotifyPermissionsUpdateReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyPermissionsUpdateReceived"/>.</para>
+        /// </summary>
         public static event Action<PermissionsUpdateReceivedInfo> PermissionsUpdateReceived { add => Signals.Add("kws_interface_permissions_update_received", value, d => new PermissionsUpdateReceivedInfo(d)); remove => Signals.Remove("kws_interface_permissions_update_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received">EOS_KWS_AddNotifyPermissionsUpdateReceived</see>.
+        /// <para>Raises <see cref="PermissionsUpdateReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyPermissionsUpdateReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"kws_interface_permissions_update_received"</c>, to <see cref="RemoveNotifyPermissionsUpdateReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyPermissionsUpdateReceived(AddNotifyPermissionsUpdateReceivedOptions? options = null) => Native.CallStatic("KWS", "KWSInterface", "add_notify_permissions_update_received", (options ?? new AddNotifyPermissionsUpdateReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Calls <see cref="GetPermissionsCount"/>, then <see cref="CopyPermissionByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index">EOS_KWS_CopyPermissionByIndex</see>.
+        /// </summary>
         public static PermissionStatus[] CopyAllPermissions(CopyAllPermissionsOptions options) => Native.CallStatic("KWS", "KWSInterface", "copy_all_permissions", options.Native).AsGodotArray().Select(v => new PermissionStatus(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index">EOS_KWS_CopyPermissionByIndex</see>.
+        /// </summary>
         public static CopyPermissionByIndexResult CopyPermissionByIndex(CopyPermissionByIndexOptions options) => new CopyPermissionByIndexResult(Native.CallStatic("KWS", "KWSInterface", "copy_permission_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-create-user">EOS_KWS_CreateUser</see>.
+        /// </summary>
         public static Request<CreateUserResult> CreateUser(CreateUserOptions options) => new Request<CreateUserResult>(Native.CallStatic("KWS", "KWSInterface", "create_user", options.Native), d => new CreateUserResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-get-permission-by-key">EOS_KWS_GetPermissionByKey</see>.
+        /// </summary>
         public static GetPermissionByKeyResult GetPermissionByKey(GetPermissionByKeyOptions options) => new GetPermissionByKeyResult(Native.CallStatic("KWS", "KWSInterface", "get_permission_by_key", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-get-permissions-count">EOS_KWS_GetPermissionsCount</see>.
+        /// </summary>
         public static long GetPermissionsCount(GetPermissionsCountOptions options) => Native.CallStatic("KWS", "KWSInterface", "get_permissions_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-age-gate">EOS_KWS_QueryAgeGate</see>.
+        /// </summary>
         public static Request<QueryAgeGateResult> QueryAgeGate(QueryAgeGateOptions? options = null) => new Request<QueryAgeGateResult>(Native.CallStatic("KWS", "KWSInterface", "query_age_gate", (options ?? new QueryAgeGateOptions()).Native), d => new QueryAgeGateResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-permissions">EOS_KWS_QueryPermissions</see>.
+        /// </summary>
         public static Request<QueryPermissionsResult> QueryPermissions(QueryPermissionsOptions options) => new Request<QueryPermissionsResult>(Native.CallStatic("KWS", "KWSInterface", "query_permissions", options.Native), d => new QueryPermissionsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-remove-notify-permissions-update-received">EOS_KWS_RemoveNotifyPermissionsUpdateReceived</see>.
+        /// </summary>
         public static void RemoveNotifyPermissionsUpdateReceived(long notificationId) => Native.CallStatic("KWS", "KWSInterface", "remove_notify_permissions_update_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-request-permissions">EOS_KWS_RequestPermissions</see>.
+        /// </summary>
         public static Request<RequestPermissionsResult> RequestPermissions(RequestPermissionsOptions options) => new Request<RequestPermissionsResult>(Native.CallStatic("KWS", "KWSInterface", "request_permissions", options.Native), d => new RequestPermissionsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-kws-update-parent-email">EOS_KWS_UpdateParentEmail</see>.
+        /// </summary>
         public static Request<UpdateParentEmailResult> UpdateParentEmail(UpdateParentEmailOptions options) => new Request<UpdateParentEmailResult>(Native.CallStatic("KWS", "KWSInterface", "update_parent_email", options.Native), d => new UpdateParentEmailResult(d));
     }
 }

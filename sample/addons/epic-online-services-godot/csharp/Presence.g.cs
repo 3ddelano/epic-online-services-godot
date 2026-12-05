@@ -23,6 +23,9 @@ public static partial class Presence
         DoNotDisturb = 4,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-info">EOS_Presence_Info</see>.
+    /// </summary>
     public sealed class Info : Data
     {
         public Info(GDictionary raw) : base(raw) { }
@@ -46,6 +49,9 @@ public static partial class Presence
         public long UiEventId => GetLong("ui_event_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-add-notify-join-game-accepted-options">EOS_Presence_AddNotifyJoinGameAcceptedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyJoinGameAcceptedOptions : Options
     {
         public AddNotifyJoinGameAcceptedOptions() : base("Presence", "AddNotifyJoinGameAcceptedOptions") { }
@@ -59,17 +65,29 @@ public static partial class Presence
         public string PresenceUserId => GetString("presence_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-add-notify-on-presence-changed-options">EOS_Presence_AddNotifyOnPresenceChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyOnPresenceChangedOptions : Options
     {
         public AddNotifyOnPresenceChangedOptions() : base("Presence", "AddNotifyOnPresenceChangedOptions") { }
         internal AddNotifyOnPresenceChangedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-copy-presence-options">EOS_Presence_CopyPresenceOptions</see>.
+    /// </summary>
     public sealed class CopyPresenceOptions : Options
     {
         public CopyPresenceOptions() : base("Presence", "CopyPresenceOptions") { }
         internal CopyPresenceOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -79,10 +97,16 @@ public static partial class Presence
         public Info? Presence => GetStruct("presence", d => new Info(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-create-presence-modification-options">EOS_Presence_CreatePresenceModificationOptions</see>.
+    /// </summary>
     public sealed class CreatePresenceModificationOptions : Options
     {
         public CreatePresenceModificationOptions() : base("Presence", "CreatePresenceModificationOptions") { }
         internal CreatePresenceModificationOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -92,11 +116,20 @@ public static partial class Presence
         public PresenceModification? PresenceModification => GetHandle("presence_modification", o => new PresenceModification(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-get-join-info-options">EOS_Presence_GetJoinInfoOptions</see>.
+    /// </summary>
     public sealed class GetJoinInfoOptions : Options
     {
         public GetJoinInfoOptions() : base("Presence", "GetJoinInfoOptions") { }
         internal GetJoinInfoOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -106,26 +139,50 @@ public static partial class Presence
         public string JoinInfo => GetString("join_info");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-has-explicit-presence-options">EOS_Presence_HasExplicitPresenceOptions</see>.
+    /// </summary>
     public sealed class HasExplicitPresenceOptions : Options
     {
         public HasExplicitPresenceOptions() : base("Presence", "HasExplicitPresenceOptions") { }
         internal HasExplicitPresenceOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-has-presence-options">EOS_Presence_HasPresenceOptions</see>.
+    /// </summary>
     public sealed class HasPresenceOptions : Options
     {
         public HasPresenceOptions() : base("Presence", "HasPresenceOptions") { }
         internal HasPresenceOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-query-presence-options">EOS_Presence_QueryPresenceOptions</see>.
+    /// </summary>
     public sealed class QueryPresenceOptions : Options
     {
         public QueryPresenceOptions() : base("Presence", "QueryPresenceOptions") { }
         internal QueryPresenceOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -136,10 +193,16 @@ public static partial class Presence
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-set-presence-options">EOS_Presence_SetPresenceOptions</see>.
+    /// </summary>
     public sealed class SetPresenceOptions : Options
     {
         public SetPresenceOptions() : base("Presence", "SetPresenceOptions") { }
         internal SetPresenceOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public PresenceModification? PresenceModification { get => GetHandle("presence_modification", o => new PresenceModification(o)); set => SetHandle("presence_modification", value); }
     }
@@ -153,21 +216,69 @@ public static partial class Presence
 
     public static partial class PresenceInterface
     {
+        /// <summary>
+        /// Raised for each <c>presence_interface_join_game_accepted</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted">EOS_Presence_AddNotifyJoinGameAccepted</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyJoinGameAccepted"/>.</para>
+        /// </summary>
         public static event Action<JoinGameAcceptedInfo> JoinGameAccepted { add => Signals.Add("presence_interface_join_game_accepted", value, d => new JoinGameAcceptedInfo(d)); remove => Signals.Remove("presence_interface_join_game_accepted", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted">EOS_Presence_AddNotifyJoinGameAccepted</see>.
+        /// <para>Raises <see cref="JoinGameAccepted"/> on each event until the returned id is passed to <see cref="RemoveNotifyJoinGameAccepted"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"presence_interface_join_game_accepted"</c>, to <see cref="RemoveNotifyJoinGameAccepted"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyJoinGameAccepted(AddNotifyJoinGameAcceptedOptions? options = null) => Native.CallStatic("Presence", "PresenceInterface", "add_notify_join_game_accepted", (options ?? new AddNotifyJoinGameAcceptedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>presence_interface_on_presence_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed">EOS_Presence_AddNotifyOnPresenceChanged</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyOnPresenceChanged"/>.</para>
+        /// </summary>
         public static event Action<OnPresenceChangedInfo> OnPresenceChanged { add => Signals.Add("presence_interface_on_presence_changed", value, d => new OnPresenceChangedInfo(d)); remove => Signals.Remove("presence_interface_on_presence_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed">EOS_Presence_AddNotifyOnPresenceChanged</see>.
+        /// <para>Raises <see cref="OnPresenceChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyOnPresenceChanged"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"presence_interface_on_presence_changed"</c>, to <see cref="RemoveNotifyOnPresenceChanged"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyOnPresenceChanged(AddNotifyOnPresenceChangedOptions? options = null) => Native.CallStatic("Presence", "PresenceInterface", "add_notify_on_presence_changed", (options ?? new AddNotifyOnPresenceChangedOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-copy-presence">EOS_Presence_CopyPresence</see>.
+        /// </summary>
         public static CopyPresenceResult CopyPresence(CopyPresenceOptions options) => new CopyPresenceResult(Native.CallStatic("Presence", "PresenceInterface", "copy_presence", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-create-presence-modification">EOS_Presence_CreatePresenceModification</see>.
+        /// </summary>
         public static CreatePresenceModificationResult CreatePresenceModification(CreatePresenceModificationOptions options) => new CreatePresenceModificationResult(Native.CallStatic("Presence", "PresenceInterface", "create_presence_modification", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-get-join-info">EOS_Presence_GetJoinInfo</see>.
+        /// </summary>
         public static GetJoinInfoResult GetJoinInfo(GetJoinInfoOptions options) => new GetJoinInfoResult(Native.CallStatic("Presence", "PresenceInterface", "get_join_info", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-has-explicit-presence">EOS_Presence_HasExplicitPresence</see>.
+        /// </summary>
         public static bool HasExplicitPresence(HasExplicitPresenceOptions options) => Native.CallStatic("Presence", "PresenceInterface", "has_explicit_presence", options.Native).AsBool();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-has-presence">EOS_Presence_HasPresence</see>.
+        /// </summary>
         public static bool HasPresence(HasPresenceOptions options) => Native.CallStatic("Presence", "PresenceInterface", "has_presence", options.Native).AsBool();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-query-presence">EOS_Presence_QueryPresence</see>.
+        /// </summary>
         public static Request<QueryPresenceResult> QueryPresence(QueryPresenceOptions options) => new Request<QueryPresenceResult>(Native.CallStatic("Presence", "PresenceInterface", "query_presence", options.Native), d => new QueryPresenceResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-remove-notify-join-game-accepted">EOS_Presence_RemoveNotifyJoinGameAccepted</see>.
+        /// </summary>
         public static void RemoveNotifyJoinGameAccepted(long notificationId) => Native.CallStatic("Presence", "PresenceInterface", "remove_notify_join_game_accepted", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-remove-notify-on-presence-changed">EOS_Presence_RemoveNotifyOnPresenceChanged</see>.
+        /// </summary>
         public static void RemoveNotifyOnPresenceChanged(long notificationId) => Native.CallStatic("Presence", "PresenceInterface", "remove_notify_on_presence_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-set-presence">EOS_Presence_SetPresence</see>.
+        /// </summary>
         public static Request<SetPresenceResult> SetPresence(SetPresenceOptions options) => new Request<SetPresenceResult>(Native.CallStatic("Presence", "PresenceInterface", "set_presence", options.Native), d => new SetPresenceResult(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-delete-data-options">EOS_PresenceModification_DeleteDataOptions</see>. Pass it to <see cref="PresenceModification.DeleteData"/>.
+    /// </summary>
     public sealed class PresenceModificationDeleteDataOptions : Options
     {
         public PresenceModificationDeleteDataOptions() : base("Presence", "PresenceModificationDeleteDataOptions") { }
@@ -175,6 +286,9 @@ public static partial class Presence
         public string[] Records { get => GetStrings("records"); set => Set("records", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-data-options">EOS_PresenceModification_SetDataOptions</see>. Pass it to <see cref="PresenceModification.SetData"/>.
+    /// </summary>
     public sealed class PresenceModificationSetDataOptions : Options
     {
         public PresenceModificationSetDataOptions() : base("Presence", "PresenceModificationSetDataOptions") { }
@@ -182,6 +296,9 @@ public static partial class Presence
         public GDictionary Records { get => GetDictionary("records"); set => Set("records", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-join-info-options">EOS_PresenceModification_SetJoinInfoOptions</see>. Pass it to <see cref="PresenceModification.SetJoinInfo"/>.
+    /// </summary>
     public sealed class PresenceModificationSetJoinInfoOptions : Options
     {
         public PresenceModificationSetJoinInfoOptions() : base("Presence", "PresenceModificationSetJoinInfoOptions") { }
@@ -189,6 +306,9 @@ public static partial class Presence
         public string JoinInfo { get => GetString("join_info"); set => Set("join_info", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-raw-rich-text-options">EOS_PresenceModification_SetRawRichTextOptions</see>. Pass it to <see cref="PresenceModification.SetRawRichText"/>.
+    /// </summary>
     public sealed class PresenceModificationSetRawRichTextOptions : Options
     {
         public PresenceModificationSetRawRichTextOptions() : base("Presence", "PresenceModificationSetRawRichTextOptions") { }
@@ -196,6 +316,9 @@ public static partial class Presence
         public string RichText { get => GetString("rich_text"); set => Set("rich_text", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-status-options">EOS_PresenceModification_SetStatusOptions</see>. Pass it to <see cref="PresenceModification.SetStatus"/>.
+    /// </summary>
     public sealed class PresenceModificationSetStatusOptions : Options
     {
         public PresenceModificationSetStatusOptions() : base("Presence", "PresenceModificationSetStatusOptions") { }
@@ -203,6 +326,9 @@ public static partial class Presence
         public Presence.Status Status { get => GetEnum<Presence.Status>("status"); set => SetEnum("status", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-data-options">EOS_PresenceModification_SetTemplateDataOptions</see>. Pass it to <see cref="PresenceModification.SetTemplateData"/>.
+    /// </summary>
     public sealed class PresenceModificationSetTemplateDataOptions : Options
     {
         public PresenceModificationSetTemplateDataOptions() : base("Presence", "PresenceModificationSetTemplateDataOptions") { }
@@ -212,6 +338,9 @@ public static partial class Presence
         public Presence.PresenceModificationTemplateType ValueType { get => GetEnum<Presence.PresenceModificationTemplateType>("value_type"); set => SetEnum("value_type", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-id-options">EOS_PresenceModification_SetTemplateIdOptions</see>. Pass it to <see cref="PresenceModification.SetTemplateId"/>.
+    /// </summary>
     public sealed class PresenceModificationSetTemplateIdOptions : Options
     {
         public PresenceModificationSetTemplateIdOptions() : base("Presence", "PresenceModificationSetTemplateIdOptions") { }
@@ -219,15 +348,39 @@ public static partial class Presence
         public string TemplateId { get => GetString("template_id"); set => Set("template_id", value); }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HPresenceModification</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-release">EOS_PresenceModification_Release</see>.
+    /// </summary>
     public sealed class PresenceModification : Handle
     {
         public PresenceModification(GodotObject native) : base(native) { }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-delete-data">EOS_PresenceModification_DeleteData</see>.
+        /// </summary>
         public Result DeleteData(PresenceModificationDeleteDataOptions options) => (Result)Call("delete_data", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-data">EOS_PresenceModification_SetData</see>.
+        /// </summary>
         public Result SetData(PresenceModificationSetDataOptions options) => (Result)Call("set_data", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-join-info">EOS_PresenceModification_SetJoinInfo</see>.
+        /// </summary>
         public Result SetJoinInfo(PresenceModificationSetJoinInfoOptions options) => (Result)Call("set_join_info", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-raw-rich-text">EOS_PresenceModification_SetRawRichText</see>.
+        /// </summary>
         public Result SetRawRichText(PresenceModificationSetRawRichTextOptions options) => (Result)Call("set_raw_rich_text", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-status">EOS_PresenceModification_SetStatus</see>.
+        /// </summary>
         public Result SetStatus(PresenceModificationSetStatusOptions options) => (Result)Call("set_status", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-template-data">EOS_PresenceModification_SetTemplateData</see>.
+        /// </summary>
         public Result SetTemplateData(PresenceModificationSetTemplateDataOptions options) => (Result)Call("set_template_data", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-presence-modification-set-template-id">EOS_PresenceModification_SetTemplateId</see>.
+        /// </summary>
         public Result SetTemplateId(PresenceModificationSetTemplateIdOptions options) => (Result)Call("set_template_id", options.Native).AsInt64();
     }
 }

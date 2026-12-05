@@ -28,7 +28,14 @@ public static partial class Gadgets
 
     public static partial class GadgetsInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-gadgets-get-vendor">EOS_Gadgets_GetVendor</see>.
+        /// </summary>
         public static string GetVendor() => Native.CallStatic("Gadgets", "GadgetsInterface", "get_vendor").AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-gadgets-set-level">EOS_Gadgets_SetLevel</see>.
+        /// <para>Takes effect on the next frame.</para>
+        /// </summary>
         public static Result SetLevel(Gadgets.GadgetLevel level) => (Result)Native.CallStatic("Gadgets", "GadgetsInterface", "set_level", Convert.ToInt64(level)).AsInt64();
     }
 }

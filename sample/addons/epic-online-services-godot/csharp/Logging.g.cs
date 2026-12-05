@@ -59,6 +59,9 @@ public static partial class Logging
 
     public static partial class LoggingInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-logging-set-log-level">EOS_Logging_SetLogLevel</see>.
+        /// </summary>
         public static Result SetLogLevel(Logging.LogCategory logCategory, Logging.LogLevel logLevel) => (Result)Native.CallStatic("Logging", "LoggingInterface", "set_log_level", Convert.ToInt64(logCategory), Convert.ToInt64(logLevel)).AsInt64();
     }
 }

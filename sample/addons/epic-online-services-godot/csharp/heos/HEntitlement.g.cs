@@ -9,18 +9,47 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// An entitlement the local user owns, returned by <see cref="HEcom.GetEntitlementsAsync"/>
+/// </summary>
 public sealed partial class HEntitlement : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hentitlement.gd";
     public HEntitlement() : base(Heos.New(ScriptPath)) { }
     public HEntitlement(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Id of this entitlement, passed to <see cref="HEcom.RedeemEntitlementsAsync"/>
+    /// </summary>
     public string EntitlementId { get => Native.Get("entitlement_id").AsString(); set => Native.Set("entitlement_id", value); }
+
+    /// <summary>
+    /// Name of the entitlement, as set up for the item in the Developer Portal
+    /// </summary>
     public string EntitlementName { get => Native.Get("entitlement_name").AsString(); set => Native.Set("entitlement_name", value); }
+
+    /// <summary>
+    /// Id of the catalog item that granted this entitlement
+    /// </summary>
     public string CatalogItemId { get => Native.Get("catalog_item_id").AsString(); set => Native.Set("catalog_item_id", value); }
+
+    /// <summary>
+    /// Server index of the entitlement, or <c>-1</c> when it has none
+    /// </summary>
     public long ServerIndex { get => Native.Get("server_index").AsInt64(); set => Native.Set("server_index", value); }
+
+    /// <summary>
+    /// Whether the entitlement was redeemed
+    /// </summary>
     public bool Redeemed { get => Native.Get("redeemed").AsBool(); set => Native.Set("redeemed", value); }
+
+    /// <summary>
+    /// Unix timestamp when the entitlement expires, or <c>-1</c> when it never expires
+    /// </summary>
     public long EndTimestamp { get => Native.Get("end_timestamp").AsInt64(); set => Native.Set("end_timestamp", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HEntitlement"/> from an entitlement <c>Dictionary</c> returned by <c>EOS.Ecom.EcomInterface.copy_all_entitlements</c>
+    /// </summary>
     public static HEntitlement? FromEntitlement(GDictionary entitlement) => Heos.Object(Heos.Script(ScriptPath).Call("from_entitlement", entitlement), o => new HEntitlement(o));
 }

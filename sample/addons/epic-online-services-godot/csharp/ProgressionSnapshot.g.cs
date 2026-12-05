@@ -8,6 +8,9 @@ namespace EOSG;
 
 public static partial class ProgressionSnapshot
 {
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-add-progression-options">EOS_ProgressionSnapshot_AddProgressionOptions</see>.
+    /// </summary>
     public sealed class AddProgressionOptions : Options
     {
         public AddProgressionOptions() : base("ProgressionSnapshot", "AddProgressionOptions") { }
@@ -17,10 +20,16 @@ public static partial class ProgressionSnapshot
         public string Value { get => GetString("value"); set => Set("value", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-begin-snapshot-options">EOS_ProgressionSnapshot_BeginSnapshotOptions</see>.
+    /// </summary>
     public sealed class BeginSnapshotOptions : Options
     {
         public BeginSnapshotOptions() : base("ProgressionSnapshot", "BeginSnapshotOptions") { }
         internal BeginSnapshotOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -30,10 +39,16 @@ public static partial class ProgressionSnapshot
         public long SnapshotId => GetLong("snapshot_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-delete-snapshot-options">EOS_ProgressionSnapshot_DeleteSnapshotOptions</see>.
+    /// </summary>
     public sealed class DeleteSnapshotOptions : Options
     {
         public DeleteSnapshotOptions() : base("ProgressionSnapshot", "DeleteSnapshotOptions") { }
         internal DeleteSnapshotOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -43,6 +58,9 @@ public static partial class ProgressionSnapshot
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-end-snapshot-options">EOS_ProgressionSnapshot_EndSnapshotOptions</see>.
+    /// </summary>
     public sealed class EndSnapshotOptions : Options
     {
         public EndSnapshotOptions() : base("ProgressionSnapshot", "EndSnapshotOptions") { }
@@ -50,6 +68,9 @@ public static partial class ProgressionSnapshot
         public long SnapshotId { get => GetLong("snapshot_id"); set => Set("snapshot_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-submit-snapshot-options">EOS_ProgressionSnapshot_SubmitSnapshotOptions</see>.
+    /// </summary>
     public sealed class SubmitSnapshotOptions : Options
     {
         public SubmitSnapshotOptions() : base("ProgressionSnapshot", "SubmitSnapshotOptions") { }
@@ -65,10 +86,25 @@ public static partial class ProgressionSnapshot
 
     public static partial class ProgressionSnapshotInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-add-progression">EOS_ProgressionSnapshot_AddProgression</see>.
+        /// </summary>
         public static Result AddProgression(AddProgressionOptions options) => (Result)Native.CallStatic("ProgressionSnapshot", "ProgressionSnapshotInterface", "add_progression", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-begin-snapshot">EOS_ProgressionSnapshot_BeginSnapshot</see>.
+        /// </summary>
         public static BeginSnapshotResult BeginSnapshot(BeginSnapshotOptions options) => new BeginSnapshotResult(Native.CallStatic("ProgressionSnapshot", "ProgressionSnapshotInterface", "begin_snapshot", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-delete-snapshot">EOS_ProgressionSnapshot_DeleteSnapshot</see>.
+        /// </summary>
         public static Request<DeleteSnapshotResult> DeleteSnapshot(DeleteSnapshotOptions options) => new Request<DeleteSnapshotResult>(Native.CallStatic("ProgressionSnapshot", "ProgressionSnapshotInterface", "delete_snapshot", options.Native), d => new DeleteSnapshotResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-end-snapshot">EOS_ProgressionSnapshot_EndSnapshot</see>.
+        /// </summary>
         public static Result EndSnapshot(EndSnapshotOptions options) => (Result)Native.CallStatic("ProgressionSnapshot", "ProgressionSnapshotInterface", "end_snapshot", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-submit-snapshot">EOS_ProgressionSnapshot_SubmitSnapshot</see>.
+        /// </summary>
         public static Request<SubmitSnapshotResult> SubmitSnapshot(SubmitSnapshotOptions options) => new Request<SubmitSnapshotResult>(Native.CallStatic("ProgressionSnapshot", "ProgressionSnapshotInterface", "submit_snapshot", options.Native), d => new SubmitSnapshotResult(d));
     }
 }

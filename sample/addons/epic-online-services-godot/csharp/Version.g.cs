@@ -19,6 +19,9 @@ public static partial class Version
 
     public static partial class VersionInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-get-version">EOS_GetVersion</see>.
+        /// </summary>
         public static string GetVersion() => Native.CallStatic("Version", "VersionInterface", "get_version").AsString();
     }
 }

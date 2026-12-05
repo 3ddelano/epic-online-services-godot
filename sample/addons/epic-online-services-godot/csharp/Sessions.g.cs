@@ -39,6 +39,9 @@ public static partial class Sessions
     public const string SEARCH_NONEMPTY_SERVERS_ONLY = "nonemptyonly";
     public const string SEARCH_MINSLOTSAVAILABLE = "minslotsavailable";
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-info">EOS_ActiveSession_Info</see>.
+    /// </summary>
     public sealed class ActiveSessionInfo : Data
     {
         public ActiveSessionInfo(GDictionary raw) : base(raw) { }
@@ -48,6 +51,9 @@ public static partial class Sessions
         public SessionDetailsInfo? SessionDetails => GetStruct("session_details", d => new SessionDetailsInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-attribute-data">EOS_Sessions_AttributeData</see>.
+    /// </summary>
     public sealed class AttributeData : Data
     {
         public AttributeData(GDictionary raw) : base(raw) { }
@@ -55,6 +61,9 @@ public static partial class Sessions
         public Variant Value => GetVariant("value");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-attribute">EOS_SessionDetails_Attribute</see>.
+    /// </summary>
     public sealed class SessionDetailsAttribute : Data
     {
         public SessionDetailsAttribute(GDictionary raw) : base(raw) { }
@@ -62,6 +71,9 @@ public static partial class Sessions
         public Sessions.SessionAttributeAdvertisementType AdvertisementType => GetEnum<Sessions.SessionAttributeAdvertisementType>("advertisement_type");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-info">EOS_SessionDetails_Info</see>.
+    /// </summary>
     public sealed class SessionDetailsInfo : Data
     {
         public SessionDetailsInfo(GDictionary raw) : base(raw) { }
@@ -73,6 +85,9 @@ public static partial class Sessions
         public string OwnerServerClientId => GetString("owner_server_client_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-settings">EOS_SessionDetails_Settings</see>.
+    /// </summary>
     public sealed class SessionDetailsSettings : Data
     {
         public SessionDetailsSettings(GDictionary raw) : base(raw) { }
@@ -92,6 +107,9 @@ public static partial class Sessions
         public long UiEventId => GetLong("ui_event_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-join-session-accepted-options">EOS_Sessions_AddNotifyJoinSessionAcceptedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyJoinSessionAcceptedOptions : Options
     {
         public AddNotifyJoinSessionAcceptedOptions() : base("Sessions", "AddNotifyJoinSessionAcceptedOptions") { }
@@ -105,6 +123,9 @@ public static partial class Sessions
         public string SessionName => GetString("session_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-leave-session-requested-options">EOS_Sessions_AddNotifyLeaveSessionRequestedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLeaveSessionRequestedOptions : Options
     {
         public AddNotifyLeaveSessionRequestedOptions() : base("Sessions", "AddNotifyLeaveSessionRequestedOptions") { }
@@ -121,6 +142,9 @@ public static partial class Sessions
         public string SessionId => GetString("session_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-send-session-native-invite-requested-options">EOS_Sessions_AddNotifySendSessionNativeInviteRequestedOptions</see>.
+    /// </summary>
     public sealed class AddNotifySendSessionNativeInviteRequestedOptions : Options
     {
         public AddNotifySendSessionNativeInviteRequestedOptions() : base("Sessions", "AddNotifySendSessionNativeInviteRequestedOptions") { }
@@ -136,6 +160,9 @@ public static partial class Sessions
         public string InviteId => GetString("invite_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-accepted-options">EOS_Sessions_AddNotifySessionInviteAcceptedOptions</see>.
+    /// </summary>
     public sealed class AddNotifySessionInviteAcceptedOptions : Options
     {
         public AddNotifySessionInviteAcceptedOptions() : base("Sessions", "AddNotifySessionInviteAcceptedOptions") { }
@@ -150,6 +177,9 @@ public static partial class Sessions
         public string InviteId => GetString("invite_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-received-options">EOS_Sessions_AddNotifySessionInviteReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifySessionInviteReceivedOptions : Options
     {
         public AddNotifySessionInviteReceivedOptions() : base("Sessions", "AddNotifySessionInviteReceivedOptions") { }
@@ -165,12 +195,18 @@ public static partial class Sessions
         public string SessionId => GetString("session_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-rejected-options">EOS_Sessions_AddNotifySessionInviteRejectedOptions</see>.
+    /// </summary>
     public sealed class AddNotifySessionInviteRejectedOptions : Options
     {
         public AddNotifySessionInviteRejectedOptions() : base("Sessions", "AddNotifySessionInviteRejectedOptions") { }
         internal AddNotifySessionInviteRejectedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-active-session-handle-options">EOS_Sessions_CopyActiveSessionHandleOptions</see>.
+    /// </summary>
     public sealed class CopyActiveSessionHandleOptions : Options
     {
         public CopyActiveSessionHandleOptions() : base("Sessions", "CopyActiveSessionHandleOptions") { }
@@ -184,6 +220,9 @@ public static partial class Sessions
         public ActiveSession? ActiveSession => GetHandle("active_session", o => new ActiveSession(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-invite-id-options">EOS_Sessions_CopySessionHandleByInviteIdOptions</see>.
+    /// </summary>
     public sealed class CopySessionHandleByInviteIdOptions : Options
     {
         public CopySessionHandleByInviteIdOptions() : base("Sessions", "CopySessionHandleByInviteIdOptions") { }
@@ -197,6 +236,9 @@ public static partial class Sessions
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-ui-event-id-options">EOS_Sessions_CopySessionHandleByUiEventIdOptions</see>.
+    /// </summary>
     public sealed class CopySessionHandleByUiEventIdOptions : Options
     {
         public CopySessionHandleByUiEventIdOptions() : base("Sessions", "CopySessionHandleByUiEventIdOptions") { }
@@ -210,10 +252,16 @@ public static partial class Sessions
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-for-presence-options">EOS_Sessions_CopySessionHandleForPresenceOptions</see>.
+    /// </summary>
     public sealed class CopySessionHandleForPresenceOptions : Options
     {
         public CopySessionHandleForPresenceOptions() : base("Sessions", "CopySessionHandleForPresenceOptions") { }
         internal CopySessionHandleForPresenceOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -223,10 +271,16 @@ public static partial class Sessions
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-create-session-modification-options">EOS_Sessions_CreateSessionModificationOptions</see>.
+    /// </summary>
     public sealed class CreateSessionModificationOptions : Options
     {
         public CreateSessionModificationOptions() : base("Sessions", "CreateSessionModificationOptions") { }
         internal CreateSessionModificationOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
         public string BucketId { get => GetString("bucket_id"); set => Set("bucket_id", value); }
@@ -243,6 +297,9 @@ public static partial class Sessions
         public SessionModification? SessionModification => GetHandle("session_modification", o => new SessionModification(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-create-session-search-options">EOS_Sessions_CreateSessionSearchOptions</see>.
+    /// </summary>
     public sealed class CreateSessionSearchOptions : Options
     {
         public CreateSessionSearchOptions() : base("Sessions", "CreateSessionSearchOptions") { }
@@ -256,6 +313,9 @@ public static partial class Sessions
         public SessionSearch? SessionSearch => GetHandle("session_search", o => new SessionSearch(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-destroy-session-options">EOS_Sessions_DestroySessionOptions</see>.
+    /// </summary>
     public sealed class DestroySessionOptions : Options
     {
         public DestroySessionOptions() : base("Sessions", "DestroySessionOptions") { }
@@ -268,6 +328,9 @@ public static partial class Sessions
         public DestroySessionResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-dump-session-state-options">EOS_Sessions_DumpSessionStateOptions</see>.
+    /// </summary>
     public sealed class DumpSessionStateOptions : Options
     {
         public DumpSessionStateOptions() : base("Sessions", "DumpSessionStateOptions") { }
@@ -275,6 +338,9 @@ public static partial class Sessions
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-end-session-options">EOS_Sessions_EndSessionOptions</see>.
+    /// </summary>
     public sealed class EndSessionOptions : Options
     {
         public EndSessionOptions() : base("Sessions", "EndSessionOptions") { }
@@ -287,24 +353,42 @@ public static partial class Sessions
         public EndSessionResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-id-by-index-options">EOS_Sessions_GetInviteIdByIndexOptions</see>.
+    /// </summary>
     public sealed class GetAllInviteIdsOptions : Options
     {
         public GetAllInviteIdsOptions() : base("Sessions", "GetAllInviteIdsOptions") { }
         internal GetAllInviteIdsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-count-options">EOS_Sessions_GetInviteCountOptions</see>.
+    /// </summary>
     public sealed class GetInviteCountOptions : Options
     {
         public GetInviteCountOptions() : base("Sessions", "GetInviteCountOptions") { }
         internal GetInviteCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-id-by-index-options">EOS_Sessions_GetInviteIdByIndexOptions</see>.
+    /// </summary>
     public sealed class GetInviteIdByIndexOptions : Options
     {
         public GetInviteIdByIndexOptions() : base("Sessions", "GetInviteIdByIndexOptions") { }
         internal GetInviteIdByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
@@ -315,18 +399,30 @@ public static partial class Sessions
         public string InviteId => GetString("invite_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-is-user-in-session-options">EOS_Sessions_IsUserInSessionOptions</see>.
+    /// </summary>
     public sealed class IsUserInSessionOptions : Options
     {
         public IsUserInSessionOptions() : base("Sessions", "IsUserInSessionOptions") { }
         internal IsUserInSessionOptions(GodotObject native) : base(native) { }
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-join-session-options">EOS_Sessions_JoinSessionOptions</see>.
+    /// </summary>
     public sealed class JoinSessionOptions : Options
     {
         public JoinSessionOptions() : base("Sessions", "JoinSessionOptions") { }
         internal JoinSessionOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
         public SessionDetails? SessionDetails { get => GetHandle("session_details", o => new SessionDetails(o)); set => SetHandle("session_details", value); }
@@ -338,10 +434,16 @@ public static partial class Sessions
         public JoinSessionResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-query-invites-options">EOS_Sessions_QueryInvitesOptions</see>.
+    /// </summary>
     public sealed class QueryInvitesOptions : Options
     {
         public QueryInvitesOptions() : base("Sessions", "QueryInvitesOptions") { }
         internal QueryInvitesOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -351,6 +453,9 @@ public static partial class Sessions
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-register-players-options">EOS_Sessions_RegisterPlayersOptions</see>.
+    /// </summary>
     public sealed class RegisterPlayersOptions : Options
     {
         public RegisterPlayersOptions() : base("Sessions", "RegisterPlayersOptions") { }
@@ -366,10 +471,16 @@ public static partial class Sessions
         public string[] SanctionedPlayers => GetStrings("sanctioned_players");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-reject-invite-options">EOS_Sessions_RejectInviteOptions</see>.
+    /// </summary>
     public sealed class RejectInviteOptions : Options
     {
         public RejectInviteOptions() : base("Sessions", "RejectInviteOptions") { }
         internal RejectInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string InviteId { get => GetString("invite_id"); set => Set("invite_id", value); }
     }
@@ -379,10 +490,16 @@ public static partial class Sessions
         public RejectInviteResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-send-invite-options">EOS_Sessions_SendInviteOptions</see>.
+    /// </summary>
     public sealed class SendInviteOptions : Options
     {
         public SendInviteOptions() : base("Sessions", "SendInviteOptions") { }
         internal SendInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string SessionName { get => GetString("session_name"); set => Set("session_name", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
@@ -393,6 +510,9 @@ public static partial class Sessions
         public SendInviteResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-start-session-options">EOS_Sessions_StartSessionOptions</see>.
+    /// </summary>
     public sealed class StartSessionOptions : Options
     {
         public StartSessionOptions() : base("Sessions", "StartSessionOptions") { }
@@ -405,6 +525,9 @@ public static partial class Sessions
         public StartSessionResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-unregister-players-options">EOS_Sessions_UnregisterPlayersOptions</see>.
+    /// </summary>
     public sealed class UnregisterPlayersOptions : Options
     {
         public UnregisterPlayersOptions() : base("Sessions", "UnregisterPlayersOptions") { }
@@ -419,6 +542,9 @@ public static partial class Sessions
         public string[] UnregisteredPlayers => GetStrings("unregistered_players");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-update-session-options">EOS_Sessions_UpdateSessionOptions</see>.
+    /// </summary>
     public sealed class UpdateSessionOptions : Options
     {
         public UpdateSessionOptions() : base("Sessions", "UpdateSessionOptions") { }
@@ -433,6 +559,9 @@ public static partial class Sessions
         public string SessionId => GetString("session_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-update-session-modification-options">EOS_Sessions_UpdateSessionModificationOptions</see>.
+    /// </summary>
     public sealed class UpdateSessionModificationOptions : Options
     {
         public UpdateSessionModificationOptions() : base("Sessions", "UpdateSessionModificationOptions") { }
@@ -448,48 +577,189 @@ public static partial class Sessions
 
     public static partial class SessionsInterface
     {
+        /// <summary>
+        /// Raised for each <c>sessions_interface_join_session_accepted</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted">EOS_Sessions_AddNotifyJoinSessionAccepted</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyJoinSessionAccepted"/>.</para>
+        /// </summary>
         public static event Action<JoinSessionAcceptedInfo> JoinSessionAccepted { add => Signals.Add("sessions_interface_join_session_accepted", value, d => new JoinSessionAcceptedInfo(d)); remove => Signals.Remove("sessions_interface_join_session_accepted", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted">EOS_Sessions_AddNotifyJoinSessionAccepted</see>.
+        /// <para>Raises <see cref="JoinSessionAccepted"/> on each event until the returned id is passed to <see cref="RemoveNotifyJoinSessionAccepted"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"sessions_interface_join_session_accepted"</c>, to <see cref="RemoveNotifyJoinSessionAccepted"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyJoinSessionAccepted(AddNotifyJoinSessionAcceptedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_join_session_accepted", (options ?? new AddNotifyJoinSessionAcceptedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>sessions_interface_leave_session_requested</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested">EOS_Sessions_AddNotifyLeaveSessionRequested</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLeaveSessionRequested"/>.</para>
+        /// </summary>
         public static event Action<LeaveSessionRequestedInfo> LeaveSessionRequested { add => Signals.Add("sessions_interface_leave_session_requested", value, d => new LeaveSessionRequestedInfo(d)); remove => Signals.Remove("sessions_interface_leave_session_requested", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested">EOS_Sessions_AddNotifyLeaveSessionRequested</see>.
+        /// <para>Raises <see cref="LeaveSessionRequested"/> on each event until the returned id is passed to <see cref="RemoveNotifyLeaveSessionRequested"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"sessions_interface_leave_session_requested"</c>, to <see cref="RemoveNotifyLeaveSessionRequested"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLeaveSessionRequested(AddNotifyLeaveSessionRequestedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_leave_session_requested", (options ?? new AddNotifyLeaveSessionRequestedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>sessions_interface_send_session_native_invite_requested</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested">EOS_Sessions_AddNotifySendSessionNativeInviteRequested</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifySendSessionNativeInviteRequested"/>.</para>
+        /// </summary>
         public static event Action<SendSessionNativeInviteRequestedInfo> SendSessionNativeInviteRequested { add => Signals.Add("sessions_interface_send_session_native_invite_requested", value, d => new SendSessionNativeInviteRequestedInfo(d)); remove => Signals.Remove("sessions_interface_send_session_native_invite_requested", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested">EOS_Sessions_AddNotifySendSessionNativeInviteRequested</see>.
+        /// <para>Raises <see cref="SendSessionNativeInviteRequested"/> on each event until the returned id is passed to <see cref="RemoveNotifySendSessionNativeInviteRequested"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"sessions_interface_send_session_native_invite_requested"</c>, to <see cref="RemoveNotifySendSessionNativeInviteRequested"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifySendSessionNativeInviteRequested(AddNotifySendSessionNativeInviteRequestedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_send_session_native_invite_requested", (options ?? new AddNotifySendSessionNativeInviteRequestedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>sessions_interface_session_invite_accepted</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted">EOS_Sessions_AddNotifySessionInviteAccepted</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifySessionInviteAccepted"/>.</para>
+        /// </summary>
         public static event Action<SessionInviteAcceptedInfo> SessionInviteAccepted { add => Signals.Add("sessions_interface_session_invite_accepted", value, d => new SessionInviteAcceptedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_accepted", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted">EOS_Sessions_AddNotifySessionInviteAccepted</see>.
+        /// <para>Raises <see cref="SessionInviteAccepted"/> on each event until the returned id is passed to <see cref="RemoveNotifySessionInviteAccepted"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"sessions_interface_session_invite_accepted"</c>, to <see cref="RemoveNotifySessionInviteAccepted"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifySessionInviteAccepted(AddNotifySessionInviteAcceptedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_session_invite_accepted", (options ?? new AddNotifySessionInviteAcceptedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>sessions_interface_session_invite_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received">EOS_Sessions_AddNotifySessionInviteReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifySessionInviteReceived"/>.</para>
+        /// </summary>
         public static event Action<SessionInviteReceivedInfo> SessionInviteReceived { add => Signals.Add("sessions_interface_session_invite_received", value, d => new SessionInviteReceivedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received">EOS_Sessions_AddNotifySessionInviteReceived</see>.
+        /// <para>Raises <see cref="SessionInviteReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifySessionInviteReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"sessions_interface_session_invite_received"</c>, to <see cref="RemoveNotifySessionInviteReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifySessionInviteReceived(AddNotifySessionInviteReceivedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_session_invite_received", (options ?? new AddNotifySessionInviteReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>sessions_interface_session_invite_rejected</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected">EOS_Sessions_AddNotifySessionInviteRejected</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifySessionInviteRejected"/>.</para>
+        /// </summary>
         public static event Action<SessionInviteRejectedInfo> SessionInviteRejected { add => Signals.Add("sessions_interface_session_invite_rejected", value, d => new SessionInviteRejectedInfo(d)); remove => Signals.Remove("sessions_interface_session_invite_rejected", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected">EOS_Sessions_AddNotifySessionInviteRejected</see>.
+        /// <para>Raises <see cref="SessionInviteRejected"/> on each event until the returned id is passed to <see cref="RemoveNotifySessionInviteRejected"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"sessions_interface_session_invite_rejected"</c>, to <see cref="RemoveNotifySessionInviteRejected"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifySessionInviteRejected(AddNotifySessionInviteRejectedOptions? options = null) => Native.CallStatic("Sessions", "SessionsInterface", "add_notify_session_invite_rejected", (options ?? new AddNotifySessionInviteRejectedOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-active-session-handle">EOS_Sessions_CopyActiveSessionHandle</see>.
+        /// </summary>
         public static CopyActiveSessionHandleResult CopyActiveSessionHandle(CopyActiveSessionHandleOptions options) => new CopyActiveSessionHandleResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_active_session_handle", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-by-invite-id">EOS_Sessions_CopySessionHandleByInviteId</see>.
+        /// </summary>
         public static CopySessionHandleByInviteIdResult CopySessionHandleByInviteId(CopySessionHandleByInviteIdOptions options) => new CopySessionHandleByInviteIdResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_handle_by_invite_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-by-ui-event-id">EOS_Sessions_CopySessionHandleByUiEventId</see>.
+        /// </summary>
         public static CopySessionHandleByUiEventIdResult CopySessionHandleByUiEventId(CopySessionHandleByUiEventIdOptions options) => new CopySessionHandleByUiEventIdResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_handle_by_ui_event_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-for-presence">EOS_Sessions_CopySessionHandleForPresence</see>.
+        /// </summary>
         public static CopySessionHandleForPresenceResult CopySessionHandleForPresence(CopySessionHandleForPresenceOptions options) => new CopySessionHandleForPresenceResult(Native.CallStatic("Sessions", "SessionsInterface", "copy_session_handle_for_presence", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-create-session-modification">EOS_Sessions_CreateSessionModification</see>.
+        /// </summary>
         public static CreateSessionModificationResult CreateSessionModification(CreateSessionModificationOptions options) => new CreateSessionModificationResult(Native.CallStatic("Sessions", "SessionsInterface", "create_session_modification", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-create-session-search">EOS_Sessions_CreateSessionSearch</see>.
+        /// </summary>
         public static CreateSessionSearchResult CreateSessionSearch(CreateSessionSearchOptions options) => new CreateSessionSearchResult(Native.CallStatic("Sessions", "SessionsInterface", "create_session_search", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-destroy-session">EOS_Sessions_DestroySession</see>.
+        /// </summary>
         public static Request<DestroySessionResult> DestroySession(DestroySessionOptions options) => new Request<DestroySessionResult>(Native.CallStatic("Sessions", "SessionsInterface", "destroy_session", options.Native), d => new DestroySessionResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-dump-session-state">EOS_Sessions_DumpSessionState</see>.
+        /// </summary>
         public static Result DumpSessionState(DumpSessionStateOptions options) => (Result)Native.CallStatic("Sessions", "SessionsInterface", "dump_session_state", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-end-session">EOS_Sessions_EndSession</see>.
+        /// </summary>
         public static Request<EndSessionResult> EndSession(EndSessionOptions options) => new Request<EndSessionResult>(Native.CallStatic("Sessions", "SessionsInterface", "end_session", options.Native), d => new EndSessionResult(d));
+        /// <summary>
+        /// Calls <see cref="GetInviteCount"/>, then <see cref="GetInviteIdByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index">EOS_Sessions_GetInviteIdByIndex</see>.
+        /// </summary>
         public static string[] GetAllInviteIds(GetAllInviteIdsOptions options) => Native.CallStatic("Sessions", "SessionsInterface", "get_all_invite_ids", options.Native).AsStringArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-count">EOS_Sessions_GetInviteCount</see>.
+        /// </summary>
         public static long GetInviteCount(GetInviteCountOptions options) => Native.CallStatic("Sessions", "SessionsInterface", "get_invite_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index">EOS_Sessions_GetInviteIdByIndex</see>.
+        /// </summary>
         public static GetInviteIdByIndexResult GetInviteIdByIndex(GetInviteIdByIndexOptions options) => new GetInviteIdByIndexResult(Native.CallStatic("Sessions", "SessionsInterface", "get_invite_id_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-is-user-in-session">EOS_Sessions_IsUserInSession</see>.
+        /// </summary>
         public static Result IsUserInSession(IsUserInSessionOptions options) => (Result)Native.CallStatic("Sessions", "SessionsInterface", "is_user_in_session", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-join-session">EOS_Sessions_JoinSession</see>.
+        /// </summary>
         public static Request<JoinSessionResult> JoinSession(JoinSessionOptions options) => new Request<JoinSessionResult>(Native.CallStatic("Sessions", "SessionsInterface", "join_session", options.Native), d => new JoinSessionResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-query-invites">EOS_Sessions_QueryInvites</see>.
+        /// </summary>
         public static Request<QueryInvitesResult> QueryInvites(QueryInvitesOptions options) => new Request<QueryInvitesResult>(Native.CallStatic("Sessions", "SessionsInterface", "query_invites", options.Native), d => new QueryInvitesResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-register-players">EOS_Sessions_RegisterPlayers</see>.
+        /// </summary>
         public static Request<RegisterPlayersResult> RegisterPlayers(RegisterPlayersOptions options) => new Request<RegisterPlayersResult>(Native.CallStatic("Sessions", "SessionsInterface", "register_players", options.Native), d => new RegisterPlayersResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-reject-invite">EOS_Sessions_RejectInvite</see>.
+        /// </summary>
         public static Request<RejectInviteResult> RejectInvite(RejectInviteOptions options) => new Request<RejectInviteResult>(Native.CallStatic("Sessions", "SessionsInterface", "reject_invite", options.Native), d => new RejectInviteResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-join-session-accepted">EOS_Sessions_RemoveNotifyJoinSessionAccepted</see>.
+        /// </summary>
         public static void RemoveNotifyJoinSessionAccepted(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_join_session_accepted", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-leave-session-requested">EOS_Sessions_RemoveNotifyLeaveSessionRequested</see>.
+        /// </summary>
         public static void RemoveNotifyLeaveSessionRequested(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_leave_session_requested", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-send-session-native-invite-requested">EOS_Sessions_RemoveNotifySendSessionNativeInviteRequested</see>.
+        /// </summary>
         public static void RemoveNotifySendSessionNativeInviteRequested(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_send_session_native_invite_requested", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-accepted">EOS_Sessions_RemoveNotifySessionInviteAccepted</see>.
+        /// </summary>
         public static void RemoveNotifySessionInviteAccepted(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_session_invite_accepted", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-received">EOS_Sessions_RemoveNotifySessionInviteReceived</see>.
+        /// </summary>
         public static void RemoveNotifySessionInviteReceived(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_session_invite_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-remove-notify-session-invite-rejected">EOS_Sessions_RemoveNotifySessionInviteRejected</see>.
+        /// </summary>
         public static void RemoveNotifySessionInviteRejected(long notificationId) => Native.CallStatic("Sessions", "SessionsInterface", "remove_notify_session_invite_rejected", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-send-invite">EOS_Sessions_SendInvite</see>.
+        /// </summary>
         public static Request<SendInviteResult> SendInvite(SendInviteOptions options) => new Request<SendInviteResult>(Native.CallStatic("Sessions", "SessionsInterface", "send_invite", options.Native), d => new SendInviteResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-start-session">EOS_Sessions_StartSession</see>.
+        /// </summary>
         public static Request<StartSessionResult> StartSession(StartSessionOptions options) => new Request<StartSessionResult>(Native.CallStatic("Sessions", "SessionsInterface", "start_session", options.Native), d => new StartSessionResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-unregister-players">EOS_Sessions_UnregisterPlayers</see>.
+        /// </summary>
         public static Request<UnregisterPlayersResult> UnregisterPlayers(UnregisterPlayersOptions options) => new Request<UnregisterPlayersResult>(Native.CallStatic("Sessions", "SessionsInterface", "unregister_players", options.Native), d => new UnregisterPlayersResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-update-session">EOS_Sessions_UpdateSession</see>.
+        /// </summary>
         public static Request<UpdateSessionResult> UpdateSession(UpdateSessionOptions options) => new Request<UpdateSessionResult>(Native.CallStatic("Sessions", "SessionsInterface", "update_session", options.Native), d => new UpdateSessionResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-update-session-modification">EOS_Sessions_UpdateSessionModification</see>.
+        /// </summary>
         public static UpdateSessionModificationResult UpdateSessionModification(UpdateSessionModificationOptions options) => new UpdateSessionModificationResult(Native.CallStatic("Sessions", "SessionsInterface", "update_session_modification", options.Native).AsGodotDictionary());
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-copy-info-options">EOS_ActiveSession_CopyInfoOptions</see>. Pass it to <see cref="ActiveSession.CopyInfo"/>.
+    /// </summary>
     public sealed class ActiveSessionCopyInfoOptions : Options
     {
         public ActiveSessionCopyInfoOptions() : base("Sessions", "ActiveSessionCopyInfoOptions") { }
@@ -502,12 +772,18 @@ public static partial class Sessions
         public ActiveSessionInfo? ActiveSessionInfo => GetStruct("active_session_info", d => new ActiveSessionInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options">EOS_ActiveSession_GetRegisteredPlayerByIndexOptions</see>. Pass it to <see cref="ActiveSession.GetAllRegisteredPlayers"/>.
+    /// </summary>
     public sealed class ActiveSessionGetAllRegisteredPlayersOptions : Options
     {
         public ActiveSessionGetAllRegisteredPlayersOptions() : base("Sessions", "ActiveSessionGetAllRegisteredPlayersOptions") { }
         internal ActiveSessionGetAllRegisteredPlayersOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options">EOS_ActiveSession_GetRegisteredPlayerByIndexOptions</see>. Pass it to <see cref="ActiveSession.GetRegisteredPlayerByIndex"/>.
+    /// </summary>
     public sealed class ActiveSessionGetRegisteredPlayerByIndexOptions : Options
     {
         public ActiveSessionGetRegisteredPlayerByIndexOptions() : base("Sessions", "ActiveSessionGetRegisteredPlayerByIndexOptions") { }
@@ -515,27 +791,51 @@ public static partial class Sessions
         public long PlayerIndex { get => GetLong("player_index"); set => Set("player_index", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-count-options">EOS_ActiveSession_GetRegisteredPlayerCountOptions</see>. Pass it to <see cref="ActiveSession.GetRegisteredPlayerCount"/>.
+    /// </summary>
     public sealed class ActiveSessionGetRegisteredPlayerCountOptions : Options
     {
         public ActiveSessionGetRegisteredPlayerCountOptions() : base("Sessions", "ActiveSessionGetRegisteredPlayerCountOptions") { }
         internal ActiveSessionGetRegisteredPlayerCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HActiveSession</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-release">EOS_ActiveSession_Release</see>.
+    /// </summary>
     public sealed class ActiveSession : Handle
     {
         public ActiveSession(GodotObject native) : base(native) { }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-copy-info">EOS_ActiveSession_CopyInfo</see>.
+        /// </summary>
         public ActiveSessionCopyInfoResult CopyInfo(ActiveSessionCopyInfoOptions? options = null) => new ActiveSessionCopyInfoResult(Call("copy_info", (options ?? new ActiveSessionCopyInfoOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// Calls <see cref="GetRegisteredPlayerCount"/>, then <see cref="GetRegisteredPlayerByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-get-registered-player-by-index">EOS_ActiveSession_GetRegisteredPlayerByIndex</see>.
+        /// </summary>
         public string[] GetAllRegisteredPlayers(ActiveSessionGetAllRegisteredPlayersOptions? options = null) => Call("get_all_registered_players", (options ?? new ActiveSessionGetAllRegisteredPlayersOptions()).Native).AsStringArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-get-registered-player-by-index">EOS_ActiveSession_GetRegisteredPlayerByIndex</see>.
+        /// </summary>
         public string GetRegisteredPlayerByIndex(ActiveSessionGetRegisteredPlayerByIndexOptions options) => Call("get_registered_player_by_index", options.Native).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-active-session-get-registered-player-count">EOS_ActiveSession_GetRegisteredPlayerCount</see>.
+        /// </summary>
         public long GetRegisteredPlayerCount(ActiveSessionGetRegisteredPlayerCountOptions? options = null) => Call("get_registered_player_count", (options ?? new ActiveSessionGetRegisteredPlayerCountOptions()).Native).AsInt64();
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options">EOS_SessionDetails_CopySessionAttributeByIndexOptions</see>. Pass it to <see cref="SessionDetails.CopyAllSessionAttributes"/>.
+    /// </summary>
     public sealed class SessionDetailsCopyAllSessionAttributesOptions : Options
     {
         public SessionDetailsCopyAllSessionAttributesOptions() : base("Sessions", "SessionDetailsCopyAllSessionAttributesOptions") { }
         internal SessionDetailsCopyAllSessionAttributesOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-info-options">EOS_SessionDetails_CopyInfoOptions</see>. Pass it to <see cref="SessionDetails.CopyInfo"/>.
+    /// </summary>
     public sealed class SessionDetailsCopyInfoOptions : Options
     {
         public SessionDetailsCopyInfoOptions() : base("Sessions", "SessionDetailsCopyInfoOptions") { }
@@ -548,6 +848,9 @@ public static partial class Sessions
         public SessionDetailsInfo? SessionInfo => GetStruct("session_info", d => new SessionDetailsInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options">EOS_SessionDetails_CopySessionAttributeByIndexOptions</see>. Pass it to <see cref="SessionDetails.CopySessionAttributeByIndex"/>.
+    /// </summary>
     public sealed class SessionDetailsCopySessionAttributeByIndexOptions : Options
     {
         public SessionDetailsCopySessionAttributeByIndexOptions() : base("Sessions", "SessionDetailsCopySessionAttributeByIndexOptions") { }
@@ -561,6 +864,9 @@ public static partial class Sessions
         public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-key-options">EOS_SessionDetails_CopySessionAttributeByKeyOptions</see>. Pass it to <see cref="SessionDetails.CopySessionAttributeByKey"/>.
+    /// </summary>
     public sealed class SessionDetailsCopySessionAttributeByKeyOptions : Options
     {
         public SessionDetailsCopySessionAttributeByKeyOptions() : base("Sessions", "SessionDetailsCopySessionAttributeByKeyOptions") { }
@@ -574,22 +880,46 @@ public static partial class Sessions
         public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-get-session-attribute-count-options">EOS_SessionDetails_GetSessionAttributeCountOptions</see>. Pass it to <see cref="SessionDetails.GetSessionAttributeCount"/>.
+    /// </summary>
     public sealed class SessionDetailsGetSessionAttributeCountOptions : Options
     {
         public SessionDetailsGetSessionAttributeCountOptions() : base("Sessions", "SessionDetailsGetSessionAttributeCountOptions") { }
         internal SessionDetailsGetSessionAttributeCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HSessionDetails</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-release">EOS_SessionDetails_Release</see>.
+    /// </summary>
     public sealed class SessionDetails : Handle
     {
         public SessionDetails(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Calls <see cref="GetSessionAttributeCount"/>, then <see cref="CopySessionAttributeByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-index">EOS_SessionDetails_CopySessionAttributeByIndex</see>.
+        /// </summary>
         public SessionDetailsAttribute[] CopyAllSessionAttributes(SessionDetailsCopyAllSessionAttributesOptions? options = null) => Call("copy_all_session_attributes", (options ?? new SessionDetailsCopyAllSessionAttributesOptions()).Native).AsGodotArray().Select(v => new SessionDetailsAttribute(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-info">EOS_SessionDetails_CopyInfo</see>.
+        /// </summary>
         public SessionDetailsCopyInfoResult CopyInfo(SessionDetailsCopyInfoOptions? options = null) => new SessionDetailsCopyInfoResult(Call("copy_info", (options ?? new SessionDetailsCopyInfoOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-index">EOS_SessionDetails_CopySessionAttributeByIndex</see>.
+        /// </summary>
         public SessionDetailsCopySessionAttributeByIndexResult CopySessionAttributeByIndex(SessionDetailsCopySessionAttributeByIndexOptions options) => new SessionDetailsCopySessionAttributeByIndexResult(Call("copy_session_attribute_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-copy-session-attribute-by-key">EOS_SessionDetails_CopySessionAttributeByKey</see>.
+        /// </summary>
         public SessionDetailsCopySessionAttributeByKeyResult CopySessionAttributeByKey(SessionDetailsCopySessionAttributeByKeyOptions options) => new SessionDetailsCopySessionAttributeByKeyResult(Call("copy_session_attribute_by_key", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-details-get-session-attribute-count">EOS_SessionDetails_GetSessionAttributeCount</see>.
+        /// </summary>
         public long GetSessionAttributeCount(SessionDetailsGetSessionAttributeCountOptions? options = null) => Call("get_session_attribute_count", (options ?? new SessionDetailsGetSessionAttributeCountOptions()).Native).AsInt64();
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-add-attribute-options">EOS_SessionModification_AddAttributeOptions</see>. Pass it to <see cref="SessionModification.AddAttribute"/>.
+    /// </summary>
     public sealed class SessionModificationAddAttributeOptions : Options
     {
         public SessionModificationAddAttributeOptions() : base("Sessions", "SessionModificationAddAttributeOptions") { }
@@ -600,6 +930,9 @@ public static partial class Sessions
         public Sessions.SessionAttributeAdvertisementType AdvertisementType { get => GetEnum<Sessions.SessionAttributeAdvertisementType>("advertisement_type"); set => SetEnum("advertisement_type", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-remove-attribute-options">EOS_SessionModification_RemoveAttributeOptions</see>. Pass it to <see cref="SessionModification.RemoveAttribute"/>.
+    /// </summary>
     public sealed class SessionModificationRemoveAttributeOptions : Options
     {
         public SessionModificationRemoveAttributeOptions() : base("Sessions", "SessionModificationRemoveAttributeOptions") { }
@@ -607,6 +940,9 @@ public static partial class Sessions
         public string Key { get => GetString("key"); set => Set("key", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-allowed-platform-ids-options">EOS_SessionModification_SetAllowedPlatformIdsOptions</see>. Pass it to <see cref="SessionModification.SetAllowedPlatformIds"/>.
+    /// </summary>
     public sealed class SessionModificationSetAllowedPlatformIdsOptions : Options
     {
         public SessionModificationSetAllowedPlatformIdsOptions() : base("Sessions", "SessionModificationSetAllowedPlatformIdsOptions") { }
@@ -614,6 +950,9 @@ public static partial class Sessions
         public long[] AllowedPlatformIds { get => GetLongs("allowed_platform_ids"); set => Set("allowed_platform_ids", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-bucket-id-options">EOS_SessionModification_SetBucketIdOptions</see>. Pass it to <see cref="SessionModification.SetBucketId"/>.
+    /// </summary>
     public sealed class SessionModificationSetBucketIdOptions : Options
     {
         public SessionModificationSetBucketIdOptions() : base("Sessions", "SessionModificationSetBucketIdOptions") { }
@@ -621,6 +960,9 @@ public static partial class Sessions
         public string BucketId { get => GetString("bucket_id"); set => Set("bucket_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-host-address-options">EOS_SessionModification_SetHostAddressOptions</see>. Pass it to <see cref="SessionModification.SetHostAddress"/>.
+    /// </summary>
     public sealed class SessionModificationSetHostAddressOptions : Options
     {
         public SessionModificationSetHostAddressOptions() : base("Sessions", "SessionModificationSetHostAddressOptions") { }
@@ -628,6 +970,9 @@ public static partial class Sessions
         public string HostAddress { get => GetString("host_address"); set => Set("host_address", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-invites-allowed-options">EOS_SessionModification_SetInvitesAllowedOptions</see>. Pass it to <see cref="SessionModification.SetInvitesAllowed"/>.
+    /// </summary>
     public sealed class SessionModificationSetInvitesAllowedOptions : Options
     {
         public SessionModificationSetInvitesAllowedOptions() : base("Sessions", "SessionModificationSetInvitesAllowedOptions") { }
@@ -635,6 +980,9 @@ public static partial class Sessions
         public bool InvitesAllowed { get => GetBool("invites_allowed"); set => Set("invites_allowed", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-join-in-progress-allowed-options">EOS_SessionModification_SetJoinInProgressAllowedOptions</see>. Pass it to <see cref="SessionModification.SetJoinInProgressAllowed"/>.
+    /// </summary>
     public sealed class SessionModificationSetJoinInProgressAllowedOptions : Options
     {
         public SessionModificationSetJoinInProgressAllowedOptions() : base("Sessions", "SessionModificationSetJoinInProgressAllowedOptions") { }
@@ -642,6 +990,9 @@ public static partial class Sessions
         public bool AllowJoinInProgress { get => GetBool("allow_join_in_progress"); set => Set("allow_join_in_progress", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-max-players-options">EOS_SessionModification_SetMaxPlayersOptions</see>. Pass it to <see cref="SessionModification.SetMaxPlayers"/>.
+    /// </summary>
     public sealed class SessionModificationSetMaxPlayersOptions : Options
     {
         public SessionModificationSetMaxPlayersOptions() : base("Sessions", "SessionModificationSetMaxPlayersOptions") { }
@@ -649,6 +1000,9 @@ public static partial class Sessions
         public long MaxPlayers { get => GetLong("max_players"); set => Set("max_players", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-permission-level-options">EOS_SessionModification_SetPermissionLevelOptions</see>. Pass it to <see cref="SessionModification.SetPermissionLevel"/>.
+    /// </summary>
     public sealed class SessionModificationSetPermissionLevelOptions : Options
     {
         public SessionModificationSetPermissionLevelOptions() : base("Sessions", "SessionModificationSetPermissionLevelOptions") { }
@@ -656,26 +1010,62 @@ public static partial class Sessions
         public Sessions.OnlineSessionPermissionLevel PermissionLevel { get => GetEnum<Sessions.OnlineSessionPermissionLevel>("permission_level"); set => SetEnum("permission_level", value); }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HSessionModification</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-release">EOS_SessionModification_Release</see>.
+    /// </summary>
     public sealed class SessionModification : Handle
     {
         public SessionModification(GodotObject native) : base(native) { }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-add-attribute">EOS_SessionModification_AddAttribute</see>.
+        /// </summary>
         public Result AddAttribute(SessionModificationAddAttributeOptions options) => (Result)Call("add_attribute", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-remove-attribute">EOS_SessionModification_RemoveAttribute</see>.
+        /// </summary>
         public Result RemoveAttribute(SessionModificationRemoveAttributeOptions options) => (Result)Call("remove_attribute", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-allowed-platform-ids">EOS_SessionModification_SetAllowedPlatformIds</see>.
+        /// </summary>
         public Result SetAllowedPlatformIds(SessionModificationSetAllowedPlatformIdsOptions options) => (Result)Call("set_allowed_platform_ids", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-bucket-id">EOS_SessionModification_SetBucketId</see>.
+        /// </summary>
         public Result SetBucketId(SessionModificationSetBucketIdOptions options) => (Result)Call("set_bucket_id", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-host-address">EOS_SessionModification_SetHostAddress</see>.
+        /// </summary>
         public Result SetHostAddress(SessionModificationSetHostAddressOptions options) => (Result)Call("set_host_address", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-invites-allowed">EOS_SessionModification_SetInvitesAllowed</see>.
+        /// </summary>
         public Result SetInvitesAllowed(SessionModificationSetInvitesAllowedOptions options) => (Result)Call("set_invites_allowed", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-join-in-progress-allowed">EOS_SessionModification_SetJoinInProgressAllowed</see>.
+        /// </summary>
         public Result SetJoinInProgressAllowed(SessionModificationSetJoinInProgressAllowedOptions options) => (Result)Call("set_join_in_progress_allowed", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-max-players">EOS_SessionModification_SetMaxPlayers</see>.
+        /// </summary>
         public Result SetMaxPlayers(SessionModificationSetMaxPlayersOptions options) => (Result)Call("set_max_players", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-modification-set-permission-level">EOS_SessionModification_SetPermissionLevel</see>.
+        /// </summary>
         public Result SetPermissionLevel(SessionModificationSetPermissionLevelOptions options) => (Result)Call("set_permission_level", options.Native).AsInt64();
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options">EOS_SessionSearch_CopySearchResultByIndexOptions</see>. Pass it to <see cref="SessionSearch.CopyAllSearchResults"/>.
+    /// </summary>
     public sealed class SessionSearchCopyAllSearchResultsOptions : Options
     {
         public SessionSearchCopyAllSearchResultsOptions() : base("Sessions", "SessionSearchCopyAllSearchResultsOptions") { }
         internal SessionSearchCopyAllSearchResultsOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options">EOS_SessionSearch_CopySearchResultByIndexOptions</see>. Pass it to <see cref="SessionSearch.CopySearchResultByIndex"/>.
+    /// </summary>
     public sealed class SessionSearchCopySearchResultByIndexOptions : Options
     {
         public SessionSearchCopySearchResultByIndexOptions() : base("Sessions", "SessionSearchCopySearchResultByIndexOptions") { }
@@ -689,10 +1079,16 @@ public static partial class Sessions
         public SessionDetails? SessionDetails => GetHandle("session_details", o => new SessionDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-find-options">EOS_SessionSearch_FindOptions</see>. Pass it to <see cref="SessionSearch.Find"/>.
+    /// </summary>
     public sealed class SessionSearchFindOptions : Options
     {
         public SessionSearchFindOptions() : base("Sessions", "SessionSearchFindOptions") { }
         internal SessionSearchFindOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -701,12 +1097,18 @@ public static partial class Sessions
         public SessionSearchFindResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-get-search-result-count-options">EOS_SessionSearch_GetSearchResultCountOptions</see>. Pass it to <see cref="SessionSearch.GetSearchResultCount"/>.
+    /// </summary>
     public sealed class SessionSearchGetSearchResultCountOptions : Options
     {
         public SessionSearchGetSearchResultCountOptions() : base("Sessions", "SessionSearchGetSearchResultCountOptions") { }
         internal SessionSearchGetSearchResultCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-remove-parameter-options">EOS_SessionSearch_RemoveParameterOptions</see>. Pass it to <see cref="SessionSearch.RemoveParameter"/>.
+    /// </summary>
     public sealed class SessionSearchRemoveParameterOptions : Options
     {
         public SessionSearchRemoveParameterOptions() : base("Sessions", "SessionSearchRemoveParameterOptions") { }
@@ -715,6 +1117,9 @@ public static partial class Sessions
         public ComparisonOp ComparisonOp { get => GetEnum<ComparisonOp>("comparison_op"); set => SetEnum("comparison_op", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-max-results-options">EOS_SessionSearch_SetMaxResultsOptions</see>. Pass it to <see cref="SessionSearch.SetMaxResults"/>.
+    /// </summary>
     public sealed class SessionSearchSetMaxResultsOptions : Options
     {
         public SessionSearchSetMaxResultsOptions() : base("Sessions", "SessionSearchSetMaxResultsOptions") { }
@@ -722,6 +1127,9 @@ public static partial class Sessions
         public long MaxSearchResults { get => GetLong("max_search_results"); set => Set("max_search_results", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-parameter-options">EOS_SessionSearch_SetParameterOptions</see>. Pass it to <see cref="SessionSearch.SetParameter"/>.
+    /// </summary>
     public sealed class SessionSearchSetParameterOptions : Options
     {
         public SessionSearchSetParameterOptions() : base("Sessions", "SessionSearchSetParameterOptions") { }
@@ -732,6 +1140,9 @@ public static partial class Sessions
         public ComparisonOp ComparisonOp { get => GetEnum<ComparisonOp>("comparison_op"); set => SetEnum("comparison_op", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-session-id-options">EOS_SessionSearch_SetSessionIdOptions</see>. Pass it to <see cref="SessionSearch.SetSessionId"/>.
+    /// </summary>
     public sealed class SessionSearchSetSessionIdOptions : Options
     {
         public SessionSearchSetSessionIdOptions() : base("Sessions", "SessionSearchSetSessionIdOptions") { }
@@ -739,6 +1150,9 @@ public static partial class Sessions
         public string SessionId { get => GetString("session_id"); set => Set("session_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-target-user-id-options">EOS_SessionSearch_SetTargetUserIdOptions</see>. Pass it to <see cref="SessionSearch.SetTargetUserId"/>.
+    /// </summary>
     public sealed class SessionSearchSetTargetUserIdOptions : Options
     {
         public SessionSearchSetTargetUserIdOptions() : base("Sessions", "SessionSearchSetTargetUserIdOptions") { }
@@ -746,17 +1160,47 @@ public static partial class Sessions
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HSessionSearch</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-release">EOS_SessionSearch_Release</see>.
+    /// </summary>
     public sealed class SessionSearch : Handle
     {
         public SessionSearch(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Calls <see cref="GetSearchResultCount"/>, then <see cref="CopySearchResultByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-copy-search-result-by-index">EOS_SessionSearch_CopySearchResultByIndex</see>.
+        /// </summary>
         public SessionDetails[] CopyAllSearchResults(SessionSearchCopyAllSearchResultsOptions? options = null) => Call("copy_all_search_results", (options ?? new SessionSearchCopyAllSearchResultsOptions()).Native).AsGodotArray().Select(v => new SessionDetails(v.AsGodotObject())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-copy-search-result-by-index">EOS_SessionSearch_CopySearchResultByIndex</see>.
+        /// </summary>
         public SessionSearchCopySearchResultByIndexResult CopySearchResultByIndex(SessionSearchCopySearchResultByIndexOptions options) => new SessionSearchCopySearchResultByIndexResult(Call("copy_search_result_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-find">EOS_SessionSearch_Find</see>.
+        /// </summary>
         public Request<SessionSearchFindResult> Find(SessionSearchFindOptions options) => new Request<SessionSearchFindResult>(Call("find", options.Native), d => new SessionSearchFindResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-get-search-result-count">EOS_SessionSearch_GetSearchResultCount</see>.
+        /// </summary>
         public long GetSearchResultCount(SessionSearchGetSearchResultCountOptions? options = null) => Call("get_search_result_count", (options ?? new SessionSearchGetSearchResultCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-remove-parameter">EOS_SessionSearch_RemoveParameter</see>.
+        /// </summary>
         public Result RemoveParameter(SessionSearchRemoveParameterOptions options) => (Result)Call("remove_parameter", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-max-results">EOS_SessionSearch_SetMaxResults</see>.
+        /// </summary>
         public Result SetMaxResults(SessionSearchSetMaxResultsOptions options) => (Result)Call("set_max_results", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-parameter">EOS_SessionSearch_SetParameter</see>.
+        /// </summary>
         public Result SetParameter(SessionSearchSetParameterOptions options) => (Result)Call("set_parameter", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-session-id">EOS_SessionSearch_SetSessionId</see>.
+        /// </summary>
         public Result SetSessionId(SessionSearchSetSessionIdOptions options) => (Result)Call("set_session_id", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-session-search-set-target-user-id">EOS_SessionSearch_SetTargetUserId</see>.
+        /// </summary>
         public Result SetTargetUserId(SessionSearchSetTargetUserIdOptions options) => (Result)Call("set_target_user_id", options.Native).AsInt64();
     }
 }

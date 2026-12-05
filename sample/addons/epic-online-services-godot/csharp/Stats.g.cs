@@ -11,6 +11,9 @@ public static partial class Stats
 {
     public const long STATS_TIME_UNDEFINED = -1;
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-stats-stat">EOS_Stats_Stat</see>.
+    /// </summary>
     public sealed class Stat : Data
     {
         public Stat(GDictionary raw) : base(raw) { }
@@ -20,17 +23,29 @@ public static partial class Stats
         public int Value => GetInt("value");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options">EOS_Stats_CopyStatByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllStatsOptions : Options
     {
         public CopyAllStatsOptions() : base("Stats", "CopyAllStatsOptions") { }
         internal CopyAllStatsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options">EOS_Stats_CopyStatByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyStatByIndexOptions : Options
     {
         public CopyStatByIndexOptions() : base("Stats", "CopyStatByIndexOptions") { }
         internal CopyStatByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public long StatIndex { get => GetLong("stat_index"); set => Set("stat_index", value); }
     }
@@ -41,10 +56,16 @@ public static partial class Stats
         public Stat? Stat => GetStruct("stat", d => new Stat(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-name-options">EOS_Stats_CopyStatByNameOptions</see>.
+    /// </summary>
     public sealed class CopyStatByNameOptions : Options
     {
         public CopyStatByNameOptions() : base("Stats", "CopyStatByNameOptions") { }
         internal CopyStatByNameOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public string Name { get => GetString("name"); set => Set("name", value); }
     }
@@ -55,18 +76,33 @@ public static partial class Stats
         public Stat? Stat => GetStruct("stat", d => new Stat(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-stats-get-stat-count-options">EOS_Stats_GetStatCountOptions</see>.
+    /// </summary>
     public sealed class GetStatsCountOptions : Options
     {
         public GetStatsCountOptions() : base("Stats", "GetStatsCountOptions") { }
         internal GetStatsCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-stats-ingest-stat-options">EOS_Stats_IngestStatOptions</see>.
+    /// </summary>
     public sealed class IngestStatOptions : Options
     {
         public IngestStatOptions() : base("Stats", "IngestStatOptions") { }
         internal IngestStatOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public GDictionary[] Stats { get => GetDictionaries("stats"); set => Set("stats", value); }
     }
@@ -78,13 +114,22 @@ public static partial class Stats
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-stats-query-stats-options">EOS_Stats_QueryStatsOptions</see>.
+    /// </summary>
     public sealed class QueryStatsOptions : Options
     {
         public QueryStatsOptions() : base("Stats", "QueryStatsOptions") { }
         internal QueryStatsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long StartTime { get => GetLong("start_time"); set => Set("start_time", value); }
         public long EndTime { get => GetLong("end_time"); set => Set("end_time", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public string[] StatNames { get => GetStrings("stat_names"); set => Set("stat_names", value); }
     }
@@ -98,11 +143,29 @@ public static partial class Stats
 
     public static partial class StatsInterface
     {
+        /// <summary>
+        /// Calls <see cref="GetStatsCount"/>, then <see cref="CopyStatByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index">EOS_Stats_CopyStatByIndex</see>.
+        /// </summary>
         public static Stat[] CopyAllStats(CopyAllStatsOptions options) => Native.CallStatic("Stats", "StatsInterface", "copy_all_stats", options.Native).AsGodotArray().Select(v => new Stat(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index">EOS_Stats_CopyStatByIndex</see>.
+        /// </summary>
         public static CopyStatByIndexResult CopyStatByIndex(CopyStatByIndexOptions options) => new CopyStatByIndexResult(Native.CallStatic("Stats", "StatsInterface", "copy_stat_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-name">EOS_Stats_CopyStatByName</see>.
+        /// </summary>
         public static CopyStatByNameResult CopyStatByName(CopyStatByNameOptions options) => new CopyStatByNameResult(Native.CallStatic("Stats", "StatsInterface", "copy_stat_by_name", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-stats-get-stats-count">EOS_Stats_GetStatsCount</see>.
+        /// </summary>
         public static long GetStatsCount(GetStatsCountOptions options) => Native.CallStatic("Stats", "StatsInterface", "get_stats_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-stats-ingest-stat">EOS_Stats_IngestStat</see>.
+        /// </summary>
         public static Request<IngestStatResult> IngestStat(IngestStatOptions options) => new Request<IngestStatResult>(Native.CallStatic("Stats", "StatsInterface", "ingest_stat", options.Native), d => new IngestStatResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-stats-query-stats">EOS_Stats_QueryStats</see>.
+        /// </summary>
         public static Request<QueryStatsResult> QueryStats(QueryStatsOptions options) => new Request<QueryStatsResult>(Native.CallStatic("Stats", "StatsInterface", "query_stats", options.Native), d => new QueryStatsResult(d));
     }
 }

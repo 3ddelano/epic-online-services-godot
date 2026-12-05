@@ -9,22 +9,66 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload for the Epic social overlay: opens and hides the friends list, reports when the overlay opens or closes, and sets the key that toggles it and where its notifications appear. The overlay runs on Windows with the Epic Games Launcher; opening the friends list needs an Epic account login.
+/// </summary>
 public static partial class HUI
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hui.gd";
     public static Godot.Node Node => Heos.Autoload("HUI");
 
+    /// <summary>
+    /// Emitted when the overlay opens or closes. While <c>exclusive_input</c> is <c>true</c> the overlay takes all input, so pause the game's input
+    /// </summary>
     public static event Action<bool, bool> OverlayVisibilityChanged { add => Signals.Connect(Node, "overlay_visibility_changed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsBool(), a1.AsBool()); })); remove => Signals.Disconnect(Node, "overlay_visibility_changed", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on HUI that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    /// <summary>
+    /// Opens the friends list in the overlay. Returns <c>true</c> when it worked.<br/> Needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> ShowFriendsAsync() => (await Heos.Await(Node, Node.Call("show_friends_async"))).AsBool();
+
+    /// <summary>
+    /// Hides the friends list in the overlay. Returns <c>true</c> when it worked.<br/> Needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> HideFriendsAsync() => (await Heos.Await(Node, Node.Call("hide_friends_async"))).AsBool();
+
+    /// <summary>
+    /// Returns <c>true</c> when the friends list is open in the overlay. Without an Epic account login it returns <c>false</c> and fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static bool IsFriendsVisible() => Node.Call("is_friends_visible").AsBool();
+
+    /// <summary>
+    /// Returns <c>true</c> while the overlay is open, as last reported by <see cref="OverlayVisibilityChanged"/>
+    /// </summary>
     public static bool IsOverlayVisible() => Node.Call("is_overlay_visible").AsBool();
+
+    /// <summary>
+    /// Returns <c>true</c> while the open overlay takes all input, as last reported by <see cref="OverlayVisibilityChanged"/>
+    /// </summary>
     public static bool IsExclusiveInput() => Node.Call("is_exclusive_input").AsBool();
+
+    /// <summary>
+    /// Returns the key combination that toggles the friends overlay: an <c>EOS.UI.KeyCombination</c> key, combined with modifiers such as <c>EOS.UI.KeyCombination.Shift</c>. Returns <c>EOS.UI.KeyCombination.None</c> when the platform is not set up
+    /// </summary>
     public static EOSG.UI.KeyCombination GetToggleFriendsKey() => (EOSG.UI.KeyCombination)Node.Call("get_toggle_friends_key").AsInt64();
+
+    /// <summary>
+    /// Sets the key combination that toggles the friends overlay, like <c>EOS.UI.KeyCombination.Shift | EOS.UI.KeyCombination.F3</c>. Returns <c>true</c> when it worked. A combination the overlay can't use fails with <c>EOS.Result.InvalidParameters</c>
+    /// </summary>
     public static bool SetToggleFriendsKey(EOSG.UI.KeyCombination keyCombination) => Node.Call("set_toggle_friends_key", (long)keyCombination).AsBool();
+
+    /// <summary>
+    /// Returns the corner where overlay notifications appear. Returns <c>EOS.UI.NotificationLocation.TopLeft</c> when the platform is not set up
+    /// </summary>
     public static EOSG.UI.NotificationLocation GetNotificationLocation() => (EOSG.UI.NotificationLocation)Node.Call("get_notification_location").AsInt64();
+
+    /// <summary>
+    /// Sets the corner where overlay notifications appear. Returns <c>true</c> when it worked
+    /// </summary>
     public static bool SetNotificationLocation(EOSG.UI.NotificationLocation location) => Node.Call("set_notification_location", (long)location).AsBool();
 }

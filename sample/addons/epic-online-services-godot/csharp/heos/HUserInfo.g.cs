@@ -9,20 +9,57 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// An Epic account's user info, returned by <c>HAuth.get_user_info_async</c> and <c>HFriends</c>
+/// </summary>
 public sealed partial class HUserInfo : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/huser_info.gd";
     public HUserInfo() : base(Heos.New(ScriptPath)) { }
     public HUserInfo(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Epic account id of the user
+    /// </summary>
     public string UserId { get => Native.Get("user_id").AsString(); set => Native.Set("user_id", value); }
+
+    /// <summary>
+    /// Country of the user, empty when unknown
+    /// </summary>
     public string Country { get => Native.Get("country").AsString(); set => Native.Set("country", value); }
+
+    /// <summary>
+    /// Display name of the user
+    /// </summary>
     public string DisplayName { get => Native.Get("display_name").AsString(); set => Native.Set("display_name", value); }
+
+    /// <summary>
+    /// Display name of the user, with characters the font may not render replaced
+    /// </summary>
     public string DisplayNameSanitized { get => Native.Get("display_name_sanitized").AsString(); set => Native.Set("display_name_sanitized", value); }
+
+    /// <summary>
+    /// Preferred language of the user, empty when unknown
+    /// </summary>
     public string PreferredLanguage { get => Native.Get("preferred_language").AsString(); set => Native.Set("preferred_language", value); }
+
+    /// <summary>
+    /// Nickname the local user gave this user, empty when none
+    /// </summary>
     public string Nickname { get => Native.Get("nickname").AsString(); set => Native.Set("nickname", value); }
+
+    /// <summary>
+    /// The local user's friend status with this user in <see cref="HFriends.Friends"/> and <see cref="HFriends.GetFriendsAsync"/>: <c>Friends</c>, or <c>InviteSent</c> or <c>InviteReceived</c> for a pending friend request. Always <c>NotFriends</c> in <see cref="HAuth.GetUserInfoAsync"/>
+    /// </summary>
     public EOSG.Friends.FriendsStatus FriendStatus { get => (EOSG.Friends.FriendsStatus)Native.Get("friend_status").AsInt64(); set => Native.Set("friend_status", (long)value); }
 
+    /// <summary>
+    /// Whether the local user and this user are friends, not just a pending friend request. Only set in <see cref="HFriends"/> results, like <see cref="FriendStatus"/>
+    /// </summary>
     public bool IsFriend() => Native.Call("is_friend").AsBool();
+
+    /// <summary>
+    /// Creates an <see cref="HUserInfo"/> from a user info <c>Dictionary</c> of the low-level API
+    /// </summary>
     public static HUserInfo? FromUserInfo(GDictionary userInfo) => Heos.Object(Heos.Script(ScriptPath).Call("from_user_info", userInfo), o => new HUserInfo(o));
 }

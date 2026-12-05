@@ -9,17 +9,42 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A player's stat, returned by <c>HStats.get_stats_async</c>
+/// </summary>
 public sealed partial class HStat : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hstat.gd";
     public HStat() : base(Heos.New(ScriptPath)) { }
     public HStat(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Name of the stat
+    /// </summary>
     public string Name { get => Native.Get("name").AsString(); set => Native.Set("name", value); }
+
+    /// <summary>
+    /// Current value of the stat, aggregated the way the stat aggregates ingested amounts
+    /// </summary>
     public long Value { get => Native.Get("value").AsInt64(); set => Native.Set("value", value); }
+
+    /// <summary>
+    /// Unix timestamp of the start of the stat's time window, or <c>EOS.Stats.STATS_TIME_UNDEFINED</c>
+    /// </summary>
     public long StartTime { get => Native.Get("start_time").AsInt64(); set => Native.Set("start_time", value); }
+
+    /// <summary>
+    /// Unix timestamp of the end of the stat's time window, or <c>EOS.Stats.STATS_TIME_UNDEFINED</c>
+    /// </summary>
     public long EndTime { get => Native.Get("end_time").AsInt64(); set => Native.Set("end_time", value); }
+
+    /// <summary>
+    /// Product user id of the player the stat belongs to
+    /// </summary>
     public string ProductUserId { get => Native.Get("product_user_id").AsString(); set => Native.Set("product_user_id", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HStat"/> from a stat <c>Dictionary</c> of the low-level API
+    /// </summary>
     public static HStat? FromStat(string productUserId, GDictionary stat) => Heos.Object(Heos.Script(ScriptPath).Call("from_stat", productUserId, stat), o => new HStat(o));
 }

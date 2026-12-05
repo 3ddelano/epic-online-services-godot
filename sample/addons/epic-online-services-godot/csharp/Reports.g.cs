@@ -20,10 +20,16 @@ public static partial class Reports
         Other = 7,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-reports-send-player-behavior-report-options">EOS_Reports_SendPlayerBehaviorReportOptions</see>.
+    /// </summary>
     public sealed class SendPlayerBehaviorReportOptions : Options
     {
         public SendPlayerBehaviorReportOptions() : base("Reports", "SendPlayerBehaviorReportOptions") { }
         internal SendPlayerBehaviorReportOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string ReporterUserId { get => GetString("reporter_user_id"); set => Set("reporter_user_id", value); }
         public string ReportedUserId { get => GetString("reported_user_id"); set => Set("reported_user_id", value); }
         public Reports.PlayerReportsCategory Category { get => GetEnum<Reports.PlayerReportsCategory>("category"); set => SetEnum("category", value); }
@@ -38,6 +44,9 @@ public static partial class Reports
 
     public static partial class ReportsInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-reports-send-player-behavior-report">EOS_Reports_SendPlayerBehaviorReport</see>.
+        /// </summary>
         public static Request<SendPlayerBehaviorReportResult> SendPlayerBehaviorReport(SendPlayerBehaviorReportOptions options) => new Request<SendPlayerBehaviorReportResult>(Native.CallStatic("Reports", "ReportsInterface", "send_player_behavior_report", options.Native), d => new SendPlayerBehaviorReportResult(d));
     }
 }

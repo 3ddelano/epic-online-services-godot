@@ -9,17 +9,46 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that lists the offers of the Epic Games Store, checks what the local user owns, reads and redeems their entitlements, and opens the checkout. Needs an Epic account login.
+/// </summary>
 public static partial class HEcom
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hecom.gd";
     public static Godot.Node Node => Heos.Autoload("HEcom");
 
+    /// <summary>
+    /// Read-only. Result of the last call on HEcom that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    /// <summary>
+    /// Returns the offers of the game in the Epic Games Store as <see cref="HOffer"/> objects, with their titles, prices, discounts and purchase limits, or an empty <c>Array</c> on failure. Pass an offer's <see cref="HOffer.OfferId"/> to <see cref="CheckoutAsync"/> to buy it.<br/> Ecom needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<IReadOnlyList<HOffer>> GetOffersAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_offers_async")), o => new HOffer(o));
+
+    /// <summary>
+    /// Returns the ids in <paramref name="itemIds"/> that the local user owns, or an empty <c>Array</c> on failure. <paramref name="itemIds"/> are catalog item ids from the Developer Portal.<br/> Ecom needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<IReadOnlyList<string>> OwnsAsync(IEnumerable<string> itemIds) => Heos.List(await Heos.Await(Node, Node.Call("owns_async", Heos.Strings(itemIds))), e => e.AsString());
+
+    /// <summary>
+    /// Returns <c>true</c> when the local user owns the catalog item <paramref name="itemId"/>. Returns <c>false</c> when they don't or when the call failed; <see cref="LastResult"/> tells them apart.<br/> Ecom needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> OwnsItemAsync(string itemId) => (await Heos.Await(Node, Node.Call("owns_item_async", itemId))).AsBool();
+
+    /// <summary>
+    /// Returns the local user's entitlements as <see cref="HEntitlement"/> objects, or an empty <c>Array</c> on failure.<br/> <paramref name="includeRedeemed"/> also returns the entitlements that were already redeemed. <paramref name="entitlementNames"/> limits the result to those names; empty returns every entitlement.<br/> Ecom needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<IReadOnlyList<HEntitlement>> GetEntitlementsAsync(bool includeRedeemed = false, IEnumerable<string>? entitlementNames = null) => Heos.Objects(await Heos.Await(Node, Node.Call("get_entitlements_async", includeRedeemed, Heos.Strings(entitlementNames ?? Array.Empty<string>()))), o => new HEntitlement(o));
+
+    /// <summary>
+    /// Redeems the entitlements with <paramref name="entitlementIds"/>, marking consumable ones as used so they are not granted twice. Returns <c>true</c> when it worked. Ids that were already redeemed or are invalid don't make it fail.<br/> Ecom needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> RedeemEntitlementsAsync(IEnumerable<string> entitlementIds) => (await Heos.Await(Node, Node.Call("redeem_entitlements_async", Heos.Strings(entitlementIds)))).AsBool();
+
+    /// <summary>
+    /// Opens the Epic overlay to buy the offers with <paramref name="offerIds"/>. Returns <c>true</c> when the purchase finished. When the player closes the purchase, it returns <c>false</c> and <see cref="LastResult"/> is <c>EOS.Result.Canceled</c>.<br/> Checkout needs the Epic overlay and a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// </summary>
     public static async Task<bool> CheckoutAsync(IEnumerable<string> offerIds) => (await Heos.Await(Node, Node.Call("checkout_async", Heos.Strings(offerIds)))).AsBool();
 }

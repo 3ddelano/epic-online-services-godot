@@ -9,32 +9,119 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that creates, searches and joins lobbies, which it returns as <see cref="HLobby"/> objects, and handles lobby invites.
+/// </summary>
 public static partial class HLobbies
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hlobbies.gd";
     public static Godot.Node Node => Heos.Autoload("HLobbies");
 
+    /// <summary>
+    /// Emitted when the local user receives a lobby invite.<br/> <c>invite_id</c> is passed to <see cref="JoinByInviteAsync"/> or <see cref="GetLobbyByInviteId"/>.<br/> <c>sender_product_user_id</c> is the product user id of the player who sent the invite.<br/> An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call <see cref="QueryInvitesAsync"/> after sign-in.
+    /// </summary>
     public static event Action<string, string> LobbyInviteReceived { add => Signals.Connect(Node, "lobby_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "lobby_invite_received", value); }
+
+    /// <summary>
+    /// Emitted when the local player accepts a lobby invite in the Epic social overlay, or clicks Join on a friend who is in a lobby.<br/> <c>lobby</c> is the lobby to join, like a search result: pass it to <see cref="JoinAsync"/>. HLobbies doesn't join it on its own, so the game can first leave its current lobby or match, or ask the player.<br/> <c>invite_id</c> is the id of the accepted invite, or empty when the player clicked Join.
+    /// </summary>
     public static event Action<HLobby?, string> JoinRequested { add => Signals.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HLobby(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_requested", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on HLobbies that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// The maximum number of lobbies to return in search calls.<br/> Except for <see cref="CreateSearch"/> and <see cref="SearchAsync"/>
+    /// </summary>
     public static long MaxSearchResults { get => Node.Get("max_search_results").AsInt64(); set => Node.Set("max_search_results", value); }
+
+    /// <summary>
+    /// Whether lobbies the player creates or joins show in their Epic presence. Used only when the player has an Epic account (see <see cref="HAuth.HasEpicAccount"/>): a player without one is never in a presence lobby, so they can be in several lobbies at once. A player with one can be in only one presence lobby at a time.
+    /// </summary>
     public static bool PresenceEnabled { get => Node.Get("presence_enabled").AsBool(); set => Node.Set("presence_enabled", value); }
+
+    /// <summary>
+    /// Local RTC options for the lobby<br/> (Optional) You can override any of the below keys.<br/> A <c>Dictionary</c> with keys:
+    /// <list type="bullet"><item><description>flags: A bitwise-or union of <c>EOS.RTC.JoinRoomFlags</c></description></item><item><description>use_manual_audio_input: <c>bool</c></description></item><item><description>use_manual_audio_output: <c>bool</c></description></item><item><description>local_audio_device_input_starts_muted: <c>bool</c></description></item></list>
+    /// </summary>
     public static GDictionary LocalRtcOptions { get => Node.Get("local_rtc_options").AsGodotDictionary(); set => Node.Set("local_rtc_options", value); }
 
+    /// <summary>
+    /// Create a new lobby and join it. Returns <see cref="HLobby"/> or <c>null</c>.<br/> <paramref name="settings"/> is a <c>Dictionary</c> with any of these keys, or an <c>EOS.Lobby.CreateLobbyOptions</c> passed to the SDK as is:
+    /// <list type="bullet"><item><description>max_players: <c>int</c>, the most members the lobby allows (default <c>4</c>). <c>max_members</c> is a deprecated name for it</description></item><item><description>bucket_id: <c>String</c>, used to find the lobby with <see cref="SearchByBucketIdAsync"/> (default <c>"default"</c>)</description></item><item><description>permission_level: <c>EOS.Lobby.LobbyPermissionLevel</c> (default <c>PublicAdvertised</c>)</description></item><item><description>allow_invites: <c>bool</c> (default <c>true</c>)</description></item><item><description>presence_enabled: <c>bool</c>, show the lobby in the player's Epic presence (default <see cref="PresenceEnabled"/> when the player has an Epic account, else <c>false</c>)</description></item><item><description>allow_join_by_id: <c>bool</c>, let <see cref="JoinByIdAsync"/> join an <c>InviteOnly</c> lobby, e.g. to support a platform's own invites (default <c>false</c>). It doesn't keep players out of other lobbies: EOS lets anyone with the id join a lobby that isn't <c>InviteOnly</c>.</description></item><item><description>rtc_room_enabled: <c>bool</c>, create a voice and data room for the lobby, joined with <see cref="LocalRtcOptions"/> (default <c>false</c>)</description></item><item><description>allow_host_migration: <c>bool</c> (default <c>true</c>)</description></item><item><description>rejoin_after_kick_requires_invite: <c>bool</c> (default <c>false</c>)</description></item><item><description>allowed_platform_ids: <c>Array</c> of <c>int</c> (default empty, every platform)</description></item><item><description>attributes: <c>Dictionary</c> of public lobby attributes, key to value (<c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>)</description></item><item><description>member_attributes: <c>Dictionary</c> of public attributes for the local member, key to value</description></item></list>
+    /// <para>The attributes are set right after the lobby is created, so the returned lobby has them. An attribute with an empty key or a value of another type fails with <c>EOS.Result.InvalidParameters</c> before the lobby is created. If EOS rejects one, e.g. a key longer than 64 characters, the lobby is destroyed and <c>null</c> is returned.<br/> Example: <c>await HLobbies.create_lobby_async({max_players = 2, bucket_id = "deathmatch", attributes = {map = "desert"}})</c></para>
+    /// </summary>
     public static async Task<HLobby?> CreateLobbyAsync(Variant? settings = null) => Heos.Object(await Heos.Await(Node, Node.Call("create_lobby_async", settings ?? (Variant)new GDictionary())), o => new HLobby(o));
+
+    /// <summary>
+    /// Returns the lobbies the local player created or joined through <see cref="HLobbies"/> and is still in. A lobby is forgotten when it emits <see cref="HLobby.Left"/>.<br/> It returns the same <see cref="HLobby"/> objects the create and join calls returned, so a game can drop its own reference and get the lobby back here.
+    /// </summary>
     public static IReadOnlyList<HLobby> GetJoinedLobbies() => Heos.Objects(Node.Call("get_joined_lobbies"), o => new HLobby(o));
+
+    /// <summary>
+    /// Returns the lobby with <paramref name="lobbyId"/> that the local player created or joined and is still in, or <c>null</c>. See <see cref="GetJoinedLobbies"/>.
+    /// </summary>
     public static HLobby? GetLobby(string lobbyId) => Heos.Object(Node.Call("get_lobby", lobbyId), o => new HLobby(o));
+
+    /// <summary>
+    /// Join a lobby by its id, without a search. EOS allows it for any lobby that isn't <c>InviteOnly</c>, and for an <c>InviteOnly</c> lobby only when it was created with <c>allow_join_by_id</c>; otherwise it fails with <c>EOS.Result.LobbyNoPermission</c>.<br/> Returns <see cref="HLobby"/> or <c>null</c>
+    /// </summary>
     public static async Task<HLobby?> JoinByIdAsync(string lobbyId) => Heos.Object(await Heos.Await(Node, Node.Call("join_by_id_async", lobbyId)), o => new HLobby(o));
+
+    /// <summary>
+    /// Join an existing lobby e.g. one returned from search. Returns <see cref="HLobby"/> or <c>null</c>
+    /// </summary>
     public static async Task<HLobby?> JoinAsync(HLobby lobby) => Heos.Object(await Heos.Await(Node, Node.Call("join_async", Heos.From(lobby))), o => new HLobby(o));
+
+    /// <summary>
+    /// Query the lobby invites the local user has received.<br/> Call it after sign-in: an invite sent before sign-in or within about a second of it is stored without emitting <see cref="LobbyInviteReceived"/>. Such an invite can take several seconds to show up here, so call it again later too, e.g. when showing the player their invites.<br/> Returns an <c>Array</c> of invite ids (<c>String</c>), empty on failure
+    /// </summary>
     public static async Task<IReadOnlyList<string>> QueryInvitesAsync() => Heos.List(await Heos.Await(Node, Node.Call("query_invites_async")), e => e.AsString());
+
+    /// <summary>
+    /// Get the lobby an invite is for, without joining it, like a search result. Use <see cref="JoinAsync"/> or <see cref="JoinByInviteAsync"/> to join it.<br/> Returns <see cref="HLobby"/> or <c>null</c>
+    /// </summary>
     public static HLobby? GetLobbyByInviteId(string inviteId) => Heos.Object(Node.Call("get_lobby_by_invite_id", inviteId), o => new HLobby(o));
+
+    /// <summary>
+    /// Join the lobby an invite is for, e.g. one from <see cref="LobbyInviteReceived"/> or <see cref="QueryInvitesAsync"/>.<br/> Returns <see cref="HLobby"/> or <c>null</c>
+    /// </summary>
     public static async Task<HLobby?> JoinByInviteAsync(string inviteId) => Heos.Object(await Heos.Await(Node, Node.Call("join_by_invite_async", inviteId)), o => new HLobby(o));
+
+    /// <summary>
+    /// Decline a lobby invite, e.g. one from <see cref="LobbyInviteReceived"/> or <see cref="QueryInvitesAsync"/>. EOS deletes it, so <see cref="QueryInvitesAsync"/> no longer returns it.<br/> Returns <c>true</c> if it worked, <c>false</c> with <c>EOS.Result.InvalidParameters</c> if <paramref name="inviteId"/> is empty, or with the EOS result, e.g. <c>EOS.Result.NotFound</c> for an invite EOS doesn't know.
+    /// </summary>
     public static async Task<bool> RejectInviteAsync(string inviteId) => (await Heos.Await(Node, Node.Call("reject_invite_async", inviteId))).AsBool();
+
+    /// <summary>
+    /// Search for the public lobbies the player <paramref name="productUserId"/> is in.<br/> Returns an <c>Array</c> of <see cref="HLobby"/>, empty if none match or the search failed. Fails with <c>EOS.Result.InvalidParameters</c> when <paramref name="productUserId"/> is not a product user id
+    /// </summary>
     public static async Task<IReadOnlyList<HLobby>> SearchByProductUserIdAsync(string productUserId) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_product_user_id_async", productUserId)), o => new HLobby(o));
+
+    /// <summary>
+    /// Search for public lobbies with the given attributes, all of which must match.<br/> <paramref name="attributes"/> takes the same form as the <c>attributes</c> setting of <see cref="CreateLobbyAsync"/>, attribute key to value (<c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>), each compared with <c>Equal</c>: <c>{map = "desert", mode = "ranked"}</c>.<br/> For another comparison, pass a filter <c>Dictionary</c> with the keys <c>key</c>, <c>value</c> and <c>comparison</c> (<c>EOS.ComparisonOp</c>, default <c>Equal</c>), or an <c>Array</c> of such filters and attribute Dictionaries: <c>[{key = "level", value = 10, comparison = EOS.ComparisonOp.GreaterThanOrEqual}]</c>. A Dictionary with a <c>key</c> entry is read as a filter, so an attribute named <c>key</c> needs the filter form.<br/> Fails with <c>EOS.Result.InvalidParameters</c> for an empty or malformed filter. Returns an <c>Array</c> of <see cref="HLobby"/>, empty if none match or the search failed
+    /// </summary>
     public static async Task<IReadOnlyList<HLobby>> SearchByAttributeAsync(Variant attributes) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_attribute_async", attributes)), o => new HLobby(o));
+
+    /// <summary>
+    /// Search for a lobby by its id. Returns an <c>Array</c> with at most one <see cref="HLobby"/>, empty if none match or the search failed. A lobby that doesn't exist is no match: <see cref="LastResult"/> is <c>EOS.Result.Success</c>
+    /// </summary>
     public static async Task<IReadOnlyList<HLobby>> SearchByLobbyIdAsync(string lobbyId) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_lobby_id_async", lobbyId)), o => new HLobby(o));
+
+    /// <summary>
+    /// Search for lobbies in a bucket, set with the <c>bucket_id</c> setting of <see cref="CreateLobbyAsync"/>.<br/> Returns an <c>Array</c> of <see cref="HLobby"/>, empty if none match or the search failed
+    /// </summary>
     public static async Task<IReadOnlyList<HLobby>> SearchByBucketIdAsync(string bucketId) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_bucket_id_async", bucketId)), o => new HLobby(o));
+
+    /// <summary>
+    /// (Advanced) Create a new lobby search. Returns <c>EOSGLobbySearch</c> or <c>null</c>. Use <see cref="SearchAsync"/> to perform the search.
+    /// </summary>
     public static EOSG.Lobby.LobbySearch? CreateSearch(EOSG.Lobby.CreateLobbySearchOptions opts) => Heos.Object(Node.Call("create_search", Heos.From(opts)), o => new EOSG.Lobby.LobbySearch(o));
+
+    /// <summary>
+    /// (Advanced) Perform the lobby search. Returns an <c>Array</c> of <see cref="HLobby"/>, empty if none match or the search failed, with <c>EOS.Result.InvalidParameters</c> when <paramref name="lobbySearch"/> is <c>null</c>
+    /// </summary>
     public static async Task<IReadOnlyList<HLobby>> SearchAsync(EOSG.Lobby.LobbySearch lobbySearch) => Heos.Objects(await Heos.Await(Node, Node.Call("search_async", Heos.From(lobbySearch))), o => new HLobby(o));
 }

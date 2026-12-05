@@ -21,7 +21,7 @@ ComparisonOp = "EOS_EComparisonOp"
 AddNotifyLobbyUpdateReceived = { platform = true }
 AddNotifyLobbyMemberUpdateReceived = { platform = true }
 AddNotifyLobbyMemberStatusReceived = { platform = true }
-AddNotifyLobbyInviteReceived = { platform = true, note = "An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call query_invites after sign-in." }
+AddNotifyLobbyInviteReceived = { platform = true, note = "An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call [method query_invites] after sign-in." }
 AddNotifyLobbyInviteAccepted = { platform = true }
 AddNotifyLobbyInviteRejected = { platform = true }
 AddNotifyJoinLobbyAccepted = { platform = true }
@@ -58,7 +58,7 @@ LeaveLobby = {}
 LeaveRTCRoom = {}
 ParseConnectString = { key = "lobby_id" }
 PromoteMember = {}
-QueryInvites = { note = "Call after sign-in: invites sent before it or within about 0.25 s of it are stored without emitting lobby_interface_lobby_invite_received." }
+QueryInvites = { note = "Call after sign-in: invites sent before it or within about 0.25 s of it are stored without emitting [signal IEOS.lobby_interface_lobby_invite_received]." }
 RejectInvite = {}
 SendInvite = {}
 UpdateLobby = {}

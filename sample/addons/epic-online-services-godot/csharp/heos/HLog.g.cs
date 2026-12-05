@@ -9,10 +9,17 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Used for logging by HEOS classes
+/// <para>See also <c>EOS.Logging</c> for EOS SDK logging</para>
+/// </summary>
 public static partial class HLog
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hlog.gd";
 
+    /// <summary>
+    /// How much the heos classes log. Each level also logs the levels above it
+    /// </summary>
     public enum LogLevelEnum : long
     {
         Off = 0,
@@ -23,7 +30,13 @@ public static partial class HLog
         Verbose = 5,
     }
 
+    /// <summary>
+    /// Current log level
+    /// </summary>
     public static LogLevelEnum LogLevel { get => (LogLevelEnum)Heos.Script(ScriptPath).Get("log_level").AsInt64(); set => Heos.Script(ScriptPath).Set("log_level", (long)value); }
 
+    /// <summary>
+    /// Returns a new logger for the given class name
+    /// </summary>
     public static GodotObject? Logger(string clazzName) => Heos.Script(ScriptPath).Call("logger", clazzName).AsGodotObject();
 }

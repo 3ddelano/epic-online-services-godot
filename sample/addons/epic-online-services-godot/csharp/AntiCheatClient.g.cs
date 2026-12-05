@@ -41,6 +41,9 @@ public static partial class AntiCheatClient
         FullyMet = 2,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-persistent-setting-value">EOS_AntiCheatClient_PersistentSettingValue</see>.
+    /// </summary>
     public sealed class PersistentSettingValue : Data
     {
         public PersistentSettingValue(GDictionary raw) : base(raw) { }
@@ -48,6 +51,9 @@ public static partial class AntiCheatClient
         public Variant Value => GetVariant("value");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-external-integrity-catalog-options">EOS_AntiCheatClient_AddExternalIntegrityCatalogOptions</see>.
+    /// </summary>
     public sealed class AddExternalIntegrityCatalogOptions : Options
     {
         public AddExternalIntegrityCatalogOptions() : base("AntiCheatClient", "AddExternalIntegrityCatalogOptions") { }
@@ -62,6 +68,9 @@ public static partial class AntiCheatClient
         public string ViolationMessage => GetString("violation_message");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-client-integrity-violated-options">EOS_AntiCheatClient_AddNotifyClientIntegrityViolatedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyClientIntegrityViolatedOptions : Options
     {
         public AddNotifyClientIntegrityViolatedOptions() : base("AntiCheatClient", "AddNotifyClientIntegrityViolatedOptions") { }
@@ -75,6 +84,9 @@ public static partial class AntiCheatClient
         public byte[] MessageData => GetBytes("message_data");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-message-to-peer-options">EOS_AntiCheatClient_AddNotifyMessageToPeerOptions</see>.
+    /// </summary>
     public sealed class AddNotifyMessageToPeerOptions : Options
     {
         public AddNotifyMessageToPeerOptions() : base("AntiCheatClient", "AddNotifyMessageToPeerOptions") { }
@@ -87,6 +99,9 @@ public static partial class AntiCheatClient
         public byte[] MessageData => GetBytes("message_data");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-message-to-server-options">EOS_AntiCheatClient_AddNotifyMessageToServerOptions</see>.
+    /// </summary>
     public sealed class AddNotifyMessageToServerOptions : Options
     {
         public AddNotifyMessageToServerOptions() : base("AntiCheatClient", "AddNotifyMessageToServerOptions") { }
@@ -102,6 +117,9 @@ public static partial class AntiCheatClient
         public string ActionReasonDetailsString => GetString("action_reason_details_string");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-peer-action-required-options">EOS_AntiCheatClient_AddNotifyPeerActionRequiredOptions</see>.
+    /// </summary>
     public sealed class AddNotifyPeerActionRequiredOptions : Options
     {
         public AddNotifyPeerActionRequiredOptions() : base("AntiCheatClient", "AddNotifyPeerActionRequiredOptions") { }
@@ -115,26 +133,41 @@ public static partial class AntiCheatClient
         public long ClientAuthStatus => GetLong("client_auth_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-peer-auth-status-changed-options">EOS_AntiCheatClient_AddNotifyPeerAuthStatusChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyPeerAuthStatusChangedOptions : Options
     {
         public AddNotifyPeerAuthStatusChangedOptions() : base("AntiCheatClient", "AddNotifyPeerAuthStatusChangedOptions") { }
         internal AddNotifyPeerAuthStatusChangedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-begin-session-options">EOS_AntiCheatClient_BeginSessionOptions</see>.
+    /// </summary>
     public sealed class BeginSessionOptions : Options
     {
         public BeginSessionOptions() : base("AntiCheatClient", "BeginSessionOptions") { }
         internal BeginSessionOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public AntiCheatClientMode Mode { get => GetEnum<AntiCheatClientMode>("mode"); set => SetEnum("mode", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-end-session-options">EOS_AntiCheatClient_EndSessionOptions</see>.
+    /// </summary>
     public sealed class EndSessionOptions : Options
     {
         public EndSessionOptions() : base("AntiCheatClient", "EndSessionOptions") { }
         internal EndSessionOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-module-build-id-options">EOS_AntiCheatClient_GetModuleBuildIdOptions</see>.
+    /// </summary>
     public sealed class GetModuleBuildIdOptions : Options
     {
         public GetModuleBuildIdOptions() : base("AntiCheatClient", "GetModuleBuildIdOptions") { }
@@ -147,6 +180,9 @@ public static partial class AntiCheatClient
         public long ModuleBuildId => GetLong("module_build_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-persistent-setting-options">EOS_AntiCheatClient_GetPersistentSettingOptions</see>.
+    /// </summary>
     public sealed class GetPersistentSettingOptions : Options
     {
         public GetPersistentSettingOptions() : base("AntiCheatClient", "GetPersistentSettingOptions") { }
@@ -161,6 +197,9 @@ public static partial class AntiCheatClient
         public Variant Value => GetVariant("value");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-protect-message-output-length-options">EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions</see>.
+    /// </summary>
     public sealed class GetProtectMessageOutputLengthOptions : Options
     {
         public GetProtectMessageOutputLengthOptions() : base("AntiCheatClient", "GetProtectMessageOutputLengthOptions") { }
@@ -174,6 +213,9 @@ public static partial class AntiCheatClient
         public long BufferSizeBytes => GetLong("buffer_size_bytes");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-system-config-options">EOS_AntiCheatClient_GetSystemConfigOptions</see>.
+    /// </summary>
     public sealed class GetSystemConfigOptions : Options
     {
         public GetSystemConfigOptions() : base("AntiCheatClient", "GetSystemConfigOptions") { }
@@ -186,6 +228,9 @@ public static partial class AntiCheatClient
         public AntiCheatCommonClientSystemConfig SystemConfig => GetEnum<AntiCheatCommonClientSystemConfig>("system_config");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-system-requirement-status-options">EOS_AntiCheatClient_GetSystemRequirementStatusOptions</see>.
+    /// </summary>
     public sealed class GetSystemRequirementStatusOptions : Options
     {
         public GetSystemRequirementStatusOptions() : base("AntiCheatClient", "GetSystemRequirementStatusOptions") { }
@@ -200,6 +245,9 @@ public static partial class AntiCheatClient
         public string Reason => GetString("reason");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-protect-message-options">EOS_AntiCheatClient_ProtectMessageOptions</see>.
+    /// </summary>
     public sealed class ProtectMessageOptions : Options
     {
         public ProtectMessageOptions() : base("AntiCheatClient", "ProtectMessageOptions") { }
@@ -215,6 +263,9 @@ public static partial class AntiCheatClient
         public long OutBytesWritten => GetLong("out_bytes_written");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-receive-message-from-peer-options">EOS_AntiCheatClient_ReceiveMessageFromPeerOptions</see>.
+    /// </summary>
     public sealed class ReceiveMessageFromPeerOptions : Options
     {
         public ReceiveMessageFromPeerOptions() : base("AntiCheatClient", "ReceiveMessageFromPeerOptions") { }
@@ -223,6 +274,9 @@ public static partial class AntiCheatClient
         public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-receive-message-from-server-options">EOS_AntiCheatClient_ReceiveMessageFromServerOptions</see>.
+    /// </summary>
     public sealed class ReceiveMessageFromServerOptions : Options
     {
         public ReceiveMessageFromServerOptions() : base("AntiCheatClient", "ReceiveMessageFromServerOptions") { }
@@ -230,6 +284,9 @@ public static partial class AntiCheatClient
         public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-register-peer-options">EOS_AntiCheatClient_RegisterPeerOptions</see>.
+    /// </summary>
     public sealed class RegisterPeerOptions : Options
     {
         public RegisterPeerOptions() : base("AntiCheatClient", "RegisterPeerOptions") { }
@@ -242,6 +299,9 @@ public static partial class AntiCheatClient
         public string PeerProductUserId { get => GetString("peer_product_user_id"); set => Set("peer_product_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-reserved-02-options">EOS_AntiCheatClient_Reserved02Options</see>.
+    /// </summary>
     public sealed class Reserved02Options : Options
     {
         public Reserved02Options() : base("AntiCheatClient", "Reserved02Options") { }
@@ -251,6 +311,9 @@ public static partial class AntiCheatClient
         public long Reserved3 { get => GetLong("reserved3"); set => Set("reserved3", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-set-persistent-setting-options">EOS_AntiCheatClient_SetPersistentSettingOptions</see>.
+    /// </summary>
     public sealed class SetPersistentSettingOptions : Options
     {
         public SetPersistentSettingOptions() : base("AntiCheatClient", "SetPersistentSettingOptions") { }
@@ -259,6 +322,9 @@ public static partial class AntiCheatClient
         public Variant Value { get => GetVariant("value"); set => Set("value", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unprotect-message-options">EOS_AntiCheatClient_UnprotectMessageOptions</see>.
+    /// </summary>
     public sealed class UnprotectMessageOptions : Options
     {
         public UnprotectMessageOptions() : base("AntiCheatClient", "UnprotectMessageOptions") { }
@@ -274,6 +340,9 @@ public static partial class AntiCheatClient
         public long OutBytesWritten => GetLong("out_bytes_written");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unregister-peer-options">EOS_AntiCheatClient_UnregisterPeerOptions</see>.
+    /// </summary>
     public sealed class UnregisterPeerOptions : Options
     {
         public UnregisterPeerOptions() : base("AntiCheatClient", "UnregisterPeerOptions") { }
@@ -283,36 +352,144 @@ public static partial class AntiCheatClient
 
     public static partial class AntiCheatClientInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-external-integrity-catalog">EOS_AntiCheatClient_AddExternalIntegrityCatalog</see>.
+        /// </summary>
         public static Result AddExternalIntegrityCatalog(AddExternalIntegrityCatalogOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_external_integrity_catalog", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>anticheat_client_interface_client_integrity_violated</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated">EOS_AntiCheatClient_AddNotifyClientIntegrityViolated</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyClientIntegrityViolated"/>.</para>
+        /// </summary>
         public static event Action<ClientIntegrityViolatedInfo> ClientIntegrityViolated { add => Signals.Add("anticheat_client_interface_client_integrity_violated", value, d => new ClientIntegrityViolatedInfo(d)); remove => Signals.Remove("anticheat_client_interface_client_integrity_violated", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated">EOS_AntiCheatClient_AddNotifyClientIntegrityViolated</see>.
+        /// <para>Raises <see cref="ClientIntegrityViolated"/> on each event until the returned id is passed to <see cref="RemoveNotifyClientIntegrityViolated"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"anticheat_client_interface_client_integrity_violated"</c>, to <see cref="RemoveNotifyClientIntegrityViolated"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyClientIntegrityViolated(AddNotifyClientIntegrityViolatedOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_client_integrity_violated", (options ?? new AddNotifyClientIntegrityViolatedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>anticheat_client_interface_message_to_peer</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer">EOS_AntiCheatClient_AddNotifyMessageToPeer</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyMessageToPeer"/>.</para>
+        /// </summary>
         public static event Action<MessageToPeerInfo> MessageToPeer { add => Signals.Add("anticheat_client_interface_message_to_peer", value, d => new MessageToPeerInfo(d)); remove => Signals.Remove("anticheat_client_interface_message_to_peer", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer">EOS_AntiCheatClient_AddNotifyMessageToPeer</see>.
+        /// <para>Raises <see cref="MessageToPeer"/> on each event until the returned id is passed to <see cref="RemoveNotifyMessageToPeer"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"anticheat_client_interface_message_to_peer"</c>, to <see cref="RemoveNotifyMessageToPeer"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyMessageToPeer(AddNotifyMessageToPeerOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_message_to_peer", (options ?? new AddNotifyMessageToPeerOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>anticheat_client_interface_message_to_server</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server">EOS_AntiCheatClient_AddNotifyMessageToServer</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyMessageToServer"/>.</para>
+        /// </summary>
         public static event Action<MessageToServerInfo> MessageToServer { add => Signals.Add("anticheat_client_interface_message_to_server", value, d => new MessageToServerInfo(d)); remove => Signals.Remove("anticheat_client_interface_message_to_server", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server">EOS_AntiCheatClient_AddNotifyMessageToServer</see>.
+        /// <para>Raises <see cref="MessageToServer"/> on each event until the returned id is passed to <see cref="RemoveNotifyMessageToServer"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"anticheat_client_interface_message_to_server"</c>, to <see cref="RemoveNotifyMessageToServer"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyMessageToServer(AddNotifyMessageToServerOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_message_to_server", (options ?? new AddNotifyMessageToServerOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>anticheat_client_interface_peer_action_required</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required">EOS_AntiCheatClient_AddNotifyPeerActionRequired</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyPeerActionRequired"/>.</para>
+        /// </summary>
         public static event Action<PeerActionRequiredInfo> PeerActionRequired { add => Signals.Add("anticheat_client_interface_peer_action_required", value, d => new PeerActionRequiredInfo(d)); remove => Signals.Remove("anticheat_client_interface_peer_action_required", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required">EOS_AntiCheatClient_AddNotifyPeerActionRequired</see>.
+        /// <para>Raises <see cref="PeerActionRequired"/> on each event until the returned id is passed to <see cref="RemoveNotifyPeerActionRequired"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"anticheat_client_interface_peer_action_required"</c>, to <see cref="RemoveNotifyPeerActionRequired"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyPeerActionRequired(AddNotifyPeerActionRequiredOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_peer_action_required", (options ?? new AddNotifyPeerActionRequiredOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>anticheat_client_interface_peer_auth_status_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed">EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyPeerAuthStatusChanged"/>.</para>
+        /// </summary>
         public static event Action<PeerAuthStatusChangedInfo> PeerAuthStatusChanged { add => Signals.Add("anticheat_client_interface_peer_auth_status_changed", value, d => new PeerAuthStatusChangedInfo(d)); remove => Signals.Remove("anticheat_client_interface_peer_auth_status_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed">EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged</see>.
+        /// <para>Raises <see cref="PeerAuthStatusChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyPeerAuthStatusChanged"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"anticheat_client_interface_peer_auth_status_changed"</c>, to <see cref="RemoveNotifyPeerAuthStatusChanged"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyPeerAuthStatusChanged(AddNotifyPeerAuthStatusChangedOptions? options = null) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "add_notify_peer_auth_status_changed", (options ?? new AddNotifyPeerAuthStatusChangedOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-begin-session">EOS_AntiCheatClient_BeginSession</see>.
+        /// </summary>
         public static Result BeginSession(BeginSessionOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "begin_session", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-end-session">EOS_AntiCheatClient_EndSession</see>.
+        /// </summary>
         public static Result EndSession(EndSessionOptions? options = null) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "end_session", (options ?? new EndSessionOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-module-build-id">EOS_AntiCheatClient_GetModuleBuildId</see>.
+        /// </summary>
         public static GetModuleBuildIdResult GetModuleBuildId(GetModuleBuildIdOptions? options = null) => new GetModuleBuildIdResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_module_build_id", (options ?? new GetModuleBuildIdOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-persistent-setting">EOS_AntiCheatClient_GetPersistentSetting</see>.
+        /// </summary>
         public static GetPersistentSettingResult GetPersistentSetting(GetPersistentSettingOptions options) => new GetPersistentSettingResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_persistent_setting", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-protect-message-output-length">EOS_AntiCheatClient_GetProtectMessageOutputLength</see>.
+        /// </summary>
         public static GetProtectMessageOutputLengthResult GetProtectMessageOutputLength(GetProtectMessageOutputLengthOptions options) => new GetProtectMessageOutputLengthResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_protect_message_output_length", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-system-config">EOS_AntiCheatClient_GetSystemConfig</see>.
+        /// </summary>
         public static GetSystemConfigResult GetSystemConfig(GetSystemConfigOptions? options = null) => new GetSystemConfigResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_system_config", (options ?? new GetSystemConfigOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-system-requirement-status">EOS_AntiCheatClient_GetSystemRequirementStatus</see>.
+        /// </summary>
         public static GetSystemRequirementStatusResult GetSystemRequirementStatus(GetSystemRequirementStatusOptions options) => new GetSystemRequirementStatusResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "get_system_requirement_status", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-protect-message">EOS_AntiCheatClient_ProtectMessage</see>.
+        /// </summary>
         public static ProtectMessageResult ProtectMessage(ProtectMessageOptions options) => new ProtectMessageResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "protect_message", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-receive-message-from-peer">EOS_AntiCheatClient_ReceiveMessageFromPeer</see>.
+        /// </summary>
         public static Result ReceiveMessageFromPeer(ReceiveMessageFromPeerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "receive_message_from_peer", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-receive-message-from-server">EOS_AntiCheatClient_ReceiveMessageFromServer</see>.
+        /// </summary>
         public static Result ReceiveMessageFromServer(ReceiveMessageFromServerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "receive_message_from_server", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-register-peer">EOS_AntiCheatClient_RegisterPeer</see>.
+        /// </summary>
         public static Result RegisterPeer(RegisterPeerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "register_peer", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-client-integrity-violated">EOS_AntiCheatClient_RemoveNotifyClientIntegrityViolated</see>.
+        /// </summary>
         public static void RemoveNotifyClientIntegrityViolated(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_client_integrity_violated", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-message-to-peer">EOS_AntiCheatClient_RemoveNotifyMessageToPeer</see>.
+        /// </summary>
         public static void RemoveNotifyMessageToPeer(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_message_to_peer", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-message-to-server">EOS_AntiCheatClient_RemoveNotifyMessageToServer</see>.
+        /// </summary>
         public static void RemoveNotifyMessageToServer(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_message_to_server", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-peer-action-required">EOS_AntiCheatClient_RemoveNotifyPeerActionRequired</see>.
+        /// </summary>
         public static void RemoveNotifyPeerActionRequired(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_peer_action_required", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-remove-notify-peer-auth-status-changed">EOS_AntiCheatClient_RemoveNotifyPeerAuthStatusChanged</see>.
+        /// </summary>
         public static void RemoveNotifyPeerAuthStatusChanged(long notificationId) => Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "remove_notify_peer_auth_status_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-reserved-02">EOS_AntiCheatClient_Reserved02</see>.
+        /// </summary>
         public static Result Reserved02(Reserved02Options options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "reserved02", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-set-persistent-setting">EOS_AntiCheatClient_SetPersistentSetting</see>.
+        /// </summary>
         public static Result SetPersistentSetting(SetPersistentSettingOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "set_persistent_setting", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-unprotect-message">EOS_AntiCheatClient_UnprotectMessage</see>.
+        /// </summary>
         public static UnprotectMessageResult UnprotectMessage(UnprotectMessageOptions options) => new UnprotectMessageResult(Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "unprotect_message", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-unregister-peer">EOS_AntiCheatClient_UnregisterPeer</see>.
+        /// </summary>
         public static Result UnregisterPeer(UnregisterPeerOptions options) => (Result)Native.CallStatic("AntiCheatClient", "AntiCheatClientInterface", "unregister_peer", options.Native).AsInt64();
     }
 }
