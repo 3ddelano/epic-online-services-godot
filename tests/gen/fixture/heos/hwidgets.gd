@@ -32,7 +32,7 @@ enum { LOOSE_A, LOOSE_B = 4 }
 enum Kind {
 	## A plain widget
 	PLAIN,
-	FANCY = 5, ## Inline doc for [constant Kind.FANCY]
+	FANCY = 5, ## Inline doc for [constant FANCY]
 	HUGE,
 	DERIVED = HUGE * 2, ## Not a literal
 	AFTER,

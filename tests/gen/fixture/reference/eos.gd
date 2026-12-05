@@ -4,7 +4,7 @@ extends RefCounted
 
 enum Result { Success = 0 }
 
-## Whether [param code] is [constant Result.Success].
+## Whether [param code] is [constant Success].
 static func is_success(code: int) -> bool:
 	return code == 0
 

@@ -163,17 +163,17 @@ public static partial class HAuth
     public static bool AutoConnectAccount { get => Node.Get("auto_connect_account").AsBool(); set => Node.Set("auto_connect_account", value); }
 
     /// <summary>
-    /// Default scope flags used when logging in with Epic Account Services<br/> Flags from <c>EOS.Auth.AuthScopeFlags</c>
+    /// Default scope flags used when logging in with Epic Account Services<br/> Flags from <see cref="EOSG.Auth.AuthScopeFlags"/>
     /// </summary>
     public static long AuthLoginScopeFlags { get => Node.Get("auth_login_scope_flags").AsInt64(); set => Node.Set("auth_login_scope_flags", value); }
 
     /// <summary>
-    /// Default login flags used when logging in with Epic Account Services.<br/> Flags from <c>EOS.Auth.LoginFlags</c>
+    /// Default login flags used when logging in with Epic Account Services.<br/> Flags from <see cref="EOSG.Auth.LoginFlags"/>
     /// </summary>
     public static long AuthLoginFlags { get => Node.Get("auth_login_flags").AsInt64(); set => Node.Set("auth_login_flags", value); }
 
     /// <summary>
-    /// How <see cref="LoginAutoAsync"/> logs in when no Epic login is stored: <c>AutoLoginMode.EPIC_ACCOUNT</c> on desktop, <c>AutoLoginMode.EPIC_ACCOUNT_IF_STORED</c> on mobile
+    /// How <see cref="LoginAutoAsync"/> logs in when no Epic login is stored: <see cref="AutoLoginModeEnum.EpicAccount"/> on desktop, <see cref="AutoLoginModeEnum.EpicAccountIfStored"/> on mobile
     /// </summary>
     public static AutoLoginModeEnum AutoLoginMode { get => (AutoLoginModeEnum)Node.Get("auto_login_mode").AsInt64(); set => Node.Set("auto_login_mode", (long)value); }
 

@@ -79,7 +79,7 @@ public static partial class HPlatform
     public static string CacheDirectory { get => Node.Get("cache_directory").AsString(); set => Node.Set("cache_directory", value); }
 
     /// <summary>
-    /// Platform creation flags. This is a bitwise (union) of <c>EOS.Platform.PlatformFlags</c>
+    /// Platform creation flags. This is a bitwise (union) of <see cref="EOSG.Platform.PlatformFlags"/>
     /// </summary>
     public static long Flags { get => Node.Get("flags").AsInt64(); set => Node.Set("flags", value); }
 
@@ -109,7 +109,7 @@ public static partial class HPlatform
     public static double TaskNetworkTimeoutSeconds { get => Node.Get("task_network_timeout_seconds").AsDouble(); set => Node.Set("task_network_timeout_seconds", value); }
 
     /// <summary>
-    /// Configures RTC behavior upon entering to any background application statuses. See <c>EOS.Platform.RTCBackgroundMode</c>
+    /// Configures RTC behavior upon entering to any background application statuses. See <see cref="EOSG.Platform.RtcBackgroundMode"/>
     /// </summary>
     public static EOSG.Platform.RtcBackgroundMode RtcOptionsBackgroundMode { get => (EOSG.Platform.RtcBackgroundMode)Node.Get("rtc_options_background_mode").AsInt64(); set => Node.Set("rtc_options_background_mode", (long)value); }
 

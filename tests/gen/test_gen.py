@@ -26,6 +26,7 @@ import render_heos_tests
 import render_reference
 import render_tests
 import sdk as eos_sdk
+from links import Links
 
 FIXTURE = HERE / "fixture" / "Include"
 SPEC = HERE / "specs" / "widgets.toml"
@@ -295,6 +296,40 @@ class HeosDocTest(unittest.TestCase):
         files = self._render("hgadget.gd", "Label shown", "See [method EOS.Widgets.get_widget]")
         self.assertIn("See `EOS.Widgets.get_widget()`", files["heos/hgadget.md"])
 
+    def test_constant_reference_uses_the_class_and_shows_the_enum(self):
+        files = _heos_outputs()
+        self.assertIn("see [`HWidgets.Kind.FANCY`](./hwidgets.md#Kind) and [`HWidgets.MAX_SIZE`](./hwidgets.md#MAX_SIZE)", files["heos_hgadget.md"])
+        self.assertIn("Inline doc for [`Kind.FANCY`](#Kind)", files["heos_hwidgets.md"])
+
+    def test_enum_qualified_constant_reference_fails(self):
+        self.assertDocError("hgadget.gd", "[constant HWidgets.FANCY]", "[constant HWidgets.Kind.FANCY]",
+                            "hgadget.gd:34: [constant HWidgets.Kind.FANCY] names its enum, which Godot's editor help does not resolve: write [constant HWidgets.FANCY]")
+        self.assertDocError("hwidgets.gd", "[constant FANCY]", "[constant Kind.FANCY]", "write [constant FANCY]")
+
+    def test_constant_in_two_enums_of_a_class_is_ambiguous(self):
+        self.assertDocError("hwidgets.gd", "enum Flags { NONE = 0, BIG = 0x2 }", "enum Flags { NONE = 0, BIG = 0x2, FANCY = 8 }",
+                            "hgadget.gd:34: [constant HWidgets.FANCY] is ambiguous in Godot's editor help, HWidgets has a FANCY in enum Flags, enum Kind: "
+                            "reword it, for example [code]FANCY[/code] of [enum HWidgets.Kind]")
+
+    def test_eos_constant_references_resolve_through_the_links(self):
+        links = Links()
+        links.add("EOS.Widgets.WidgetShape", "api/widgets.md", "widgetshape")
+        links.add_constant("EOS", "TimedOut", "api/enums.md", "result", "Result")
+        links.add_constant("EOS.Widgets", "Unknown", "api/widgets.md", "shape", "Shape")
+        links.add_constant("EOS.Widgets", "Unknown", "api/widgets.md", "kind", "Kind")
+        sources = _heos_sources()
+
+        def render(text):
+            changed = dict(sources, **{"hgadget.gd": sources["hgadget.gd"].replace("Label shown", text, 1)})
+            return render_heos.render(changed, {"hwidgets.gd": "HWidgets"}, links=links)
+
+        self.assertIn("Fails with [`EOS.Result.TimedOut`](../api/enums.md#result)", render("Fails with [constant EOS.TimedOut]")["heos/hgadget.md"])
+        for text, message in (("[constant EOS.Result.TimedOut]", "names its enum, which Godot's editor help does not resolve: write [constant EOS.TimedOut]"),
+                              ("[constant EOS.Widgets.Unknown]", "[constant EOS.Widgets.Unknown] is ambiguous in Godot's editor help, EOS.Widgets has a Unknown in enum Kind, enum Shape")):
+            with self.assertRaises(gdscript.GdScriptError) as raised:
+                render(text)
+            self.assertIn(message, str(raised.exception))
+
     def test_script_without_public_members_gets_no_page(self):
         self.assertNotIn("heos_hinternal.md", _heos_outputs())
 
@@ -444,6 +479,14 @@ class HeosCSharpTest(unittest.TestCase):
         with self.assertRaises(gdscript.GdScriptError) as raised:
             self._render(file, old, new)
         self.assertIn(message, str(raised.exception))
+
+    def test_constant_references_link_to_the_enum_value(self):
+        self.assertIn('see <see cref="HWidgets.Kind.Fancy"/> and <see cref="HWidgets.MaxSize"/>', self._render("hgadget.gd", "Label shown", "Label shown")["HGadget.g.cs"])
+        eos = render_cs_heos.eos_types([], {"Result": [("Success", "0"), ("TimedOut", "1")], "Shape": [("Unknown", "0")], "Kind": [("Unknown", "0")]})
+        self.assertEqual((eos["EOS.TimedOut"], "EOS.Unknown" in eos), (("value", "Result.TimedOut"), False))
+        self.EOS = {**self.EOS, "EOS.TimedOut": eos["EOS.TimedOut"]}
+        files = self._render("hgadget.gd", "Label shown", "Fails with [constant EOS.TimedOut], see [enum EOS.Widgets.WidgetShape]")
+        self.assertIn('Fails with <see cref="EOSG.Result.TimedOut"/>, see <see cref="EOSG.Widgets.WidgetShape"/>', files["HGadget.g.cs"])
 
     def test_deprecated_members_are_left_out(self):
         files = self._render("hgadget.gd", "func spin(", "func spin(")

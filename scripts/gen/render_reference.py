@@ -158,10 +158,12 @@ def build_links(ifaces, shared, pages):
         for name in (page.name, *page.aliases):
             links.add(name, page.path)
             for member in page.script.public():
-                links.add(f"{name}.{member.name}", page.path, member.name)
+                if member.kind == "const":
+                    links.add_constant(name, member.name, page.path, member.name)
+                else:
+                    links.add(f"{name}.{member.name}", page.path, member.name)
                 for value in member.values:
-                    links.add(f"{name}.{member.name}.{value.name}", page.path, member.name)
-                    links.add(f"{name}.{value.name}", page.path, member.name)
+                    links.add_constant(name, value.name, page.path, member.name, member.name)
     for iface in ifaces:
         render_docs.add_links(links, iface)
     render_docs.add_shared_links(links, shared)

@@ -115,7 +115,7 @@ public sealed partial class HLobby : HObject
     public bool AllowHostMigration => Native.Get("allow_host_migration").AsBool();
 
     /// <summary>
-    /// Read-only. The lobby attributes, an <c>Array</c> of <c>Dictionary</c> having {"key": String, "value": Variant, "visibility": <c>EOS.Lobby.LobbyAttributeVisibility</c> }. Change them with <see cref="SetAttribute"/> and <see cref="RemoveAttribute"/>.
+    /// Read-only. The lobby attributes, an <c>Array</c> of <c>Dictionary</c> having {"key": String, "value": Variant, "visibility": <see cref="EOSG.Lobby.LobbyAttributeVisibility"/> }. Change them with <see cref="SetAttribute"/> and <see cref="RemoveAttribute"/>.
     /// </summary>
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
 

@@ -38,23 +38,23 @@ class HEOSLogger extends RefCounted:
 	func _init(p_clazz_name: String) -> void:
 		clazz_name = p_clazz_name
 
-	## Logs [param msg] at [constant HLog.LogLevel.VERBOSE]
+	## Logs [param msg] at [constant HLog.VERBOSE]
 	func verbose(msg: String) -> void:
 		_log(LogLevel.VERBOSE, msg)
 
-	## Logs [param msg] at [constant HLog.LogLevel.DEBUG]
+	## Logs [param msg] at [constant HLog.DEBUG]
 	func debug(msg: String) -> void:
 		_log(LogLevel.DEBUG, msg)
 
-	## Logs [param msg] at [constant HLog.LogLevel.INFO]
+	## Logs [param msg] at [constant HLog.INFO]
 	func info(msg: String) -> void:
 		_log(LogLevel.INFO, msg)
 
-	## Logs [param msg] at [constant HLog.LogLevel.WARN]
+	## Logs [param msg] at [constant HLog.WARN]
 	func warn(msg: String) -> void:
 		_log(LogLevel.WARN, msg)
 
-	## Logs [param msg] at [constant HLog.LogLevel.ERROR]
+	## Logs [param msg] at [constant HLog.ERROR]
 	func error(msg: String) -> void:
 		_log(LogLevel.ERROR, msg)
 	

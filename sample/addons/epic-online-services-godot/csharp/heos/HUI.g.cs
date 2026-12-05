@@ -58,7 +58,7 @@ public static partial class HUI
     public static bool IsExclusiveInput() => Node.Call("is_exclusive_input").AsBool();
 
     /// <summary>
-    /// Returns the key combination that toggles the friends overlay: an <c>EOS.UI.KeyCombination</c> key, combined with modifiers such as <c>EOS.UI.KeyCombination.Shift</c>. Returns <c>EOS.UI.KeyCombination.None</c> when the platform is not set up
+    /// Returns the key combination that toggles the friends overlay: an <see cref="EOSG.UI.KeyCombination"/> key, combined with modifiers such as <c>EOS.UI.KeyCombination.Shift</c>. Returns <c>EOS.UI.KeyCombination.None</c> when the platform is not set up
     /// </summary>
     public static EOSG.UI.KeyCombination GetToggleFriendsKey() => (EOSG.UI.KeyCombination)Node.Call("get_toggle_friends_key").AsInt64();
 

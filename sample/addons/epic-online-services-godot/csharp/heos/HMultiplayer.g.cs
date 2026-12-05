@@ -138,7 +138,7 @@ public static partial class HMultiplayer
     public static string EosSocketName { get => Node.Get("eos_socket_name").AsString(); set => Node.Set("eos_socket_name", value); }
 
     /// <summary>
-    /// Seconds <see cref="JoinAsync"/> waits for the host to answer before it fails with <c>EOS.Result.TimedOut</c>. On EOS it first waits at most as long for a host that lost its connection to its lobby (for example while its app was in the background) to reconnect, and fails with <c>EOS.Result.NoConnection</c> when it is not back in time.
+    /// Seconds <see cref="JoinAsync"/> waits for the host to answer before it fails with <see cref="EOSG.Result.TimedOut"/>. On EOS it first waits at most as long for a host that lost its connection to its lobby (for example while its app was in the background) to reconnect, and fails with <see cref="EOSG.Result.NoConnection"/> when it is not back in time.
     /// </summary>
     public static double JoinTimeout { get => Node.Get("join_timeout").AsDouble(); set => Node.Set("join_timeout", value); }
 
@@ -168,7 +168,7 @@ public static partial class HMultiplayer
     public static HLobby? Lobby => Heos.Object(Node.Get("lobby"), o => new HLobby(o));
 
     /// <summary>
-    /// Read-only. The result of the last public call, <c>EOS.Result.Success</c> when it worked. Failures are also reported through <see cref="HPlatform.OperationFailed"/>. On ENet, <c>EOS.Result.NoConnection</c> means the port was busy or the host could not be reached. On EOS, <c>EOS.Result.NoConnection</c> from <see cref="JoinAsync"/> means the host lost its connection to its lobby and was not back within <see cref="JoinTimeout"/> seconds, so joining again a bit later can work, and <c>EOS.Result.InvalidUser</c> means no user is logged in.
+    /// Read-only. The result of the last public call, <see cref="EOSG.Result.Success"/> when it worked. Failures are also reported through <see cref="HPlatform.OperationFailed"/>. On ENet, <see cref="EOSG.Result.NoConnection"/> means the port was busy or the host could not be reached. On EOS, <see cref="EOSG.Result.NoConnection"/> from <see cref="JoinAsync"/> means the host lost its connection to its lobby and was not back within <see cref="JoinTimeout"/> seconds, so joining again a bit later can work, and <see cref="EOSG.Result.InvalidUser"/> means no user is logged in.
     /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
@@ -180,7 +180,7 @@ public static partial class HMultiplayer
     public static async Task<bool> HostAsync(GDictionary? settings = null) => (await Heos.Await(Node, Node.Call("host_async", settings ?? new GDictionary()))).AsBool();
 
     /// <summary>
-    /// Join a hosted game.<br/> On ENet <paramref name="target"/> is an address <c>String</c>, optionally with a port (<c>"192.168.1.5:7777"</c>); empty or <c>null</c> joins <c>127.0.0.1</c> on <see cref="EnetPort"/>.<br/> On EOS <paramref name="target"/> is an <see cref="HLobby"/> (e.g. from <see cref="HLobbies.SearchByBucketIdAsync"/>) or a lobby id <c>String</c>. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most <see cref="JoinTimeout"/> seconds for the owner to reconnect, and fails with <c>EOS.Result.NoConnection</c> when it is not back in time.<br/> Returns <c>true</c> and emits <see cref="Joined"/> when connected, otherwise emits <see cref="JoinFailed"/>.
+    /// Join a hosted game.<br/> On ENet <paramref name="target"/> is an address <c>String</c>, optionally with a port (<c>"192.168.1.5:7777"</c>); empty or <c>null</c> joins <c>127.0.0.1</c> on <see cref="EnetPort"/>.<br/> On EOS <paramref name="target"/> is an <see cref="HLobby"/> (e.g. from <see cref="HLobbies.SearchByBucketIdAsync"/>) or a lobby id <c>String</c>. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most <see cref="JoinTimeout"/> seconds for the owner to reconnect, and fails with <see cref="EOSG.Result.NoConnection"/> when it is not back in time.<br/> Returns <c>true</c> and emits <see cref="Joined"/> when connected, otherwise emits <see cref="JoinFailed"/>.
     /// </summary>
     public static async Task<bool> JoinAsync(Variant target = default) => (await Heos.Await(Node, Node.Call("join_async", target))).AsBool();
 
@@ -190,7 +190,7 @@ public static partial class HMultiplayer
     public static async Task<bool> QuickJoinAsync(GDictionary? settings = null) => (await Heos.Await(Node, Node.Call("quick_join_async", settings ?? new GDictionary()))).AsBool();
 
     /// <summary>
-    /// Leave the game. Closes the connection and emits <see cref="Ended"/> with <c>EndReason.LEFT</c>, then destroys the host's lobby or leaves a client's.<br/> It is also called when the game window is closed (<c>Node.NOTIFICATION_WM_CLOSE_REQUEST</c>) while <c>SceneTree.auto_accept_quit</c> is <c>true</c>: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.<br/> Called while <see cref="HostAsync"/>, <see cref="JoinAsync"/> or <see cref="QuickJoinAsync"/> runs, it cancels that call, which returns <c>false</c> with <c>EOS.Result.Canceled</c> in <see cref="LastResult"/> (and emits <see cref="JoinFailed"/> for a join), and <see cref="Ended"/> is not emitted.<br/> On EOS, <see cref="HAuth.LogoutAsync"/> leaves the game the same way before it logs out, and when the SDK logs the user out the game ends with <c>EndReason.DISCONNECTED</c>. Either way it can host or join again after the next login.<br/> Returns <c>true</c> when there was a game or call to stop and its lobby call (if any) worked.
+    /// Leave the game. Closes the connection and emits <see cref="Ended"/> with <see cref="EndReason.Left"/>, then destroys the host's lobby or leaves a client's.<br/> It is also called when the game window is closed (<c>Node.NOTIFICATION_WM_CLOSE_REQUEST</c>) while <c>SceneTree.auto_accept_quit</c> is <c>true</c>: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.<br/> Called while <see cref="HostAsync"/>, <see cref="JoinAsync"/> or <see cref="QuickJoinAsync"/> runs, it cancels that call, which returns <c>false</c> with <see cref="EOSG.Result.Canceled"/> in <see cref="LastResult"/> (and emits <see cref="JoinFailed"/> for a join), and <see cref="Ended"/> is not emitted.<br/> On EOS, <see cref="HAuth.LogoutAsync"/> leaves the game the same way before it logs out, and when the SDK logs the user out the game ends with <see cref="EndReason.Disconnected"/>. Either way it can host or join again after the next login.<br/> Returns <c>true</c> when there was a game or call to stop and its lobby call (if any) worked.
     /// </summary>
     public static async Task<bool> LeaveAsync() => (await Heos.Await(Node, Node.Call("leave_async"))).AsBool();
 

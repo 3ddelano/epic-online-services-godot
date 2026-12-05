@@ -67,7 +67,7 @@ public sealed partial class HGadget : HObject
     public HGadget? Parent => Heos.Object(Native.Get("parent"), o => new HGadget(o));
 
     /// <summary>
-    /// Spins it, see <c>HWidgets.Kind.FANCY</c> and <see cref="HWidgets.MaxSize"/>
+    /// Spins it, see <see cref="HWidgets.Kind.Fancy"/> and <see cref="HWidgets.MaxSize"/>
     /// </summary>
     public bool Spin(long times = 1) => Native.Call("spin", times).AsBool();
 

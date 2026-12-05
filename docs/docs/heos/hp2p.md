@@ -53,7 +53,7 @@ func get_nat_type_async() -> EOS.P2P.NATType
 
 C#: `HP2P.GetNatTypeAsync`
 
-Returns the current user's NAT type, or [`EOS.P2P.NATType.Unknown`](../api/p2p.md#nattype) on failure
+Returns the current user's [`EOS.P2P.NATType`](../api/p2p.md#nattype), or its `Unknown` value on failure
 
 ### get_relay_control {#get_relay_control}
 
