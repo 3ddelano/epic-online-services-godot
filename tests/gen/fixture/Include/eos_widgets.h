@@ -23,6 +23,7 @@
 #define EOS_WIDGETDETAILS_SETATTRIBUTE_API_LATEST 1
 #define EOS_WIDGETS_SOUNDBUFFER_API_LATEST 1
 #define EOS_WIDGETS_PLAYSOUND_API_LATEST 1
+#define EOS_WIDGETS_SOUNDDEVICE_API_LATEST 1
 #define EOS_WIDGETS_ADDNOTIFYSOUNDBEFOREPLAY_API_LATEST 1
 #define EOS_WIDGETS_QUERYPORTS_API_LATEST 1
 #define EOS_WIDGETS_GETPORTSCOUNT_API_LATEST 1
@@ -142,7 +143,9 @@ EOS_DECLARE_CALLBACK(EOS_Widgets_OnWriteWidgetCompleteCallback, const EOS_Widget
 
 EOS_STRUCT(EOS_Widgets_SoundBuffer, (int32_t ApiVersion; int16_t * Frames; uint32_t FramesCount; uint32_t SampleRate; uint32_t Channels;));
 
-EOS_STRUCT(EOS_Widgets_PlaySoundOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId; EOS_Widgets_SoundBuffer * Buffer;));
+EOS_STRUCT(EOS_Widgets_SoundDevice, (int32_t ApiVersion; const char *Name; void *PlatformData;));
+
+EOS_STRUCT(EOS_Widgets_PlaySoundOptions, (int32_t ApiVersion; EOS_ProductUserId LocalUserId; EOS_Widgets_SoundBuffer * Buffer; EOS_Widgets_SoundDevice * Device;));
 
 EOS_STRUCT(EOS_Widgets_AddNotifySoundBeforePlayOptions, (int32_t ApiVersion;));
 

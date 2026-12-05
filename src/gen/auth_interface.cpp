@@ -196,6 +196,7 @@ Ref<EOSGRequest> IEOS::auth_interface_login(Ref<RefCounted> p_options) {
     EOS_Auth_Credentials credentials;
     memset(&credentials, 0, sizeof(credentials));
     credentials.ApiVersion = EOS_AUTH_CREDENTIALS_API_LATEST;
+    credentials.SystemAuthCredentialsOptions = eosg_system_auth_credentials_options();
     if (credentials_id.length() != 0) {
         credentials.Id = credentials_id.get_data();
     }

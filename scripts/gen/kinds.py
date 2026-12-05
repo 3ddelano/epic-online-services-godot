@@ -274,6 +274,7 @@ class Struct(Kind):
         lines = [*samples, f"{element.c_type} {n};", f"memset(&{n}, 0, sizeof({n}));"]
         if element.api_version:
             lines.append(f"{n}.ApiVersion = {element.api_version};")
+        lines += [f"{n}.{field} = {function_name}();" for field, function_name in element.native]
         tags = explicit_tags(element.fields)
         for field in element.fields:
             local = f"{n}_{field.name}"

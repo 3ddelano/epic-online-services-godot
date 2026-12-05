@@ -80,6 +80,7 @@ DEPRECATED = re.compile(r"^DEPRECATED!|\bThis API is deprecated\b")
 SHARED_ENUM_BASES = ("int32_t", "uint32_t")
 INTEGER = re.compile(r"-?\d+")
 STRING_LITERAL = re.compile(r'"[^"\\]*"')
+NATIVE_FUNCTION = re.compile(r"eosg_[a-z0-9_]+")
 SAMPLE_TYPES = ("int16_t*", "const int16_t*")
 SAMPLE_CHANNELS = "Channels"
 SNAPSHOT_COUNT = re.compile(r"Get(\w+)Count")
@@ -162,6 +163,7 @@ class OptionStruct:
     c_type: str
     api_version: str
     fields: tuple
+    native: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -586,12 +588,17 @@ def _sample_buffers(fields, where):
 
 
 def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where="", explicit=False):
-    optional, defaults, nullable, skip = nested or ((), {}, (), ())
+    optional, defaults, nullable, skip, native = nested or ((), {}, (), (), {})
     fields = []
     struct = sdk.struct(struct_name)
     unknown = sorted(set(skip) - {f.name for f in struct.fields})
     if unknown:
         raise SpecError(f"{where}: skip {unknown} are not fields of {struct_name}")
+    field_types = {f.name: f.type for f in struct.fields}
+    for name in native:
+        if field_types.get(name) != "void*":
+            raise SpecError(f"{where}: native {name!r} is not a void* field of {struct_name}")
+    skip = (*skip, *native)
     unions = _variant_unions(sdk, struct.fields, struct_name, explicit)
     samples = _sample_buffers(struct.fields, struct_name)
     counted = {count for count, _ in samples.values()}
@@ -632,7 +639,15 @@ def _option_struct(sdk, iface_name, struct_name, enums, nested=None, where="", e
             raise SpecError(f"{where}: nullable {name!r} is not an optional string field of {struct_name}")
     fields = [replace(f, optional=f.field in optional, default_constant=defaults.get(f.field), nullable=f.field in nullable) for f in fields]
     versioned = any(f.name == "ApiVersion" for f in struct.fields)
-    return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields))
+    return OptionStruct(struct_name, _api_version(sdk, iface_name, struct_name) if versioned else None, tuple(fields), tuple(sorted(native.items())))
+
+
+def _native(native, where):
+    if native is None:
+        return {}
+    if not isinstance(native, dict) or not all(isinstance(v, str) and NATIVE_FUNCTION.fullmatch(v) for v in native.values()):
+        raise SpecError(f"{where}: native must map Struct.Field names to the eosg_* C++ function that returns their value")
+    return native
 
 
 def _split_nested(names):
@@ -647,10 +662,15 @@ def _split_nested(names):
 
 
 def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, optional, docs, constants, enums, where, skip=(), classes=None,
-             nullable=(), explicit=False):
+             nullable=(), explicit=False, native=None):
     optional, nested_optional = _split_nested(optional)
     nullable, nested_nullable = _split_nested(nullable)
     skip, nested_skip = _split_nested(skip)
+    native = native or {}
+    top_native, nested_native = _split_nested(native)
+    if top_native:
+        raise SpecError(f"{where}: native only applies to fields of a struct option (Struct.Field), not {top_native}")
+    nested_native = {struct: {field: native[f"{struct}.{field}"] for field in fields_} for struct, fields_ in nested_native.items()}
     top_defaults, nested_defaults = _split_nested(defaults)
     nested_defaults = {struct: {field: defaults[f"{struct}.{field}"] for field in fields_} for struct, fields_ in nested_defaults.items()}
     defaults = {name: defaults[name] for name in top_defaults}
@@ -691,7 +711,7 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
         if name not in optional or sdk.resolve(by_name[name].type) != "const char*":
             raise SpecError(f"{where}: nullable {name!r} is not an optional string field of {struct_name}")
     is_struct = lambda name: name in by_name and name not in struct_arrays and _struct_pointer(sdk, by_name[name].type, const=False)
-    for name in (*nested_optional, *nested_defaults, *nested_nullable, *nested_skip):
+    for name in (*nested_optional, *nested_defaults, *nested_nullable, *nested_skip, *nested_native):
         if not is_struct(name):
             raise SpecError(f"{where}: {name!r} in a nested key is not a struct field of {struct_name}")
     classes = classes or {}
@@ -713,12 +733,14 @@ def _options(sdk, iface_name, struct_name, local_user_defaults, defaults, option
                 or ("handle" if wrapper_class(sdk, field.type) else None))
         element_name = None if kind else _struct_pointer(sdk, field.type, const=field.name in struct_arrays)
         nested = (nested_optional.get(field.name, ()), nested_defaults.get(field.name, {}), nested_nullable.get(field.name, ()),
-                  nested_skip.get(field.name, ()))
+                  nested_skip.get(field.name, ()), nested_native.get(field.name, {}))
         element = _option_struct(sdk, iface_name, element_name, enums, nested, where, explicit) if element_name else None
         if element:
             kind = "struct_array" if field.name in struct_arrays else "struct"
         if kind == "struct" and field.name in optional and any(f.type == "variant" for f in element.fields):
             raise SpecError(f"{struct_name}.{field.name}: an optional struct cannot hold a value union, whose type check would fail while it is unset")
+        if kind == "struct_array" and element.native:
+            raise SpecError(f"{struct_name}.{field.name}: native only applies to a single struct option, not an array of {element_name}")
         if kind == "struct_array" and any(f.type not in ARRAY_ELEMENT_TYPES for f in element.fields):
             raise SpecError(f"{struct_name}.{field.name}: unsupported field type in an array of {element_name}")
         enum = enums.get(field.type)
@@ -1012,7 +1034,7 @@ class _Structs:
 
 FUNCTION_KEYS = ("local_user_defaults", "defaults", "optional", "docs", "note", "key", "options_class", "buffer_length",
                  "skip", "null_result", "rename", "release_handle", "classes", "nullable", "paths",
-                 "platform", "callback_skip", "snapshot", "flatten", "copy_all")
+                 "platform", "callback_skip", "snapshot", "flatten", "copy_all", "native")
 ARGS_FUNCTION_KEYS = ("key", "buffer_length", "null_result", "rename", "unwrap", "note")
 PARAM_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle", "union", "int32", "uint32", "uint16", "int64", "uint64",
                "enum", "result", "bool", "float", "variant", "vec3f", "quat", "string_array", "product_user_id_array", "uint32_array",
@@ -1168,7 +1190,8 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         raise SpecError(f"{eos_name}: expected a notification function to be named AddNotify* and to belong to an interface")
     options = _options(sdk, iface_name, options_struct, tuple(spec["local_user_defaults"] or ()), spec["defaults"] or {},
                        tuple(spec["optional"] or ()), spec["docs"] or {}, constants, enums, where,
-                       (*(spec["skip"] or ()), *(c.field for c in chunks), *((string_buffer.sized_by,) if string_buffer else ())), spec["classes"], tuple(spec["nullable"] or ()), owner.is_handle)
+                       (*(spec["skip"] or ()), *(c.field for c in chunks), *((string_buffer.sized_by,) if string_buffer else ())), spec["classes"], tuple(spec["nullable"] or ()), owner.is_handle,
+                       _native(spec["native"], where))
     if any(c.complete for c in chunks):
         if any(o.name == "data" for o in options):
             raise SpecError(f"{where}: {options_struct} already has a data field, which would hide the bytes to upload")

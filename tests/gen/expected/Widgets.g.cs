@@ -377,6 +377,7 @@ public static partial class Widgets
         /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public SoundBuffer? Buffer { get => GetObject("buffer", o => new SoundBuffer(o)); set => SetObject("buffer", value); }
+        public GDictionary Device { get => GetDictionary("device"); set => Set("device", value); }
     }
 
     /// <summary>

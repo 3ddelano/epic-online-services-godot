@@ -38,11 +38,15 @@ The plugin's macOS library is a framework, `bin/macos/libeosg.macos.<target>.fra
 
 The iOS export writes an Xcode project, which you build and sign in Xcode on a Mac, as Godot's [Exporting for iOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html) page describes. The plugin's iOS libraries are xcframeworks for arm64 devices and the arm64 simulator, and `eosg.gdextension` adds `EOSSDK.xcframework` and `libgodot-cpp` to the export. The plugin's library is built for iOS 15 and links Apple's `AuthenticationServices` framework, which the EOS SDK uses for logins.
 
+For the Account Portal login, the plugin sets up what Epic's [EOS SDK for iOS](https://dev.epicgames.com/docs/epic-online-services/platforms/i-os) page describes, plus the URL scheme the Android export adds:
+
+- Every `EOS.Auth.AuthInterface.login()` on iOS, which `HAuth` uses, passes `EOS_IOS_Auth_CredentialsOptions` with a presentation context provider that returns the game's key window, so the SDK knows where to show the login.
+- The export adds the `eos.<client id>` URL scheme to the app's `Info.plist`. Set **Client ID** under **Epic Online Services** in the iOS export preset to your product's Client ID; the export dialog warns while it is empty, and the export then leaves the scheme out. If the preset's **Additional Plist Content** has its own `CFBundleURLTypes`, the export doesn't add a second one: add `eos.<client id>` to your `CFBundleURLSchemes` there.
+
 We haven't built an iOS game with the plugin ourselves, so check these in the exported Xcode project and on a device:
 
 - The project builds in Xcode and links `EOSSDK.xcframework`. [Initialization on iOS](./initialization.md#initialization-on-ios) notes an error during the export from Godot that doesn't stop the Xcode build.
-- For the Account Portal login, Epic's [EOS SDK for iOS](https://dev.epicgames.com/docs/epic-online-services/platforms/i-os) page has the app register the `eos.<client id>` URL scheme in its `Info.plist`, so the login can return to the game. The plugin adds this scheme on Android but not on iOS: add it in Xcode.
-- The same page describes `EOS_IOS_Auth_CredentialsOptions`, which tells the SDK which window to show the login in. The plugin doesn't set these options, so try the Account Portal login on a device before relying on it, or use a login that doesn't open a browser, like the anonymous login or an [external login](./external-logins.md).
+- The Account Portal login opens and returns to the game. It isn't tested on a device yet; until you have tried it, you can use a login that doesn't open a browser, like the anonymous login or an [external login](./external-logins.md).
 - Epic's page also lists the iOS versions and devices the SDK supports.
 
 ## Android
