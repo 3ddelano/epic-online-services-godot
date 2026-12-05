@@ -126,14 +126,14 @@ func unlock_achievement_async(achievement_id: String) -> bool:
 	if not HUtil._check_ready(self, "HAchievements.unlock_achievement_async"):
 		return false
 	_log.debug("Unlocking single achievement: achievement_id=%s" % achievement_id)
-	return await _unlock_achievements_async([achievement_id], "HAchievements.unlock_achievement_async")
+	return await _unlock_achievements_async(PackedStringArray([achievement_id]), "HAchievements.unlock_achievement_async")
 
 
 ## Unlock several achievements for the logged in user. Returns true if it worked
 func unlock_achievements_async(achievement_ids: PackedStringArray) -> bool:
 	if not HUtil._check_ready(self, "HAchievements.unlock_achievements_async"):
 		return false
-	return await _unlock_achievements_async(Array(achievement_ids), "HAchievements.unlock_achievements_async")
+	return await _unlock_achievements_async(achievement_ids, "HAchievements.unlock_achievements_async")
 
 #endregion
 
@@ -182,7 +182,7 @@ func _copy_achievement(achievement: HAchievementData) -> HAchievementData:
 	return copy
 
 
-func _unlock_achievements_async(achievement_ids: Array, operation: String) -> bool:
+func _unlock_achievements_async(achievement_ids: PackedStringArray, operation: String) -> bool:
 	_log.debug("Unlocking multiple achievement(s): achievement_ids=%s" % str(achievement_ids))
 	var unknown_ids: Array[String] = []
 	var locked_ids: Array[String] = await _locked_achievement_ids_async(achievement_ids, unknown_ids)
@@ -206,20 +206,20 @@ func _unlock_achievements_async(achievement_ids: Array, operation: String) -> bo
 	return HUtil._report_result(self, operation, EOS.Result.Success)
 
 
-func _locked_achievement_ids_async(achievement_ids: Array, unknown_ids: Array[String]) -> Array[String]:
+func _locked_achievement_ids_async(achievement_ids: PackedStringArray, unknown_ids: Array[String]) -> Array[String]:
 	var locked_ids: Array[String] = []
 	var ret: Dictionary = await EOS.Achievements.AchievementsInterface.query_player_achievements(EOS.Achievements.QueryPlayerAchievementsOptions.new()).completed
 	if not EOS.is_success(ret):
 		_log.debug("Could not check which achievements are locked before unlocking: result_code=%s" % EOS.result_str(ret))
 		return locked_ids
-	for achievement_id: Variant in achievement_ids:
+	for achievement_id: String in achievement_ids:
 		var opts := EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions.new()
-		opts.achievement_id = str(achievement_id)
+		opts.achievement_id = achievement_id
 		var copy_ret: Dictionary = EOS.Achievements.AchievementsInterface.copy_player_achievement_by_achievement_id(opts)
 		if copy_ret.result_code == EOS.Result.NotFound:
-			unknown_ids.append(str(achievement_id))
+			unknown_ids.append(achievement_id)
 		elif EOS.is_success(copy_ret) and int(copy_ret.achievement.unlock_time) == EOS.Achievements.UNLOCK_TIME_UNDEFINED:
-			locked_ids.append(str(achievement_id))
+			locked_ids.append(achievement_id)
 	return locked_ids
 
 

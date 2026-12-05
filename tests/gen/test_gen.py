@@ -181,6 +181,43 @@ class UnityBuildTest(unittest.TestCase):
         self.assertNotIn("project_settings.hpp", source)
 
 
+class OptionArrayTest(unittest.TestCase):
+    @staticmethod
+    def _option(kind, shape=None, element_kind=None):
+        element = types.SimpleNamespace(fields=(types.SimpleNamespace(type=element_kind),)) if element_kind else None
+        return types.SimpleNamespace(name="ids", type=kind, shape=shape, element=element, optional=False, nullable=False, default=None,
+                                     default_constant=None, enum=None, wrapper=None, struct_class=None)
+
+    def test_string_lists_are_packed_string_arrays(self):
+        for option in (self._option("string_array"), self._option("product_user_id_array"), self._option("struct_array", "list", "string")):
+            self.assertEqual(model.option_array_type(option), "PackedStringArray")
+            self.assertEqual(render_gd._var(option), "var ids: PackedStringArray")
+            self.assertEqual(render_docs._option_type(option), "PackedStringArray")
+
+    def test_uint32_lists_are_packed_int64_arrays(self):
+        option = self._option("uint32_array")
+        self.assertEqual(render_gd._var(option), "var ids: PackedInt64Array")
+        ctx = types.SimpleNamespace(get=lambda name: f'p_options->get("{name}")')
+        self.assertEqual(kinds.Uint32Array().locals(ctx, option, None)[0], 'PackedInt64Array p_ids = p_options->get("ids");')
+
+    def test_lists_of_mixed_values_stay_arrays(self):
+        option = self._option("struct_array", "list", "variant")
+        self.assertIsNone(model.option_array_type(option))
+        self.assertEqual(render_gd._var(option), "var ids: Array")
+
+    def test_fixture_string_list_is_read_as_packed_string_array(self):
+        files = _outputs(eos_sdk.load(FIXTURE))
+        self.assertIn('PackedStringArray p_shared_with = p_options->get("shared_with");', files["widgets_interface.cpp"])
+        self.assertIn("\t\tvar shared_with: PackedStringArray\n", files["eos_region.gd"])
+        self.assertNotIn("## Array of String", files["eos_region.gd"])
+
+    def test_audio_samples_are_sent_as_packed_int32_array(self):
+        source = _outputs(eos_sdk.load(FIXTURE))["widgets_interface.cpp"]
+        self.assertIn("PackedInt32Array frames;", source)
+        self.assertIn("frames_ptr[i] = data->Buffer->Frames[i];", source)
+        self.assertNotIn("frames.append(", source)
+
+
 class AntiCheatCallbackTest(unittest.TestCase):
     def test_client_peer_handles_map_the_local_peer_to_self(self):
         field = model.CallbackField("ClientHandle", "anticheat_handle", "client_handle", handle_map="anticheat_client_handles")

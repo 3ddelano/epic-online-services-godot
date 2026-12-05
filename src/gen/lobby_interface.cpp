@@ -218,7 +218,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
     Dictionary p_local_rtc_options = p_options->get("local_rtc_options");
     bool has_local_rtc_options = !p_local_rtc_options.is_empty();
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
-    Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
+    PackedInt64Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
     int allowed_platform_ids_count = p_allowed_platform_ids.size();
 
     EOS_Lobby_LocalRTCOptions local_rtc_options;

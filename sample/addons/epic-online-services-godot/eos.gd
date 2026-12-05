@@ -176,8 +176,7 @@ class Achievements:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-unlock-achievements-options]EOS_Achievements_UnlockAchievementsOptions[/url].
 	class UnlockAchievementsOptions extends RefCounted:
 		var user_id: String = EOS.get_local_product_user_id()
-		## Array of String
-		var achievement_ids: Array
+		var achievement_ids: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Achievements.UnlockAchievementsOptions")
@@ -404,8 +403,7 @@ class Connect:
 	class QueryExternalAccountMappingsOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
 		var account_id_type: ExternalAccountType
-		## Array of String
-		var external_account_ids: Array
+		var external_account_ids: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Connect.QueryExternalAccountMappingsOptions")
@@ -413,8 +411,7 @@ class Connect:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-product-user-id-mappings-options]EOS_Connect_QueryProductUserIdMappingsOptions[/url].
 	class QueryProductUserIdMappingsOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
-		## Array of String
-		var product_user_ids: Array
+		var product_user_ids: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Connect.QueryProductUserIdMappingsOptions")
@@ -904,8 +901,7 @@ class CustomInvites:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-custom-invite-options]EOS_CustomInvites_SendCustomInviteOptions[/url].
 	class SendCustomInviteOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
-		## Array of String
-		var target_user_ids: Array
+		var target_user_ids: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.CustomInvites.SendCustomInviteOptions")
@@ -1100,8 +1096,7 @@ class Stats:
 		var start_time: int = STATS_TIME_UNDEFINED
 		var end_time: int = STATS_TIME_UNDEFINED
 		var target_user_id: String = EOS.get_local_product_user_id()
-		## Array of String
-		var stat_names: Array
+		var stat_names: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Stats.QueryStatsOptions")
@@ -1615,8 +1610,7 @@ class Ecom:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlement-token-options]EOS_Ecom_QueryEntitlementTokenOptions[/url].
 	class QueryEntitlementTokenOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_epic_account_id()
-		## Array of String
-		var entitlement_names: Array
+		var entitlement_names: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.QueryEntitlementTokenOptions")
@@ -1626,8 +1620,7 @@ class Ecom:
 		var local_user_id: String = EOS.get_local_epic_account_id()
 		var include_redeemed: bool
 		var override_catalog_namespace: String
-		## Array of String
-		var entitlement_names: Array
+		var entitlement_names: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.QueryEntitlementsOptions")
@@ -1644,8 +1637,7 @@ class Ecom:
 	class QueryOwnershipOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_epic_account_id()
 		var catalog_namespace: String
-		## Array of String
-		var catalog_item_ids: Array
+		var catalog_item_ids: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.QueryOwnershipOptions")
@@ -1653,8 +1645,7 @@ class Ecom:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-by-sandbox-ids-options]EOS_Ecom_QueryOwnershipBySandboxIdsOptions[/url].
 	class QueryOwnershipBySandboxIdsOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_epic_account_id()
-		## Array of String
-		var sandbox_ids: Array
+		var sandbox_ids: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.QueryOwnershipBySandboxIdsOptions")
@@ -1663,8 +1654,7 @@ class Ecom:
 	class QueryOwnershipTokenOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_epic_account_id()
 		var catalog_namespace: String
-		## Array of String
-		var catalog_item_ids: Array
+		var catalog_item_ids: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.QueryOwnershipTokenOptions")
@@ -1672,8 +1662,7 @@ class Ecom:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-redeem-entitlements-options]EOS_Ecom_RedeemEntitlementsOptions[/url].
 	class RedeemEntitlementsOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_epic_account_id()
-		## Array of String
-		var entitlement_ids: Array
+		var entitlement_ids: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.RedeemEntitlementsOptions")
@@ -2145,8 +2134,7 @@ class KWS:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-request-permissions-options]EOS_KWS_RequestPermissionsOptions[/url].
 	class RequestPermissionsOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
-		## Array of String
-		var permission_keys: Array
+		var permission_keys: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.KWS.RequestPermissionsOptions")
@@ -2330,8 +2318,7 @@ class Leaderboards:
 		var local_user_id: String = EOS.get_local_product_user_id()
 		var start_time: int = LEADERBOARD_TIME_UNDEFINED
 		var end_time: int = LEADERBOARD_TIME_UNDEFINED
-		## Array of String
-		var user_ids: Array
+		var user_ids: PackedStringArray
 		## Array[Dictionary] {stat_name: String, aggregation: LeaderboardAggregation}
 		var stat_info: Array
 
@@ -2538,8 +2525,7 @@ class Lobby:
 		var rejoin_after_kick_requires_invite: bool
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
-		## Array of int
-		var allowed_platform_ids: Array
+		var allowed_platform_ids: PackedInt64Array
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.CreateLobbyOptions")
@@ -2876,8 +2862,7 @@ class Lobby:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-allowed-platform-ids-options]EOS_LobbyModification_SetAllowedPlatformIdsOptions[/url].
 	## Pass it to [method EOSGLobbyModification.set_allowed_platform_ids].
 	class LobbyModificationSetAllowedPlatformIdsOptions extends RefCounted:
-		## Array of int
-		var allowed_platform_ids: Array
+		var allowed_platform_ids: PackedInt64Array
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions")
@@ -3603,8 +3588,8 @@ class Presence:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-delete-data-options]EOS_PresenceModification_DeleteDataOptions[/url].
 	## Pass it to [method EOSGPresenceModification.delete_data].
 	class PresenceModificationDeleteDataOptions extends RefCounted:
-		## Array of String
-		var records: Array
+		## Array[Dictionary] {key: String}
+		var records: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationDeleteDataOptions")
@@ -4540,8 +4525,7 @@ class TitleStorage:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-query-file-list-options]EOS_TitleStorage_QueryFileListOptions[/url].
 	class QueryFileListOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
-		## Array of String
-		var list_of_tags: Array
+		var list_of_tags: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.TitleStorage.QueryFileListOptions")
@@ -4934,8 +4918,7 @@ class Sessions:
 		var presence_enabled: bool
 		var session_id: String
 		var sanctions_enabled: bool
-		## Array of int
-		var allowed_platform_ids: Array
+		var allowed_platform_ids: PackedInt64Array
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.CreateSessionModificationOptions")
@@ -5018,8 +5001,7 @@ class Sessions:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-register-players-options]EOS_Sessions_RegisterPlayersOptions[/url].
 	class RegisterPlayersOptions extends RefCounted:
 		var session_name: String
-		## Array of String
-		var players_to_register: Array
+		var players_to_register: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.RegisterPlayersOptions")
@@ -5051,8 +5033,7 @@ class Sessions:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-unregister-players-options]EOS_Sessions_UnregisterPlayersOptions[/url].
 	class UnregisterPlayersOptions extends RefCounted:
 		var session_name: String
-		## Array of String
-		var players_to_unregister: Array
+		var players_to_unregister: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.UnregisterPlayersOptions")
@@ -5154,8 +5135,7 @@ class Sessions:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-allowed-platform-ids-options]EOS_SessionModification_SetAllowedPlatformIdsOptions[/url].
 	## Pass it to [method EOSGSessionModification.set_allowed_platform_ids].
 	class SessionModificationSetAllowedPlatformIdsOptions extends RefCounted:
-		## Array of int
-		var allowed_platform_ids: Array
+		var allowed_platform_ids: PackedInt64Array
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetAllowedPlatformIdsOptions")
@@ -6001,11 +5981,9 @@ class RTCAdmin:
 	class QueryJoinRoomTokenOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
 		var room_name: String
-		## Array of String
-		var target_user_ids: Array
+		var target_user_ids: PackedStringArray
 		## One IP address per entry of [member EOS.RTCAdmin.QueryJoinRoomTokenOptions.target_user_ids], or leave it empty to send none
-		## Array of String
-		var target_user_ip_addresses: Array
+		var target_user_ip_addresses: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.RTCAdmin.QueryJoinRoomTokenOptions")

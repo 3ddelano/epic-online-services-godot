@@ -184,7 +184,7 @@ func _ready() -> void:
 	IEOS.custom_invites_interface_custom_invite_received.connect(_on_custom_invite_received)
 
 
-func invite(product_user_ids: Array[String], payload: String) -> bool:
+func invite(product_user_ids: PackedStringArray, payload: String) -> bool:
 	var set_opts := EOS.CustomInvites.SetCustomInviteOptions.new()
 	set_opts.payload = payload
 	if not EOS.is_success(EOS.CustomInvites.CustomInvitesInterface.set_custom_invite(set_opts)):

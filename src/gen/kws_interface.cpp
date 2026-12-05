@@ -194,7 +194,7 @@ Ref<EOSGRequest> IEOS::kws_interface_request_permissions(Ref<RefCounted> p_optio
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_permission_keys = p_options->get("permission_keys");
+    PackedStringArray p_permission_keys = p_options->get("permission_keys");
     int permission_keys_count = p_permission_keys.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(permission_keys, permission_key_charstrings, permission_keys_count)

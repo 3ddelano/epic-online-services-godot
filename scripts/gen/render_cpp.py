@@ -520,12 +520,25 @@ def _struct_value(field, source):
     return _to_variant(field.type, source)
 
 
-def _array_lines(target, key, count, source, index, item, index_type="int"):
+def _array_lines(target, key, count, source, index, item):
     return [
         "",
         f"Array {key} = Array();",
-        f"for ({index_type} {index} = 0; {index} < {count}; {index}++) {{",
+        f"for (int {index} = 0; {index} < {count}; {index}++) {{",
         f"{INDENT}{key}.append({item.format(f'{source}[{index}]')});",
+        "}",
+        f'{target}["{key}"] = {key};',
+    ]
+
+
+def _samples_lines(target, key, count, source, index):
+    return [
+        "",
+        f"PackedInt32Array {key};",
+        f"{key}.resize({count});",
+        f"int32_t *{key}_ptr = {key}.ptrw();",
+        f"for (uint32_t {index} = 0; {index} < {count}; {index}++) {{",
+        f"{INDENT}{key}_ptr[{index}] = {source}[{index}];",
         "}",
         f'{target}["{key}"] = {key};',
     ]
@@ -557,7 +570,7 @@ def _item_lines(target, fields, base, index):
     lines = []
     for f in fields:
         if f.type == "samples":
-            lines += _array_lines(target, f.key, f"{base}{f.count} * {base}{f.channels}", f"{base}{f.field}", index, "{}", "uint32_t")
+            lines += _samples_lines(target, f.key, f"{base}{f.count} * {base}{f.channels}", f"{base}{f.field}", index)
         elif f.type in ARRAY_ITEMS:
             lines += _array_lines(target, f.key, f"{base}{f.count}", f"{base}{f.field}", index, ARRAY_ITEMS[f.type])
         elif f.type == "variant":

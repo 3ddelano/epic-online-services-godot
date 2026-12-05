@@ -305,7 +305,7 @@ Options: `SendCustomInviteOptions` ([EOS_CustomInvites_SendCustomInviteOptions](
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `target_user_ids` | Array |  |
+| `target_user_ids` | PackedStringArray |  |
 
 Completes with:
 

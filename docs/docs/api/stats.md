@@ -140,7 +140,7 @@ Options: `QueryStatsOptions` ([EOS_Stats_QueryStatsOptions](https://dev.epicgame
 | `start_time` | int | defaults to STATS_TIME_UNDEFINED |
 | `end_time` | int | defaults to STATS_TIME_UNDEFINED |
 | `target_user_id` | String | defaults to the local user |
-| `stat_names` | Array |  |
+| `stat_names` | PackedStringArray |  |
 
 Completes with:
 

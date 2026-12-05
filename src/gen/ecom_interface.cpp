@@ -799,7 +799,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_entitlement_token(Ref<RefCounted> p_
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_entitlement_names = p_options->get("entitlement_names");
+    PackedStringArray p_entitlement_names = p_options->get("entitlement_names");
     int entitlement_names_count = p_entitlement_names.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(entitlement_names, entitlement_name_charstrings, entitlement_names_count)
@@ -834,7 +834,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_entitlements(Ref<RefCounted> p_optio
     ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString override_catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("override_catalog_namespace"));
-    Array p_entitlement_names = p_options->get("entitlement_names");
+    PackedStringArray p_entitlement_names = p_options->get("entitlement_names");
     int entitlement_names_count = p_entitlement_names.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(entitlement_names, entitlement_name_charstrings, entitlement_names_count)
@@ -900,7 +900,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership(Ref<RefCounted> p_options)
     ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("catalog_namespace"));
-    Array p_catalog_item_ids = p_options->get("catalog_item_ids");
+    PackedStringArray p_catalog_item_ids = p_options->get("catalog_item_ids");
     int catalog_item_ids_count = p_catalog_item_ids.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(catalog_item_ids, catalog_item_id_charstrings, catalog_item_ids_count)
@@ -945,7 +945,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_by_sandbox_ids(Ref<RefCoun
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_sandbox_ids = p_options->get("sandbox_ids");
+    PackedStringArray p_sandbox_ids = p_options->get("sandbox_ids");
     int sandbox_ids_count = p_sandbox_ids.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(sandbox_ids, sandbox_id_charstrings, sandbox_ids_count)
@@ -993,7 +993,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_query_ownership_token(Ref<RefCounted> p_op
     ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString catalog_namespace = VARIANT_TO_CHARSTRING(p_options->get("catalog_namespace"));
-    Array p_catalog_item_ids = p_options->get("catalog_item_ids");
+    PackedStringArray p_catalog_item_ids = p_options->get("catalog_item_ids");
     int catalog_item_ids_count = p_catalog_item_ids.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(catalog_item_ids, catalog_item_id_charstrings, catalog_item_ids_count)
@@ -1030,7 +1030,7 @@ Ref<EOSGRequest> IEOS::ecom_interface_redeem_entitlements(Ref<RefCounted> p_opti
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_ecomInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Ecom interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Ecom\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_entitlement_ids = p_options->get("entitlement_ids");
+    PackedStringArray p_entitlement_ids = p_options->get("entitlement_ids");
     int entitlement_ids_count = p_entitlement_ids.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(entitlement_ids, entitlement_id_charstrings, entitlement_ids_count)

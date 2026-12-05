@@ -150,7 +150,7 @@ Ref<EOSGRequest> IEOS::titlestorage_interface_query_file_list(Ref<RefCounted> p_
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_titleStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The TitleStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"TitleStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_list_of_tags = p_options->get("list_of_tags");
+    PackedStringArray p_list_of_tags = p_options->get("list_of_tags");
     int list_of_tags_count = p_list_of_tags.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(list_of_tags, list_of_tag_charstrings, list_of_tags_count)

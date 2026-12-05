@@ -139,7 +139,7 @@ Ref<EOSGRequest> IEOS::stats_interface_query_stats(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Stats interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Stats\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
-    Array p_stat_names = p_options->get("stat_names");
+    PackedStringArray p_stat_names = p_options->get("stat_names");
     int stat_names_count = p_stat_names.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(stat_names, stat_name_charstrings, stat_names_count)

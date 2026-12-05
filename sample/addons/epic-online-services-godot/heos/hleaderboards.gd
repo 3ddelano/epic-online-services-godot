@@ -146,9 +146,7 @@ func _get_user_rank(leaderboard_id: String, user_id: String, result: EOS.Result)
 func _get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStringArray) -> Array[HLeaderboardUserScore]:
 	var operation := "HLeaderboards.get_user_scores_async"
 	var scores: Array[HLeaderboardUserScore] = []
-	var user_ids := Array(product_user_ids)
-	if user_ids.is_empty():
-		user_ids.append(HAuth.product_user_id)
+	var user_ids: PackedStringArray = product_user_ids if not product_user_ids.is_empty() else PackedStringArray([HAuth.product_user_id])
 
 	var def_ret: Dictionary = await _get_definition_async(leaderboard_id)
 	if def_ret.result_code != EOS.Result.Success:

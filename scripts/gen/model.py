@@ -24,6 +24,16 @@ GODOT_TYPES = {"string": "String", "bool": "bool", "result": "Result", "product_
                "variant": "Variant", "upload": "PackedByteArray", **{k: "Array" for k in ("string_array", "struct_array", "product_user_id_array", "uint32_array")}}
 
 
+OPTION_ARRAY_TYPES = {"string_array": "PackedStringArray", "product_user_id_array": "PackedStringArray", "uint32_array": "PackedInt64Array"}
+STRING_KINDS = ("string", "product_user_id", "epic_account_id", "anticheat_handle")
+
+
+def option_array_type(option):
+    if option.type == "struct_array" and option.shape == "list" and option.element.fields[0].type in STRING_KINDS:
+        return "PackedStringArray"
+    return OPTION_ARRAY_TYPES.get(option.type)
+
+
 def _kind(sdk, c_type, allowed, table=SCALARS):
     kind = table.get(c_type) or table.get(sdk.resolve(c_type))
     return kind if kind in allowed else None

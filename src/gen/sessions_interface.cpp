@@ -176,7 +176,7 @@ Dictionary IEOS::sessions_interface_create_session_modification(Ref<RefCounted> 
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
     CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
     CharString session_id = VARIANT_TO_CHARSTRING(p_options->get("session_id"));
-    Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
+    PackedInt64Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
     int allowed_platform_ids_count = p_allowed_platform_ids.size();
 
     LocalVector<uint32_t> allowed_platform_ids;
@@ -433,7 +433,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_register_players(Ref<RefCounted> p_opt
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
-    Array p_players_to_register = p_options->get("players_to_register");
+    PackedStringArray p_players_to_register = p_options->get("players_to_register");
     int players_to_register_count = p_players_to_register.size();
 
     LocalVector<EOS_ProductUserId> players_to_register;
@@ -583,7 +583,7 @@ Ref<EOSGRequest> IEOS::sessions_interface_unregister_players(Ref<RefCounted> p_o
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_sessionsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Sessions interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Sessions\").");
     CharString session_name = VARIANT_TO_CHARSTRING(p_options->get("session_name"));
-    Array p_players_to_unregister = p_options->get("players_to_unregister");
+    PackedStringArray p_players_to_unregister = p_options->get("players_to_unregister");
     int players_to_unregister_count = p_players_to_unregister.size();
 
     LocalVector<EOS_ProductUserId> players_to_unregister;

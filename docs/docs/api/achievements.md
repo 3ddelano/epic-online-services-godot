@@ -253,7 +253,7 @@ Options: `UnlockAchievementsOptions` ([EOS_Achievements_UnlockAchievementsOption
 | Field | Type | Notes |
 | --- | --- | --- |
 | `user_id` | String | defaults to the local user |
-| `achievement_ids` | Array |  |
+| `achievement_ids` | PackedStringArray |  |
 
 Completes with:
 

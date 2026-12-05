@@ -299,7 +299,7 @@ Options: `CreateLobbyOptions` ([EOS_Lobby_CreateLobbyOptions](https://dev.epicga
 | `rejoin_after_kick_requires_invite` | bool |  |
 | `crossplay_opt_out` | bool |  |
 | `rtc_room_join_action_type` | LobbyRTCRoomJoinActionType |  |
-| `allowed_platform_ids` | Array |  |
+| `allowed_platform_ids` | PackedInt64Array |  |
 
 Completes with:
 
@@ -1409,7 +1409,7 @@ Options: `LobbyModificationSetAllowedPlatformIdsOptions` ([EOS_LobbyModification
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `allowed_platform_ids` | Array |  |
+| `allowed_platform_ids` | PackedInt64Array |  |
 
 ### EOSGLobbyModification.set_bucket_id
 

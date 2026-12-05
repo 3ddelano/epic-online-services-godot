@@ -69,8 +69,7 @@ class Widgets:
 		## Dictionary {key: String, value: Variant}
 		var attribute: Dictionary
 		var payload: PackedByteArray
-		## Array of String
-		var shared_with: Array
+		var shared_with: PackedStringArray
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Widgets.CreateWidgetOptions")

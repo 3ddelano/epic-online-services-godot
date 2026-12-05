@@ -112,7 +112,7 @@ func remove_data_async(keys: PackedStringArray) -> bool:
 		return HUtil._report_result(self, "HPresence.remove_data_async", EOS.Result.Success)
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationDeleteDataOptions.new()
-		opts.records = Array(keys)
+		opts.records = keys
 		return modification.delete_data(opts)
 	return HUtil._report_result(self, "HPresence.remove_data_async", await _modify_async(change))
 

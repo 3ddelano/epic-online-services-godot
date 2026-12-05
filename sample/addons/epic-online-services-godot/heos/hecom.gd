@@ -75,7 +75,7 @@ func get_entitlements_async(include_redeemed: bool = false, entitlement_names: P
 		return entitlements
 	var query_opts := EOS.Ecom.QueryEntitlementsOptions.new()
 	query_opts.include_redeemed = include_redeemed
-	query_opts.entitlement_names = Array(entitlement_names)
+	query_opts.entitlement_names = entitlement_names
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.query_entitlements(query_opts).completed
 	if not HUtil._report_result(self, operation, ret.result_code):
 		return entitlements
@@ -91,7 +91,7 @@ func redeem_entitlements_async(entitlement_ids: PackedStringArray) -> bool:
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
 	var opts := EOS.Ecom.RedeemEntitlementsOptions.new()
-	opts.entitlement_ids = Array(entitlement_ids)
+	opts.entitlement_ids = entitlement_ids
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.redeem_entitlements(opts).completed
 	return HUtil._report_result(self, operation, ret.result_code)
 
@@ -115,7 +115,7 @@ func checkout_async(offer_ids: PackedStringArray) -> bool:
 
 func _query_ownership_async(item_ids: PackedStringArray) -> Dictionary:
 	var opts := EOS.Ecom.QueryOwnershipOptions.new()
-	opts.catalog_item_ids = Array(item_ids)
+	opts.catalog_item_ids = item_ids
 	return await EOS.Ecom.EcomInterface.query_ownership(opts).completed
 
 #endregion

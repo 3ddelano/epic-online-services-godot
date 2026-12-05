@@ -1,4 +1,4 @@
-from model import ElementField
+from model import ElementField, option_array_type
 from naming import epic_slug, snake
 from render_cs import Names, _notify_name, _result_name, class_name, dotnet, pascal, wrapper_name
 from render_gd import GD_DEFAULTS, GD_TYPES, RESULT_KINDS, callback_type, check_spec_text, notify_doc, result_rows, return_type, spec_text
@@ -23,7 +23,7 @@ def _option_type(option):
         return option.wrapper
     if option.enum:
         return option.enum.name
-    return GD_TYPES.get(option.type, "Variant")
+    return option_array_type(option) or GD_TYPES.get(option.type, "Variant")
 
 
 def _option_note(option):

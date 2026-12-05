@@ -18,9 +18,11 @@ int64_t IEOS::widgets_interface_add_notify_sound_before_play(Ref<RefCounted> p_o
             buffer_dict["sample_rate"] = data->Buffer->SampleRate;
             buffer_dict["channels"] = data->Buffer->Channels;
 
-            Array frames = Array();
+            PackedInt32Array frames;
+            frames.resize(data->Buffer->FramesCount * data->Buffer->Channels);
+            int32_t *frames_ptr = frames.ptrw();
             for (uint32_t i = 0; i < data->Buffer->FramesCount * data->Buffer->Channels; i++) {
-                frames.append(data->Buffer->Frames[i]);
+                frames_ptr[i] = data->Buffer->Frames[i];
             }
             buffer_dict["frames"] = frames;
             ret["buffer"] = buffer_dict;
@@ -156,7 +158,7 @@ Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options
     Dictionary p_attribute = p_options->get("attribute");
     CharString attribute_key = VARIANT_TO_CHARSTRING(p_attribute.get("key", Variant()));
     PackedByteArray payload = p_options->get("payload");
-    Array p_shared_with = p_options->get("shared_with");
+    PackedStringArray p_shared_with = p_options->get("shared_with");
     int shared_with_count = p_shared_with.size();
 
     EOS_Widgets_AttributeData attribute;

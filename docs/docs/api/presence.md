@@ -281,7 +281,7 @@ Options: `PresenceModificationDeleteDataOptions` ([EOS_PresenceModification_Dele
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `records` | Array |  |
+| `records` | PackedStringArray |  |
 
 ### EOSGPresenceModification.set_data
 

@@ -230,7 +230,7 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool:
 	_log.debug("Registering players: session_name=%s, count=%d" % [session_name, product_user_ids.size()])
 	var opts := EOS.Sessions.RegisterPlayersOptions.new()
 	opts.session_name = session_name
-	opts.players_to_register = Array(product_user_ids)
+	opts.players_to_register = product_user_ids
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.register_players(opts).completed
 	if not EOS.is_success(ret):
 		return HUtil._report_result(self, "HSession.register_players_async", ret.result_code)
@@ -254,7 +254,7 @@ func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 	_log.debug("Unregistering players: session_name=%s, count=%d" % [session_name, product_user_ids.size()])
 	var opts := EOS.Sessions.UnregisterPlayersOptions.new()
 	opts.session_name = session_name
-	opts.players_to_unregister = Array(product_user_ids)
+	opts.players_to_unregister = product_user_ids
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.unregister_players(opts).completed
 	if not EOS.is_success(ret):
 		return HUtil._report_result(self, "HSession.unregister_players_async", ret.result_code)

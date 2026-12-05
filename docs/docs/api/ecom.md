@@ -769,7 +769,7 @@ Options: `QueryEntitlementTokenOptions` ([EOS_Ecom_QueryEntitlementTokenOptions]
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `entitlement_names` | Array |  |
+| `entitlement_names` | PackedStringArray |  |
 
 Completes with:
 
@@ -796,7 +796,7 @@ Options: `QueryEntitlementsOptions` ([EOS_Ecom_QueryEntitlementsOptions](https:/
 | `local_user_id` | String | defaults to the local user |
 | `include_redeemed` | bool |  |
 | `override_catalog_namespace` | String | optional |
-| `entitlement_names` | Array |  |
+| `entitlement_names` | PackedStringArray |  |
 
 Completes with:
 
@@ -845,7 +845,7 @@ Options: `QueryOwnershipOptions` ([EOS_Ecom_QueryOwnershipOptions](https://dev.e
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `catalog_namespace` | String | optional |
-| `catalog_item_ids` | Array |  |
+| `catalog_item_ids` | PackedStringArray |  |
 
 Completes with:
 
@@ -870,7 +870,7 @@ Options: `QueryOwnershipBySandboxIdsOptions` ([EOS_Ecom_QueryOwnershipBySandboxI
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `sandbox_ids` | Array |  |
+| `sandbox_ids` | PackedStringArray |  |
 
 Completes with:
 
@@ -896,7 +896,7 @@ Options: `QueryOwnershipTokenOptions` ([EOS_Ecom_QueryOwnershipTokenOptions](htt
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `catalog_namespace` | String | optional |
-| `catalog_item_ids` | Array |  |
+| `catalog_item_ids` | PackedStringArray |  |
 
 Completes with:
 
@@ -921,7 +921,7 @@ Options: `RedeemEntitlementsOptions` ([EOS_Ecom_RedeemEntitlementsOptions](https
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `entitlement_ids` | Array |  |
+| `entitlement_ids` | PackedStringArray |  |
 
 Completes with:
 
