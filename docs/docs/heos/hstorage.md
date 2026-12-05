@@ -1,6 +1,8 @@
 ---
 title: HStorage
 sidebar_position: 11
+description: "Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files. It needs a platform created with an encryption key (HCredentials.encryption_key). Without one the SDK provides no storage, and every call fails with EOS.Result.NotConfigured."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hstorage.gd
 ---
 
 # HStorage

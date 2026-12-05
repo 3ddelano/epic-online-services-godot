@@ -1,6 +1,8 @@
 ---
 title: HWidgets
 sidebar_position: 1
+description: "Autoload that makes HGadget objects."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hwidgets.gd
 ---
 
 # HWidgets

@@ -1,6 +1,8 @@
 ---
 title: HP2PPacketQueueInfo
 sidebar_position: 28
+description: "The P2P packet queue sizes, returned by HP2P.get_packet_queue_info"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hp2p_packet_queue_info.gd
 ---
 
 # HP2PPacketQueueInfo

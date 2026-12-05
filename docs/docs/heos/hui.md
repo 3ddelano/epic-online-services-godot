@@ -1,6 +1,8 @@
 ---
 title: HUI
 sidebar_position: 14
+description: "Autoload for the Epic social overlay: opens and hides the friends list, reports when the overlay opens or closes, and sets the key that toggles it and where its notifications appear. The overlay runs on Windows with the Epic Games Launcher; opening the friends list needs an Epic account login."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hui.gd
 ---
 
 # HUI

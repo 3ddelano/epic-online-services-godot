@@ -1,6 +1,8 @@
 ---
 title: HStat
 sidebar_position: 32
+description: "A player's stat, returned by HStats.get_stats_async"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hstat.gd
 ---
 
 # HStat

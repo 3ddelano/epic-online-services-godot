@@ -1,6 +1,8 @@
 ---
 title: HLeaderboards
 sidebar_position: 6
+description: "Autoload that queries leaderboard definitions and records."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hleaderboards.gd
 ---
 
 # HLeaderboards

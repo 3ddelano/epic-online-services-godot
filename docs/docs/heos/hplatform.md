@@ -1,6 +1,8 @@
 ---
 title: HPlatform
 sidebar_position: 1
+description: "Autoload that sets up the EOS platform: initializes the SDK, creates the platform from HCredentials and forwards the SDK log."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hplatform.gd
 ---
 
 # HPlatform

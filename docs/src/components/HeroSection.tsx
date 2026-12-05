@@ -3,11 +3,11 @@ import { GodotIcon, EpicIcon } from "../components/Icons";
 
 const VERSIONS = [
   { label: "Godot", value: "4.2+", icon: GodotIcon },
-  { label: "EOS SDK", value: "1.19.1.2", icon: EpicIcon },
+  { label: "EOS SDK", value: "1.20.1.2", icon: EpicIcon },
 ];
 
 const PLATFORMS = [
-  { label: "Windows x64/arm64", icon: "🖥️" },
+  { label: "Windows x64", icon: "🖥️" },
   { label: "Linux x64/arm64", icon: "🐧" },
   { label: "Android x64/arm64", icon: "🤖" },
   { label: "MacOS x64/arm64", icon: "🍎" },

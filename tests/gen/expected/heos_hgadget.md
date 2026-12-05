@@ -1,6 +1,8 @@
 ---
 title: HGadget
 sidebar_position: 2
+description: "A gadget made by HWidgets.changed"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hgadget.gd
 ---
 
 # HGadget

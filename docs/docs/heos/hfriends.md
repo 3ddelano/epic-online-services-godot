@@ -1,6 +1,8 @@
 ---
 title: HFriends
 sidebar_position: 4
+description: "Autoload that gets the friends list of the logged in Epic account."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hfriends.gd
 ---
 
 # HFriends

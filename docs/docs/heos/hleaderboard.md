@@ -1,6 +1,8 @@
 ---
 title: HLeaderboard
 sidebar_position: 20
+description: "A leaderboard definition, returned by HLeaderboards.get_leaderboard_definitions_async"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hleaderboard.gd
 ---
 
 # HLeaderboard

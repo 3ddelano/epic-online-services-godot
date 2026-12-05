@@ -1,6 +1,8 @@
 ---
 title: HExternalAccount
 sidebar_position: 19
+description: "An external account linked to a product user, returned by HAuth"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hexternal_account.gd
 ---
 
 # HExternalAccount

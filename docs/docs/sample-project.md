@@ -4,17 +4,19 @@ The sample project is made with Godot 4.7 and needs Godot 4.7 or newer, even tho
 
 To run the sample project which showcases most of the EOS features, follow these steps:
 
-1. Clone/Download the [plugin repo](https://github.com/3ddelano/epic-online-services-godot)
+1. Get the repo at the version of the plugin you use. For a release, check out its tag (for example `git checkout 3.0.0`, or download the source from the [release page](https://github.com/3ddelano/epic-online-services-godot/releases)). The `main` branch, which these docs follow, tracks the next release, and its sample uses API that the released plugin doesn't have.
 
-2. You cannot directly open the ./sample folder and run the project, because the plugin binaries are not included. To include the plugin binaries. Download the [latest release](https://github.com/3ddelano/epic-online-services-godot/releases/latest) from the Releases section and replace the existing `sample/addons/epic-online-services-godot` folder with the one from the Release (this includes the built shared libraries). See the [Installation](/docs/installation) section for more information on how to install the plugin.
+2. Add the plugin binaries, which are not in git:
+   - On a release tag, download the same release and replace the `sample/addons/epic-online-services-godot` folder with the one from the release (it includes the built libraries). See [Installation](/docs/installation).
+   - On `main`, build the plugin from source as described in the [README](https://github.com/3ddelano/epic-online-services-godot#readme) (**Build from source**). A release's addon folder doesn't work here: its scripts are older than the sample.
 
 3. Copy `./sample/.env.example` to `./sample/.env` and fill in the credentials (`Product Id`, `Sandbox Id`, `Deployment Id`, `Client Id`, `Client Secret`) of your Epic Games "Product" from the Epic Games Dev Portal. The `SERVER_CLIENT_*` values are only needed for the dedicated server example. The encryption key is a random 64 character long string. `./sample/.env` is gitignored; never commit it. In your own game, keep these credentials as private as possible. One way is to encrypt all scripts when exporting the final game. (See [Compiling with script key encryption](https://docs.godotengine.org/en/stable/development/compiling/compiling_with_script_encryption_key.html))
 
 4. Configure your Product on the [EOS Dev Portal](https://dev.epicgames.com/portal) with the following configuration:
-  - In the `Client Policies` section in `Product Settings`, for the Client policy type choose `Custom policy`, enable the `User is required` and enable every features and action except `Connect` (Trusted Server Required). This will allow the sample to access the different services provided by Epic Online Services. In your actual game, the client policy is important and you should give minimal permissions to features.
-  - In the `Permissions` section of `Epic Account Services`, enable all three: `Basic Profile`, `Online Presence` and `Friends`. 
-  - (Optional if you want some pre-made achievements)
-  In the `Achievements` section in `Game Services`, use the `Bulk Import` option and import the `HelloProduct.zip` file located at `res://HelloProduct.zip`
+   - In the `Client Policies` section in `Product Settings`, for the Client policy type choose `Custom policy`, enable the `User is required` and enable every features and action except `Connect` (Trusted Server Required). This will allow the sample to access the different services provided by Epic Online Services. In your actual game, the client policy is important and you should give minimal permissions to features.
+   - In the `Permissions` section of `Epic Account Services`, enable all three: `Basic Profile`, `Online Presence` and `Friends`. 
+   - (Optional if you want some pre-made achievements)
+   In the `Achievements` section in `Game Services`, use the `Bulk Import` option and import the `HelloProduct.zip` file located at `res://HelloProduct.zip`
 
 5. Finally open the `./sample` folder in Godot.
 
@@ -29,8 +31,8 @@ The sample is a playground of short missions, grouped into chapters in the sideb
 - **Sign in first.** Most missions act for a signed-in player. Click your player card at the bottom of the sidebar (or open Get connected › Sign in), or start the sample with a Dev Auth credential: `godot --path sample -- --devuser=<credential>`. The Sign in mission remembers what you used, and can sign you in that way every time the sample starts. When you are signed in, the player card opens your account details and Sign out.
 - **Find a mission** with the search box at the top of the sidebar (Ctrl+K, or ⌘K on macOS). Enter opens the first match. The sample reopens the mission you were on last time, and **Reset progress** in Setup check starts over.
 - **Two-player missions** (invites, lobbies, sessions, P2P, voice) need a second player. Click **Add Player 2** in the top bar.
-  - **Open a window** on this computer: it signs in with a different Dev Auth credential, or with a device ID if you leave the credential empty.
-  - **Pair another device**, such as a phone, a tablet or another computer: one device shows a 6-digit code and the other enters it. Pairing goes through an EOS lobby, so it works across networks.
+   - **Open a window** on this computer: it signs in with a different Dev Auth credential, or with a device ID if you leave the credential empty.
+   - **Pair another device**, such as a phone, a tablet or another computer: one device shows a 6-digit code and the other enters it. Pairing goes through an EOS lobby, so it works across networks.
 - **Phones and small windows** get a compact layout: the missions open from the menu button, Activity opens as a sheet from the bottom, and the current step's button sits at the bottom of the screen.
 
   <div style={{display: "flex", flexWrap: "wrap", gap: "1rem"}}>

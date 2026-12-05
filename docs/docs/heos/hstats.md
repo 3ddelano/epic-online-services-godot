@@ -1,6 +1,8 @@
 ---
 title: HStats
 sidebar_position: 5
+description: "Autoload that ingests the local user's stats and reads any player's stats."
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hstats.gd
 ---
 
 # HStats

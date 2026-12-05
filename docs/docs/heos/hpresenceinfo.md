@@ -1,6 +1,8 @@
 ---
 title: HPresenceInfo
 sidebar_position: 30
+description: "A user's presence, returned by HPresence.get_presence_async"
+custom_edit_url: https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/hpresence_info.gd
 ---
 
 # HPresenceInfo

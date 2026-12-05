@@ -1,3 +1,4 @@
+import json
 import re
 from dataclasses import dataclass, field
 
@@ -22,6 +23,9 @@ LIST_KEY = re.compile(r"^(\w+):\s")
 OPERATION = re.compile(r'"(H\w*)\.(\w+)"')
 REPORT = re.compile(r'_report_result\(\s*[^,()]+,\s*"([^"]*)"')
 TOP_FUNC = re.compile(r"^(?:static\s+)?func\s+(\w+)")
+SOURCE_URL = "https://github.com/3ddelano/epic-online-services-godot/blob/main/sample/addons/epic-online-services-godot/heos/"
+PLAIN_TOKEN = re.compile(r"(`+) ?(.*?) ?\1|\[([^\]]*)\]\([^)]*\)|\\(.)|\*\*?|</?kbd>|<br />|&lt;|&gt;")
+PLAIN_TEXT = {"<br />": " ", "&lt;": "<", "&gt;": ">"}
 TEXT_ESCAPES = {c: "\\" + c for c in "\\{}*_`[]~|"} | {"<": "&lt;", ">": "&gt;"}
 
 
@@ -229,6 +233,20 @@ def brief(ctx, doc):
     return blocks[0] if blocks else ""
 
 
+def _plain_token(match):
+    if match.group(1):
+        return match.group(2)
+    if match.group(3) is not None:
+        return _plain(match.group(3))
+    if match.group(4) is not None:
+        return match.group(4)
+    return PLAIN_TEXT.get(match.group(0), "")
+
+
+def _plain(text):
+    return " ".join(PLAIN_TOKEN.sub(_plain_token, text).split())
+
+
 def _member(ctx, member):
     ctx.params = member.params
     lines = [f"### {member.name} {{#{member.name}}}", "", "```gdscript", member.declaration, "```", ""]
@@ -292,7 +310,9 @@ def render_page(pages, page):
     ctx = Context(pages, page, "./")
     script = page.script
     kind = "Autoload" if page.autoload else "Class"
-    lines = ["---", f"title: {page.name}", f"sidebar_position: {page.position}", "---", "", f"# {page.name}", ""]
+    lines = ["---", f"title: {page.name}", f"sidebar_position: {page.position}",
+             f"description: {json.dumps(_plain(brief(ctx, script.doc)), ensure_ascii=False)}",
+             f"custom_edit_url: {SOURCE_URL}{page.file}", "---", "", f"# {page.name}", ""]
     source = f"heos/{page.file}"
     origin = f"{kind}, defined in {_code(source)}" + (f" inside [{_code(script.owner)}](./{script.owner.lower()}.md)" if script.owner else "")
     origin += f", extends {_code(script.extends)}" if script.extends else ""
