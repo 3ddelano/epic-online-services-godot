@@ -134,6 +134,9 @@ func _join(found: HLobby) -> void:
 	var joined := await HMultiplayer.join_async(found)
 	#endregion
 	record("HMultiplayer.join_async", HMultiplayer.last_result)
+	if not joined and HMultiplayer.last_result == EOS.Result.NoConnection:
+		failed("find", "Could not join: Player 1 is reconnecting to its lobby, for example after its app was in the background. Try Join again in a few seconds.")
+		return
 	if not joined:
 		failed("find", "Could not join: %s. Is Player 1's match still open?" % EOS.result_str(HMultiplayer.last_result))
 		return

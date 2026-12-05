@@ -41,7 +41,7 @@ The EOS P2P socket name, from the `eosg/multiplayer/eos_socket_name` Project Set
 var join_timeout: float = 10.0
 ```
 
-Seconds [`join_async()`](#join_async) waits for the host to answer before it fails with `EOS.Result.TimedOut`.
+Seconds [`join_async()`](#join_async) waits for the host to answer before it fails with `EOS.Result.TimedOut`. On EOS it first waits at most as long for a host that lost its connection to its lobby (for example while its app was in the background) to reconnect, and fails with `EOS.Result.NoConnection` when it is not back in time.
 
 ### quick_join_max_attempts {#quick_join_max_attempts}
 
@@ -89,7 +89,7 @@ Read-only. The EOS lobby of the current game, or `null` on ENet or when no game 
 var last_result: EOS.Result = EOS.Result.Success
 ```
 
-Read-only. The result of the last public call, `EOS.Result.Success` when it worked. Failures are also reported through [`HPlatform.operation_failed`](./hplatform.md#operation_failed). On ENet, `EOS.Result.NoConnection` means the port was busy or the host could not be reached, and `EOS.Result.InvalidUser` on EOS means no user is logged in.
+Read-only. The result of the last public call, `EOS.Result.Success` when it worked. Failures are also reported through [`HPlatform.operation_failed`](./hplatform.md#operation_failed). On ENet, `EOS.Result.NoConnection` means the port was busy or the host could not be reached. On EOS, `EOS.Result.NoConnection` from [`join_async()`](#join_async) means the host lost its connection to its lobby and was not back within [`join_timeout`](#join_timeout) seconds, so joining again a bit later can work, and `EOS.Result.InvalidUser` means no user is logged in.
 
 ## Methods
 
@@ -114,7 +114,7 @@ The keys are the same as for [`HLobbies.create_lobby_async()`](./hlobbies.md#cre
 func join_async(target: Variant = null) -> bool
 ```
 
-Join a hosted game.<br /> On ENet `target` is an address `String`, optionally with a port (`"192.168.1.5:7777"`); empty or `null` joins `127.0.0.1` on [`enet_port`](#enet_port).<br /> On EOS `target` is an [`HLobby`](./hlobby.md) (e.g. from [`HLobbies.search_by_bucket_id_async()`](./hlobbies.md#search_by_bucket_id_async)) or a lobby id `String`. It joins the lobby and connects to its owner over P2P.<br /> Returns `true` and emits [`joined`](#joined) when connected, otherwise emits [`join_failed`](#join_failed).
+Join a hosted game.<br /> On ENet `target` is an address `String`, optionally with a port (`"192.168.1.5:7777"`); empty or `null` joins `127.0.0.1` on [`enet_port`](#enet_port).<br /> On EOS `target` is an [`HLobby`](./hlobby.md) (e.g. from [`HLobbies.search_by_bucket_id_async()`](./hlobbies.md#search_by_bucket_id_async)) or a lobby id `String`. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most [`join_timeout`](#join_timeout) seconds for the owner to reconnect, and fails with `EOS.Result.NoConnection` when it is not back in time.<br /> Returns `true` and emits [`joined`](#joined) when connected, otherwise emits [`join_failed`](#join_failed).
 
 ### quick_join_async {#quick_join_async}
 
