@@ -126,3 +126,13 @@ signal transfer_progressed(file_name: String, bytes_transferred: int, total_byte
 ```
 
 Emitted while a file is uploaded or downloaded by [`save_async()`](#save_async), [`save_bytes_async()`](#save_bytes_async), [`load_async()`](#load_async), [`load_bytes_async()`](#load_bytes_async) or [`load_title_file_async()`](#load_title_file_async).<br /> `total_bytes` is the size of the file as stored, which includes EOS's file header, so it is a little larger than the data
+
+## Constants
+
+### MAX_FILE_SIZE_BYTES {#MAX_FILE_SIZE_BYTES}
+
+```gdscript
+const MAX_FILE_SIZE_BYTES := 209715156
+```
+
+Largest file [`save_bytes_async()`](#save_bytes_async) can store: 200 MiB minus the 44 bytes EOS adds to each file. [`save_async()`](#save_async) stores the `var_to_bytes()` form of the value, which is a little bigger than the value. A bigger file fails at once with `EOS.Result.PlayerDataStorageFileSizeTooLarge`.

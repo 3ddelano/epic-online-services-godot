@@ -133,7 +133,7 @@ func _on_unlocked(data: Dictionary) -> void:
 	if _progress.has(achievement_id):
 		_progress[achievement_id].unlock_time = data.unlock_time
 	else:
-		_progress[achievement_id] = {achievement_id = achievement_id, unlock_time = data.unlock_time, progress = 100.0}
+		_progress[achievement_id] = {achievement_id = achievement_id, unlock_time = data.unlock_time, progress = 1.0}
 	_refresh()
 	_pending_id = ""
 	done("unlock", "Unlocked %s." % _title(achievement_id))
@@ -163,7 +163,7 @@ func _refresh() -> void:
 			sources.append("%s ≥ %d" % [t.name, t.threshold])
 		var you := "Unlocked" if id in unlocked else "Locked"
 		if not id in unlocked and _progress.has(id):
-			you = "%d%%" % int(_progress[id].get("progress", 0.0))
+			you = "%d%%" % int(float(_progress[id].get("progress", 0.0)) * 100.0)
 		var title: String = d.get("locked_display_name", "") if d.get("is_hidden", false) and not id in unlocked else _title(id)
 		_table.add_row([title, ", ".join(sources) if sources.size() > 0 else "Unlocked by the game", you])
 	_pick.clear()

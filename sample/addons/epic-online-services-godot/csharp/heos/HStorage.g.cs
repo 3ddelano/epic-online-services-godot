@@ -14,6 +14,8 @@ public static partial class HStorage
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hstorage.gd";
     public static Godot.Node Node => Heos.Autoload("HStorage");
 
+    public const long MaxFileSizeBytes = 209715156;
+
     public static event Action<string, long, long> TransferProgressed { add => Heos.Connect(Node, "transfer_progressed", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), a1.AsInt64(), a2.AsInt64()); })); remove => Heos.Disconnect(Node, "transfer_progressed", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();

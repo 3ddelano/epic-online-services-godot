@@ -60,7 +60,7 @@ var override_country_code: String
 var override_locale_code: String
 ## Budget, measured in milliseconds, for EOS_Platform_Tick to do its work. Set it according to your desired FPS.
 var tick_budget_in_milliseconds: int
-## Number of seconds for a task to wait for the network to become available before timing out with an EOS_TimedOut error. [code]0[/code] uses the SDK default
+## Number of seconds for a task to wait for the network to become available before timing out with an EOS_TimedOut error. [code]0[/code] uses the SDK default (30 seconds). Set it before [method setup_eos_async]: it is read when the platform is created, so a later change has no effect
 var task_network_timeout_seconds: float = 0.0
 ## Configures RTC behavior upon entering to any background application statuses. See [enum EOS.Platform.RTCBackgroundMode]
 var rtc_options_background_mode: EOS.Platform.RTCBackgroundMode = EOS.Platform.RTCBackgroundMode.LeaveRooms

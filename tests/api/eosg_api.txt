@@ -638,6 +638,7 @@ const heos/hplatform.gd.CREATE_RETRY_DElAY_SEC: float = 0.2
 const heos/hplatform.gd.INITIALIZE_RETRY_COUNT: int = 10
 const heos/hplatform.gd.INITIALIZE_RETRY_DELAY_SEC: float = 0.2
 const heos/hplatform.gd.INITIALIZE_RETRY_DElAY_SEC: float = 0.2
+const heos/hstorage.gd.MAX_FILE_SIZE_BYTES: int = 209715156
 enum EOS.AntiCheatClient.AntiCheatClientPersistentSetting.Invalid = 0
 enum EOS.AntiCheatClient.AntiCheatClientPersistentSetting.StrictInjectionPolicy = 1
 enum EOS.AntiCheatClient.AntiCheatClientSystemRequirementStatus.FullyMet = 2

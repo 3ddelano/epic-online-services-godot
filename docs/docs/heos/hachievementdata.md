@@ -89,7 +89,7 @@ Whether the achievement is hidden or not
 var progress: float = 0.0
 ```
 
-Progress towards completing this achievement (as a percentage).
+Progress towards completing this achievement, from `0.0` to `1.0` (for example `0.25` at 50 of 200). Multiply it by 100 to show a percentage.
 
 ### unlock_time {#unlock_time}
 

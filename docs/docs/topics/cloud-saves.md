@@ -21,6 +21,8 @@ if loaded == null and HStorage.last_result == EOS.Result.NotFound:
 - `list_async()` returns the player's files as `HStorageFile` (name, size, MD5 hash, last modified time). `get_file_async()`, `exists_async()`, `copy_async()` and `delete_async()` work on one file.
 - `list_title_files_async(tags)` and `load_title_file_async(file_name)` read Title Storage files, which you upload in the Developer Portal.
 - Large files are sent in chunks of `HStorage.chunk_length_bytes`. `HStorage.transfer_progressed` reports the progress.
+- A file holds at most `HStorage.MAX_FILE_SIZE_BYTES` (200 MiB minus the 44 bytes EOS adds). A bigger one fails at once with `EOS.Result.PlayerDataStorageFileSizeTooLarge`; without this check, EOS took about 30 seconds to refuse it.
+- File names are at most 64 characters (`EOS.Result.PlayerDataStorageFilenameLengthInvalid` above that). ASCII letters, digits and `-`, `_`, `.`, `(`, `)`, `!`, `'` work, and `/` makes folders. A space and most other symbols, such as `+ @ # , [ ~ = & $ ;` and `\`, fail with `EOS.Result.PlayerDataStorageFilenameInvalidChars`, and a non-ASCII character, such as `é`, fails with `EOS.Result.UnexpectedError`.
 
 ## When a call fails
 

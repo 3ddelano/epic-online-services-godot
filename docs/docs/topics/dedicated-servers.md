@@ -136,7 +136,7 @@ func end_match() -> void:
 		printerr("Could not destroy the session: ", EOS.result_str(session.last_result))
 ```
 
-When the server exits normally, it removes its sessions too. A server that is killed (for example with `SIGTERM` or `SIGKILL`) leaves its session listed until it expires.
+When the server exits normally, it removes its sessions too. A server stopped by a signal, such as Ctrl+C (`SIGINT`), `SIGTERM` (`systemctl stop`, `docker stop`) or `SIGKILL`, leaves its session listed until it expires: Godot ends at once on these signals without `NOTIFICATION_WM_CLOSE_REQUEST`, so no script runs to destroy the session. To stop a server cleanly, have it destroy its session and call `get_tree().quit()` itself, for example from an admin command or when the last match ends.
 
 ## When a call fails
 

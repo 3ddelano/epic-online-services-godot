@@ -31,6 +31,8 @@ var max_search_results: int = 25
 
 #region Private vars
 
+const _SESSION_ID_MIN_LENGTH := 16
+const _SESSION_ID_MAX_LENGTH := 64
 const _SESSION_SETTING_KEYS: Array[String] = ["max_players", "bucket_id", "permission_level", "allow_join_in_progress", "allow_invites", "presence_enabled", "sanctions_enabled", "allowed_platform_ids", "host_address", "session_id", "attributes"]
 
 var _log := HLog.logger("HSessions")
@@ -67,7 +69,7 @@ func _ready() -> void:
 ## - sanctions_enabled: [bool], keep out players sanctioned by Epic (default [code]false[/code])[br]
 ## - allowed_platform_ids: [Array] of [int] (default empty, every platform). Platforms can be added later but not removed, see [member HSession.allowed_platform_ids].[br]
 ## - host_address: [String], the address players connect to, e.g. a dedicated server's [code]"ip:port"[/code] (default none)[br]
-## - session_id: [String], a globally unique id to use instead of the one EOS makes (default none)[br]
+## - session_id: [String], a globally unique id of 16 to 64 characters to use instead of the one EOS makes (default none)[br]
 ## - attributes: [Dictionary] of advertised session attributes, key to value ([bool], [int], [float] or [String])[br]
 ## Example: [code]await HSessions.create_session_async("Match", {max_players = 8, bucket_id = "deathmatch", attributes = {map = "desert"}})[/code]
 func create_session_async(session_name: String, settings: Dictionary = {}) -> HSession:
@@ -239,13 +241,17 @@ func _create_session_async(session_name: String, settings: Dictionary, operation
 	if not problem.is_empty():
 		_log.error("Failed to create session: %s" % problem)
 		return _failed_session(operation, EOS.Result.InvalidParameters)
+	var session_id := str(settings.get("session_id", ""))
+	if session_id != "" and (session_id.length() < _SESSION_ID_MIN_LENGTH or session_id.length() > _SESSION_ID_MAX_LENGTH):
+		_log.error("Failed to create session: session_id must be %d to %d characters, got %d" % [_SESSION_ID_MIN_LENGTH, _SESSION_ID_MAX_LENGTH, session_id.length()])
+		return _failed_session(operation, EOS.Result.InvalidParameters)
 
 	var opts := EOS.Sessions.CreateSessionModificationOptions.new()
 	opts.session_name = session_name
 	opts.bucket_id = settings.get("bucket_id", "default")
 	opts.max_players = settings.get("max_players", 4)
 	opts.presence_enabled = settings.get("presence_enabled", false)
-	opts.session_id = settings.get("session_id", "")
+	opts.session_id = session_id
 	opts.sanctions_enabled = settings.get("sanctions_enabled", false)
 	opts.allowed_platform_ids = settings.get("allowed_platform_ids", [])
 	_log.debug("Creating session: session_name=%s" % session_name)

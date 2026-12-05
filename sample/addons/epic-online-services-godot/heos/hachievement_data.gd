@@ -30,7 +30,7 @@ var flavor_text: String
 ## Whether the achievement is hidden or not
 var is_hidden: bool
 
-## Progress towards completing this achievement (as a percentage).
+## Progress towards completing this achievement, from [code]0.0[/code] to [code]1.0[/code] (for example [code]0.25[/code] at 50 of 200). Multiply it by 100 to show a percentage.
 var progress: float = 0.0
 
 ## Either [constant EOS.Achievements.UNLOCK_TIME_UNDEFINED] if not unlocked or the unix timestamp of when the achievement was unlocked by the user

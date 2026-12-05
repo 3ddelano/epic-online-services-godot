@@ -46,7 +46,7 @@ Create a session and join it. Returns [`HSession`](./hsession.md) or `null`.<br 
 - `sanctions_enabled`: `bool`, keep out players sanctioned by Epic (default `false`)
 - `allowed_platform_ids`: `Array` of `int` (default empty, every platform). Platforms can be added later but not removed, see [`HSession.allowed_platform_ids`](./hsession.md#allowed_platform_ids).
 - `host_address`: `String`, the address players connect to, e.g. a dedicated server's `"ip:port"` (default none)
-- `session_id`: `String`, a globally unique id to use instead of the one EOS makes (default none)
+- `session_id`: `String`, a globally unique id of 16 to 64 characters to use instead of the one EOS makes (default none)
 - `attributes`: `Dictionary` of advertised session attributes, key to value (`bool`, `int`, `float` or `String`)
 
 Example: `await HSessions.create_session_async("Match", {max_players = 8, bucket_id = "deathmatch", attributes = {map = "desert"}})`
