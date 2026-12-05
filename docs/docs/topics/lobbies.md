@@ -117,6 +117,7 @@ func _on_lobby_invite_received(invite_id: String, sender_product_user_id: String
 - `lobby.invite_async(product_user_id)` invites a player by their product user id, for example a member of another lobby or a player your game server knows. The lobby must allow invites.
 - The invited player's game gets `HLobbies.lobby_invite_received(invite_id, sender_product_user_id)`. `HLobbies.get_lobby_by_invite_id(invite_id)` reads the lobby without joining it, and `HLobbies.join_by_invite_async(invite_id)` joins it.
 - An invite sent before the player logged in, or within about a quarter of a second after, doesn't emit `lobby_invite_received`. Call `HLobbies.query_invites_async()` after login, and again when you show the player their invites; it returns the invite ids.
+- `HLobbies.reject_invite_async(invite_id)` declines an invite. EOS deletes it, so `query_invites_async()` no longer returns it.
 
 ### Join from the social overlay
 

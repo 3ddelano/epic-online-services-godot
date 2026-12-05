@@ -78,7 +78,7 @@ var allowed_platform_ids: Array = []
 ## Read-only. The state of the session for the local player. [code]NoSession[/code] for a search result.
 var state: EOS.Sessions.OnlineSessionState = EOS.Sessions.OnlineSessionState.NoSession
 
-## The product user ids of the players registered with [method register_players_async]. Only known for a session the local player is in.
+## The product user ids of the players registered with [method register_players_async] on this device. EOS keeps the registered players only where they were registered, which is the owner for a real registration: for other players this stays empty, even after [method refresh_async], unless they mirror the owner's calls.
 var registered_players: Array[String] = []
 
 ## The session attributes, each a [Dictionary] with [code]key[/code], [code]value[/code] and [code]advertisement_type[/code] ([enum EOS.Sessions.SessionAttributeAdvertisementType])

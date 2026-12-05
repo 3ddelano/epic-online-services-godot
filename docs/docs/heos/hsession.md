@@ -137,7 +137,7 @@ Read-only. The state of the session for the local player. `NoSession` for a sear
 var registered_players: Array[String] = []
 ```
 
-The product user ids of the players registered with [`register_players_async()`](#register_players_async). Only known for a session the local player is in.
+The product user ids of the players registered with [`register_players_async()`](#register_players_async) on this device. EOS keeps the registered players only where they were registered, which is the owner for a real registration: for other players this stays empty, even after [`refresh_async()`](#refresh_async), unless they mirror the owner's calls.
 
 ### attributes {#attributes}
 

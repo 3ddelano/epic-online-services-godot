@@ -30,6 +30,7 @@ public static partial class HSessions
     public static async Task<IReadOnlyList<string>> QueryInvitesAsync() => Heos.List(await Heos.Await(Node, Node.Call("query_invites_async")), e => e.AsString());
     public static HSession? GetSessionByInviteId(string inviteId) => Heos.Object(Node.Call("get_session_by_invite_id", inviteId), o => new HSession(o));
     public static async Task<HSession?> JoinByInviteAsync(string inviteId, string sessionName, bool presenceEnabled = false) => Heos.Object(await Heos.Await(Node, Node.Call("join_by_invite_async", inviteId, sessionName, presenceEnabled)), o => new HSession(o));
+    public static async Task<bool> RejectInviteAsync(string inviteId) => (await Heos.Await(Node, Node.Call("reject_invite_async", inviteId))).AsBool();
     public static EOSG.Sessions.SessionSearch? CreateSearch(EOSG.Sessions.CreateSessionSearchOptions opts) => Heos.Object(Node.Call("create_search", Heos.From(opts)), o => new EOSG.Sessions.SessionSearch(o));
     public static async Task<IReadOnlyList<HSession>> SearchAsync(EOSG.Sessions.SessionSearch sessionSearch) => Heos.Objects(await Heos.Await(Node, Node.Call("search_async", Heos.From(sessionSearch))), o => new HSession(o));
 }

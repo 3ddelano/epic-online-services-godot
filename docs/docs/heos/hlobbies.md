@@ -131,6 +131,14 @@ func join_by_invite_async(invite_id: String) -> HLobby
 
 Join the lobby an invite is for, e.g. one from [`lobby_invite_received`](#lobby_invite_received) or [`query_invites_async()`](#query_invites_async).<br /> Returns [`HLobby`](./hlobby.md) or `null`
 
+### reject_invite_async {#reject_invite_async}
+
+```gdscript
+func reject_invite_async(invite_id: String) -> bool
+```
+
+Decline a lobby invite, e.g. one from [`lobby_invite_received`](#lobby_invite_received) or [`query_invites_async()`](#query_invites_async). EOS deletes it, so [`query_invites_async()`](#query_invites_async) no longer returns it.<br /> Returns `true` if it worked, `false` with `EOS.Result.InvalidParameters` if `invite_id` is empty, or with the EOS result, e.g. `EOS.Result.NotFound` for an invite EOS doesn't know.
+
 ### search_by_product_user_id_async {#search_by_product_user_id_async}
 
 ```gdscript

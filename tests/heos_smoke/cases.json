@@ -588,6 +588,16 @@
    "autoload": true
   },
   {
+   "case": "HLobbies.reject_invite_async",
+   "class": "HLobbies",
+   "method": "reject_invite_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
    "case": "HLobbies.search_async",
    "class": "HLobbies",
    "method": "search_async",
@@ -1612,6 +1622,16 @@
    "method": "query_invites_async",
    "args": [],
    "returns": "Array[String]",
+   "autoload": true
+  },
+  {
+   "case": "HSessions.reject_invite_async",
+   "class": "HSessions",
+   "method": "reject_invite_async",
+   "args": [
+    "String"
+   ],
+   "returns": "bool",
    "autoload": true
   },
   {
