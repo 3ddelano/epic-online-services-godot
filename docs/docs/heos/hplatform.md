@@ -93,7 +93,7 @@ Configures RTC behavior upon entering to any background application statuses. Se
 func setup_eos_async(p_creds: HCredentials = null) -> bool
 ```
 
-Easy setup for EOS: initializes the SDK and creates the platform. Returns true if EOS setup is success.<br /> Without `p_creds` it reads the credentials from the `eosg/credentials/*` Project Settings that the plugin adds (see [`HCredentials.from_project_settings()`](./hcredentials.md#from_project_settings)).
+Easy setup for EOS: initializes the SDK and creates the platform. Returns true if EOS setup is success.<br /> Without `p_creds` it reads the credentials from the `eosg/credentials/*` Project Settings that the plugin adds (see [`HCredentials.from_project_settings()`](./hcredentials.md#from_project_settings)).<br /> The platform is created once per run. When it already exists this fails at once with `EOS.Result.AlreadyConfigured`, even with the same credentials, since it keeps the settings it was created with; check [`is_ready()`](#is_ready) first when the game may call it twice. Missing credentials fail with `EOS.Result.InvalidParameters`.
 
 ### initialize_async {#initialize_async}
 
@@ -117,7 +117,7 @@ Set the logging level for the EOS SDK. Returns `true` when it worked
 func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool
 ```
 
-Create the EOS Platform. On failure [`last_result`](#last_result) is `EOS.Result.UnexpectedError`, as the SDK gives no reason
+Create the EOS Platform. Returns `true` when it worked. On failure [`last_result`](#last_result) is `EOS.Result.AlreadyConfigured` when the platform already exists, `EOS.Result.NotConfigured` when the SDK isn't initialized (see [`initialize_async()`](#initialize_async)), `EOS.Result.InvalidParameters` when `product_id`, `sandbox_id`, `deployment_id`, `client_id` or `client_secret` is empty, and `EOS.Result.UnexpectedError` otherwise, as the SDK gives no reason
 
 ### is_ready {#is_ready}
 
@@ -193,7 +193,7 @@ Emitted once whenever an HEOS call that talks to EOS fails, so a game can show e
 const INITIALIZE_RETRY_COUNT: int = 10
 ```
 
-Number of times to retry initializing the EOS SDK
+Number of times to retry initializing the EOS SDK after a failure that may go away. `InvalidParameters` and `IncompatibleVersion` are not retried
 
 ### INITIALIZE_RETRY_DELAY_SEC {#INITIALIZE_RETRY_DELAY_SEC}
 
@@ -217,7 +217,7 @@ Deprecated: use [`INITIALIZE_RETRY_DELAY_SEC`](#INITIALIZE_RETRY_DELAY_SEC)
 const CREATE_RETRY_COUNT: int = 10
 ```
 
-Number of times to retry creating the EOS platform
+Number of times to retry creating the EOS platform after a failure that may go away. A platform that already exists, an SDK that isn't initialized and missing credentials are not retried
 
 ### CREATE_RETRY_DELAY_SEC {#CREATE_RETRY_DELAY_SEC}
 

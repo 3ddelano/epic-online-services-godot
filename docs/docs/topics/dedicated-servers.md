@@ -138,7 +138,7 @@ When the server exits normally, it removes its sessions too. A server that is ki
 
 ## When a call fails
 
-Failures are reported like everywhere else: `false` or `null`, `last_result` on `HSessions` or the `HSession`, and `HPlatform.operation_failed` (see [Error handling](./error-handling.md)). `setup_eos_async()` fails with `EOS.Result.UnexpectedError` when the platform could not be created, for example with an empty client id. With a client whose policy requires a user, like the game's own client, `create_session_async()` on a server fails with `EOS.Result.InvalidAuth`.
+Failures are reported like everywhere else: `false` or `null`, `last_result` on `HSessions` or the `HSession`, and `HPlatform.operation_failed` (see [Error handling](./error-handling.md)). `setup_eos_async()` fails with `EOS.Result.InvalidParameters` when a credential is empty, like the client id, and with `EOS.Result.UnexpectedError` when the SDK could not create the platform. With a client whose policy requires a user, like the game's own client, `create_session_async()` on a server fails with `EOS.Result.InvalidAuth`.
 
 ## Reference
 
