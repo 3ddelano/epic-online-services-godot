@@ -39,13 +39,13 @@ enum Transport {
 
 ## Why a game ended. See [signal ended].
 enum EndReason {
-	## The local player called [method leave_async].
+	## The local player called [method leave_async], or logged out with [method HAuth.logout_async] on EOS.
 	LEFT,
 	## The host left the game, closed its lobby, or the connection to it was lost.
 	HOST_LEFT,
 	## EOS only: the host kicked the local player from the lobby.
 	KICKED,
-	## EOS only: the local player lost its connection to the lobby.
+	## EOS only: the local player lost its connection to the lobby, or the SDK logged them out.
 	DISCONNECTED,
 }
 
@@ -141,6 +141,7 @@ func _ready() -> void:
 	enet_port = int(ProjectSettings.get_setting(SETTING_ENET_PORT, DEFAULT_ENET_PORT))
 	eos_socket_name = str(ProjectSettings.get_setting(SETTING_EOS_SOCKET_NAME, DEFAULT_EOS_SOCKET_NAME))
 	transport = _transport_from_settings()
+	HAuth.logged_out.connect(_on_logged_out)
 
 
 func _notification(what: int) -> void:
@@ -203,14 +204,12 @@ func quick_join_async(settings: Dictionary = {}) -> bool:
 ## Leave the game. Closes the connection and emits [signal ended] with [constant EndReason.LEFT], then destroys the host's lobby or leaves a client's.[br]
 ## It is also called when the game window is closed ([constant Node.NOTIFICATION_WM_CLOSE_REQUEST]) while [member SceneTree.auto_accept_quit] is [code]true[/code]: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.[br]
 ## Called while [method host_async], [method join_async] or [method quick_join_async] runs, it cancels that call, which returns [code]false[/code] with [constant EOS.Result.Canceled] in [member last_result] (and emits [signal join_failed] for a join), and [signal ended] is not emitted.[br]
+## On EOS, [method HAuth.logout_async] leaves the game the same way before it logs out, and when the SDK logs the user out the game ends with [constant EndReason.DISCONNECTED]. Either way it can host or join again after the next login.[br]
 ## Returns [code]true[/code] when there was a game or call to stop and its lobby call (if any) worked.
 func leave_async() -> bool:
 	var operation: String = "HMultiplayer.leave_async"
 	if _starting:
-		_cancelled = true
-		_on_connection_failed()
-		if _starting:
-			await _start_finished
+		await _cancel_start_async()
 		if not is_active():
 			return HUtil._report_result(self, operation, EOS.Result.Success)
 	if not is_active() or _ending:
@@ -425,6 +424,25 @@ func _tie_break_winner(lobbies: Array, known_lobby_ids: Array[String]) -> HLobby
 		if winner == null or owner_id < winner.owner_product_user_id:
 			winner = candidate
 	return winner
+
+
+func _cancel_start_async() -> void:
+	_cancelled = true
+	_on_connection_failed()
+	if _starting:
+		await _start_finished
+
+
+func _leave_all_async() -> void:
+	if transport != Transport.EOS or not (is_active() or _starting):
+		return
+	_log.debug("Leaving the game before logging out")
+	if _starting:
+		await _cancel_start_async()
+	if not is_active() or _ending:
+		return
+	var was_host: bool = is_host()
+	await _close_lobby_async(_stop(EndReason.LEFT), was_host)
 
 
 func _abandon_start() -> void:
@@ -782,6 +800,17 @@ func _on_server_disconnected() -> void:
 		_on_connection_failed()
 	else:
 		_end(EndReason.HOST_LEFT)
+
+
+func _on_logged_out() -> void:
+	if transport != Transport.EOS:
+		return
+	if _starting:
+		_cancelled = true
+		_on_connection_failed()
+	elif is_active() and not _ending:
+		_log.debug("Logged out by the SDK, ending the game")
+		_stop(EndReason.DISCONNECTED)
 
 
 func _on_lobby_member_status_received(data: Dictionary) -> void:

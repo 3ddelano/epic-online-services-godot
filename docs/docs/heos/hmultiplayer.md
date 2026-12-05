@@ -130,7 +130,7 @@ Join any game with free slots, or host one when there is none.<br /> On ENet it 
 func leave_async() -> bool
 ```
 
-Leave the game. Closes the connection and emits [`ended`](#ended) with [`EndReason.LEFT`](#EndReason), then destroys the host's lobby or leaves a client's.<br /> It is also called when the game window is closed (`Node.NOTIFICATION_WM_CLOSE_REQUEST`) while `SceneTree.auto_accept_quit` is `true`: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.<br /> Called while [`host_async()`](#host_async), [`join_async()`](#join_async) or [`quick_join_async()`](#quick_join_async) runs, it cancels that call, which returns `false` with `EOS.Result.Canceled` in [`last_result`](#last_result) (and emits [`join_failed`](#join_failed) for a join), and [`ended`](#ended) is not emitted.<br /> Returns `true` when there was a game or call to stop and its lobby call (if any) worked.
+Leave the game. Closes the connection and emits [`ended`](#ended) with [`EndReason.LEFT`](#EndReason), then destroys the host's lobby or leaves a client's.<br /> It is also called when the game window is closed (`Node.NOTIFICATION_WM_CLOSE_REQUEST`) while `SceneTree.auto_accept_quit` is `true`: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.<br /> Called while [`host_async()`](#host_async), [`join_async()`](#join_async) or [`quick_join_async()`](#quick_join_async) runs, it cancels that call, which returns `false` with `EOS.Result.Canceled` in [`last_result`](#last_result) (and emits [`join_failed`](#join_failed) for a join), and [`ended`](#ended) is not emitted.<br /> On EOS, [`HAuth.logout_async()`](./hauth.md#logout_async) leaves the game the same way before it logs out, and when the SDK logs the user out the game ends with [`EndReason.DISCONNECTED`](#EndReason). Either way it can host or join again after the next login.<br /> Returns `true` when there was a game or call to stop and its lobby call (if any) worked.
 
 ### is_active {#is_active}
 
@@ -251,10 +251,10 @@ enum EndReason {
 
 Why a game ended. See [`ended`](#ended).
 
-- `LEFT` = `0`: The local player called [`leave_async()`](#leave_async).
+- `LEFT` = `0`: The local player called [`leave_async()`](#leave_async), or logged out with [`HAuth.logout_async()`](./hauth.md#logout_async) on EOS.
 - `HOST_LEFT` = `1`: The host left the game, closed its lobby, or the connection to it was lost.
 - `KICKED` = `2`: EOS only: the host kicked the local player from the lobby.
-- `DISCONNECTED` = `3`: EOS only: the local player lost its connection to the lobby.
+- `DISCONNECTED` = `3`: EOS only: the local player lost its connection to the lobby, or the SDK logged them out.
 
 ## Constants
 
