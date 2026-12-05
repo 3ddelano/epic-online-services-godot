@@ -41,6 +41,8 @@ C#: `RTC.RTCInterface.AddNotifyDisconnected` returns `long`.
 
 SDK: [EOS_RTC_AddNotifyDisconnected](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected)
 
+Emits [`rtc_interface_disconnected`](#rtc_interface_disconnected) on each event until the returned id is passed to [`remove_notify_disconnected()`](#remove_notify_disconnected).
+
 Options: `AddNotifyDisconnectedOptions` ([EOS_RTC_AddNotifyDisconnectedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-disconnected-options))
 
 | Field | Type | Notes |
@@ -57,6 +59,8 @@ EOS.RTC.RTCInterface.add_notify_participant_status_changed(options: AddNotifyPar
 C#: `RTC.RTCInterface.AddNotifyParticipantStatusChanged` returns `long`.
 
 SDK: [EOS_RTC_AddNotifyParticipantStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed)
+
+Emits [`rtc_interface_participant_status_changed`](#rtc_interface_participant_status_changed) on each event until the returned id is passed to [`remove_notify_participant_status_changed()`](#remove_notify_participant_status_changed).
 
 Options: `AddNotifyParticipantStatusChangedOptions` ([EOS_RTC_AddNotifyParticipantStatusChangedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-participant-status-changed-options))
 
@@ -75,6 +79,8 @@ C#: `RTC.RTCInterface.AddNotifyRoomBeforeJoin` returns `long`.
 
 SDK: [EOS_RTC_AddNotifyRoomBeforeJoin](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join)
 
+Emits [`rtc_interface_room_before_join`](#rtc_interface_room_before_join) on each event until the returned id is passed to [`remove_notify_room_before_join()`](#remove_notify_room_before_join).
+
 Options: `AddNotifyRoomBeforeJoinOptions` ([EOS_RTC_AddNotifyRoomBeforeJoinOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-before-join-options))
 
 | Field | Type | Notes |
@@ -90,6 +96,8 @@ EOS.RTC.RTCInterface.add_notify_room_statistics_updated(options: AddNotifyRoomSt
 C#: `RTC.RTCInterface.AddNotifyRoomStatisticsUpdated` returns `long`.
 
 SDK: [EOS_RTC_AddNotifyRoomStatisticsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated)
+
+Emits [`rtc_interface_room_statistics_updated`](#rtc_interface_room_statistics_updated) on each event until the returned id is passed to [`remove_notify_room_statistics_updated()`](#remove_notify_room_statistics_updated).
 
 Options: `AddNotifyRoomStatisticsUpdatedOptions` ([EOS_RTC_AddNotifyRoomStatisticsUpdatedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-statistics-updated-options))
 

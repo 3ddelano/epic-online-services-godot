@@ -69,6 +69,10 @@ C#: `Lobby.LobbyInterface.AddNotifyJoinLobbyAccepted` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyJoinLobbyAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted)
 
+Emits [`lobby_interface_join_lobby_accepted`](#lobby_interface_join_lobby_accepted) on each event until the returned id is passed to [`remove_notify_join_lobby_accepted()`](#remove_notify_join_lobby_accepted).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_join_lobby_accepted"`, to [`remove_notify_join_lobby_accepted()`](#remove_notify_join_lobby_accepted). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_leave_lobby_requested
 
 ```gdscript
@@ -79,6 +83,10 @@ C#: `Lobby.LobbyInterface.AddNotifyLeaveLobbyRequested` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyLeaveLobbyRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested)
 
+Emits [`lobby_interface_leave_lobby_requested`](#lobby_interface_leave_lobby_requested) on each event until the returned id is passed to [`remove_notify_leave_lobby_requested()`](#remove_notify_leave_lobby_requested).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_leave_lobby_requested"`, to [`remove_notify_leave_lobby_requested()`](#remove_notify_leave_lobby_requested). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_lobby_invite_accepted
 
 ```gdscript
@@ -88,6 +96,10 @@ EOS.Lobby.LobbyInterface.add_notify_lobby_invite_accepted(options: AddNotifyLobb
 C#: `Lobby.LobbyInterface.AddNotifyLobbyInviteAccepted` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted)
+
+Emits [`lobby_interface_lobby_invite_accepted`](#lobby_interface_lobby_invite_accepted) on each event until the returned id is passed to [`remove_notify_lobby_invite_accepted()`](#remove_notify_lobby_invite_accepted).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_lobby_invite_accepted"`, to [`remove_notify_lobby_invite_accepted()`](#remove_notify_lobby_invite_accepted). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### add_notify_lobby_invite_received
 
@@ -101,6 +113,10 @@ SDK: [EOS_Lobby_AddNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api
 
 An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call query_invites after sign-in.
 
+Emits [`lobby_interface_lobby_invite_received`](#lobby_interface_lobby_invite_received) on each event until the returned id is passed to [`remove_notify_lobby_invite_received()`](#remove_notify_lobby_invite_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_lobby_invite_received"`, to [`remove_notify_lobby_invite_received()`](#remove_notify_lobby_invite_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_lobby_invite_rejected
 
 ```gdscript
@@ -110,6 +126,10 @@ EOS.Lobby.LobbyInterface.add_notify_lobby_invite_rejected(options: AddNotifyLobb
 C#: `Lobby.LobbyInterface.AddNotifyLobbyInviteRejected` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected)
+
+Emits [`lobby_interface_lobby_invite_rejected`](#lobby_interface_lobby_invite_rejected) on each event until the returned id is passed to [`remove_notify_lobby_invite_rejected()`](#remove_notify_lobby_invite_rejected).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_lobby_invite_rejected"`, to [`remove_notify_lobby_invite_rejected()`](#remove_notify_lobby_invite_rejected). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### add_notify_lobby_member_status_received
 
@@ -121,6 +141,10 @@ C#: `Lobby.LobbyInterface.AddNotifyLobbyMemberStatusReceived` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyMemberStatusReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received)
 
+Emits [`lobby_interface_lobby_member_status_received`](#lobby_interface_lobby_member_status_received) on each event until the returned id is passed to [`remove_notify_lobby_member_status_received()`](#remove_notify_lobby_member_status_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_lobby_member_status_received"`, to [`remove_notify_lobby_member_status_received()`](#remove_notify_lobby_member_status_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_lobby_member_update_received
 
 ```gdscript
@@ -130,6 +154,10 @@ EOS.Lobby.LobbyInterface.add_notify_lobby_member_update_received(options: AddNot
 C#: `Lobby.LobbyInterface.AddNotifyLobbyMemberUpdateReceived` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyMemberUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received)
+
+Emits [`lobby_interface_lobby_member_update_received`](#lobby_interface_lobby_member_update_received) on each event until the returned id is passed to [`remove_notify_lobby_member_update_received()`](#remove_notify_lobby_member_update_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_lobby_member_update_received"`, to [`remove_notify_lobby_member_update_received()`](#remove_notify_lobby_member_update_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### add_notify_lobby_update_received
 
@@ -141,6 +169,10 @@ C#: `Lobby.LobbyInterface.AddNotifyLobbyUpdateReceived` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received)
 
+Emits [`lobby_interface_lobby_update_received`](#lobby_interface_lobby_update_received) on each event until the returned id is passed to [`remove_notify_lobby_update_received()`](#remove_notify_lobby_update_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_lobby_update_received"`, to [`remove_notify_lobby_update_received()`](#remove_notify_lobby_update_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_rtc_room_connection_changed
 
 ```gdscript
@@ -151,6 +183,10 @@ C#: `Lobby.LobbyInterface.AddNotifyRtcRoomConnectionChanged` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifyRTCRoomConnectionChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed)
 
+Emits [`lobby_interface_rtc_room_connection_changed`](#lobby_interface_rtc_room_connection_changed) on each event until the returned id is passed to [`remove_notify_rtc_room_connection_changed()`](#remove_notify_rtc_room_connection_changed).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_rtc_room_connection_changed"`, to [`remove_notify_rtc_room_connection_changed()`](#remove_notify_rtc_room_connection_changed). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_send_lobby_native_invite_requested
 
 ```gdscript
@@ -160,6 +196,10 @@ EOS.Lobby.LobbyInterface.add_notify_send_lobby_native_invite_requested(options: 
 C#: `Lobby.LobbyInterface.AddNotifySendLobbyNativeInviteRequested` returns `long`.
 
 SDK: [EOS_Lobby_AddNotifySendLobbyNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested)
+
+Emits [`lobby_interface_send_lobby_native_invite_requested`](#lobby_interface_send_lobby_native_invite_requested) on each event until the returned id is passed to [`remove_notify_send_lobby_native_invite_requested()`](#remove_notify_send_lobby_native_invite_requested).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"lobby_interface_send_lobby_native_invite_requested"`, to [`remove_notify_send_lobby_native_invite_requested()`](#remove_notify_send_lobby_native_invite_requested). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### copy_lobby_details_handle
 
@@ -903,7 +943,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.JoinLobbyAccepted`.
 
 SDK: [EOS_Lobby_AddNotifyJoinLobbyAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_join_lobby_accepted"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_join_lobby_accepted()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_join_lobby_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -916,7 +956,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LeaveLobbyRequested`.
 
 SDK: [EOS_Lobby_AddNotifyLeaveLobbyRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_leave_lobby_requested"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_leave_lobby_requested()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_leave_lobby_requested"]`.
 
 | Key | Type |
 | --- | --- |
@@ -929,7 +969,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteAccepted`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_accepted"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_lobby_invite_accepted()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -946,7 +986,7 @@ SDK: [EOS_Lobby_AddNotifyLobbyInviteReceived](https://dev.epicgames.com/docs/api
 
 An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call query_invites after sign-in.
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_lobby_invite_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -960,7 +1000,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyInviteRejected`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_rejected"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_lobby_invite_rejected()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_invite_rejected"]`.
 
 | Key | Type |
 | --- | --- |
@@ -975,7 +1015,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberStatusReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyMemberStatusReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_member_status_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_lobby_member_status_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_member_status_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -989,7 +1029,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyMemberUpdateReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyMemberUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_member_update_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_lobby_member_update_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_member_update_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -1002,7 +1042,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.LobbyUpdateReceived`.
 
 SDK: [EOS_Lobby_AddNotifyLobbyUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_update_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_lobby_update_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_lobby_update_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -1014,7 +1054,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.RTCRoomConnectionChanged`.
 
 SDK: [EOS_Lobby_AddNotifyRTCRoomConnectionChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_rtc_room_connection_changed"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_rtc_room_connection_changed()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_rtc_room_connection_changed"]`.
 
 | Key | Type |
 | --- | --- |
@@ -1029,7 +1069,7 @@ Signal on `IEOS`. C#: event `Lobby.LobbyInterface.SendLobbyNativeInviteRequested
 
 SDK: [EOS_Lobby_AddNotifySendLobbyNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_send_lobby_native_invite_requested"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_send_lobby_native_invite_requested()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["lobby_interface_send_lobby_native_invite_requested"]`.
 
 | Key | Type |
 | --- | --- |

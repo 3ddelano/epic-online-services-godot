@@ -40,6 +40,25 @@ def copy_all_doc(function):
             "An item the SDK fails to copy is left out with a warning.")
 
 
+def remove_notify(iface, function):
+    names = {f.name: f.short_name for f in iface.functions if f.kind == "remove_notify"}
+    base = function.name.removeprefix("AddNotify")
+    return names.get(f"RemoveNotify{base}") or names.get(f"RemoveNotify{re.sub(r'V[0-9]+$', '', base)}")
+
+
+def notify_doc(iface, function, signal, method, code):
+    remove = remove_notify(iface, function)
+    until = f" until the returned id is passed to {method(remove)}" if remove else ""
+    lines = [f"Emits {signal(function.signal)} on each event{until}."]
+    if function.platform:
+        ids, key = method("EOS.Platform.PlatformInterface.get_notification_ids"), code(f'"{function.signal}"')
+        lines.append("The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: "
+                     "a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, "
+                     f"which {ids} holds under {key}, to {method(remove)}. While no subscription exists, nothing connected to the signal "
+                     f"gets these events, the {code('H*')} autoloads included.")
+    return lines
+
+
 def _signals(function):
     names = [f"[code]{c.signal}[/code]" for c in function.chunks]
     return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
@@ -155,8 +174,11 @@ def _reference(c_name, kind, indent):
     return f"{indent}## See [url=https://dev.epicgames.com/docs/api-ref/{kind}/{epic_slug(c_name)}]{c_name}[/url]."
 
 
-def _interface_function(function):
+def _interface_function(iface, function):
     lines = [_reference(function.eos_function, "functions", "\t\t"), *_doc_lines((function.note,) if function.note else (), "\t\t")]
+    if function.kind == "notify":
+        lines += _doc_lines(notify_doc(iface, function, lambda name: f"[signal IEOS.{name}]", lambda name: f"[method {name}]",
+                                       lambda text: f"[code]{text}[/code]"), "\t\t")
     if function.kind == "transfer":
         lines.append(f"\t\t## The returned request emits {_signals(function)} during the transfer, then [signal EOSGRequest.completed] once with the result.")
     if function.copy_all:
@@ -234,7 +256,7 @@ def render(iface):
     for function in sorted((f for h in iface.handles for f in h.functions if f.args is None), key=lambda f: f.options_class):
         lines += [*_options_class(iface.name, function, flat=True), ""]
     lines.append(f"\tclass {iface.gd_interface_class}:")
-    bodies = [(f.short_name, _interface_function(f)) for f in iface.functions]
+    bodies = [(f.short_name, _interface_function(iface, f)) for f in iface.functions]
     bodies += [(name, _indent(body)) for name, body in iface.manual_functions]
     for i, (_, body) in enumerate(sorted(bodies)):
         lines += ([""] if i else []) + body

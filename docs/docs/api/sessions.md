@@ -63,6 +63,10 @@ C#: `Sessions.SessionsInterface.AddNotifyJoinSessionAccepted` returns `long`.
 
 SDK: [EOS_Sessions_AddNotifyJoinSessionAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted)
 
+Emits [`sessions_interface_join_session_accepted`](#sessions_interface_join_session_accepted) on each event until the returned id is passed to [`remove_notify_join_session_accepted()`](#remove_notify_join_session_accepted).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"sessions_interface_join_session_accepted"`, to [`remove_notify_join_session_accepted()`](#remove_notify_join_session_accepted). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_leave_session_requested
 
 ```gdscript
@@ -72,6 +76,10 @@ EOS.Sessions.SessionsInterface.add_notify_leave_session_requested(options: AddNo
 C#: `Sessions.SessionsInterface.AddNotifyLeaveSessionRequested` returns `long`.
 
 SDK: [EOS_Sessions_AddNotifyLeaveSessionRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested)
+
+Emits [`sessions_interface_leave_session_requested`](#sessions_interface_leave_session_requested) on each event until the returned id is passed to [`remove_notify_leave_session_requested()`](#remove_notify_leave_session_requested).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"sessions_interface_leave_session_requested"`, to [`remove_notify_leave_session_requested()`](#remove_notify_leave_session_requested). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### add_notify_send_session_native_invite_requested
 
@@ -83,6 +91,10 @@ C#: `Sessions.SessionsInterface.AddNotifySendSessionNativeInviteRequested` retur
 
 SDK: [EOS_Sessions_AddNotifySendSessionNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested)
 
+Emits [`sessions_interface_send_session_native_invite_requested`](#sessions_interface_send_session_native_invite_requested) on each event until the returned id is passed to [`remove_notify_send_session_native_invite_requested()`](#remove_notify_send_session_native_invite_requested).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"sessions_interface_send_session_native_invite_requested"`, to [`remove_notify_send_session_native_invite_requested()`](#remove_notify_send_session_native_invite_requested). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_session_invite_accepted
 
 ```gdscript
@@ -92,6 +104,10 @@ EOS.Sessions.SessionsInterface.add_notify_session_invite_accepted(options: AddNo
 C#: `Sessions.SessionsInterface.AddNotifySessionInviteAccepted` returns `long`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted)
+
+Emits [`sessions_interface_session_invite_accepted`](#sessions_interface_session_invite_accepted) on each event until the returned id is passed to [`remove_notify_session_invite_accepted()`](#remove_notify_session_invite_accepted).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"sessions_interface_session_invite_accepted"`, to [`remove_notify_session_invite_accepted()`](#remove_notify_session_invite_accepted). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### add_notify_session_invite_received
 
@@ -103,6 +119,10 @@ C#: `Sessions.SessionsInterface.AddNotifySessionInviteReceived` returns `long`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received)
 
+Emits [`sessions_interface_session_invite_received`](#sessions_interface_session_invite_received) on each event until the returned id is passed to [`remove_notify_session_invite_received()`](#remove_notify_session_invite_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"sessions_interface_session_invite_received"`, to [`remove_notify_session_invite_received()`](#remove_notify_session_invite_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_session_invite_rejected
 
 ```gdscript
@@ -112,6 +132,10 @@ EOS.Sessions.SessionsInterface.add_notify_session_invite_rejected(options: AddNo
 C#: `Sessions.SessionsInterface.AddNotifySessionInviteRejected` returns `long`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected)
+
+Emits [`sessions_interface_session_invite_rejected`](#sessions_interface_session_invite_rejected) on each event until the returned id is passed to [`remove_notify_session_invite_rejected()`](#remove_notify_session_invite_rejected).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"sessions_interface_session_invite_rejected"`, to [`remove_notify_session_invite_rejected()`](#remove_notify_session_invite_rejected). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### copy_active_session_handle
 
@@ -674,7 +698,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.JoinSessionAccepted`.
 
 SDK: [EOS_Sessions_AddNotifyJoinSessionAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_join_session_accepted"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_join_session_accepted()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_join_session_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -687,7 +711,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.LeaveSessionRequested`.
 
 SDK: [EOS_Sessions_AddNotifyLeaveSessionRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_leave_session_requested"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_leave_session_requested()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_leave_session_requested"]`.
 
 | Key | Type |
 | --- | --- |
@@ -700,7 +724,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SendSessionNativeInviteR
 
 SDK: [EOS_Sessions_AddNotifySendSessionNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_send_session_native_invite_requested"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_send_session_native_invite_requested()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_send_session_native_invite_requested"]`.
 
 | Key | Type |
 | --- | --- |
@@ -716,7 +740,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteAccepted`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_accepted"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_session_invite_accepted()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -731,7 +755,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteReceived`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_session_invite_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -745,7 +769,7 @@ Signal on `IEOS`. C#: event `Sessions.SessionsInterface.SessionInviteRejected`.
 
 SDK: [EOS_Sessions_AddNotifySessionInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_rejected"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_session_invite_rejected()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["sessions_interface_session_invite_rejected"]`.
 
 | Key | Type |
 | --- | --- |

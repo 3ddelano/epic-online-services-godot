@@ -54,6 +54,8 @@ C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioBeforeRender` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioBeforeRender](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render)
 
+Emits [`rtc_audio_interface_audio_before_render`](#rtc_audio_interface_audio_before_render) on each event until the returned id is passed to [`remove_notify_audio_before_render()`](#remove_notify_audio_before_render).
+
 Options: `AddNotifyAudioBeforeRenderOptions` ([EOS_RTCAudio_AddNotifyAudioBeforeRenderOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-render-options))
 
 | Field | Type | Notes |
@@ -74,6 +76,8 @@ SDK: [EOS_RTCAudio_AddNotifyAudioBeforeSend](https://dev.epicgames.com/docs/api-
 
 Fires only for audio captured from an input device while someone else is in the room. Audio passed to send_audio does not trigger it.
 
+Emits [`rtc_audio_interface_audio_before_send`](#rtc_audio_interface_audio_before_send) on each event until the returned id is passed to [`remove_notify_audio_before_send()`](#remove_notify_audio_before_send).
+
 Options: `AddNotifyAudioBeforeSendOptions` ([EOS_RTCAudio_AddNotifyAudioBeforeSendOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-send-options))
 
 | Field | Type | Notes |
@@ -91,6 +95,10 @@ C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioDevicesChanged` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed)
 
+Emits [`rtc_audio_interface_audio_devices_changed`](#rtc_audio_interface_audio_devices_changed) on each event until the returned id is passed to [`remove_notify_audio_devices_changed()`](#remove_notify_audio_devices_changed).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"rtc_audio_interface_audio_devices_changed"`, to [`remove_notify_audio_devices_changed()`](#remove_notify_audio_devices_changed). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_audio_input_state
 
 ```gdscript
@@ -100,6 +108,8 @@ EOS.RTCAudio.RTCAudioInterface.add_notify_audio_input_state(options: AddNotifyAu
 C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioInputState` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioInputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state)
+
+Emits [`rtc_audio_interface_audio_input_state`](#rtc_audio_interface_audio_input_state) on each event until the returned id is passed to [`remove_notify_audio_input_state()`](#remove_notify_audio_input_state).
 
 Options: `AddNotifyAudioInputStateOptions` ([EOS_RTCAudio_AddNotifyAudioInputStateOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-input-state-options))
 
@@ -118,6 +128,8 @@ C#: `RTCAudio.RTCAudioInterface.AddNotifyAudioOutputState` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioOutputState](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-output-state)
 
+Emits [`rtc_audio_interface_audio_output_state`](#rtc_audio_interface_audio_output_state) on each event until the returned id is passed to [`remove_notify_audio_output_state()`](#remove_notify_audio_output_state).
+
 Options: `AddNotifyAudioOutputStateOptions` ([EOS_RTCAudio_AddNotifyAudioOutputStateOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-output-state-options))
 
 | Field | Type | Notes |
@@ -134,6 +146,8 @@ EOS.RTCAudio.RTCAudioInterface.add_notify_participant_updated(options: AddNotify
 C#: `RTCAudio.RTCAudioInterface.AddNotifyParticipantUpdated` returns `long`.
 
 SDK: [EOS_RTCAudio_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-participant-updated)
+
+Emits [`rtc_audio_interface_participant_updated`](#rtc_audio_interface_participant_updated) on each event until the returned id is passed to [`remove_notify_participant_updated()`](#remove_notify_participant_updated).
 
 Options: `AddNotifyParticipantUpdatedOptions` ([EOS_RTCAudio_AddNotifyParticipantUpdatedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-participant-updated-options))
 
@@ -589,7 +603,7 @@ Signal on `IEOS`. C#: event `RTCAudio.RTCAudioInterface.AudioDevicesChanged`.
 
 SDK: [EOS_RTCAudio_AddNotifyAudioDevicesChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["rtc_audio_interface_audio_devices_changed"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_audio_devices_changed()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["rtc_audio_interface_audio_devices_changed"]`.
 
 ### rtc_audio_interface_audio_input_state
 

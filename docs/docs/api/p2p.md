@@ -89,6 +89,10 @@ C#: `P2P.P2PInterface.AddNotifyIncomingPacketQueueFull` returns `long`.
 
 SDK: [EOS_P2P_AddNotifyIncomingPacketQueueFull](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full)
 
+Emits [`p2p_interface_incoming_packet_queue_full`](#p2p_interface_incoming_packet_queue_full) on each event until the returned id is passed to [`remove_notify_incoming_packet_queue_full()`](#remove_notify_incoming_packet_queue_full).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"p2p_interface_incoming_packet_queue_full"`, to [`remove_notify_incoming_packet_queue_full()`](#remove_notify_incoming_packet_queue_full). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### get_nat_type
 
 ```gdscript
@@ -243,7 +247,7 @@ Signal on `IEOS`. C#: event `P2P.P2PInterface.IncomingPacketQueueFull`.
 
 SDK: [EOS_P2P_AddNotifyIncomingPacketQueueFull](https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["p2p_interface_incoming_packet_queue_full"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_incoming_packet_queue_full()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["p2p_interface_incoming_packet_queue_full"]`.
 
 | Key | Type |
 | --- | --- |

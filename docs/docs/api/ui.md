@@ -231,6 +231,10 @@ C#: `UI.UIInterface.AddNotifyDisplaySettingsUpdated` returns `long`.
 
 SDK: [EOS_UI_AddNotifyDisplaySettingsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated)
 
+Emits [`ui_interface_display_settings_updated`](#ui_interface_display_settings_updated) on each event until the returned id is passed to [`remove_notify_display_settings_updated()`](#remove_notify_display_settings_updated).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"ui_interface_display_settings_updated"`, to [`remove_notify_display_settings_updated()`](#remove_notify_display_settings_updated). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_memory_monitor
 
 ```gdscript
@@ -241,6 +245,10 @@ C#: `UI.UIInterface.AddNotifyMemoryMonitor` returns `long`.
 
 SDK: [EOS_UI_AddNotifyMemoryMonitor](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor)
 
+Emits [`ui_interface_memory_monitor`](#ui_interface_memory_monitor) on each event until the returned id is passed to [`remove_notify_memory_monitor()`](#remove_notify_memory_monitor).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"ui_interface_memory_monitor"`, to [`remove_notify_memory_monitor()`](#remove_notify_memory_monitor). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_on_screen_keyboard_requested
 
 ```gdscript
@@ -250,6 +258,8 @@ EOS.UI.UIInterface.add_notify_on_screen_keyboard_requested(options: AddNotifyOnS
 C#: `UI.UIInterface.AddNotifyOnScreenKeyboardRequested` returns `long`.
 
 SDK: [EOS_UI_AddNotifyOnScreenKeyboardRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested)
+
+Emits [`ui_interface_on_screen_keyboard_requested`](#ui_interface_on_screen_keyboard_requested) on each event until the returned id is passed to [`remove_notify_on_screen_keyboard_requested()`](#remove_notify_on_screen_keyboard_requested).
 
 ### configure_on_screen_keyboard
 
@@ -620,7 +630,7 @@ Signal on `IEOS`. C#: event `UI.UIInterface.DisplaySettingsUpdated`.
 
 SDK: [EOS_UI_AddNotifyDisplaySettingsUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["ui_interface_display_settings_updated"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_display_settings_updated()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["ui_interface_display_settings_updated"]`.
 
 | Key | Type |
 | --- | --- |
@@ -633,7 +643,7 @@ Signal on `IEOS`. C#: event `UI.UIInterface.MemoryMonitor`.
 
 SDK: [EOS_UI_AddNotifyMemoryMonitor](https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["ui_interface_memory_monitor"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_memory_monitor()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["ui_interface_memory_monitor"]`.
 
 ### ui_interface_on_screen_keyboard_requested
 

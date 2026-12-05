@@ -173,6 +173,8 @@ class Achievements:
 
 	class AchievementsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2]EOS_Achievements_AddNotifyAchievementsUnlockedV2[/url].
+		## Emits [signal IEOS.achievements_interface_achievements_unlocked_v2] on each event until the returned id is passed to [method remove_notify_achievements_unlocked].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"achievements_interface_achievements_unlocked_v2"[/code], to [method remove_notify_achievements_unlocked]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_achievements_unlocked_v2(options: AddNotifyAchievementsUnlockedV2Options = AddNotifyAchievementsUnlockedV2Options.new()) -> int:
 			return IEOS.achievements_interface_add_notify_achievements_unlocked_v2(options)
 
@@ -423,10 +425,14 @@ class Connect:
 
 	class ConnectInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration]EOS_Connect_AddNotifyAuthExpiration[/url].
+		## Emits [signal IEOS.connect_interface_auth_expiration] on each event until the returned id is passed to [method remove_notify_auth_expiration].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"connect_interface_auth_expiration"[/code], to [method remove_notify_auth_expiration]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_auth_expiration(options: AddNotifyAuthExpirationOptions = AddNotifyAuthExpirationOptions.new()) -> int:
 			return IEOS.connect_interface_add_notify_auth_expiration(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed]EOS_Connect_AddNotifyLoginStatusChanged[/url].
+		## Emits [signal IEOS.connect_interface_login_status_changed] on each event until the returned id is passed to [method remove_notify_login_status_changed].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"connect_interface_login_status_changed"[/code], to [method remove_notify_login_status_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = AddNotifyLoginStatusChangedOptions.new()) -> int:
 			return IEOS.connect_interface_add_notify_login_status_changed(options)
 
@@ -690,6 +696,8 @@ class Auth:
 
 	class AuthInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed]EOS_Auth_AddNotifyLoginStatusChanged[/url].
+		## Emits [signal IEOS.auth_interface_login_status_changed] on each event until the returned id is passed to [method remove_notify_login_status_changed].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"auth_interface_login_status_changed"[/code], to [method remove_notify_login_status_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = AddNotifyLoginStatusChangedOptions.new()) -> int:
 			return IEOS.auth_interface_add_notify_login_status_changed(options)
 
@@ -874,34 +882,50 @@ class CustomInvites:
 			return IEOS.custom_invites_interface_accept_request_to_join(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted]EOS_CustomInvites_AddNotifyCustomInviteAccepted[/url].
+		## Emits [signal IEOS.custom_invites_interface_custom_invite_accepted] on each event until the returned id is passed to [method remove_notify_custom_invite_accepted].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_custom_invite_accepted"[/code], to [method remove_notify_custom_invite_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_custom_invite_accepted(options: AddNotifyCustomInviteAcceptedOptions = AddNotifyCustomInviteAcceptedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_custom_invite_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received]EOS_CustomInvites_AddNotifyCustomInviteReceived[/url].
+		## Emits [signal IEOS.custom_invites_interface_custom_invite_received] on each event until the returned id is passed to [method remove_notify_custom_invite_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_custom_invite_received"[/code], to [method remove_notify_custom_invite_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_custom_invite_received(options: AddNotifyCustomInviteReceivedOptions = AddNotifyCustomInviteReceivedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_custom_invite_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected]EOS_CustomInvites_AddNotifyCustomInviteRejected[/url].
+		## Emits [signal IEOS.custom_invites_interface_custom_invite_rejected] on each event until the returned id is passed to [method remove_notify_custom_invite_rejected].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_custom_invite_rejected"[/code], to [method remove_notify_custom_invite_rejected]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_custom_invite_rejected(options: AddNotifyCustomInviteRejectedOptions = AddNotifyCustomInviteRejectedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_custom_invite_rejected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted]EOS_CustomInvites_AddNotifyRequestToJoinAccepted[/url].
+		## Emits [signal IEOS.custom_invites_interface_request_to_join_accepted] on each event until the returned id is passed to [method remove_notify_request_to_join_accepted].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_request_to_join_accepted"[/code], to [method remove_notify_request_to_join_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_request_to_join_accepted(options: AddNotifyRequestToJoinAcceptedOptions = AddNotifyRequestToJoinAcceptedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_request_to_join_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received]EOS_CustomInvites_AddNotifyRequestToJoinReceived[/url].
+		## Emits [signal IEOS.custom_invites_interface_request_to_join_received] on each event until the returned id is passed to [method remove_notify_request_to_join_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_request_to_join_received"[/code], to [method remove_notify_request_to_join_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_request_to_join_received(options: AddNotifyRequestToJoinReceivedOptions = AddNotifyRequestToJoinReceivedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_request_to_join_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected]EOS_CustomInvites_AddNotifyRequestToJoinRejected[/url].
+		## Emits [signal IEOS.custom_invites_interface_request_to_join_rejected] on each event until the returned id is passed to [method remove_notify_request_to_join_rejected].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_request_to_join_rejected"[/code], to [method remove_notify_request_to_join_rejected]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_request_to_join_rejected(options: AddNotifyRequestToJoinRejectedOptions = AddNotifyRequestToJoinRejectedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_request_to_join_rejected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received]EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived[/url].
+		## Emits [signal IEOS.custom_invites_interface_request_to_join_response_received] on each event until the returned id is passed to [method remove_notify_request_to_join_response_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_request_to_join_response_received"[/code], to [method remove_notify_request_to_join_response_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_request_to_join_response_received(options: AddNotifyRequestToJoinResponseReceivedOptions = AddNotifyRequestToJoinResponseReceivedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_request_to_join_response_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested]EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested[/url].
+		## Emits [signal IEOS.custom_invites_interface_send_custom_native_invite_requested] on each event until the returned id is passed to [method remove_notify_send_custom_native_invite_requested].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_send_custom_native_invite_requested"[/code], to [method remove_notify_send_custom_native_invite_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_send_custom_native_invite_requested(options: AddNotifySendCustomNativeInviteRequestedOptions = AddNotifySendCustomNativeInviteRequestedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_send_custom_native_invite_requested(options)
 
@@ -1886,10 +1910,14 @@ class Friends:
 			return IEOS.friends_interface_accept_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update]EOS_Friends_AddNotifyBlockedUsersUpdate[/url].
+		## Emits [signal IEOS.friends_interface_blocked_users_update] on each event until the returned id is passed to [method remove_notify_blocked_users_update].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"friends_interface_blocked_users_update"[/code], to [method remove_notify_blocked_users_update]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_blocked_users_update(options: AddNotifyBlockedUsersUpdateOptions = AddNotifyBlockedUsersUpdateOptions.new()) -> int:
 			return IEOS.friends_interface_add_notify_blocked_users_update(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update]EOS_Friends_AddNotifyFriendsUpdate[/url].
+		## Emits [signal IEOS.friends_interface_friends_update] on each event until the returned id is passed to [method remove_notify_friends_update].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"friends_interface_friends_update"[/code], to [method remove_notify_friends_update]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_friends_update(options: AddNotifyFriendsUpdateOptions = AddNotifyFriendsUpdateOptions.new()) -> int:
 			return IEOS.friends_interface_add_notify_friends_update(options)
 
@@ -2031,6 +2059,8 @@ class KWS:
 
 	class KWSInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received]EOS_KWS_AddNotifyPermissionsUpdateReceived[/url].
+		## Emits [signal IEOS.kws_interface_permissions_update_received] on each event until the returned id is passed to [method remove_notify_permissions_update_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"kws_interface_permissions_update_received"[/code], to [method remove_notify_permissions_update_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_permissions_update_received(options: AddNotifyPermissionsUpdateReceivedOptions = AddNotifyPermissionsUpdateReceivedOptions.new()) -> int:
 			return IEOS.kws_interface_add_notify_permissions_update_received(options)
 
@@ -2808,43 +2838,63 @@ class Lobby:
 
 	class LobbyInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted]EOS_Lobby_AddNotifyJoinLobbyAccepted[/url].
+		## Emits [signal IEOS.lobby_interface_join_lobby_accepted] on each event until the returned id is passed to [method remove_notify_join_lobby_accepted].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_join_lobby_accepted"[/code], to [method remove_notify_join_lobby_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_join_lobby_accepted(options: AddNotifyJoinLobbyAcceptedOptions = AddNotifyJoinLobbyAcceptedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_join_lobby_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested]EOS_Lobby_AddNotifyLeaveLobbyRequested[/url].
+		## Emits [signal IEOS.lobby_interface_leave_lobby_requested] on each event until the returned id is passed to [method remove_notify_leave_lobby_requested].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_leave_lobby_requested"[/code], to [method remove_notify_leave_lobby_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_leave_lobby_requested(options: AddNotifyLeaveLobbyRequestedOptions = AddNotifyLeaveLobbyRequestedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_leave_lobby_requested(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted]EOS_Lobby_AddNotifyLobbyInviteAccepted[/url].
+		## Emits [signal IEOS.lobby_interface_lobby_invite_accepted] on each event until the returned id is passed to [method remove_notify_lobby_invite_accepted].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_invite_accepted"[/code], to [method remove_notify_lobby_invite_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_lobby_invite_accepted(options: AddNotifyLobbyInviteAcceptedOptions = AddNotifyLobbyInviteAcceptedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_invite_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received]EOS_Lobby_AddNotifyLobbyInviteReceived[/url].
 		## An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call query_invites after sign-in.
+		## Emits [signal IEOS.lobby_interface_lobby_invite_received] on each event until the returned id is passed to [method remove_notify_lobby_invite_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_invite_received"[/code], to [method remove_notify_lobby_invite_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_lobby_invite_received(options: AddNotifyLobbyInviteReceivedOptions = AddNotifyLobbyInviteReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_invite_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected]EOS_Lobby_AddNotifyLobbyInviteRejected[/url].
+		## Emits [signal IEOS.lobby_interface_lobby_invite_rejected] on each event until the returned id is passed to [method remove_notify_lobby_invite_rejected].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_invite_rejected"[/code], to [method remove_notify_lobby_invite_rejected]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_lobby_invite_rejected(options: AddNotifyLobbyInviteRejectedOptions = AddNotifyLobbyInviteRejectedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_invite_rejected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received]EOS_Lobby_AddNotifyLobbyMemberStatusReceived[/url].
+		## Emits [signal IEOS.lobby_interface_lobby_member_status_received] on each event until the returned id is passed to [method remove_notify_lobby_member_status_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_member_status_received"[/code], to [method remove_notify_lobby_member_status_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_lobby_member_status_received(options: AddNotifyLobbyMemberStatusReceivedOptions = AddNotifyLobbyMemberStatusReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_member_status_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received]EOS_Lobby_AddNotifyLobbyMemberUpdateReceived[/url].
+		## Emits [signal IEOS.lobby_interface_lobby_member_update_received] on each event until the returned id is passed to [method remove_notify_lobby_member_update_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_member_update_received"[/code], to [method remove_notify_lobby_member_update_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_lobby_member_update_received(options: AddNotifyLobbyMemberUpdateReceivedOptions = AddNotifyLobbyMemberUpdateReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_member_update_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received]EOS_Lobby_AddNotifyLobbyUpdateReceived[/url].
+		## Emits [signal IEOS.lobby_interface_lobby_update_received] on each event until the returned id is passed to [method remove_notify_lobby_update_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_update_received"[/code], to [method remove_notify_lobby_update_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_lobby_update_received(options: AddNotifyLobbyUpdateReceivedOptions = AddNotifyLobbyUpdateReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_update_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed]EOS_Lobby_AddNotifyRTCRoomConnectionChanged[/url].
+		## Emits [signal IEOS.lobby_interface_rtc_room_connection_changed] on each event until the returned id is passed to [method remove_notify_rtc_room_connection_changed].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_rtc_room_connection_changed"[/code], to [method remove_notify_rtc_room_connection_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_rtc_room_connection_changed(options: AddNotifyRTCRoomConnectionChangedOptions = AddNotifyRTCRoomConnectionChangedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_rtc_room_connection_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested]EOS_Lobby_AddNotifySendLobbyNativeInviteRequested[/url].
+		## Emits [signal IEOS.lobby_interface_send_lobby_native_invite_requested] on each event until the returned id is passed to [method remove_notify_send_lobby_native_invite_requested].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_send_lobby_native_invite_requested"[/code], to [method remove_notify_send_lobby_native_invite_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_send_lobby_native_invite_requested(options: AddNotifySendLobbyNativeInviteRequestedOptions = AddNotifySendLobbyNativeInviteRequestedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_send_lobby_native_invite_requested(options)
 
@@ -3229,6 +3279,8 @@ class P2P:
 
 	class P2PInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full]EOS_P2P_AddNotifyIncomingPacketQueueFull[/url].
+		## Emits [signal IEOS.p2p_interface_incoming_packet_queue_full] on each event until the returned id is passed to [method remove_notify_incoming_packet_queue_full].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"p2p_interface_incoming_packet_queue_full"[/code], to [method remove_notify_incoming_packet_queue_full]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_incoming_packet_queue_full(options: AddNotifyIncomingPacketQueueFullOptions = AddNotifyIncomingPacketQueueFullOptions.new()) -> int:
 			return IEOS.p2p_interface_add_notify_incoming_packet_queue_full(options)
 
@@ -3408,10 +3460,14 @@ class Presence:
 
 	class PresenceInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted]EOS_Presence_AddNotifyJoinGameAccepted[/url].
+		## Emits [signal IEOS.presence_interface_join_game_accepted] on each event until the returned id is passed to [method remove_notify_join_game_accepted].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"presence_interface_join_game_accepted"[/code], to [method remove_notify_join_game_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_join_game_accepted(options: AddNotifyJoinGameAcceptedOptions = AddNotifyJoinGameAcceptedOptions.new()) -> int:
 			return IEOS.presence_interface_add_notify_join_game_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed]EOS_Presence_AddNotifyOnPresenceChanged[/url].
+		## Emits [signal IEOS.presence_interface_on_presence_changed] on each event until the returned id is passed to [method remove_notify_on_presence_changed].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"presence_interface_on_presence_changed"[/code], to [method remove_notify_on_presence_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_on_presence_changed(options: AddNotifyOnPresenceChangedOptions = AddNotifyOnPresenceChangedOptions.new()) -> int:
 			return IEOS.presence_interface_add_notify_on_presence_changed(options)
 
@@ -3882,14 +3938,19 @@ class UI:
 			return IEOS.ui_interface_acknowledge_event_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated]EOS_UI_AddNotifyDisplaySettingsUpdated[/url].
+		## Emits [signal IEOS.ui_interface_display_settings_updated] on each event until the returned id is passed to [method remove_notify_display_settings_updated].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"ui_interface_display_settings_updated"[/code], to [method remove_notify_display_settings_updated]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_display_settings_updated(options: AddNotifyDisplaySettingsUpdatedOptions = AddNotifyDisplaySettingsUpdatedOptions.new()) -> int:
 			return IEOS.ui_interface_add_notify_display_settings_updated(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor]EOS_UI_AddNotifyMemoryMonitor[/url].
+		## Emits [signal IEOS.ui_interface_memory_monitor] on each event until the returned id is passed to [method remove_notify_memory_monitor].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"ui_interface_memory_monitor"[/code], to [method remove_notify_memory_monitor]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_memory_monitor(options: AddNotifyMemoryMonitorOptions = AddNotifyMemoryMonitorOptions.new()) -> int:
 			return IEOS.ui_interface_add_notify_memory_monitor(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested]EOS_UI_AddNotifyOnScreenKeyboardRequested[/url].
+		## Emits [signal IEOS.ui_interface_on_screen_keyboard_requested] on each event until the returned id is passed to [method remove_notify_on_screen_keyboard_requested].
 		static func add_notify_on_screen_keyboard_requested(options: AddNotifyOnScreenKeyboardRequestedOptions = AddNotifyOnScreenKeyboardRequestedOptions.new()) -> int:
 			return IEOS.ui_interface_add_notify_on_screen_keyboard_requested(options)
 
@@ -4940,26 +5001,38 @@ class Sessions:
 
 	class SessionsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted]EOS_Sessions_AddNotifyJoinSessionAccepted[/url].
+		## Emits [signal IEOS.sessions_interface_join_session_accepted] on each event until the returned id is passed to [method remove_notify_join_session_accepted].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_join_session_accepted"[/code], to [method remove_notify_join_session_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_join_session_accepted(options: AddNotifyJoinSessionAcceptedOptions = AddNotifyJoinSessionAcceptedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_join_session_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested]EOS_Sessions_AddNotifyLeaveSessionRequested[/url].
+		## Emits [signal IEOS.sessions_interface_leave_session_requested] on each event until the returned id is passed to [method remove_notify_leave_session_requested].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_leave_session_requested"[/code], to [method remove_notify_leave_session_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_leave_session_requested(options: AddNotifyLeaveSessionRequestedOptions = AddNotifyLeaveSessionRequestedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_leave_session_requested(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested]EOS_Sessions_AddNotifySendSessionNativeInviteRequested[/url].
+		## Emits [signal IEOS.sessions_interface_send_session_native_invite_requested] on each event until the returned id is passed to [method remove_notify_send_session_native_invite_requested].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_send_session_native_invite_requested"[/code], to [method remove_notify_send_session_native_invite_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_send_session_native_invite_requested(options: AddNotifySendSessionNativeInviteRequestedOptions = AddNotifySendSessionNativeInviteRequestedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_send_session_native_invite_requested(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted]EOS_Sessions_AddNotifySessionInviteAccepted[/url].
+		## Emits [signal IEOS.sessions_interface_session_invite_accepted] on each event until the returned id is passed to [method remove_notify_session_invite_accepted].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_session_invite_accepted"[/code], to [method remove_notify_session_invite_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_session_invite_accepted(options: AddNotifySessionInviteAcceptedOptions = AddNotifySessionInviteAcceptedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_session_invite_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received]EOS_Sessions_AddNotifySessionInviteReceived[/url].
+		## Emits [signal IEOS.sessions_interface_session_invite_received] on each event until the returned id is passed to [method remove_notify_session_invite_received].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_session_invite_received"[/code], to [method remove_notify_session_invite_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_session_invite_received(options: AddNotifySessionInviteReceivedOptions = AddNotifySessionInviteReceivedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_session_invite_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected]EOS_Sessions_AddNotifySessionInviteRejected[/url].
+		## Emits [signal IEOS.sessions_interface_session_invite_rejected] on each event until the returned id is passed to [method remove_notify_session_invite_rejected].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_session_invite_rejected"[/code], to [method remove_notify_session_invite_rejected]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_session_invite_rejected(options: AddNotifySessionInviteRejectedOptions = AddNotifySessionInviteRejectedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_session_invite_rejected(options)
 
@@ -5180,18 +5253,22 @@ class RTC:
 
 	class RTCInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected]EOS_RTC_AddNotifyDisconnected[/url].
+		## Emits [signal IEOS.rtc_interface_disconnected] on each event until the returned id is passed to [method remove_notify_disconnected].
 		static func add_notify_disconnected(options: AddNotifyDisconnectedOptions) -> int:
 			return IEOS.rtc_interface_add_notify_disconnected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed]EOS_RTC_AddNotifyParticipantStatusChanged[/url].
+		## Emits [signal IEOS.rtc_interface_participant_status_changed] on each event until the returned id is passed to [method remove_notify_participant_status_changed].
 		static func add_notify_participant_status_changed(options: AddNotifyParticipantStatusChangedOptions) -> int:
 			return IEOS.rtc_interface_add_notify_participant_status_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join]EOS_RTC_AddNotifyRoomBeforeJoin[/url].
+		## Emits [signal IEOS.rtc_interface_room_before_join] on each event until the returned id is passed to [method remove_notify_room_before_join].
 		static func add_notify_room_before_join(options: AddNotifyRoomBeforeJoinOptions) -> int:
 			return IEOS.rtc_interface_add_notify_room_before_join(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated]EOS_RTC_AddNotifyRoomStatisticsUpdated[/url].
+		## Emits [signal IEOS.rtc_interface_room_statistics_updated] on each event until the returned id is passed to [method remove_notify_room_statistics_updated].
 		static func add_notify_room_statistics_updated(options: AddNotifyRoomStatisticsUpdatedOptions) -> int:
 			return IEOS.rtc_interface_add_notify_room_statistics_updated(options)
 
@@ -5440,27 +5517,34 @@ class RTCAudio:
 
 	class RTCAudioInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render]EOS_RTCAudio_AddNotifyAudioBeforeRender[/url].
+		## Emits [signal IEOS.rtc_audio_interface_audio_before_render] on each event until the returned id is passed to [method remove_notify_audio_before_render].
 		static func add_notify_audio_before_render(options: AddNotifyAudioBeforeRenderOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_render(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send]EOS_RTCAudio_AddNotifyAudioBeforeSend[/url].
 		## Fires only for audio captured from an input device while someone else is in the room. Audio passed to send_audio does not trigger it.
+		## Emits [signal IEOS.rtc_audio_interface_audio_before_send] on each event until the returned id is passed to [method remove_notify_audio_before_send].
 		static func add_notify_audio_before_send(options: AddNotifyAudioBeforeSendOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_send(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-devices-changed]EOS_RTCAudio_AddNotifyAudioDevicesChanged[/url].
+		## Emits [signal IEOS.rtc_audio_interface_audio_devices_changed] on each event until the returned id is passed to [method remove_notify_audio_devices_changed].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"rtc_audio_interface_audio_devices_changed"[/code], to [method remove_notify_audio_devices_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_audio_devices_changed(options: AddNotifyAudioDevicesChangedOptions = AddNotifyAudioDevicesChangedOptions.new()) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_devices_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state]EOS_RTCAudio_AddNotifyAudioInputState[/url].
+		## Emits [signal IEOS.rtc_audio_interface_audio_input_state] on each event until the returned id is passed to [method remove_notify_audio_input_state].
 		static func add_notify_audio_input_state(options: AddNotifyAudioInputStateOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_input_state(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-output-state]EOS_RTCAudio_AddNotifyAudioOutputState[/url].
+		## Emits [signal IEOS.rtc_audio_interface_audio_output_state] on each event until the returned id is passed to [method remove_notify_audio_output_state].
 		static func add_notify_audio_output_state(options: AddNotifyAudioOutputStateOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_output_state(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-participant-updated]EOS_RTCAudio_AddNotifyParticipantUpdated[/url].
+		## Emits [signal IEOS.rtc_audio_interface_participant_updated] on each event until the returned id is passed to [method remove_notify_participant_updated].
 		static func add_notify_participant_updated(options: AddNotifyParticipantUpdatedOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_participant_updated(options)
 
@@ -5684,10 +5768,12 @@ class RTCData:
 
 	class RTCDataInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received]EOS_RTCData_AddNotifyDataReceived[/url].
+		## Emits [signal IEOS.rtc_data_interface_data_received] on each event until the returned id is passed to [method remove_notify_data_received].
 		static func add_notify_data_received(options: AddNotifyDataReceivedOptions) -> int:
 			return IEOS.rtc_data_interface_add_notify_data_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated]EOS_RTCData_AddNotifyParticipantUpdated[/url].
+		## Emits [signal IEOS.rtc_data_interface_participant_updated] on each event until the returned id is passed to [method remove_notify_participant_updated].
 		static func add_notify_participant_updated(options: AddNotifyParticipantUpdatedOptions) -> int:
 			return IEOS.rtc_data_interface_add_notify_participant_updated(options)
 
@@ -5946,14 +6032,20 @@ class AntiCheatServer:
 
 	class AntiCheatServerInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required]EOS_AntiCheatServer_AddNotifyClientActionRequired[/url].
+		## Emits [signal IEOS.anticheat_server_interface_client_action_required] on each event until the returned id is passed to [method remove_notify_client_action_required].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_server_interface_client_action_required"[/code], to [method remove_notify_client_action_required]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_client_action_required(options: AddNotifyClientActionRequiredOptions = AddNotifyClientActionRequiredOptions.new()) -> int:
 			return IEOS.anticheat_server_interface_add_notify_client_action_required(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed]EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged[/url].
+		## Emits [signal IEOS.anticheat_server_interface_client_auth_status_changed] on each event until the returned id is passed to [method remove_notify_client_auth_status_changed].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_server_interface_client_auth_status_changed"[/code], to [method remove_notify_client_auth_status_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_client_auth_status_changed(options: AddNotifyClientAuthStatusChangedOptions = AddNotifyClientAuthStatusChangedOptions.new()) -> int:
 			return IEOS.anticheat_server_interface_add_notify_client_auth_status_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client]EOS_AntiCheatServer_AddNotifyMessageToClient[/url].
+		## Emits [signal IEOS.anticheat_server_interface_message_to_client] on each event until the returned id is passed to [method remove_notify_message_to_client].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_server_interface_message_to_client"[/code], to [method remove_notify_message_to_client]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_message_to_client(options: AddNotifyMessageToClientOptions = AddNotifyMessageToClientOptions.new()) -> int:
 			return IEOS.anticheat_server_interface_add_notify_message_to_client(options)
 
@@ -6244,22 +6336,32 @@ class AntiCheatClient:
 			return IEOS.anticheat_client_interface_add_external_integrity_catalog(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated]EOS_AntiCheatClient_AddNotifyClientIntegrityViolated[/url].
+		## Emits [signal IEOS.anticheat_client_interface_client_integrity_violated] on each event until the returned id is passed to [method remove_notify_client_integrity_violated].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_client_integrity_violated"[/code], to [method remove_notify_client_integrity_violated]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_client_integrity_violated(options: AddNotifyClientIntegrityViolatedOptions = AddNotifyClientIntegrityViolatedOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_client_integrity_violated(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer]EOS_AntiCheatClient_AddNotifyMessageToPeer[/url].
+		## Emits [signal IEOS.anticheat_client_interface_message_to_peer] on each event until the returned id is passed to [method remove_notify_message_to_peer].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_message_to_peer"[/code], to [method remove_notify_message_to_peer]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_message_to_peer(options: AddNotifyMessageToPeerOptions = AddNotifyMessageToPeerOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_message_to_peer(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server]EOS_AntiCheatClient_AddNotifyMessageToServer[/url].
+		## Emits [signal IEOS.anticheat_client_interface_message_to_server] on each event until the returned id is passed to [method remove_notify_message_to_server].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_message_to_server"[/code], to [method remove_notify_message_to_server]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_message_to_server(options: AddNotifyMessageToServerOptions = AddNotifyMessageToServerOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_message_to_server(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required]EOS_AntiCheatClient_AddNotifyPeerActionRequired[/url].
+		## Emits [signal IEOS.anticheat_client_interface_peer_action_required] on each event until the returned id is passed to [method remove_notify_peer_action_required].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_peer_action_required"[/code], to [method remove_notify_peer_action_required]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_peer_action_required(options: AddNotifyPeerActionRequiredOptions = AddNotifyPeerActionRequiredOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_peer_action_required(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed]EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged[/url].
+		## Emits [signal IEOS.anticheat_client_interface_peer_auth_status_changed] on each event until the returned id is passed to [method remove_notify_peer_auth_status_changed].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_peer_auth_status_changed"[/code], to [method remove_notify_peer_auth_status_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_peer_auth_status_changed(options: AddNotifyPeerAuthStatusChangedOptions = AddNotifyPeerAuthStatusChangedOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_peer_auth_status_changed(options)
 

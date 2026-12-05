@@ -24,6 +24,10 @@ C#: `Achievements.AchievementsInterface.AddNotifyAchievementsUnlockedV2` returns
 
 SDK: [EOS_Achievements_AddNotifyAchievementsUnlockedV2](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2)
 
+Emits [`achievements_interface_achievements_unlocked_v2`](#achievements_interface_achievements_unlocked_v2) on each event until the returned id is passed to [`remove_notify_achievements_unlocked()`](#remove_notify_achievements_unlocked).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"achievements_interface_achievements_unlocked_v2"`, to [`remove_notify_achievements_unlocked()`](#remove_notify_achievements_unlocked). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### copy_achievement_definition_v2_by_achievement_id
 
 ```gdscript
@@ -267,7 +271,7 @@ Signal on `IEOS`. C#: event `Achievements.AchievementsInterface.AchievementsUnlo
 
 SDK: [EOS_Achievements_AddNotifyAchievementsUnlockedV2](https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["achievements_interface_achievements_unlocked_v2"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_achievements_unlocked_v2()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["achievements_interface_achievements_unlocked_v2"]`.
 
 | Key | Type |
 | --- | --- |
