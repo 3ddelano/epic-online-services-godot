@@ -42,6 +42,9 @@ public static partial class Lobby
     public const string SEARCH_MINCURRENT_MEMBERS = "mincurrentmembers";
     public const string SEARCH_MINSLOTSAVAILABLE = "minslotsavailable";
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-attribute">EOS_Lobby_Attribute</see>.
+    /// </summary>
     public sealed class Attribute : Data
     {
         public Attribute(GDictionary raw) : base(raw) { }
@@ -49,6 +52,9 @@ public static partial class Lobby
         public Lobby.LobbyAttributeVisibility Visibility => GetEnum<Lobby.LobbyAttributeVisibility>("visibility");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-attribute-data">EOS_Lobby_AttributeData</see>.
+    /// </summary>
     public sealed class AttributeData : Data
     {
         public AttributeData(GDictionary raw) : base(raw) { }
@@ -56,6 +62,9 @@ public static partial class Lobby
         public Variant Value => GetVariant("value");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-info">EOS_LobbyDetails_Info</see>.
+    /// </summary>
     public sealed class LobbyDetailsInfo : Data
     {
         public LobbyDetailsInfo(GDictionary raw) : base(raw) { }
@@ -74,6 +83,9 @@ public static partial class Lobby
         public long[] AllowedPlatformIds => GetLongs("allowed_platform_ids");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-member-info">EOS_LobbyDetails_MemberInfo</see>.
+    /// </summary>
     public sealed class LobbyDetailsMemberInfo : Data
     {
         public LobbyDetailsMemberInfo(GDictionary raw) : base(raw) { }
@@ -89,6 +101,9 @@ public static partial class Lobby
         public long UiEventId => GetLong("ui_event_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-join-lobby-accepted-options">EOS_Lobby_AddNotifyJoinLobbyAcceptedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyJoinLobbyAcceptedOptions : Options
     {
         public AddNotifyJoinLobbyAcceptedOptions() : base("Lobby", "AddNotifyJoinLobbyAcceptedOptions") { }
@@ -102,6 +117,9 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-leave-lobby-requested-options">EOS_Lobby_AddNotifyLeaveLobbyRequestedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLeaveLobbyRequestedOptions : Options
     {
         public AddNotifyLeaveLobbyRequestedOptions() : base("Lobby", "AddNotifyLeaveLobbyRequestedOptions") { }
@@ -117,6 +135,9 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-accepted-options">EOS_Lobby_AddNotifyLobbyInviteAcceptedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLobbyInviteAcceptedOptions : Options
     {
         public AddNotifyLobbyInviteAcceptedOptions() : base("Lobby", "AddNotifyLobbyInviteAcceptedOptions") { }
@@ -131,6 +152,9 @@ public static partial class Lobby
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-received-options">EOS_Lobby_AddNotifyLobbyInviteReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLobbyInviteReceivedOptions : Options
     {
         public AddNotifyLobbyInviteReceivedOptions() : base("Lobby", "AddNotifyLobbyInviteReceivedOptions") { }
@@ -146,6 +170,9 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-rejected-options">EOS_Lobby_AddNotifyLobbyInviteRejectedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLobbyInviteRejectedOptions : Options
     {
         public AddNotifyLobbyInviteRejectedOptions() : base("Lobby", "AddNotifyLobbyInviteRejectedOptions") { }
@@ -160,6 +187,9 @@ public static partial class Lobby
         public Lobby.LobbyMemberStatus CurrentStatus => GetEnum<Lobby.LobbyMemberStatus>("current_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-member-status-received-options">EOS_Lobby_AddNotifyLobbyMemberStatusReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLobbyMemberStatusReceivedOptions : Options
     {
         public AddNotifyLobbyMemberStatusReceivedOptions() : base("Lobby", "AddNotifyLobbyMemberStatusReceivedOptions") { }
@@ -173,6 +203,9 @@ public static partial class Lobby
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-member-update-received-options">EOS_Lobby_AddNotifyLobbyMemberUpdateReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLobbyMemberUpdateReceivedOptions : Options
     {
         public AddNotifyLobbyMemberUpdateReceivedOptions() : base("Lobby", "AddNotifyLobbyMemberUpdateReceivedOptions") { }
@@ -185,6 +218,9 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-update-received-options">EOS_Lobby_AddNotifyLobbyUpdateReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLobbyUpdateReceivedOptions : Options
     {
         public AddNotifyLobbyUpdateReceivedOptions() : base("Lobby", "AddNotifyLobbyUpdateReceivedOptions") { }
@@ -200,6 +236,9 @@ public static partial class Lobby
         public Result DisconnectReason => GetEnum<Result>("disconnect_reason");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-rtc-room-connection-changed-options">EOS_Lobby_AddNotifyRTCRoomConnectionChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyRTCRoomConnectionChangedOptions : Options
     {
         public AddNotifyRTCRoomConnectionChangedOptions() : base("Lobby", "AddNotifyRTCRoomConnectionChangedOptions") { }
@@ -216,16 +255,25 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-send-lobby-native-invite-requested-options">EOS_Lobby_AddNotifySendLobbyNativeInviteRequestedOptions</see>.
+    /// </summary>
     public sealed class AddNotifySendLobbyNativeInviteRequestedOptions : Options
     {
         public AddNotifySendLobbyNativeInviteRequestedOptions() : base("Lobby", "AddNotifySendLobbyNativeInviteRequestedOptions") { }
         internal AddNotifySendLobbyNativeInviteRequestedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-options">EOS_Lobby_CopyLobbyDetailsHandleOptions</see>.
+    /// </summary>
     public sealed class CopyLobbyDetailsHandleOptions : Options
     {
         public CopyLobbyDetailsHandleOptions() : base("Lobby", "CopyLobbyDetailsHandleOptions") { }
         internal CopyLobbyDetailsHandleOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -236,6 +284,9 @@ public static partial class Lobby
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-invite-id-options">EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions</see>.
+    /// </summary>
     public sealed class CopyLobbyDetailsHandleByInviteIdOptions : Options
     {
         public CopyLobbyDetailsHandleByInviteIdOptions() : base("Lobby", "CopyLobbyDetailsHandleByInviteIdOptions") { }
@@ -249,6 +300,9 @@ public static partial class Lobby
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-ui-event-id-options">EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions</see>.
+    /// </summary>
     public sealed class CopyLobbyDetailsHandleByUiEventIdOptions : Options
     {
         public CopyLobbyDetailsHandleByUiEventIdOptions() : base("Lobby", "CopyLobbyDetailsHandleByUiEventIdOptions") { }
@@ -262,10 +316,16 @@ public static partial class Lobby
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-options">EOS_Lobby_CreateLobbyOptions</see>.
+    /// </summary>
     public sealed class CreateLobbyOptions : Options
     {
         public CreateLobbyOptions() : base("Lobby", "CreateLobbyOptions") { }
         internal CreateLobbyOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long MaxLobbyMembers { get => GetLong("max_lobby_members"); set => Set("max_lobby_members", value); }
         public Lobby.LobbyPermissionLevel PermissionLevel { get => GetEnum<Lobby.LobbyPermissionLevel>("permission_level"); set => SetEnum("permission_level", value); }
@@ -289,6 +349,9 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-search-options">EOS_Lobby_CreateLobbySearchOptions</see>.
+    /// </summary>
     public sealed class CreateLobbySearchOptions : Options
     {
         public CreateLobbySearchOptions() : base("Lobby", "CreateLobbySearchOptions") { }
@@ -302,10 +365,16 @@ public static partial class Lobby
         public LobbySearch? LobbySearch => GetHandle("lobby_search", o => new LobbySearch(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-destroy-lobby-options">EOS_Lobby_DestroyLobbyOptions</see>.
+    /// </summary>
     public sealed class DestroyLobbyOptions : Options
     {
         public DestroyLobbyOptions() : base("Lobby", "DestroyLobbyOptions") { }
         internal DestroyLobbyOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -316,17 +385,29 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options">EOS_Lobby_GetInviteIdByIndexOptions</see>.
+    /// </summary>
     public sealed class GetAllInviteIdsOptions : Options
     {
         public GetAllInviteIdsOptions() : base("Lobby", "GetAllInviteIdsOptions") { }
         internal GetAllInviteIdsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-connect-string-options">EOS_Lobby_GetConnectStringOptions</see>.
+    /// </summary>
     public sealed class GetConnectStringOptions : Options
     {
         public GetConnectStringOptions() : base("Lobby", "GetConnectStringOptions") { }
         internal GetConnectStringOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -337,17 +418,29 @@ public static partial class Lobby
         public string ConnectString => GetString("connect_string");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-count-options">EOS_Lobby_GetInviteCountOptions</see>.
+    /// </summary>
     public sealed class GetInviteCountOptions : Options
     {
         public GetInviteCountOptions() : base("Lobby", "GetInviteCountOptions") { }
         internal GetInviteCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options">EOS_Lobby_GetInviteIdByIndexOptions</see>.
+    /// </summary>
     public sealed class GetInviteIdByIndexOptions : Options
     {
         public GetInviteIdByIndexOptions() : base("Lobby", "GetInviteIdByIndexOptions") { }
         internal GetInviteIdByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
@@ -358,10 +451,16 @@ public static partial class Lobby
         public string InviteId => GetString("invite_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options">EOS_Lobby_GetRTCRoomNameOptions</see>.
+    /// </summary>
     public sealed class GetRTCRoomNameOptions : Options
     {
         public GetRTCRoomNameOptions() : base("Lobby", "GetRTCRoomNameOptions") { }
         internal GetRTCRoomNameOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -372,10 +471,16 @@ public static partial class Lobby
         public string RtcRoomName => GetString("rtc_room_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-hard-mute-member-options">EOS_Lobby_HardMuteMemberOptions</see>.
+    /// </summary>
     public sealed class HardMuteMemberOptions : Options
     {
         public HardMuteMemberOptions() : base("Lobby", "HardMuteMemberOptions") { }
         internal HardMuteMemberOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
@@ -389,10 +494,16 @@ public static partial class Lobby
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options">EOS_Lobby_IsRTCRoomConnectedOptions</see>.
+    /// </summary>
     public sealed class IsRTCRoomConnectedOptions : Options
     {
         public IsRTCRoomConnectedOptions() : base("Lobby", "IsRTCRoomConnectedOptions") { }
         internal IsRTCRoomConnectedOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -403,10 +514,16 @@ public static partial class Lobby
         public bool IsConnected => GetBool("is_connected");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-options">EOS_Lobby_JoinLobbyOptions</see>.
+    /// </summary>
     public sealed class JoinLobbyOptions : Options
     {
         public JoinLobbyOptions() : base("Lobby", "JoinLobbyOptions") { }
         internal JoinLobbyOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public LobbyDetails? LobbyDetails { get => GetHandle("lobby_details", o => new LobbyDetails(o)); set => SetHandle("lobby_details", value); }
         public bool PresenceEnabled { get => GetBool("presence_enabled"); set => Set("presence_enabled", value); }
@@ -421,10 +538,16 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-by-id-options">EOS_Lobby_JoinLobbyByIdOptions</see>.
+    /// </summary>
     public sealed class JoinLobbyByIdOptions : Options
     {
         public JoinLobbyByIdOptions() : base("Lobby", "JoinLobbyByIdOptions") { }
         internal JoinLobbyByIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
         public bool PresenceEnabled { get => GetBool("presence_enabled"); set => Set("presence_enabled", value); }
@@ -439,10 +562,16 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-rtc-room-options">EOS_Lobby_JoinRTCRoomOptions</see>.
+    /// </summary>
     public sealed class JoinRTCRoomOptions : Options
     {
         public JoinRTCRoomOptions() : base("Lobby", "JoinRTCRoomOptions") { }
         internal JoinRTCRoomOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
         public GDictionary LocalRtcOptions { get => GetDictionary("local_rtc_options"); set => Set("local_rtc_options", value); }
@@ -454,10 +583,16 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-kick-member-options">EOS_Lobby_KickMemberOptions</see>.
+    /// </summary>
     public sealed class KickMemberOptions : Options
     {
         public KickMemberOptions() : base("Lobby", "KickMemberOptions") { }
         internal KickMemberOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
@@ -469,10 +604,16 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-lobby-options">EOS_Lobby_LeaveLobbyOptions</see>.
+    /// </summary>
     public sealed class LeaveLobbyOptions : Options
     {
         public LeaveLobbyOptions() : base("Lobby", "LeaveLobbyOptions") { }
         internal LeaveLobbyOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -483,10 +624,16 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-rtc-room-options">EOS_Lobby_LeaveRTCRoomOptions</see>.
+    /// </summary>
     public sealed class LeaveRTCRoomOptions : Options
     {
         public LeaveRTCRoomOptions() : base("Lobby", "LeaveRTCRoomOptions") { }
         internal LeaveRTCRoomOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -497,6 +644,9 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-parse-connect-string-options">EOS_Lobby_ParseConnectStringOptions</see>.
+    /// </summary>
     public sealed class ParseConnectStringOptions : Options
     {
         public ParseConnectStringOptions() : base("Lobby", "ParseConnectStringOptions") { }
@@ -510,10 +660,16 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-promote-member-options">EOS_Lobby_PromoteMemberOptions</see>.
+    /// </summary>
     public sealed class PromoteMemberOptions : Options
     {
         public PromoteMemberOptions() : base("Lobby", "PromoteMemberOptions") { }
         internal PromoteMemberOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
@@ -525,10 +681,16 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-query-invites-options">EOS_Lobby_QueryInvitesOptions</see>.
+    /// </summary>
     public sealed class QueryInvitesOptions : Options
     {
         public QueryInvitesOptions() : base("Lobby", "QueryInvitesOptions") { }
         internal QueryInvitesOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -538,10 +700,16 @@ public static partial class Lobby
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-reject-invite-options">EOS_Lobby_RejectInviteOptions</see>.
+    /// </summary>
     public sealed class RejectInviteOptions : Options
     {
         public RejectInviteOptions() : base("Lobby", "RejectInviteOptions") { }
         internal RejectInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string InviteId { get => GetString("invite_id"); set => Set("invite_id", value); }
     }
@@ -552,10 +720,16 @@ public static partial class Lobby
         public string InviteId => GetString("invite_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-send-invite-options">EOS_Lobby_SendInviteOptions</see>.
+    /// </summary>
     public sealed class SendInviteOptions : Options
     {
         public SendInviteOptions() : base("Lobby", "SendInviteOptions") { }
         internal SendInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
@@ -567,6 +741,9 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-options">EOS_Lobby_UpdateLobbyOptions</see>.
+    /// </summary>
     public sealed class UpdateLobbyOptions : Options
     {
         public UpdateLobbyOptions() : base("Lobby", "UpdateLobbyOptions") { }
@@ -580,10 +757,16 @@ public static partial class Lobby
         public string LobbyId => GetString("lobby_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-modification-options">EOS_Lobby_UpdateLobbyModificationOptions</see>.
+    /// </summary>
     public sealed class UpdateLobbyModificationOptions : Options
     {
         public UpdateLobbyModificationOptions() : base("Lobby", "UpdateLobbyModificationOptions") { }
         internal UpdateLobbyModificationOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
@@ -596,70 +779,276 @@ public static partial class Lobby
 
     public static partial class LobbyInterface
     {
+        /// <summary>
+        /// Raised for each <c>lobby_interface_join_lobby_accepted</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted">EOS_Lobby_AddNotifyJoinLobbyAccepted</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyJoinLobbyAccepted"/>.</para>
+        /// </summary>
         public static event Action<JoinLobbyAcceptedInfo> JoinLobbyAccepted { add => Signals.Add("lobby_interface_join_lobby_accepted", value, d => new JoinLobbyAcceptedInfo(d)); remove => Signals.Remove("lobby_interface_join_lobby_accepted", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted">EOS_Lobby_AddNotifyJoinLobbyAccepted</see>.
+        /// <para>Raises <see cref="JoinLobbyAccepted"/> on each event until the returned id is passed to <see cref="RemoveNotifyJoinLobbyAccepted"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_join_lobby_accepted"</c>, to <see cref="RemoveNotifyJoinLobbyAccepted"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyJoinLobbyAccepted(AddNotifyJoinLobbyAcceptedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_join_lobby_accepted", (options ?? new AddNotifyJoinLobbyAcceptedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_leave_lobby_requested</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested">EOS_Lobby_AddNotifyLeaveLobbyRequested</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLeaveLobbyRequested"/>.</para>
+        /// </summary>
         public static event Action<LeaveLobbyRequestedInfo> LeaveLobbyRequested { add => Signals.Add("lobby_interface_leave_lobby_requested", value, d => new LeaveLobbyRequestedInfo(d)); remove => Signals.Remove("lobby_interface_leave_lobby_requested", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested">EOS_Lobby_AddNotifyLeaveLobbyRequested</see>.
+        /// <para>Raises <see cref="LeaveLobbyRequested"/> on each event until the returned id is passed to <see cref="RemoveNotifyLeaveLobbyRequested"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_leave_lobby_requested"</c>, to <see cref="RemoveNotifyLeaveLobbyRequested"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLeaveLobbyRequested(AddNotifyLeaveLobbyRequestedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_leave_lobby_requested", (options ?? new AddNotifyLeaveLobbyRequestedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_lobby_invite_accepted</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted">EOS_Lobby_AddNotifyLobbyInviteAccepted</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLobbyInviteAccepted"/>.</para>
+        /// </summary>
         public static event Action<LobbyInviteAcceptedInfo> LobbyInviteAccepted { add => Signals.Add("lobby_interface_lobby_invite_accepted", value, d => new LobbyInviteAcceptedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_invite_accepted", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted">EOS_Lobby_AddNotifyLobbyInviteAccepted</see>.
+        /// <para>Raises <see cref="LobbyInviteAccepted"/> on each event until the returned id is passed to <see cref="RemoveNotifyLobbyInviteAccepted"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_lobby_invite_accepted"</c>, to <see cref="RemoveNotifyLobbyInviteAccepted"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLobbyInviteAccepted(AddNotifyLobbyInviteAcceptedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_invite_accepted", (options ?? new AddNotifyLobbyInviteAcceptedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_lobby_invite_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received">EOS_Lobby_AddNotifyLobbyInviteReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLobbyInviteReceived"/>.</para>
+        /// </summary>
         public static event Action<LobbyInviteReceivedInfo> LobbyInviteReceived { add => Signals.Add("lobby_interface_lobby_invite_received", value, d => new LobbyInviteReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_invite_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received">EOS_Lobby_AddNotifyLobbyInviteReceived</see>.
+        /// <para>An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call <see cref="QueryInvites"/> after sign-in.</para>
+        /// <para>Raises <see cref="LobbyInviteReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyLobbyInviteReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_lobby_invite_received"</c>, to <see cref="RemoveNotifyLobbyInviteReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLobbyInviteReceived(AddNotifyLobbyInviteReceivedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_invite_received", (options ?? new AddNotifyLobbyInviteReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_lobby_invite_rejected</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected">EOS_Lobby_AddNotifyLobbyInviteRejected</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLobbyInviteRejected"/>.</para>
+        /// </summary>
         public static event Action<LobbyInviteRejectedInfo> LobbyInviteRejected { add => Signals.Add("lobby_interface_lobby_invite_rejected", value, d => new LobbyInviteRejectedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_invite_rejected", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected">EOS_Lobby_AddNotifyLobbyInviteRejected</see>.
+        /// <para>Raises <see cref="LobbyInviteRejected"/> on each event until the returned id is passed to <see cref="RemoveNotifyLobbyInviteRejected"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_lobby_invite_rejected"</c>, to <see cref="RemoveNotifyLobbyInviteRejected"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLobbyInviteRejected(AddNotifyLobbyInviteRejectedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_invite_rejected", (options ?? new AddNotifyLobbyInviteRejectedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_lobby_member_status_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received">EOS_Lobby_AddNotifyLobbyMemberStatusReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLobbyMemberStatusReceived"/>.</para>
+        /// </summary>
         public static event Action<LobbyMemberStatusReceivedInfo> LobbyMemberStatusReceived { add => Signals.Add("lobby_interface_lobby_member_status_received", value, d => new LobbyMemberStatusReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_member_status_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received">EOS_Lobby_AddNotifyLobbyMemberStatusReceived</see>.
+        /// <para>Raises <see cref="LobbyMemberStatusReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyLobbyMemberStatusReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_lobby_member_status_received"</c>, to <see cref="RemoveNotifyLobbyMemberStatusReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLobbyMemberStatusReceived(AddNotifyLobbyMemberStatusReceivedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_member_status_received", (options ?? new AddNotifyLobbyMemberStatusReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_lobby_member_update_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received">EOS_Lobby_AddNotifyLobbyMemberUpdateReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLobbyMemberUpdateReceived"/>.</para>
+        /// </summary>
         public static event Action<LobbyMemberUpdateReceivedInfo> LobbyMemberUpdateReceived { add => Signals.Add("lobby_interface_lobby_member_update_received", value, d => new LobbyMemberUpdateReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_member_update_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received">EOS_Lobby_AddNotifyLobbyMemberUpdateReceived</see>.
+        /// <para>Raises <see cref="LobbyMemberUpdateReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyLobbyMemberUpdateReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_lobby_member_update_received"</c>, to <see cref="RemoveNotifyLobbyMemberUpdateReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLobbyMemberUpdateReceived(AddNotifyLobbyMemberUpdateReceivedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_member_update_received", (options ?? new AddNotifyLobbyMemberUpdateReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_lobby_update_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received">EOS_Lobby_AddNotifyLobbyUpdateReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLobbyUpdateReceived"/>.</para>
+        /// </summary>
         public static event Action<LobbyUpdateReceivedInfo> LobbyUpdateReceived { add => Signals.Add("lobby_interface_lobby_update_received", value, d => new LobbyUpdateReceivedInfo(d)); remove => Signals.Remove("lobby_interface_lobby_update_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received">EOS_Lobby_AddNotifyLobbyUpdateReceived</see>.
+        /// <para>Raises <see cref="LobbyUpdateReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyLobbyUpdateReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_lobby_update_received"</c>, to <see cref="RemoveNotifyLobbyUpdateReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLobbyUpdateReceived(AddNotifyLobbyUpdateReceivedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_lobby_update_received", (options ?? new AddNotifyLobbyUpdateReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_rtc_room_connection_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed">EOS_Lobby_AddNotifyRTCRoomConnectionChanged</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyRtcRoomConnectionChanged"/>.</para>
+        /// </summary>
         public static event Action<RTCRoomConnectionChangedInfo> RTCRoomConnectionChanged { add => Signals.Add("lobby_interface_rtc_room_connection_changed", value, d => new RTCRoomConnectionChangedInfo(d)); remove => Signals.Remove("lobby_interface_rtc_room_connection_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed">EOS_Lobby_AddNotifyRTCRoomConnectionChanged</see>.
+        /// <para>Raises <see cref="RTCRoomConnectionChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyRtcRoomConnectionChanged"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_rtc_room_connection_changed"</c>, to <see cref="RemoveNotifyRtcRoomConnectionChanged"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyRtcRoomConnectionChanged(AddNotifyRTCRoomConnectionChangedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_rtc_room_connection_changed", (options ?? new AddNotifyRTCRoomConnectionChangedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>lobby_interface_send_lobby_native_invite_requested</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested">EOS_Lobby_AddNotifySendLobbyNativeInviteRequested</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifySendLobbyNativeInviteRequested"/>.</para>
+        /// </summary>
         public static event Action<SendLobbyNativeInviteRequestedInfo> SendLobbyNativeInviteRequested { add => Signals.Add("lobby_interface_send_lobby_native_invite_requested", value, d => new SendLobbyNativeInviteRequestedInfo(d)); remove => Signals.Remove("lobby_interface_send_lobby_native_invite_requested", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested">EOS_Lobby_AddNotifySendLobbyNativeInviteRequested</see>.
+        /// <para>Raises <see cref="SendLobbyNativeInviteRequested"/> on each event until the returned id is passed to <see cref="RemoveNotifySendLobbyNativeInviteRequested"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"lobby_interface_send_lobby_native_invite_requested"</c>, to <see cref="RemoveNotifySendLobbyNativeInviteRequested"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifySendLobbyNativeInviteRequested(AddNotifySendLobbyNativeInviteRequestedOptions? options = null) => Native.CallStatic("Lobby", "LobbyInterface", "add_notify_send_lobby_native_invite_requested", (options ?? new AddNotifySendLobbyNativeInviteRequestedOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle">EOS_Lobby_CopyLobbyDetailsHandle</see>.
+        /// </summary>
         public static CopyLobbyDetailsHandleResult CopyLobbyDetailsHandle(CopyLobbyDetailsHandleOptions options) => new CopyLobbyDetailsHandleResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-invite-id">EOS_Lobby_CopyLobbyDetailsHandleByInviteId</see>.
+        /// </summary>
         public static CopyLobbyDetailsHandleByInviteIdResult CopyLobbyDetailsHandleByInviteId(CopyLobbyDetailsHandleByInviteIdOptions options) => new CopyLobbyDetailsHandleByInviteIdResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle_by_invite_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-ui-event-id">EOS_Lobby_CopyLobbyDetailsHandleByUiEventId</see>.
+        /// </summary>
         public static CopyLobbyDetailsHandleByUiEventIdResult CopyLobbyDetailsHandleByUiEventId(CopyLobbyDetailsHandleByUiEventIdOptions options) => new CopyLobbyDetailsHandleByUiEventIdResult(Native.CallStatic("Lobby", "LobbyInterface", "copy_lobby_details_handle_by_ui_event_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby">EOS_Lobby_CreateLobby</see>.
+        /// </summary>
         public static Request<CreateLobbyResult> CreateLobby(CreateLobbyOptions options) => new Request<CreateLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "create_lobby", options.Native), d => new CreateLobbyResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby-search">EOS_Lobby_CreateLobbySearch</see>.
+        /// </summary>
         public static CreateLobbySearchResult CreateLobbySearch(CreateLobbySearchOptions options) => new CreateLobbySearchResult(Native.CallStatic("Lobby", "LobbyInterface", "create_lobby_search", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-destroy-lobby">EOS_Lobby_DestroyLobby</see>.
+        /// </summary>
         public static Request<DestroyLobbyResult> DestroyLobby(DestroyLobbyOptions options) => new Request<DestroyLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "destroy_lobby", options.Native), d => new DestroyLobbyResult(d));
+        /// <summary>
+        /// Calls <see cref="GetInviteCount"/>, then <see cref="GetInviteIdByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-id-by-index">EOS_Lobby_GetInviteIdByIndex</see>.
+        /// </summary>
         public static string[] GetAllInviteIds(GetAllInviteIdsOptions options) => Native.CallStatic("Lobby", "LobbyInterface", "get_all_invite_ids", options.Native).AsStringArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-connect-string">EOS_Lobby_GetConnectString</see>.
+        /// </summary>
         public static GetConnectStringResult GetConnectString(GetConnectStringOptions options) => new GetConnectStringResult(Native.CallStatic("Lobby", "LobbyInterface", "get_connect_string", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-count">EOS_Lobby_GetInviteCount</see>.
+        /// </summary>
         public static long GetInviteCount(GetInviteCountOptions options) => Native.CallStatic("Lobby", "LobbyInterface", "get_invite_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-id-by-index">EOS_Lobby_GetInviteIdByIndex</see>.
+        /// </summary>
         public static GetInviteIdByIndexResult GetInviteIdByIndex(GetInviteIdByIndexOptions options) => new GetInviteIdByIndexResult(Native.CallStatic("Lobby", "LobbyInterface", "get_invite_id_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-rtc-room-name">EOS_Lobby_GetRTCRoomName</see>.
+        /// </summary>
         public static GetRtcRoomNameResult GetRtcRoomName(GetRTCRoomNameOptions options) => new GetRtcRoomNameResult(Native.CallStatic("Lobby", "LobbyInterface", "get_rtc_room_name", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-hard-mute-member">EOS_Lobby_HardMuteMember</see>.
+        /// </summary>
         public static Request<HardMuteMemberResult> HardMuteMember(HardMuteMemberOptions options) => new Request<HardMuteMemberResult>(Native.CallStatic("Lobby", "LobbyInterface", "hard_mute_member", options.Native), d => new HardMuteMemberResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-is-rtc-room-connected">EOS_Lobby_IsRTCRoomConnected</see>.
+        /// </summary>
         public static IsRtcRoomConnectedResult IsRtcRoomConnected(IsRTCRoomConnectedOptions options) => new IsRtcRoomConnectedResult(Native.CallStatic("Lobby", "LobbyInterface", "is_rtc_room_connected", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby">EOS_Lobby_JoinLobby</see>.
+        /// </summary>
         public static Request<JoinLobbyResult> JoinLobby(JoinLobbyOptions options) => new Request<JoinLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_lobby", options.Native), d => new JoinLobbyResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby-by-id">EOS_Lobby_JoinLobbyById</see>.
+        /// </summary>
         public static Request<JoinLobbyByIdResult> JoinLobbyById(JoinLobbyByIdOptions options) => new Request<JoinLobbyByIdResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_lobby_by_id", options.Native), d => new JoinLobbyByIdResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-rtc-room">EOS_Lobby_JoinRTCRoom</see>.
+        /// </summary>
         public static Request<JoinRtcRoomResult> JoinRtcRoom(JoinRTCRoomOptions options) => new Request<JoinRtcRoomResult>(Native.CallStatic("Lobby", "LobbyInterface", "join_rtc_room", options.Native), d => new JoinRtcRoomResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-kick-member">EOS_Lobby_KickMember</see>.
+        /// </summary>
         public static Request<KickMemberResult> KickMember(KickMemberOptions options) => new Request<KickMemberResult>(Native.CallStatic("Lobby", "LobbyInterface", "kick_member", options.Native), d => new KickMemberResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-lobby">EOS_Lobby_LeaveLobby</see>.
+        /// </summary>
         public static Request<LeaveLobbyResult> LeaveLobby(LeaveLobbyOptions options) => new Request<LeaveLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "leave_lobby", options.Native), d => new LeaveLobbyResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-rtc-room">EOS_Lobby_LeaveRTCRoom</see>.
+        /// </summary>
         public static Request<LeaveRtcRoomResult> LeaveRtcRoom(LeaveRTCRoomOptions options) => new Request<LeaveRtcRoomResult>(Native.CallStatic("Lobby", "LobbyInterface", "leave_rtc_room", options.Native), d => new LeaveRtcRoomResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-parse-connect-string">EOS_Lobby_ParseConnectString</see>.
+        /// </summary>
         public static ParseConnectStringResult ParseConnectString(ParseConnectStringOptions options) => new ParseConnectStringResult(Native.CallStatic("Lobby", "LobbyInterface", "parse_connect_string", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-promote-member">EOS_Lobby_PromoteMember</see>.
+        /// </summary>
         public static Request<PromoteMemberResult> PromoteMember(PromoteMemberOptions options) => new Request<PromoteMemberResult>(Native.CallStatic("Lobby", "LobbyInterface", "promote_member", options.Native), d => new PromoteMemberResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-query-invites">EOS_Lobby_QueryInvites</see>.
+        /// <para>Call after sign-in: invites sent before it or within about 0.25 s of it are stored without emitting <see cref="LobbyInviteReceived"/>.</para>
+        /// </summary>
         public static Request<QueryInvitesResult> QueryInvites(QueryInvitesOptions options) => new Request<QueryInvitesResult>(Native.CallStatic("Lobby", "LobbyInterface", "query_invites", options.Native), d => new QueryInvitesResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-reject-invite">EOS_Lobby_RejectInvite</see>.
+        /// </summary>
         public static Request<RejectInviteResult> RejectInvite(RejectInviteOptions options) => new Request<RejectInviteResult>(Native.CallStatic("Lobby", "LobbyInterface", "reject_invite", options.Native), d => new RejectInviteResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-join-lobby-accepted">EOS_Lobby_RemoveNotifyJoinLobbyAccepted</see>.
+        /// </summary>
         public static void RemoveNotifyJoinLobbyAccepted(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_join_lobby_accepted", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-leave-lobby-requested">EOS_Lobby_RemoveNotifyLeaveLobbyRequested</see>.
+        /// </summary>
         public static void RemoveNotifyLeaveLobbyRequested(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_leave_lobby_requested", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-accepted">EOS_Lobby_RemoveNotifyLobbyInviteAccepted</see>.
+        /// </summary>
         public static void RemoveNotifyLobbyInviteAccepted(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_invite_accepted", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-received">EOS_Lobby_RemoveNotifyLobbyInviteReceived</see>.
+        /// </summary>
         public static void RemoveNotifyLobbyInviteReceived(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_invite_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-invite-rejected">EOS_Lobby_RemoveNotifyLobbyInviteRejected</see>.
+        /// </summary>
         public static void RemoveNotifyLobbyInviteRejected(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_invite_rejected", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-status-received">EOS_Lobby_RemoveNotifyLobbyMemberStatusReceived</see>.
+        /// </summary>
         public static void RemoveNotifyLobbyMemberStatusReceived(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_member_status_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-member-update-received">EOS_Lobby_RemoveNotifyLobbyMemberUpdateReceived</see>.
+        /// </summary>
         public static void RemoveNotifyLobbyMemberUpdateReceived(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_member_update_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-lobby-update-received">EOS_Lobby_RemoveNotifyLobbyUpdateReceived</see>.
+        /// </summary>
         public static void RemoveNotifyLobbyUpdateReceived(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_lobby_update_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-rtc-room-connection-changed">EOS_Lobby_RemoveNotifyRTCRoomConnectionChanged</see>.
+        /// </summary>
         public static void RemoveNotifyRtcRoomConnectionChanged(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_rtc_room_connection_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-remove-notify-send-lobby-native-invite-requested">EOS_Lobby_RemoveNotifySendLobbyNativeInviteRequested</see>.
+        /// </summary>
         public static void RemoveNotifySendLobbyNativeInviteRequested(long notificationId) => Native.CallStatic("Lobby", "LobbyInterface", "remove_notify_send_lobby_native_invite_requested", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-send-invite">EOS_Lobby_SendInvite</see>.
+        /// </summary>
         public static Request<SendInviteResult> SendInvite(SendInviteOptions options) => new Request<SendInviteResult>(Native.CallStatic("Lobby", "LobbyInterface", "send_invite", options.Native), d => new SendInviteResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby">EOS_Lobby_UpdateLobby</see>.
+        /// </summary>
         public static Request<UpdateLobbyResult> UpdateLobby(UpdateLobbyOptions options) => new Request<UpdateLobbyResult>(Native.CallStatic("Lobby", "LobbyInterface", "update_lobby", options.Native), d => new UpdateLobbyResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby-modification">EOS_Lobby_UpdateLobbyModification</see>.
+        /// </summary>
         public static UpdateLobbyModificationResult UpdateLobbyModification(UpdateLobbyModificationOptions options) => new UpdateLobbyModificationResult(Native.CallStatic("Lobby", "LobbyInterface", "update_lobby_modification", options.Native).AsGodotDictionary());
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options">EOS_LobbyDetails_CopyAttributeByIndexOptions</see>. Pass it to <see cref="LobbyDetails.CopyAllAttributes"/>.
+    /// </summary>
     public sealed class LobbyDetailsCopyAllAttributesOptions : Options
     {
         public LobbyDetailsCopyAllAttributesOptions() : base("Lobby", "LobbyDetailsCopyAllAttributesOptions") { }
         internal LobbyDetailsCopyAllAttributesOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options">EOS_LobbyDetails_CopyMemberAttributeByIndexOptions</see>. Pass it to <see cref="LobbyDetails.CopyAllMemberAttributes"/>.
+    /// </summary>
     public sealed class LobbyDetailsCopyAllMemberAttributesOptions : Options
     {
         public LobbyDetailsCopyAllMemberAttributesOptions() : base("Lobby", "LobbyDetailsCopyAllMemberAttributesOptions") { }
@@ -667,6 +1056,9 @@ public static partial class Lobby
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options">EOS_LobbyDetails_CopyAttributeByIndexOptions</see>. Pass it to <see cref="LobbyDetails.CopyAttributeByIndex"/>.
+    /// </summary>
     public sealed class LobbyDetailsCopyAttributeByIndexOptions : Options
     {
         public LobbyDetailsCopyAttributeByIndexOptions() : base("Lobby", "LobbyDetailsCopyAttributeByIndexOptions") { }
@@ -680,6 +1072,9 @@ public static partial class Lobby
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-key-options">EOS_LobbyDetails_CopyAttributeByKeyOptions</see>. Pass it to <see cref="LobbyDetails.CopyAttributeByKey"/>.
+    /// </summary>
     public sealed class LobbyDetailsCopyAttributeByKeyOptions : Options
     {
         public LobbyDetailsCopyAttributeByKeyOptions() : base("Lobby", "LobbyDetailsCopyAttributeByKeyOptions") { }
@@ -693,6 +1088,9 @@ public static partial class Lobby
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-info-options">EOS_LobbyDetails_CopyInfoOptions</see>. Pass it to <see cref="LobbyDetails.CopyInfo"/>.
+    /// </summary>
     public sealed class LobbyDetailsCopyInfoOptions : Options
     {
         public LobbyDetailsCopyInfoOptions() : base("Lobby", "LobbyDetailsCopyInfoOptions") { }
@@ -705,6 +1103,9 @@ public static partial class Lobby
         public LobbyDetailsInfo? LobbyDetailsInfo => GetStruct("lobby_details_info", d => new LobbyDetailsInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options">EOS_LobbyDetails_CopyMemberAttributeByIndexOptions</see>. Pass it to <see cref="LobbyDetails.CopyMemberAttributeByIndex"/>.
+    /// </summary>
     public sealed class LobbyDetailsCopyMemberAttributeByIndexOptions : Options
     {
         public LobbyDetailsCopyMemberAttributeByIndexOptions() : base("Lobby", "LobbyDetailsCopyMemberAttributeByIndexOptions") { }
@@ -719,6 +1120,9 @@ public static partial class Lobby
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-key-options">EOS_LobbyDetails_CopyMemberAttributeByKeyOptions</see>. Pass it to <see cref="LobbyDetails.CopyMemberAttributeByKey"/>.
+    /// </summary>
     public sealed class LobbyDetailsCopyMemberAttributeByKeyOptions : Options
     {
         public LobbyDetailsCopyMemberAttributeByKeyOptions() : base("Lobby", "LobbyDetailsCopyMemberAttributeByKeyOptions") { }
@@ -733,6 +1137,9 @@ public static partial class Lobby
         public Attribute? Attribute => GetStruct("attribute", d => new Attribute(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-info-options">EOS_LobbyDetails_CopyMemberInfoOptions</see>. Pass it to <see cref="LobbyDetails.CopyMemberInfo"/>.
+    /// </summary>
     public sealed class LobbyDetailsCopyMemberInfoOptions : Options
     {
         public LobbyDetailsCopyMemberInfoOptions() : base("Lobby", "LobbyDetailsCopyMemberInfoOptions") { }
@@ -746,24 +1153,36 @@ public static partial class Lobby
         public LobbyDetailsMemberInfo? LobbyDetailsMemberInfo => GetStruct("lobby_details_member_info", d => new LobbyDetailsMemberInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options">EOS_LobbyDetails_GetMemberByIndexOptions</see>. Pass it to <see cref="LobbyDetails.GetAllMembers"/>.
+    /// </summary>
     public sealed class LobbyDetailsGetAllMembersOptions : Options
     {
         public LobbyDetailsGetAllMembersOptions() : base("Lobby", "LobbyDetailsGetAllMembersOptions") { }
         internal LobbyDetailsGetAllMembersOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-attribute-count-options">EOS_LobbyDetails_GetAttributeCountOptions</see>. Pass it to <see cref="LobbyDetails.GetAttributeCount"/>.
+    /// </summary>
     public sealed class LobbyDetailsGetAttributeCountOptions : Options
     {
         public LobbyDetailsGetAttributeCountOptions() : base("Lobby", "LobbyDetailsGetAttributeCountOptions") { }
         internal LobbyDetailsGetAttributeCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-lobby-owner-options">EOS_LobbyDetails_GetLobbyOwnerOptions</see>. Pass it to <see cref="LobbyDetails.GetLobbyOwner"/>.
+    /// </summary>
     public sealed class LobbyDetailsGetLobbyOwnerOptions : Options
     {
         public LobbyDetailsGetLobbyOwnerOptions() : base("Lobby", "LobbyDetailsGetLobbyOwnerOptions") { }
         internal LobbyDetailsGetLobbyOwnerOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-attribute-count-options">EOS_LobbyDetails_GetMemberAttributeCountOptions</see>. Pass it to <see cref="LobbyDetails.GetMemberAttributeCount"/>.
+    /// </summary>
     public sealed class LobbyDetailsGetMemberAttributeCountOptions : Options
     {
         public LobbyDetailsGetMemberAttributeCountOptions() : base("Lobby", "LobbyDetailsGetMemberAttributeCountOptions") { }
@@ -771,6 +1190,9 @@ public static partial class Lobby
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options">EOS_LobbyDetails_GetMemberByIndexOptions</see>. Pass it to <see cref="LobbyDetails.GetMemberByIndex"/>.
+    /// </summary>
     public sealed class LobbyDetailsGetMemberByIndexOptions : Options
     {
         public LobbyDetailsGetMemberByIndexOptions() : base("Lobby", "LobbyDetailsGetMemberByIndexOptions") { }
@@ -778,31 +1200,82 @@ public static partial class Lobby
         public long MemberIndex { get => GetLong("member_index"); set => Set("member_index", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-count-options">EOS_LobbyDetails_GetMemberCountOptions</see>. Pass it to <see cref="LobbyDetails.GetMemberCount"/>.
+    /// </summary>
     public sealed class LobbyDetailsGetMemberCountOptions : Options
     {
         public LobbyDetailsGetMemberCountOptions() : base("Lobby", "LobbyDetailsGetMemberCountOptions") { }
         internal LobbyDetailsGetMemberCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HLobbyDetails</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-release">EOS_LobbyDetails_Release</see>.
+    /// </summary>
     public sealed class LobbyDetails : Handle
     {
         public LobbyDetails(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Calls <see cref="GetAttributeCount"/>, then <see cref="CopyAttributeByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-index">EOS_LobbyDetails_CopyAttributeByIndex</see>.
+        /// </summary>
         public Attribute[] CopyAllAttributes(LobbyDetailsCopyAllAttributesOptions? options = null) => Call("copy_all_attributes", (options ?? new LobbyDetailsCopyAllAttributesOptions()).Native).AsGodotArray().Select(v => new Attribute(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetMemberAttributeCount"/>, then <see cref="CopyMemberAttributeByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-index">EOS_LobbyDetails_CopyMemberAttributeByIndex</see>.
+        /// </summary>
         public Attribute[] CopyAllMemberAttributes(LobbyDetailsCopyAllMemberAttributesOptions options) => Call("copy_all_member_attributes", options.Native).AsGodotArray().Select(v => new Attribute(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-index">EOS_LobbyDetails_CopyAttributeByIndex</see>.
+        /// </summary>
         public LobbyDetailsCopyAttributeByIndexResult CopyAttributeByIndex(LobbyDetailsCopyAttributeByIndexOptions options) => new LobbyDetailsCopyAttributeByIndexResult(Call("copy_attribute_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-attribute-by-key">EOS_LobbyDetails_CopyAttributeByKey</see>.
+        /// </summary>
         public LobbyDetailsCopyAttributeByKeyResult CopyAttributeByKey(LobbyDetailsCopyAttributeByKeyOptions options) => new LobbyDetailsCopyAttributeByKeyResult(Call("copy_attribute_by_key", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-info">EOS_LobbyDetails_CopyInfo</see>.
+        /// </summary>
         public LobbyDetailsCopyInfoResult CopyInfo(LobbyDetailsCopyInfoOptions? options = null) => new LobbyDetailsCopyInfoResult(Call("copy_info", (options ?? new LobbyDetailsCopyInfoOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-index">EOS_LobbyDetails_CopyMemberAttributeByIndex</see>.
+        /// </summary>
         public LobbyDetailsCopyMemberAttributeByIndexResult CopyMemberAttributeByIndex(LobbyDetailsCopyMemberAttributeByIndexOptions options) => new LobbyDetailsCopyMemberAttributeByIndexResult(Call("copy_member_attribute_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-attribute-by-key">EOS_LobbyDetails_CopyMemberAttributeByKey</see>.
+        /// </summary>
         public LobbyDetailsCopyMemberAttributeByKeyResult CopyMemberAttributeByKey(LobbyDetailsCopyMemberAttributeByKeyOptions options) => new LobbyDetailsCopyMemberAttributeByKeyResult(Call("copy_member_attribute_by_key", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-copy-member-info">EOS_LobbyDetails_CopyMemberInfo</see>.
+        /// </summary>
         public LobbyDetailsCopyMemberInfoResult CopyMemberInfo(LobbyDetailsCopyMemberInfoOptions options) => new LobbyDetailsCopyMemberInfoResult(Call("copy_member_info", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// Calls <see cref="GetMemberCount"/>, then <see cref="GetMemberByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-by-index">EOS_LobbyDetails_GetMemberByIndex</see>.
+        /// </summary>
         public string[] GetAllMembers(LobbyDetailsGetAllMembersOptions? options = null) => Call("get_all_members", (options ?? new LobbyDetailsGetAllMembersOptions()).Native).AsStringArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-attribute-count">EOS_LobbyDetails_GetAttributeCount</see>.
+        /// </summary>
         public long GetAttributeCount(LobbyDetailsGetAttributeCountOptions? options = null) => Call("get_attribute_count", (options ?? new LobbyDetailsGetAttributeCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-lobby-owner">EOS_LobbyDetails_GetLobbyOwner</see>.
+        /// </summary>
         public string GetLobbyOwner(LobbyDetailsGetLobbyOwnerOptions? options = null) => Call("get_lobby_owner", (options ?? new LobbyDetailsGetLobbyOwnerOptions()).Native).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-attribute-count">EOS_LobbyDetails_GetMemberAttributeCount</see>.
+        /// </summary>
         public long GetMemberAttributeCount(LobbyDetailsGetMemberAttributeCountOptions options) => Call("get_member_attribute_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-by-index">EOS_LobbyDetails_GetMemberByIndex</see>.
+        /// </summary>
         public string GetMemberByIndex(LobbyDetailsGetMemberByIndexOptions options) => Call("get_member_by_index", options.Native).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-details-get-member-count">EOS_LobbyDetails_GetMemberCount</see>.
+        /// </summary>
         public long GetMemberCount(LobbyDetailsGetMemberCountOptions? options = null) => Call("get_member_count", (options ?? new LobbyDetailsGetMemberCountOptions()).Native).AsInt64();
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-attribute-options">EOS_LobbyModification_AddAttributeOptions</see>. Pass it to <see cref="LobbyModification.AddAttribute"/>.
+    /// </summary>
     public sealed class LobbyModificationAddAttributeOptions : Options
     {
         public LobbyModificationAddAttributeOptions() : base("Lobby", "LobbyModificationAddAttributeOptions") { }
@@ -813,6 +1286,9 @@ public static partial class Lobby
         public Lobby.LobbyAttributeVisibility Visibility { get => GetEnum<Lobby.LobbyAttributeVisibility>("visibility"); set => SetEnum("visibility", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-member-attribute-options">EOS_LobbyModification_AddMemberAttributeOptions</see>. Pass it to <see cref="LobbyModification.AddMemberAttribute"/>.
+    /// </summary>
     public sealed class LobbyModificationAddMemberAttributeOptions : Options
     {
         public LobbyModificationAddMemberAttributeOptions() : base("Lobby", "LobbyModificationAddMemberAttributeOptions") { }
@@ -823,6 +1299,9 @@ public static partial class Lobby
         public Lobby.LobbyAttributeVisibility Visibility { get => GetEnum<Lobby.LobbyAttributeVisibility>("visibility"); set => SetEnum("visibility", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-attribute-options">EOS_LobbyModification_RemoveAttributeOptions</see>. Pass it to <see cref="LobbyModification.RemoveAttribute"/>.
+    /// </summary>
     public sealed class LobbyModificationRemoveAttributeOptions : Options
     {
         public LobbyModificationRemoveAttributeOptions() : base("Lobby", "LobbyModificationRemoveAttributeOptions") { }
@@ -830,6 +1309,9 @@ public static partial class Lobby
         public string Key { get => GetString("key"); set => Set("key", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-member-attribute-options">EOS_LobbyModification_RemoveMemberAttributeOptions</see>. Pass it to <see cref="LobbyModification.RemoveMemberAttribute"/>.
+    /// </summary>
     public sealed class LobbyModificationRemoveMemberAttributeOptions : Options
     {
         public LobbyModificationRemoveMemberAttributeOptions() : base("Lobby", "LobbyModificationRemoveMemberAttributeOptions") { }
@@ -837,6 +1319,9 @@ public static partial class Lobby
         public string Key { get => GetString("key"); set => Set("key", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-allowed-platform-ids-options">EOS_LobbyModification_SetAllowedPlatformIdsOptions</see>. Pass it to <see cref="LobbyModification.SetAllowedPlatformIds"/>.
+    /// </summary>
     public sealed class LobbyModificationSetAllowedPlatformIdsOptions : Options
     {
         public LobbyModificationSetAllowedPlatformIdsOptions() : base("Lobby", "LobbyModificationSetAllowedPlatformIdsOptions") { }
@@ -844,6 +1329,9 @@ public static partial class Lobby
         public long[] AllowedPlatformIds { get => GetLongs("allowed_platform_ids"); set => Set("allowed_platform_ids", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-bucket-id-options">EOS_LobbyModification_SetBucketIdOptions</see>. Pass it to <see cref="LobbyModification.SetBucketId"/>.
+    /// </summary>
     public sealed class LobbyModificationSetBucketIdOptions : Options
     {
         public LobbyModificationSetBucketIdOptions() : base("Lobby", "LobbyModificationSetBucketIdOptions") { }
@@ -851,6 +1339,9 @@ public static partial class Lobby
         public string BucketId { get => GetString("bucket_id"); set => Set("bucket_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-invites-allowed-options">EOS_LobbyModification_SetInvitesAllowedOptions</see>. Pass it to <see cref="LobbyModification.SetInvitesAllowed"/>.
+    /// </summary>
     public sealed class LobbyModificationSetInvitesAllowedOptions : Options
     {
         public LobbyModificationSetInvitesAllowedOptions() : base("Lobby", "LobbyModificationSetInvitesAllowedOptions") { }
@@ -858,6 +1349,9 @@ public static partial class Lobby
         public bool InvitesAllowed { get => GetBool("invites_allowed"); set => Set("invites_allowed", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-max-members-options">EOS_LobbyModification_SetMaxMembersOptions</see>. Pass it to <see cref="LobbyModification.SetMaxMembers"/>.
+    /// </summary>
     public sealed class LobbyModificationSetMaxMembersOptions : Options
     {
         public LobbyModificationSetMaxMembersOptions() : base("Lobby", "LobbyModificationSetMaxMembersOptions") { }
@@ -865,6 +1359,9 @@ public static partial class Lobby
         public long MaxMembers { get => GetLong("max_members"); set => Set("max_members", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-permission-level-options">EOS_LobbyModification_SetPermissionLevelOptions</see>. Pass it to <see cref="LobbyModification.SetPermissionLevel"/>.
+    /// </summary>
     public sealed class LobbyModificationSetPermissionLevelOptions : Options
     {
         public LobbyModificationSetPermissionLevelOptions() : base("Lobby", "LobbyModificationSetPermissionLevelOptions") { }
@@ -872,26 +1369,62 @@ public static partial class Lobby
         public Lobby.LobbyPermissionLevel PermissionLevel { get => GetEnum<Lobby.LobbyPermissionLevel>("permission_level"); set => SetEnum("permission_level", value); }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HLobbyModification</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-release">EOS_LobbyModification_Release</see>.
+    /// </summary>
     public sealed class LobbyModification : Handle
     {
         public LobbyModification(GodotObject native) : base(native) { }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-add-attribute">EOS_LobbyModification_AddAttribute</see>.
+        /// </summary>
         public Result AddAttribute(LobbyModificationAddAttributeOptions options) => (Result)Call("add_attribute", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-add-member-attribute">EOS_LobbyModification_AddMemberAttribute</see>.
+        /// </summary>
         public Result AddMemberAttribute(LobbyModificationAddMemberAttributeOptions options) => (Result)Call("add_member_attribute", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-remove-attribute">EOS_LobbyModification_RemoveAttribute</see>.
+        /// </summary>
         public Result RemoveAttribute(LobbyModificationRemoveAttributeOptions options) => (Result)Call("remove_attribute", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-remove-member-attribute">EOS_LobbyModification_RemoveMemberAttribute</see>.
+        /// </summary>
         public Result RemoveMemberAttribute(LobbyModificationRemoveMemberAttributeOptions options) => (Result)Call("remove_member_attribute", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-allowed-platform-ids">EOS_LobbyModification_SetAllowedPlatformIds</see>.
+        /// </summary>
         public Result SetAllowedPlatformIds(LobbyModificationSetAllowedPlatformIdsOptions options) => (Result)Call("set_allowed_platform_ids", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-bucket-id">EOS_LobbyModification_SetBucketId</see>.
+        /// </summary>
         public Result SetBucketId(LobbyModificationSetBucketIdOptions options) => (Result)Call("set_bucket_id", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-invites-allowed">EOS_LobbyModification_SetInvitesAllowed</see>.
+        /// </summary>
         public Result SetInvitesAllowed(LobbyModificationSetInvitesAllowedOptions options) => (Result)Call("set_invites_allowed", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-max-members">EOS_LobbyModification_SetMaxMembers</see>.
+        /// </summary>
         public Result SetMaxMembers(LobbyModificationSetMaxMembersOptions options) => (Result)Call("set_max_members", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-modification-set-permission-level">EOS_LobbyModification_SetPermissionLevel</see>.
+        /// </summary>
         public Result SetPermissionLevel(LobbyModificationSetPermissionLevelOptions options) => (Result)Call("set_permission_level", options.Native).AsInt64();
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options">EOS_LobbySearch_CopySearchResultByIndexOptions</see>. Pass it to <see cref="LobbySearch.CopyAllSearchResults"/>.
+    /// </summary>
     public sealed class LobbySearchCopyAllSearchResultsOptions : Options
     {
         public LobbySearchCopyAllSearchResultsOptions() : base("Lobby", "LobbySearchCopyAllSearchResultsOptions") { }
         internal LobbySearchCopyAllSearchResultsOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options">EOS_LobbySearch_CopySearchResultByIndexOptions</see>. Pass it to <see cref="LobbySearch.CopySearchResultByIndex"/>.
+    /// </summary>
     public sealed class LobbySearchCopySearchResultByIndexOptions : Options
     {
         public LobbySearchCopySearchResultByIndexOptions() : base("Lobby", "LobbySearchCopySearchResultByIndexOptions") { }
@@ -905,10 +1438,16 @@ public static partial class Lobby
         public LobbyDetails? LobbyDetails => GetHandle("lobby_details", o => new LobbyDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-find-options">EOS_LobbySearch_FindOptions</see>. Pass it to <see cref="LobbySearch.Find"/>.
+    /// </summary>
     public sealed class LobbySearchFindOptions : Options
     {
         public LobbySearchFindOptions() : base("Lobby", "LobbySearchFindOptions") { }
         internal LobbySearchFindOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -917,12 +1456,18 @@ public static partial class Lobby
         public LobbySearchFindResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-get-search-result-count-options">EOS_LobbySearch_GetSearchResultCountOptions</see>. Pass it to <see cref="LobbySearch.GetSearchResultCount"/>.
+    /// </summary>
     public sealed class LobbySearchGetSearchResultCountOptions : Options
     {
         public LobbySearchGetSearchResultCountOptions() : base("Lobby", "LobbySearchGetSearchResultCountOptions") { }
         internal LobbySearchGetSearchResultCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-remove-parameter-options">EOS_LobbySearch_RemoveParameterOptions</see>. Pass it to <see cref="LobbySearch.RemoveParameter"/>.
+    /// </summary>
     public sealed class LobbySearchRemoveParameterOptions : Options
     {
         public LobbySearchRemoveParameterOptions() : base("Lobby", "LobbySearchRemoveParameterOptions") { }
@@ -931,6 +1476,9 @@ public static partial class Lobby
         public ComparisonOp ComparisonOp { get => GetEnum<ComparisonOp>("comparison_op"); set => SetEnum("comparison_op", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-lobby-id-options">EOS_LobbySearch_SetLobbyIdOptions</see>. Pass it to <see cref="LobbySearch.SetLobbyId"/>.
+    /// </summary>
     public sealed class LobbySearchSetLobbyIdOptions : Options
     {
         public LobbySearchSetLobbyIdOptions() : base("Lobby", "LobbySearchSetLobbyIdOptions") { }
@@ -938,6 +1486,9 @@ public static partial class Lobby
         public string LobbyId { get => GetString("lobby_id"); set => Set("lobby_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-max-results-options">EOS_LobbySearch_SetMaxResultsOptions</see>. Pass it to <see cref="LobbySearch.SetMaxResults"/>.
+    /// </summary>
     public sealed class LobbySearchSetMaxResultsOptions : Options
     {
         public LobbySearchSetMaxResultsOptions() : base("Lobby", "LobbySearchSetMaxResultsOptions") { }
@@ -945,6 +1496,9 @@ public static partial class Lobby
         public long MaxResults { get => GetLong("max_results"); set => Set("max_results", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-parameter-options">EOS_LobbySearch_SetParameterOptions</see>. Pass it to <see cref="LobbySearch.SetParameter"/>.
+    /// </summary>
     public sealed class LobbySearchSetParameterOptions : Options
     {
         public LobbySearchSetParameterOptions() : base("Lobby", "LobbySearchSetParameterOptions") { }
@@ -955,6 +1509,9 @@ public static partial class Lobby
         public ComparisonOp ComparisonOp { get => GetEnum<ComparisonOp>("comparison_op"); set => SetEnum("comparison_op", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-target-user-id-options">EOS_LobbySearch_SetTargetUserIdOptions</see>. Pass it to <see cref="LobbySearch.SetTargetUserId"/>.
+    /// </summary>
     public sealed class LobbySearchSetTargetUserIdOptions : Options
     {
         public LobbySearchSetTargetUserIdOptions() : base("Lobby", "LobbySearchSetTargetUserIdOptions") { }
@@ -962,17 +1519,47 @@ public static partial class Lobby
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HLobbySearch</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-release">EOS_LobbySearch_Release</see>.
+    /// </summary>
     public sealed class LobbySearch : Handle
     {
         public LobbySearch(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Calls <see cref="GetSearchResultCount"/>, then <see cref="CopySearchResultByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index">EOS_LobbySearch_CopySearchResultByIndex</see>.
+        /// </summary>
         public LobbyDetails[] CopyAllSearchResults(LobbySearchCopyAllSearchResultsOptions? options = null) => Call("copy_all_search_results", (options ?? new LobbySearchCopyAllSearchResultsOptions()).Native).AsGodotArray().Select(v => new LobbyDetails(v.AsGodotObject())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-copy-search-result-by-index">EOS_LobbySearch_CopySearchResultByIndex</see>.
+        /// </summary>
         public LobbySearchCopySearchResultByIndexResult CopySearchResultByIndex(LobbySearchCopySearchResultByIndexOptions options) => new LobbySearchCopySearchResultByIndexResult(Call("copy_search_result_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-find">EOS_LobbySearch_Find</see>.
+        /// </summary>
         public Request<LobbySearchFindResult> Find(LobbySearchFindOptions options) => new Request<LobbySearchFindResult>(Call("find", options.Native), d => new LobbySearchFindResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-get-search-result-count">EOS_LobbySearch_GetSearchResultCount</see>.
+        /// </summary>
         public long GetSearchResultCount(LobbySearchGetSearchResultCountOptions? options = null) => Call("get_search_result_count", (options ?? new LobbySearchGetSearchResultCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-remove-parameter">EOS_LobbySearch_RemoveParameter</see>.
+        /// </summary>
         public Result RemoveParameter(LobbySearchRemoveParameterOptions options) => (Result)Call("remove_parameter", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-lobby-id">EOS_LobbySearch_SetLobbyId</see>.
+        /// </summary>
         public Result SetLobbyId(LobbySearchSetLobbyIdOptions options) => (Result)Call("set_lobby_id", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-max-results">EOS_LobbySearch_SetMaxResults</see>.
+        /// </summary>
         public Result SetMaxResults(LobbySearchSetMaxResultsOptions options) => (Result)Call("set_max_results", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-parameter">EOS_LobbySearch_SetParameter</see>.
+        /// </summary>
         public Result SetParameter(LobbySearchSetParameterOptions options) => (Result)Call("set_parameter", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-search-set-target-user-id">EOS_LobbySearch_SetTargetUserId</see>.
+        /// </summary>
         public Result SetTargetUserId(LobbySearchSetTargetUserIdOptions options) => (Result)Call("set_target_user_id", options.Native).AsInt64();
     }
 }

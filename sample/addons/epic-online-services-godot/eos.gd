@@ -9,28 +9,30 @@ extends RefCounted
 const _ObjectString := preload("res://addons/epic-online-services-godot/object_string.gd")
 
 ## Pretty prints the [enum Result] code and its string representation.[br]
-## [code]p_result[/code] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
-static func print_result(p_result) -> void:
+## [param p_result] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
+static func print_result(p_result: Variant) -> void:
 	print_rich("[b]EOS_Result[/b]:%s[code](%s)[/code]" % [result_str(p_result), p_result])
 
 
-## Returns a string representation of the [enum Result] code.[br]
-## [code]p_result[/code] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
-static func result_str(p_result) -> String:
-	if typeof(p_result) == TYPE_DICTIONARY:
-		p_result = p_result["result_code"]
-	var key = Result.find_key(p_result)
+## Returns the name of the [enum Result] code, such as [code]"Success"[/code], or the number when it isn't a known code.[br]
+## [param p_result] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key. Anything else logs an error and returns an empty String.
+static func result_str(p_result: Variant) -> String:
+	var code: Variant = _result_code(p_result, "EOS.result_str")
+	if code == null:
+		return ""
+	var key: Variant = Result.find_key(code)
 	if key == null:
-		return str(p_result)
+		return str(code)
 	return key
 
 
 ## Returns whether the operation was completed.[br]
-## [code]p_result[/code] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
-static func is_operation_complete(p_result) -> bool:
-	if typeof(p_result) == TYPE_DICTIONARY:
-		p_result = p_result["result_code"]
-	return IEOS.is_operation_complete(p_result)
+## [param p_result] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key. Anything else logs an error and returns [code]false[/code].
+static func is_operation_complete(p_result: Variant) -> bool:
+	var code: Variant = _result_code(p_result, "EOS.is_operation_complete")
+	if code == null:
+		return false
+	return IEOS.is_operation_complete(code)
 
 
 ## Waits for [param request] and returns its final result, also when it already completed.[br]
@@ -42,14 +44,23 @@ static func wait(request: EOSGRequest) -> Dictionary:
 
 
 ## Returns whether the operation was successful.[br]
-## [code]p_result[/code] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
-static func is_success(p_result) -> bool:
-	if typeof(p_result) == TYPE_DICTIONARY:
-		p_result = p_result["result_code"]
-	if typeof(p_result) != TYPE_INT:
-		push_error("EOS.is_success expects a Result or a Dictionary with a result_code, got %s" % type_string(typeof(p_result)))
+## [param p_result] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key. Anything else logs an error and returns [code]false[/code].
+static func is_success(p_result: Variant) -> bool:
+	var code: Variant = _result_code(p_result, "EOS.is_success")
+	if code == null:
 		return false
-	return p_result == Result.Success
+	return code == Result.Success
+
+
+static func _result_code(p_result: Variant, caller: String) -> Variant:
+	var code: Variant = p_result
+	if typeof(p_result) == TYPE_DICTIONARY:
+		code = (p_result as Dictionary).get("result_code")
+	if typeof(code) != TYPE_INT:
+		var got: String = "a Dictionary without an int result_code" if typeof(p_result) == TYPE_DICTIONARY else type_string(typeof(p_result))
+		push_error("%s expects a Result or a Dictionary with a result_code, got %s" % [caller, got])
+		return null
+	return code
 
 
 ## Returns the Product User ID of the logged in user, which Options fields and arguments such as [code]local_user_id[/code] default to.[br]
@@ -175,32 +186,37 @@ class Achievements:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2]EOS_Achievements_AddNotifyAchievementsUnlockedV2[/url].
 		## Emits [signal IEOS.achievements_interface_achievements_unlocked_v2] on each event until the returned id is passed to [method remove_notify_achievements_unlocked].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"achievements_interface_achievements_unlocked_v2"[/code], to [method remove_notify_achievements_unlocked]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]user_id[/code]: String, [code]achievement_id[/code]: String, [code]unlock_time[/code]: int.
 		static func add_notify_achievements_unlocked_v2(options: AddNotifyAchievementsUnlockedV2Options = AddNotifyAchievementsUnlockedV2Options.new()) -> int:
 			return IEOS.achievements_interface_add_notify_achievements_unlocked_v2(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-achievement-id]EOS_Achievements_CopyAchievementDefinitionV2ByAchievementId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]definition[/code]: Dictionary (EOS_Achievements_DefinitionV2).
 		static func copy_achievement_definition_v2_by_achievement_id(options: CopyAchievementDefinitionV2ByAchievementIdOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_achievement_definition_v2_by_achievement_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index]EOS_Achievements_CopyAchievementDefinitionV2ByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]definition[/code]: Dictionary (EOS_Achievements_DefinitionV2).
 		static func copy_achievement_definition_v2_by_index(options: CopyAchievementDefinitionV2ByIndexOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_achievement_definition_v2_by_index(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index]EOS_Achievements_CopyAchievementDefinitionV2ByIndex[/url].
 		## Calls [method get_achievement_definition_count], then [method copy_achievement_definition_v2_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-achievement-definition-v-2-by-index]EOS_Achievements_CopyAchievementDefinitionV2ByIndex[/url].
 		static func copy_all_achievement_definitions_v2(options: CopyAllAchievementDefinitionsV2Options = CopyAllAchievementDefinitionsV2Options.new()) -> Array[Dictionary]:
 			return IEOS.achievements_interface_copy_all_achievement_definitions_v2(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index]EOS_Achievements_CopyPlayerAchievementByIndex[/url].
 		## Calls [method get_player_achievement_count], then [method copy_player_achievement_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index]EOS_Achievements_CopyPlayerAchievementByIndex[/url].
 		static func copy_all_player_achievements(options: CopyAllPlayerAchievementsOptions) -> Array[Dictionary]:
 			return IEOS.achievements_interface_copy_all_player_achievements(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-achievement-id]EOS_Achievements_CopyPlayerAchievementByAchievementId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]achievement[/code]: Dictionary (EOS_Achievements_PlayerAchievement).
 		static func copy_player_achievement_by_achievement_id(options: CopyPlayerAchievementByAchievementIdOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_player_achievement_by_achievement_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-copy-player-achievement-by-index]EOS_Achievements_CopyPlayerAchievementByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]achievement[/code]: Dictionary (EOS_Achievements_PlayerAchievement).
 		static func copy_player_achievement_by_index(options: CopyPlayerAchievementByIndexOptions) -> Dictionary:
 			return IEOS.achievements_interface_copy_player_achievement_by_index(options)
 
@@ -213,10 +229,12 @@ class Achievements:
 			return IEOS.achievements_interface_get_player_achievement_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-definitions]EOS_Achievements_QueryDefinitions[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func query_definitions(options: QueryDefinitionsOptions) -> EOSGRequest:
 			return IEOS.achievements_interface_query_definitions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-query-player-achievements]EOS_Achievements_QueryPlayerAchievements[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func query_player_achievements(options: QueryPlayerAchievementsOptions) -> EOSGRequest:
 			return IEOS.achievements_interface_query_player_achievements(options)
 
@@ -225,6 +243,7 @@ class Achievements:
 			IEOS.achievements_interface_remove_notify_achievements_unlocked(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-unlock-achievements]EOS_Achievements_UnlockAchievements[/url].
+		## Completes with [code]result_code[/code]: Result, [code]user_id[/code]: String, [code]achievements_count[/code]: int.
 		static func unlock_achievements(options: UnlockAchievementsOptions) -> EOSGRequest:
 			return IEOS.achievements_interface_unlock_achievements(options)
 #endregion
@@ -427,49 +446,59 @@ class Connect:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration]EOS_Connect_AddNotifyAuthExpiration[/url].
 		## Emits [signal IEOS.connect_interface_auth_expiration] on each event until the returned id is passed to [method remove_notify_auth_expiration].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"connect_interface_auth_expiration"[/code], to [method remove_notify_auth_expiration]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String.
 		static func add_notify_auth_expiration(options: AddNotifyAuthExpirationOptions = AddNotifyAuthExpirationOptions.new()) -> int:
 			return IEOS.connect_interface_add_notify_auth_expiration(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed]EOS_Connect_AddNotifyLoginStatusChanged[/url].
 		## Emits [signal IEOS.connect_interface_login_status_changed] on each event until the returned id is passed to [method remove_notify_login_status_changed].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"connect_interface_login_status_changed"[/code], to [method remove_notify_login_status_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]previous_status[/code]: int, [code]current_status[/code]: int.
 		static func add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = AddNotifyLoginStatusChangedOptions.new()) -> int:
 			return IEOS.connect_interface_add_notify_login_status_changed(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index]EOS_Connect_CopyProductUserExternalAccountByIndex[/url].
 		## Calls [method get_product_user_external_account_count], then [method copy_product_user_external_account_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index]EOS_Connect_CopyProductUserExternalAccountByIndex[/url].
 		static func copy_all_product_user_external_accounts(options: CopyAllProductUserExternalAccountsOptions) -> Array[Dictionary]:
 			return IEOS.connect_interface_copy_all_product_user_external_accounts(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-id-token]EOS_Connect_CopyIdToken[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]id_token[/code]: Dictionary (EOS_Connect_IdToken).
 		static func copy_id_token(options: CopyIdTokenOptions) -> Dictionary:
 			return IEOS.connect_interface_copy_id_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-account-id]EOS_Connect_CopyProductUserExternalAccountByAccountId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]external_account_info[/code]: Dictionary (EOS_Connect_ExternalAccountInfo).
 		static func copy_product_user_external_account_by_account_id(options: CopyProductUserExternalAccountByAccountIdOptions) -> Dictionary:
 			return IEOS.connect_interface_copy_product_user_external_account_by_account_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-account-type]EOS_Connect_CopyProductUserExternalAccountByAccountType[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]external_account_info[/code]: Dictionary (EOS_Connect_ExternalAccountInfo).
 		static func copy_product_user_external_account_by_account_type(options: CopyProductUserExternalAccountByAccountTypeOptions) -> Dictionary:
 			return IEOS.connect_interface_copy_product_user_external_account_by_account_type(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index]EOS_Connect_CopyProductUserExternalAccountByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]external_account_info[/code]: Dictionary (EOS_Connect_ExternalAccountInfo).
 		static func copy_product_user_external_account_by_index(options: CopyProductUserExternalAccountByIndexOptions) -> Dictionary:
 			return IEOS.connect_interface_copy_product_user_external_account_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-info]EOS_Connect_CopyProductUserInfo[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]external_account_info[/code]: Dictionary (EOS_Connect_ExternalAccountInfo).
 		static func copy_product_user_info(options: CopyProductUserInfoOptions) -> Dictionary:
 			return IEOS.connect_interface_copy_product_user_info(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-device-id]EOS_Connect_CreateDeviceId[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func create_device_id(options: CreateDeviceIdOptions) -> EOSGRequest:
 			return IEOS.connect_interface_create_device_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-user]EOS_Connect_CreateUser[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func create_user(options: CreateUserOptions) -> EOSGRequest:
 			return IEOS.connect_interface_create_user(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-delete-device-id]EOS_Connect_DeleteDeviceId[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func delete_device_id(options: DeleteDeviceIdOptions = DeleteDeviceIdOptions.new()) -> EOSGRequest:
 			return IEOS.connect_interface_delete_device_id(options)
 
@@ -494,26 +523,32 @@ class Connect:
 			return IEOS.connect_interface_get_product_user_external_account_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-product-user-id-mapping]EOS_Connect_GetProductUserIdMapping[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]account_id[/code]: String.
 		static func get_product_user_id_mapping(options: GetProductUserIdMappingOptions) -> Dictionary:
 			return IEOS.connect_interface_get_product_user_id_mapping(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-link-account]EOS_Connect_LinkAccount[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func link_account(options: LinkAccountOptions) -> EOSGRequest:
 			return IEOS.connect_interface_link_account(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-login]EOS_Connect_Login[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]continuance_token[/code]: EOSGContinuanceToken.
 		static func login(options: LoginOptions) -> EOSGRequest:
 			return IEOS.connect_interface_login(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-logout]EOS_Connect_Logout[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func logout(options: LogoutOptions) -> EOSGRequest:
 			return IEOS.connect_interface_logout(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-external-account-mappings]EOS_Connect_QueryExternalAccountMappings[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_external_account_mappings(options: QueryExternalAccountMappingsOptions) -> EOSGRequest:
 			return IEOS.connect_interface_query_external_account_mappings(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-product-user-id-mappings]EOS_Connect_QueryProductUserIdMappings[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_product_user_id_mappings(options: QueryProductUserIdMappingsOptions) -> EOSGRequest:
 			return IEOS.connect_interface_query_product_user_id_mappings(options)
 
@@ -526,14 +561,17 @@ class Connect:
 			IEOS.connect_interface_remove_notify_login_status_changed(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-transfer-device-id-account]EOS_Connect_TransferDeviceIdAccount[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func transfer_device_id_account(options: TransferDeviceIdAccountOptions) -> EOSGRequest:
 			return IEOS.connect_interface_transfer_device_id_account(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-unlink-account]EOS_Connect_UnlinkAccount[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func unlink_account(options: UnlinkAccountOptions) -> EOSGRequest:
 			return IEOS.connect_interface_unlink_account(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-verify-id-token]EOS_Connect_VerifyIdToken[/url].
+		## Completes with [code]result_code[/code]: Result, [code]product_user_id[/code]: String, [code]is_account_info_present[/code]: bool, [code]account_id_type[/code]: int, [code]account_id[/code]: String, [code]platform[/code]: String, [code]device_type[/code]: String, [code]client_id[/code]: String, [code]product_id[/code]: String, [code]sandbox_id[/code]: String, [code]deployment_id[/code]: String.
 		static func verify_id_token(options: VerifyIdTokenOptions) -> EOSGRequest:
 			return IEOS.connect_interface_verify_id_token(options)
 #endregion
@@ -698,22 +736,27 @@ class Auth:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed]EOS_Auth_AddNotifyLoginStatusChanged[/url].
 		## Emits [signal IEOS.auth_interface_login_status_changed] on each event until the returned id is passed to [method remove_notify_login_status_changed].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"auth_interface_login_status_changed"[/code], to [method remove_notify_login_status_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]prev_status[/code]: int, [code]current_status[/code]: int.
 		static func add_notify_login_status_changed(options: AddNotifyLoginStatusChangedOptions = AddNotifyLoginStatusChangedOptions.new()) -> int:
 			return IEOS.auth_interface_add_notify_login_status_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-cancel-login]EOS_Auth_CancelLogin[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func cancel_login(options: CancelLoginOptions = CancelLoginOptions.new()) -> EOSGRequest:
 			return IEOS.auth_interface_cancel_login(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-id-token]EOS_Auth_CopyIdToken[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]id_token[/code]: Dictionary (EOS_Auth_IdToken).
 		static func copy_id_token(options: CopyIdTokenOptions) -> Dictionary:
 			return IEOS.auth_interface_copy_id_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-copy-user-auth-token]EOS_Auth_CopyUserAuthToken[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]user_auth_token[/code]: Dictionary (EOS_Auth_Token).
 		static func copy_user_auth_token(options: CopyUserAuthTokenOptions = CopyUserAuthTokenOptions.new(), local_user_id: String = EOS.get_local_epic_account_id()) -> Dictionary:
 			return IEOS.auth_interface_copy_user_auth_token(options, local_user_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-delete-persistent-auth]EOS_Auth_DeletePersistentAuth[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func delete_persistent_auth(options: DeletePersistentAuthOptions) -> EOSGRequest:
 			return IEOS.auth_interface_delete_persistent_auth(options)
 
@@ -738,22 +781,27 @@ class Auth:
 			return IEOS.auth_interface_get_merged_accounts_count(local_user_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-get-selected-account-id]EOS_Auth_GetSelectedAccountId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]selected_account_id[/code]: String.
 		static func get_selected_account_id(local_user_id: String = EOS.get_local_epic_account_id()) -> Dictionary:
 			return IEOS.auth_interface_get_selected_account_id(local_user_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-link-account]EOS_Auth_LinkAccount[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]pin_grant_info[/code]: Dictionary.
 		static func link_account(options: LinkAccountOptions) -> EOSGRequest:
 			return IEOS.auth_interface_link_account(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-login]EOS_Auth_Login[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]pin_grant_info[/code]: Dictionary, [code]continuance_token[/code]: EOSGContinuanceToken.
 		static func login(options: LoginOptions) -> EOSGRequest:
 			return IEOS.auth_interface_login(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-logout]EOS_Auth_Logout[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func logout(options: LogoutOptions) -> EOSGRequest:
 			return IEOS.auth_interface_logout(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-query-id-token]EOS_Auth_QueryIdToken[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_account_id[/code]: String.
 		static func query_id_token(options: QueryIdTokenOptions) -> EOSGRequest:
 			return IEOS.auth_interface_query_id_token(options)
 
@@ -762,10 +810,12 @@ class Auth:
 			IEOS.auth_interface_remove_notify_login_status_changed(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-id-token]EOS_Auth_VerifyIdToken[/url].
+		## Completes with [code]result_code[/code]: Result, [code]application_id[/code]: String, [code]client_id[/code]: String, [code]product_id[/code]: String, [code]sandbox_id[/code]: String, [code]deployment_id[/code]: String, [code]display_name[/code]: String, [code]is_external_account_info_present[/code]: bool, [code]external_account_id_type[/code]: int, [code]external_account_id[/code]: String, [code]external_account_display_name[/code]: String, [code]platform[/code]: String.
 		static func verify_id_token(options: VerifyIdTokenOptions) -> EOSGRequest:
 			return IEOS.auth_interface_verify_id_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-verify-user-auth]EOS_Auth_VerifyUserAuth[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func verify_user_auth(options: VerifyUserAuthOptions) -> EOSGRequest:
 			return IEOS.auth_interface_verify_user_auth(options)
 #endregion
@@ -878,54 +928,63 @@ class CustomInvites:
 
 	class CustomInvitesInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-accept-request-to-join]EOS_CustomInvites_AcceptRequestToJoin[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func accept_request_to_join(options: AcceptRequestToJoinOptions) -> EOSGRequest:
 			return IEOS.custom_invites_interface_accept_request_to_join(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted]EOS_CustomInvites_AddNotifyCustomInviteAccepted[/url].
 		## Emits [signal IEOS.custom_invites_interface_custom_invite_accepted] on each event until the returned id is passed to [method remove_notify_custom_invite_accepted].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_custom_invite_accepted"[/code], to [method remove_notify_custom_invite_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]custom_invite_id[/code]: String, [code]payload[/code]: String.
 		static func add_notify_custom_invite_accepted(options: AddNotifyCustomInviteAcceptedOptions = AddNotifyCustomInviteAcceptedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_custom_invite_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received]EOS_CustomInvites_AddNotifyCustomInviteReceived[/url].
 		## Emits [signal IEOS.custom_invites_interface_custom_invite_received] on each event until the returned id is passed to [method remove_notify_custom_invite_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_custom_invite_received"[/code], to [method remove_notify_custom_invite_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]custom_invite_id[/code]: String, [code]payload[/code]: String.
 		static func add_notify_custom_invite_received(options: AddNotifyCustomInviteReceivedOptions = AddNotifyCustomInviteReceivedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_custom_invite_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected]EOS_CustomInvites_AddNotifyCustomInviteRejected[/url].
 		## Emits [signal IEOS.custom_invites_interface_custom_invite_rejected] on each event until the returned id is passed to [method remove_notify_custom_invite_rejected].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_custom_invite_rejected"[/code], to [method remove_notify_custom_invite_rejected]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]custom_invite_id[/code]: String, [code]payload[/code]: String.
 		static func add_notify_custom_invite_rejected(options: AddNotifyCustomInviteRejectedOptions = AddNotifyCustomInviteRejectedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_custom_invite_rejected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted]EOS_CustomInvites_AddNotifyRequestToJoinAccepted[/url].
 		## Emits [signal IEOS.custom_invites_interface_request_to_join_accepted] on each event until the returned id is passed to [method remove_notify_request_to_join_accepted].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_request_to_join_accepted"[/code], to [method remove_notify_request_to_join_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func add_notify_request_to_join_accepted(options: AddNotifyRequestToJoinAcceptedOptions = AddNotifyRequestToJoinAcceptedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_request_to_join_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received]EOS_CustomInvites_AddNotifyRequestToJoinReceived[/url].
 		## Emits [signal IEOS.custom_invites_interface_request_to_join_received] on each event until the returned id is passed to [method remove_notify_request_to_join_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_request_to_join_received"[/code], to [method remove_notify_request_to_join_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]from_user_id[/code]: String, [code]to_user_id[/code]: String.
 		static func add_notify_request_to_join_received(options: AddNotifyRequestToJoinReceivedOptions = AddNotifyRequestToJoinReceivedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_request_to_join_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected]EOS_CustomInvites_AddNotifyRequestToJoinRejected[/url].
 		## Emits [signal IEOS.custom_invites_interface_request_to_join_rejected] on each event until the returned id is passed to [method remove_notify_request_to_join_rejected].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_request_to_join_rejected"[/code], to [method remove_notify_request_to_join_rejected]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func add_notify_request_to_join_rejected(options: AddNotifyRequestToJoinRejectedOptions = AddNotifyRequestToJoinRejectedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_request_to_join_rejected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received]EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived[/url].
 		## Emits [signal IEOS.custom_invites_interface_request_to_join_response_received] on each event until the returned id is passed to [method remove_notify_request_to_join_response_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_request_to_join_response_received"[/code], to [method remove_notify_request_to_join_response_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]from_user_id[/code]: String, [code]to_user_id[/code]: String, [code]response[/code]: int.
 		static func add_notify_request_to_join_response_received(options: AddNotifyRequestToJoinResponseReceivedOptions = AddNotifyRequestToJoinResponseReceivedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_request_to_join_response_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested]EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested[/url].
 		## Emits [signal IEOS.custom_invites_interface_send_custom_native_invite_requested] on each event until the returned id is passed to [method remove_notify_send_custom_native_invite_requested].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"custom_invites_interface_send_custom_native_invite_requested"[/code], to [method remove_notify_send_custom_native_invite_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]ui_event_id[/code]: int, [code]target_native_account_type[/code]: String, [code]target_user_native_account_id[/code]: String, [code]invite_id[/code]: String.
 		static func add_notify_send_custom_native_invite_requested(options: AddNotifySendCustomNativeInviteRequestedOptions = AddNotifySendCustomNativeInviteRequestedOptions.new()) -> int:
 			return IEOS.custom_invites_interface_add_notify_send_custom_native_invite_requested(options)
 
@@ -938,6 +997,7 @@ class CustomInvites:
 			return IEOS.custom_invites_interface_finalize_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-reject-request-to-join]EOS_CustomInvites_RejectRequestToJoin[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func reject_request_to_join(options: RejectRequestToJoinOptions) -> EOSGRequest:
 			return IEOS.custom_invites_interface_reject_request_to_join(options)
 
@@ -974,10 +1034,12 @@ class CustomInvites:
 			IEOS.custom_invites_interface_remove_notify_send_custom_native_invite_requested(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-send-custom-invite]EOS_CustomInvites_SendCustomInvite[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_ids[/code]: Array.
 		static func send_custom_invite(options: SendCustomInviteOptions) -> EOSGRequest:
 			return IEOS.custom_invites_interface_send_custom_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-send-request-to-join]EOS_CustomInvites_SendRequestToJoin[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func send_request_to_join(options: SendRequestToJoinOptions) -> EOSGRequest:
 			return IEOS.custom_invites_interface_send_request_to_join(options)
 
@@ -1045,16 +1107,18 @@ class Stats:
 			return _ObjectString.describe(self, "EOS.Stats.QueryStatsOptions")
 
 	class StatsInterface:
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index]EOS_Stats_CopyStatByIndex[/url].
 		## Calls [method get_stats_count], then [method copy_stat_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index]EOS_Stats_CopyStatByIndex[/url].
 		static func copy_all_stats(options: CopyAllStatsOptions) -> Array[Dictionary]:
 			return IEOS.stats_interface_copy_all_stats(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index]EOS_Stats_CopyStatByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]stat[/code]: Dictionary (EOS_Stats_Stat).
 		static func copy_stat_by_index(options: CopyStatByIndexOptions) -> Dictionary:
 			return IEOS.stats_interface_copy_stat_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-name]EOS_Stats_CopyStatByName[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]stat[/code]: Dictionary (EOS_Stats_Stat).
 		static func copy_stat_by_name(options: CopyStatByNameOptions) -> Dictionary:
 			return IEOS.stats_interface_copy_stat_by_name(options)
 
@@ -1063,10 +1127,12 @@ class Stats:
 			return IEOS.stats_interface_get_stats_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-ingest-stat]EOS_Stats_IngestStat[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func ingest_stat(options: IngestStatOptions) -> EOSGRequest:
 			return IEOS.stats_interface_ingest_stat(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-query-stats]EOS_Stats_QueryStats[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func query_stats(options: QueryStatsOptions) -> EOSGRequest:
 			return IEOS.stats_interface_query_stats(options)
 #endregion
@@ -1176,10 +1242,12 @@ class Platform:
 			return IEOS.platform_interface_create(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-active-country-code]EOS_Platform_GetActiveCountryCode[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]country_code[/code]: String.
 		static func get_active_country_code(local_user_id: String = EOS.get_local_epic_account_id()) -> Dictionary:
 			return IEOS.platform_interface_get_active_country_code(local_user_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-active-locale-code]EOS_Platform_GetActiveLocaleCode[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]locale_code[/code]: String.
 		static func get_active_locale_code(local_user_id: String = EOS.get_local_epic_account_id()) -> Dictionary:
 			return IEOS.platform_interface_get_active_locale_code(local_user_id)
 
@@ -1188,6 +1256,7 @@ class Platform:
 			return IEOS.platform_interface_get_application_status()
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-desktop-crossplay-status]EOS_Platform_GetDesktopCrossplayStatus[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]desktop_crossplay_status_info[/code]: Dictionary (EOS_Platform_DesktopCrossplayStatusInfo).
 		static func get_desktop_crossplay_status(options: GetDesktopCrossplayStatusOptions = GetDesktopCrossplayStatusOptions.new()) -> Dictionary:
 			return IEOS.platform_interface_get_desktop_crossplay_status(options)
 
@@ -1204,10 +1273,12 @@ class Platform:
 			return IEOS.platform_interface_get_notification_ids()
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-override-country-code]EOS_Platform_GetOverrideCountryCode[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]country_code[/code]: String.
 		static func get_override_country_code() -> Dictionary:
 			return IEOS.platform_interface_get_override_country_code()
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-override-locale-code]EOS_Platform_GetOverrideLocaleCode[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]locale_code[/code]: String.
 		static func get_override_locale_code() -> Dictionary:
 			return IEOS.platform_interface_get_override_locale_code()
 
@@ -1608,11 +1679,13 @@ class Ecom:
 			return _ObjectString.describe(self, "EOS.Ecom.RedeemEntitlementsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options]EOS_Ecom_Transaction_CopyEntitlementByIndexOptions[/url].
+	## Pass it to [method EOSGTransaction.copy_all_entitlements].
 	class TransactionCopyAllEntitlementsOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.TransactionCopyAllEntitlementsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options]EOS_Ecom_Transaction_CopyEntitlementByIndexOptions[/url].
+	## Pass it to [method EOSGTransaction.copy_entitlement_by_index], which returns a Dictionary with [code]result_code[/code]: Result, [code]entitlement[/code]: Dictionary (EOS_Ecom_Entitlement).
 	class TransactionCopyEntitlementByIndexOptions extends RefCounted:
 		var entitlement_index: int
 
@@ -1620,113 +1693,129 @@ class Ecom:
 			return _ObjectString.describe(self, "EOS.Ecom.TransactionCopyEntitlementByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-get-entitlements-count-options]EOS_Ecom_Transaction_GetEntitlementsCountOptions[/url].
+	## Pass it to [method EOSGTransaction.get_entitlements_count].
 	class TransactionGetEntitlementsCountOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Ecom.TransactionGetEntitlementsCountOptions")
 
 	class EcomInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-checkout]EOS_Ecom_Checkout[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]transaction_id[/code]: String, [code]ctc_token[/code]: String, [code]ctc_token_type[/code]: String, [code]catalog_region[/code]: String.
 		static func checkout(options: CheckoutOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_checkout(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index]EOS_Ecom_CopyEntitlementByIndex[/url].
 		## Calls [method get_entitlements_count], then [method copy_entitlement_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index]EOS_Ecom_CopyEntitlementByIndex[/url].
 		static func copy_all_entitlements(options: CopyAllEntitlementsOptions) -> Array[Dictionary]:
 			return IEOS.ecom_interface_copy_all_entitlements(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index]EOS_Ecom_CopyItemImageInfoByIndex[/url].
 		## Calls [method get_item_image_info_count], then [method copy_item_image_info_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index]EOS_Ecom_CopyItemImageInfoByIndex[/url].
 		static func copy_all_item_image_info(options: CopyAllItemImageInfoOptions) -> Array[Dictionary]:
 			return IEOS.ecom_interface_copy_all_item_image_info(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index]EOS_Ecom_CopyItemReleaseByIndex[/url].
 		## Calls [method get_item_release_count], then [method copy_item_release_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index]EOS_Ecom_CopyItemReleaseByIndex[/url].
 		static func copy_all_item_releases(options: CopyAllItemReleasesOptions) -> Array[Dictionary]:
 			return IEOS.ecom_interface_copy_all_item_releases(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex[/url].
 		## Calls [method get_last_redeem_entitlements_result_count], then [method copy_last_redeem_entitlements_result_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex[/url].
 		static func copy_all_last_redeem_entitlements_results(options: CopyAllLastRedeemEntitlementsResultsOptions) -> PackedStringArray:
 			return IEOS.ecom_interface_copy_all_last_redeem_entitlements_results(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeemed-entitlement-by-index]EOS_Ecom_CopyLastRedeemedEntitlementByIndex[/url].
 		## Calls [method get_last_redeemed_entitlements_count], then [method copy_last_redeemed_entitlement_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeemed-entitlement-by-index]EOS_Ecom_CopyLastRedeemedEntitlementByIndex[/url].
 		static func copy_all_last_redeemed_entitlements(options: CopyAllLastRedeemedEntitlementsOptions) -> PackedStringArray:
 			return IEOS.ecom_interface_copy_all_last_redeemed_entitlements(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index]EOS_Ecom_CopyOfferImageInfoByIndex[/url].
 		## Calls [method get_offer_image_info_count], then [method copy_offer_image_info_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index]EOS_Ecom_CopyOfferImageInfoByIndex[/url].
 		static func copy_all_offer_image_info(options: CopyAllOfferImageInfoOptions) -> Array[Dictionary]:
 			return IEOS.ecom_interface_copy_all_offer_image_info(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index]EOS_Ecom_CopyOfferItemByIndex[/url].
 		## Calls [method get_offer_item_count], then [method copy_offer_item_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index]EOS_Ecom_CopyOfferItemByIndex[/url].
 		static func copy_all_offer_items(options: CopyAllOfferItemsOptions) -> Array[Dictionary]:
 			return IEOS.ecom_interface_copy_all_offer_items(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index]EOS_Ecom_CopyOfferByIndex[/url].
 		## Calls [method get_offer_count], then [method copy_offer_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index]EOS_Ecom_CopyOfferByIndex[/url].
 		static func copy_all_offers(options: CopyAllOffersOptions) -> Array[Dictionary]:
 			return IEOS.ecom_interface_copy_all_offers(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index]EOS_Ecom_CopyTransactionByIndex[/url].
 		## Calls [method get_transaction_count], then [method copy_transaction_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index]EOS_Ecom_CopyTransactionByIndex[/url].
 		static func copy_all_transactions(options: CopyAllTransactionsOptions) -> Array[EOSGTransaction]:
 			return IEOS.ecom_interface_copy_all_transactions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-id]EOS_Ecom_CopyEntitlementById[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]entitlement[/code]: Dictionary (EOS_Ecom_Entitlement).
 		static func copy_entitlement_by_id(options: CopyEntitlementByIdOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_entitlement_by_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index]EOS_Ecom_CopyEntitlementByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]entitlement[/code]: Dictionary (EOS_Ecom_Entitlement).
 		static func copy_entitlement_by_index(options: CopyEntitlementByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_entitlement_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-name-and-index]EOS_Ecom_CopyEntitlementByNameAndIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]entitlement[/code]: Dictionary (EOS_Ecom_Entitlement).
 		static func copy_entitlement_by_name_and_index(options: CopyEntitlementByNameAndIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_entitlement_by_name_and_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-by-id]EOS_Ecom_CopyItemById[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]item[/code]: Dictionary (EOS_Ecom_CatalogItem).
 		static func copy_item_by_id(options: CopyItemByIdOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_item_by_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index]EOS_Ecom_CopyItemImageInfoByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]image_info[/code]: Dictionary (EOS_Ecom_KeyImageInfo).
 		static func copy_item_image_info_by_index(options: CopyItemImageInfoByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_item_image_info_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index]EOS_Ecom_CopyItemReleaseByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]release[/code]: Dictionary (EOS_Ecom_CatalogRelease).
 		static func copy_item_release_by_index(options: CopyItemReleaseByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_item_release_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]entitlement_id[/code]: String.
 		static func copy_last_redeem_entitlements_result_by_index(options: CopyLastRedeemEntitlementsResultByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_last_redeem_entitlements_result_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeemed-entitlement-by-index]EOS_Ecom_CopyLastRedeemedEntitlementByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]redeemed_entitlement_id[/code]: String.
 		static func copy_last_redeemed_entitlement_by_index(options: CopyLastRedeemedEntitlementByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_last_redeemed_entitlement_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-id]EOS_Ecom_CopyOfferById[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]offer[/code]: Dictionary (EOS_Ecom_CatalogOffer).
 		static func copy_offer_by_id(options: CopyOfferByIdOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_offer_by_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index]EOS_Ecom_CopyOfferByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]offer[/code]: Dictionary (EOS_Ecom_CatalogOffer).
 		static func copy_offer_by_index(options: CopyOfferByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_offer_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index]EOS_Ecom_CopyOfferImageInfoByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]image_info[/code]: Dictionary (EOS_Ecom_KeyImageInfo).
 		static func copy_offer_image_info_by_index(options: CopyOfferImageInfoByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_offer_image_info_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index]EOS_Ecom_CopyOfferItemByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]item[/code]: Dictionary (EOS_Ecom_CatalogItem).
 		static func copy_offer_item_by_index(options: CopyOfferItemByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_offer_item_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-id]EOS_Ecom_CopyTransactionById[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]transaction[/code]: EOSGTransaction.
 		static func copy_transaction_by_id(options: CopyTransactionByIdOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_transaction_by_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index]EOS_Ecom_CopyTransactionByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]transaction[/code]: EOSGTransaction.
 		static func copy_transaction_by_index(options: CopyTransactionByIndexOptions) -> Dictionary:
 			return IEOS.ecom_interface_copy_transaction_by_index(options)
 
@@ -1771,30 +1860,37 @@ class Ecom:
 			return IEOS.ecom_interface_get_transaction_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-entitlement-token]EOS_Ecom_QueryEntitlementToken[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]entitlement_token[/code]: String.
 		static func query_entitlement_token(options: QueryEntitlementTokenOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_query_entitlement_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-entitlements]EOS_Ecom_QueryEntitlements[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_entitlements(options: QueryEntitlementsOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_query_entitlements(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-offers]EOS_Ecom_QueryOffers[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_offers(options: QueryOffersOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_query_offers(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership]EOS_Ecom_QueryOwnership[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]item_ownership[/code]: Array.
 		static func query_ownership(options: QueryOwnershipOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_query_ownership(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-by-sandbox-ids]EOS_Ecom_QueryOwnershipBySandboxIds[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]sandbox_id_item_ownerships[/code]: Array.
 		static func query_ownership_by_sandbox_ids(options: QueryOwnershipBySandboxIdsOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_query_ownership_by_sandbox_ids(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-token]EOS_Ecom_QueryOwnershipToken[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]ownership_token[/code]: String.
 		static func query_ownership_token(options: QueryOwnershipTokenOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_query_ownership_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-redeem-entitlements]EOS_Ecom_RedeemEntitlements[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]redeemed_entitlement_ids_count[/code]: int, [code]previously_redeemed_entitlement_ids_count[/code]: int, [code]invalid_entitlement_ids_count[/code]: int.
 		static func redeem_entitlements(options: RedeemEntitlementsOptions) -> EOSGRequest:
 			return IEOS.ecom_interface_redeem_entitlements(options)
 #endregion
@@ -1906,28 +2002,31 @@ class Friends:
 
 	class FriendsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-accept-invite]EOS_Friends_AcceptInvite[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func accept_invite(options: AcceptInviteOptions) -> EOSGRequest:
 			return IEOS.friends_interface_accept_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update]EOS_Friends_AddNotifyBlockedUsersUpdate[/url].
 		## Emits [signal IEOS.friends_interface_blocked_users_update] on each event until the returned id is passed to [method remove_notify_blocked_users_update].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"friends_interface_blocked_users_update"[/code], to [method remove_notify_blocked_users_update]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]blocked[/code]: bool.
 		static func add_notify_blocked_users_update(options: AddNotifyBlockedUsersUpdateOptions = AddNotifyBlockedUsersUpdateOptions.new()) -> int:
 			return IEOS.friends_interface_add_notify_blocked_users_update(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update]EOS_Friends_AddNotifyFriendsUpdate[/url].
 		## Emits [signal IEOS.friends_interface_friends_update] on each event until the returned id is passed to [method remove_notify_friends_update].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"friends_interface_friends_update"[/code], to [method remove_notify_friends_update]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]previous_status[/code]: int, [code]current_status[/code]: int.
 		static func add_notify_friends_update(options: AddNotifyFriendsUpdateOptions = AddNotifyFriendsUpdateOptions.new()) -> int:
 			return IEOS.friends_interface_add_notify_friends_update(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index]EOS_Friends_GetBlockedUserAtIndex[/url].
 		## Calls [method get_blocked_users_count], then [method get_blocked_user_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index]EOS_Friends_GetBlockedUserAtIndex[/url].
 		static func get_all_blocked_users(options: GetAllBlockedUsersOptions) -> PackedStringArray:
 			return IEOS.friends_interface_get_all_blocked_users(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friend-at-index]EOS_Friends_GetFriendAtIndex[/url].
 		## Calls [method get_friends_count], then [method get_friend_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friend-at-index]EOS_Friends_GetFriendAtIndex[/url].
 		static func get_all_friends(options: GetAllFriendsOptions) -> PackedStringArray:
 			return IEOS.friends_interface_get_all_friends(options)
 
@@ -1952,10 +2051,12 @@ class Friends:
 			return IEOS.friends_interface_get_status(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-query-friends]EOS_Friends_QueryFriends[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_friends(options: QueryFriendsOptions) -> EOSGRequest:
 			return IEOS.friends_interface_query_friends(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-reject-invite]EOS_Friends_RejectInvite[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
 			return IEOS.friends_interface_reject_invite(options)
 
@@ -1968,6 +2069,7 @@ class Friends:
 			IEOS.friends_interface_remove_notify_friends_update(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-send-invite]EOS_Friends_SendInvite[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
 			return IEOS.friends_interface_send_invite(options)
 #endregion
@@ -2061,23 +2163,27 @@ class KWS:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received]EOS_KWS_AddNotifyPermissionsUpdateReceived[/url].
 		## Emits [signal IEOS.kws_interface_permissions_update_received] on each event until the returned id is passed to [method remove_notify_permissions_update_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"kws_interface_permissions_update_received"[/code], to [method remove_notify_permissions_update_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]kws_user_id[/code]: String, [code]date_of_birth[/code]: String, [code]is_minor[/code]: bool, [code]parent_email[/code]: String.
 		static func add_notify_permissions_update_received(options: AddNotifyPermissionsUpdateReceivedOptions = AddNotifyPermissionsUpdateReceivedOptions.new()) -> int:
 			return IEOS.kws_interface_add_notify_permissions_update_received(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index]EOS_KWS_CopyPermissionByIndex[/url].
 		## Calls [method get_permissions_count], then [method copy_permission_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index]EOS_KWS_CopyPermissionByIndex[/url].
 		static func copy_all_permissions(options: CopyAllPermissionsOptions) -> Array[Dictionary]:
 			return IEOS.kws_interface_copy_all_permissions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-copy-permission-by-index]EOS_KWS_CopyPermissionByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]permission[/code]: Dictionary (EOS_KWS_PermissionStatus).
 		static func copy_permission_by_index(options: CopyPermissionByIndexOptions) -> Dictionary:
 			return IEOS.kws_interface_copy_permission_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-create-user]EOS_KWS_CreateUser[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]kws_user_id[/code]: String, [code]is_minor[/code]: bool.
 		static func create_user(options: CreateUserOptions) -> EOSGRequest:
 			return IEOS.kws_interface_create_user(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-get-permission-by-key]EOS_KWS_GetPermissionByKey[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]permission[/code]: KWSPermissionStatus.
 		static func get_permission_by_key(options: GetPermissionByKeyOptions) -> Dictionary:
 			return IEOS.kws_interface_get_permission_by_key(options)
 
@@ -2086,10 +2192,12 @@ class KWS:
 			return IEOS.kws_interface_get_permissions_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-age-gate]EOS_KWS_QueryAgeGate[/url].
+		## Completes with [code]result_code[/code]: Result, [code]country_code[/code]: String, [code]age_of_consent[/code]: int.
 		static func query_age_gate(options: QueryAgeGateOptions = QueryAgeGateOptions.new()) -> EOSGRequest:
 			return IEOS.kws_interface_query_age_gate(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-query-permissions]EOS_KWS_QueryPermissions[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]kws_user_id[/code]: String, [code]date_of_birth[/code]: String, [code]is_minor[/code]: bool, [code]parent_email[/code]: String.
 		static func query_permissions(options: QueryPermissionsOptions) -> EOSGRequest:
 			return IEOS.kws_interface_query_permissions(options)
 
@@ -2098,10 +2206,12 @@ class KWS:
 			IEOS.kws_interface_remove_notify_permissions_update_received(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-request-permissions]EOS_KWS_RequestPermissions[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func request_permissions(options: RequestPermissionsOptions) -> EOSGRequest:
 			return IEOS.kws_interface_request_permissions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-update-parent-email]EOS_KWS_UpdateParentEmail[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func update_parent_email(options: UpdateParentEmailOptions) -> EOSGRequest:
 			return IEOS.kws_interface_update_parent_email(options)
 #endregion
@@ -2229,42 +2339,48 @@ class Leaderboards:
 			return _ObjectString.describe(self, "EOS.Leaderboards.QueryLeaderboardUserScoresOptions")
 
 	class LeaderboardsInterface:
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].
 		## Calls [method get_leaderboard_definition_count], then [method copy_leaderboard_definition_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].
 		static func copy_all_leaderboard_definitions(options: CopyAllLeaderboardDefinitionsOptions = CopyAllLeaderboardDefinitionsOptions.new()) -> Array[Dictionary]:
 			return IEOS.leaderboards_interface_copy_all_leaderboard_definitions(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index]EOS_Leaderboards_CopyLeaderboardRecordByIndex[/url].
 		## Calls [method get_leaderboard_record_count], then [method copy_leaderboard_record_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index]EOS_Leaderboards_CopyLeaderboardRecordByIndex[/url].
 		static func copy_all_leaderboard_records(options: CopyAllLeaderboardRecordsOptions = CopyAllLeaderboardRecordsOptions.new()) -> Array[Dictionary]:
 			return IEOS.leaderboards_interface_copy_all_leaderboard_records(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-index]EOS_Leaderboards_CopyLeaderboardUserScoreByIndex[/url].
 		## Calls [method get_leaderboard_user_score_count], then [method copy_leaderboard_user_score_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-index]EOS_Leaderboards_CopyLeaderboardUserScoreByIndex[/url].
 		static func copy_all_leaderboard_user_scores(options: CopyAllLeaderboardUserScoresOptions) -> Array[Dictionary]:
 			return IEOS.leaderboards_interface_copy_all_leaderboard_user_scores(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]leaderboard_definition[/code]: Dictionary (EOS_Leaderboards_Definition).
 		static func copy_leaderboard_definition_by_index(options: CopyLeaderboardDefinitionByIndexOptions) -> Dictionary:
 			return IEOS.leaderboards_interface_copy_leaderboard_definition_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-leaderboard-id]EOS_Leaderboards_CopyLeaderboardDefinitionByLeaderboardId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]leaderboard_definition[/code]: Dictionary (EOS_Leaderboards_Definition).
 		static func copy_leaderboard_definition_by_leaderboard_id(options: CopyLeaderboardDefinitionByLeaderboardIdOptions) -> Dictionary:
 			return IEOS.leaderboards_interface_copy_leaderboard_definition_by_leaderboard_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-index]EOS_Leaderboards_CopyLeaderboardRecordByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]leaderboard_record[/code]: Dictionary (EOS_Leaderboards_LeaderboardRecord).
 		static func copy_leaderboard_record_by_index(options: CopyLeaderboardRecordByIndexOptions) -> Dictionary:
 			return IEOS.leaderboards_interface_copy_leaderboard_record_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-record-by-user-id]EOS_Leaderboards_CopyLeaderboardRecordByUserId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]leaderboard_record[/code]: Dictionary (EOS_Leaderboards_LeaderboardRecord).
 		static func copy_leaderboard_record_by_user_id(options: CopyLeaderboardRecordByUserIdOptions) -> Dictionary:
 			return IEOS.leaderboards_interface_copy_leaderboard_record_by_user_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-index]EOS_Leaderboards_CopyLeaderboardUserScoreByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]leaderboard_user_score[/code]: Dictionary (EOS_Leaderboards_LeaderboardUserScore).
 		static func copy_leaderboard_user_score_by_index(options: CopyLeaderboardUserScoreByIndexOptions) -> Dictionary:
 			return IEOS.leaderboards_interface_copy_leaderboard_user_score_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-user-score-by-user-id]EOS_Leaderboards_CopyLeaderboardUserScoreByUserId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]leaderboard_user_score[/code]: Dictionary (EOS_Leaderboards_LeaderboardUserScore).
 		static func copy_leaderboard_user_score_by_user_id(options: CopyLeaderboardUserScoreByUserIdOptions) -> Dictionary:
 			return IEOS.leaderboards_interface_copy_leaderboard_user_score_by_user_id(options)
 
@@ -2281,14 +2397,17 @@ class Leaderboards:
 			return IEOS.leaderboards_interface_get_leaderboard_user_score_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-definitions]EOS_Leaderboards_QueryLeaderboardDefinitions[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func query_leaderboard_definitions(options: QueryLeaderboardDefinitionsOptions) -> EOSGRequest:
 			return IEOS.leaderboards_interface_query_leaderboard_definitions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-ranks]EOS_Leaderboards_QueryLeaderboardRanks[/url].
+		## Completes with [code]result_code[/code]: Result, [code]leaderboard_id[/code]: String.
 		static func query_leaderboard_ranks(options: QueryLeaderboardRanksOptions) -> EOSGRequest:
 			return IEOS.leaderboards_interface_query_leaderboard_ranks(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-query-leaderboard-user-scores]EOS_Leaderboards_QueryLeaderboardUserScores[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func query_leaderboard_user_scores(options: QueryLeaderboardUserScoresOptions) -> EOSGRequest:
 			return IEOS.leaderboards_interface_query_leaderboard_user_scores(options)
 #endregion
@@ -2412,7 +2531,7 @@ class Lobby:
 		var bucket_id: String
 		var disable_host_migration: bool
 		var enable_rtc_room: bool
-		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or empty when not available
+		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or leave it empty to send none
 		var local_rtc_options: Dictionary
 		var lobby_id: String
 		var enable_join_by_id: bool
@@ -2501,7 +2620,7 @@ class Lobby:
 		var local_user_id: String = EOS.get_local_product_user_id()
 		var lobby_details: EOSGLobbyDetails
 		var presence_enabled: bool
-		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or empty when not available
+		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or leave it empty to send none
 		var local_rtc_options: Dictionary
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
@@ -2514,7 +2633,7 @@ class Lobby:
 		var local_user_id: String = EOS.get_local_product_user_id()
 		var lobby_id: String
 		var presence_enabled: bool
-		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or empty when not available
+		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or leave it empty to send none
 		var local_rtc_options: Dictionary
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
@@ -2526,7 +2645,7 @@ class Lobby:
 	class JoinRTCRoomOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
 		var lobby_id: String
-		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or empty when not available
+		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or leave it empty to send none
 		var local_rtc_options: Dictionary
 
 		func _to_string() -> String:
@@ -2613,11 +2732,13 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.UpdateLobbyModificationOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options]EOS_LobbyDetails_CopyAttributeByIndexOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.copy_all_attributes].
 	class LobbyDetailsCopyAllAttributesOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyAllAttributesOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options]EOS_LobbyDetails_CopyMemberAttributeByIndexOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.copy_all_member_attributes].
 	class LobbyDetailsCopyAllMemberAttributesOptions extends RefCounted:
 		var target_user_id: String
 
@@ -2625,6 +2746,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyAllMemberAttributesOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options]EOS_LobbyDetails_CopyAttributeByIndexOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.copy_attribute_by_index], which returns a Dictionary with [code]result_code[/code]: Result, [code]attribute[/code]: Dictionary (EOS_Lobby_Attribute).
 	class LobbyDetailsCopyAttributeByIndexOptions extends RefCounted:
 		var attr_index: int
 
@@ -2632,6 +2754,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-key-options]EOS_LobbyDetails_CopyAttributeByKeyOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.copy_attribute_by_key], which returns a Dictionary with [code]result_code[/code]: Result, [code]attribute[/code]: Dictionary (EOS_Lobby_Attribute).
 	class LobbyDetailsCopyAttributeByKeyOptions extends RefCounted:
 		var attr_key: String
 
@@ -2639,11 +2762,13 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-info-options]EOS_LobbyDetails_CopyInfoOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.copy_info], which returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_details_info[/code]: Dictionary (EOS_LobbyDetails_Info).
 	class LobbyDetailsCopyInfoOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options]EOS_LobbyDetails_CopyMemberAttributeByIndexOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.copy_member_attribute_by_index], which returns a Dictionary with [code]result_code[/code]: Result, [code]attribute[/code]: Dictionary (EOS_Lobby_Attribute).
 	class LobbyDetailsCopyMemberAttributeByIndexOptions extends RefCounted:
 		var target_user_id: String
 		var attr_index: int
@@ -2652,6 +2777,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-key-options]EOS_LobbyDetails_CopyMemberAttributeByKeyOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.copy_member_attribute_by_key], which returns a Dictionary with [code]result_code[/code]: Result, [code]attribute[/code]: Dictionary (EOS_Lobby_Attribute).
 	class LobbyDetailsCopyMemberAttributeByKeyOptions extends RefCounted:
 		var target_user_id: String
 		var attr_key: String
@@ -2660,6 +2786,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyMemberAttributeByKeyOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-info-options]EOS_LobbyDetails_CopyMemberInfoOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.copy_member_info], which returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_details_member_info[/code]: Dictionary (EOS_LobbyDetails_MemberInfo).
 	class LobbyDetailsCopyMemberInfoOptions extends RefCounted:
 		var target_user_id: String
 
@@ -2667,21 +2794,25 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyMemberInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options]EOS_LobbyDetails_GetMemberByIndexOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.get_all_members].
 	class LobbyDetailsGetAllMembersOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetAllMembersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-attribute-count-options]EOS_LobbyDetails_GetAttributeCountOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.get_attribute_count].
 	class LobbyDetailsGetAttributeCountOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetAttributeCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-lobby-owner-options]EOS_LobbyDetails_GetLobbyOwnerOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.get_lobby_owner].
 	class LobbyDetailsGetLobbyOwnerOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetLobbyOwnerOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-attribute-count-options]EOS_LobbyDetails_GetMemberAttributeCountOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.get_member_attribute_count].
 	class LobbyDetailsGetMemberAttributeCountOptions extends RefCounted:
 		var target_user_id: String
 
@@ -2689,6 +2820,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetMemberAttributeCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options]EOS_LobbyDetails_GetMemberByIndexOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.get_member_by_index].
 	class LobbyDetailsGetMemberByIndexOptions extends RefCounted:
 		var member_index: int
 
@@ -2696,11 +2828,13 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetMemberByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-count-options]EOS_LobbyDetails_GetMemberCountOptions[/url].
+	## Pass it to [method EOSGLobbyDetails.get_member_count].
 	class LobbyDetailsGetMemberCountOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetMemberCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-attribute-options]EOS_LobbyModification_AddAttributeOptions[/url].
+	## Pass it to [method EOSGLobbyModification.add_attribute].
 	class LobbyModificationAddAttributeOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
@@ -2712,6 +2846,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationAddAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-member-attribute-options]EOS_LobbyModification_AddMemberAttributeOptions[/url].
+	## Pass it to [method EOSGLobbyModification.add_member_attribute].
 	class LobbyModificationAddMemberAttributeOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
@@ -2723,6 +2858,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationAddMemberAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-attribute-options]EOS_LobbyModification_RemoveAttributeOptions[/url].
+	## Pass it to [method EOSGLobbyModification.remove_attribute].
 	class LobbyModificationRemoveAttributeOptions extends RefCounted:
 		var key: String
 
@@ -2730,6 +2866,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationRemoveAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-member-attribute-options]EOS_LobbyModification_RemoveMemberAttributeOptions[/url].
+	## Pass it to [method EOSGLobbyModification.remove_member_attribute].
 	class LobbyModificationRemoveMemberAttributeOptions extends RefCounted:
 		var key: String
 
@@ -2737,6 +2874,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationRemoveMemberAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-allowed-platform-ids-options]EOS_LobbyModification_SetAllowedPlatformIdsOptions[/url].
+	## Pass it to [method EOSGLobbyModification.set_allowed_platform_ids].
 	class LobbyModificationSetAllowedPlatformIdsOptions extends RefCounted:
 		## Array of int
 		var allowed_platform_ids: Array
@@ -2745,6 +2883,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-bucket-id-options]EOS_LobbyModification_SetBucketIdOptions[/url].
+	## Pass it to [method EOSGLobbyModification.set_bucket_id].
 	class LobbyModificationSetBucketIdOptions extends RefCounted:
 		var bucket_id: String
 
@@ -2752,6 +2891,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetBucketIdOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-invites-allowed-options]EOS_LobbyModification_SetInvitesAllowedOptions[/url].
+	## Pass it to [method EOSGLobbyModification.set_invites_allowed].
 	class LobbyModificationSetInvitesAllowedOptions extends RefCounted:
 		var invites_allowed: bool
 
@@ -2759,6 +2899,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetInvitesAllowedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-max-members-options]EOS_LobbyModification_SetMaxMembersOptions[/url].
+	## Pass it to [method EOSGLobbyModification.set_max_members].
 	class LobbyModificationSetMaxMembersOptions extends RefCounted:
 		var max_members: int
 
@@ -2766,6 +2907,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetMaxMembersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-permission-level-options]EOS_LobbyModification_SetPermissionLevelOptions[/url].
+	## Pass it to [method EOSGLobbyModification.set_permission_level].
 	class LobbyModificationSetPermissionLevelOptions extends RefCounted:
 		var permission_level: LobbyPermissionLevel
 
@@ -2773,11 +2915,13 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetPermissionLevelOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options]EOS_LobbySearch_CopySearchResultByIndexOptions[/url].
+	## Pass it to [method EOSGLobbySearch.copy_all_search_results].
 	class LobbySearchCopyAllSearchResultsOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchCopyAllSearchResultsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options]EOS_LobbySearch_CopySearchResultByIndexOptions[/url].
+	## Pass it to [method EOSGLobbySearch.copy_search_result_by_index], which returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_details[/code]: EOSGLobbyDetails.
 	class LobbySearchCopySearchResultByIndexOptions extends RefCounted:
 		var lobby_index: int
 
@@ -2785,6 +2929,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchCopySearchResultByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-find-options]EOS_LobbySearch_FindOptions[/url].
+	## Pass it to [method EOSGLobbySearch.find], which completes with [code]result_code[/code]: Result.
 	class LobbySearchFindOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
 
@@ -2792,11 +2937,13 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchFindOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-get-search-result-count-options]EOS_LobbySearch_GetSearchResultCountOptions[/url].
+	## Pass it to [method EOSGLobbySearch.get_search_result_count].
 	class LobbySearchGetSearchResultCountOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchGetSearchResultCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-remove-parameter-options]EOS_LobbySearch_RemoveParameterOptions[/url].
+	## Pass it to [method EOSGLobbySearch.remove_parameter].
 	class LobbySearchRemoveParameterOptions extends RefCounted:
 		var key: String
 		var comparison_op: ComparisonOp
@@ -2805,6 +2952,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchRemoveParameterOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-lobby-id-options]EOS_LobbySearch_SetLobbyIdOptions[/url].
+	## Pass it to [method EOSGLobbySearch.set_lobby_id].
 	class LobbySearchSetLobbyIdOptions extends RefCounted:
 		var lobby_id: String
 
@@ -2812,6 +2960,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchSetLobbyIdOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-max-results-options]EOS_LobbySearch_SetMaxResultsOptions[/url].
+	## Pass it to [method EOSGLobbySearch.set_max_results].
 	class LobbySearchSetMaxResultsOptions extends RefCounted:
 		var max_results: int
 
@@ -2819,6 +2968,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchSetMaxResultsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-parameter-options]EOS_LobbySearch_SetParameterOptions[/url].
+	## Pass it to [method EOSGLobbySearch.set_parameter].
 	class LobbySearchSetParameterOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
@@ -2830,6 +2980,7 @@ class Lobby:
 			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchSetParameterOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-target-user-id-options]EOS_LobbySearch_SetTargetUserIdOptions[/url].
+	## Pass it to [method EOSGLobbySearch.set_target_user_id].
 	class LobbySearchSetTargetUserIdOptions extends RefCounted:
 		var target_user_id: String
 
@@ -2840,94 +2991,111 @@ class Lobby:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted]EOS_Lobby_AddNotifyJoinLobbyAccepted[/url].
 		## Emits [signal IEOS.lobby_interface_join_lobby_accepted] on each event until the returned id is passed to [method remove_notify_join_lobby_accepted].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_join_lobby_accepted"[/code], to [method remove_notify_join_lobby_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]ui_event_id[/code]: int.
 		static func add_notify_join_lobby_accepted(options: AddNotifyJoinLobbyAcceptedOptions = AddNotifyJoinLobbyAcceptedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_join_lobby_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-leave-lobby-requested]EOS_Lobby_AddNotifyLeaveLobbyRequested[/url].
 		## Emits [signal IEOS.lobby_interface_leave_lobby_requested] on each event until the returned id is passed to [method remove_notify_leave_lobby_requested].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_leave_lobby_requested"[/code], to [method remove_notify_leave_lobby_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]lobby_id[/code]: String.
 		static func add_notify_leave_lobby_requested(options: AddNotifyLeaveLobbyRequestedOptions = AddNotifyLeaveLobbyRequestedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_leave_lobby_requested(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-accepted]EOS_Lobby_AddNotifyLobbyInviteAccepted[/url].
 		## Emits [signal IEOS.lobby_interface_lobby_invite_accepted] on each event until the returned id is passed to [method remove_notify_lobby_invite_accepted].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_invite_accepted"[/code], to [method remove_notify_lobby_invite_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]invite_id[/code]: String, [code]target_user_id[/code]: String, [code]lobby_id[/code]: String.
 		static func add_notify_lobby_invite_accepted(options: AddNotifyLobbyInviteAcceptedOptions = AddNotifyLobbyInviteAcceptedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_invite_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-received]EOS_Lobby_AddNotifyLobbyInviteReceived[/url].
-		## An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call query_invites after sign-in.
+		## An invite sent within about 0.25 s of this user's sign-in is stored but not notified, so call [method EOS.Lobby.LobbyInterface.query_invites] after sign-in.
 		## Emits [signal IEOS.lobby_interface_lobby_invite_received] on each event until the returned id is passed to [method remove_notify_lobby_invite_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_invite_received"[/code], to [method remove_notify_lobby_invite_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]invite_id[/code]: String, [code]target_user_id[/code]: String.
 		static func add_notify_lobby_invite_received(options: AddNotifyLobbyInviteReceivedOptions = AddNotifyLobbyInviteReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_invite_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-invite-rejected]EOS_Lobby_AddNotifyLobbyInviteRejected[/url].
 		## Emits [signal IEOS.lobby_interface_lobby_invite_rejected] on each event until the returned id is passed to [method remove_notify_lobby_invite_rejected].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_invite_rejected"[/code], to [method remove_notify_lobby_invite_rejected]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]invite_id[/code]: String, [code]target_user_id[/code]: String, [code]lobby_id[/code]: String.
 		static func add_notify_lobby_invite_rejected(options: AddNotifyLobbyInviteRejectedOptions = AddNotifyLobbyInviteRejectedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_invite_rejected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-status-received]EOS_Lobby_AddNotifyLobbyMemberStatusReceived[/url].
 		## Emits [signal IEOS.lobby_interface_lobby_member_status_received] on each event until the returned id is passed to [method remove_notify_lobby_member_status_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_member_status_received"[/code], to [method remove_notify_lobby_member_status_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]lobby_id[/code]: String, [code]target_user_id[/code]: String, [code]current_status[/code]: int.
 		static func add_notify_lobby_member_status_received(options: AddNotifyLobbyMemberStatusReceivedOptions = AddNotifyLobbyMemberStatusReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_member_status_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-member-update-received]EOS_Lobby_AddNotifyLobbyMemberUpdateReceived[/url].
 		## Emits [signal IEOS.lobby_interface_lobby_member_update_received] on each event until the returned id is passed to [method remove_notify_lobby_member_update_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_member_update_received"[/code], to [method remove_notify_lobby_member_update_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]lobby_id[/code]: String, [code]target_user_id[/code]: String.
 		static func add_notify_lobby_member_update_received(options: AddNotifyLobbyMemberUpdateReceivedOptions = AddNotifyLobbyMemberUpdateReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_member_update_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-lobby-update-received]EOS_Lobby_AddNotifyLobbyUpdateReceived[/url].
 		## Emits [signal IEOS.lobby_interface_lobby_update_received] on each event until the returned id is passed to [method remove_notify_lobby_update_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_lobby_update_received"[/code], to [method remove_notify_lobby_update_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]lobby_id[/code]: String.
 		static func add_notify_lobby_update_received(options: AddNotifyLobbyUpdateReceivedOptions = AddNotifyLobbyUpdateReceivedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_lobby_update_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-rtc-room-connection-changed]EOS_Lobby_AddNotifyRTCRoomConnectionChanged[/url].
 		## Emits [signal IEOS.lobby_interface_rtc_room_connection_changed] on each event until the returned id is passed to [method remove_notify_rtc_room_connection_changed].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_rtc_room_connection_changed"[/code], to [method remove_notify_rtc_room_connection_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]lobby_id[/code]: String, [code]is_connected[/code]: bool, [code]disconnect_reason[/code]: Result.
 		static func add_notify_rtc_room_connection_changed(options: AddNotifyRTCRoomConnectionChangedOptions = AddNotifyRTCRoomConnectionChangedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_rtc_room_connection_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-send-lobby-native-invite-requested]EOS_Lobby_AddNotifySendLobbyNativeInviteRequested[/url].
 		## Emits [signal IEOS.lobby_interface_send_lobby_native_invite_requested] on each event until the returned id is passed to [method remove_notify_send_lobby_native_invite_requested].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"lobby_interface_send_lobby_native_invite_requested"[/code], to [method remove_notify_send_lobby_native_invite_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]ui_event_id[/code]: int, [code]target_native_account_type[/code]: String, [code]target_user_native_account_id[/code]: String, [code]lobby_id[/code]: String.
 		static func add_notify_send_lobby_native_invite_requested(options: AddNotifySendLobbyNativeInviteRequestedOptions = AddNotifySendLobbyNativeInviteRequestedOptions.new()) -> int:
 			return IEOS.lobby_interface_add_notify_send_lobby_native_invite_requested(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle]EOS_Lobby_CopyLobbyDetailsHandle[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_details[/code]: EOSGLobbyDetails.
 		static func copy_lobby_details_handle(options: CopyLobbyDetailsHandleOptions) -> Dictionary:
 			return IEOS.lobby_interface_copy_lobby_details_handle(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-invite-id]EOS_Lobby_CopyLobbyDetailsHandleByInviteId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_details[/code]: EOSGLobbyDetails.
 		static func copy_lobby_details_handle_by_invite_id(options: CopyLobbyDetailsHandleByInviteIdOptions) -> Dictionary:
 			return IEOS.lobby_interface_copy_lobby_details_handle_by_invite_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-copy-lobby-details-handle-by-ui-event-id]EOS_Lobby_CopyLobbyDetailsHandleByUiEventId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_details[/code]: EOSGLobbyDetails.
 		static func copy_lobby_details_handle_by_ui_event_id(options: CopyLobbyDetailsHandleByUiEventIdOptions) -> Dictionary:
 			return IEOS.lobby_interface_copy_lobby_details_handle_by_ui_event_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby]EOS_Lobby_CreateLobby[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func create_lobby(options: CreateLobbyOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_create_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-create-lobby-search]EOS_Lobby_CreateLobbySearch[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_search[/code]: EOSGLobbySearch.
 		static func create_lobby_search(options: CreateLobbySearchOptions) -> Dictionary:
 			return IEOS.lobby_interface_create_lobby_search(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-destroy-lobby]EOS_Lobby_DestroyLobby[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func destroy_lobby(options: DestroyLobbyOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_destroy_lobby(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-id-by-index]EOS_Lobby_GetInviteIdByIndex[/url].
 		## Calls [method get_invite_count], then [method get_invite_id_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-id-by-index]EOS_Lobby_GetInviteIdByIndex[/url].
 		static func get_all_invite_ids(options: GetAllInviteIdsOptions) -> PackedStringArray:
 			return IEOS.lobby_interface_get_all_invite_ids(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-connect-string]EOS_Lobby_GetConnectString[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]connect_string[/code]: String.
 		static func get_connect_string(options: GetConnectStringOptions) -> Dictionary:
 			return IEOS.lobby_interface_get_connect_string(options)
 
@@ -2936,59 +3104,73 @@ class Lobby:
 			return IEOS.lobby_interface_get_invite_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-invite-id-by-index]EOS_Lobby_GetInviteIdByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]invite_id[/code]: String.
 		static func get_invite_id_by_index(options: GetInviteIdByIndexOptions) -> Dictionary:
 			return IEOS.lobby_interface_get_invite_id_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-get-rtc-room-name]EOS_Lobby_GetRTCRoomName[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]rtc_room_name[/code]: String.
 		static func get_rtc_room_name(options: GetRTCRoomNameOptions) -> Dictionary:
 			return IEOS.lobby_interface_get_rtc_room_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-hard-mute-member]EOS_Lobby_HardMuteMember[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String, [code]target_user_id[/code]: String.
 		static func hard_mute_member(options: HardMuteMemberOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_hard_mute_member(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-is-rtc-room-connected]EOS_Lobby_IsRTCRoomConnected[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]is_connected[/code]: bool.
 		static func is_rtc_room_connected(options: IsRTCRoomConnectedOptions) -> Dictionary:
 			return IEOS.lobby_interface_is_rtc_room_connected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby]EOS_Lobby_JoinLobby[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func join_lobby(options: JoinLobbyOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_join_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-lobby-by-id]EOS_Lobby_JoinLobbyById[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func join_lobby_by_id(options: JoinLobbyByIdOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_join_lobby_by_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-join-rtc-room]EOS_Lobby_JoinRTCRoom[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func join_rtc_room(options: JoinRTCRoomOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_join_rtc_room(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-kick-member]EOS_Lobby_KickMember[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func kick_member(options: KickMemberOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_kick_member(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-lobby]EOS_Lobby_LeaveLobby[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func leave_lobby(options: LeaveLobbyOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_leave_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-leave-rtc-room]EOS_Lobby_LeaveRTCRoom[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func leave_rtc_room(options: LeaveRTCRoomOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_leave_rtc_room(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-parse-connect-string]EOS_Lobby_ParseConnectString[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func parse_connect_string(options: ParseConnectStringOptions) -> Dictionary:
 			return IEOS.lobby_interface_parse_connect_string(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-promote-member]EOS_Lobby_PromoteMember[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func promote_member(options: PromoteMemberOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_promote_member(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-query-invites]EOS_Lobby_QueryInvites[/url].
-		## Call after sign-in: invites sent before it or within about 0.25 s of it are stored without emitting lobby_interface_lobby_invite_received.
+		## Call after sign-in: invites sent before it or within about 0.25 s of it are stored without emitting [signal IEOS.lobby_interface_lobby_invite_received].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_invites(options: QueryInvitesOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_query_invites(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-reject-invite]EOS_Lobby_RejectInvite[/url].
+		## Completes with [code]result_code[/code]: Result, [code]invite_id[/code]: String.
 		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_reject_invite(options)
 
@@ -3033,14 +3215,17 @@ class Lobby:
 			IEOS.lobby_interface_remove_notify_send_lobby_native_invite_requested(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-send-invite]EOS_Lobby_SendInvite[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_send_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby]EOS_Lobby_UpdateLobby[/url].
+		## Completes with [code]result_code[/code]: Result, [code]lobby_id[/code]: String.
 		static func update_lobby(options: UpdateLobbyOptions) -> EOSGRequest:
 			return IEOS.lobby_interface_update_lobby(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-update-lobby-modification]EOS_Lobby_UpdateLobbyModification[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]lobby_modification[/code]: EOSGLobbyModification.
 		static func update_lobby_modification(options: UpdateLobbyModificationOptions) -> Dictionary:
 			return IEOS.lobby_interface_update_lobby_modification(options)
 #endregion
@@ -3149,22 +3334,27 @@ class Mods:
 
 	class ModsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-copy-mod-info]EOS_Mods_CopyModInfo[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]enumerated_mods[/code]: Dictionary (EOS_Mods_ModInfo).
 		static func copy_mod_info(options: CopyModInfoOptions) -> Dictionary:
 			return IEOS.mods_interface_copy_mod_info(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-enumerate-mods]EOS_Mods_EnumerateMods[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]type[/code]: int.
 		static func enumerate_mods(options: EnumerateModsOptions) -> EOSGRequest:
 			return IEOS.mods_interface_enumerate_mods(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-install-mod]EOS_Mods_InstallMod[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]mod[/code]: Dictionary.
 		static func install_mod(options: InstallModOptions) -> EOSGRequest:
 			return IEOS.mods_interface_install_mod(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-uninstall-mod]EOS_Mods_UninstallMod[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]mod[/code]: Dictionary.
 		static func uninstall_mod(options: UninstallModOptions) -> EOSGRequest:
 			return IEOS.mods_interface_uninstall_mod(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-update-mod]EOS_Mods_UpdateMod[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]mod[/code]: Dictionary.
 		static func update_mod(options: UpdateModOptions) -> EOSGRequest:
 			return IEOS.mods_interface_update_mod(options)
 #endregion
@@ -3281,26 +3471,32 @@ class P2P:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full]EOS_P2P_AddNotifyIncomingPacketQueueFull[/url].
 		## Emits [signal IEOS.p2p_interface_incoming_packet_queue_full] on each event until the returned id is passed to [method remove_notify_incoming_packet_queue_full].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"p2p_interface_incoming_packet_queue_full"[/code], to [method remove_notify_incoming_packet_queue_full]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]packet_queue_max_size_bytes[/code]: int, [code]packet_queue_current_size_bytes[/code]: int, [code]overflow_packet_local_user_id[/code]: String, [code]overflow_packet_channel[/code]: int, [code]overflow_packet_size_bytes[/code]: int.
 		static func add_notify_incoming_packet_queue_full(options: AddNotifyIncomingPacketQueueFullOptions = AddNotifyIncomingPacketQueueFullOptions.new()) -> int:
 			return IEOS.p2p_interface_add_notify_incoming_packet_queue_full(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-nat-type]EOS_P2P_GetNATType[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]nat_type[/code]: NATType.
 		static func get_nat_type(options: GetNATTypeOptions = GetNATTypeOptions.new()) -> Dictionary:
 			return IEOS.p2p_interface_get_nat_type(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-packet-queue-info]EOS_P2P_GetPacketQueueInfo[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]packet_queue_info[/code]: Dictionary (EOS_P2P_PacketQueueInfo).
 		static func get_packet_queue_info(options: GetPacketQueueInfoOptions = GetPacketQueueInfoOptions.new()) -> Dictionary:
 			return IEOS.p2p_interface_get_packet_queue_info(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-port-range]EOS_P2P_GetPortRange[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]port[/code]: int, [code]num_additional_ports_to_try[/code]: int.
 		static func get_port_range(options: GetPortRangeOptions = GetPortRangeOptions.new()) -> Dictionary:
 			return IEOS.p2p_interface_get_port_range(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-get-relay-control]EOS_P2P_GetRelayControl[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]relay_control[/code]: RelayControl.
 		static func get_relay_control(options: GetRelayControlOptions = GetRelayControlOptions.new()) -> Dictionary:
 			return IEOS.p2p_interface_get_relay_control(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-query-nat-type]EOS_P2P_QueryNATType[/url].
+		## Completes with [code]result_code[/code]: Result, [code]nat_type[/code]: int.
 		static func query_nat_type(options: QueryNATTypeOptions = QueryNATTypeOptions.new()) -> EOSGRequest:
 			return IEOS.p2p_interface_query_nat_type(options)
 
@@ -3405,6 +3601,7 @@ class Presence:
 			return _ObjectString.describe(self, "EOS.Presence.SetPresenceOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-delete-data-options]EOS_PresenceModification_DeleteDataOptions[/url].
+	## Pass it to [method EOSGPresenceModification.delete_data].
 	class PresenceModificationDeleteDataOptions extends RefCounted:
 		## Array of String
 		var records: Array
@@ -3413,6 +3610,7 @@ class Presence:
 			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationDeleteDataOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-data-options]EOS_PresenceModification_SetDataOptions[/url].
+	## Pass it to [method EOSGPresenceModification.set_data].
 	class PresenceModificationSetDataOptions extends RefCounted:
 		## Dictionary of String keys to String values
 		var records: Dictionary
@@ -3421,6 +3619,7 @@ class Presence:
 			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetDataOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-join-info-options]EOS_PresenceModification_SetJoinInfoOptions[/url].
+	## Pass it to [method EOSGPresenceModification.set_join_info].
 	class PresenceModificationSetJoinInfoOptions extends RefCounted:
 		var join_info: String
 
@@ -3428,6 +3627,7 @@ class Presence:
 			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetJoinInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-raw-rich-text-options]EOS_PresenceModification_SetRawRichTextOptions[/url].
+	## Pass it to [method EOSGPresenceModification.set_raw_rich_text].
 	class PresenceModificationSetRawRichTextOptions extends RefCounted:
 		var rich_text: String
 
@@ -3435,6 +3635,7 @@ class Presence:
 			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetRawRichTextOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-status-options]EOS_PresenceModification_SetStatusOptions[/url].
+	## Pass it to [method EOSGPresenceModification.set_status].
 	class PresenceModificationSetStatusOptions extends RefCounted:
 		var status: Status
 
@@ -3442,6 +3643,7 @@ class Presence:
 			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetStatusOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-data-options]EOS_PresenceModification_SetTemplateDataOptions[/url].
+	## Pass it to [method EOSGPresenceModification.set_template_data].
 	class PresenceModificationSetTemplateDataOptions extends RefCounted:
 		var key: String
 		## int or String, matching value_type
@@ -3452,6 +3654,7 @@ class Presence:
 			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetTemplateDataOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-id-options]EOS_PresenceModification_SetTemplateIdOptions[/url].
+	## Pass it to [method EOSGPresenceModification.set_template_id].
 	class PresenceModificationSetTemplateIdOptions extends RefCounted:
 		var template_id: String
 
@@ -3462,24 +3665,29 @@ class Presence:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted]EOS_Presence_AddNotifyJoinGameAccepted[/url].
 		## Emits [signal IEOS.presence_interface_join_game_accepted] on each event until the returned id is passed to [method remove_notify_join_game_accepted].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"presence_interface_join_game_accepted"[/code], to [method remove_notify_join_game_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]join_info[/code]: String, [code]target_user_id[/code]: String, [code]ui_event_id[/code]: int.
 		static func add_notify_join_game_accepted(options: AddNotifyJoinGameAcceptedOptions = AddNotifyJoinGameAcceptedOptions.new()) -> int:
 			return IEOS.presence_interface_add_notify_join_game_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-on-presence-changed]EOS_Presence_AddNotifyOnPresenceChanged[/url].
 		## Emits [signal IEOS.presence_interface_on_presence_changed] on each event until the returned id is passed to [method remove_notify_on_presence_changed].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"presence_interface_on_presence_changed"[/code], to [method remove_notify_on_presence_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]presence_user_id[/code]: String.
 		static func add_notify_on_presence_changed(options: AddNotifyOnPresenceChangedOptions = AddNotifyOnPresenceChangedOptions.new()) -> int:
 			return IEOS.presence_interface_add_notify_on_presence_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-copy-presence]EOS_Presence_CopyPresence[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]presence[/code]: Dictionary (EOS_Presence_Info).
 		static func copy_presence(options: CopyPresenceOptions) -> Dictionary:
 			return IEOS.presence_interface_copy_presence(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-create-presence-modification]EOS_Presence_CreatePresenceModification[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]presence_modification[/code]: EOSGPresenceModification.
 		static func create_presence_modification(options: CreatePresenceModificationOptions) -> Dictionary:
 			return IEOS.presence_interface_create_presence_modification(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-get-join-info]EOS_Presence_GetJoinInfo[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]join_info[/code]: String.
 		static func get_join_info(options: GetJoinInfoOptions) -> Dictionary:
 			return IEOS.presence_interface_get_join_info(options)
 
@@ -3492,6 +3700,7 @@ class Presence:
 			return IEOS.presence_interface_has_presence(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-query-presence]EOS_Presence_QueryPresence[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func query_presence(options: QueryPresenceOptions) -> EOSGRequest:
 			return IEOS.presence_interface_query_presence(options)
 
@@ -3504,6 +3713,7 @@ class Presence:
 			IEOS.presence_interface_remove_notify_on_presence_changed(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-set-presence]EOS_Presence_SetPresence[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]rich_presence_result_code[/code]: Result.
 		static func set_presence(options: SetPresenceOptions) -> EOSGRequest:
 			return IEOS.presence_interface_set_presence(options)
 #endregion
@@ -3537,6 +3747,7 @@ class Reports:
 
 	class ReportsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-reports-send-player-behavior-report]EOS_Reports_SendPlayerBehaviorReport[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func send_player_behavior_report(options: SendPlayerBehaviorReportOptions) -> EOSGRequest:
 			return IEOS.reports_interface_send_player_behavior_report(options)
 #endregion
@@ -3588,10 +3799,12 @@ class ProgressionSnapshot:
 			return IEOS.progression_snapshot_interface_add_progression(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-begin-snapshot]EOS_ProgressionSnapshot_BeginSnapshot[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]snapshot_id[/code]: int.
 		static func begin_snapshot(options: BeginSnapshotOptions) -> Dictionary:
 			return IEOS.progression_snapshot_interface_begin_snapshot(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-delete-snapshot]EOS_ProgressionSnapshot_DeleteSnapshot[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func delete_snapshot(options: DeleteSnapshotOptions) -> EOSGRequest:
 			return IEOS.progression_snapshot_interface_delete_snapshot(options)
 
@@ -3600,6 +3813,7 @@ class ProgressionSnapshot:
 			return IEOS.progression_snapshot_interface_end_snapshot(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-submit-snapshot]EOS_ProgressionSnapshot_SubmitSnapshot[/url].
+		## Completes with [code]result_code[/code]: Result, [code]snapshot_id[/code]: int.
 		static func submit_snapshot(options: SubmitSnapshotOptions) -> EOSGRequest:
 			return IEOS.progression_snapshot_interface_submit_snapshot(options)
 #endregion
@@ -3940,6 +4154,7 @@ class UI:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated]EOS_UI_AddNotifyDisplaySettingsUpdated[/url].
 		## Emits [signal IEOS.ui_interface_display_settings_updated] on each event until the returned id is passed to [method remove_notify_display_settings_updated].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"ui_interface_display_settings_updated"[/code], to [method remove_notify_display_settings_updated]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]is_visible[/code]: bool, [code]is_exclusive_input[/code]: bool.
 		static func add_notify_display_settings_updated(options: AddNotifyDisplaySettingsUpdatedOptions = AddNotifyDisplaySettingsUpdatedOptions.new()) -> int:
 			return IEOS.ui_interface_add_notify_display_settings_updated(options)
 
@@ -3951,6 +4166,7 @@ class UI:
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested]EOS_UI_AddNotifyOnScreenKeyboardRequested[/url].
 		## Emits [signal IEOS.ui_interface_on_screen_keyboard_requested] on each event until the returned id is passed to [method remove_notify_on_screen_keyboard_requested].
+		## Each event's Dictionary has [code]type[/code]: int.
 		static func add_notify_on_screen_keyboard_requested(options: AddNotifyOnScreenKeyboardRequestedOptions = AddNotifyOnScreenKeyboardRequestedOptions.new()) -> int:
 			return IEOS.ui_interface_add_notify_on_screen_keyboard_requested(options)
 
@@ -3979,6 +4195,7 @@ class UI:
 			return IEOS.ui_interface_get_toggle_friends_key(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-hide-friends]EOS_UI_HideFriends[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func hide_friends(options: HideFriendsOptions) -> EOSGRequest:
 			return IEOS.ui_interface_hide_friends(options)
 
@@ -4031,18 +4248,22 @@ class UI:
 			return IEOS.ui_interface_set_toggle_friends_key(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-block-player]EOS_UI_ShowBlockPlayer[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func show_block_player(options: ShowBlockPlayerOptions) -> EOSGRequest:
 			return IEOS.ui_interface_show_block_player(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-friends]EOS_UI_ShowFriends[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func show_friends(options: ShowFriendsOptions) -> EOSGRequest:
 			return IEOS.ui_interface_show_friends(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-native-profile]EOS_UI_ShowNativeProfile[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func show_native_profile(options: ShowNativeProfileOptions) -> EOSGRequest:
 			return IEOS.ui_interface_show_native_profile(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-report-player]EOS_UI_ShowReportPlayer[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func show_report_player(options: ShowReportPlayerOptions) -> EOSGRequest:
 			return IEOS.ui_interface_show_report_player(options)
 #endregion
@@ -4149,32 +4370,38 @@ class UserInfo:
 			return _ObjectString.describe(self, "EOS.UserInfo.QueryUserInfoByExternalAccountOptions")
 
 	class UserInfoInterface:
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index]EOS_UserInfo_CopyExternalUserInfoByIndex[/url].
 		## Calls [method get_external_user_info_count], then [method copy_external_user_info_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index]EOS_UserInfo_CopyExternalUserInfoByIndex[/url].
 		static func copy_all_external_user_info(options: CopyAllExternalUserInfoOptions) -> Array[Dictionary]:
 			return IEOS.user_info_interface_copy_all_external_user_info(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-best-display-name]EOS_UserInfo_CopyBestDisplayName[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]best_display_name[/code]: Dictionary (EOS_UserInfo_BestDisplayName).
 		static func copy_best_display_name(options: CopyBestDisplayNameOptions) -> Dictionary:
 			return IEOS.user_info_interface_copy_best_display_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-best-display-name-with-platform]EOS_UserInfo_CopyBestDisplayNameWithPlatform[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]best_display_name[/code]: Dictionary (EOS_UserInfo_BestDisplayName).
 		static func copy_best_display_name_with_platform(options: CopyBestDisplayNameWithPlatformOptions) -> Dictionary:
 			return IEOS.user_info_interface_copy_best_display_name_with_platform(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-account-id]EOS_UserInfo_CopyExternalUserInfoByAccountId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]external_user_info[/code]: Dictionary (EOS_UserInfo_ExternalUserInfo).
 		static func copy_external_user_info_by_account_id(options: CopyExternalUserInfoByAccountIdOptions) -> Dictionary:
 			return IEOS.user_info_interface_copy_external_user_info_by_account_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-account-type]EOS_UserInfo_CopyExternalUserInfoByAccountType[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]external_user_info[/code]: Dictionary (EOS_UserInfo_ExternalUserInfo).
 		static func copy_external_user_info_by_account_type(options: CopyExternalUserInfoByAccountTypeOptions) -> Dictionary:
 			return IEOS.user_info_interface_copy_external_user_info_by_account_type(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index]EOS_UserInfo_CopyExternalUserInfoByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]external_user_info[/code]: Dictionary (EOS_UserInfo_ExternalUserInfo).
 		static func copy_external_user_info_by_index(options: CopyExternalUserInfoByIndexOptions) -> Dictionary:
 			return IEOS.user_info_interface_copy_external_user_info_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-user-info]EOS_UserInfo_CopyUserInfo[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]user_info[/code]: Dictionary (EOS_UserInfo).
 		static func copy_user_info(options: CopyUserInfoOptions) -> Dictionary:
 			return IEOS.user_info_interface_copy_user_info(options)
 
@@ -4187,14 +4414,17 @@ class UserInfo:
 			return IEOS.user_info_interface_get_local_platform_type(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info]EOS_UserInfo_QueryUserInfo[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func query_user_info(options: QueryUserInfoOptions) -> EOSGRequest:
 			return IEOS.user_info_interface_query_user_info(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info-by-display-name]EOS_UserInfo_QueryUserInfoByDisplayName[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]display_name[/code]: String.
 		static func query_user_info_by_display_name(options: QueryUserInfoByDisplayNameOptions) -> EOSGRequest:
 			return IEOS.user_info_interface_query_user_info_by_display_name(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-query-user-info-by-external-account]EOS_UserInfo_QueryUserInfoByExternalAccount[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]external_account_id[/code]: String, [code]account_type[/code]: int, [code]target_user_id[/code]: String.
 		static func query_user_info_by_external_account(options: QueryUserInfoByExternalAccountOptions) -> EOSGRequest:
 			return IEOS.user_info_interface_query_user_info_by_external_account(options)
 #endregion
@@ -4326,20 +4556,23 @@ class TitleStorage:
 			return _ObjectString.describe(self, "EOS.TitleStorage.ReadFileOptions")
 
 	class TitleStorageInterface:
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].
 		## Calls [method get_file_metadata_count], then [method copy_file_metadata_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].
 		static func copy_all_file_metadata(options: CopyAllFileMetadataOptions) -> Array[Dictionary]:
 			return IEOS.titlestorage_interface_copy_all_file_metadata(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]metadata[/code]: Dictionary (EOS_TitleStorage_FileMetadata).
 		static func copy_file_metadata_at_index(options: CopyFileMetadataAtIndexOptions) -> Dictionary:
 			return IEOS.titlestorage_interface_copy_file_metadata_at_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-by-filename]EOS_TitleStorage_CopyFileMetadataByFilename[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]metadata[/code]: Dictionary (EOS_TitleStorage_FileMetadata).
 		static func copy_file_metadata_by_filename(options: CopyFileMetadataByFilenameOptions) -> Dictionary:
 			return IEOS.titlestorage_interface_copy_file_metadata_by_filename(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-delete-cache]EOS_TitleStorage_DeleteCache[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func delete_cache(options: DeleteCacheOptions) -> EOSGRequest:
 			return IEOS.titlestorage_interface_delete_cache(options)
 
@@ -4348,15 +4581,20 @@ class TitleStorage:
 			return IEOS.titlestorage_interface_get_file_metadata_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-query-file]EOS_TitleStorage_QueryFile[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_file(options: QueryFileOptions) -> EOSGRequest:
 			return IEOS.titlestorage_interface_query_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-query-file-list]EOS_TitleStorage_QueryFileList[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]file_count[/code]: int.
 		static func query_file_list(options: QueryFileListOptions) -> EOSGRequest:
 			return IEOS.titlestorage_interface_query_file_list(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-read-file]EOS_TitleStorage_ReadFile[/url].
 		## The returned request emits [code]read_file_data[/code] and [code]file_transfer_progress[/code] during the transfer, then [signal EOSGRequest.completed] once with the result.
+		## [code]read_file_data[/code] gives [code]local_user_id[/code]: String, [code]filename[/code]: String, [code]total_file_size_bytes[/code]: int, [code]is_last_chunk[/code]: bool, [code]data_chunk_length_bytes[/code]: int, [code]data_chunk[/code]: PackedByteArray.
+		## [code]file_transfer_progress[/code] gives [code]local_user_id[/code]: String, [code]filename[/code]: String, [code]bytes_transferred[/code]: int, [code]total_file_size_bytes[/code]: int.
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]filename[/code]: String.
 		static func read_file(options: ReadFileOptions) -> EOSGTitleStorageFileTransferRequest:
 			return IEOS.titlestorage_interface_read_file(options)
 #endregion
@@ -4455,50 +4693,64 @@ class PlayerDataStorage:
 			return _ObjectString.describe(self, "EOS.PlayerDataStorage.WriteFileOptions")
 
 	class PlayerDataStorageInterface:
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index]EOS_PlayerDataStorage_CopyFileMetadataAtIndex[/url].
 		## Calls [method get_file_metadata_count], then [method copy_file_metadata_at_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index]EOS_PlayerDataStorage_CopyFileMetadataAtIndex[/url].
 		static func copy_all_file_metadata(options: CopyAllFileMetadataOptions) -> Array[Dictionary]:
 			return IEOS.playerdatastorage_interface_copy_all_file_metadata(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index]EOS_PlayerDataStorage_CopyFileMetadataAtIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]metadata[/code]: Dictionary (EOS_PlayerDataStorage_FileMetadata).
 		static func copy_file_metadata_at_index(options: CopyFileMetadataAtIndexOptions) -> Dictionary:
 			return IEOS.playerdatastorage_interface_copy_file_metadata_at_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-by-filename]EOS_PlayerDataStorage_CopyFileMetadataByFilename[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]metadata[/code]: Dictionary (EOS_PlayerDataStorage_FileMetadata).
 		static func copy_file_metadata_by_filename(options: CopyFileMetadataByFilenameOptions) -> Dictionary:
 			return IEOS.playerdatastorage_interface_copy_file_metadata_by_filename(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-delete-cache]EOS_PlayerDataStorage_DeleteCache[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func delete_cache(options: DeleteCacheOptions) -> EOSGRequest:
 			return IEOS.playerdatastorage_interface_delete_cache(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-delete-file]EOS_PlayerDataStorage_DeleteFile[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func delete_file(options: DeleteFileOptions) -> EOSGRequest:
 			return IEOS.playerdatastorage_interface_delete_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-duplicate-file]EOS_PlayerDataStorage_DuplicateFile[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func duplicate_file(options: DuplicateFileOptions) -> EOSGRequest:
 			return IEOS.playerdatastorage_interface_duplicate_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-get-file-metadata-count]EOS_PlayerDataStorage_GetFileMetadataCount[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]file_metadata_count[/code]: int.
 		static func get_file_metadata_count(options: GetFileMetadataCountOptions) -> Dictionary:
 			return IEOS.playerdatastorage_interface_get_file_metadata_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-query-file]EOS_PlayerDataStorage_QueryFile[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_file(options: QueryFileOptions) -> EOSGRequest:
 			return IEOS.playerdatastorage_interface_query_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-query-file-list]EOS_PlayerDataStorage_QueryFileList[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]file_count[/code]: int.
 		static func query_file_list(options: QueryFileListOptions) -> EOSGRequest:
 			return IEOS.playerdatastorage_interface_query_file_list(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-read-file]EOS_PlayerDataStorage_ReadFile[/url].
 		## The returned request emits [code]read_file_data[/code] and [code]file_transfer_progress[/code] during the transfer, then [signal EOSGRequest.completed] once with the result.
+		## [code]read_file_data[/code] gives [code]local_user_id[/code]: String, [code]filename[/code]: String, [code]total_file_size_bytes[/code]: int, [code]is_last_chunk[/code]: bool, [code]data_chunk_length_bytes[/code]: int, [code]data_chunk[/code]: PackedByteArray.
+		## [code]file_transfer_progress[/code] gives [code]local_user_id[/code]: String, [code]filename[/code]: String, [code]bytes_transferred[/code]: int, [code]total_file_size_bytes[/code]: int.
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]filename[/code]: String.
 		static func read_file(options: ReadFileOptions) -> EOSGPlayerDataStorageFileTransferRequest:
 			return IEOS.playerdatastorage_interface_read_file(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-write-file]EOS_PlayerDataStorage_WriteFile[/url].
 		## The returned request emits [code]write_file_data[/code] and [code]file_transfer_progress[/code] during the transfer, then [signal EOSGRequest.completed] once with the result.
+		## [code]write_file_data[/code] gives [code]local_user_id[/code]: String, [code]filename[/code]: String, [code]data_buffer_length_bytes[/code]: int.
+		## [code]file_transfer_progress[/code] gives [code]local_user_id[/code]: String, [code]filename[/code]: String, [code]bytes_transferred[/code]: int, [code]total_file_size_bytes[/code]: int.
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]filename[/code]: String.
 		static func write_file(options: WriteFileOptions) -> EOSGPlayerDataStorageFileTransferRequest:
 			return IEOS.playerdatastorage_interface_write_file(options)
 #endregion
@@ -4556,16 +4808,18 @@ class Sanctions:
 			return _ObjectString.describe(self, "EOS.Sanctions.QueryActivePlayerSanctionsOptions")
 
 	class SanctionsInterface:
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index]EOS_Sanctions_CopyPlayerSanctionByIndex[/url].
 		## Calls [method get_player_sanction_count], then [method copy_player_sanction_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index]EOS_Sanctions_CopyPlayerSanctionByIndex[/url].
 		static func copy_all_player_sanctions(options: CopyAllPlayerSanctionsOptions) -> Array[Dictionary]:
 			return IEOS.sanctions_interface_copy_all_player_sanctions(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index]EOS_Sanctions_CopyPlayerSanctionByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]sanction[/code]: Dictionary (EOS_Sanctions_PlayerSanction).
 		static func copy_player_sanction_by_index(options: CopyPlayerSanctionByIndexOptions) -> Dictionary:
 			return IEOS.sanctions_interface_copy_player_sanction_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-create-player-sanction-appeal]EOS_Sanctions_CreatePlayerSanctionAppeal[/url].
+		## Completes with [code]result_code[/code]: Result, [code]reference_id[/code]: String.
 		static func create_player_sanction_appeal(options: CreatePlayerSanctionAppealOptions) -> EOSGRequest:
 			return IEOS.sanctions_interface_create_player_sanction_appeal(options)
 
@@ -4574,6 +4828,7 @@ class Sanctions:
 			return IEOS.sanctions_interface_get_player_sanction_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-query-active-player-sanctions]EOS_Sanctions_QueryActivePlayerSanctions[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]target_user_id[/code]: String.
 		static func query_active_player_sanctions(options: QueryActivePlayerSanctionsOptions) -> EOSGRequest:
 			return IEOS.sanctions_interface_query_active_player_sanctions(options)
 #endregion
@@ -4817,16 +5072,19 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.UpdateSessionModificationOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-copy-info-options]EOS_ActiveSession_CopyInfoOptions[/url].
+	## Pass it to [method EOSGActiveSession.copy_info], which returns a Dictionary with [code]result_code[/code]: Result, [code]active_session_info[/code]: Dictionary (EOS_ActiveSession_Info).
 	class ActiveSessionCopyInfoOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.ActiveSessionCopyInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options]EOS_ActiveSession_GetRegisteredPlayerByIndexOptions[/url].
+	## Pass it to [method EOSGActiveSession.get_all_registered_players].
 	class ActiveSessionGetAllRegisteredPlayersOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.ActiveSessionGetAllRegisteredPlayersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options]EOS_ActiveSession_GetRegisteredPlayerByIndexOptions[/url].
+	## Pass it to [method EOSGActiveSession.get_registered_player_by_index].
 	class ActiveSessionGetRegisteredPlayerByIndexOptions extends RefCounted:
 		var player_index: int
 
@@ -4834,21 +5092,25 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.ActiveSessionGetRegisteredPlayerByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-count-options]EOS_ActiveSession_GetRegisteredPlayerCountOptions[/url].
+	## Pass it to [method EOSGActiveSession.get_registered_player_count].
 	class ActiveSessionGetRegisteredPlayerCountOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.ActiveSessionGetRegisteredPlayerCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options]EOS_SessionDetails_CopySessionAttributeByIndexOptions[/url].
+	## Pass it to [method EOSGSessionDetails.copy_all_session_attributes].
 	class SessionDetailsCopyAllSessionAttributesOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsCopyAllSessionAttributesOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-info-options]EOS_SessionDetails_CopyInfoOptions[/url].
+	## Pass it to [method EOSGSessionDetails.copy_info], which returns a Dictionary with [code]result_code[/code]: Result, [code]session_info[/code]: Dictionary (EOS_SessionDetails_Info).
 	class SessionDetailsCopyInfoOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsCopyInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options]EOS_SessionDetails_CopySessionAttributeByIndexOptions[/url].
+	## Pass it to [method EOSGSessionDetails.copy_session_attribute_by_index], which returns a Dictionary with [code]result_code[/code]: Result, [code]session_attribute[/code]: Dictionary (EOS_SessionDetails_Attribute).
 	class SessionDetailsCopySessionAttributeByIndexOptions extends RefCounted:
 		var attr_index: int
 
@@ -4856,6 +5118,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsCopySessionAttributeByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-key-options]EOS_SessionDetails_CopySessionAttributeByKeyOptions[/url].
+	## Pass it to [method EOSGSessionDetails.copy_session_attribute_by_key], which returns a Dictionary with [code]result_code[/code]: Result, [code]session_attribute[/code]: Dictionary (EOS_SessionDetails_Attribute).
 	class SessionDetailsCopySessionAttributeByKeyOptions extends RefCounted:
 		var attr_key: String
 
@@ -4863,11 +5126,13 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsCopySessionAttributeByKeyOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-get-session-attribute-count-options]EOS_SessionDetails_GetSessionAttributeCountOptions[/url].
+	## Pass it to [method EOSGSessionDetails.get_session_attribute_count].
 	class SessionDetailsGetSessionAttributeCountOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsGetSessionAttributeCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-add-attribute-options]EOS_SessionModification_AddAttributeOptions[/url].
+	## Pass it to [method EOSGSessionModification.add_attribute].
 	class SessionModificationAddAttributeOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
@@ -4879,6 +5144,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationAddAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-remove-attribute-options]EOS_SessionModification_RemoveAttributeOptions[/url].
+	## Pass it to [method EOSGSessionModification.remove_attribute].
 	class SessionModificationRemoveAttributeOptions extends RefCounted:
 		var key: String
 
@@ -4886,6 +5152,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationRemoveAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-allowed-platform-ids-options]EOS_SessionModification_SetAllowedPlatformIdsOptions[/url].
+	## Pass it to [method EOSGSessionModification.set_allowed_platform_ids].
 	class SessionModificationSetAllowedPlatformIdsOptions extends RefCounted:
 		## Array of int
 		var allowed_platform_ids: Array
@@ -4894,6 +5161,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetAllowedPlatformIdsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-bucket-id-options]EOS_SessionModification_SetBucketIdOptions[/url].
+	## Pass it to [method EOSGSessionModification.set_bucket_id].
 	class SessionModificationSetBucketIdOptions extends RefCounted:
 		var bucket_id: String
 
@@ -4901,6 +5169,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetBucketIdOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-host-address-options]EOS_SessionModification_SetHostAddressOptions[/url].
+	## Pass it to [method EOSGSessionModification.set_host_address].
 	class SessionModificationSetHostAddressOptions extends RefCounted:
 		var host_address: String
 
@@ -4908,6 +5177,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetHostAddressOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-invites-allowed-options]EOS_SessionModification_SetInvitesAllowedOptions[/url].
+	## Pass it to [method EOSGSessionModification.set_invites_allowed].
 	class SessionModificationSetInvitesAllowedOptions extends RefCounted:
 		var invites_allowed: bool
 
@@ -4915,6 +5185,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetInvitesAllowedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-join-in-progress-allowed-options]EOS_SessionModification_SetJoinInProgressAllowedOptions[/url].
+	## Pass it to [method EOSGSessionModification.set_join_in_progress_allowed].
 	class SessionModificationSetJoinInProgressAllowedOptions extends RefCounted:
 		var allow_join_in_progress: bool
 
@@ -4922,6 +5193,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetJoinInProgressAllowedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-max-players-options]EOS_SessionModification_SetMaxPlayersOptions[/url].
+	## Pass it to [method EOSGSessionModification.set_max_players].
 	class SessionModificationSetMaxPlayersOptions extends RefCounted:
 		var max_players: int
 
@@ -4929,6 +5201,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetMaxPlayersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-permission-level-options]EOS_SessionModification_SetPermissionLevelOptions[/url].
+	## Pass it to [method EOSGSessionModification.set_permission_level].
 	class SessionModificationSetPermissionLevelOptions extends RefCounted:
 		var permission_level: OnlineSessionPermissionLevel
 
@@ -4936,11 +5209,13 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetPermissionLevelOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options]EOS_SessionSearch_CopySearchResultByIndexOptions[/url].
+	## Pass it to [method EOSGSessionSearch.copy_all_search_results].
 	class SessionSearchCopyAllSearchResultsOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchCopyAllSearchResultsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options]EOS_SessionSearch_CopySearchResultByIndexOptions[/url].
+	## Pass it to [method EOSGSessionSearch.copy_search_result_by_index], which returns a Dictionary with [code]result_code[/code]: Result, [code]session_details[/code]: EOSGSessionDetails.
 	class SessionSearchCopySearchResultByIndexOptions extends RefCounted:
 		var session_index: int
 
@@ -4948,6 +5223,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchCopySearchResultByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-find-options]EOS_SessionSearch_FindOptions[/url].
+	## Pass it to [method EOSGSessionSearch.find], which completes with [code]result_code[/code]: Result.
 	class SessionSearchFindOptions extends RefCounted:
 		var local_user_id: String = EOS.get_local_product_user_id()
 
@@ -4955,11 +5231,13 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchFindOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-get-search-result-count-options]EOS_SessionSearch_GetSearchResultCountOptions[/url].
+	## Pass it to [method EOSGSessionSearch.get_search_result_count].
 	class SessionSearchGetSearchResultCountOptions extends RefCounted:
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchGetSearchResultCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-remove-parameter-options]EOS_SessionSearch_RemoveParameterOptions[/url].
+	## Pass it to [method EOSGSessionSearch.remove_parameter].
 	class SessionSearchRemoveParameterOptions extends RefCounted:
 		var key: String
 		var comparison_op: ComparisonOp
@@ -4968,6 +5246,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchRemoveParameterOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-max-results-options]EOS_SessionSearch_SetMaxResultsOptions[/url].
+	## Pass it to [method EOSGSessionSearch.set_max_results].
 	class SessionSearchSetMaxResultsOptions extends RefCounted:
 		var max_search_results: int
 
@@ -4975,6 +5254,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchSetMaxResultsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-parameter-options]EOS_SessionSearch_SetParameterOptions[/url].
+	## Pass it to [method EOSGSessionSearch.set_parameter].
 	class SessionSearchSetParameterOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
@@ -4986,6 +5266,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchSetParameterOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-session-id-options]EOS_SessionSearch_SetSessionIdOptions[/url].
+	## Pass it to [method EOSGSessionSearch.set_session_id].
 	class SessionSearchSetSessionIdOptions extends RefCounted:
 		var session_id: String
 
@@ -4993,6 +5274,7 @@ class Sessions:
 			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchSetSessionIdOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-target-user-id-options]EOS_SessionSearch_SetTargetUserIdOptions[/url].
+	## Pass it to [method EOSGSessionSearch.set_target_user_id].
 	class SessionSearchSetTargetUserIdOptions extends RefCounted:
 		var target_user_id: String
 
@@ -5003,64 +5285,77 @@ class Sessions:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted]EOS_Sessions_AddNotifyJoinSessionAccepted[/url].
 		## Emits [signal IEOS.sessions_interface_join_session_accepted] on each event until the returned id is passed to [method remove_notify_join_session_accepted].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_join_session_accepted"[/code], to [method remove_notify_join_session_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]ui_event_id[/code]: int.
 		static func add_notify_join_session_accepted(options: AddNotifyJoinSessionAcceptedOptions = AddNotifyJoinSessionAcceptedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_join_session_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-leave-session-requested]EOS_Sessions_AddNotifyLeaveSessionRequested[/url].
 		## Emits [signal IEOS.sessions_interface_leave_session_requested] on each event until the returned id is passed to [method remove_notify_leave_session_requested].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_leave_session_requested"[/code], to [method remove_notify_leave_session_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]session_name[/code]: String.
 		static func add_notify_leave_session_requested(options: AddNotifyLeaveSessionRequestedOptions = AddNotifyLeaveSessionRequestedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_leave_session_requested(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-send-session-native-invite-requested]EOS_Sessions_AddNotifySendSessionNativeInviteRequested[/url].
 		## Emits [signal IEOS.sessions_interface_send_session_native_invite_requested] on each event until the returned id is passed to [method remove_notify_send_session_native_invite_requested].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_send_session_native_invite_requested"[/code], to [method remove_notify_send_session_native_invite_requested]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]ui_event_id[/code]: int, [code]target_native_account_type[/code]: String, [code]target_user_native_account_id[/code]: String, [code]session_id[/code]: String.
 		static func add_notify_send_session_native_invite_requested(options: AddNotifySendSessionNativeInviteRequestedOptions = AddNotifySendSessionNativeInviteRequestedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_send_session_native_invite_requested(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-accepted]EOS_Sessions_AddNotifySessionInviteAccepted[/url].
 		## Emits [signal IEOS.sessions_interface_session_invite_accepted] on each event until the returned id is passed to [method remove_notify_session_invite_accepted].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_session_invite_accepted"[/code], to [method remove_notify_session_invite_accepted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]session_id[/code]: String, [code]target_user_id[/code]: String, [code]invite_id[/code]: String.
 		static func add_notify_session_invite_accepted(options: AddNotifySessionInviteAcceptedOptions = AddNotifySessionInviteAcceptedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_session_invite_accepted(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-received]EOS_Sessions_AddNotifySessionInviteReceived[/url].
 		## Emits [signal IEOS.sessions_interface_session_invite_received] on each event until the returned id is passed to [method remove_notify_session_invite_received].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_session_invite_received"[/code], to [method remove_notify_session_invite_received]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]target_user_id[/code]: String, [code]invite_id[/code]: String.
 		static func add_notify_session_invite_received(options: AddNotifySessionInviteReceivedOptions = AddNotifySessionInviteReceivedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_session_invite_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-session-invite-rejected]EOS_Sessions_AddNotifySessionInviteRejected[/url].
 		## Emits [signal IEOS.sessions_interface_session_invite_rejected] on each event until the returned id is passed to [method remove_notify_session_invite_rejected].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"sessions_interface_session_invite_rejected"[/code], to [method remove_notify_session_invite_rejected]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]invite_id[/code]: String, [code]target_user_id[/code]: String, [code]session_id[/code]: String.
 		static func add_notify_session_invite_rejected(options: AddNotifySessionInviteRejectedOptions = AddNotifySessionInviteRejectedOptions.new()) -> int:
 			return IEOS.sessions_interface_add_notify_session_invite_rejected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-active-session-handle]EOS_Sessions_CopyActiveSessionHandle[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]active_session[/code]: EOSGActiveSession.
 		static func copy_active_session_handle(options: CopyActiveSessionHandleOptions) -> Dictionary:
 			return IEOS.sessions_interface_copy_active_session_handle(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-by-invite-id]EOS_Sessions_CopySessionHandleByInviteId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]session_details[/code]: EOSGSessionDetails.
 		static func copy_session_handle_by_invite_id(options: CopySessionHandleByInviteIdOptions) -> Dictionary:
 			return IEOS.sessions_interface_copy_session_handle_by_invite_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-by-ui-event-id]EOS_Sessions_CopySessionHandleByUiEventId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]session_details[/code]: EOSGSessionDetails.
 		static func copy_session_handle_by_ui_event_id(options: CopySessionHandleByUiEventIdOptions) -> Dictionary:
 			return IEOS.sessions_interface_copy_session_handle_by_ui_event_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-copy-session-handle-for-presence]EOS_Sessions_CopySessionHandleForPresence[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]session_details[/code]: EOSGSessionDetails.
 		static func copy_session_handle_for_presence(options: CopySessionHandleForPresenceOptions) -> Dictionary:
 			return IEOS.sessions_interface_copy_session_handle_for_presence(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-create-session-modification]EOS_Sessions_CreateSessionModification[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]session_modification[/code]: EOSGSessionModification.
 		static func create_session_modification(options: CreateSessionModificationOptions) -> Dictionary:
 			return IEOS.sessions_interface_create_session_modification(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-create-session-search]EOS_Sessions_CreateSessionSearch[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]session_search[/code]: EOSGSessionSearch.
 		static func create_session_search(options: CreateSessionSearchOptions) -> Dictionary:
 			return IEOS.sessions_interface_create_session_search(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-destroy-session]EOS_Sessions_DestroySession[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func destroy_session(options: DestroySessionOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_destroy_session(options)
 
@@ -5069,11 +5364,12 @@ class Sessions:
 			return IEOS.sessions_interface_dump_session_state(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-end-session]EOS_Sessions_EndSession[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func end_session(options: EndSessionOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_end_session(options)
 
-		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index]EOS_Sessions_GetInviteIdByIndex[/url].
 		## Calls [method get_invite_count], then [method get_invite_id_by_index] for each index, and returns every item. An item the SDK fails to copy is left out with a warning.
+		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index]EOS_Sessions_GetInviteIdByIndex[/url].
 		static func get_all_invite_ids(options: GetAllInviteIdsOptions) -> PackedStringArray:
 			return IEOS.sessions_interface_get_all_invite_ids(options)
 
@@ -5082,6 +5378,7 @@ class Sessions:
 			return IEOS.sessions_interface_get_invite_count(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-get-invite-id-by-index]EOS_Sessions_GetInviteIdByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]invite_id[/code]: String.
 		static func get_invite_id_by_index(options: GetInviteIdByIndexOptions) -> Dictionary:
 			return IEOS.sessions_interface_get_invite_id_by_index(options)
 
@@ -5090,18 +5387,22 @@ class Sessions:
 			return IEOS.sessions_interface_is_user_in_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-join-session]EOS_Sessions_JoinSession[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func join_session(options: JoinSessionOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_join_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-query-invites]EOS_Sessions_QueryInvites[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String.
 		static func query_invites(options: QueryInvitesOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_query_invites(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-register-players]EOS_Sessions_RegisterPlayers[/url].
+		## Completes with [code]result_code[/code]: Result, [code]registered_players[/code]: Array, [code]sanctioned_players[/code]: Array.
 		static func register_players(options: RegisterPlayersOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_register_players(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-reject-invite]EOS_Sessions_RejectInvite[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func reject_invite(options: RejectInviteOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_reject_invite(options)
 
@@ -5130,22 +5431,27 @@ class Sessions:
 			IEOS.sessions_interface_remove_notify_session_invite_rejected(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-send-invite]EOS_Sessions_SendInvite[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func send_invite(options: SendInviteOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_send_invite(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-start-session]EOS_Sessions_StartSession[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func start_session(options: StartSessionOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_start_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-unregister-players]EOS_Sessions_UnregisterPlayers[/url].
+		## Completes with [code]result_code[/code]: Result, [code]unregistered_players[/code]: Array.
 		static func unregister_players(options: UnregisterPlayersOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_unregister_players(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-update-session]EOS_Sessions_UpdateSession[/url].
+		## Completes with [code]result_code[/code]: Result, [code]session_name[/code]: String, [code]session_id[/code]: String.
 		static func update_session(options: UpdateSessionOptions) -> EOSGRequest:
 			return IEOS.sessions_interface_update_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-update-session-modification]EOS_Sessions_UpdateSessionModification[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]session_modification[/code]: EOSGSessionModification.
 		static func update_session_modification(options: UpdateSessionModificationOptions) -> Dictionary:
 			return IEOS.sessions_interface_update_session_modification(options)
 #endregion
@@ -5217,7 +5523,7 @@ class RTC:
 		var client_base_url: String
 		var participant_token: String
 		var participant_id: String
-		## Bitwise OR of JoinRoomFlags
+		## Bitwise OR of [enum EOS.RTC.JoinRoomFlags]
 		var flags: int
 		var manual_audio_input_enabled: bool
 		var manual_audio_output_enabled: bool
@@ -5254,33 +5560,40 @@ class RTC:
 	class RTCInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected]EOS_RTC_AddNotifyDisconnected[/url].
 		## Emits [signal IEOS.rtc_interface_disconnected] on each event until the returned id is passed to [method remove_notify_disconnected].
+		## Each event's Dictionary has [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String.
 		static func add_notify_disconnected(options: AddNotifyDisconnectedOptions) -> int:
 			return IEOS.rtc_interface_add_notify_disconnected(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-participant-status-changed]EOS_RTC_AddNotifyParticipantStatusChanged[/url].
 		## Emits [signal IEOS.rtc_interface_participant_status_changed] on each event until the returned id is passed to [method remove_notify_participant_status_changed].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]participant_id[/code]: String, [code]participant_status[/code]: int, [code]participant_in_blocklist[/code]: bool, [code]participant_metadata[/code]: Array.
 		static func add_notify_participant_status_changed(options: AddNotifyParticipantStatusChangedOptions) -> int:
 			return IEOS.rtc_interface_add_notify_participant_status_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-before-join]EOS_RTC_AddNotifyRoomBeforeJoin[/url].
 		## Emits [signal IEOS.rtc_interface_room_before_join] on each event until the returned id is passed to [method remove_notify_room_before_join].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String.
 		static func add_notify_room_before_join(options: AddNotifyRoomBeforeJoinOptions) -> int:
 			return IEOS.rtc_interface_add_notify_room_before_join(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-room-statistics-updated]EOS_RTC_AddNotifyRoomStatisticsUpdated[/url].
 		## Emits [signal IEOS.rtc_interface_room_statistics_updated] on each event until the returned id is passed to [method remove_notify_room_statistics_updated].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]statistic[/code]: String.
 		static func add_notify_room_statistics_updated(options: AddNotifyRoomStatisticsUpdatedOptions) -> int:
 			return IEOS.rtc_interface_add_notify_room_statistics_updated(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-block-participant]EOS_RTC_BlockParticipant[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]participant_id[/code]: String, [code]blocked[/code]: bool.
 		static func block_participant(options: BlockParticipantOptions) -> EOSGRequest:
 			return IEOS.rtc_interface_block_participant(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-join-room]EOS_RTC_JoinRoom[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]room_options[/code]: Array.
 		static func join_room(options: JoinRoomOptions) -> EOSGRequest:
 			return IEOS.rtc_interface_join_room(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-leave-room]EOS_RTC_LeaveRoom[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String.
 		static func leave_room(options: LeaveRoomOptions) -> EOSGRequest:
 			return IEOS.rtc_interface_leave_room(options)
 
@@ -5518,12 +5831,14 @@ class RTCAudio:
 	class RTCAudioInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render]EOS_RTCAudio_AddNotifyAudioBeforeRender[/url].
 		## Emits [signal IEOS.rtc_audio_interface_audio_before_render] on each event until the returned id is passed to [method remove_notify_audio_before_render].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]buffer[/code]: Dictionary, [code]participant_id[/code]: String.
 		static func add_notify_audio_before_render(options: AddNotifyAudioBeforeRenderOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_render(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-send]EOS_RTCAudio_AddNotifyAudioBeforeSend[/url].
-		## Fires only for audio captured from an input device while someone else is in the room. Audio passed to send_audio does not trigger it.
+		## Fires only for audio captured from an input device while someone else is in the room. Audio passed to [method EOS.RTCAudio.RTCAudioInterface.send_audio] does not trigger it.
 		## Emits [signal IEOS.rtc_audio_interface_audio_before_send] on each event until the returned id is passed to [method remove_notify_audio_before_send].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]buffer[/code]: Dictionary.
 		static func add_notify_audio_before_send(options: AddNotifyAudioBeforeSendOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_before_send(options)
 
@@ -5535,24 +5850,29 @@ class RTCAudio:
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-input-state]EOS_RTCAudio_AddNotifyAudioInputState[/url].
 		## Emits [signal IEOS.rtc_audio_interface_audio_input_state] on each event until the returned id is passed to [method remove_notify_audio_input_state].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]status[/code]: int.
 		static func add_notify_audio_input_state(options: AddNotifyAudioInputStateOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_input_state(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-output-state]EOS_RTCAudio_AddNotifyAudioOutputState[/url].
 		## Emits [signal IEOS.rtc_audio_interface_audio_output_state] on each event until the returned id is passed to [method remove_notify_audio_output_state].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]status[/code]: int.
 		static func add_notify_audio_output_state(options: AddNotifyAudioOutputStateOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_audio_output_state(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-participant-updated]EOS_RTCAudio_AddNotifyParticipantUpdated[/url].
 		## Emits [signal IEOS.rtc_audio_interface_participant_updated] on each event until the returned id is passed to [method remove_notify_participant_updated].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]participant_id[/code]: String, [code]speaking[/code]: bool, [code]audio_status[/code]: int.
 		static func add_notify_participant_updated(options: AddNotifyParticipantUpdatedOptions) -> int:
 			return IEOS.rtc_audio_interface_add_notify_participant_updated(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-copy-input-device-information-by-index]EOS_RTCAudio_CopyInputDeviceInformationByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]input_device_information[/code]: Dictionary (EOS_RTCAudio_InputDeviceInformation).
 		static func copy_input_device_information_by_index(options: CopyInputDeviceInformationByIndexOptions) -> Dictionary:
 			return IEOS.rtc_audio_interface_copy_input_device_information_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-copy-output-device-information-by-index]EOS_RTCAudio_CopyOutputDeviceInformationByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]output_device_information[/code]: Dictionary (EOS_RTCAudio_OutputDeviceInformation).
 		static func copy_output_device_information_by_index(options: CopyOutputDeviceInformationByIndexOptions) -> Dictionary:
 			return IEOS.rtc_audio_interface_copy_output_device_information_by_index(options)
 
@@ -5566,15 +5886,18 @@ class RTCAudio:
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-input-devices-information]EOS_RTCAudio_QueryInputDevicesInformation[/url].
 		## The result lists the items in [code]input_devices[/code], copied while the callback runs: the SDK keeps the list only until then, so [method get_input_devices_count] and [method copy_input_device_information_by_index] return nothing once the request completes.
+		## Completes with [code]result_code[/code]: Result, [code]input_devices[/code]: Array of Dictionary (EOS_RTCAudio_InputDeviceInformation).
 		static func query_input_devices_information(options: QueryInputDevicesInformationOptions = QueryInputDevicesInformationOptions.new()) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_query_input_devices_information(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-query-output-devices-information]EOS_RTCAudio_QueryOutputDevicesInformation[/url].
 		## The result lists the items in [code]output_devices[/code], copied while the callback runs: the SDK keeps the list only until then, so [method get_output_devices_count] and [method copy_output_device_information_by_index] return nothing once the request completes.
+		## Completes with [code]result_code[/code]: Result, [code]output_devices[/code]: Array of Dictionary (EOS_RTCAudio_OutputDeviceInformation).
 		static func query_output_devices_information(options: QueryOutputDevicesInformationOptions = QueryOutputDevicesInformationOptions.new()) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_query_output_devices_information(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-register-platform-user]EOS_RTCAudio_RegisterPlatformUser[/url].
+		## Completes with [code]result_code[/code]: Result, [code]platform_user_id[/code]: String.
 		static func register_platform_user(options: RegisterPlatformUserOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_register_platform_user(options)
 
@@ -5607,34 +5930,42 @@ class RTCAudio:
 			return IEOS.rtc_audio_interface_send_audio(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-input-device-settings]EOS_RTCAudio_SetInputDeviceSettings[/url].
+		## Completes with [code]result_code[/code]: Result, [code]real_device_id[/code]: String.
 		static func set_input_device_settings(options: SetInputDeviceSettingsOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_set_input_device_settings(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-set-output-device-settings]EOS_RTCAudio_SetOutputDeviceSettings[/url].
+		## Completes with [code]result_code[/code]: Result, [code]real_device_id[/code]: String.
 		static func set_output_device_settings(options: SetOutputDeviceSettingsOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_set_output_device_settings(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-unregister-platform-user]EOS_RTCAudio_UnregisterPlatformUser[/url].
+		## Completes with [code]result_code[/code]: Result, [code]platform_user_id[/code]: String.
 		static func unregister_platform_user(options: UnregisterPlatformUserOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_unregister_platform_user(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-participant-volume]EOS_RTCAudio_UpdateParticipantVolume[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]participant_id[/code]: String, [code]volume[/code]: float.
 		static func update_participant_volume(options: UpdateParticipantVolumeOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_update_participant_volume(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-receiving]EOS_RTCAudio_UpdateReceiving[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]participant_id[/code]: String, [code]audio_enabled[/code]: bool.
 		static func update_receiving(options: UpdateReceivingOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_update_receiving(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-receiving-volume]EOS_RTCAudio_UpdateReceivingVolume[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]volume[/code]: float.
 		static func update_receiving_volume(options: UpdateReceivingVolumeOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_update_receiving_volume(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-sending]EOS_RTCAudio_UpdateSending[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]audio_status[/code]: int.
 		static func update_sending(options: UpdateSendingOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_update_sending(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-update-sending-volume]EOS_RTCAudio_UpdateSendingVolume[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]volume[/code]: float.
 		static func update_sending_volume(options: UpdateSendingVolumeOptions) -> EOSGRequest:
 			return IEOS.rtc_audio_interface_update_sending_volume(options)
 #endregion
@@ -5672,7 +6003,7 @@ class RTCAdmin:
 		var room_name: String
 		## Array of String
 		var target_user_ids: Array
-		## One IP address per entry of target_user_ids, or empty to send none
+		## One IP address per entry of [member EOS.RTCAdmin.QueryJoinRoomTokenOptions.target_user_ids], or leave it empty to send none
 		## Array of String
 		var target_user_ip_addresses: Array
 
@@ -5690,22 +6021,27 @@ class RTCAdmin:
 
 	class RTCAdminInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-index]EOS_RTCAdmin_CopyUserTokenByIndex[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]user_token[/code]: Dictionary (EOS_RTCAdmin_UserToken).
 		static func copy_user_token_by_index(options: CopyUserTokenByIndexOptions) -> Dictionary:
 			return IEOS.rtc_admin_interface_copy_user_token_by_index(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-user-id]EOS_RTCAdmin_CopyUserTokenByUserId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]user_token[/code]: Dictionary (EOS_RTCAdmin_UserToken).
 		static func copy_user_token_by_user_id(options: CopyUserTokenByUserIdOptions) -> Dictionary:
 			return IEOS.rtc_admin_interface_copy_user_token_by_user_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-kick]EOS_RTCAdmin_Kick[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func kick(options: KickOptions) -> EOSGRequest:
 			return IEOS.rtc_admin_interface_kick(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-query-join-room-token]EOS_RTCAdmin_QueryJoinRoomToken[/url].
+		## Completes with [code]result_code[/code]: Result, [code]room_name[/code]: String, [code]client_base_url[/code]: String, [code]query_id[/code]: int, [code]token_count[/code]: int.
 		static func query_join_room_token(options: QueryJoinRoomTokenOptions) -> EOSGRequest:
 			return IEOS.rtc_admin_interface_query_join_room_token(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-set-participant-hard-mute]EOS_RTCAdmin_SetParticipantHardMute[/url].
+		## Completes with [code]result_code[/code]: Result.
 		static func set_participant_hard_mute(options: SetParticipantHardMuteOptions) -> EOSGRequest:
 			return IEOS.rtc_admin_interface_set_participant_hard_mute(options)
 #endregion
@@ -5769,11 +6105,13 @@ class RTCData:
 	class RTCDataInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received]EOS_RTCData_AddNotifyDataReceived[/url].
 		## Emits [signal IEOS.rtc_data_interface_data_received] on each event until the returned id is passed to [method remove_notify_data_received].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]data[/code]: PackedByteArray, [code]participant_id[/code]: String.
 		static func add_notify_data_received(options: AddNotifyDataReceivedOptions) -> int:
 			return IEOS.rtc_data_interface_add_notify_data_received(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated]EOS_RTCData_AddNotifyParticipantUpdated[/url].
 		## Emits [signal IEOS.rtc_data_interface_participant_updated] on each event until the returned id is passed to [method remove_notify_participant_updated].
+		## Each event's Dictionary has [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]participant_id[/code]: String, [code]data_status[/code]: int.
 		static func add_notify_participant_updated(options: AddNotifyParticipantUpdatedOptions) -> int:
 			return IEOS.rtc_data_interface_add_notify_participant_updated(options)
 
@@ -5790,10 +6128,12 @@ class RTCData:
 			return IEOS.rtc_data_interface_send_data(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-receiving]EOS_RTCData_UpdateReceiving[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]participant_id[/code]: String, [code]data_enabled[/code]: bool.
 		static func update_receiving(options: UpdateReceivingOptions) -> EOSGRequest:
 			return IEOS.rtc_data_interface_update_receiving(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-update-sending]EOS_RTCData_UpdateSending[/url].
+		## Completes with [code]result_code[/code]: Result, [code]local_user_id[/code]: String, [code]room_name[/code]: String, [code]data_enabled[/code]: bool.
 		static func update_sending(options: UpdateSendingOptions) -> EOSGRequest:
 			return IEOS.rtc_data_interface_update_sending(options)
 #endregion
@@ -5896,9 +6236,9 @@ class AntiCheatServer:
 		var victim_player_position: Vector3
 		var victim_player_view_rotation: Quaternion
 		var attacker_player_handle: String
-		## Vector3, or null when not available
+		## Vector3, or leave it null to send none
 		var attacker_player_position = null
-		## Quaternion, or null when not available
+		## Quaternion, or leave it null to send none
 		var attacker_player_view_rotation = null
 		var is_hitscan_attack: bool
 		var has_line_of_sight: bool
@@ -5908,12 +6248,12 @@ class AntiCheatServer:
 		var damage_source: AntiCheatCommonPlayerTakeDamageSource
 		var damage_type: AntiCheatCommonPlayerTakeDamageType
 		var damage_result: AntiCheatCommonPlayerTakeDamageResult
-		## Dictionary {player_handle: String, player_position: Vector3, player_view_rotation: Quaternion, is_player_view_zoomed: bool, is_melee_attack: bool, weapon_name: String}, or empty when not available
+		## Dictionary {player_handle: String, player_position: Vector3, player_view_rotation: Quaternion, is_player_view_zoomed: bool, is_melee_attack: bool, weapon_name: String}, or leave it empty to send none
 		var player_use_weapon_data: Dictionary
 		var time_since_player_use_weapon_ms: int
-		## Vector3, or null when not available
+		## Vector3, or leave it null to send none
 		var damage_position = null
-		## Vector3, or null when not available
+		## Vector3, or leave it null to send none
 		var attacker_player_view_position = null
 
 		func _to_string() -> String:
@@ -6034,18 +6374,21 @@ class AntiCheatServer:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required]EOS_AntiCheatServer_AddNotifyClientActionRequired[/url].
 		## Emits [signal IEOS.anticheat_server_interface_client_action_required] on each event until the returned id is passed to [method remove_notify_client_action_required].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_server_interface_client_action_required"[/code], to [method remove_notify_client_action_required]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]client_handle[/code]: String, [code]client_action[/code]: int, [code]action_reason_code[/code]: int, [code]action_reason_details_string[/code]: String.
 		static func add_notify_client_action_required(options: AddNotifyClientActionRequiredOptions = AddNotifyClientActionRequiredOptions.new()) -> int:
 			return IEOS.anticheat_server_interface_add_notify_client_action_required(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed]EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged[/url].
 		## Emits [signal IEOS.anticheat_server_interface_client_auth_status_changed] on each event until the returned id is passed to [method remove_notify_client_auth_status_changed].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_server_interface_client_auth_status_changed"[/code], to [method remove_notify_client_auth_status_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]client_handle[/code]: String, [code]client_auth_status[/code]: int.
 		static func add_notify_client_auth_status_changed(options: AddNotifyClientAuthStatusChangedOptions = AddNotifyClientAuthStatusChangedOptions.new()) -> int:
 			return IEOS.anticheat_server_interface_add_notify_client_auth_status_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client]EOS_AntiCheatServer_AddNotifyMessageToClient[/url].
 		## Emits [signal IEOS.anticheat_server_interface_message_to_client] on each event until the returned id is passed to [method remove_notify_message_to_client].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_server_interface_message_to_client"[/code], to [method remove_notify_message_to_client]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]client_handle[/code]: String, [code]message_data[/code]: PackedByteArray.
 		static func add_notify_message_to_client(options: AddNotifyMessageToClientOptions = AddNotifyMessageToClientOptions.new()) -> int:
 			return IEOS.anticheat_server_interface_add_notify_message_to_client(options)
 
@@ -6058,6 +6401,7 @@ class AntiCheatServer:
 			return IEOS.anticheat_server_interface_end_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-get-protect-message-output-length]EOS_AntiCheatServer_GetProtectMessageOutputLength[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]buffer_size_bytes[/code]: int.
 		static func get_protect_message_output_length(options: GetProtectMessageOutputLengthOptions) -> Dictionary:
 			return IEOS.anticheat_server_interface_get_protect_message_output_length(options)
 
@@ -6102,6 +6446,7 @@ class AntiCheatServer:
 			return IEOS.anticheat_server_interface_log_player_use_weapon(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-protect-message]EOS_AntiCheatServer_ProtectMessage[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]out_buffer[/code]: PackedByteArray, [code]out_bytes_written[/code]: int.
 		static func protect_message(options: ProtectMessageOptions) -> Dictionary:
 			return IEOS.anticheat_server_interface_protect_message(options)
 
@@ -6142,6 +6487,7 @@ class AntiCheatServer:
 			return IEOS.anticheat_server_interface_set_game_session_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-unprotect-message]EOS_AntiCheatServer_UnprotectMessage[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]out_buffer[/code]: PackedByteArray, [code]out_bytes_written[/code]: int.
 		static func unprotect_message(options: UnprotectMessageOptions) -> Dictionary:
 			return IEOS.anticheat_server_interface_unprotect_message(options)
 
@@ -6338,30 +6684,35 @@ class AntiCheatClient:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-client-integrity-violated]EOS_AntiCheatClient_AddNotifyClientIntegrityViolated[/url].
 		## Emits [signal IEOS.anticheat_client_interface_client_integrity_violated] on each event until the returned id is passed to [method remove_notify_client_integrity_violated].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_client_integrity_violated"[/code], to [method remove_notify_client_integrity_violated]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]violation_type[/code]: int, [code]violation_message[/code]: String.
 		static func add_notify_client_integrity_violated(options: AddNotifyClientIntegrityViolatedOptions = AddNotifyClientIntegrityViolatedOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_client_integrity_violated(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-peer]EOS_AntiCheatClient_AddNotifyMessageToPeer[/url].
 		## Emits [signal IEOS.anticheat_client_interface_message_to_peer] on each event until the returned id is passed to [method remove_notify_message_to_peer].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_message_to_peer"[/code], to [method remove_notify_message_to_peer]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]client_handle[/code]: String, [code]message_data[/code]: PackedByteArray.
 		static func add_notify_message_to_peer(options: AddNotifyMessageToPeerOptions = AddNotifyMessageToPeerOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_message_to_peer(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-message-to-server]EOS_AntiCheatClient_AddNotifyMessageToServer[/url].
 		## Emits [signal IEOS.anticheat_client_interface_message_to_server] on each event until the returned id is passed to [method remove_notify_message_to_server].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_message_to_server"[/code], to [method remove_notify_message_to_server]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]message_data[/code]: PackedByteArray.
 		static func add_notify_message_to_server(options: AddNotifyMessageToServerOptions = AddNotifyMessageToServerOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_message_to_server(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-action-required]EOS_AntiCheatClient_AddNotifyPeerActionRequired[/url].
 		## Emits [signal IEOS.anticheat_client_interface_peer_action_required] on each event until the returned id is passed to [method remove_notify_peer_action_required].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_peer_action_required"[/code], to [method remove_notify_peer_action_required]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]client_handle[/code]: String, [code]client_action[/code]: int, [code]action_reason_code[/code]: int, [code]action_reason_details_string[/code]: String.
 		static func add_notify_peer_action_required(options: AddNotifyPeerActionRequiredOptions = AddNotifyPeerActionRequiredOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_peer_action_required(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-notify-peer-auth-status-changed]EOS_AntiCheatClient_AddNotifyPeerAuthStatusChanged[/url].
 		## Emits [signal IEOS.anticheat_client_interface_peer_auth_status_changed] on each event until the returned id is passed to [method remove_notify_peer_auth_status_changed].
 		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"anticheat_client_interface_peer_auth_status_changed"[/code], to [method remove_notify_peer_auth_status_changed]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
+		## Each event's Dictionary has [code]client_handle[/code]: String, [code]client_auth_status[/code]: int.
 		static func add_notify_peer_auth_status_changed(options: AddNotifyPeerAuthStatusChangedOptions = AddNotifyPeerAuthStatusChangedOptions.new()) -> int:
 			return IEOS.anticheat_client_interface_add_notify_peer_auth_status_changed(options)
 
@@ -6374,26 +6725,32 @@ class AntiCheatClient:
 			return IEOS.anticheat_client_interface_end_session(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-module-build-id]EOS_AntiCheatClient_GetModuleBuildId[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]module_build_id[/code]: int.
 		static func get_module_build_id(options: GetModuleBuildIdOptions = GetModuleBuildIdOptions.new()) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_module_build_id(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-persistent-setting]EOS_AntiCheatClient_GetPersistentSetting[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]is_default_value[/code]: bool, [code]value_type[/code]: int, [code]value[/code]: Variant.
 		static func get_persistent_setting(options: GetPersistentSettingOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_persistent_setting(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-protect-message-output-length]EOS_AntiCheatClient_GetProtectMessageOutputLength[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]buffer_size_bytes[/code]: int.
 		static func get_protect_message_output_length(options: GetProtectMessageOutputLengthOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_protect_message_output_length(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-system-config]EOS_AntiCheatClient_GetSystemConfig[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]system_config[/code]: AntiCheatCommonClientSystemConfig.
 		static func get_system_config(options: GetSystemConfigOptions = GetSystemConfigOptions.new()) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_system_config(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-get-system-requirement-status]EOS_AntiCheatClient_GetSystemRequirementStatus[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]requirement_status[/code]: AntiCheatClientSystemRequirementStatus, [code]reason[/code]: String.
 		static func get_system_requirement_status(options: GetSystemRequirementStatusOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_get_system_requirement_status(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-protect-message]EOS_AntiCheatClient_ProtectMessage[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]out_buffer[/code]: PackedByteArray, [code]out_bytes_written[/code]: int.
 		static func protect_message(options: ProtectMessageOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_protect_message(options)
 
@@ -6438,6 +6795,7 @@ class AntiCheatClient:
 			return IEOS.anticheat_client_interface_set_persistent_setting(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-unprotect-message]EOS_AntiCheatClient_UnprotectMessage[/url].
+		## Returns a Dictionary with [code]result_code[/code]: Result, [code]out_buffer[/code]: PackedByteArray, [code]out_bytes_written[/code]: int.
 		static func unprotect_message(options: UnprotectMessageOptions) -> Dictionary:
 			return IEOS.anticheat_client_interface_unprotect_message(options)
 

@@ -11,7 +11,7 @@ AddNotifyParticipantStatusChanged = {}
 AddNotifyRoomBeforeJoin = {}
 AddNotifyRoomStatisticsUpdated = {}
 BlockParticipant = {}
-JoinRoom = { docs = { Flags = "Bitwise OR of JoinRoomFlags" } }
+JoinRoom = { docs = { Flags = "Bitwise OR of [enum JoinRoomFlags]" } }
 LeaveRoom = {}
 RemoveNotifyDisconnected = {}
 RemoveNotifyParticipantStatusChanged = {}

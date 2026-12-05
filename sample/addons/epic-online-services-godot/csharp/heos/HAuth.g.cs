@@ -9,11 +9,18 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that logs the local user in and out: anonymously with a device id, with an Epic account, or with an external identity provider.
+/// <para>Holds the logged in user's ids and display name, and emits signals when the login state changes.</para>
+/// </summary>
 public static partial class HAuth
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hauth.gd";
     public static Godot.Node Node => Heos.Autoload("HAuth");
 
+    /// <summary>
+    /// How <see cref="LoginAutoAsync"/> logs in when no Epic login is stored on the device
+    /// </summary>
     public enum AutoLoginModeEnum : long
     {
         EpicAccount = 0,
@@ -21,48 +28,217 @@ public static partial class HAuth
         Anonymous = 2,
     }
 
+    /// <summary>
+    /// Emitted when the user is logged in: after the Epic Game Services login (so <see cref="ProductUserId"/> is set), which every login method ends with, also after an Epic account login. With <see cref="AutoConnectAccount"/> off, an Epic account login emits it right after <see cref="LoggedInAuth"/> instead, without a product user id. <see cref="DisplayName"/> and <see cref="ExternalAccountInfo"/> are already filled.<br/> Not emitted when the login is refreshed, by HAuth or by a <see cref="LoginGameServicesAsync"/> call after <see cref="ConnectAuthExpiring"/>, see <see cref="LoginRefreshed"/>. A login call made while a user is logged in fails and doesn't emit it either
+    /// </summary>
     public static event Action LoggedIn { add => Signals.Connect(Node, "logged_in", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_in", value); }
+
+    /// <summary>
+    /// Emitted when the user logs out of Epic Game Services: after <see cref="LogoutAsync"/>, and when the SDK logs the user out, for example when a login refresh fails or the game logs out through <c>EOS.Connect</c> directly
+    /// </summary>
     public static event Action LoggedOut { add => Signals.Connect(Node, "logged_out", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out", value); }
+
+    /// <summary>
+    /// Emitted once with <c>result_code</c> when a login call fails, whatever the step: a check HAuth makes before calling the SDK (like an empty display name, a missing <c>-AUTH_PASSWORD</c>, a platform that isn't set up or a user that is already logged in), a failed device id creation in <see cref="LoginAnonymousAsync"/>, or the SDK rejecting the login. It comes after <see cref="LoginAuthError"/> or <see cref="LoginConnectError"/> when the SDK rejected a step, with the same <c>result_code</c> as <see cref="LastResult"/> and <see cref="HPlatform.OperationFailed"/>.<br/> Also emitted when HAuth fails to refresh the login before it expires. Not emitted for the attempt at the stored login in <see cref="LoginAutoAsync"/>, which is expected to fail when there is none
+    /// </summary>
     public static event Action<EOSG.Result> LoginError { add => Signals.Connect(Node, "login_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_error", value); }
+
+    /// <summary>
+    /// Emitted when the user logged in to Epic Account Services with an Epic account, so <see cref="EpicAccountId"/> is set. It comes before the Epic Game Services login, and before <see cref="LoggedIn"/>
+    /// </summary>
     public static event Action LoggedInAuth { add => Signals.Connect(Node, "logged_in_auth", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_in_auth", value); }
+
+    /// <summary>
+    /// Emitted when the Epic account logged out of Epic Account Services, after <see cref="LogoutAsync"/> or when the SDK logged it out. <see cref="EpicAccountId"/> is empty again
+    /// </summary>
     public static event Action LoggedOutAuth { add => Signals.Connect(Node, "logged_out_auth", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out_auth", value); }
+
+    /// <summary>
+    /// Emitted with <c>result_code</c> when the Epic Account Services part of a login failed: the SDK rejected the Epic account login, linking an external account to an Epic account failed, or the Epic account had no token for the Epic Game Services login. <see cref="LoginError"/> follows when the login call returns
+    /// </summary>
     public static event Action<EOSG.Result> LoginAuthError { add => Signals.Connect(Node, "login_auth_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_auth_error", value); }
+
+    /// <summary>
+    /// Emitted when the user logged in to Epic Game Services, so <see cref="ProductUserId"/> is set, right before <see cref="LoggedIn"/>. Not emitted when HAuth refreshes the login
+    /// </summary>
     public static event Action LoggedInConnect { add => Signals.Connect(Node, "logged_in_connect", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_in_connect", value); }
+
+    /// <summary>
+    /// Emitted when the user logged out of Epic Game Services, after <see cref="LogoutAsync"/> or when the SDK logged them out. <see cref="ProductUserId"/> is empty again. <see cref="LoggedOut"/> follows
+    /// </summary>
     public static event Action LoggedOutConnect { add => Signals.Connect(Node, "logged_out_connect", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out_connect", value); }
+
+    /// <summary>
+    /// Emitted with <c>result_code</c> when the SDK rejected the Epic Game Services login, or could not create the product user on a first login. <see cref="LoginError"/> follows when the login call returns
+    /// </summary>
     public static event Action<EOSG.Result> LoginConnectError { add => Signals.Connect(Node, "login_connect_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_connect_error", value); }
+
+    /// <summary>
+    /// Emitted when the Epic Game Services login was refreshed before it expired: by HAuth itself, about once an hour after a device id or Epic account login, or by a <see cref="LoginGameServicesAsync"/> call with fresh external credentials after <see cref="ConnectAuthExpiring"/>. The user stays logged in with the same ids; <see cref="LoggedIn"/> is not emitted again
+    /// </summary>
     public static event Action LoginRefreshed { add => Signals.Connect(Node, "login_refreshed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "login_refreshed", value); }
+
+    /// <summary>
+    /// Emitted when the Epic Game Services login is about to expire and HAuth cannot refresh it itself. This happens when the user logged in with <see cref="LoginGameServicesAsync"/> using external credentials (Steam, OpenID, Apple, ...). Get fresh credentials from the identity provider and call <see cref="LoginGameServicesAsync"/> again to keep the session; it emits <see cref="LoginRefreshed"/>.
+    /// </summary>
     public static event Action ConnectAuthExpiring { add => Signals.Connect(Node, "connect_auth_expiring", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "connect_auth_expiring", value); }
+
+    /// <summary>
+    /// Emitted while logging in to Epic Account Services when the user has to finish the login on another device (PIN grant, used on consoles). Show the code and the URL to the user. The pending <see cref="LoginAsync"/> call returns once they complete it, or with an error when it expires.<br/> <c>pin_grant_info</c> has the following keys:
+    /// <code>user_code: String - code the user enters on the other device
+    /// verification_uri: String - URL where the user enters the code
+    /// verification_uri_complete: String - URL with the code already filled in
+    /// expires_in: int - seconds the user has to complete the login</code>
+    /// </summary>
     public static event Action<GDictionary> PinGrantRequested { add => Signals.Connect(Node, "pin_grant_requested", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsGodotDictionary()); })); remove => Signals.Disconnect(Node, "pin_grant_requested", value); }
+
+    /// <summary>
+    /// Emitted when <see cref="DisplayName"/> changed: after an anonymous login, when the account's name arrives after a login with an Epic account or external credentials (with <see cref="AutoFetchExternalAccount"/> on), and when it is cleared on logout
+    /// </summary>
     public static event Action DisplayNameChanged { add => Signals.Connect(Node, "display_name_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "display_name_changed", value); }
+
+    /// <summary>
+    /// Emitted when <see cref="ExternalAccountInfo"/> changed: when it arrives after a login with an Epic account or external credentials (with <see cref="AutoFetchExternalAccount"/> on), and when it is cleared on logout
+    /// </summary>
     public static event Action ExternalAccountInfoChanged { add => Signals.Connect(Node, "external_account_info_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "external_account_info_changed", value); }
 
+    /// <summary>
+    /// Read-only. The epic account id of the logged in user (Used for Epic Account Services). Stored in <c>EOSGRuntime.local_epic_account_id</c>, so it also follows logins and logouts made through <c>EOS.Auth</c> directly
+    /// </summary>
     public static string EpicAccountId => Node.Get("epic_account_id").AsString();
+
+    /// <summary>
+    /// Read-only. The product user id of the logged in user (Used for Epic Game Services). Stored in <c>EOSGRuntime.local_product_user_id</c>, so it also follows logins and logouts made through <c>EOS.Connect</c> directly
+    /// </summary>
     public static string ProductUserId => Node.Get("product_user_id").AsString();
+
+    /// <summary>
+    /// Read-only. The display name of the logged in user
+    /// </summary>
     public static string DisplayName => Node.Get("display_name").AsString();
+
+    /// <summary>
+    /// Read-only. Result of the last call on HAuth that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// Whether to automatically fetch the external account linked with Epic Game Services (default true)
+    /// </summary>
     public static bool AutoFetchExternalAccount { get => Node.Get("auto_fetch_external_account").AsBool(); set => Node.Set("auto_fetch_external_account", value); }
+
+    /// <summary>
+    /// Read-only. The external account the logged in user last logged in to Epic Game Services with, or <c>null</c>. Filled after a login with external credentials when <see cref="AutoFetchExternalAccount"/> is true. See <see cref="ExternalAccountInfoChanged"/>
+    /// </summary>
     public static HExternalAccount? ExternalAccountInfo => Heos.Object(Node.Get("external_account_info"), o => new HExternalAccount(o));
+
+    /// <summary>
+    /// Whether to automatically link an epic account for external identity provider (default true)
+    /// </summary>
     public static bool AutoLinkAccount { get => Node.Get("auto_link_account").AsBool(); set => Node.Set("auto_link_account", value); }
+
+    /// <summary>
+    /// Whether to automatically login to Epic Game Services after logging in to Epic Account Services (default true)
+    /// </summary>
     public static bool AutoConnectAccount { get => Node.Get("auto_connect_account").AsBool(); set => Node.Set("auto_connect_account", value); }
+
+    /// <summary>
+    /// Default scope flags used when logging in with Epic Account Services<br/> Flags from <c>EOS.Auth.AuthScopeFlags</c>
+    /// </summary>
     public static long AuthLoginScopeFlags { get => Node.Get("auth_login_scope_flags").AsInt64(); set => Node.Set("auth_login_scope_flags", value); }
+
+    /// <summary>
+    /// Default login flags used when logging in with Epic Account Services.<br/> Flags from <c>EOS.Auth.LoginFlags</c>
+    /// </summary>
     public static long AuthLoginFlags { get => Node.Get("auth_login_flags").AsInt64(); set => Node.Set("auth_login_flags", value); }
+
+    /// <summary>
+    /// How <see cref="LoginAutoAsync"/> logs in when no Epic login is stored: <c>AutoLoginMode.EPIC_ACCOUNT</c> on desktop, <c>AutoLoginMode.EPIC_ACCOUNT_IF_STORED</c> on mobile
+    /// </summary>
     public static AutoLoginModeEnum AutoLoginMode { get => (AutoLoginModeEnum)Node.Get("auto_login_mode").AsInt64(); set => Node.Set("auto_login_mode", (long)value); }
 
+    /// <summary>
+    /// Whether a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats, achievements and the other Game Services features need. Same as <c>product_user_id != ""</c>
+    /// </summary>
     public static bool IsLoggedIn() => Node.Call("is_logged_in").AsBool();
+
+    /// <summary>
+    /// Whether the logged in user has an Epic account, logged in to Epic Account Services. Friends, presence and user info need one; an anonymous (device id) login has none
+    /// </summary>
     public static bool HasEpicAccount() => Node.Call("has_epic_account").AsBool();
+
+    /// <summary>
+    /// Log in the way that fits the platform, without picking a login function. Returns <c>true</c> when the user is logged in, also when they already were: then it changes nothing and emits no signal.<br/> It tries the Epic login stored by an earlier Epic Account Portal login first (see <see cref="LoginPersistentAuthAsync"/>). Without one it follows <see cref="AutoLoginMode"/>: the Epic Account Portal on desktop, or an anonymous device id login on mobile or for games without Epic accounts.<br/> <paramref name="displayName"/> is the name for an anonymous login, <c>"Player"</c> when empty. A failed attempt at the stored login is expected and is not reported through <see cref="LoginError"/> or <see cref="HPlatform.OperationFailed"/>; a stored login the SDK rejects is deleted.
+    /// </summary>
     public static async Task<bool> LoginAutoAsync(string displayName = "") => (await Heos.Await(Node, Node.Call("login_auto_async", displayName))).AsBool();
+
+    /// <summary>
+    /// Login using the Epic Dev Auth tool<br/> Fails with <c>EOS.Result.InvalidState</c> when a user is already logged in, without logging in again: call <see cref="LogoutAsync"/> first to switch users, or use <see cref="LoginAutoAsync"/>, which returns <c>true</c> when a user is logged in
+    /// </summary>
     public static async Task<bool> LoginDevtoolAsync(string serverUrl, string credentialName) => (await Heos.Await(Node, Node.Call("login_devtool_async", serverUrl, credentialName))).AsBool();
+
+    /// <summary>
+    /// Login using Epic Account Portal<br/> Fails with <c>EOS.Result.InvalidState</c> when a user is already logged in, without logging in again: call <see cref="LogoutAsync"/> first to switch users, or use <see cref="LoginAutoAsync"/>, which returns <c>true</c> when a user is logged in
+    /// </summary>
     public static async Task<bool> LoginAccountPortalAsync() => (await Heos.Await(Node, Node.Call("login_account_portal_async"))).AsBool();
+
+    /// <summary>
+    /// Login using credentials provided by the Epic Games Launcher<br/> To test this locally provide the cli argument -AUTH_PASSWORD=&lt;exchange_code&gt; when running your game like <c>godot4 . -AUTH_PASSWORD=1234</c><br/> You can generate an exchange code by using the DevAuthTool and accessing the following link on a browser: <c>http://localhost:&lt;PORT&gt;/&lt;credential_name&gt;/exchange_code</c><br/> Fails with <c>EOS.Result.InvalidState</c> when a user is already logged in, without logging in again: call <see cref="LogoutAsync"/> first to switch users, or use <see cref="LoginAutoAsync"/>, which returns <c>true</c> when a user is logged in
+    /// </summary>
     public static async Task<bool> LoginLauncherAsync() => (await Heos.Await(Node, Node.Call("login_launcher_async"))).AsBool();
+
+    /// <summary>
+    /// Login using EOS Auth by either using an Identity provider or Epic games Account. Allows you to use Epic Account Services: Friends, Presence, Social Overlay, ECom, etc. Use it for an Epic Account Services login with your own <c>EOS.Auth.LoginOptions</c>. For the common cases, <see cref="LoginAutoAsync"/>, <see cref="LoginAccountPortalAsync"/>, <see cref="LoginPersistentAuthAsync"/> and <see cref="LoginLauncherAsync"/> build the options for you; a game that doesn't need those features can log in without an Epic account with <see cref="LoginAnonymousAsync"/> or <see cref="LoginGameServicesAsync"/>.<br/> Fails with <c>EOS.Result.InvalidState</c> when a user is already logged in, without logging in again: call <see cref="LogoutAsync"/> first to switch users, or use <see cref="LoginAutoAsync"/>, which returns <c>true</c> when a user is logged in
+    /// </summary>
     public static async Task<bool> LoginAsync(EOSG.Auth.LoginOptions opts) => (await Heos.Await(Node, Node.Call("login_async", Heos.From(opts)))).AsBool();
+
+    /// <summary>
+    /// Logout from EOS Auth and or EOS Connect. It first leaves the <c>HMultiplayer</c> game on EOS (which emits its <c>ended</c> signal), then every session <see cref="HSessions"/> tracks and every lobby <see cref="HLobbies"/> tracks, which destroys the ones the user owns, and each emits its <c>left</c> signal. Returns true when it logged out. Returns false with <see cref="LastResult"/> <c>EOS.Result.InvalidUser</c> when no user is logged in
+    /// </summary>
     public static async Task<bool> LogoutAsync() => (await Heos.Await(Node, Node.Call("logout_async"))).AsBool();
+
+    /// <summary>
+    /// Login with EOS Connect by using external credentials.<br/> While a user is logged in, it only takes credentials of the same type as the current Epic Game Services login, to refresh that login with a fresh token after <see cref="ConnectAuthExpiring"/>: the player keeps the same product user id and it emits <see cref="LoginRefreshed"/> instead of <see cref="LoggedIn"/>. Other credentials fail with <c>EOS.Result.InvalidState</c>; call <see cref="LogoutAsync"/> first to switch users
+    /// </summary>
     public static async Task<bool> LoginGameServicesAsync(EOSG.Connect.LoginOptions opts) => (await Heos.Await(Node, Node.Call("login_game_services_async", Heos.From(opts)))).AsBool();
+
+    /// <summary>
+    /// Login automatically if an Epic refresh token is stored by a previous login with Epic Account Portal<br/> Fails with <c>EOS.Result.InvalidState</c> when a user is already logged in, without logging in again: call <see cref="LogoutAsync"/> first to switch users, or use <see cref="LoginAutoAsync"/>, which returns <c>true</c> when a user is logged in
+    /// </summary>
     public static async Task<bool> LoginPersistentAuthAsync() => (await Heos.Await(Node, Node.Call("login_persistent_auth_async"))).AsBool();
+
+    /// <summary>
+    /// Delete the internally stored Epic refresh token
+    /// </summary>
     public static async Task<bool> DeletePersistentAuthAsync(string refreshToken = "") => (await Heos.Await(Node, Node.Call("delete_persistent_auth_async", refreshToken))).AsBool();
+
+    /// <summary>
+    /// Login to Epic Game Services without any credentials. You must provide a user display name.<br/> The same Product User ID is used on every login from this device, until the device id is deleted with <see cref="DeleteDeviceIdAsync"/>.<br/> Fails with <c>EOS.Result.InvalidState</c> when a user is already logged in, without logging in again: call <see cref="LogoutAsync"/> first to switch users, or use <see cref="LoginAutoAsync"/>, which returns <c>true</c> when a user is logged in
+    /// </summary>
     public static async Task<bool> LoginAnonymousAsync(string userDisplayName) => (await Heos.Await(Node, Node.Call("login_anonymous_async", userDisplayName))).AsBool();
+
+    /// <summary>
+    /// Delete the device id stored on this device. The next <see cref="LoginAnonymousAsync"/> will create a new device id and a new Product User ID.
+    /// </summary>
     public static async Task<bool> DeleteDeviceIdAsync() => (await Heos.Await(Node, Node.Call("delete_device_id_async"))).AsBool();
+
+    /// <summary>
+    /// Returns the user info of the Epic account <paramref name="epicAccountId"/> as an <see cref="HUserInfo"/>, or <c>null</c> on failure. Needs a user logged in with an Epic account
+    /// </summary>
     public static async Task<HUserInfo?> GetUserInfoAsync(string? epicAccountId = null) => Heos.Object(await Heos.Await(Node, Heos.Call(Node, "get_user_info_async", epicAccountId is { } epicAccountIdValue ? (Variant?)epicAccountIdValue : null)), o => new HUserInfo(o));
+
+    /// <summary>
+    /// Returns the external account of type <paramref name="externalAccountType"/> linked to the product user <paramref name="productUserId"/> as an <see cref="HExternalAccount"/>, or <c>null</c> on failure or when they have none
+    /// </summary>
     public static async Task<HExternalAccount?> GetExternalAccountByTypeAsync(EOSG.ExternalAccountType externalAccountType, string? productUserId = null) => Heos.Object(await Heos.Await(Node, Heos.Call(Node, "get_external_account_by_type_async", (Variant?)(long)externalAccountType, productUserId is { } productUserIdValue ? (Variant?)productUserIdValue : null)), o => new HExternalAccount(o));
+
+    /// <summary>
+    /// Returns all external accounts linked to the product user <paramref name="productUserId"/> as an <c>Array</c> of <see cref="HExternalAccount"/>, or an empty <c>Array</c> on failure. An id that is not a product user id fails with <c>EOS.Result.InvalidParameters</c>
+    /// </summary>
     public static async Task<IReadOnlyList<HExternalAccount>> GetExternalAccountsAsync(string? productUserId = null) => Heos.Objects(await Heos.Await(Node, Heos.Call(Node, "get_external_accounts_async", productUserId is { } productUserIdValue ? (Variant?)productUserIdValue : null)), o => new HExternalAccount(o));
+
+    /// <summary>
+    /// Returns the external account the product user <paramref name="productUserId"/> most recently logged in to Epic Game Services with, as an <see cref="HExternalAccount"/>, or <c>null</c> on failure
+    /// </summary>
     public static async Task<HExternalAccount?> GetProductUserInfoAsync(string? productUserId = null) => Heos.Object(await Heos.Await(Node, Heos.Call(Node, "get_product_user_info_async", productUserId is { } productUserIdValue ? (Variant?)productUserIdValue : null)), o => new HExternalAccount(o));
 }

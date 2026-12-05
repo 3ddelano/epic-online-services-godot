@@ -17,6 +17,9 @@ public static partial class AntiCheatServer
         public string ActionReasonDetailsString => GetString("action_reason_details_string");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-client-action-required-options">EOS_AntiCheatServer_AddNotifyClientActionRequiredOptions</see>.
+    /// </summary>
     public sealed class AddNotifyClientActionRequiredOptions : Options
     {
         public AddNotifyClientActionRequiredOptions() : base("AntiCheatServer", "AddNotifyClientActionRequiredOptions") { }
@@ -30,6 +33,9 @@ public static partial class AntiCheatServer
         public long ClientAuthStatus => GetLong("client_auth_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-client-auth-status-changed-options">EOS_AntiCheatServer_AddNotifyClientAuthStatusChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyClientAuthStatusChangedOptions : Options
     {
         public AddNotifyClientAuthStatusChangedOptions() : base("AntiCheatServer", "AddNotifyClientAuthStatusChangedOptions") { }
@@ -43,28 +49,43 @@ public static partial class AntiCheatServer
         public byte[] MessageData => GetBytes("message_data");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-message-to-client-options">EOS_AntiCheatServer_AddNotifyMessageToClientOptions</see>.
+    /// </summary>
     public sealed class AddNotifyMessageToClientOptions : Options
     {
         public AddNotifyMessageToClientOptions() : base("AntiCheatServer", "AddNotifyMessageToClientOptions") { }
         internal AddNotifyMessageToClientOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-begin-session-options">EOS_AntiCheatServer_BeginSessionOptions</see>.
+    /// </summary>
     public sealed class BeginSessionOptions : Options
     {
         public BeginSessionOptions() : base("AntiCheatServer", "BeginSessionOptions") { }
         internal BeginSessionOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long RegisterTimeoutSeconds { get => GetLong("register_timeout_seconds"); set => Set("register_timeout_seconds", value); }
         public string ServerName { get => GetString("server_name"); set => Set("server_name", value); }
         public bool EnableGameplayData { get => GetBool("enable_gameplay_data"); set => Set("enable_gameplay_data", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-end-session-options">EOS_AntiCheatServer_EndSessionOptions</see>.
+    /// </summary>
     public sealed class EndSessionOptions : Options
     {
         public EndSessionOptions() : base("AntiCheatServer", "EndSessionOptions") { }
         internal EndSessionOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-get-protect-message-output-length-options">EOS_AntiCheatServer_GetProtectMessageOutputLengthOptions</see>.
+    /// </summary>
     public sealed class GetProtectMessageOutputLengthOptions : Options
     {
         public GetProtectMessageOutputLengthOptions() : base("AntiCheatServer", "GetProtectMessageOutputLengthOptions") { }
@@ -78,6 +99,9 @@ public static partial class AntiCheatServer
         public long BufferSizeBytes => GetLong("buffer_size_bytes");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-event-options">EOS_AntiCheatCommon_LogEventOptions</see>.
+    /// </summary>
     public sealed class LogEventOptions : Options
     {
         public LogEventOptions() : base("AntiCheatServer", "LogEventOptions") { }
@@ -87,6 +111,9 @@ public static partial class AntiCheatServer
         public GDictionary[] Params { get => GetDictionaries("params"); set => Set("params", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-game-round-end-options">EOS_AntiCheatCommon_LogGameRoundEndOptions</see>.
+    /// </summary>
     public sealed class LogGameRoundEndOptions : Options
     {
         public LogGameRoundEndOptions() : base("AntiCheatServer", "LogGameRoundEndOptions") { }
@@ -94,6 +121,9 @@ public static partial class AntiCheatServer
         public long WinningTeamId { get => GetLong("winning_team_id"); set => Set("winning_team_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-game-round-start-options">EOS_AntiCheatCommon_LogGameRoundStartOptions</see>.
+    /// </summary>
     public sealed class LogGameRoundStartOptions : Options
     {
         public LogGameRoundStartOptions() : base("AntiCheatServer", "LogGameRoundStartOptions") { }
@@ -105,6 +135,9 @@ public static partial class AntiCheatServer
         public AntiCheatCommonGameRoundCompetitionType CompetitionType { get => GetEnum<AntiCheatCommonGameRoundCompetitionType>("competition_type"); set => SetEnum("competition_type", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-despawn-options">EOS_AntiCheatCommon_LogPlayerDespawnOptions</see>.
+    /// </summary>
     public sealed class LogPlayerDespawnOptions : Options
     {
         public LogPlayerDespawnOptions() : base("AntiCheatServer", "LogPlayerDespawnOptions") { }
@@ -112,6 +145,9 @@ public static partial class AntiCheatServer
         public string DespawnedPlayerHandle { get => GetString("despawned_player_handle"); set => Set("despawned_player_handle", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-revive-options">EOS_AntiCheatCommon_LogPlayerReviveOptions</see>.
+    /// </summary>
     public sealed class LogPlayerReviveOptions : Options
     {
         public LogPlayerReviveOptions() : base("AntiCheatServer", "LogPlayerReviveOptions") { }
@@ -120,6 +156,9 @@ public static partial class AntiCheatServer
         public string ReviverPlayerHandle { get => GetString("reviver_player_handle"); set => Set("reviver_player_handle", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-spawn-options">EOS_AntiCheatCommon_LogPlayerSpawnOptions</see>.
+    /// </summary>
     public sealed class LogPlayerSpawnOptions : Options
     {
         public LogPlayerSpawnOptions() : base("AntiCheatServer", "LogPlayerSpawnOptions") { }
@@ -129,6 +168,9 @@ public static partial class AntiCheatServer
         public long CharacterId { get => GetLong("character_id"); set => Set("character_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-take-damage-options">EOS_AntiCheatCommon_LogPlayerTakeDamageOptions</see>.
+    /// </summary>
     public sealed class LogPlayerTakeDamageOptions : Options
     {
         public LogPlayerTakeDamageOptions() : base("AntiCheatServer", "LogPlayerTakeDamageOptions") { }
@@ -153,6 +195,9 @@ public static partial class AntiCheatServer
         public Vector3? AttackerPlayerViewPosition { get => GetNullableVector3("attacker_player_view_position"); set => SetNullable("attacker_player_view_position", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-tick-options">EOS_AntiCheatCommon_LogPlayerTickOptions</see>.
+    /// </summary>
     public sealed class LogPlayerTickOptions : Options
     {
         public LogPlayerTickOptions() : base("AntiCheatServer", "LogPlayerTickOptions") { }
@@ -166,6 +211,9 @@ public static partial class AntiCheatServer
         public Vector3 PlayerViewPosition { get => GetVector3("player_view_position"); set => Set("player_view_position", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-use-ability-options">EOS_AntiCheatCommon_LogPlayerUseAbilityOptions</see>.
+    /// </summary>
     public sealed class LogPlayerUseAbilityOptions : Options
     {
         public LogPlayerUseAbilityOptions() : base("AntiCheatServer", "LogPlayerUseAbilityOptions") { }
@@ -176,6 +224,9 @@ public static partial class AntiCheatServer
         public long AbilityCooldownMs { get => GetLong("ability_cooldown_ms"); set => Set("ability_cooldown_ms", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-use-weapon-options">EOS_AntiCheatCommon_LogPlayerUseWeaponOptions</see>.
+    /// </summary>
     public sealed class LogPlayerUseWeaponOptions : Options
     {
         public LogPlayerUseWeaponOptions() : base("AntiCheatServer", "LogPlayerUseWeaponOptions") { }
@@ -183,6 +234,9 @@ public static partial class AntiCheatServer
         public GDictionary UseWeaponData { get => GetDictionary("use_weapon_data"); set => Set("use_weapon_data", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-protect-message-options">EOS_AntiCheatServer_ProtectMessageOptions</see>.
+    /// </summary>
     public sealed class ProtectMessageOptions : Options
     {
         public ProtectMessageOptions() : base("AntiCheatServer", "ProtectMessageOptions") { }
@@ -199,6 +253,9 @@ public static partial class AntiCheatServer
         public long OutBytesWritten => GetLong("out_bytes_written");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-receive-message-from-client-options">EOS_AntiCheatServer_ReceiveMessageFromClientOptions</see>.
+    /// </summary>
     public sealed class ReceiveMessageFromClientOptions : Options
     {
         public ReceiveMessageFromClientOptions() : base("AntiCheatServer", "ReceiveMessageFromClientOptions") { }
@@ -207,6 +264,9 @@ public static partial class AntiCheatServer
         public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-register-client-options">EOS_AntiCheatServer_RegisterClientOptions</see>.
+    /// </summary>
     public sealed class RegisterClientOptions : Options
     {
         public RegisterClientOptions() : base("AntiCheatServer", "RegisterClientOptions") { }
@@ -219,6 +279,9 @@ public static partial class AntiCheatServer
         public AntiCheatCommonClientSystemConfig RequiredSystemConfig { get => GetEnum<AntiCheatCommonClientSystemConfig>("required_system_config"); set => SetEnum("required_system_config", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-register-event-options">EOS_AntiCheatCommon_RegisterEventOptions</see>.
+    /// </summary>
     public sealed class RegisterEventOptions : Options
     {
         public RegisterEventOptions() : base("AntiCheatServer", "RegisterEventOptions") { }
@@ -229,6 +292,9 @@ public static partial class AntiCheatServer
         public GDictionary[] ParamDefs { get => GetDictionaries("param_defs"); set => Set("param_defs", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-set-client-details-options">EOS_AntiCheatCommon_SetClientDetailsOptions</see>.
+    /// </summary>
     public sealed class SetClientDetailsOptions : Options
     {
         public SetClientDetailsOptions() : base("AntiCheatServer", "SetClientDetailsOptions") { }
@@ -238,6 +304,9 @@ public static partial class AntiCheatServer
         public AntiCheatCommonClientInput ClientInputMethod { get => GetEnum<AntiCheatCommonClientInput>("client_input_method"); set => SetEnum("client_input_method", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-set-client-network-state-options">EOS_AntiCheatServer_SetClientNetworkStateOptions</see>.
+    /// </summary>
     public sealed class SetClientNetworkStateOptions : Options
     {
         public SetClientNetworkStateOptions() : base("AntiCheatServer", "SetClientNetworkStateOptions") { }
@@ -246,6 +315,9 @@ public static partial class AntiCheatServer
         public bool IsNetworkActive { get => GetBool("is_network_active"); set => Set("is_network_active", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-set-game-session-id-options">EOS_AntiCheatCommon_SetGameSessionIdOptions</see>.
+    /// </summary>
     public sealed class SetGameSessionIdOptions : Options
     {
         public SetGameSessionIdOptions() : base("AntiCheatServer", "SetGameSessionIdOptions") { }
@@ -253,6 +325,9 @@ public static partial class AntiCheatServer
         public string GameSessionId { get => GetString("game_session_id"); set => Set("game_session_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-unprotect-message-options">EOS_AntiCheatServer_UnprotectMessageOptions</see>.
+    /// </summary>
     public sealed class UnprotectMessageOptions : Options
     {
         public UnprotectMessageOptions() : base("AntiCheatServer", "UnprotectMessageOptions") { }
@@ -269,6 +344,9 @@ public static partial class AntiCheatServer
         public long OutBytesWritten => GetLong("out_bytes_written");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-unregister-client-options">EOS_AntiCheatServer_UnregisterClientOptions</see>.
+    /// </summary>
     public sealed class UnregisterClientOptions : Options
     {
         public UnregisterClientOptions() : base("AntiCheatServer", "UnregisterClientOptions") { }
@@ -278,36 +356,138 @@ public static partial class AntiCheatServer
 
     public static partial class AntiCheatServerInterface
     {
+        /// <summary>
+        /// Raised for each <c>anticheat_server_interface_client_action_required</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required">EOS_AntiCheatServer_AddNotifyClientActionRequired</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyClientActionRequired"/>.</para>
+        /// </summary>
         public static event Action<ClientActionRequiredInfo> ClientActionRequired { add => Signals.Add("anticheat_server_interface_client_action_required", value, d => new ClientActionRequiredInfo(d)); remove => Signals.Remove("anticheat_server_interface_client_action_required", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required">EOS_AntiCheatServer_AddNotifyClientActionRequired</see>.
+        /// <para>Raises <see cref="ClientActionRequired"/> on each event until the returned id is passed to <see cref="RemoveNotifyClientActionRequired"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"anticheat_server_interface_client_action_required"</c>, to <see cref="RemoveNotifyClientActionRequired"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyClientActionRequired(AddNotifyClientActionRequiredOptions? options = null) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "add_notify_client_action_required", (options ?? new AddNotifyClientActionRequiredOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>anticheat_server_interface_client_auth_status_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed">EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyClientAuthStatusChanged"/>.</para>
+        /// </summary>
         public static event Action<ClientAuthStatusChangedInfo> ClientAuthStatusChanged { add => Signals.Add("anticheat_server_interface_client_auth_status_changed", value, d => new ClientAuthStatusChangedInfo(d)); remove => Signals.Remove("anticheat_server_interface_client_auth_status_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed">EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged</see>.
+        /// <para>Raises <see cref="ClientAuthStatusChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyClientAuthStatusChanged"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"anticheat_server_interface_client_auth_status_changed"</c>, to <see cref="RemoveNotifyClientAuthStatusChanged"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyClientAuthStatusChanged(AddNotifyClientAuthStatusChangedOptions? options = null) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "add_notify_client_auth_status_changed", (options ?? new AddNotifyClientAuthStatusChangedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>anticheat_server_interface_message_to_client</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client">EOS_AntiCheatServer_AddNotifyMessageToClient</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyMessageToClient"/>.</para>
+        /// </summary>
         public static event Action<MessageToClientInfo> MessageToClient { add => Signals.Add("anticheat_server_interface_message_to_client", value, d => new MessageToClientInfo(d)); remove => Signals.Remove("anticheat_server_interface_message_to_client", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client">EOS_AntiCheatServer_AddNotifyMessageToClient</see>.
+        /// <para>Raises <see cref="MessageToClient"/> on each event until the returned id is passed to <see cref="RemoveNotifyMessageToClient"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"anticheat_server_interface_message_to_client"</c>, to <see cref="RemoveNotifyMessageToClient"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyMessageToClient(AddNotifyMessageToClientOptions? options = null) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "add_notify_message_to_client", (options ?? new AddNotifyMessageToClientOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-begin-session">EOS_AntiCheatServer_BeginSession</see>.
+        /// </summary>
         public static Result BeginSession(BeginSessionOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "begin_session", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-end-session">EOS_AntiCheatServer_EndSession</see>.
+        /// </summary>
         public static Result EndSession(EndSessionOptions? options = null) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "end_session", (options ?? new EndSessionOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-get-protect-message-output-length">EOS_AntiCheatServer_GetProtectMessageOutputLength</see>.
+        /// </summary>
         public static GetProtectMessageOutputLengthResult GetProtectMessageOutputLength(GetProtectMessageOutputLengthOptions options) => new GetProtectMessageOutputLengthResult(Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "get_protect_message_output_length", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-event">EOS_AntiCheatServer_LogEvent</see>.
+        /// </summary>
         public static Result LogEvent(LogEventOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_event", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-game-round-end">EOS_AntiCheatServer_LogGameRoundEnd</see>.
+        /// </summary>
         public static Result LogGameRoundEnd(LogGameRoundEndOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_game_round_end", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-game-round-start">EOS_AntiCheatServer_LogGameRoundStart</see>.
+        /// </summary>
         public static Result LogGameRoundStart(LogGameRoundStartOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_game_round_start", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-player-despawn">EOS_AntiCheatServer_LogPlayerDespawn</see>.
+        /// </summary>
         public static Result LogPlayerDespawn(LogPlayerDespawnOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_player_despawn", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-player-revive">EOS_AntiCheatServer_LogPlayerRevive</see>.
+        /// </summary>
         public static Result LogPlayerRevive(LogPlayerReviveOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_player_revive", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-player-spawn">EOS_AntiCheatServer_LogPlayerSpawn</see>.
+        /// </summary>
         public static Result LogPlayerSpawn(LogPlayerSpawnOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_player_spawn", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-player-take-damage">EOS_AntiCheatServer_LogPlayerTakeDamage</see>.
+        /// </summary>
         public static Result LogPlayerTakeDamage(LogPlayerTakeDamageOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_player_take_damage", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-player-tick">EOS_AntiCheatServer_LogPlayerTick</see>.
+        /// </summary>
         public static Result LogPlayerTick(LogPlayerTickOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_player_tick", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-player-use-ability">EOS_AntiCheatServer_LogPlayerUseAbility</see>.
+        /// </summary>
         public static Result LogPlayerUseAbility(LogPlayerUseAbilityOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_player_use_ability", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-log-player-use-weapon">EOS_AntiCheatServer_LogPlayerUseWeapon</see>.
+        /// </summary>
         public static Result LogPlayerUseWeapon(LogPlayerUseWeaponOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "log_player_use_weapon", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-protect-message">EOS_AntiCheatServer_ProtectMessage</see>.
+        /// </summary>
         public static ProtectMessageResult ProtectMessage(ProtectMessageOptions options) => new ProtectMessageResult(Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "protect_message", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-receive-message-from-client">EOS_AntiCheatServer_ReceiveMessageFromClient</see>.
+        /// </summary>
         public static Result ReceiveMessageFromClient(ReceiveMessageFromClientOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "receive_message_from_client", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-register-client">EOS_AntiCheatServer_RegisterClient</see>.
+        /// </summary>
         public static Result RegisterClient(RegisterClientOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "register_client", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-register-event">EOS_AntiCheatServer_RegisterEvent</see>.
+        /// </summary>
         public static Result RegisterEvent(RegisterEventOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "register_event", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-client-action-required">EOS_AntiCheatServer_RemoveNotifyClientActionRequired</see>.
+        /// </summary>
         public static void RemoveNotifyClientActionRequired(long notificationId) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "remove_notify_client_action_required", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-client-auth-status-changed">EOS_AntiCheatServer_RemoveNotifyClientAuthStatusChanged</see>.
+        /// </summary>
         public static void RemoveNotifyClientAuthStatusChanged(long notificationId) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "remove_notify_client_auth_status_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-remove-notify-message-to-client">EOS_AntiCheatServer_RemoveNotifyMessageToClient</see>.
+        /// </summary>
         public static void RemoveNotifyMessageToClient(long notificationId) => Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "remove_notify_message_to_client", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-set-client-details">EOS_AntiCheatServer_SetClientDetails</see>.
+        /// </summary>
         public static Result SetClientDetails(SetClientDetailsOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "set_client_details", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-set-client-network-state">EOS_AntiCheatServer_SetClientNetworkState</see>.
+        /// </summary>
         public static Result SetClientNetworkState(SetClientNetworkStateOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "set_client_network_state", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-set-game-session-id">EOS_AntiCheatServer_SetGameSessionId</see>.
+        /// </summary>
         public static Result SetGameSessionId(SetGameSessionIdOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "set_game_session_id", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-unprotect-message">EOS_AntiCheatServer_UnprotectMessage</see>.
+        /// </summary>
         public static UnprotectMessageResult UnprotectMessage(UnprotectMessageOptions options) => new UnprotectMessageResult(Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "unprotect_message", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-unregister-client">EOS_AntiCheatServer_UnregisterClient</see>.
+        /// </summary>
         public static Result UnregisterClient(UnregisterClientOptions options) => (Result)Native.CallStatic("AntiCheatServer", "AntiCheatServerInterface", "unregister_client", options.Native).AsInt64();
     }
 }

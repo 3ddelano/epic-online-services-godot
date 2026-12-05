@@ -9,15 +9,36 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that ingests the local user's stats and reads any player's stats.
+/// </summary>
 public static partial class HStats
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hstats.gd";
     public static Godot.Node Node => Heos.Autoload("HStats");
 
+    /// <summary>
+    /// Read-only. Result of the last call on HStats that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    /// <summary>
+    /// Returns the stats of a player as an <c>Array</c> of <see cref="HStat"/>, or an empty <c>Array</c> on failure.<br/> <paramref name="productUserId"/> is the player to read; empty means the local player. Whether a game client can read another player's stats depends on the client policy in the Developer Portal. An id that is not a product user id fails with <c>EOS.Result.InvalidParameters</c>.<br/> <paramref name="statNames"/> limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with <c>EOS.Result.NotFound</c>.
+    /// </summary>
     public static async Task<IReadOnlyList<HStat>> GetStatsAsync(string productUserId = "", IEnumerable<string>? statNames = null) => Heos.Objects(await Heos.Await(Node, Node.Call("get_stats_async", productUserId, Heos.Strings(statNames ?? Array.Empty<string>()))), o => new HStat(o));
+
+    /// <summary>
+    /// Returns the stat <paramref name="statName"/> of a player as an <see cref="HStat"/>, or <c>null</c>.<br/> <paramref name="productUserId"/> is the player to read; empty means the local player.<br/> Returns <c>null</c> with <see cref="LastResult"/> <c>EOS.Result.NotFound</c> when the player has no value for the stat yet. That is expected, so it does not emit <see cref="HPlatform.OperationFailed"/>. A name that is not a stat of this product fails the same way as in <see cref="GetStatsAsync"/>.
+    /// </summary>
     public static async Task<HStat?> GetStatAsync(string statName, string productUserId = "") => Heos.Object(await Heos.Await(Node, Node.Call("get_stat_async", statName, productUserId)), o => new HStat(o));
+
+    /// <summary>
+    /// Ingest several stats for the local player in one request. Returns true if it worked.<br/> <paramref name="stats"/> maps each stat name (<c>String</c>) to the amount to ingest (<c>int</c>), e.g. <c>{"kills": 1, "wins": 1}</c>. EOS applies each stat's aggregation to the amount.<br/> EOS doesn't check the names: an ingest of a name that is not a stat of this product succeeds and changes nothing, and reading it with <see cref="GetStatAsync"/> then fails with <c>EOS.Result.NotFound</c>.
+    /// </summary>
     public static async Task<bool> IngestAsync(GDictionary stats) => (await Heos.Await(Node, Node.Call("ingest_async", stats))).AsBool();
+
+    /// <summary>
+    /// Ingest a stat by the specified amount. Returns true if it worked. Like <see cref="IngestAsync"/>, it succeeds for a name that is not a stat of this product
+    /// </summary>
     public static async Task<bool> IngestStatAsync(string statName, long ingestAmount) => (await Heos.Await(Node, Node.Call("ingest_stat_async", statName, ingestAmount))).AsBool();
 }

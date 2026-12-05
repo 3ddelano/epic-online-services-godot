@@ -1,6 +1,7 @@
 import re
 from dataclasses import dataclass
 
+import cs_doc
 import render_cs
 import render_heos
 from gdscript import GdScriptError, _split_top
@@ -254,6 +255,9 @@ def _call(target, method, params):
     return f'{target}.Call({", ".join([f'"{method}"', *(p.value for p in params)])})'
 
 
+DOC_KINDS = {"func": "method", "var": "member", "signal": "signal", "const": "constant", "enum": "enum"}
+
+
 class Page:
     def __init__(self, names, page):
         self.names = names
@@ -264,6 +268,37 @@ class Page:
         self.static_only = not self.autoload and all(m.kind in ("enum", "const") or m.declaration.startswith("static ") for m in self.members)
         self.enums = names.enum_names(page)
         self.seen = {}
+        self.cs_names = {(DOC_KINDS[m.kind], m.name): self.enums[m.name] if m.kind == "enum" else member_name(m.name) for m in self.members}
+        self.others = {}
+
+    def _resolver(self, params=()):
+        def resolve(kind, ref):
+            if kind == "param":
+                name = param_name(ref).lstrip("@")
+                return f'<paramref name="{name}"/>' if name in params else cs_doc.code(ref)
+            if kind == "class":
+                return cs_doc.see(ref) if ref in self.others else cs_doc.code(ref)
+            owner, _, name = ref.rpartition(".")
+            target = self.others.get(owner) if owner else self
+            if target is not None and (kind, name) in target.cs_names:
+                cs = target.cs_names[(kind, name)]
+                return cs_doc.see(cs if target is self else f"{target.page.name}.{cs}")
+            return cs_doc.code(f"{ref}()" if kind == "method" else ref)
+        return resolve
+
+    def doc(self, member):
+        params = ()
+        if member.kind == "func":
+            args = FUNC.match(_flat(member.declaration)).group(3)
+            params = [param_name(PARAM.match(part).group(1)).lstrip("@") for part in _split_top(args)]
+        return self._doc_lines(member.doc, params)
+
+    def _doc_lines(self, doc, params=()):
+        resolve = self._resolver(params)
+        parts = cs_doc.blocks(doc.text(), resolve)
+        if doc.experimental is not None:
+            parts.insert(0, "<b>Experimental.</b> " + cs_doc.inline(doc.experimental, resolve))
+        return cs_doc.summary(parts)
 
     def claim(self, name, member):
         if name in self.seen or name in RESERVED or name == self.page.name:
@@ -381,21 +416,25 @@ class Page:
             members = [m for m in self.members if m.kind == kind]
             for index, member in enumerate(members):
                 lines = render(member)
-                if index == 0 or len(lines) > 1:
+                doc = self.doc(member)
+                if index == 0 or len(lines) > 1 or doc:
                     body.append("")
-                body += lines
+                body += [*doc, *lines]
         if self.autoload or self.static_only:
             head = f"public static partial class {name}"
         else:
             head = f"public sealed partial class {name} : HObject"
-        lines = [*HEADER, head, "{", *(INDENT + line if line else "" for line in body), "}"]
+        lines = [*HEADER, *self._doc_lines(self.script.doc), head, "{", *(INDENT + line if line else "" for line in body), "}"]
         return "\n".join(lines) + "\n"
 
 
 def render(sources, autoloads, eos):
     pages = {name: page for name, page in render_heos.load(sources, autoloads).items() if not page.script.owner}
     names = Names(pages, eos)
-    return {f"{name}.g.cs": Page(names, page).render() for name, page in sorted(pages.items())}
+    rendered = {name: Page(names, page) for name, page in sorted(pages.items())}
+    for page in rendered.values():
+        page.others = rendered
+    return {f"{name}.g.cs": page.render() for name, page in rendered.items()}
 
 
 def emit(sdk, ifaces, repo, shared):

@@ -9,6 +9,9 @@ namespace EOSG;
 
 public static partial class TitleStorage
 {
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-file-metadata">EOS_TitleStorage_FileMetadata</see>.
+    /// </summary>
     public sealed class FileMetadata : Data
     {
         public FileMetadata(GDictionary raw) : base(raw) { }
@@ -18,17 +21,29 @@ public static partial class TitleStorage
         public long UnencryptedDataSizeBytes => GetLong("unencrypted_data_size_bytes");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options">EOS_TitleStorage_CopyFileMetadataAtIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllFileMetadataOptions : Options
     {
         public CopyAllFileMetadataOptions() : base("TitleStorage", "CopyAllFileMetadataOptions") { }
         internal CopyAllFileMetadataOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options">EOS_TitleStorage_CopyFileMetadataAtIndexOptions</see>.
+    /// </summary>
     public sealed class CopyFileMetadataAtIndexOptions : Options
     {
         public CopyFileMetadataAtIndexOptions() : base("TitleStorage", "CopyFileMetadataAtIndexOptions") { }
         internal CopyFileMetadataAtIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
@@ -39,10 +54,16 @@ public static partial class TitleStorage
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-by-filename-options">EOS_TitleStorage_CopyFileMetadataByFilenameOptions</see>.
+    /// </summary>
     public sealed class CopyFileMetadataByFilenameOptions : Options
     {
         public CopyFileMetadataByFilenameOptions() : base("TitleStorage", "CopyFileMetadataByFilenameOptions") { }
         internal CopyFileMetadataByFilenameOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
     }
@@ -53,10 +74,16 @@ public static partial class TitleStorage
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-delete-cache-options">EOS_TitleStorage_DeleteCacheOptions</see>.
+    /// </summary>
     public sealed class DeleteCacheOptions : Options
     {
         public DeleteCacheOptions() : base("TitleStorage", "DeleteCacheOptions") { }
         internal DeleteCacheOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -66,17 +93,29 @@ public static partial class TitleStorage
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-get-file-metadata-count-options">EOS_TitleStorage_GetFileMetadataCountOptions</see>.
+    /// </summary>
     public sealed class GetFileMetadataCountOptions : Options
     {
         public GetFileMetadataCountOptions() : base("TitleStorage", "GetFileMetadataCountOptions") { }
         internal GetFileMetadataCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-query-file-options">EOS_TitleStorage_QueryFileOptions</see>.
+    /// </summary>
     public sealed class QueryFileOptions : Options
     {
         public QueryFileOptions() : base("TitleStorage", "QueryFileOptions") { }
         internal QueryFileOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
     }
@@ -87,10 +126,16 @@ public static partial class TitleStorage
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-query-file-list-options">EOS_TitleStorage_QueryFileListOptions</see>.
+    /// </summary>
     public sealed class QueryFileListOptions : Options
     {
         public QueryFileListOptions() : base("TitleStorage", "QueryFileListOptions") { }
         internal QueryFileListOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string[] ListOfTags { get => GetStrings("list_of_tags"); set => Set("list_of_tags", value); }
     }
@@ -102,10 +147,16 @@ public static partial class TitleStorage
         public long FileCount => GetLong("file_count");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-read-file-options">EOS_TitleStorage_ReadFileOptions</see>.
+    /// </summary>
     public sealed class ReadFileOptions : Options
     {
         public ReadFileOptions() : base("TitleStorage", "ReadFileOptions") { }
         internal ReadFileOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
         public long ReadChunkLengthBytes { get => GetLong("read_chunk_length_bytes"); set => Set("read_chunk_length_bytes", value); }
@@ -120,13 +171,37 @@ public static partial class TitleStorage
 
     public static partial class TitleStorageInterface
     {
+        /// <summary>
+        /// Calls <see cref="GetFileMetadataCount"/>, then <see cref="CopyFileMetadataAtIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index">EOS_TitleStorage_CopyFileMetadataAtIndex</see>.
+        /// </summary>
         public static FileMetadata[] CopyAllFileMetadata(CopyAllFileMetadataOptions options) => Native.CallStatic("TitleStorage", "TitleStorageInterface", "copy_all_file_metadata", options.Native).AsGodotArray().Select(v => new FileMetadata(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index">EOS_TitleStorage_CopyFileMetadataAtIndex</see>.
+        /// </summary>
         public static CopyFileMetadataAtIndexResult CopyFileMetadataAtIndex(CopyFileMetadataAtIndexOptions options) => new CopyFileMetadataAtIndexResult(Native.CallStatic("TitleStorage", "TitleStorageInterface", "copy_file_metadata_at_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-by-filename">EOS_TitleStorage_CopyFileMetadataByFilename</see>.
+        /// </summary>
         public static CopyFileMetadataByFilenameResult CopyFileMetadataByFilename(CopyFileMetadataByFilenameOptions options) => new CopyFileMetadataByFilenameResult(Native.CallStatic("TitleStorage", "TitleStorageInterface", "copy_file_metadata_by_filename", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-delete-cache">EOS_TitleStorage_DeleteCache</see>.
+        /// </summary>
         public static Request<DeleteCacheResult> DeleteCache(DeleteCacheOptions options) => new Request<DeleteCacheResult>(Native.CallStatic("TitleStorage", "TitleStorageInterface", "delete_cache", options.Native), d => new DeleteCacheResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-get-file-metadata-count">EOS_TitleStorage_GetFileMetadataCount</see>.
+        /// </summary>
         public static long GetFileMetadataCount(GetFileMetadataCountOptions options) => Native.CallStatic("TitleStorage", "TitleStorageInterface", "get_file_metadata_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-query-file">EOS_TitleStorage_QueryFile</see>.
+        /// </summary>
         public static Request<QueryFileResult> QueryFile(QueryFileOptions options) => new Request<QueryFileResult>(Native.CallStatic("TitleStorage", "TitleStorageInterface", "query_file", options.Native), d => new QueryFileResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-query-file-list">EOS_TitleStorage_QueryFileList</see>.
+        /// </summary>
         public static Request<QueryFileListResult> QueryFileList(QueryFileListOptions options) => new Request<QueryFileListResult>(Native.CallStatic("TitleStorage", "TitleStorageInterface", "query_file_list", options.Native), d => new QueryFileListResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-read-file">EOS_TitleStorage_ReadFile</see>.
+        /// </summary>
         public static FileTransferRequest<ReadFileResult> ReadFile(ReadFileOptions options) => new FileTransferRequest<ReadFileResult>(Native.CallStatic("TitleStorage", "TitleStorageInterface", "read_file", options.Native), d => new ReadFileResult(d));
     }
 }

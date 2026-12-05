@@ -56,6 +56,9 @@ public static partial class Platform
         EnableOverlayDebugLogging = 256,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-platform-desktop-crossplay-status-info">EOS_Platform_DesktopCrossplayStatusInfo</see>.
+    /// </summary>
     public sealed class DesktopCrossplayStatusInfo : Data
     {
         public DesktopCrossplayStatusInfo(GDictionary raw) : base(raw) { }
@@ -75,6 +78,9 @@ public static partial class Platform
         public string LocaleCode => GetString("locale_code");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-platform-get-desktop-crossplay-status-options">EOS_Platform_GetDesktopCrossplayStatusOptions</see>.
+    /// </summary>
     public sealed class GetDesktopCrossplayStatusOptions : Options
     {
         public GetDesktopCrossplayStatusOptions() : base("Platform", "GetDesktopCrossplayStatusOptions") { }
@@ -101,17 +107,53 @@ public static partial class Platform
 
     public static partial class PlatformInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-check-for-launcher-and-restart">EOS_Platform_CheckForLauncherAndRestart</see>.
+        /// </summary>
         public static Result CheckForLauncherAndRestart() => (Result)Native.CallStatic("Platform", "PlatformInterface", "check_for_launcher_and_restart").AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-active-country-code">EOS_Platform_GetActiveCountryCode</see>.
+        /// </summary>
         public static GetActiveCountryCodeResult GetActiveCountryCode(string? localUserId = null) => new GetActiveCountryCodeResult(Native.CallStatic("Platform", "PlatformInterface", "get_active_country_code", localUserId ?? Runtime.LocalEpicAccountId).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-active-locale-code">EOS_Platform_GetActiveLocaleCode</see>.
+        /// </summary>
         public static GetActiveLocaleCodeResult GetActiveLocaleCode(string? localUserId = null) => new GetActiveLocaleCodeResult(Native.CallStatic("Platform", "PlatformInterface", "get_active_locale_code", localUserId ?? Runtime.LocalEpicAccountId).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-application-status">EOS_Platform_GetApplicationStatus</see>.
+        /// </summary>
         public static Platform.ApplicationStatus GetApplicationStatus() => (Platform.ApplicationStatus)Native.CallStatic("Platform", "PlatformInterface", "get_application_status").AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-desktop-crossplay-status">EOS_Platform_GetDesktopCrossplayStatus</see>.
+        /// </summary>
         public static GetDesktopCrossplayStatusResult GetDesktopCrossplayStatus(GetDesktopCrossplayStatusOptions? options = null) => new GetDesktopCrossplayStatusResult(Native.CallStatic("Platform", "PlatformInterface", "get_desktop_crossplay_status", (options ?? new GetDesktopCrossplayStatusOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-network-status">EOS_Platform_GetNetworkStatus</see>.
+        /// </summary>
         public static Platform.NetworkStatus GetNetworkStatus() => (Platform.NetworkStatus)Native.CallStatic("Platform", "PlatformInterface", "get_network_status").AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-override-country-code">EOS_Platform_GetOverrideCountryCode</see>.
+        /// </summary>
         public static GetOverrideCountryCodeResult GetOverrideCountryCode() => new GetOverrideCountryCodeResult(Native.CallStatic("Platform", "PlatformInterface", "get_override_country_code").AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-get-override-locale-code">EOS_Platform_GetOverrideLocaleCode</see>.
+        /// </summary>
         public static GetOverrideLocaleCodeResult GetOverrideLocaleCode() => new GetOverrideLocaleCodeResult(Native.CallStatic("Platform", "PlatformInterface", "get_override_locale_code").AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-set-application-status">EOS_Platform_SetApplicationStatus</see>.
+        /// </summary>
         public static Result SetApplicationStatus(Platform.ApplicationStatus newStatus) => (Result)Native.CallStatic("Platform", "PlatformInterface", "set_application_status", Convert.ToInt64(newStatus)).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-set-network-status">EOS_Platform_SetNetworkStatus</see>.
+        /// </summary>
         public static Result SetNetworkStatus(Platform.NetworkStatus newStatus) => (Result)Native.CallStatic("Platform", "PlatformInterface", "set_network_status", Convert.ToInt64(newStatus)).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-set-override-country-code">EOS_Platform_SetOverrideCountryCode</see>.
+        /// </summary>
         public static Result SetOverrideCountryCode(string newCountryCode) => (Result)Native.CallStatic("Platform", "PlatformInterface", "set_override_country_code", newCountryCode).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-platform-set-override-locale-code">EOS_Platform_SetOverrideLocaleCode</see>.
+        /// </summary>
         public static Result SetOverrideLocaleCode(string newLocaleCode) => (Result)Native.CallStatic("Platform", "PlatformInterface", "set_override_locale_code", newLocaleCode).AsInt64();
     }
 }

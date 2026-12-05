@@ -9,17 +9,42 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A player's ranked record on a leaderboard, returned by <c>HLeaderboards</c>
+/// </summary>
 public sealed partial class HLeaderboardRecord : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hleaderboard_record.gd";
     public HLeaderboardRecord() : base(Heos.New(ScriptPath)) { }
     public HLeaderboardRecord(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Id of the leaderboard this record is on
+    /// </summary>
     public string LeaderboardId { get => Native.Get("leaderboard_id").AsString(); set => Native.Set("leaderboard_id", value); }
+
+    /// <summary>
+    /// Product user id of the player
+    /// </summary>
     public string ProductUserId { get => Native.Get("product_user_id").AsString(); set => Native.Set("product_user_id", value); }
+
+    /// <summary>
+    /// Position on the leaderboard, starting at <c>1</c>
+    /// </summary>
     public long Rank { get => Native.Get("rank").AsInt64(); set => Native.Set("rank", value); }
+
+    /// <summary>
+    /// The player's score
+    /// </summary>
     public long Score { get => Native.Get("score").AsInt64(); set => Native.Set("score", value); }
+
+    /// <summary>
+    /// The latest display name of the player, or an empty <c>String</c> when they have none
+    /// </summary>
     public string DisplayName { get => Native.Get("display_name").AsString(); set => Native.Set("display_name", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HLeaderboardRecord"/> from a leaderboard record <c>Dictionary</c> of the low-level API
+    /// </summary>
     public static HLeaderboardRecord? FromRecord(string leaderboardId, GDictionary record) => Heos.Object(Heos.Script(ScriptPath).Call("from_record", leaderboardId, record), o => new HLeaderboardRecord(o));
 }

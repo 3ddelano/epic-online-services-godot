@@ -18,6 +18,9 @@ public static partial class Sanctions
         AppealForForgiveness = 4,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-player-sanction">EOS_Sanctions_PlayerSanction</see>.
+    /// </summary>
     public sealed class PlayerSanction : Data
     {
         public PlayerSanction(GDictionary raw) : base(raw) { }
@@ -27,17 +30,29 @@ public static partial class Sanctions
         public string ReferenceId => GetString("reference_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options">EOS_Sanctions_CopyPlayerSanctionByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllPlayerSanctionsOptions : Options
     {
         public CopyAllPlayerSanctionsOptions() : base("Sanctions", "CopyAllPlayerSanctionsOptions") { }
         internal CopyAllPlayerSanctionsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options">EOS_Sanctions_CopyPlayerSanctionByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyPlayerSanctionByIndexOptions : Options
     {
         public CopyPlayerSanctionByIndexOptions() : base("Sanctions", "CopyPlayerSanctionByIndexOptions") { }
         internal CopyPlayerSanctionByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public long SanctionIndex { get => GetLong("sanction_index"); set => Set("sanction_index", value); }
     }
@@ -48,10 +63,16 @@ public static partial class Sanctions
         public PlayerSanction? Sanction => GetStruct("sanction", d => new PlayerSanction(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-create-player-sanction-appeal-options">EOS_Sanctions_CreatePlayerSanctionAppealOptions</see>.
+    /// </summary>
     public sealed class CreatePlayerSanctionAppealOptions : Options
     {
         public CreatePlayerSanctionAppealOptions() : base("Sanctions", "CreatePlayerSanctionAppealOptions") { }
         internal CreatePlayerSanctionAppealOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public Sanctions.SanctionAppealReason Reason { get => GetEnum<Sanctions.SanctionAppealReason>("reason"); set => SetEnum("reason", value); }
         public string ReferenceId { get => GetString("reference_id"); set => Set("reference_id", value); }
@@ -63,18 +84,33 @@ public static partial class Sanctions
         public string ReferenceId => GetString("reference_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-get-player-sanction-count-options">EOS_Sanctions_GetPlayerSanctionCountOptions</see>.
+    /// </summary>
     public sealed class GetPlayerSanctionCountOptions : Options
     {
         public GetPlayerSanctionCountOptions() : base("Sanctions", "GetPlayerSanctionCountOptions") { }
         internal GetPlayerSanctionCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-query-active-player-sanctions-options">EOS_Sanctions_QueryActivePlayerSanctionsOptions</see>.
+    /// </summary>
     public sealed class QueryActivePlayerSanctionsOptions : Options
     {
         public QueryActivePlayerSanctionsOptions() : base("Sanctions", "QueryActivePlayerSanctionsOptions") { }
         internal QueryActivePlayerSanctionsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -87,10 +123,25 @@ public static partial class Sanctions
 
     public static partial class SanctionsInterface
     {
+        /// <summary>
+        /// Calls <see cref="GetPlayerSanctionCount"/>, then <see cref="CopyPlayerSanctionByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index">EOS_Sanctions_CopyPlayerSanctionByIndex</see>.
+        /// </summary>
         public static PlayerSanction[] CopyAllPlayerSanctions(CopyAllPlayerSanctionsOptions options) => Native.CallStatic("Sanctions", "SanctionsInterface", "copy_all_player_sanctions", options.Native).AsGodotArray().Select(v => new PlayerSanction(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index">EOS_Sanctions_CopyPlayerSanctionByIndex</see>.
+        /// </summary>
         public static CopyPlayerSanctionByIndexResult CopyPlayerSanctionByIndex(CopyPlayerSanctionByIndexOptions options) => new CopyPlayerSanctionByIndexResult(Native.CallStatic("Sanctions", "SanctionsInterface", "copy_player_sanction_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-create-player-sanction-appeal">EOS_Sanctions_CreatePlayerSanctionAppeal</see>.
+        /// </summary>
         public static Request<CreatePlayerSanctionAppealResult> CreatePlayerSanctionAppeal(CreatePlayerSanctionAppealOptions options) => new Request<CreatePlayerSanctionAppealResult>(Native.CallStatic("Sanctions", "SanctionsInterface", "create_player_sanction_appeal", options.Native), d => new CreatePlayerSanctionAppealResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-get-player-sanction-count">EOS_Sanctions_GetPlayerSanctionCount</see>.
+        /// </summary>
         public static long GetPlayerSanctionCount(GetPlayerSanctionCountOptions options) => Native.CallStatic("Sanctions", "SanctionsInterface", "get_player_sanction_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-query-active-player-sanctions">EOS_Sanctions_QueryActivePlayerSanctions</see>.
+        /// </summary>
         public static Request<QueryActivePlayerSanctionsResult> QueryActivePlayerSanctions(QueryActivePlayerSanctionsOptions options) => new Request<QueryActivePlayerSanctionsResult>(Native.CallStatic("Sanctions", "SanctionsInterface", "query_active_player_sanctions", options.Native), d => new QueryActivePlayerSanctionsResult(d));
     }
 }

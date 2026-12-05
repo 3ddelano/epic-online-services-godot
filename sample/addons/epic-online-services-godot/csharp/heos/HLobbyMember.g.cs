@@ -9,29 +9,101 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A high-level lobby member wrapper for EOSG
+/// </summary>
 public sealed partial class HLobbyMember : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hlobbymember.gd";
     public HLobbyMember(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Emitted when the member's rtc state changes
+    /// </summary>
     public event Action RtcStateUpdated { add => Signals.Connect(Native, "rtc_state_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "rtc_state_updated", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on this member that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// Read-only. The member's product user id
+    /// </summary>
     public string ProductUserId => Native.Get("product_user_id").AsString();
+
+    /// <summary>
+    /// Read-only. The member's Epic account id, or empty if they have no linked Epic account.<br/> Filled in asynchronously after the member is first seen. <see cref="HLobby.LobbyUpdated"/> is emitted when it arrives.<br/> Stays empty in lobbies returned by a search, which carry no member ids.
+    /// </summary>
     public string EpicAccountId => Native.Get("epic_account_id").AsString();
+
+    /// <summary>
+    /// Read-only. The member's display name, or empty if they have none.<br/> Filled in asynchronously after the member is first seen. <see cref="HLobby.LobbyUpdated"/> is emitted when it arrives.<br/> Stays empty in lobbies returned by a search, which carry no member ids.
+    /// </summary>
     public string DisplayName => Native.Get("display_name").AsString();
+
+    /// <summary>
+    /// <c>Array</c> of <c>Dictionary</c> having {"key": String, "value": Variant, "visibility": <c>EOS.Lobby.LobbyAttributeVisibility</c> }
+    /// </summary>
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
+
+    /// <summary>
+    /// Read-only. The member's voice state: <c>is_in_rtc_room</c>, <c>is_talking</c>, <c>is_locally_muted</c>, <c>is_hard_muted</c> and <c>is_audio_output_disabled</c> (<c>bool</c> each)
+    /// </summary>
     public GDictionary RtcState => Native.Get("rtc_state").AsGodotDictionary();
 
+    /// <summary>
+    /// Returns the member's attribute <paramref name="key"/> as a <c>Dictionary</c> with <c>key</c>, <c>value</c> and <c>visibility</c>, or an empty <c>Dictionary</c> if not found. Keys are case-insensitive
+    /// </summary>
     public GDictionary GetAttribute(string key) => Native.Call("get_attribute", key).AsGodotDictionary();
+
+    /// <summary>
+    /// Returns the value of the member's attribute <paramref name="key"/>, or <paramref name="default"/> if the member has none
+    /// </summary>
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
+
+    /// <summary>
+    /// Returns true if this member is muted
+    /// </summary>
     public bool IsMuted() => Native.Call("is_muted").AsBool();
+
+    /// <summary>
+    /// Returns true if this member is hard muted
+    /// </summary>
     public bool IsHardMuted() => Native.Call("is_hard_muted").AsBool();
+
+    /// <summary>
+    /// Returns true if this member is the lobby owner
+    /// </summary>
     public bool IsOwner() => Native.Call("is_owner").AsBool();
+
+    /// <summary>
+    /// Mute or unmute this member, depending on <paramref name="muted"/>. Needs the lobby's RTC room (<see cref="HLobby.RtcRoomEnabled"/>).<br/> For the local member it stops or resumes sending its audio; for another member it stops or resumes playing their audio on this device only. Another member has to be in the voice room (<c>rtc_state.is_in_rtc_room</c>), otherwise it fails with <c>EOS.Result.NotFound</c>; wait for <see cref="RtcStateUpdated"/>.<br/> Returns <c>true</c> when it worked
+    /// </summary>
     public async Task<bool> SetMutedAsync(bool muted) => (await Heos.Await(Native, Native.Call("set_muted_async", muted))).AsBool();
+
+    /// <summary>
+    /// Hard mute or unhard mute this member for everyone in the lobby, depending on <paramref name="muted"/>. A hard muted member can't speak but still hears the others. Only the lobby owner can do this.<br/> Returns <c>true</c> when it worked
+    /// </summary>
     public async Task<bool> SetHardMutedAsync(bool muted) => (await Heos.Await(Native, Native.Call("set_hard_muted_async", muted))).AsBool();
+
+    /// <summary>
+    /// Kick this member from the lobby. Only the lobby owner can kick a member. Returns <c>true</c> when it worked
+    /// </summary>
     public async Task<bool> KickAsync() => (await Heos.Await(Native, Native.Call("kick_async"))).AsBool();
+
+    /// <summary>
+    /// Make this member the lobby owner. Only the lobby owner can promote a member. Returns <c>true</c> when it worked
+    /// </summary>
     public async Task<bool> PromoteAsync() => (await Heos.Await(Native, Native.Call("promote_async"))).AsBool();
+
+    /// <summary>
+    /// Returns true if the member is the current logged in user
+    /// </summary>
     public bool IsSelf() => Native.Call("is_self").AsBool();
+
+    /// <summary>
+    /// Returns the <see cref="HLobby"/> this member belongs to, or <c>null</c> if the lobby no longer exists.
+    /// </summary>
     public HLobby? GetLobby() => Heos.Object(Native.Call("get_lobby"), o => new HLobby(o));
 }

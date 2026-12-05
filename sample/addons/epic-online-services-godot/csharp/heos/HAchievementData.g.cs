@@ -9,28 +9,97 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Achievement data from Epic Online Services
+/// </summary>
 public sealed partial class HAchievementData : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hachievement_data.gd";
     public HAchievementData() : base(Heos.New(ScriptPath)) { }
     public HAchievementData(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Achievement ID that can be used to uniquely identify the achievement.
+    /// </summary>
     public string AchievementId { get => Native.Get("achievement_id").AsString(); set => Native.Set("achievement_id", value); }
+
+    /// <summary>
+    /// Localized display name for the achievement when it has been unlocked.
+    /// </summary>
     public string UnlockedDisplayName { get => Native.Get("unlocked_display_name").AsString(); set => Native.Set("unlocked_display_name", value); }
+
+    /// <summary>
+    /// Localized description for the achievement when it has been unlocked.
+    /// </summary>
     public string UnlockedDescription { get => Native.Get("unlocked_description").AsString(); set => Native.Set("unlocked_description", value); }
+
+    /// <summary>
+    /// URL of an icon to display for the achievement when it is unlocked. This may be null if there is no data configured in the dev portal.
+    /// </summary>
     public string UnlockedIconUrl { get => Native.Get("unlocked_icon_url").AsString(); set => Native.Set("unlocked_icon_url", value); }
+
+    /// <summary>
+    /// Localized display name for the achievement when it is locked or hidden.
+    /// </summary>
     public string LockedDisplayName { get => Native.Get("locked_display_name").AsString(); set => Native.Set("locked_display_name", value); }
+
+    /// <summary>
+    /// Localized description for the achievement when it is locked or hidden.
+    /// </summary>
     public string LockedDescription { get => Native.Get("locked_description").AsString(); set => Native.Set("locked_description", value); }
+
+    /// <summary>
+    /// URL of an icon to display for the achievement when it is locked or hidden. This may be null if there is no data configured in the dev portal.
+    /// </summary>
     public string LockedIconUrl { get => Native.Get("locked_icon_url").AsString(); set => Native.Set("locked_icon_url", value); }
+
+    /// <summary>
+    /// Localized flavor text that can be used by the game in an arbitrary manner. This may be null if there is no data configured in the dev portal.
+    /// </summary>
     public string FlavorText { get => Native.Get("flavor_text").AsString(); set => Native.Set("flavor_text", value); }
+
+    /// <summary>
+    /// Whether the achievement is hidden or not
+    /// </summary>
     public bool IsHidden { get => Native.Get("is_hidden").AsBool(); set => Native.Set("is_hidden", value); }
+
+    /// <summary>
+    /// Progress towards completing this achievement, from <c>0.0</c> to <c>1.0</c> (for example <c>0.25</c> at 50 of 200). Multiply it by 100 to show a percentage.
+    /// </summary>
     public double Progress { get => Native.Get("progress").AsDouble(); set => Native.Set("progress", value); }
+
+    /// <summary>
+    /// Either <c>EOS.Achievements.UNLOCK_TIME_UNDEFINED</c> if not unlocked or the unix timestamp of when the achievement was unlocked by the user
+    /// </summary>
     public long UnlockTime { get => Native.Get("unlock_time").AsInt64(); set => Native.Set("unlock_time", value); }
+
+    /// <summary>
+    /// Array of <c>Dictionary</c> having keys: name:String, current_value:int, threshold_value:int.
+    /// </summary>
     public IReadOnlyList<GDictionary> Stats => Heos.List(Native.Get("stats"), e => e.AsGodotDictionary());
 
+    /// <summary>
+    /// Whether this achievement is unlocked
+    /// </summary>
     public bool IsUnlocked() => Native.Call("is_unlocked").AsBool();
+
+    /// <summary>
+    /// Get the appropriate display name based on whether the achievement is unlocked or not
+    /// </summary>
     public string GetDisplayName() => Native.Call("get_display_name").AsString();
+
+    /// <summary>
+    /// Get the appropriate description based on whether the achievement is unlocked or not
+    /// </summary>
     public string GetDescription() => Native.Call("get_description").AsString();
+
+    /// <summary>
+    /// Get the appropriate icon URL based on whether the achievement is unlocked or not
+    /// </summary>
     public string GetIconUrl() => Native.Call("get_icon_url").AsString();
+
+    /// <summary>
+    /// Replaces the stat threshold in <see cref="Stats"/> that has the same <c>name</c> as <paramref name="stat"/>, or adds <paramref name="stat"/>. <see cref="HAchievements"/> calls it when it reads the player's progress
+    /// </summary>
     public void UpdateStat(GDictionary stat) => Native.Call("update_stat", stat);
 }

@@ -9,27 +9,70 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A gadget made by <see cref="HWidgets.Changed"/>
+/// </summary>
 public sealed partial class HGadget : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hgadget.gd";
     public HGadget(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Gadget modes
+    /// </summary>
     public enum ModeEnum : long
     {
         Idle = 0,
         Running = 1,
     }
 
+    /// <summary>
+    /// Emitted when it spun
+    /// </summary>
     public event Action<long, EOSG.Widgets.WidgetShape> Spun { add => Signals.Connect(Native, "spun", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsInt64(), (EOSG.Widgets.WidgetShape)a1.AsInt64()); })); remove => Signals.Disconnect(Native, "spun", value); }
 
+    /// <summary>
+    /// Label shown with <c>`backticks`</c>
+    /// </summary>
     public string Label { get => Native.Get("label").AsString(); set => Native.Set("label", value); }
+
+    /// <summary>
+    /// Current mode, named like its enum
+    /// </summary>
     public ModeEnum Mode { get => (ModeEnum)Native.Get("mode").AsInt64(); set => Native.Set("mode", (long)value); }
+
+    /// <summary>
+    /// Child gadgets
+    /// </summary>
     public IReadOnlyList<HGadget> Children => Heos.Objects(Native.Get("children"), o => new HGadget(o));
+
+    /// <summary>
+    /// Details handle
+    /// </summary>
     public EOSG.Widgets.WidgetDetails? Details { get => Heos.Object(Native.Get("details"), o => new EOSG.Widgets.WidgetDetails(o)); set => Native.Set("details", Heos.From(value)); }
+
+    /// <summary>
+    /// Inferred from its value
+    /// </summary>
     public double Ratio { get => Native.Get("ratio").AsDouble(); set => Native.Set("ratio", value); }
+
+    /// <summary>
+    /// Read-only. The gadget it was made from, or <c>null</c>
+    /// </summary>
     public HGadget? Parent => Heos.Object(Native.Get("parent"), o => new HGadget(o));
 
+    /// <summary>
+    /// Spins it, see <c>HWidgets.Kind.FANCY</c> and <see cref="HWidgets.MaxSize"/>
+    /// </summary>
     public bool Spin(long times = 1) => Native.Call("spin", times).AsBool();
+
+    /// <summary>
+    /// Finds gadgets by name
+    /// </summary>
     public async Task<IReadOnlyList<HGadget>> FindAsync(IEnumerable<string>? names = null, EOSG.Widgets.WidgetShape shape = EOSG.Widgets.WidgetShape.Round, string? ownerId = null) => Heos.Objects(await Heos.Await(Native, Heos.Call(Native, "find_async", (Variant?)Heos.Strings(names ?? Array.Empty<string>()), (Variant?)(long)shape, ownerId is { } ownerIdValue ? (Variant?)ownerIdValue : null)), o => new HGadget(o));
+
+    /// <summary>
+    /// Builds a widget
+    /// </summary>
     public static EOSG.Result Build(EOSG.Widgets.CreateWidgetOptions opts, Variant? settings = null, HWidgets.Kind modeHint = HWidgets.Kind.Fancy) => (EOSG.Result)Heos.Script(ScriptPath).Call("build", Heos.From(opts), settings ?? (Variant)new GDictionary(), (long)modeHint).AsInt64();
 }

@@ -9,18 +9,51 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload for the P2P interface settings: NAT type, relay control, port range and packet queue size.
+/// </summary>
 public static partial class HP2P
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hp2p.gd";
     public static Godot.Node Node => Heos.Autoload("HP2P");
 
+    /// <summary>
+    /// Read-only. Result of the last call on HP2P that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    /// <summary>
+    /// Returns the current user's NAT type, or <c>EOS.P2P.NATType.Unknown</c> on failure
+    /// </summary>
     public static async Task<EOSG.P2P.NATType> GetNatTypeAsync() => (EOSG.P2P.NATType)(await Heos.Await(Node, Node.Call("get_nat_type_async"))).AsInt64();
+
+    /// <summary>
+    /// Get the current relay control setting
+    /// </summary>
     public static EOSG.P2P.RelayControl GetRelayControl() => (EOSG.P2P.RelayControl)Node.Call("get_relay_control").AsInt64();
+
+    /// <summary>
+    /// Set how relay servers are to be used. Returns true if it worked
+    /// </summary>
     public static bool SetRelayControl(EOSG.P2P.RelayControl relayControl) => Node.Call("set_relay_control", (long)relayControl).AsBool();
+
+    /// <summary>
+    /// Returns the port P2P tries first and how many ports above it it tries when that port is unavailable, as an <see cref="HP2PPortRange"/>, or <c>null</c> on failure
+    /// </summary>
     public static HP2PPortRange? GetPortRange() => Heos.Object(Node.Call("get_port_range"), o => new HP2PPortRange(o));
+
+    /// <summary>
+    /// Set the UDP port P2P tries first, <paramref name="port"/>, and how many ports above it it tries when that port is in use, <paramref name="maxAdditionalPortsToTry"/>. Returns true if it worked.<br/> <paramref name="port"/> is <c>0</c> to <c>65535</c>, where <c>0</c> lets the operating system pick a port and then <paramref name="maxAdditionalPortsToTry"/> must be <c>0</c> too. The last port tried, <c>port + max_additional_ports_to_try</c>, must not be above <c>65535</c>. Other values fail with <c>EOS.Result.InvalidParameters</c>
+    /// </summary>
     public static bool SetPortRange(long port, long maxAdditionalPortsToTry) => Node.Call("set_port_range", port, maxAdditionalPortsToTry).AsBool();
+
+    /// <summary>
+    /// Returns the current sizes of the incoming and outgoing packet queues as an <see cref="HP2PPacketQueueInfo"/>, or <c>null</c> on failure
+    /// </summary>
     public static HP2PPacketQueueInfo? GetPacketQueueInfo() => Heos.Object(Node.Call("get_packet_queue_info"), o => new HP2PPacketQueueInfo(o));
+
+    /// <summary>
+    /// Sets the maximum packet queue sizes that packets waiting to be sent or received can use. Returns true if it worked.<br/> A size of <c>0</c> lets that queue grow without a limit. A negative size fails with <c>EOS.Result.InvalidParameters</c>
+    /// </summary>
     public static bool SetPacketQueueSize(long incomingPacketQueueMaxSizeBytes, long outgoingPacketQueueMaxSizeBytes) => Node.Call("set_packet_queue_size", incomingPacketQueueMaxSizeBytes, outgoingPacketQueueMaxSizeBytes).AsBool();
 }

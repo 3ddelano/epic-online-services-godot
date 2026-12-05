@@ -9,18 +9,46 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that gets the friends list of the logged in Epic account.
+/// </summary>
 public static partial class HFriends
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hfriends.gd";
     public static Godot.Node Node => Heos.Autoload("HFriends");
 
+    /// <summary>
+    /// Emitted when the local user's friend list changes: a friend request is sent or received, accepted or rejected, or a friend is removed.<br/> <c>epic_account_id</c> is the other user. <c>previous_status</c> and <c>current_status</c> tell what changed, for example <c>EOS.Friends.FriendsStatus.InviteReceived</c> for a new friend request, or <c>Friends</c> to <c>NotFriends</c> for a removed friend.<br/> <see cref="Friends"/> is already updated when it is emitted
+    /// </summary>
     public static event Action<string, EOSG.Friends.FriendsStatus, EOSG.Friends.FriendsStatus> FriendsUpdated { add => Signals.Connect(Node, "friends_updated", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), (EOSG.Friends.FriendsStatus)a1.AsInt64(), (EOSG.Friends.FriendsStatus)a2.AsInt64()); })); remove => Signals.Disconnect(Node, "friends_updated", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on HFriends that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// The local user's friend list as <see cref="HUserInfo"/>, the same entries <see cref="GetFriendsAsync"/> returns: friends and pending friend requests, told apart by <see cref="HUserInfo.FriendStatus"/>. Filled by <see cref="GetFriendsAsync"/>, then kept up to date as <see cref="FriendsUpdated"/> is emitted, and cleared on logout
+    /// </summary>
     public static IReadOnlyList<HUserInfo> Friends => Heos.Objects(Node.Get("friends"), o => new HUserInfo(o));
 
+    /// <summary>
+    /// Returns the user's friends as an <c>Array</c> of <see cref="HUserInfo"/>, in the SDK's friend order, and stores it in <see cref="Friends"/>. Returns an empty <c>Array</c> on failure.<br/> The list also has the friend requests the user sent or received: <see cref="HUserInfo.FriendStatus"/> is <c>Friends</c> for a friend, and <c>InviteSent</c> or <c>InviteReceived</c> for a request. <see cref="HUserInfo.IsFriend"/> checks for a friend.<br/> The user info of all friends is queried at the same time. A friend whose user info can't be queried is left out.
+    /// </summary>
     public static async Task<IReadOnlyList<HUserInfo>> GetFriendsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_friends_async")), o => new HUserInfo(o));
+
+    /// <summary>
+    /// Sends a friend request to the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when EOS sent it, not when the user accepted it: <see cref="FriendsUpdated"/> is emitted when they do
+    /// </summary>
     public static async Task<bool> SendInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("send_invite_async", epicAccountId))).AsBool();
+
+    /// <summary>
+    /// Accepts the friend request from the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when it worked
+    /// </summary>
     public static async Task<bool> AcceptInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("accept_invite_async", epicAccountId))).AsBool();
+
+    /// <summary>
+    /// Rejects the friend request from the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when it worked
+    /// </summary>
     public static async Task<bool> RejectInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("reject_invite_async", epicAccountId))).AsBool();
 }

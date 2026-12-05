@@ -9,6 +9,9 @@ namespace EOSG;
 
 public static partial class PlayerDataStorage
 {
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-file-metadata">EOS_PlayerDataStorage_FileMetadata</see>.
+    /// </summary>
     public sealed class FileMetadata : Data
     {
         public FileMetadata(GDictionary raw) : base(raw) { }
@@ -19,17 +22,29 @@ public static partial class PlayerDataStorage
         public long UnencryptedDataSizeBytes => GetLong("unencrypted_data_size_bytes");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options">EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllFileMetadataOptions : Options
     {
         public CopyAllFileMetadataOptions() : base("PlayerDataStorage", "CopyAllFileMetadataOptions") { }
         internal CopyAllFileMetadataOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options">EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions</see>.
+    /// </summary>
     public sealed class CopyFileMetadataAtIndexOptions : Options
     {
         public CopyFileMetadataAtIndexOptions() : base("PlayerDataStorage", "CopyFileMetadataAtIndexOptions") { }
         internal CopyFileMetadataAtIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long Index { get => GetLong("index"); set => Set("index", value); }
     }
@@ -40,10 +55,16 @@ public static partial class PlayerDataStorage
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-by-filename-options">EOS_PlayerDataStorage_CopyFileMetadataByFilenameOptions</see>.
+    /// </summary>
     public sealed class CopyFileMetadataByFilenameOptions : Options
     {
         public CopyFileMetadataByFilenameOptions() : base("PlayerDataStorage", "CopyFileMetadataByFilenameOptions") { }
         internal CopyFileMetadataByFilenameOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
     }
@@ -54,10 +75,16 @@ public static partial class PlayerDataStorage
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-delete-cache-options">EOS_PlayerDataStorage_DeleteCacheOptions</see>.
+    /// </summary>
     public sealed class DeleteCacheOptions : Options
     {
         public DeleteCacheOptions() : base("PlayerDataStorage", "DeleteCacheOptions") { }
         internal DeleteCacheOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -67,10 +94,16 @@ public static partial class PlayerDataStorage
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-delete-file-options">EOS_PlayerDataStorage_DeleteFileOptions</see>.
+    /// </summary>
     public sealed class DeleteFileOptions : Options
     {
         public DeleteFileOptions() : base("PlayerDataStorage", "DeleteFileOptions") { }
         internal DeleteFileOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
     }
@@ -81,10 +114,16 @@ public static partial class PlayerDataStorage
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-duplicate-file-options">EOS_PlayerDataStorage_DuplicateFileOptions</see>.
+    /// </summary>
     public sealed class DuplicateFileOptions : Options
     {
         public DuplicateFileOptions() : base("PlayerDataStorage", "DuplicateFileOptions") { }
         internal DuplicateFileOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string SourceFilename { get => GetString("source_filename"); set => Set("source_filename", value); }
         public string DestinationFilename { get => GetString("destination_filename"); set => Set("destination_filename", value); }
@@ -96,10 +135,16 @@ public static partial class PlayerDataStorage
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-get-file-metadata-count-options">EOS_PlayerDataStorage_GetFileMetadataCountOptions</see>.
+    /// </summary>
     public sealed class GetFileMetadataCountOptions : Options
     {
         public GetFileMetadataCountOptions() : base("PlayerDataStorage", "GetFileMetadataCountOptions") { }
         internal GetFileMetadataCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -109,10 +154,16 @@ public static partial class PlayerDataStorage
         public long FileMetadataCount => GetLong("file_metadata_count");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-query-file-options">EOS_PlayerDataStorage_QueryFileOptions</see>.
+    /// </summary>
     public sealed class QueryFileOptions : Options
     {
         public QueryFileOptions() : base("PlayerDataStorage", "QueryFileOptions") { }
         internal QueryFileOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
     }
@@ -123,10 +174,16 @@ public static partial class PlayerDataStorage
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-query-file-list-options">EOS_PlayerDataStorage_QueryFileListOptions</see>.
+    /// </summary>
     public sealed class QueryFileListOptions : Options
     {
         public QueryFileListOptions() : base("PlayerDataStorage", "QueryFileListOptions") { }
         internal QueryFileListOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -137,10 +194,16 @@ public static partial class PlayerDataStorage
         public long FileCount => GetLong("file_count");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-read-file-options">EOS_PlayerDataStorage_ReadFileOptions</see>.
+    /// </summary>
     public sealed class ReadFileOptions : Options
     {
         public ReadFileOptions() : base("PlayerDataStorage", "ReadFileOptions") { }
         internal ReadFileOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
         public long ReadChunkLengthBytes { get => GetLong("read_chunk_length_bytes"); set => Set("read_chunk_length_bytes", value); }
@@ -153,13 +216,22 @@ public static partial class PlayerDataStorage
         public string Filename => GetString("filename");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-write-file-options">EOS_PlayerDataStorage_WriteFileOptions</see>.
+    /// </summary>
     public sealed class WriteFileOptions : Options
     {
         public WriteFileOptions() : base("PlayerDataStorage", "WriteFileOptions") { }
         internal WriteFileOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
         public long ChunkLengthBytes { get => GetLong("chunk_length_bytes"); set => Set("chunk_length_bytes", value); }
+        /// <summary>
+        /// The bytes to send. The call keeps the bytes it was given, so changing this field later does not affect the transfer.
+        /// </summary>
         public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
     }
 
@@ -172,16 +244,49 @@ public static partial class PlayerDataStorage
 
     public static partial class PlayerDataStorageInterface
     {
+        /// <summary>
+        /// Calls <see cref="GetFileMetadataCount"/>, then <see cref="CopyFileMetadataAtIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index">EOS_PlayerDataStorage_CopyFileMetadataAtIndex</see>.
+        /// </summary>
         public static FileMetadata[] CopyAllFileMetadata(CopyAllFileMetadataOptions options) => Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "copy_all_file_metadata", options.Native).AsGodotArray().Select(v => new FileMetadata(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index">EOS_PlayerDataStorage_CopyFileMetadataAtIndex</see>.
+        /// </summary>
         public static CopyFileMetadataAtIndexResult CopyFileMetadataAtIndex(CopyFileMetadataAtIndexOptions options) => new CopyFileMetadataAtIndexResult(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "copy_file_metadata_at_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-by-filename">EOS_PlayerDataStorage_CopyFileMetadataByFilename</see>.
+        /// </summary>
         public static CopyFileMetadataByFilenameResult CopyFileMetadataByFilename(CopyFileMetadataByFilenameOptions options) => new CopyFileMetadataByFilenameResult(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "copy_file_metadata_by_filename", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-delete-cache">EOS_PlayerDataStorage_DeleteCache</see>.
+        /// </summary>
         public static Request<DeleteCacheResult> DeleteCache(DeleteCacheOptions options) => new Request<DeleteCacheResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "delete_cache", options.Native), d => new DeleteCacheResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-delete-file">EOS_PlayerDataStorage_DeleteFile</see>.
+        /// </summary>
         public static Request<DeleteFileResult> DeleteFile(DeleteFileOptions options) => new Request<DeleteFileResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "delete_file", options.Native), d => new DeleteFileResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-duplicate-file">EOS_PlayerDataStorage_DuplicateFile</see>.
+        /// </summary>
         public static Request<DuplicateFileResult> DuplicateFile(DuplicateFileOptions options) => new Request<DuplicateFileResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "duplicate_file", options.Native), d => new DuplicateFileResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-get-file-metadata-count">EOS_PlayerDataStorage_GetFileMetadataCount</see>.
+        /// </summary>
         public static GetFileMetadataCountResult GetFileMetadataCount(GetFileMetadataCountOptions options) => new GetFileMetadataCountResult(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "get_file_metadata_count", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-query-file">EOS_PlayerDataStorage_QueryFile</see>.
+        /// </summary>
         public static Request<QueryFileResult> QueryFile(QueryFileOptions options) => new Request<QueryFileResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "query_file", options.Native), d => new QueryFileResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-query-file-list">EOS_PlayerDataStorage_QueryFileList</see>.
+        /// </summary>
         public static Request<QueryFileListResult> QueryFileList(QueryFileListOptions options) => new Request<QueryFileListResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "query_file_list", options.Native), d => new QueryFileListResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-read-file">EOS_PlayerDataStorage_ReadFile</see>.
+        /// </summary>
         public static FileTransferRequest<ReadFileResult> ReadFile(ReadFileOptions options) => new FileTransferRequest<ReadFileResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "read_file", options.Native), d => new ReadFileResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-write-file">EOS_PlayerDataStorage_WriteFile</see>.
+        /// </summary>
         public static FileTransferRequest<WriteFileResult> WriteFile(WriteFileOptions options) => new FileTransferRequest<WriteFileResult>(Native.CallStatic("PlayerDataStorage", "PlayerDataStorageInterface", "write_file", options.Native), d => new WriteFileResult(d));
     }
 }

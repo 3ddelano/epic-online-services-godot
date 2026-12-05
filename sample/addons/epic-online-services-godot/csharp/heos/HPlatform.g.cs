@@ -9,38 +9,142 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that sets up the EOS platform: initializes the SDK, creates the platform from <see cref="HCredentials"/> and forwards the SDK log.
+/// <para><see cref="OperationFailed"/> reports every failed HEOS call in one place.</para>
+/// </summary>
 public static partial class HPlatform
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hplatform.gd";
     public static Godot.Node Node => Heos.Autoload("HPlatform");
 
+    /// <summary>
+    /// Number of times to retry initializing the EOS SDK after a failure that may go away. <c>InvalidParameters</c> and <c>IncompatibleVersion</c> are not retried
+    /// </summary>
     public const long InitializeRetryCount = 10;
+
+    /// <summary>
+    /// Delay between retries initializing the EOS SDK in seconds
+    /// </summary>
     public const double InitializeRetryDelaySec = 0.2;
+
+    /// <summary>
+    /// Number of times to retry creating the EOS platform after a failure that may go away. A platform that already exists, an SDK that isn't initialized and missing credentials are not retried
+    /// </summary>
     public const long CreateRetryCount = 10;
+
+    /// <summary>
+    /// Delay between retries creating the EOS platform in seconds
+    /// </summary>
     public const double CreateRetryDelaySec = 0.2;
 
+    /// <summary>
+    /// Emitted when the EOS platform was initialized successfully
+    /// </summary>
     public static event Action PlatformInitialized { add => Signals.Connect(Node, "platform_initialized", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "platform_initialized", value); }
+
+    /// <summary>
+    /// Emitted when the EOS platform was created successfully
+    /// </summary>
     public static event Action PlatformCreated { add => Signals.Connect(Node, "platform_created", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "platform_created", value); }
+
+    /// <summary>
+    /// Emitted when the EOS SDK produces a log message Use this signal to handle the log however you want
+    /// </summary>
     public static event Action<HLogMessage?> LogMsg { add => Signals.Connect(Node, "log_msg", value, live => Callable.From((Variant a0) => { if (live()) value(Heos.Object(a0, o => new HLogMessage(o))); })); remove => Signals.Disconnect(Node, "log_msg", value); }
+
+    /// <summary>
+    /// Emitted once whenever an HEOS call that talks to EOS fails, so a game can show errors in one place.<br/> <c>operation</c> names the failed call, like <c>"HLobbies.search_by_lobby_id_async"</c>, and <c>result_code</c> is why it failed. The object that made the call also stores <c>result_code</c> in its <c>last_result</c>.
+    /// </summary>
     public static event Action<string, EOSG.Result> OperationFailed { add => Signals.Connect(Node, "operation_failed", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), (EOSG.Result)a1.AsInt64()); })); remove => Signals.Disconnect(Node, "operation_failed", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on HPlatform that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// Absolute path to the folder that is going to be used for caching temporary data
+    /// </summary>
     public static string CacheDirectory { get => Node.Get("cache_directory").AsString(); set => Node.Set("cache_directory", value); }
+
+    /// <summary>
+    /// Platform creation flags. This is a bitwise (union) of <c>EOS.Platform.PlatformFlags</c>
+    /// </summary>
     public static long Flags { get => Node.Get("flags").AsInt64(); set => Node.Set("flags", value); }
+
+    /// <summary>
+    /// Set to true if its a dedicated game server
+    /// </summary>
     public static bool IsServer { get => Node.Get("is_server").AsBool(); set => Node.Set("is_server", value); }
+
+    /// <summary>
+    /// Override country code for the logged-in user
+    /// </summary>
     public static string OverrideCountryCode { get => Node.Get("override_country_code").AsString(); set => Node.Set("override_country_code", value); }
+
+    /// <summary>
+    /// Override local code for the logged-in user
+    /// </summary>
     public static string OverrideLocaleCode { get => Node.Get("override_locale_code").AsString(); set => Node.Set("override_locale_code", value); }
+
+    /// <summary>
+    /// Budget, measured in milliseconds, for EOS_Platform_Tick to do its work. Set it according to your desired FPS.
+    /// </summary>
     public static long TickBudgetInMilliseconds { get => Node.Get("tick_budget_in_milliseconds").AsInt64(); set => Node.Set("tick_budget_in_milliseconds", value); }
+
+    /// <summary>
+    /// Number of seconds for a task to wait for the network to become available before timing out with an EOS_TimedOut error. <c>0</c> uses the SDK default (30 seconds). Set it before <see cref="SetupEosAsync"/>: it is read when the platform is created, so a later change has no effect
+    /// </summary>
     public static double TaskNetworkTimeoutSeconds { get => Node.Get("task_network_timeout_seconds").AsDouble(); set => Node.Set("task_network_timeout_seconds", value); }
+
+    /// <summary>
+    /// Configures RTC behavior upon entering to any background application statuses. See <c>EOS.Platform.RTCBackgroundMode</c>
+    /// </summary>
     public static EOSG.Platform.RTCBackgroundMode RtcOptionsBackgroundMode { get => (EOSG.Platform.RTCBackgroundMode)Node.Get("rtc_options_background_mode").AsInt64(); set => Node.Set("rtc_options_background_mode", (long)value); }
 
+    /// <summary>
+    /// Easy setup for EOS: initializes the SDK and creates the platform. Returns true if EOS setup is success.<br/> Without <paramref name="creds"/> it reads the credentials from the <c>eosg/credentials/*</c> Project Settings that the plugin adds (see <see cref="HCredentials.FromProjectSettings"/>).<br/> The platform is created once per run. When it already exists this fails at once with <c>EOS.Result.AlreadyConfigured</c>, even with the same credentials, since it keeps the settings it was created with; check <see cref="IsReady"/> first when the game may call it twice. Missing credentials fail with <c>EOS.Result.InvalidParameters</c>.
+    /// </summary>
     public static async Task<bool> SetupEosAsync(HCredentials? creds = null) => (await Heos.Await(Node, Node.Call("setup_eos_async", Heos.From(creds)))).AsBool();
+
+    /// <summary>
+    /// Initialize the EOS SDK. Returns <c>true</c> when it worked, also when the SDK was already initialized
+    /// </summary>
     public static async Task<bool> InitializeAsync(EOSG.Options opts) => (await Heos.Await(Node, Node.Call("initialize_async", Heos.From(opts)))).AsBool();
+
+    /// <summary>
+    /// Set the logging level for the EOS SDK. Returns <c>true</c> when it worked
+    /// </summary>
     public static bool SetEosLogLevel(EOSG.Logging.LogCategory logCategory, EOSG.Logging.LogLevel logLevel) => Node.Call("set_eos_log_level", (long)logCategory, (long)logLevel).AsBool();
+
+    /// <summary>
+    /// Create the EOS Platform. Returns <c>true</c> when it worked. On failure <see cref="LastResult"/> is <c>EOS.Result.AlreadyConfigured</c> when the platform already exists, <c>EOS.Result.NotConfigured</c> when the SDK isn't initialized (see <see cref="InitializeAsync"/>), <c>EOS.Result.InvalidParameters</c> when <c>product_id</c>, <c>sandbox_id</c>, <c>deployment_id</c>, <c>client_id</c> or <c>client_secret</c> is empty, and <c>EOS.Result.UnexpectedError</c> otherwise, as the SDK gives no reason
+    /// </summary>
     public static async Task<bool> CreatePlatformAsync(EOSG.Options opts) => (await Heos.Await(Node, Node.Call("create_platform_async", Heos.From(opts)))).AsBool();
+
+    /// <summary>
+    /// Whether the EOS platform is set up: <see cref="SetupEosAsync"/> or <see cref="CreatePlatformAsync"/> created it. Other HEOS calls need it
+    /// </summary>
     public static bool IsReady() => Node.Call("is_ready").AsBool();
+
+    /// <summary>
+    /// Tell EOS whether the game can reach the internet. Backend calls wait for <c>Online</c> (up to <see cref="TaskNetworkTimeoutSeconds"/>) while the status is <c>Offline</c> or <c>Disabled</c>. Desktop platforms start <c>Online</c>; on consoles, and when the game knows the connection dropped, set it yourself. Returns <c>true</c> when it worked; fails with <c>EOS.Result.NotConfigured</c> before <see cref="SetupEosAsync"/>
+    /// </summary>
     public static bool SetNetworkStatus(EOSG.Platform.NetworkStatus status) => Node.Call("set_network_status", (long)status).AsBool();
+
+    /// <summary>
+    /// The network status EOS last got from <see cref="SetNetworkStatus"/>. Returns <c>Disabled</c> before <see cref="SetupEosAsync"/>
+    /// </summary>
     public static EOSG.Platform.NetworkStatus GetNetworkStatus() => (EOSG.Platform.NetworkStatus)Node.Call("get_network_status").AsInt64();
+
+    /// <summary>
+    /// Whether the platform provides the EOS interface <paramref name="interfaceName"/>, named as in <c>EOS</c>: <c>"Mods"</c>, <c>"AntiCheatClient"</c>, <c>"Lobby"</c>, ... Some interfaces exist only on some platforms or setups, for example Mods only on Windows and macOS, and the anti-cheat client only in a game started through the Easy Anti-Cheat bootstrapper. Calling a missing interface prints an engine error, so check first to hide a feature instead.<br/> An available interface can still fail its calls, for example when the feature isn't set up in the Developer Portal, or the social overlay outside Windows.<br/> Returns <c>false</c> for a missing interface. Also fails with <c>EOS.Result.NotConfigured</c> before <see cref="SetupEosAsync"/>, and with <c>EOS.Result.InvalidParameters</c> for a name that isn't an interface.
+    /// </summary>
     public static bool IsInterfaceAvailable(string interfaceName) => Node.Call("is_interface_available", interfaceName).AsBool();
+
+    /// <summary>
+    /// Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an <c>EOS.AntiCheatClient</c> function, this logs no error when the interface is missing. The same as <c>is_interface_available("AntiCheatClient")</c>, but without reporting a failure before <see cref="SetupEosAsync"/>
+    /// </summary>
     public static bool IsAnticheatClientAvailable() => Node.Call("is_anticheat_client_available").AsBool();
 }

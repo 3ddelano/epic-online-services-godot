@@ -9,17 +9,26 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that hosts, joins and leaves multiplayer games with the same calls over Godot's ENet or over EOS P2P (an EOS lobby and <c>EOSGMultiplayerPeer</c>), picked by the <c>eosg/multiplayer/transport</c> Project Setting.
+/// </summary>
 public static partial class HMultiplayer
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hmultiplayer.gd";
     public static Godot.Node Node => Heos.Autoload("HMultiplayer");
 
+    /// <summary>
+    /// The network a game runs on.
+    /// </summary>
     public enum TransportEnum : long
     {
         Enet = 0,
         Eos = 1,
     }
 
+    /// <summary>
+    /// Why a game ended. See <see cref="Ended"/>.
+    /// </summary>
     public enum EndReason : long
     {
         Left = 0,
@@ -28,40 +37,170 @@ public static partial class HMultiplayer
         Disconnected = 3,
     }
 
+    /// <summary>
+    /// Project Setting that picks the default <see cref="Transport"/>: <c>0</c> for ENet, <c>1</c> for EOS.
+    /// </summary>
     public const string SettingTransport = "eosg/multiplayer/transport";
+
+    /// <summary>
+    /// Project Setting with the default ENet port.
+    /// </summary>
     public const string SettingEnetPort = "eosg/multiplayer/enet_port";
+
+    /// <summary>
+    /// Project Setting with the default EOS P2P socket name.
+    /// </summary>
     public const string SettingEosSocketName = "eosg/multiplayer/eos_socket_name";
+
+    /// <summary>
+    /// Command line flag that overrides the transport Project Setting, as <c>--eosg-transport=enet</c> or <c>--eosg-transport=eos</c>.
+    /// </summary>
     public const string TransportFlag = "--eosg-transport=";
+
+    /// <summary>
+    /// Default ENet port.
+    /// </summary>
     public const long DefaultEnetPort = 7777;
+
+    /// <summary>
+    /// Default EOS P2P socket name.
+    /// </summary>
     public const string DefaultEosSocketName = "EOSGGame";
+
+    /// <summary>
+    /// Default EOS lobby bucket id.
+    /// </summary>
     public const string DefaultBucket = "eosg:game";
+
+    /// <summary>
+    /// Default maximum number of players, the host included.
+    /// </summary>
     public const long DefaultMaxPlayers = 4;
 
+    /// <summary>
+    /// Emitted when <see cref="HostAsync"/> or <see cref="QuickJoinAsync"/> started hosting a game.
+    /// </summary>
     public static event Action Hosted { add => Signals.Connect(Node, "hosted", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "hosted", value); }
+
+    /// <summary>
+    /// Emitted when <see cref="JoinAsync"/> or <see cref="QuickJoinAsync"/> connected to a host.
+    /// </summary>
     public static event Action Joined { add => Signals.Connect(Node, "joined", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "joined", value); }
+
+    /// <summary>
+    /// Emitted when <see cref="JoinAsync"/> or <see cref="QuickJoinAsync"/> returns <c>false</c>: it could not connect to a host or host a game, was called while a game runs, or was cancelled by <see cref="LeaveAsync"/>. <see cref="LastResult"/> tells why.
+    /// </summary>
     public static event Action JoinFailed { add => Signals.Connect(Node, "join_failed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "join_failed", value); }
+
+    /// <summary>
+    /// Emitted when another player is connected and has introduced itself, so <see cref="GetPeerDisplayName"/> and <see cref="GetPeerUserId"/> already work for <c>peer_id</c>.
+    /// </summary>
     public static event Action<long> PeerJoined { add => Signals.Connect(Node, "peer_joined", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Signals.Disconnect(Node, "peer_joined", value); }
+
+    /// <summary>
+    /// Emitted when a player that emitted <see cref="PeerJoined"/> disconnects, and for every remaining player when the game ends. <see cref="GetPeerDisplayName"/> and <see cref="GetPeerUserId"/> still work for <c>peer_id</c> while it is emitted.
+    /// </summary>
     public static event Action<long> PeerLeft { add => Signals.Connect(Node, "peer_left", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Signals.Disconnect(Node, "peer_left", value); }
+
+    /// <summary>
+    /// Emitted once when a game that emitted <see cref="Hosted"/> or <see cref="Joined"/> ends, with the <see cref="EndReason"/>, right after the connection closes and before the lobby is left.
+    /// </summary>
     public static event Action<EndReason> Ended { add => Signals.Connect(Node, "ended", value, live => Callable.From((Variant a0) => { if (live()) value((EndReason)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "ended", value); }
 
+    /// <summary>
+    /// The network <see cref="HostAsync"/>, <see cref="JoinAsync"/> and <see cref="QuickJoinAsync"/> use. Defaults to the <c>eosg/multiplayer/transport</c> Project Setting, overridden by the <c>--eosg-transport=enet|eos</c> command line flag. Change it only while no game is running.
+    /// </summary>
     public static TransportEnum Transport { get => (TransportEnum)Node.Get("transport").AsInt64(); set => Node.Set("transport", (long)value); }
+
+    /// <summary>
+    /// The ENet port, from the <c>eosg/multiplayer/enet_port</c> Project Setting.
+    /// </summary>
     public static long EnetPort { get => Node.Get("enet_port").AsInt64(); set => Node.Set("enet_port", value); }
+
+    /// <summary>
+    /// The EOS P2P socket name, from the <c>eosg/multiplayer/eos_socket_name</c> Project Setting. Every player must use the same one.
+    /// </summary>
     public static string EosSocketName { get => Node.Get("eos_socket_name").AsString(); set => Node.Set("eos_socket_name", value); }
+
+    /// <summary>
+    /// Seconds <see cref="JoinAsync"/> waits for the host to answer before it fails with <c>EOS.Result.TimedOut</c>. On EOS it first waits at most as long for a host that lost its connection to its lobby (for example while its app was in the background) to reconnect, and fails with <c>EOS.Result.NoConnection</c> when it is not back in time.
+    /// </summary>
     public static double JoinTimeout { get => Node.Get("join_timeout").AsDouble(); set => Node.Set("join_timeout", value); }
+
+    /// <summary>
+    /// EOS only: the most lobbies <see cref="QuickJoinAsync"/> tries to join before it hosts, so lobbies left behind by a host that crashed or lost its connection don't block it.
+    /// </summary>
     public static long QuickJoinMaxAttempts { get => Node.Get("quick_join_max_attempts").AsInt64(); set => Node.Set("quick_join_max_attempts", value); }
+
+    /// <summary>
+    /// EOS only: seconds <see cref="QuickJoinAsync"/> spends searching and trying lobbies before it hosts. Each try waits at most <see cref="JoinTimeout"/> seconds, and less when this time is almost up.
+    /// </summary>
     public static double QuickJoinTimeout { get => Node.Get("quick_join_timeout").AsDouble(); set => Node.Set("quick_join_timeout", value); }
+
+    /// <summary>
+    /// EOS only: the most seconds <see cref="QuickJoinAsync"/> keeps searching after it hosted, to find a player who hosted at the same moment. Of two such players, the one whose product user id sorts higher leaves its lobby and joins the other's. It stops early when another player joins, or one search after its own lobby shows up in the results. <c>0</c> turns this off, so <see cref="QuickJoinAsync"/> returns right after hosting.
+    /// </summary>
     public static double QuickJoinRecheckTime { get => Node.Get("quick_join_recheck_time").AsDouble(); set => Node.Set("quick_join_recheck_time", value); }
+
+    /// <summary>
+    /// The local player's name shown to other players by <see cref="GetPeerDisplayName"/>. When empty, it is <see cref="HAuth.DisplayName"/> on EOS and <c>Player &lt;peer id&gt;</c> otherwise.
+    /// </summary>
     public static string DisplayName { get => Node.Get("display_name").AsString(); set => Node.Set("display_name", value); }
+
+    /// <summary>
+    /// Read-only. The EOS lobby of the current game, or <c>null</c> on ENet or when no game is running.
+    /// </summary>
     public static HLobby? Lobby => Heos.Object(Node.Get("lobby"), o => new HLobby(o));
+
+    /// <summary>
+    /// Read-only. The result of the last public call, <c>EOS.Result.Success</c> when it worked. Failures are also reported through <see cref="HPlatform.OperationFailed"/>. On ENet, <c>EOS.Result.NoConnection</c> means the port was busy or the host could not be reached. On EOS, <c>EOS.Result.NoConnection</c> from <see cref="JoinAsync"/> means the host lost its connection to its lobby and was not back within <see cref="JoinTimeout"/> seconds, so joining again a bit later can work, and <c>EOS.Result.InvalidUser</c> means no user is logged in.
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 
+    /// <summary>
+    /// Host a game. On ENet it listens on <see cref="EnetPort"/>. On EOS it creates a public lobby and listens for P2P connections from its members.<br/> <paramref name="settings"/> keys, all optional:
+    /// <list type="bullet"><item><description><c>max_players</c>: <c>int</c>, the host included (default <see cref="DefaultMaxPlayers"/>)</description></item><item><description><c>port</c>: <c>int</c>, ENet only (default <see cref="EnetPort"/>)</description></item><item><description><c>bucket_id</c>: <c>String</c>, EOS only, the lobby bucket id (default <see cref="DefaultBucket"/>). <c>bucket</c> is a deprecated name for it</description></item><item><description><c>attributes</c>: <c>Dictionary</c> of lobby attributes, EOS only</description></item></list>
+    /// <para>These keys mean the same as in <see cref="HLobbies.CreateLobbyAsync"/>. No other key is taken: it fails with <c>EOS.Result.InvalidParameters</c>. The other lobby options are fixed, since the game's lobby must be public and searchable (<c>PublicAdvertised</c>), without presence and without host migration. A game that needs other lobby options (invites, presence, voice) uses <see cref="HLobbies"/> and <c>EOSGMultiplayerPeer</c> directly.<br/> Returns <c>true</c> and emits <see cref="Hosted"/> when the game is hosted.</para>
+    /// </summary>
     public static async Task<bool> HostAsync(GDictionary? settings = null) => (await Heos.Await(Node, Node.Call("host_async", settings ?? new GDictionary()))).AsBool();
+
+    /// <summary>
+    /// Join a hosted game.<br/> On ENet <paramref name="target"/> is an address <c>String</c>, optionally with a port (<c>"192.168.1.5:7777"</c>); empty or <c>null</c> joins <c>127.0.0.1</c> on <see cref="EnetPort"/>.<br/> On EOS <paramref name="target"/> is an <see cref="HLobby"/> (e.g. from <see cref="HLobbies.SearchByBucketIdAsync"/>) or a lobby id <c>String</c>. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most <see cref="JoinTimeout"/> seconds for the owner to reconnect, and fails with <c>EOS.Result.NoConnection</c> when it is not back in time.<br/> Returns <c>true</c> and emits <see cref="Joined"/> when connected, otherwise emits <see cref="JoinFailed"/>.
+    /// </summary>
     public static async Task<bool> JoinAsync(Variant target = default) => (await Heos.Await(Node, Node.Call("join_async", target))).AsBool();
+
+    /// <summary>
+    /// Join any game with free slots, or host one when there is none.<br/> On ENet it hosts when the port is free and otherwise joins <c>127.0.0.1</c>, so two local instances find each other.<br/> On EOS it searches the bucket for lobbies with free slots whose attributes equal <c>settings.attributes</c>, joins the first that works, and hosts when none does. It tries at most <see cref="QuickJoinMaxAttempts"/> lobbies within <see cref="QuickJoinTimeout"/> seconds. After hosting it searches again for up to <see cref="QuickJoinRecheckTime"/> seconds, so two players that call it at the same moment end up in one game: the one whose product user id sorts higher joins the other's lobby.<br/> <paramref name="settings"/> takes the same keys as <see cref="HostAsync"/>, and no other. Lobbies it tried to join before hosting are not reported as failures. Returns <c>true</c> and emits <see cref="Hosted"/> or <see cref="Joined"/> when hosting or connected, otherwise emits <see cref="JoinFailed"/>.
+    /// </summary>
     public static async Task<bool> QuickJoinAsync(GDictionary? settings = null) => (await Heos.Await(Node, Node.Call("quick_join_async", settings ?? new GDictionary()))).AsBool();
+
+    /// <summary>
+    /// Leave the game. Closes the connection and emits <see cref="Ended"/> with <c>EndReason.LEFT</c>, then destroys the host's lobby or leaves a client's.<br/> It is also called when the game window is closed (<c>Node.NOTIFICATION_WM_CLOSE_REQUEST</c>) while <c>SceneTree.auto_accept_quit</c> is <c>true</c>: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.<br/> Called while <see cref="HostAsync"/>, <see cref="JoinAsync"/> or <see cref="QuickJoinAsync"/> runs, it cancels that call, which returns <c>false</c> with <c>EOS.Result.Canceled</c> in <see cref="LastResult"/> (and emits <see cref="JoinFailed"/> for a join), and <see cref="Ended"/> is not emitted.<br/> On EOS, <see cref="HAuth.LogoutAsync"/> leaves the game the same way before it logs out, and when the SDK logs the user out the game ends with <c>EndReason.DISCONNECTED</c>. Either way it can host or join again after the next login.<br/> Returns <c>true</c> when there was a game or call to stop and its lobby call (if any) worked.
+    /// </summary>
     public static async Task<bool> LeaveAsync() => (await Heos.Await(Node, Node.Call("leave_async"))).AsBool();
+
+    /// <summary>
+    /// Returns whether a game is hosted or joined.
+    /// </summary>
     public static bool IsActive() => Node.Call("is_active").AsBool();
+
+    /// <summary>
+    /// Returns whether the local player hosts the current game.
+    /// </summary>
     public static bool IsHost() => Node.Call("is_host").AsBool();
+
+    /// <summary>
+    /// Returns the product user id of <paramref name="peerId"/> on EOS, or an empty <c>String</c> on ENet or for an unknown peer.
+    /// </summary>
     public static string GetPeerUserId(long peerId) => Node.Call("get_peer_user_id", peerId).AsString();
+
+    /// <summary>
+    /// Returns the display name of <paramref name="peerId"/> on both transports, or an empty <c>String</c> for an unknown peer. It is the <see cref="DisplayName"/> that player set, else its EOS display name (on EOS, from the lobby member when the player has not introduced itself yet).
+    /// </summary>
     public static string GetPeerDisplayName(long peerId) => Node.Call("get_peer_display_name", peerId).AsString();
+
+    /// <summary>
+    /// Returns the peer ids of the other players that emitted <see cref="PeerJoined"/>.
+    /// </summary>
     public static IReadOnlyList<long> GetPeerIds() => Heos.List(Node.Call("get_peer_ids"), e => e.AsInt64());
 }

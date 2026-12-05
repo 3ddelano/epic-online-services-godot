@@ -9,17 +9,42 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A leaderboard definition, returned by <c>HLeaderboards.get_leaderboard_definitions_async</c>
+/// </summary>
 public sealed partial class HLeaderboard : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hleaderboard.gd";
     public HLeaderboard() : base(Heos.New(ScriptPath)) { }
     public HLeaderboard(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Unique id of the leaderboard
+    /// </summary>
     public string LeaderboardId { get => Native.Get("leaderboard_id").AsString(); set => Native.Set("leaderboard_id", value); }
+
+    /// <summary>
+    /// Name of the stat the leaderboard ranks by
+    /// </summary>
     public string StatName { get => Native.Get("stat_name").AsString(); set => Native.Set("stat_name", value); }
+
+    /// <summary>
+    /// How the stat values are aggregated to rank the leaderboard
+    /// </summary>
     public EOSG.Leaderboards.LeaderboardAggregation Aggregation { get => (EOSG.Leaderboards.LeaderboardAggregation)Native.Get("aggregation").AsInt64(); set => Native.Set("aggregation", (long)value); }
+
+    /// <summary>
+    /// Unix timestamp of the start of the leaderboard, or <c>EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED</c>
+    /// </summary>
     public long StartTime { get => Native.Get("start_time").AsInt64(); set => Native.Set("start_time", value); }
+
+    /// <summary>
+    /// Unix timestamp of the end of the leaderboard, or <c>EOS.Leaderboards.LEADERBOARD_TIME_UNDEFINED</c>
+    /// </summary>
     public long EndTime { get => Native.Get("end_time").AsInt64(); set => Native.Set("end_time", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HLeaderboard"/> from a leaderboard definition <c>Dictionary</c> of the low-level API
+    /// </summary>
     public static HLeaderboard? FromDefinition(GDictionary definition) => Heos.Object(Heos.Script(ScriptPath).Call("from_definition", definition), o => new HLeaderboard(o));
 }

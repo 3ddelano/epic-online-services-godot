@@ -4,7 +4,7 @@ enums = ["EOS_ERTCAudioStatus", "EOS_ERTCAudioInputStatus", "EOS_ERTCAudioOutput
 
 [functions]
 AddNotifyAudioBeforeRender = {}
-AddNotifyAudioBeforeSend = { note = "Fires only for audio captured from an input device while someone else is in the room. Audio passed to send_audio does not trigger it." }
+AddNotifyAudioBeforeSend = { note = "Fires only for audio captured from an input device while someone else is in the room. Audio passed to [method send_audio] does not trigger it." }
 AddNotifyAudioDevicesChanged = { platform = true }
 RemoveNotifyAudioDevicesChanged = {}
 AddNotifyAudioInputState = {}

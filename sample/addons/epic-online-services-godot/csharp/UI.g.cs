@@ -183,6 +183,9 @@ public static partial class UI
     public const long AltGr = 1048576;
     public const long ValidModifierMask = 2031616;
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-acknowledge-event-id-options">EOS_UI_AcknowledgeEventIdOptions</see>.
+    /// </summary>
     public sealed class AcknowledgeEventIdOptions : Options
     {
         public AcknowledgeEventIdOptions() : base("UI", "AcknowledgeEventIdOptions") { }
@@ -198,6 +201,9 @@ public static partial class UI
         public bool IsExclusiveInput => GetBool("is_exclusive_input");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-display-settings-updated-options">EOS_UI_AddNotifyDisplaySettingsUpdatedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyDisplaySettingsUpdatedOptions : Options
     {
         public AddNotifyDisplaySettingsUpdatedOptions() : base("UI", "AddNotifyDisplaySettingsUpdatedOptions") { }
@@ -209,6 +215,9 @@ public static partial class UI
         public MemoryMonitorInfo(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-memory-monitor-options">EOS_UI_AddNotifyMemoryMonitorOptions</see>.
+    /// </summary>
     public sealed class AddNotifyMemoryMonitorOptions : Options
     {
         public AddNotifyMemoryMonitorOptions() : base("UI", "AddNotifyMemoryMonitorOptions") { }
@@ -221,12 +230,18 @@ public static partial class UI
         public UI.OnScreenKeyboardType Type => GetEnum<UI.OnScreenKeyboardType>("type");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-on-screen-keyboard-requested-options">EOS_UI_AddNotifyOnScreenKeyboardRequestedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyOnScreenKeyboardRequestedOptions : Options
     {
         public AddNotifyOnScreenKeyboardRequestedOptions() : base("UI", "AddNotifyOnScreenKeyboardRequestedOptions") { }
         internal AddNotifyOnScreenKeyboardRequestedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-configure-on-screen-keyboard-options">EOS_UI_ConfigureOnScreenKeyboardOptions</see>.
+    /// </summary>
     public sealed class ConfigureOnScreenKeyboardOptions : Options
     {
         public ConfigureOnScreenKeyboardOptions() : base("UI", "ConfigureOnScreenKeyboardOptions") { }
@@ -235,36 +250,60 @@ public static partial class UI
         public bool IsDeviceChecksEnabled { get => GetBool("is_device_checks_enabled"); set => Set("is_device_checks_enabled", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-friends-exclusive-input-options">EOS_UI_GetFriendsExclusiveInputOptions</see>.
+    /// </summary>
     public sealed class GetFriendsExclusiveInputOptions : Options
     {
         public GetFriendsExclusiveInputOptions() : base("UI", "GetFriendsExclusiveInputOptions") { }
         internal GetFriendsExclusiveInputOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-friends-visible-options">EOS_UI_GetFriendsVisibleOptions</see>.
+    /// </summary>
     public sealed class GetFriendsVisibleOptions : Options
     {
         public GetFriendsVisibleOptions() : base("UI", "GetFriendsVisibleOptions") { }
         internal GetFriendsVisibleOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-toggle-friends-button-options">EOS_UI_GetToggleFriendsButtonOptions</see>.
+    /// </summary>
     public sealed class GetToggleFriendsButtonOptions : Options
     {
         public GetToggleFriendsButtonOptions() : base("UI", "GetToggleFriendsButtonOptions") { }
         internal GetToggleFriendsButtonOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-toggle-friends-key-options">EOS_UI_GetToggleFriendsKeyOptions</see>.
+    /// </summary>
     public sealed class GetToggleFriendsKeyOptions : Options
     {
         public GetToggleFriendsKeyOptions() : base("UI", "GetToggleFriendsKeyOptions") { }
         internal GetToggleFriendsKeyOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-hide-friends-options">EOS_UI_HideFriendsOptions</see>.
+    /// </summary>
     public sealed class HideFriendsOptions : Options
     {
         public HideFriendsOptions() : base("UI", "HideFriendsOptions") { }
         internal HideFriendsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -274,12 +313,18 @@ public static partial class UI
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-is-social-overlay-paused-options">EOS_UI_IsSocialOverlayPausedOptions</see>.
+    /// </summary>
     public sealed class IsSocialOverlayPausedOptions : Options
     {
         public IsSocialOverlayPausedOptions() : base("UI", "IsSocialOverlayPausedOptions") { }
         internal IsSocialOverlayPausedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-pause-social-overlay-options">EOS_UI_PauseSocialOverlayOptions</see>.
+    /// </summary>
     public sealed class PauseSocialOverlayOptions : Options
     {
         public PauseSocialOverlayOptions() : base("UI", "PauseSocialOverlayOptions") { }
@@ -287,12 +332,18 @@ public static partial class UI
         public bool IsPaused { get => GetBool("is_paused"); set => Set("is_paused", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-pre-present-options">EOS_UI_PrePresentOptions</see>.
+    /// </summary>
     public sealed class PrePresentOptions : Options
     {
         public PrePresentOptions() : base("UI", "PrePresentOptions") { }
         internal PrePresentOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-report-input-state-options">EOS_UI_ReportInputStateOptions</see>.
+    /// </summary>
     public sealed class ReportInputStateOptions : Options
     {
         public ReportInputStateOptions() : base("UI", "ReportInputStateOptions") { }
@@ -311,6 +362,9 @@ public static partial class UI
         public double RightTrigger { get => GetDouble("right_trigger"); set => Set("right_trigger", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-display-preference-options">EOS_UI_SetDisplayPreferenceOptions</see>.
+    /// </summary>
     public sealed class SetDisplayPreferenceOptions : Options
     {
         public SetDisplayPreferenceOptions() : base("UI", "SetDisplayPreferenceOptions") { }
@@ -318,6 +372,9 @@ public static partial class UI
         public UI.NotificationLocation NotificationLocation { get => GetEnum<UI.NotificationLocation>("notification_location"); set => SetEnum("notification_location", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-toggle-friends-button-options">EOS_UI_SetToggleFriendsButtonOptions</see>.
+    /// </summary>
     public sealed class SetToggleFriendsButtonOptions : Options
     {
         public SetToggleFriendsButtonOptions() : base("UI", "SetToggleFriendsButtonOptions") { }
@@ -325,6 +382,9 @@ public static partial class UI
         public UI.InputStateButtonFlags ButtonCombination { get => GetEnum<UI.InputStateButtonFlags>("button_combination"); set => SetEnum("button_combination", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-toggle-friends-key-options">EOS_UI_SetToggleFriendsKeyOptions</see>.
+    /// </summary>
     public sealed class SetToggleFriendsKeyOptions : Options
     {
         public SetToggleFriendsKeyOptions() : base("UI", "SetToggleFriendsKeyOptions") { }
@@ -332,10 +392,16 @@ public static partial class UI
         public UI.KeyCombination KeyCombination { get => GetEnum<UI.KeyCombination>("key_combination"); set => SetEnum("key_combination", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-block-player-options">EOS_UI_ShowBlockPlayerOptions</see>.
+    /// </summary>
     public sealed class ShowBlockPlayerOptions : Options
     {
         public ShowBlockPlayerOptions() : base("UI", "ShowBlockPlayerOptions") { }
         internal ShowBlockPlayerOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -347,10 +413,16 @@ public static partial class UI
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-friends-options">EOS_UI_ShowFriendsOptions</see>.
+    /// </summary>
     public sealed class ShowFriendsOptions : Options
     {
         public ShowFriendsOptions() : base("UI", "ShowFriendsOptions") { }
         internal ShowFriendsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -360,10 +432,16 @@ public static partial class UI
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-native-profile-options">EOS_UI_ShowNativeProfileOptions</see>.
+    /// </summary>
     public sealed class ShowNativeProfileOptions : Options
     {
         public ShowNativeProfileOptions() : base("UI", "ShowNativeProfileOptions") { }
         internal ShowNativeProfileOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -375,10 +453,16 @@ public static partial class UI
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-report-player-options">EOS_UI_ShowReportPlayerOptions</see>.
+    /// </summary>
     public sealed class ShowReportPlayerOptions : Options
     {
         public ShowReportPlayerOptions() : base("UI", "ShowReportPlayerOptions") { }
         internal ShowReportPlayerOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -392,35 +476,132 @@ public static partial class UI
 
     public static partial class UIInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-acknowledge-event-id">EOS_UI_AcknowledgeEventId</see>.
+        /// </summary>
         public static Result AcknowledgeEventId(AcknowledgeEventIdOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "acknowledge_event_id", options.Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>ui_interface_display_settings_updated</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated">EOS_UI_AddNotifyDisplaySettingsUpdated</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyDisplaySettingsUpdated"/>.</para>
+        /// </summary>
         public static event Action<DisplaySettingsUpdatedInfo> DisplaySettingsUpdated { add => Signals.Add("ui_interface_display_settings_updated", value, d => new DisplaySettingsUpdatedInfo(d)); remove => Signals.Remove("ui_interface_display_settings_updated", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-display-settings-updated">EOS_UI_AddNotifyDisplaySettingsUpdated</see>.
+        /// <para>Raises <see cref="DisplaySettingsUpdated"/> on each event until the returned id is passed to <see cref="RemoveNotifyDisplaySettingsUpdated"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"ui_interface_display_settings_updated"</c>, to <see cref="RemoveNotifyDisplaySettingsUpdated"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyDisplaySettingsUpdated(AddNotifyDisplaySettingsUpdatedOptions? options = null) => Native.CallStatic("UI", "UIInterface", "add_notify_display_settings_updated", (options ?? new AddNotifyDisplaySettingsUpdatedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>ui_interface_memory_monitor</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor">EOS_UI_AddNotifyMemoryMonitor</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyMemoryMonitor"/>.</para>
+        /// </summary>
         public static event Action<MemoryMonitorInfo> MemoryMonitor { add => Signals.Add("ui_interface_memory_monitor", value, d => new MemoryMonitorInfo(d)); remove => Signals.Remove("ui_interface_memory_monitor", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-memory-monitor">EOS_UI_AddNotifyMemoryMonitor</see>.
+        /// <para>Raises <see cref="MemoryMonitor"/> on each event until the returned id is passed to <see cref="RemoveNotifyMemoryMonitor"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"ui_interface_memory_monitor"</c>, to <see cref="RemoveNotifyMemoryMonitor"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyMemoryMonitor(AddNotifyMemoryMonitorOptions? options = null) => Native.CallStatic("UI", "UIInterface", "add_notify_memory_monitor", (options ?? new AddNotifyMemoryMonitorOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>ui_interface_on_screen_keyboard_requested</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested">EOS_UI_AddNotifyOnScreenKeyboardRequested</see>.
+        /// </summary>
         public static event Action<OnScreenKeyboardRequestedInfo> OnScreenKeyboardRequested { add => Signals.Add("ui_interface_on_screen_keyboard_requested", value, d => new OnScreenKeyboardRequestedInfo(d)); remove => Signals.Remove("ui_interface_on_screen_keyboard_requested", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-add-notify-on-screen-keyboard-requested">EOS_UI_AddNotifyOnScreenKeyboardRequested</see>.
+        /// <para>Raises <see cref="OnScreenKeyboardRequested"/> on each event until the returned id is passed to <see cref="RemoveNotifyOnScreenKeyboardRequested"/>.</para>
+        /// </summary>
         public static long AddNotifyOnScreenKeyboardRequested(AddNotifyOnScreenKeyboardRequestedOptions? options = null) => Native.CallStatic("UI", "UIInterface", "add_notify_on_screen_keyboard_requested", (options ?? new AddNotifyOnScreenKeyboardRequestedOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-configure-on-screen-keyboard">EOS_UI_ConfigureOnScreenKeyboard</see>.
+        /// </summary>
         public static Result ConfigureOnScreenKeyboard(ConfigureOnScreenKeyboardOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "configure_on_screen_keyboard", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-friends-exclusive-input">EOS_UI_GetFriendsExclusiveInput</see>.
+        /// </summary>
         public static bool GetFriendsExclusiveInput(GetFriendsExclusiveInputOptions options) => Native.CallStatic("UI", "UIInterface", "get_friends_exclusive_input", options.Native).AsBool();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-friends-visible">EOS_UI_GetFriendsVisible</see>.
+        /// </summary>
         public static bool GetFriendsVisible(GetFriendsVisibleOptions options) => Native.CallStatic("UI", "UIInterface", "get_friends_visible", options.Native).AsBool();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-notification-location-preference">EOS_UI_GetNotificationLocationPreference</see>.
+        /// </summary>
         public static UI.NotificationLocation GetNotificationLocationPreference() => (UI.NotificationLocation)Native.CallStatic("UI", "UIInterface", "get_notification_location_preference").AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-toggle-friends-button">EOS_UI_GetToggleFriendsButton</see>.
+        /// </summary>
         public static UI.InputStateButtonFlags GetToggleFriendsButton(GetToggleFriendsButtonOptions? options = null) => (UI.InputStateButtonFlags)Native.CallStatic("UI", "UIInterface", "get_toggle_friends_button", (options ?? new GetToggleFriendsButtonOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-get-toggle-friends-key">EOS_UI_GetToggleFriendsKey</see>.
+        /// </summary>
         public static UI.KeyCombination GetToggleFriendsKey(GetToggleFriendsKeyOptions? options = null) => (UI.KeyCombination)Native.CallStatic("UI", "UIInterface", "get_toggle_friends_key", (options ?? new GetToggleFriendsKeyOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-hide-friends">EOS_UI_HideFriends</see>.
+        /// </summary>
         public static Request<HideFriendsResult> HideFriends(HideFriendsOptions options) => new Request<HideFriendsResult>(Native.CallStatic("UI", "UIInterface", "hide_friends", options.Native), d => new HideFriendsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-is-social-overlay-paused">EOS_UI_IsSocialOverlayPaused</see>.
+        /// </summary>
         public static bool IsSocialOverlayPaused(IsSocialOverlayPausedOptions? options = null) => Native.CallStatic("UI", "UIInterface", "is_social_overlay_paused", (options ?? new IsSocialOverlayPausedOptions()).Native).AsBool();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-is-valid-button-combination">EOS_UI_IsValidButtonCombination</see>.
+        /// </summary>
         public static bool IsValidButtonCombination(UI.InputStateButtonFlags buttonCombination) => Native.CallStatic("UI", "UIInterface", "is_valid_button_combination", Convert.ToInt64(buttonCombination)).AsBool();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-is-valid-key-combination">EOS_UI_IsValidKeyCombination</see>.
+        /// </summary>
         public static bool IsValidKeyCombination(UI.KeyCombination keyCombination) => Native.CallStatic("UI", "UIInterface", "is_valid_key_combination", Convert.ToInt64(keyCombination)).AsBool();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-pause-social-overlay">EOS_UI_PauseSocialOverlay</see>.
+        /// </summary>
         public static Result PauseSocialOverlay(PauseSocialOverlayOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "pause_social_overlay", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-pre-present">EOS_UI_PrePresent</see>.
+        /// </summary>
         public static Result PrePresent(PrePresentOptions? options = null) => (Result)Native.CallStatic("UI", "UIInterface", "pre_present", (options ?? new PrePresentOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-display-settings-updated">EOS_UI_RemoveNotifyDisplaySettingsUpdated</see>.
+        /// </summary>
         public static void RemoveNotifyDisplaySettingsUpdated(long notificationId) => Native.CallStatic("UI", "UIInterface", "remove_notify_display_settings_updated", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-memory-monitor">EOS_UI_RemoveNotifyMemoryMonitor</see>.
+        /// </summary>
         public static void RemoveNotifyMemoryMonitor(long notificationId) => Native.CallStatic("UI", "UIInterface", "remove_notify_memory_monitor", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-remove-notify-on-screen-keyboard-requested">EOS_UI_RemoveNotifyOnScreenKeyboardRequested</see>.
+        /// </summary>
         public static void RemoveNotifyOnScreenKeyboardRequested(long notificationId) => Native.CallStatic("UI", "UIInterface", "remove_notify_on_screen_keyboard_requested", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-report-input-state">EOS_UI_ReportInputState</see>.
+        /// </summary>
         public static Result ReportInputState(ReportInputStateOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "report_input_state", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-display-preference">EOS_UI_SetDisplayPreference</see>.
+        /// </summary>
         public static Result SetDisplayPreference(SetDisplayPreferenceOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "set_display_preference", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-toggle-friends-button">EOS_UI_SetToggleFriendsButton</see>.
+        /// </summary>
         public static Result SetToggleFriendsButton(SetToggleFriendsButtonOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "set_toggle_friends_button", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-set-toggle-friends-key">EOS_UI_SetToggleFriendsKey</see>.
+        /// </summary>
         public static Result SetToggleFriendsKey(SetToggleFriendsKeyOptions options) => (Result)Native.CallStatic("UI", "UIInterface", "set_toggle_friends_key", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-block-player">EOS_UI_ShowBlockPlayer</see>.
+        /// </summary>
         public static Request<ShowBlockPlayerResult> ShowBlockPlayer(ShowBlockPlayerOptions options) => new Request<ShowBlockPlayerResult>(Native.CallStatic("UI", "UIInterface", "show_block_player", options.Native), d => new ShowBlockPlayerResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-friends">EOS_UI_ShowFriends</see>.
+        /// </summary>
         public static Request<ShowFriendsResult> ShowFriends(ShowFriendsOptions options) => new Request<ShowFriendsResult>(Native.CallStatic("UI", "UIInterface", "show_friends", options.Native), d => new ShowFriendsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-native-profile">EOS_UI_ShowNativeProfile</see>.
+        /// </summary>
         public static Request<ShowNativeProfileResult> ShowNativeProfile(ShowNativeProfileOptions options) => new Request<ShowNativeProfileResult>(Native.CallStatic("UI", "UIInterface", "show_native_profile", options.Native), d => new ShowNativeProfileResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ui-show-report-player">EOS_UI_ShowReportPlayer</see>.
+        /// </summary>
         public static Request<ShowReportPlayerResult> ShowReportPlayer(ShowReportPlayerOptions options) => new Request<ShowReportPlayerResult>(Native.CallStatic("UI", "UIInterface", "show_report_player", options.Native), d => new ShowReportPlayerResult(d));
     }
 }

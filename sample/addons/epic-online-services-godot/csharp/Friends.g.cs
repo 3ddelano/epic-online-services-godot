@@ -17,10 +17,16 @@ public static partial class Friends
         Friends = 3,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-accept-invite-options">EOS_Friends_AcceptInviteOptions</see>.
+    /// </summary>
     public sealed class AcceptInviteOptions : Options
     {
         public AcceptInviteOptions() : base("Friends", "AcceptInviteOptions") { }
         internal AcceptInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -40,6 +46,9 @@ public static partial class Friends
         public bool Blocked => GetBool("blocked");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-add-notify-blocked-users-update-options">EOS_Friends_AddNotifyBlockedUsersUpdateOptions</see>.
+    /// </summary>
     public sealed class AddNotifyBlockedUsersUpdateOptions : Options
     {
         public AddNotifyBlockedUsersUpdateOptions() : base("Friends", "AddNotifyBlockedUsersUpdateOptions") { }
@@ -55,68 +64,119 @@ public static partial class Friends
         public Friends.FriendsStatus CurrentStatus => GetEnum<Friends.FriendsStatus>("current_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-add-notify-friends-update-options">EOS_Friends_AddNotifyFriendsUpdateOptions</see>.
+    /// </summary>
     public sealed class AddNotifyFriendsUpdateOptions : Options
     {
         public AddNotifyFriendsUpdateOptions() : base("Friends", "AddNotifyFriendsUpdateOptions") { }
         internal AddNotifyFriendsUpdateOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options">EOS_Friends_GetBlockedUserAtIndexOptions</see>.
+    /// </summary>
     public sealed class GetAllBlockedUsersOptions : Options
     {
         public GetAllBlockedUsersOptions() : base("Friends", "GetAllBlockedUsersOptions") { }
         internal GetAllBlockedUsersOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friend-at-index-options">EOS_Friends_GetFriendAtIndexOptions</see>.
+    /// </summary>
     public sealed class GetAllFriendsOptions : Options
     {
         public GetAllFriendsOptions() : base("Friends", "GetAllFriendsOptions") { }
         internal GetAllFriendsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options">EOS_Friends_GetBlockedUserAtIndexOptions</see>.
+    /// </summary>
     public sealed class GetBlockedUserAtIndexOptions : Options
     {
         public GetBlockedUserAtIndexOptions() : base("Friends", "GetBlockedUserAtIndexOptions") { }
         internal GetBlockedUserAtIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public int Index { get => GetInt("index"); set => Set("index", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-users-count-options">EOS_Friends_GetBlockedUsersCountOptions</see>.
+    /// </summary>
     public sealed class GetBlockedUsersCountOptions : Options
     {
         public GetBlockedUsersCountOptions() : base("Friends", "GetBlockedUsersCountOptions") { }
         internal GetBlockedUsersCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friend-at-index-options">EOS_Friends_GetFriendAtIndexOptions</see>.
+    /// </summary>
     public sealed class GetFriendAtIndexOptions : Options
     {
         public GetFriendAtIndexOptions() : base("Friends", "GetFriendAtIndexOptions") { }
         internal GetFriendAtIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public int Index { get => GetInt("index"); set => Set("index", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friends-count-options">EOS_Friends_GetFriendsCountOptions</see>.
+    /// </summary>
     public sealed class GetFriendsCountOptions : Options
     {
         public GetFriendsCountOptions() : base("Friends", "GetFriendsCountOptions") { }
         internal GetFriendsCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-status-options">EOS_Friends_GetStatusOptions</see>.
+    /// </summary>
     public sealed class GetStatusOptions : Options
     {
         public GetStatusOptions() : base("Friends", "GetStatusOptions") { }
         internal GetStatusOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-query-friends-options">EOS_Friends_QueryFriendsOptions</see>.
+    /// </summary>
     public sealed class QueryFriendsOptions : Options
     {
         public QueryFriendsOptions() : base("Friends", "QueryFriendsOptions") { }
         internal QueryFriendsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -126,10 +186,16 @@ public static partial class Friends
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-reject-invite-options">EOS_Friends_RejectInviteOptions</see>.
+    /// </summary>
     public sealed class RejectInviteOptions : Options
     {
         public RejectInviteOptions() : base("Friends", "RejectInviteOptions") { }
         internal RejectInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -141,10 +207,16 @@ public static partial class Friends
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-friends-send-invite-options">EOS_Friends_SendInviteOptions</see>.
+    /// </summary>
     public sealed class SendInviteOptions : Options
     {
         public SendInviteOptions() : base("Friends", "SendInviteOptions") { }
         internal SendInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -158,22 +230,79 @@ public static partial class Friends
 
     public static partial class FriendsInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-accept-invite">EOS_Friends_AcceptInvite</see>.
+        /// </summary>
         public static Request<AcceptInviteResult> AcceptInvite(AcceptInviteOptions options) => new Request<AcceptInviteResult>(Native.CallStatic("Friends", "FriendsInterface", "accept_invite", options.Native), d => new AcceptInviteResult(d));
+        /// <summary>
+        /// Raised for each <c>friends_interface_blocked_users_update</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update">EOS_Friends_AddNotifyBlockedUsersUpdate</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyBlockedUsersUpdate"/>.</para>
+        /// </summary>
         public static event Action<BlockedUsersUpdateInfo> BlockedUsersUpdate { add => Signals.Add("friends_interface_blocked_users_update", value, d => new BlockedUsersUpdateInfo(d)); remove => Signals.Remove("friends_interface_blocked_users_update", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update">EOS_Friends_AddNotifyBlockedUsersUpdate</see>.
+        /// <para>Raises <see cref="BlockedUsersUpdate"/> on each event until the returned id is passed to <see cref="RemoveNotifyBlockedUsersUpdate"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"friends_interface_blocked_users_update"</c>, to <see cref="RemoveNotifyBlockedUsersUpdate"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyBlockedUsersUpdate(AddNotifyBlockedUsersUpdateOptions? options = null) => Native.CallStatic("Friends", "FriendsInterface", "add_notify_blocked_users_update", (options ?? new AddNotifyBlockedUsersUpdateOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>friends_interface_friends_update</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update">EOS_Friends_AddNotifyFriendsUpdate</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyFriendsUpdate"/>.</para>
+        /// </summary>
         public static event Action<FriendsUpdateInfo> FriendsUpdate { add => Signals.Add("friends_interface_friends_update", value, d => new FriendsUpdateInfo(d)); remove => Signals.Remove("friends_interface_friends_update", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update">EOS_Friends_AddNotifyFriendsUpdate</see>.
+        /// <para>Raises <see cref="FriendsUpdate"/> on each event until the returned id is passed to <see cref="RemoveNotifyFriendsUpdate"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"friends_interface_friends_update"</c>, to <see cref="RemoveNotifyFriendsUpdate"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyFriendsUpdate(AddNotifyFriendsUpdateOptions? options = null) => Native.CallStatic("Friends", "FriendsInterface", "add_notify_friends_update", (options ?? new AddNotifyFriendsUpdateOptions()).Native).AsInt64();
+        /// <summary>
+        /// Calls <see cref="GetBlockedUsersCount"/>, then <see cref="GetBlockedUserAtIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index">EOS_Friends_GetBlockedUserAtIndex</see>.
+        /// </summary>
         public static string[] GetAllBlockedUsers(GetAllBlockedUsersOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_all_blocked_users", options.Native).AsStringArray();
+        /// <summary>
+        /// Calls <see cref="GetFriendsCount"/>, then <see cref="GetFriendAtIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friend-at-index">EOS_Friends_GetFriendAtIndex</see>.
+        /// </summary>
         public static string[] GetAllFriends(GetAllFriendsOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_all_friends", options.Native).AsStringArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-user-at-index">EOS_Friends_GetBlockedUserAtIndex</see>.
+        /// </summary>
         public static string GetBlockedUserAtIndex(GetBlockedUserAtIndexOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_blocked_user_at_index", options.Native).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-blocked-users-count">EOS_Friends_GetBlockedUsersCount</see>.
+        /// </summary>
         public static long GetBlockedUsersCount(GetBlockedUsersCountOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_blocked_users_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friend-at-index">EOS_Friends_GetFriendAtIndex</see>.
+        /// </summary>
         public static string GetFriendAtIndex(GetFriendAtIndexOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_friend_at_index", options.Native).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-friends-count">EOS_Friends_GetFriendsCount</see>.
+        /// </summary>
         public static long GetFriendsCount(GetFriendsCountOptions options) => Native.CallStatic("Friends", "FriendsInterface", "get_friends_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-get-status">EOS_Friends_GetStatus</see>.
+        /// </summary>
         public static Friends.FriendsStatus GetStatus(GetStatusOptions options) => (Friends.FriendsStatus)Native.CallStatic("Friends", "FriendsInterface", "get_status", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-query-friends">EOS_Friends_QueryFriends</see>.
+        /// </summary>
         public static Request<QueryFriendsResult> QueryFriends(QueryFriendsOptions options) => new Request<QueryFriendsResult>(Native.CallStatic("Friends", "FriendsInterface", "query_friends", options.Native), d => new QueryFriendsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-reject-invite">EOS_Friends_RejectInvite</see>.
+        /// </summary>
         public static Request<RejectInviteResult> RejectInvite(RejectInviteOptions options) => new Request<RejectInviteResult>(Native.CallStatic("Friends", "FriendsInterface", "reject_invite", options.Native), d => new RejectInviteResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-remove-notify-blocked-users-update">EOS_Friends_RemoveNotifyBlockedUsersUpdate</see>.
+        /// </summary>
         public static void RemoveNotifyBlockedUsersUpdate(long notificationId) => Native.CallStatic("Friends", "FriendsInterface", "remove_notify_blocked_users_update", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-remove-notify-friends-update">EOS_Friends_RemoveNotifyFriendsUpdate</see>.
+        /// </summary>
         public static void RemoveNotifyFriendsUpdate(long notificationId) => Native.CallStatic("Friends", "FriendsInterface", "remove_notify_friends_update", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-friends-send-invite">EOS_Friends_SendInvite</see>.
+        /// </summary>
         public static Request<SendInviteResult> SendInvite(SendInviteOptions options) => new Request<SendInviteResult>(Native.CallStatic("Friends", "FriendsInterface", "send_invite", options.Native), d => new SendInviteResult(d));
     }
 }

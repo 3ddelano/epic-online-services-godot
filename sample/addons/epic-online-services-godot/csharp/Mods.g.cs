@@ -14,6 +14,9 @@ public static partial class Mods
         AllAvailable = 1,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-mods-mod-info">EOS_Mods_ModInfo</see>.
+    /// </summary>
     public sealed class ModInfo : Data
     {
         public ModInfo(GDictionary raw) : base(raw) { }
@@ -21,10 +24,16 @@ public static partial class Mods
         public GDictionary[] Mods => GetDictionaries("mods");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-mods-copy-mod-info-options">EOS_Mods_CopyModInfoOptions</see>.
+    /// </summary>
     public sealed class CopyModInfoOptions : Options
     {
         public CopyModInfoOptions() : base("Mods", "CopyModInfoOptions") { }
         internal CopyModInfoOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public Mods.ModEnumerationType Type { get => GetEnum<Mods.ModEnumerationType>("type"); set => SetEnum("type", value); }
     }
@@ -35,10 +44,16 @@ public static partial class Mods
         public ModInfo? EnumeratedMods => GetStruct("enumerated_mods", d => new ModInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-mods-enumerate-mods-options">EOS_Mods_EnumerateModsOptions</see>.
+    /// </summary>
     public sealed class EnumerateModsOptions : Options
     {
         public EnumerateModsOptions() : base("Mods", "EnumerateModsOptions") { }
         internal EnumerateModsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public Mods.ModEnumerationType Type { get => GetEnum<Mods.ModEnumerationType>("type"); set => SetEnum("type", value); }
     }
@@ -50,10 +65,16 @@ public static partial class Mods
         public Mods.ModEnumerationType Type => GetEnum<Mods.ModEnumerationType>("type");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-mods-install-mod-options">EOS_Mods_InstallModOptions</see>.
+    /// </summary>
     public sealed class InstallModOptions : Options
     {
         public InstallModOptions() : base("Mods", "InstallModOptions") { }
         internal InstallModOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public GDictionary Mod { get => GetDictionary("mod"); set => Set("mod", value); }
         public bool RemoveAfterExit { get => GetBool("remove_after_exit"); set => Set("remove_after_exit", value); }
@@ -66,10 +87,16 @@ public static partial class Mods
         public GDictionary Mod => GetDictionary("mod");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-mods-uninstall-mod-options">EOS_Mods_UninstallModOptions</see>.
+    /// </summary>
     public sealed class UninstallModOptions : Options
     {
         public UninstallModOptions() : base("Mods", "UninstallModOptions") { }
         internal UninstallModOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public GDictionary Mod { get => GetDictionary("mod"); set => Set("mod", value); }
     }
@@ -81,10 +108,16 @@ public static partial class Mods
         public GDictionary Mod => GetDictionary("mod");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-mods-update-mod-options">EOS_Mods_UpdateModOptions</see>.
+    /// </summary>
     public sealed class UpdateModOptions : Options
     {
         public UpdateModOptions() : base("Mods", "UpdateModOptions") { }
         internal UpdateModOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public GDictionary Mod { get => GetDictionary("mod"); set => Set("mod", value); }
     }
@@ -98,10 +131,25 @@ public static partial class Mods
 
     public static partial class ModsInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-mods-copy-mod-info">EOS_Mods_CopyModInfo</see>.
+        /// </summary>
         public static CopyModInfoResult CopyModInfo(CopyModInfoOptions options) => new CopyModInfoResult(Native.CallStatic("Mods", "ModsInterface", "copy_mod_info", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-mods-enumerate-mods">EOS_Mods_EnumerateMods</see>.
+        /// </summary>
         public static Request<EnumerateModsResult> EnumerateMods(EnumerateModsOptions options) => new Request<EnumerateModsResult>(Native.CallStatic("Mods", "ModsInterface", "enumerate_mods", options.Native), d => new EnumerateModsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-mods-install-mod">EOS_Mods_InstallMod</see>.
+        /// </summary>
         public static Request<InstallModResult> InstallMod(InstallModOptions options) => new Request<InstallModResult>(Native.CallStatic("Mods", "ModsInterface", "install_mod", options.Native), d => new InstallModResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-mods-uninstall-mod">EOS_Mods_UninstallMod</see>.
+        /// </summary>
         public static Request<UninstallModResult> UninstallMod(UninstallModOptions options) => new Request<UninstallModResult>(Native.CallStatic("Mods", "ModsInterface", "uninstall_mod", options.Native), d => new UninstallModResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-mods-update-mod">EOS_Mods_UpdateMod</see>.
+        /// </summary>
         public static Request<UpdateModResult> UpdateMod(UpdateModOptions options) => new Request<UpdateModResult>(Native.CallStatic("Mods", "ModsInterface", "update_mod", options.Native), d => new UpdateModResult(d));
     }
 }

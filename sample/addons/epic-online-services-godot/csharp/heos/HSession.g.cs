@@ -9,52 +9,191 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A session from HSessions: one the local player is in, which it can update, start, end and leave, or a search result to join with <see cref="HSessions.JoinAsync"/>.
+/// </summary>
 public sealed partial class HSession : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hsession.gd";
     public HSession() : base(Heos.New(ScriptPath)) { }
     public HSession(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Why the local player is no longer in the session. See <see cref="Left"/>.
+    /// </summary>
     public enum LeaveReason : long
     {
         Left = 0,
         Destroyed = 1,
     }
 
+    /// <summary>
+    /// Emitted when the session's info, attributes or registered players change after a call on this session.<br/> EOS doesn't tell other players when the owner changes a session, so call <see cref="RefreshAsync"/> to see the owner's changes.
+    /// </summary>
     public event Action Updated { add => Signals.Connect(Native, "updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "updated", value); }
+
+    /// <summary>
+    /// Emitted once when the local player is no longer in the session, with the <see cref="LeaveReason"/>: after <see cref="LeaveAsync"/> or <see cref="DestroyAsync"/>, when the social overlay asks to leave it, or when the local player logs out, which leaves every session <see cref="HSessions"/> tracks.<br/> EOS doesn't tell other players when the owner destroys the session: for them <see cref="RefreshAsync"/> returns <c>false</c>.
+    /// </summary>
     public event Action<LeaveReason> Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on this session that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// Read-only. The local name of the session, given to <see cref="HSessions.CreateSessionAsync"/> or <see cref="HSessions.JoinAsync"/>. Empty for a search result.
+    /// </summary>
     public string SessionName => Native.Get("session_name").AsString();
+
+    /// <summary>
+    /// Read-only. The id EOS gave the session
+    /// </summary>
     public string SessionId => Native.Get("session_id").AsString();
+
+    /// <summary>
+    /// Read-only. The product user id of the player who owns the session. Empty when a dedicated server owns it.
+    /// </summary>
     public string OwnerProductUserId => Native.Get("owner_product_user_id").AsString();
+
+    /// <summary>
+    /// Read-only. The client id of the dedicated server that owns the session, or empty
+    /// </summary>
     public string OwnerServerClientId => Native.Get("owner_server_client_id").AsString();
+
+    /// <summary>
+    /// The address players connect to, set with the <c>host_address</c> setting. Empty if none was set.
+    /// </summary>
     public string HostAddress { get => Native.Get("host_address").AsString(); set => Native.Set("host_address", value); }
+
+    /// <summary>
+    /// The bucket the session is in, searched with <see cref="HSessions.SearchByBucketIdAsync"/>
+    /// </summary>
     public string BucketId { get => Native.Get("bucket_id").AsString(); set => Native.Set("bucket_id", value); }
+
+    /// <summary>
+    /// The number of players the session allows
+    /// </summary>
     public long MaxPlayers { get => Native.Get("max_players").AsInt64(); set => Native.Set("max_players", value); }
+
+    /// <summary>
+    /// Read-only. The number of free player slots
+    /// </summary>
     public long OpenSlots => Native.Get("open_slots").AsInt64();
+
+    /// <summary>
+    /// Who can find and join the session
+    /// </summary>
     public EOSG.Sessions.OnlineSessionPermissionLevel PermissionLevel { get => (EOSG.Sessions.OnlineSessionPermissionLevel)Native.Get("permission_level").AsInt64(); set => Native.Set("permission_level", (long)value); }
+
+    /// <summary>
+    /// Whether players can join after <see cref="StartAsync"/>
+    /// </summary>
     public bool AllowJoinInProgress { get => Native.Get("allow_join_in_progress").AsBool(); set => Native.Set("allow_join_in_progress", value); }
+
+    /// <summary>
+    /// Whether players in the session can invite others
+    /// </summary>
     public bool AllowInvites { get => Native.Get("allow_invites").AsBool(); set => Native.Set("allow_invites", value); }
+
+    /// <summary>
+    /// Read-only. Whether players sanctioned by Epic are kept out of the session
+    /// </summary>
     public bool SanctionsEnabled => Native.Get("sanctions_enabled").AsBool();
+
+    /// <summary>
+    /// The platforms that can join, or empty for every platform.<br/> After the session is created, platforms can be added but not removed: EOS adds the ids it gets to the session's list instead of replacing it. <see cref="UpdateAsync"/> sends only the ids added since the session was last read, and returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> if an id was removed or the list was cleared. When an update fails for any reason, this goes back to the session's list.<br/> EOS may reject an id, depending on the product and the login, for example <c>100</c> (<c>EOS.OnlinePlatformType.Epic</c>) for an anonymous login, with <c>EOS.Result.SessionsInvalidSession</c>. EOS then keeps the rejected id in its own copy of the session and sends it with every later update, so every later <see cref="UpdateAsync"/> fails the same way: destroy the session and create a new one.
+    /// </summary>
     public GArray AllowedPlatformIds { get => Native.Get("allowed_platform_ids").AsGodotArray(); set => Native.Set("allowed_platform_ids", value); }
+
+    /// <summary>
+    /// Read-only. The state of the session for the local player. <c>NoSession</c> for a search result.
+    /// </summary>
     public EOSG.Sessions.OnlineSessionState State => (EOSG.Sessions.OnlineSessionState)Native.Get("state").AsInt64();
+
+    /// <summary>
+    /// The product user ids of the players registered with <see cref="RegisterPlayersAsync"/> on this device. EOS keeps the registered players only where they were registered, which is the owner for a real registration: for other players this stays empty, even after <see cref="RefreshAsync"/>, unless they mirror the owner's calls.
+    /// </summary>
     public IReadOnlyList<string> RegisteredPlayers => Heos.List(Native.Get("registered_players"), e => e.AsString());
+
+    /// <summary>
+    /// The session attributes, each a <c>Dictionary</c> with <c>key</c>, <c>value</c> and <c>advertisement_type</c> (<c>EOS.Sessions.SessionAttributeAdvertisementType</c>)
+    /// </summary>
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
 
+    /// <summary>
+    /// Returns <c>true</c> if the local player is in this session, <c>false</c> for a search result or a session that was left
+    /// </summary>
     public bool IsActive() => Native.Call("is_active").AsBool();
+
+    /// <summary>
+    /// Returns <c>true</c> if <paramref name="productUserId"/> owns the session. Empty means the local player, or on a dedicated server where nobody is logged in, this server: then it is <c>true</c> when <see cref="OwnerServerClientId"/> is the client id the platform was set up with.
+    /// </summary>
     public bool IsOwner(string productUserId = "") => Native.Call("is_owner", productUserId).AsBool();
+
+    /// <summary>
+    /// Returns the session attribute <paramref name="key"/> as a <c>Dictionary</c> with <c>key</c>, <c>value</c> and <c>advertisement_type</c>, or an empty <c>Dictionary</c> if the session has none.<br/> Keys are case-insensitive: EOS sends them to other players in upper case.
+    /// </summary>
     public GDictionary GetAttribute(string key) => Native.Call("get_attribute", key).AsGodotDictionary();
+
+    /// <summary>
+    /// Returns the value of the session attribute <paramref name="key"/>, or <paramref name="default"/> if the session has none.<br/> A change made with <see cref="SetAttribute"/> or <see cref="RemoveAttribute"/> shows here after <see cref="UpdateAsync"/>.
+    /// </summary>
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
+
+    /// <summary>
+    /// Set a session attribute, replacing any earlier value for <paramref name="key"/>.<br/> <paramref name="value"/> is a <c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>. An advertised attribute can be searched with <see cref="HSessions.SearchByAttributeAsync"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> in <see cref="LastResult"/> if <paramref name="key"/> is empty or <paramref name="value"/> has another type. Only the owner can change attributes: in a session the local player doesn't own it fails with <c>EOS.Result.SessionsNoPermission</c>.
+    /// </summary>
     public bool SetAttribute(string key, Variant value, EOSG.Sessions.SessionAttributeAdvertisementType advertisementType = EOSG.Sessions.SessionAttributeAdvertisementType.Advertise) => Native.Call("set_attribute", key, value, (long)advertisementType).AsBool();
+
+    /// <summary>
+    /// Remove the session attribute <paramref name="key"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> in <see cref="LastResult"/> if <paramref name="key"/> is empty. Only the owner can change attributes: in a session the local player doesn't own it fails with <c>EOS.Result.SessionsNoPermission</c>.
+    /// </summary>
     public bool RemoveAttribute(string key) => Native.Call("remove_attribute", key).AsBool();
+
+    /// <summary>
+    /// Send the pending attribute changes and the current <see cref="BucketId"/>, <see cref="MaxPlayers"/>, <see cref="PermissionLevel"/>, <see cref="AllowJoinInProgress"/>, <see cref="AllowInvites"/>, <see cref="HostAddress"/>, and the platforms added to <see cref="AllowedPlatformIds"/>.<br/> Returns <c>true</c> if it worked, <c>false</c> with <c>EOS.Result.InvalidParameters</c> if a platform was removed from <see cref="AllowedPlatformIds"/>, which EOS can't do, and then nothing is sent. When it fails, <see cref="AllowedPlatformIds"/> goes back to the session's list; the other settings and the attribute changes stay as they are, to fix and send again.<br/> Only the owner can update a session. For a player who doesn't own it, EOS would change only the copy on this device, so it fails with <c>EOS.Result.SessionsNoPermission</c>, nothing is sent, the settings go back to the session's values and pending attribute changes are dropped.
+    /// </summary>
     public async Task<bool> UpdateAsync() => (await Heos.Await(Native, Native.Call("update_async"))).AsBool();
+
+    /// <summary>
+    /// Start the session, e.g. when the match begins. Players can still join if <see cref="AllowJoinInProgress"/> is <c>true</c>.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked
+    /// </summary>
     public async Task<bool> StartAsync() => (await Heos.Await(Native, Native.Call("start_async"))).AsBool();
+
+    /// <summary>
+    /// End the session, e.g. when the match is over. It can be started again with <see cref="StartAsync"/>.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked
+    /// </summary>
     public async Task<bool> EndAsync() => (await Heos.Await(Native, Native.Call("end_async"))).AsBool();
+
+    /// <summary>
+    /// Register players with the session, e.g. when they connect to the game server. Registered players count towards <see cref="MaxPlayers"/>.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked. Players sanctioned by Epic are not registered when <see cref="SanctionsEnabled"/> is <c>true</c>.
+    /// </summary>
     public async Task<bool> RegisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("register_players_async", Heos.Strings(productUserIds)))).AsBool();
+
+    /// <summary>
+    /// Unregister players from the session, e.g. when they leave the game server.<br/> For a player who doesn't own the session, EOS changes only the session on this device, which lets other players mirror the owner's calls: the backend, other players and searches don't see it.<br/> Returns <c>true</c> if it worked
+    /// </summary>
     public async Task<bool> UnregisterPlayersAsync(IEnumerable<string> productUserIds) => (await Heos.Await(Native, Native.Call("unregister_players_async", Heos.Strings(productUserIds)))).AsBool();
+
+    /// <summary>
+    /// Invite another player to this session. The session must allow invites (see <see cref="AllowInvites"/>).<br/> Their game gets <see cref="HSessions.SessionInviteReceived"/> and joins with <see cref="HSessions.JoinByInviteAsync"/>.<br/> Returns <c>true</c> if EOS sent the invite. An id that is not a product user id fails with <c>EOS.Result.InvalidParameters</c>; EOS doesn't tell whether a well-formed id belongs to a player
+    /// </summary>
     public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native, Native.Call("invite_async", productUserId))).AsBool();
+
+    /// <summary>
+    /// Read the session again from EOS, including its attributes, and emit <see cref="Updated"/> if it worked. Use it to see changes the owner made.<br/> Returns <c>true</c> if it worked, <c>false</c> if the session can't be found (e.g. it was destroyed)
+    /// </summary>
     public async Task<bool> RefreshAsync() => (await Heos.Await(Native, Native.Call("refresh_async"))).AsBool();
+
+    /// <summary>
+    /// Leave the session. For the owner this destroys it, the same as <see cref="DestroyAsync"/>.<br/> Returns <c>true</c> if it worked
+    /// </summary>
     public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();
+
+    /// <summary>
+    /// Destroy the session for every player. Only the owner can destroy it; other players use <see cref="LeaveAsync"/>.<br/> Returns <c>true</c> if it worked
+    /// </summary>
     public async Task<bool> DestroyAsync() => (await Heos.Await(Native, Native.Call("destroy_async"))).AsBool();
 }

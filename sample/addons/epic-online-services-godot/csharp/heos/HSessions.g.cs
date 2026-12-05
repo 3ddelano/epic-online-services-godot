@@ -9,28 +9,98 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload that creates, searches and joins sessions, which it returns as <see cref="HSession"/> objects, and handles session invites.
+/// </summary>
 public static partial class HSessions
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hsessions.gd";
     public static Godot.Node Node => Heos.Autoload("HSessions");
 
+    /// <summary>
+    /// Emitted when the local user receives a session invite.<br/> <c>invite_id</c> is passed to <see cref="JoinByInviteAsync"/> or <see cref="GetSessionByInviteId"/>.<br/> <c>sender_product_user_id</c> is the product user id of the player who sent the invite.<br/> An invite sent within about a second of sign-in, before EOS has started delivering notifications to this player, is stored without emitting this signal, so also call <see cref="QueryInvitesAsync"/> after sign-in.
+    /// </summary>
     public static event Action<string, string> SessionInviteReceived { add => Signals.Connect(Node, "session_invite_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "session_invite_received", value); }
+
+    /// <summary>
+    /// Emitted when the local player accepts a session invite in the Epic social overlay, or clicks Join on a friend who is in a session.<br/> <c>session</c> is the session to join, like a search result: pass it to <see cref="JoinAsync"/> with a local session name. HSessions doesn't join it on its own, so the game can pick the name, first leave its current session or match, or ask the player.<br/> <c>invite_id</c> is the id of the accepted invite, or empty when the player clicked Join.
+    /// </summary>
     public static event Action<HSession?, string> JoinRequested { add => Signals.Connect(Node, "join_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(Heos.Object(a0, o => new HSession(o)), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_requested", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on HSessions that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// The maximum number of sessions to return in search calls, except <see cref="CreateSearch"/> and <see cref="SearchAsync"/>
+    /// </summary>
     public static long MaxSearchResults { get => Node.Get("max_search_results").AsInt64(); set => Node.Set("max_search_results", value); }
 
+    /// <summary>
+    /// Create a session and join it. Returns <see cref="HSession"/> or <c>null</c>.<br/> <paramref name="sessionName"/> is the local name of the session, unique among the sessions the local player is in. <see cref="GetSession"/> finds it by this name.<br/> <paramref name="settings"/> is a <c>Dictionary</c> with any of these keys:
+    /// <list type="bullet"><item><description>max_players: <c>int</c> (default <c>4</c>)</description></item><item><description>bucket_id: <c>String</c>, used to find the session with <see cref="SearchByBucketIdAsync"/> (default <c>"default"</c>)</description></item><item><description>permission_level: <c>EOS.Sessions.OnlineSessionPermissionLevel</c> (default <c>PublicAdvertised</c>)</description></item><item><description>allow_join_in_progress: <c>bool</c>, let players join after <see cref="HSession.StartAsync"/> (default <c>true</c>)</description></item><item><description>allow_invites: <c>bool</c> (default <c>true</c>)</description></item><item><description>presence_enabled: <c>bool</c>, show the session in the player's Epic presence. Only one session can have it (default <c>false</c>)</description></item><item><description>sanctions_enabled: <c>bool</c>, keep out players sanctioned by Epic (default <c>false</c>)</description></item><item><description>allowed_platform_ids: <c>Array</c> of <c>int</c> (default empty, every platform). Platforms can be added later but not removed, see <see cref="HSession.AllowedPlatformIds"/>.</description></item><item><description>host_address: <c>String</c>, the address players connect to, e.g. a dedicated server's <c>"ip:port"</c> (default none)</description></item><item><description>session_id: <c>String</c>, a globally unique id of 16 to 64 characters to use instead of the one EOS makes (default none)</description></item><item><description>attributes: <c>Dictionary</c> of advertised session attributes, key to value (<c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>)</description></item></list>
+    /// <para>Example: <c>await HSessions.create_session_async("Match", {max_players = 8, bucket_id = "deathmatch", attributes = {map = "desert"}})</c></para>
+    /// </summary>
     public static async Task<HSession?> CreateSessionAsync(string sessionName, GDictionary? settings = null) => Heos.Object(await Heos.Await(Node, Node.Call("create_session_async", sessionName, settings ?? new GDictionary())), o => new HSession(o));
+
+    /// <summary>
+    /// Returns the session the local player is in under <paramref name="sessionName"/>, created with <see cref="CreateSessionAsync"/> or joined with <see cref="JoinAsync"/>, or <c>null</c>.<br/> It returns the same <see cref="HSession"/> each time, read again from EOS.
+    /// </summary>
     public static HSession? GetSession(string sessionName) => Heos.Object(Node.Call("get_session", sessionName), o => new HSession(o));
+
+    /// <summary>
+    /// Join a session, e.g. one from a search, under the local name <paramref name="sessionName"/>.<br/> Returns a new <see cref="HSession"/> for the joined session, which <see cref="GetSession"/> also returns, or <c>null</c>. <paramref name="session"/> stays a search result.<br/> Fails with <c>EOS.Result.SessionsSessionAlreadyExists</c> if the local player is already in this session, under any local name: use that <see cref="HSession"/> instead. Joining also deletes the invites to this session that this device received or queried, so <see cref="QueryInvitesAsync"/> no longer returns them.
+    /// </summary>
     public static async Task<HSession?> JoinAsync(HSession session, string sessionName, bool presenceEnabled = false) => Heos.Object(await Heos.Await(Node, Node.Call("join_async", Heos.From(session), sessionName, presenceEnabled)), o => new HSession(o));
+
+    /// <summary>
+    /// Search for sessions with the given attributes, all of which must match.<br/> <paramref name="attributes"/> takes the same form as the <c>attributes</c> setting of <see cref="CreateSessionAsync"/>, attribute key to value (<c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>), each compared with <c>Equal</c>: <c>{map = "desert", mode = "ranked"}</c>.<br/> For another comparison, pass a filter <c>Dictionary</c> with the keys <c>key</c>, <c>value</c> and <c>comparison</c> (<c>EOS.ComparisonOp</c>, default <c>Equal</c>), or an <c>Array</c> of such filters and attribute Dictionaries: <c>[{key = "level", value = 10, comparison = EOS.ComparisonOp.GreaterThanOrEqual}]</c>. A Dictionary with a <c>key</c> entry is read as a filter, so an attribute named <c>key</c> needs the filter form.<br/> Fails with <c>EOS.Result.InvalidParameters</c> for an empty or malformed filter. Returns an <c>Array</c> of <see cref="HSession"/>, empty if none match or the search failed
+    /// </summary>
     public static async Task<IReadOnlyList<HSession>> SearchByAttributeAsync(Variant attributes) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_attribute_async", attributes)), o => new HSession(o));
+
+    /// <summary>
+    /// Search for sessions in a bucket, set with the <c>bucket_id</c> setting of <see cref="CreateSessionAsync"/>.<br/> Returns an <c>Array</c> of <see cref="HSession"/>, empty if none match or the search failed
+    /// </summary>
     public static async Task<IReadOnlyList<HSession>> SearchByBucketIdAsync(string bucketId) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_bucket_id_async", bucketId)), o => new HSession(o));
+
+    /// <summary>
+    /// Search for a session by its id. Returns an <c>Array</c> with at most one <see cref="HSession"/>, empty if none match or the search failed. A session that doesn't exist is no match: <see cref="LastResult"/> is <c>EOS.Result.Success</c>
+    /// </summary>
     public static async Task<IReadOnlyList<HSession>> SearchBySessionIdAsync(string sessionId) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_session_id_async", sessionId)), o => new HSession(o));
+
+    /// <summary>
+    /// Search for the public sessions a player is registered in with <see cref="HSession.RegisterPlayersAsync"/>. Creating or joining a session doesn't register the player.<br/> Returns an <c>Array</c> of <see cref="HSession"/>, empty if none match or the search failed. Fails with <c>EOS.Result.InvalidParameters</c> when <paramref name="productUserId"/> is not a product user id
+    /// </summary>
     public static async Task<IReadOnlyList<HSession>> SearchByProductUserIdAsync(string productUserId) => Heos.Objects(await Heos.Await(Node, Node.Call("search_by_product_user_id_async", productUserId)), o => new HSession(o));
+
+    /// <summary>
+    /// Query the session invites the local user has received, including ones sent before sign-in or that didn't emit <see cref="SessionInviteReceived"/>. Joining a session with <see cref="JoinAsync"/> or <see cref="JoinByInviteAsync"/> deletes the invites to it, and <see cref="RejectInviteAsync"/> deletes a declined one.<br/> Returns an <c>Array</c> of invite ids, empty if there are none or the query failed
+    /// </summary>
     public static async Task<IReadOnlyList<string>> QueryInvitesAsync() => Heos.List(await Heos.Await(Node, Node.Call("query_invites_async")), e => e.AsString());
+
+    /// <summary>
+    /// Get the session an invite is for, without joining it, like a search result. Returns <see cref="HSession"/> or <c>null</c>
+    /// </summary>
     public static HSession? GetSessionByInviteId(string inviteId) => Heos.Object(Node.Call("get_session_by_invite_id", inviteId), o => new HSession(o));
+
+    /// <summary>
+    /// Join the session an invite is for, e.g. one from <see cref="SessionInviteReceived"/>, under the local name <paramref name="sessionName"/>. It works like <see cref="JoinAsync"/> and deletes the invite.<br/> Returns <see cref="HSession"/> or <c>null</c>
+    /// </summary>
     public static async Task<HSession?> JoinByInviteAsync(string inviteId, string sessionName, bool presenceEnabled = false) => Heos.Object(await Heos.Await(Node, Node.Call("join_by_invite_async", inviteId, sessionName, presenceEnabled)), o => new HSession(o));
+
+    /// <summary>
+    /// Decline a session invite, e.g. one from <see cref="SessionInviteReceived"/> or <see cref="QueryInvitesAsync"/>. EOS deletes it, so <see cref="QueryInvitesAsync"/> no longer returns it.<br/> Returns <c>true</c> if it worked, <c>false</c> with <c>EOS.Result.InvalidParameters</c> if <paramref name="inviteId"/> is empty, or with the EOS result, e.g. <c>EOS.Result.NotFound</c> for an invite EOS doesn't know.
+    /// </summary>
     public static async Task<bool> RejectInviteAsync(string inviteId) => (await Heos.Await(Node, Node.Call("reject_invite_async", inviteId))).AsBool();
+
+    /// <summary>
+    /// (Advanced) Create a session search to set up with the <c>EOSGSessionSearch</c> methods. Returns <c>EOSGSessionSearch</c> or <c>null</c>. Run it with <see cref="SearchAsync"/>.
+    /// </summary>
     public static EOSG.Sessions.SessionSearch? CreateSearch(EOSG.Sessions.CreateSessionSearchOptions opts) => Heos.Object(Node.Call("create_search", Heos.From(opts)), o => new EOSG.Sessions.SessionSearch(o));
+
+    /// <summary>
+    /// (Advanced) Run a session search from <see cref="CreateSearch"/>. Returns an <c>Array</c> of <see cref="HSession"/>, empty if none match or the search failed
+    /// </summary>
     public static async Task<IReadOnlyList<HSession>> SearchAsync(EOSG.Sessions.SessionSearch sessionSearch) => Heos.Objects(await Heos.Await(Node, Node.Call("search_async", Heos.From(sessionSearch))), o => new HSession(o));
 }

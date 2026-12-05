@@ -6,5 +6,5 @@ prefix = "rtc_admin"
 CopyUserTokenByIndex = {}
 CopyUserTokenByUserId = {}
 Kick = {}
-QueryJoinRoomToken = { docs = { TargetUserIpAddresses = "One IP address per entry of target_user_ids, or empty to send none" } }
+QueryJoinRoomToken = { docs = { TargetUserIpAddresses = "One IP address per entry of [member target_user_ids], or leave it empty to send none" } }
 SetParticipantHardMute = {}

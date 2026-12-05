@@ -14,10 +14,16 @@ public static partial class CustomInvites
         Rejected = 1,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-accept-request-to-join-options">EOS_CustomInvites_AcceptRequestToJoinOptions</see>.
+    /// </summary>
     public sealed class AcceptRequestToJoinOptions : Options
     {
         public AcceptRequestToJoinOptions() : base("CustomInvites", "AcceptRequestToJoinOptions") { }
         internal AcceptRequestToJoinOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -38,6 +44,9 @@ public static partial class CustomInvites
         public string Payload => GetString("payload");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-accepted-options">EOS_CustomInvites_AddNotifyCustomInviteAcceptedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyCustomInviteAcceptedOptions : Options
     {
         public AddNotifyCustomInviteAcceptedOptions() : base("CustomInvites", "AddNotifyCustomInviteAcceptedOptions") { }
@@ -53,6 +62,9 @@ public static partial class CustomInvites
         public string Payload => GetString("payload");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-received-options">EOS_CustomInvites_AddNotifyCustomInviteReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyCustomInviteReceivedOptions : Options
     {
         public AddNotifyCustomInviteReceivedOptions() : base("CustomInvites", "AddNotifyCustomInviteReceivedOptions") { }
@@ -68,6 +80,9 @@ public static partial class CustomInvites
         public string Payload => GetString("payload");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-rejected-options">EOS_CustomInvites_AddNotifyCustomInviteRejectedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyCustomInviteRejectedOptions : Options
     {
         public AddNotifyCustomInviteRejectedOptions() : base("CustomInvites", "AddNotifyCustomInviteRejectedOptions") { }
@@ -81,6 +96,9 @@ public static partial class CustomInvites
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-accepted-options">EOS_CustomInvites_AddNotifyRequestToJoinAcceptedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyRequestToJoinAcceptedOptions : Options
     {
         public AddNotifyRequestToJoinAcceptedOptions() : base("CustomInvites", "AddNotifyRequestToJoinAcceptedOptions") { }
@@ -94,6 +112,9 @@ public static partial class CustomInvites
         public string ToUserId => GetString("to_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-received-options">EOS_CustomInvites_AddNotifyRequestToJoinReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyRequestToJoinReceivedOptions : Options
     {
         public AddNotifyRequestToJoinReceivedOptions() : base("CustomInvites", "AddNotifyRequestToJoinReceivedOptions") { }
@@ -107,6 +128,9 @@ public static partial class CustomInvites
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-rejected-options">EOS_CustomInvites_AddNotifyRequestToJoinRejectedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyRequestToJoinRejectedOptions : Options
     {
         public AddNotifyRequestToJoinRejectedOptions() : base("CustomInvites", "AddNotifyRequestToJoinRejectedOptions") { }
@@ -121,6 +145,9 @@ public static partial class CustomInvites
         public CustomInvites.RequestToJoinResponse Response => GetEnum<CustomInvites.RequestToJoinResponse>("response");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-response-received-options">EOS_CustomInvites_AddNotifyRequestToJoinResponseReceivedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyRequestToJoinResponseReceivedOptions : Options
     {
         public AddNotifyRequestToJoinResponseReceivedOptions() : base("CustomInvites", "AddNotifyRequestToJoinResponseReceivedOptions") { }
@@ -137,32 +164,50 @@ public static partial class CustomInvites
         public string InviteId => GetString("invite_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-send-custom-native-invite-requested-options">EOS_CustomInvites_AddNotifySendCustomNativeInviteRequestedOptions</see>.
+    /// </summary>
     public sealed class AddNotifySendCustomNativeInviteRequestedOptions : Options
     {
         public AddNotifySendCustomNativeInviteRequestedOptions() : base("CustomInvites", "AddNotifySendCustomNativeInviteRequestedOptions") { }
         internal AddNotifySendCustomNativeInviteRequestedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-disable-request-to-join-options">EOS_CustomInvites_DisableRequestToJoinOptions</see>.
+    /// </summary>
     public sealed class DisableRequestToJoinOptions : Options
     {
         public DisableRequestToJoinOptions() : base("CustomInvites", "DisableRequestToJoinOptions") { }
         internal DisableRequestToJoinOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-finalize-invite-options">EOS_CustomInvites_FinalizeInviteOptions</see>.
+    /// </summary>
     public sealed class FinalizeInviteOptions : Options
     {
         public FinalizeInviteOptions() : base("CustomInvites", "FinalizeInviteOptions") { }
         internal FinalizeInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public string CustomInviteId { get => GetString("custom_invite_id"); set => Set("custom_invite_id", value); }
         public Result ProcessingResult { get => GetEnum<Result>("processing_result"); set => SetEnum("processing_result", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-reject-request-to-join-options">EOS_CustomInvites_RejectRequestToJoinOptions</see>.
+    /// </summary>
     public sealed class RejectRequestToJoinOptions : Options
     {
         public RejectRequestToJoinOptions() : base("CustomInvites", "RejectRequestToJoinOptions") { }
         internal RejectRequestToJoinOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -174,10 +219,16 @@ public static partial class CustomInvites
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-custom-invite-options">EOS_CustomInvites_SendCustomInviteOptions</see>.
+    /// </summary>
     public sealed class SendCustomInviteOptions : Options
     {
         public SendCustomInviteOptions() : base("CustomInvites", "SendCustomInviteOptions") { }
         internal SendCustomInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string[] TargetUserIds { get => GetStrings("target_user_ids"); set => Set("target_user_ids", value); }
     }
@@ -189,10 +240,16 @@ public static partial class CustomInvites
         public string[] TargetUserIds => GetStrings("target_user_ids");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-request-to-join-options">EOS_CustomInvites_SendRequestToJoinOptions</see>.
+    /// </summary>
     public sealed class SendRequestToJoinOptions : Options
     {
         public SendRequestToJoinOptions() : base("CustomInvites", "SendRequestToJoinOptions") { }
         internal SendRequestToJoinOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
@@ -204,46 +261,169 @@ public static partial class CustomInvites
         public string TargetUserId => GetString("target_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-set-custom-invite-options">EOS_CustomInvites_SetCustomInviteOptions</see>.
+    /// </summary>
     public sealed class SetCustomInviteOptions : Options
     {
         public SetCustomInviteOptions() : base("CustomInvites", "SetCustomInviteOptions") { }
         internal SetCustomInviteOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Payload { get => GetString("payload"); set => Set("payload", value); }
     }
 
     public static partial class CustomInvitesInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-accept-request-to-join">EOS_CustomInvites_AcceptRequestToJoin</see>.
+        /// </summary>
         public static Request<AcceptRequestToJoinResult> AcceptRequestToJoin(AcceptRequestToJoinOptions options) => new Request<AcceptRequestToJoinResult>(Native.CallStatic("CustomInvites", "CustomInvitesInterface", "accept_request_to_join", options.Native), d => new AcceptRequestToJoinResult(d));
+        /// <summary>
+        /// Raised for each <c>custom_invites_interface_custom_invite_accepted</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted">EOS_CustomInvites_AddNotifyCustomInviteAccepted</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyCustomInviteAccepted"/>.</para>
+        /// </summary>
         public static event Action<CustomInviteAcceptedInfo> CustomInviteAccepted { add => Signals.Add("custom_invites_interface_custom_invite_accepted", value, d => new CustomInviteAcceptedInfo(d)); remove => Signals.Remove("custom_invites_interface_custom_invite_accepted", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted">EOS_CustomInvites_AddNotifyCustomInviteAccepted</see>.
+        /// <para>Raises <see cref="CustomInviteAccepted"/> on each event until the returned id is passed to <see cref="RemoveNotifyCustomInviteAccepted"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"custom_invites_interface_custom_invite_accepted"</c>, to <see cref="RemoveNotifyCustomInviteAccepted"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyCustomInviteAccepted(AddNotifyCustomInviteAcceptedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_custom_invite_accepted", (options ?? new AddNotifyCustomInviteAcceptedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>custom_invites_interface_custom_invite_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received">EOS_CustomInvites_AddNotifyCustomInviteReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyCustomInviteReceived"/>.</para>
+        /// </summary>
         public static event Action<CustomInviteReceivedInfo> CustomInviteReceived { add => Signals.Add("custom_invites_interface_custom_invite_received", value, d => new CustomInviteReceivedInfo(d)); remove => Signals.Remove("custom_invites_interface_custom_invite_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received">EOS_CustomInvites_AddNotifyCustomInviteReceived</see>.
+        /// <para>Raises <see cref="CustomInviteReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyCustomInviteReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"custom_invites_interface_custom_invite_received"</c>, to <see cref="RemoveNotifyCustomInviteReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyCustomInviteReceived(AddNotifyCustomInviteReceivedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_custom_invite_received", (options ?? new AddNotifyCustomInviteReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>custom_invites_interface_custom_invite_rejected</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected">EOS_CustomInvites_AddNotifyCustomInviteRejected</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyCustomInviteRejected"/>.</para>
+        /// </summary>
         public static event Action<CustomInviteRejectedInfo> CustomInviteRejected { add => Signals.Add("custom_invites_interface_custom_invite_rejected", value, d => new CustomInviteRejectedInfo(d)); remove => Signals.Remove("custom_invites_interface_custom_invite_rejected", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected">EOS_CustomInvites_AddNotifyCustomInviteRejected</see>.
+        /// <para>Raises <see cref="CustomInviteRejected"/> on each event until the returned id is passed to <see cref="RemoveNotifyCustomInviteRejected"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"custom_invites_interface_custom_invite_rejected"</c>, to <see cref="RemoveNotifyCustomInviteRejected"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyCustomInviteRejected(AddNotifyCustomInviteRejectedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_custom_invite_rejected", (options ?? new AddNotifyCustomInviteRejectedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>custom_invites_interface_request_to_join_accepted</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted">EOS_CustomInvites_AddNotifyRequestToJoinAccepted</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyRequestToJoinAccepted"/>.</para>
+        /// </summary>
         public static event Action<RequestToJoinAcceptedInfo> RequestToJoinAccepted { add => Signals.Add("custom_invites_interface_request_to_join_accepted", value, d => new RequestToJoinAcceptedInfo(d)); remove => Signals.Remove("custom_invites_interface_request_to_join_accepted", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted">EOS_CustomInvites_AddNotifyRequestToJoinAccepted</see>.
+        /// <para>Raises <see cref="RequestToJoinAccepted"/> on each event until the returned id is passed to <see cref="RemoveNotifyRequestToJoinAccepted"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"custom_invites_interface_request_to_join_accepted"</c>, to <see cref="RemoveNotifyRequestToJoinAccepted"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyRequestToJoinAccepted(AddNotifyRequestToJoinAcceptedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_request_to_join_accepted", (options ?? new AddNotifyRequestToJoinAcceptedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>custom_invites_interface_request_to_join_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received">EOS_CustomInvites_AddNotifyRequestToJoinReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyRequestToJoinReceived"/>.</para>
+        /// </summary>
         public static event Action<RequestToJoinReceivedInfo> RequestToJoinReceived { add => Signals.Add("custom_invites_interface_request_to_join_received", value, d => new RequestToJoinReceivedInfo(d)); remove => Signals.Remove("custom_invites_interface_request_to_join_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received">EOS_CustomInvites_AddNotifyRequestToJoinReceived</see>.
+        /// <para>Raises <see cref="RequestToJoinReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyRequestToJoinReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"custom_invites_interface_request_to_join_received"</c>, to <see cref="RemoveNotifyRequestToJoinReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyRequestToJoinReceived(AddNotifyRequestToJoinReceivedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_request_to_join_received", (options ?? new AddNotifyRequestToJoinReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>custom_invites_interface_request_to_join_rejected</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected">EOS_CustomInvites_AddNotifyRequestToJoinRejected</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyRequestToJoinRejected"/>.</para>
+        /// </summary>
         public static event Action<RequestToJoinRejectedInfo> RequestToJoinRejected { add => Signals.Add("custom_invites_interface_request_to_join_rejected", value, d => new RequestToJoinRejectedInfo(d)); remove => Signals.Remove("custom_invites_interface_request_to_join_rejected", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected">EOS_CustomInvites_AddNotifyRequestToJoinRejected</see>.
+        /// <para>Raises <see cref="RequestToJoinRejected"/> on each event until the returned id is passed to <see cref="RemoveNotifyRequestToJoinRejected"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"custom_invites_interface_request_to_join_rejected"</c>, to <see cref="RemoveNotifyRequestToJoinRejected"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyRequestToJoinRejected(AddNotifyRequestToJoinRejectedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_request_to_join_rejected", (options ?? new AddNotifyRequestToJoinRejectedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>custom_invites_interface_request_to_join_response_received</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received">EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyRequestToJoinResponseReceived"/>.</para>
+        /// </summary>
         public static event Action<RequestToJoinResponseReceivedInfo> RequestToJoinResponseReceived { add => Signals.Add("custom_invites_interface_request_to_join_response_received", value, d => new RequestToJoinResponseReceivedInfo(d)); remove => Signals.Remove("custom_invites_interface_request_to_join_response_received", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received">EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived</see>.
+        /// <para>Raises <see cref="RequestToJoinResponseReceived"/> on each event until the returned id is passed to <see cref="RemoveNotifyRequestToJoinResponseReceived"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"custom_invites_interface_request_to_join_response_received"</c>, to <see cref="RemoveNotifyRequestToJoinResponseReceived"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyRequestToJoinResponseReceived(AddNotifyRequestToJoinResponseReceivedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_request_to_join_response_received", (options ?? new AddNotifyRequestToJoinResponseReceivedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>custom_invites_interface_send_custom_native_invite_requested</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested">EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifySendCustomNativeInviteRequested"/>.</para>
+        /// </summary>
         public static event Action<SendCustomNativeInviteRequestedInfo> SendCustomNativeInviteRequested { add => Signals.Add("custom_invites_interface_send_custom_native_invite_requested", value, d => new SendCustomNativeInviteRequestedInfo(d)); remove => Signals.Remove("custom_invites_interface_send_custom_native_invite_requested", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested">EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested</see>.
+        /// <para>Raises <see cref="SendCustomNativeInviteRequested"/> on each event until the returned id is passed to <see cref="RemoveNotifySendCustomNativeInviteRequested"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"custom_invites_interface_send_custom_native_invite_requested"</c>, to <see cref="RemoveNotifySendCustomNativeInviteRequested"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifySendCustomNativeInviteRequested(AddNotifySendCustomNativeInviteRequestedOptions? options = null) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "add_notify_send_custom_native_invite_requested", (options ?? new AddNotifySendCustomNativeInviteRequestedOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-disable-request-to-join">EOS_CustomInvites_DisableRequestToJoin</see>.
+        /// </summary>
         public static Result DisableRequestToJoin(DisableRequestToJoinOptions? options = null) => (Result)Native.CallStatic("CustomInvites", "CustomInvitesInterface", "disable_request_to_join", (options ?? new DisableRequestToJoinOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-finalize-invite">EOS_CustomInvites_FinalizeInvite</see>.
+        /// </summary>
         public static Result FinalizeInvite(FinalizeInviteOptions options) => (Result)Native.CallStatic("CustomInvites", "CustomInvitesInterface", "finalize_invite", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-reject-request-to-join">EOS_CustomInvites_RejectRequestToJoin</see>.
+        /// </summary>
         public static Request<RejectRequestToJoinResult> RejectRequestToJoin(RejectRequestToJoinOptions options) => new Request<RejectRequestToJoinResult>(Native.CallStatic("CustomInvites", "CustomInvitesInterface", "reject_request_to_join", options.Native), d => new RejectRequestToJoinResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-accepted">EOS_CustomInvites_RemoveNotifyCustomInviteAccepted</see>.
+        /// </summary>
         public static void RemoveNotifyCustomInviteAccepted(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_custom_invite_accepted", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-received">EOS_CustomInvites_RemoveNotifyCustomInviteReceived</see>.
+        /// </summary>
         public static void RemoveNotifyCustomInviteReceived(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_custom_invite_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-custom-invite-rejected">EOS_CustomInvites_RemoveNotifyCustomInviteRejected</see>.
+        /// </summary>
         public static void RemoveNotifyCustomInviteRejected(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_custom_invite_rejected", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-accepted">EOS_CustomInvites_RemoveNotifyRequestToJoinAccepted</see>.
+        /// </summary>
         public static void RemoveNotifyRequestToJoinAccepted(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_request_to_join_accepted", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-received">EOS_CustomInvites_RemoveNotifyRequestToJoinReceived</see>.
+        /// </summary>
         public static void RemoveNotifyRequestToJoinReceived(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_request_to_join_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-rejected">EOS_CustomInvites_RemoveNotifyRequestToJoinRejected</see>.
+        /// </summary>
         public static void RemoveNotifyRequestToJoinRejected(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_request_to_join_rejected", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-request-to-join-response-received">EOS_CustomInvites_RemoveNotifyRequestToJoinResponseReceived</see>.
+        /// </summary>
         public static void RemoveNotifyRequestToJoinResponseReceived(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_request_to_join_response_received", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-remove-notify-send-custom-native-invite-requested">EOS_CustomInvites_RemoveNotifySendCustomNativeInviteRequested</see>.
+        /// </summary>
         public static void RemoveNotifySendCustomNativeInviteRequested(long notificationId) => Native.CallStatic("CustomInvites", "CustomInvitesInterface", "remove_notify_send_custom_native_invite_requested", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-send-custom-invite">EOS_CustomInvites_SendCustomInvite</see>.
+        /// </summary>
         public static Request<SendCustomInviteResult> SendCustomInvite(SendCustomInviteOptions options) => new Request<SendCustomInviteResult>(Native.CallStatic("CustomInvites", "CustomInvitesInterface", "send_custom_invite", options.Native), d => new SendCustomInviteResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-send-request-to-join">EOS_CustomInvites_SendRequestToJoin</see>.
+        /// </summary>
         public static Request<SendRequestToJoinResult> SendRequestToJoin(SendRequestToJoinOptions options) => new Request<SendRequestToJoinResult>(Native.CallStatic("CustomInvites", "CustomInvitesInterface", "send_request_to_join", options.Native), d => new SendRequestToJoinResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-set-custom-invite">EOS_CustomInvites_SetCustomInvite</see>.
+        /// </summary>
         public static Result SetCustomInvite(SetCustomInviteOptions options) => (Result)Native.CallStatic("CustomInvites", "CustomInvitesInterface", "set_custom_invite", options.Native).AsInt64();
     }
 }

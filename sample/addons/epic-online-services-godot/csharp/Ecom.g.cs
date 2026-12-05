@@ -36,6 +36,9 @@ public static partial class Ecom
         Invalid = 2,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-catalog-item">EOS_Ecom_CatalogItem</see>.
+    /// </summary>
     public sealed class CatalogItem : Data
     {
         public CatalogItem(GDictionary raw) : base(raw) { }
@@ -51,6 +54,9 @@ public static partial class Ecom
         public long EntitlementEndTimestamp => GetLong("entitlement_end_timestamp");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-catalog-offer">EOS_Ecom_CatalogOffer</see>.
+    /// </summary>
     public sealed class CatalogOffer : Data
     {
         public CatalogOffer(GDictionary raw) : base(raw) { }
@@ -73,6 +79,9 @@ public static partial class Ecom
         public long EffectiveDateTimestamp => GetLong("effective_date_timestamp");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-catalog-release">EOS_Ecom_CatalogRelease</see>.
+    /// </summary>
     public sealed class CatalogRelease : Data
     {
         public CatalogRelease(GDictionary raw) : base(raw) { }
@@ -81,6 +90,9 @@ public static partial class Ecom
         public string[] CompatiblePlatforms => GetStrings("compatible_platforms");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-entitlement">EOS_Ecom_Entitlement</see>.
+    /// </summary>
     public sealed class Entitlement : Data
     {
         public Entitlement(GDictionary raw) : base(raw) { }
@@ -92,6 +104,9 @@ public static partial class Ecom
         public long EndTimestamp => GetLong("end_timestamp");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-key-image-info">EOS_Ecom_KeyImageInfo</see>.
+    /// </summary>
     public sealed class KeyImageInfo : Data
     {
         public KeyImageInfo(GDictionary raw) : base(raw) { }
@@ -101,10 +116,16 @@ public static partial class Ecom
         public long Height => GetLong("height");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-checkout-options">EOS_Ecom_CheckoutOptions</see>.
+    /// </summary>
     public sealed class CheckoutOptions : Options
     {
         public CheckoutOptions() : base("Ecom", "CheckoutOptions") { }
         internal CheckoutOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OverrideCatalogNamespace { get => GetString("override_catalog_namespace"); set => Set("override_catalog_namespace", value); }
         public Ecom.CheckoutOrientation PreferredOrientation { get => GetEnum<Ecom.CheckoutOrientation>("preferred_orientation"); set => SetEnum("preferred_orientation", value); }
@@ -121,78 +142,138 @@ public static partial class Ecom
         public string CatalogRegion => GetString("catalog_region");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options">EOS_Ecom_CopyEntitlementByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllEntitlementsOptions : Options
     {
         public CopyAllEntitlementsOptions() : base("Ecom", "CopyAllEntitlementsOptions") { }
         internal CopyAllEntitlementsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options">EOS_Ecom_CopyItemImageInfoByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllItemImageInfoOptions : Options
     {
         public CopyAllItemImageInfoOptions() : base("Ecom", "CopyAllItemImageInfoOptions") { }
         internal CopyAllItemImageInfoOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ItemId { get => GetString("item_id"); set => Set("item_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options">EOS_Ecom_CopyItemReleaseByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllItemReleasesOptions : Options
     {
         public CopyAllItemReleasesOptions() : base("Ecom", "CopyAllItemReleasesOptions") { }
         internal CopyAllItemReleasesOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ItemId { get => GetString("item_id"); set => Set("item_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options">EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllLastRedeemEntitlementsResultsOptions : Options
     {
         public CopyAllLastRedeemEntitlementsResultsOptions() : base("Ecom", "CopyAllLastRedeemEntitlementsResultsOptions") { }
         internal CopyAllLastRedeemEntitlementsResultsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public Ecom.RedeemEntitlementsResultListType ResultType { get => GetEnum<Ecom.RedeemEntitlementsResultListType>("result_type"); set => SetEnum("result_type", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options">EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllLastRedeemedEntitlementsOptions : Options
     {
         public CopyAllLastRedeemedEntitlementsOptions() : base("Ecom", "CopyAllLastRedeemedEntitlementsOptions") { }
         internal CopyAllLastRedeemedEntitlementsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options">EOS_Ecom_CopyOfferImageInfoByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllOfferImageInfoOptions : Options
     {
         public CopyAllOfferImageInfoOptions() : base("Ecom", "CopyAllOfferImageInfoOptions") { }
         internal CopyAllOfferImageInfoOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OfferId { get => GetString("offer_id"); set => Set("offer_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options">EOS_Ecom_CopyOfferItemByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllOfferItemsOptions : Options
     {
         public CopyAllOfferItemsOptions() : base("Ecom", "CopyAllOfferItemsOptions") { }
         internal CopyAllOfferItemsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OfferId { get => GetString("offer_id"); set => Set("offer_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options">EOS_Ecom_CopyOfferByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllOffersOptions : Options
     {
         public CopyAllOffersOptions() : base("Ecom", "CopyAllOffersOptions") { }
         internal CopyAllOffersOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options">EOS_Ecom_CopyTransactionByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllTransactionsOptions : Options
     {
         public CopyAllTransactionsOptions() : base("Ecom", "CopyAllTransactionsOptions") { }
         internal CopyAllTransactionsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-id-options">EOS_Ecom_CopyEntitlementByIdOptions</see>.
+    /// </summary>
     public sealed class CopyEntitlementByIdOptions : Options
     {
         public CopyEntitlementByIdOptions() : base("Ecom", "CopyEntitlementByIdOptions") { }
         internal CopyEntitlementByIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string EntitlementId { get => GetString("entitlement_id"); set => Set("entitlement_id", value); }
     }
@@ -203,10 +284,16 @@ public static partial class Ecom
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options">EOS_Ecom_CopyEntitlementByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyEntitlementByIndexOptions : Options
     {
         public CopyEntitlementByIndexOptions() : base("Ecom", "CopyEntitlementByIndexOptions") { }
         internal CopyEntitlementByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long EntitlementIndex { get => GetLong("entitlement_index"); set => Set("entitlement_index", value); }
     }
@@ -217,10 +304,16 @@ public static partial class Ecom
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-name-and-index-options">EOS_Ecom_CopyEntitlementByNameAndIndexOptions</see>.
+    /// </summary>
     public sealed class CopyEntitlementByNameAndIndexOptions : Options
     {
         public CopyEntitlementByNameAndIndexOptions() : base("Ecom", "CopyEntitlementByNameAndIndexOptions") { }
         internal CopyEntitlementByNameAndIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string EntitlementName { get => GetString("entitlement_name"); set => Set("entitlement_name", value); }
         public long Index { get => GetLong("index"); set => Set("index", value); }
@@ -232,10 +325,16 @@ public static partial class Ecom
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-by-id-options">EOS_Ecom_CopyItemByIdOptions</see>.
+    /// </summary>
     public sealed class CopyItemByIdOptions : Options
     {
         public CopyItemByIdOptions() : base("Ecom", "CopyItemByIdOptions") { }
         internal CopyItemByIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ItemId { get => GetString("item_id"); set => Set("item_id", value); }
     }
@@ -246,10 +345,16 @@ public static partial class Ecom
         public CatalogItem? Item => GetStruct("item", d => new CatalogItem(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options">EOS_Ecom_CopyItemImageInfoByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyItemImageInfoByIndexOptions : Options
     {
         public CopyItemImageInfoByIndexOptions() : base("Ecom", "CopyItemImageInfoByIndexOptions") { }
         internal CopyItemImageInfoByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ItemId { get => GetString("item_id"); set => Set("item_id", value); }
         public long ImageInfoIndex { get => GetLong("image_info_index"); set => Set("image_info_index", value); }
@@ -261,10 +366,16 @@ public static partial class Ecom
         public KeyImageInfo? ImageInfo => GetStruct("image_info", d => new KeyImageInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options">EOS_Ecom_CopyItemReleaseByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyItemReleaseByIndexOptions : Options
     {
         public CopyItemReleaseByIndexOptions() : base("Ecom", "CopyItemReleaseByIndexOptions") { }
         internal CopyItemReleaseByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ItemId { get => GetString("item_id"); set => Set("item_id", value); }
         public long ReleaseIndex { get => GetLong("release_index"); set => Set("release_index", value); }
@@ -276,10 +387,16 @@ public static partial class Ecom
         public CatalogRelease? Release => GetStruct("release", d => new CatalogRelease(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options">EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyLastRedeemEntitlementsResultByIndexOptions : Options
     {
         public CopyLastRedeemEntitlementsResultByIndexOptions() : base("Ecom", "CopyLastRedeemEntitlementsResultByIndexOptions") { }
         internal CopyLastRedeemEntitlementsResultByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long EntitlementIndex { get => GetLong("entitlement_index"); set => Set("entitlement_index", value); }
         public Ecom.RedeemEntitlementsResultListType ResultType { get => GetEnum<Ecom.RedeemEntitlementsResultListType>("result_type"); set => SetEnum("result_type", value); }
@@ -291,10 +408,16 @@ public static partial class Ecom
         public string EntitlementId => GetString("entitlement_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options">EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyLastRedeemedEntitlementByIndexOptions : Options
     {
         public CopyLastRedeemedEntitlementByIndexOptions() : base("Ecom", "CopyLastRedeemedEntitlementByIndexOptions") { }
         internal CopyLastRedeemedEntitlementByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long RedeemedEntitlementIndex { get => GetLong("redeemed_entitlement_index"); set => Set("redeemed_entitlement_index", value); }
     }
@@ -305,10 +428,16 @@ public static partial class Ecom
         public string RedeemedEntitlementId => GetString("redeemed_entitlement_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-id-options">EOS_Ecom_CopyOfferByIdOptions</see>.
+    /// </summary>
     public sealed class CopyOfferByIdOptions : Options
     {
         public CopyOfferByIdOptions() : base("Ecom", "CopyOfferByIdOptions") { }
         internal CopyOfferByIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OfferId { get => GetString("offer_id"); set => Set("offer_id", value); }
     }
@@ -319,10 +448,16 @@ public static partial class Ecom
         public CatalogOffer? Offer => GetStruct("offer", d => new CatalogOffer(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options">EOS_Ecom_CopyOfferByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyOfferByIndexOptions : Options
     {
         public CopyOfferByIndexOptions() : base("Ecom", "CopyOfferByIndexOptions") { }
         internal CopyOfferByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long OfferIndex { get => GetLong("offer_index"); set => Set("offer_index", value); }
     }
@@ -333,10 +468,16 @@ public static partial class Ecom
         public CatalogOffer? Offer => GetStruct("offer", d => new CatalogOffer(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options">EOS_Ecom_CopyOfferImageInfoByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyOfferImageInfoByIndexOptions : Options
     {
         public CopyOfferImageInfoByIndexOptions() : base("Ecom", "CopyOfferImageInfoByIndexOptions") { }
         internal CopyOfferImageInfoByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OfferId { get => GetString("offer_id"); set => Set("offer_id", value); }
         public long ImageInfoIndex { get => GetLong("image_info_index"); set => Set("image_info_index", value); }
@@ -348,10 +489,16 @@ public static partial class Ecom
         public KeyImageInfo? ImageInfo => GetStruct("image_info", d => new KeyImageInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options">EOS_Ecom_CopyOfferItemByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyOfferItemByIndexOptions : Options
     {
         public CopyOfferItemByIndexOptions() : base("Ecom", "CopyOfferItemByIndexOptions") { }
         internal CopyOfferItemByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OfferId { get => GetString("offer_id"); set => Set("offer_id", value); }
         public long ItemIndex { get => GetLong("item_index"); set => Set("item_index", value); }
@@ -363,10 +510,16 @@ public static partial class Ecom
         public CatalogItem? Item => GetStruct("item", d => new CatalogItem(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-id-options">EOS_Ecom_CopyTransactionByIdOptions</see>.
+    /// </summary>
     public sealed class CopyTransactionByIdOptions : Options
     {
         public CopyTransactionByIdOptions() : base("Ecom", "CopyTransactionByIdOptions") { }
         internal CopyTransactionByIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string TransactionId { get => GetString("transaction_id"); set => Set("transaction_id", value); }
     }
@@ -377,10 +530,16 @@ public static partial class Ecom
         public Transaction? Transaction => GetHandle("transaction", o => new Transaction(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options">EOS_Ecom_CopyTransactionByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyTransactionByIndexOptions : Options
     {
         public CopyTransactionByIndexOptions() : base("Ecom", "CopyTransactionByIndexOptions") { }
         internal CopyTransactionByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long TransactionIndex { get => GetLong("transaction_index"); set => Set("transaction_index", value); }
     }
@@ -391,86 +550,152 @@ public static partial class Ecom
         public Transaction? Transaction => GetHandle("transaction", o => new Transaction(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-entitlements-by-name-count-options">EOS_Ecom_GetEntitlementsByNameCountOptions</see>.
+    /// </summary>
     public sealed class GetEntitlementsByNameCountOptions : Options
     {
         public GetEntitlementsByNameCountOptions() : base("Ecom", "GetEntitlementsByNameCountOptions") { }
         internal GetEntitlementsByNameCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string EntitlementName { get => GetString("entitlement_name"); set => Set("entitlement_name", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-entitlements-count-options">EOS_Ecom_GetEntitlementsCountOptions</see>.
+    /// </summary>
     public sealed class GetEntitlementsCountOptions : Options
     {
         public GetEntitlementsCountOptions() : base("Ecom", "GetEntitlementsCountOptions") { }
         internal GetEntitlementsCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-item-image-info-count-options">EOS_Ecom_GetItemImageInfoCountOptions</see>.
+    /// </summary>
     public sealed class GetItemImageInfoCountOptions : Options
     {
         public GetItemImageInfoCountOptions() : base("Ecom", "GetItemImageInfoCountOptions") { }
         internal GetItemImageInfoCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ItemId { get => GetString("item_id"); set => Set("item_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-item-release-count-options">EOS_Ecom_GetItemReleaseCountOptions</see>.
+    /// </summary>
     public sealed class GetItemReleaseCountOptions : Options
     {
         public GetItemReleaseCountOptions() : base("Ecom", "GetItemReleaseCountOptions") { }
         internal GetItemReleaseCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string ItemId { get => GetString("item_id"); set => Set("item_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-last-redeem-entitlements-result-count-options">EOS_Ecom_GetLastRedeemEntitlementsResultCountOptions</see>.
+    /// </summary>
     public sealed class GetLastRedeemEntitlementsResultCountOptions : Options
     {
         public GetLastRedeemEntitlementsResultCountOptions() : base("Ecom", "GetLastRedeemEntitlementsResultCountOptions") { }
         internal GetLastRedeemEntitlementsResultCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public Ecom.RedeemEntitlementsResultListType ResultType { get => GetEnum<Ecom.RedeemEntitlementsResultListType>("result_type"); set => SetEnum("result_type", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-last-redeemed-entitlements-count-options">EOS_Ecom_GetLastRedeemedEntitlementsCountOptions</see>.
+    /// </summary>
     public sealed class GetLastRedeemedEntitlementsCountOptions : Options
     {
         public GetLastRedeemedEntitlementsCountOptions() : base("Ecom", "GetLastRedeemedEntitlementsCountOptions") { }
         internal GetLastRedeemedEntitlementsCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-count-options">EOS_Ecom_GetOfferCountOptions</see>.
+    /// </summary>
     public sealed class GetOfferCountOptions : Options
     {
         public GetOfferCountOptions() : base("Ecom", "GetOfferCountOptions") { }
         internal GetOfferCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-image-info-count-options">EOS_Ecom_GetOfferImageInfoCountOptions</see>.
+    /// </summary>
     public sealed class GetOfferImageInfoCountOptions : Options
     {
         public GetOfferImageInfoCountOptions() : base("Ecom", "GetOfferImageInfoCountOptions") { }
         internal GetOfferImageInfoCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OfferId { get => GetString("offer_id"); set => Set("offer_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-item-count-options">EOS_Ecom_GetOfferItemCountOptions</see>.
+    /// </summary>
     public sealed class GetOfferItemCountOptions : Options
     {
         public GetOfferItemCountOptions() : base("Ecom", "GetOfferItemCountOptions") { }
         internal GetOfferItemCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OfferId { get => GetString("offer_id"); set => Set("offer_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-transaction-count-options">EOS_Ecom_GetTransactionCountOptions</see>.
+    /// </summary>
     public sealed class GetTransactionCountOptions : Options
     {
         public GetTransactionCountOptions() : base("Ecom", "GetTransactionCountOptions") { }
         internal GetTransactionCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlement-token-options">EOS_Ecom_QueryEntitlementTokenOptions</see>.
+    /// </summary>
     public sealed class QueryEntitlementTokenOptions : Options
     {
         public QueryEntitlementTokenOptions() : base("Ecom", "QueryEntitlementTokenOptions") { }
         internal QueryEntitlementTokenOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string[] EntitlementNames { get => GetStrings("entitlement_names"); set => Set("entitlement_names", value); }
     }
@@ -482,10 +707,16 @@ public static partial class Ecom
         public string EntitlementToken => GetString("entitlement_token");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlements-options">EOS_Ecom_QueryEntitlementsOptions</see>.
+    /// </summary>
     public sealed class QueryEntitlementsOptions : Options
     {
         public QueryEntitlementsOptions() : base("Ecom", "QueryEntitlementsOptions") { }
         internal QueryEntitlementsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public bool IncludeRedeemed { get => GetBool("include_redeemed"); set => Set("include_redeemed", value); }
         public string OverrideCatalogNamespace { get => GetString("override_catalog_namespace"); set => Set("override_catalog_namespace", value); }
@@ -498,10 +729,16 @@ public static partial class Ecom
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-offers-options">EOS_Ecom_QueryOffersOptions</see>.
+    /// </summary>
     public sealed class QueryOffersOptions : Options
     {
         public QueryOffersOptions() : base("Ecom", "QueryOffersOptions") { }
         internal QueryOffersOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string OverrideCatalogNamespace { get => GetString("override_catalog_namespace"); set => Set("override_catalog_namespace", value); }
     }
@@ -512,10 +749,16 @@ public static partial class Ecom
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-options">EOS_Ecom_QueryOwnershipOptions</see>.
+    /// </summary>
     public sealed class QueryOwnershipOptions : Options
     {
         public QueryOwnershipOptions() : base("Ecom", "QueryOwnershipOptions") { }
         internal QueryOwnershipOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string CatalogNamespace { get => GetString("catalog_namespace"); set => Set("catalog_namespace", value); }
         public string[] CatalogItemIds { get => GetStrings("catalog_item_ids"); set => Set("catalog_item_ids", value); }
@@ -528,10 +771,16 @@ public static partial class Ecom
         public GDictionary[] ItemOwnership => GetDictionaries("item_ownership");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-by-sandbox-ids-options">EOS_Ecom_QueryOwnershipBySandboxIdsOptions</see>.
+    /// </summary>
     public sealed class QueryOwnershipBySandboxIdsOptions : Options
     {
         public QueryOwnershipBySandboxIdsOptions() : base("Ecom", "QueryOwnershipBySandboxIdsOptions") { }
         internal QueryOwnershipBySandboxIdsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string[] SandboxIds { get => GetStrings("sandbox_ids"); set => Set("sandbox_ids", value); }
     }
@@ -543,10 +792,16 @@ public static partial class Ecom
         public GDictionary[] SandboxIdItemOwnerships => GetDictionaries("sandbox_id_item_ownerships");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-token-options">EOS_Ecom_QueryOwnershipTokenOptions</see>.
+    /// </summary>
     public sealed class QueryOwnershipTokenOptions : Options
     {
         public QueryOwnershipTokenOptions() : base("Ecom", "QueryOwnershipTokenOptions") { }
         internal QueryOwnershipTokenOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string CatalogNamespace { get => GetString("catalog_namespace"); set => Set("catalog_namespace", value); }
         public string[] CatalogItemIds { get => GetStrings("catalog_item_ids"); set => Set("catalog_item_ids", value); }
@@ -559,10 +814,16 @@ public static partial class Ecom
         public string OwnershipToken => GetString("ownership_token");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-redeem-entitlements-options">EOS_Ecom_RedeemEntitlementsOptions</see>.
+    /// </summary>
     public sealed class RedeemEntitlementsOptions : Options
     {
         public RedeemEntitlementsOptions() : base("Ecom", "RedeemEntitlementsOptions") { }
         internal RedeemEntitlementsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string[] EntitlementIds { get => GetStrings("entitlement_ids"); set => Set("entitlement_ids", value); }
     }
@@ -578,55 +839,184 @@ public static partial class Ecom
 
     public static partial class EcomInterface
     {
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-checkout">EOS_Ecom_Checkout</see>.
+        /// </summary>
         public static Request<CheckoutResult> Checkout(CheckoutOptions options) => new Request<CheckoutResult>(Native.CallStatic("Ecom", "EcomInterface", "checkout", options.Native), d => new CheckoutResult(d));
+        /// <summary>
+        /// Calls <see cref="GetEntitlementsCount"/>, then <see cref="CopyEntitlementByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index">EOS_Ecom_CopyEntitlementByIndex</see>.
+        /// </summary>
         public static Entitlement[] CopyAllEntitlements(CopyAllEntitlementsOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_entitlements", options.Native).AsGodotArray().Select(v => new Entitlement(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetItemImageInfoCount"/>, then <see cref="CopyItemImageInfoByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index">EOS_Ecom_CopyItemImageInfoByIndex</see>.
+        /// </summary>
         public static KeyImageInfo[] CopyAllItemImageInfo(CopyAllItemImageInfoOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_item_image_info", options.Native).AsGodotArray().Select(v => new KeyImageInfo(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetItemReleaseCount"/>, then <see cref="CopyItemReleaseByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index">EOS_Ecom_CopyItemReleaseByIndex</see>.
+        /// </summary>
         public static CatalogRelease[] CopyAllItemReleases(CopyAllItemReleasesOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_item_releases", options.Native).AsGodotArray().Select(v => new CatalogRelease(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetLastRedeemEntitlementsResultCount"/>, then <see cref="CopyLastRedeemEntitlementsResultByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index">EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex</see>.
+        /// </summary>
         public static string[] CopyAllLastRedeemEntitlementsResults(CopyAllLastRedeemEntitlementsResultsOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_last_redeem_entitlements_results", options.Native).AsStringArray();
+        /// <summary>
+        /// Calls <see cref="GetLastRedeemedEntitlementsCount"/>, then <see cref="CopyLastRedeemedEntitlementByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeemed-entitlement-by-index">EOS_Ecom_CopyLastRedeemedEntitlementByIndex</see>.
+        /// </summary>
         public static string[] CopyAllLastRedeemedEntitlements(CopyAllLastRedeemedEntitlementsOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_last_redeemed_entitlements", options.Native).AsStringArray();
+        /// <summary>
+        /// Calls <see cref="GetOfferImageInfoCount"/>, then <see cref="CopyOfferImageInfoByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index">EOS_Ecom_CopyOfferImageInfoByIndex</see>.
+        /// </summary>
         public static KeyImageInfo[] CopyAllOfferImageInfo(CopyAllOfferImageInfoOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_offer_image_info", options.Native).AsGodotArray().Select(v => new KeyImageInfo(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetOfferItemCount"/>, then <see cref="CopyOfferItemByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index">EOS_Ecom_CopyOfferItemByIndex</see>.
+        /// </summary>
         public static CatalogItem[] CopyAllOfferItems(CopyAllOfferItemsOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_offer_items", options.Native).AsGodotArray().Select(v => new CatalogItem(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetOfferCount"/>, then <see cref="CopyOfferByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index">EOS_Ecom_CopyOfferByIndex</see>.
+        /// </summary>
         public static CatalogOffer[] CopyAllOffers(CopyAllOffersOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_offers", options.Native).AsGodotArray().Select(v => new CatalogOffer(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// Calls <see cref="GetTransactionCount"/>, then <see cref="CopyTransactionByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index">EOS_Ecom_CopyTransactionByIndex</see>.
+        /// </summary>
         public static Transaction[] CopyAllTransactions(CopyAllTransactionsOptions options) => Native.CallStatic("Ecom", "EcomInterface", "copy_all_transactions", options.Native).AsGodotArray().Select(v => new Transaction(v.AsGodotObject())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-id">EOS_Ecom_CopyEntitlementById</see>.
+        /// </summary>
         public static CopyEntitlementByIdResult CopyEntitlementById(CopyEntitlementByIdOptions options) => new CopyEntitlementByIdResult(Native.CallStatic("Ecom", "EcomInterface", "copy_entitlement_by_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-index">EOS_Ecom_CopyEntitlementByIndex</see>.
+        /// </summary>
         public static CopyEntitlementByIndexResult CopyEntitlementByIndex(CopyEntitlementByIndexOptions options) => new CopyEntitlementByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_entitlement_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-entitlement-by-name-and-index">EOS_Ecom_CopyEntitlementByNameAndIndex</see>.
+        /// </summary>
         public static CopyEntitlementByNameAndIndexResult CopyEntitlementByNameAndIndex(CopyEntitlementByNameAndIndexOptions options) => new CopyEntitlementByNameAndIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_entitlement_by_name_and_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-by-id">EOS_Ecom_CopyItemById</see>.
+        /// </summary>
         public static CopyItemByIdResult CopyItemById(CopyItemByIdOptions options) => new CopyItemByIdResult(Native.CallStatic("Ecom", "EcomInterface", "copy_item_by_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-image-info-by-index">EOS_Ecom_CopyItemImageInfoByIndex</see>.
+        /// </summary>
         public static CopyItemImageInfoByIndexResult CopyItemImageInfoByIndex(CopyItemImageInfoByIndexOptions options) => new CopyItemImageInfoByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_item_image_info_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-item-release-by-index">EOS_Ecom_CopyItemReleaseByIndex</see>.
+        /// </summary>
         public static CopyItemReleaseByIndexResult CopyItemReleaseByIndex(CopyItemReleaseByIndexOptions options) => new CopyItemReleaseByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_item_release_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeem-entitlements-result-by-index">EOS_Ecom_CopyLastRedeemEntitlementsResultByIndex</see>.
+        /// </summary>
         public static CopyLastRedeemEntitlementsResultByIndexResult CopyLastRedeemEntitlementsResultByIndex(CopyLastRedeemEntitlementsResultByIndexOptions options) => new CopyLastRedeemEntitlementsResultByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_last_redeem_entitlements_result_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-last-redeemed-entitlement-by-index">EOS_Ecom_CopyLastRedeemedEntitlementByIndex</see>.
+        /// </summary>
         public static CopyLastRedeemedEntitlementByIndexResult CopyLastRedeemedEntitlementByIndex(CopyLastRedeemedEntitlementByIndexOptions options) => new CopyLastRedeemedEntitlementByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_last_redeemed_entitlement_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-id">EOS_Ecom_CopyOfferById</see>.
+        /// </summary>
         public static CopyOfferByIdResult CopyOfferById(CopyOfferByIdOptions options) => new CopyOfferByIdResult(Native.CallStatic("Ecom", "EcomInterface", "copy_offer_by_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-by-index">EOS_Ecom_CopyOfferByIndex</see>.
+        /// </summary>
         public static CopyOfferByIndexResult CopyOfferByIndex(CopyOfferByIndexOptions options) => new CopyOfferByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_offer_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-image-info-by-index">EOS_Ecom_CopyOfferImageInfoByIndex</see>.
+        /// </summary>
         public static CopyOfferImageInfoByIndexResult CopyOfferImageInfoByIndex(CopyOfferImageInfoByIndexOptions options) => new CopyOfferImageInfoByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_offer_image_info_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-offer-item-by-index">EOS_Ecom_CopyOfferItemByIndex</see>.
+        /// </summary>
         public static CopyOfferItemByIndexResult CopyOfferItemByIndex(CopyOfferItemByIndexOptions options) => new CopyOfferItemByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_offer_item_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-id">EOS_Ecom_CopyTransactionById</see>.
+        /// </summary>
         public static CopyTransactionByIdResult CopyTransactionById(CopyTransactionByIdOptions options) => new CopyTransactionByIdResult(Native.CallStatic("Ecom", "EcomInterface", "copy_transaction_by_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-copy-transaction-by-index">EOS_Ecom_CopyTransactionByIndex</see>.
+        /// </summary>
         public static CopyTransactionByIndexResult CopyTransactionByIndex(CopyTransactionByIndexOptions options) => new CopyTransactionByIndexResult(Native.CallStatic("Ecom", "EcomInterface", "copy_transaction_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-entitlements-by-name-count">EOS_Ecom_GetEntitlementsByNameCount</see>.
+        /// </summary>
         public static long GetEntitlementsByNameCount(GetEntitlementsByNameCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_entitlements_by_name_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-entitlements-count">EOS_Ecom_GetEntitlementsCount</see>.
+        /// </summary>
         public static long GetEntitlementsCount(GetEntitlementsCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_entitlements_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-item-image-info-count">EOS_Ecom_GetItemImageInfoCount</see>.
+        /// </summary>
         public static long GetItemImageInfoCount(GetItemImageInfoCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_item_image_info_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-item-release-count">EOS_Ecom_GetItemReleaseCount</see>.
+        /// </summary>
         public static long GetItemReleaseCount(GetItemReleaseCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_item_release_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-last-redeem-entitlements-result-count">EOS_Ecom_GetLastRedeemEntitlementsResultCount</see>.
+        /// </summary>
         public static long GetLastRedeemEntitlementsResultCount(GetLastRedeemEntitlementsResultCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_last_redeem_entitlements_result_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-last-redeemed-entitlements-count">EOS_Ecom_GetLastRedeemedEntitlementsCount</see>.
+        /// </summary>
         public static long GetLastRedeemedEntitlementsCount(GetLastRedeemedEntitlementsCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_last_redeemed_entitlements_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-offer-count">EOS_Ecom_GetOfferCount</see>.
+        /// </summary>
         public static long GetOfferCount(GetOfferCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_offer_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-offer-image-info-count">EOS_Ecom_GetOfferImageInfoCount</see>.
+        /// </summary>
         public static long GetOfferImageInfoCount(GetOfferImageInfoCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_offer_image_info_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-offer-item-count">EOS_Ecom_GetOfferItemCount</see>.
+        /// </summary>
         public static long GetOfferItemCount(GetOfferItemCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_offer_item_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-get-transaction-count">EOS_Ecom_GetTransactionCount</see>.
+        /// </summary>
         public static long GetTransactionCount(GetTransactionCountOptions options) => Native.CallStatic("Ecom", "EcomInterface", "get_transaction_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-entitlement-token">EOS_Ecom_QueryEntitlementToken</see>.
+        /// </summary>
         public static Request<QueryEntitlementTokenResult> QueryEntitlementToken(QueryEntitlementTokenOptions options) => new Request<QueryEntitlementTokenResult>(Native.CallStatic("Ecom", "EcomInterface", "query_entitlement_token", options.Native), d => new QueryEntitlementTokenResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-entitlements">EOS_Ecom_QueryEntitlements</see>.
+        /// </summary>
         public static Request<QueryEntitlementsResult> QueryEntitlements(QueryEntitlementsOptions options) => new Request<QueryEntitlementsResult>(Native.CallStatic("Ecom", "EcomInterface", "query_entitlements", options.Native), d => new QueryEntitlementsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-offers">EOS_Ecom_QueryOffers</see>.
+        /// </summary>
         public static Request<QueryOffersResult> QueryOffers(QueryOffersOptions options) => new Request<QueryOffersResult>(Native.CallStatic("Ecom", "EcomInterface", "query_offers", options.Native), d => new QueryOffersResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership">EOS_Ecom_QueryOwnership</see>.
+        /// </summary>
         public static Request<QueryOwnershipResult> QueryOwnership(QueryOwnershipOptions options) => new Request<QueryOwnershipResult>(Native.CallStatic("Ecom", "EcomInterface", "query_ownership", options.Native), d => new QueryOwnershipResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-by-sandbox-ids">EOS_Ecom_QueryOwnershipBySandboxIds</see>.
+        /// </summary>
         public static Request<QueryOwnershipBySandboxIdsResult> QueryOwnershipBySandboxIds(QueryOwnershipBySandboxIdsOptions options) => new Request<QueryOwnershipBySandboxIdsResult>(Native.CallStatic("Ecom", "EcomInterface", "query_ownership_by_sandbox_ids", options.Native), d => new QueryOwnershipBySandboxIdsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-query-ownership-token">EOS_Ecom_QueryOwnershipToken</see>.
+        /// </summary>
         public static Request<QueryOwnershipTokenResult> QueryOwnershipToken(QueryOwnershipTokenOptions options) => new Request<QueryOwnershipTokenResult>(Native.CallStatic("Ecom", "EcomInterface", "query_ownership_token", options.Native), d => new QueryOwnershipTokenResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-redeem-entitlements">EOS_Ecom_RedeemEntitlements</see>.
+        /// </summary>
         public static Request<RedeemEntitlementsResult> RedeemEntitlements(RedeemEntitlementsOptions options) => new Request<RedeemEntitlementsResult>(Native.CallStatic("Ecom", "EcomInterface", "redeem_entitlements", options.Native), d => new RedeemEntitlementsResult(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options">EOS_Ecom_Transaction_CopyEntitlementByIndexOptions</see>. Pass it to <see cref="Transaction.CopyAllEntitlements"/>.
+    /// </summary>
     public sealed class TransactionCopyAllEntitlementsOptions : Options
     {
         public TransactionCopyAllEntitlementsOptions() : base("Ecom", "TransactionCopyAllEntitlementsOptions") { }
         internal TransactionCopyAllEntitlementsOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options">EOS_Ecom_Transaction_CopyEntitlementByIndexOptions</see>. Pass it to <see cref="Transaction.CopyEntitlementByIndex"/>.
+    /// </summary>
     public sealed class TransactionCopyEntitlementByIndexOptions : Options
     {
         public TransactionCopyEntitlementByIndexOptions() : base("Ecom", "TransactionCopyEntitlementByIndexOptions") { }
@@ -640,18 +1030,36 @@ public static partial class Ecom
         public Entitlement? Entitlement => GetStruct("entitlement", d => new Entitlement(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-get-entitlements-count-options">EOS_Ecom_Transaction_GetEntitlementsCountOptions</see>. Pass it to <see cref="Transaction.GetEntitlementsCount"/>.
+    /// </summary>
     public sealed class TransactionGetEntitlementsCountOptions : Options
     {
         public TransactionGetEntitlementsCountOptions() : base("Ecom", "TransactionGetEntitlementsCountOptions") { }
         internal TransactionGetEntitlementsCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_Ecom_HTransaction</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-release">EOS_Ecom_Transaction_Release</see>.
+    /// </summary>
     public sealed class Transaction : Handle
     {
         public Transaction(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Calls <see cref="GetEntitlementsCount"/>, then <see cref="CopyEntitlementByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-copy-entitlement-by-index">EOS_Ecom_Transaction_CopyEntitlementByIndex</see>.
+        /// </summary>
         public Entitlement[] CopyAllEntitlements(TransactionCopyAllEntitlementsOptions? options = null) => Call("copy_all_entitlements", (options ?? new TransactionCopyAllEntitlementsOptions()).Native).AsGodotArray().Select(v => new Entitlement(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-copy-entitlement-by-index">EOS_Ecom_Transaction_CopyEntitlementByIndex</see>.
+        /// </summary>
         public TransactionCopyEntitlementByIndexResult CopyEntitlementByIndex(TransactionCopyEntitlementByIndexOptions options) => new TransactionCopyEntitlementByIndexResult(Call("copy_entitlement_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-entitlements-count">EOS_Ecom_Transaction_GetEntitlementsCount</see>.
+        /// </summary>
         public long GetEntitlementsCount(TransactionGetEntitlementsCountOptions? options = null) => Call("get_entitlements_count", (options ?? new TransactionGetEntitlementsCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-transaction-get-transaction-id">EOS_Ecom_Transaction_GetTransactionId</see>.
+        /// </summary>
         public string GetTransactionId() => Call("get_transaction_id").AsString();
     }
 }

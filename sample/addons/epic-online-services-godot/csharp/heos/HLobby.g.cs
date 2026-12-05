@@ -9,12 +9,18 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A high-level lobby wrapper for EOSG
+/// </summary>
 public sealed partial class HLobby : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hlobby.gd";
     public HLobby() : base(Heos.New(ScriptPath)) { }
     public HLobby(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Why the local user stopped being in the lobby. See <see cref="Left"/>.
+    /// </summary>
     public enum LeaveReason : long
     {
         Left = 0,
@@ -23,50 +29,223 @@ public sealed partial class HLobby : HObject
         Disconnected = 3,
     }
 
+    /// <summary>
+    /// Emitted when anything about the lobby changes, except when the local user stops being in it: see <see cref="Left"/> for that.
+    /// </summary>
     public event Action LobbyUpdated { add => Signals.Connect(Native, "lobby_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "lobby_updated", value); }
+
+    /// <summary>
+    /// Emitted once when the local user stops being in the lobby, with the <see cref="LeaveReason"/>: after <see cref="LeaveAsync"/> or <see cref="DestroyAsync"/>, when the owner kicks them, the lobby is closed, the connection to it is lost, or the local user logs out. <see cref="LobbyId"/> is already empty when it is emitted
+    /// </summary>
     public event Action<LeaveReason> Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
+
+    /// <summary>
+    /// Emitted when another member is promoted to the lobby owner. Use get_owner to get the new owner
+    /// </summary>
     public event Action LobbyOwnerChanged { add => Signals.Connect(Native, "lobby_owner_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "lobby_owner_changed", value); }
+
+    /// <summary>
+    /// Emitted when the current user in the lobby receives data through the RTC data channel.<br/> <c>data</c> is the raw bytes sent with <see cref="RtcSendDataRaw"/> (use <c>@GlobalScope.bytes_to_var()</c> for <see cref="RtcSendData"/>), and <c>participant_id</c> is the product user id of the member who sent it.
+    /// </summary>
     public event Action<byte[], string> RtcDataReceived { add => Signals.Connect(Native, "rtc_data_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsByteArray(), a1.AsString()); })); remove => Signals.Disconnect(Native, "rtc_data_received", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call on this lobby that talked to EOS: <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// Read-only. The id of the lobby, empty once it was left or destroyed
+    /// </summary>
     public string LobbyId => Native.Get("lobby_id").AsString();
+
+    /// <summary>
+    /// Read-only. The product user id of the lobby owner. See <see cref="IsOwner"/> and <see cref="GetOwner"/>.
+    /// </summary>
     public string OwnerProductUserId => Native.Get("owner_product_user_id").AsString();
+
+    /// <summary>
+    /// The bucket the lobby is in, searched with <see cref="HLobbies.SearchByBucketIdAsync"/>. The owner can change it and send it with <see cref="UpdateAsync"/>.
+    /// </summary>
     public string BucketId { get => Native.Get("bucket_id").AsString(); set => Native.Set("bucket_id", value); }
+
+    /// <summary>
+    /// The most members the lobby allows. The owner can change it and send it with <see cref="UpdateAsync"/>.
+    /// </summary>
     public long MaxMembers { get => Native.Get("max_members").AsInt64(); set => Native.Set("max_members", value); }
+
+    /// <summary>
+    /// Read-only. The number of free member slots
+    /// </summary>
     public long OpenSlots => Native.Get("open_slots").AsInt64();
+
+    /// <summary>
+    /// Read-only. The members of the lobby, the local player included
+    /// </summary>
     public IReadOnlyList<HLobbyMember> Members => Heos.Objects(Native.Get("members"), o => new HLobbyMember(o));
+
+    /// <summary>
+    /// Whether members can invite other players with <see cref="InviteAsync"/>. The owner can change it and send it with <see cref="UpdateAsync"/>.
+    /// </summary>
     public bool AllowInvites { get => Native.Get("allow_invites").AsBool(); set => Native.Set("allow_invites", value); }
+
+    /// <summary>
+    /// Who can find and join the lobby. The owner can change it and send it with <see cref="UpdateAsync"/>.
+    /// </summary>
     public EOSG.Lobby.LobbyPermissionLevel PermissionLevel { get => (EOSG.Lobby.LobbyPermissionLevel)Native.Get("permission_level").AsInt64(); set => Native.Set("permission_level", (long)value); }
+
+    /// <summary>
+    /// Read-only. Whether the lobby shows in its members' presence
+    /// </summary>
     public bool PresenceEnabled => Native.Get("presence_enabled").AsBool();
+
+    /// <summary>
+    /// Read-only. Whether another member becomes the owner when the owner leaves
+    /// </summary>
     public bool AllowHostMigration => Native.Get("allow_host_migration").AsBool();
+
+    /// <summary>
+    /// Read-only. The lobby attributes, an <c>Array</c> of <c>Dictionary</c> having {"key": String, "value": Variant, "visibility": <c>EOS.Lobby.LobbyAttributeVisibility</c> }. Change them with <see cref="SetAttribute"/> and <see cref="RemoveAttribute"/>.
+    /// </summary>
     public IReadOnlyList<GDictionary> Attributes => Heos.List(Native.Get("attributes"), e => e.AsGodotDictionary());
+
+    /// <summary>
+    /// Read-only. Whether the lobby has a voice chat room
+    /// </summary>
     public bool RtcRoomEnabled => Native.Get("rtc_room_enabled").AsBool();
+
+    /// <summary>
+    /// Read-only. The name of the lobby's voice chat room, empty when it has none
+    /// </summary>
     public string RtcRoomName => Native.Get("rtc_room_name").AsString();
+
+    /// <summary>
+    /// Read-only. Whether the local user is connected to the lobby's voice chat room
+    /// </summary>
     public bool RtcRoomConnected => Native.Get("rtc_room_connected").AsBool();
+
+    /// <summary>
+    /// Read-only. Whether players can join the lobby with <see cref="HLobbies.JoinByIdAsync"/>. EOS reports <c>true</c> for every lobby that isn't <c>InviteOnly</c>, whatever <c>allow_join_by_id</c> it was created with.
+    /// </summary>
     public bool AllowJoinById => Native.Get("allow_join_by_id").AsBool();
+
+    /// <summary>
+    /// Read-only. Whether a kicked member needs an invite to join again
+    /// </summary>
     public bool RejoinAfterKickRequiresInvite => Native.Get("rejoin_after_kick_requires_invite").AsBool();
+
+    /// <summary>
+    /// The platform ids that can join, or empty for every platform. The owner can change it and send it with <see cref="UpdateAsync"/>.
+    /// </summary>
     public GArray AllowedPlatformIds { get => Native.Get("allowed_platform_ids").AsGodotArray(); set => Native.Set("allowed_platform_ids", value); }
 
+    /// <summary>
+    /// Returns <c>true</c> if the local player is in this lobby: it was created or joined and not left. <c>false</c> for a search result the local player is not a member of, and after <see cref="Left"/>
+    /// </summary>
     public bool IsActive() => Native.Call("is_active").AsBool();
+
+    /// <summary>
+    /// Returns <c>true</c> if <paramref name="productUserId"/> owns the lobby. Empty means the local player, so it is <c>false</c> when nobody is logged in.
+    /// </summary>
     public bool IsOwner(string productUserId = "") => Native.Call("is_owner", productUserId).AsBool();
+
+    /// <summary>
+    /// Returns a <see cref="HLobbyMember"/> based on product user id or null
+    /// </summary>
     public HLobbyMember? GetMemberByProductUserId(string productUserId) => Heos.Object(Native.Call("get_member_by_product_user_id", productUserId), o => new HLobbyMember(o));
+
+    /// <summary>
+    /// Returns the current lobby member <see cref="HLobbyMember"/> or null
+    /// </summary>
     public HLobbyMember? GetCurrentMember() => Heos.Object(Native.Call("get_current_member"), o => new HLobbyMember(o));
+
+    /// <summary>
+    /// Returns <see cref="HLobbyMember"/> or null
+    /// </summary>
     public HLobbyMember? GetOwner() => Heos.Object(Native.Call("get_owner"), o => new HLobbyMember(o));
+
+    /// <summary>
+    /// Fill the lobby from <paramref name="lobbyId"/>, a lobby the local player is in. Returns <c>true</c> if it worked; on failure the lobby is left as it was.
+    /// </summary>
     public bool InitFromId(string lobbyId) => Native.Call("init_from_id", lobbyId).AsBool();
+
+    /// <summary>
+    /// Returns the lobby attribute <paramref name="key"/> as a <c>Dictionary</c> with <c>key</c>, <c>value</c> and <c>visibility</c>, or an empty <c>Dictionary</c> if the lobby has none.<br/> Keys are case-insensitive: EOS sends them to other players in upper case, so <c>"map"</c> arrives as <c>"MAP"</c>.
+    /// </summary>
     public GDictionary GetAttribute(string key) => Native.Call("get_attribute", key).AsGodotDictionary();
+
+    /// <summary>
+    /// Returns the value of the lobby attribute <paramref name="key"/>, or <paramref name="default"/> if the lobby has none.<br/> A change made with <see cref="SetAttribute"/> or <see cref="RemoveAttribute"/> shows here after <see cref="UpdateAsync"/>.
+    /// </summary>
     public Variant GetAttributeValue(string key, Variant @default = default) => Native.Call("get_attribute_value", key, @default);
+
+    /// <summary>
+    /// Set a lobby attribute, replacing any earlier value for <paramref name="key"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> <paramref name="value"/> is a <c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> in <see cref="LastResult"/> if <paramref name="key"/> is empty or <paramref name="value"/> has another type. Only the lobby owner can set lobby attributes: for anyone else it fails with <c>EOS.Result.LobbyNotOwner</c>.
+    /// </summary>
     public bool SetAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Native.Call("set_attribute", key, value, (long)visibility).AsBool();
+
+    /// <summary>
+    /// Remove the lobby attribute <paramref name="key"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidParameters</c> in <see cref="LastResult"/> if <paramref name="key"/> is empty. Only the lobby owner can remove lobby attributes: for anyone else it fails with <c>EOS.Result.LobbyNotOwner</c>.
+    /// </summary>
     public bool RemoveAttribute(string key) => Native.Call("remove_attribute", key).AsBool();
+
+    /// <summary>
+    /// Returns the local member's attribute <paramref name="key"/> as a <c>Dictionary</c>, or an empty <c>Dictionary</c> if not found
+    /// </summary>
     public GDictionary GetCurrentMemberAttribute(string key) => Native.Call("get_current_member_attribute", key).AsGodotDictionary();
+
+    /// <summary>
+    /// Returns the value of the local member's attribute <paramref name="key"/>, or <paramref name="default"/> if it has none.<br/> A change made with <see cref="SetCurrentMemberAttribute"/> or <see cref="RemoveCurrentMemberAttribute"/> shows here after <see cref="UpdateAsync"/>.
+    /// </summary>
     public Variant GetCurrentMemberAttributeValue(string key, Variant @default = default) => Native.Call("get_current_member_attribute_value", key, @default);
+
+    /// <summary>
+    /// Set an attribute on the local member, replacing any earlier value for <paramref name="key"/>.<br/> <paramref name="value"/> is a <c>bool</c>, <c>int</c>, <c>float</c> or <c>String</c>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidState</c> in <see cref="LastResult"/> if the local user is not in the lobby, or <c>EOS.Result.InvalidParameters</c> if <paramref name="key"/> is empty or <paramref name="value"/> has another type
+    /// </summary>
     public bool SetCurrentMemberAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Native.Call("set_current_member_attribute", key, value, (long)visibility).AsBool();
+
+    /// <summary>
+    /// Remove the local member's attribute <paramref name="key"/>. Call <see cref="UpdateAsync"/> to send the change.<br/> Returns <c>false</c> with <c>EOS.Result.InvalidState</c> in <see cref="LastResult"/> if the local user is not in the lobby, or <c>EOS.Result.InvalidParameters</c> if <paramref name="key"/> is empty
+    /// </summary>
     public bool RemoveCurrentMemberAttribute(string key) => Native.Call("remove_current_member_attribute", key).AsBool();
+
+    /// <summary>
+    /// Helper function to create an attribute with key, value and visibility
+    /// </summary>
     public static GDictionary MakeAttribute(string key, Variant value, EOSG.Lobby.LobbyAttributeVisibility visibility = EOSG.Lobby.LobbyAttributeVisibility.Public) => Heos.Script(ScriptPath).Call("make_attribute", key, value, (long)visibility).AsGodotDictionary();
+
+    /// <summary>
+    /// Send the pending changes to the lobby: the local member's attributes, and for the owner the lobby attributes and the current <see cref="MaxMembers"/>, <see cref="BucketId"/>, <see cref="PermissionLevel"/>, <see cref="AllowInvites"/> and <see cref="AllowedPlatformIds"/>. Returns <c>true</c> if it worked.<br/> If any change fails, e.g. an attribute key longer than 64 characters, nothing is sent, <see cref="LastResult"/> holds the first failing result and the changes stay pending.<br/> If a member who is not the owner changed one of those settings, it fails with <c>EOS.Result.LobbyNotOwner</c>, nothing is sent and the settings go back to the lobby's values.
+    /// </summary>
     public async Task<bool> UpdateAsync() => (await Heos.Await(Native, Native.Call("update_async"))).AsBool();
+
+    /// <summary>
+    /// Leave the lobby Returns true if the leave was successful
+    /// </summary>
     public async Task<bool> LeaveAsync() => (await Heos.Await(Native, Native.Call("leave_async"))).AsBool();
+
+    /// <summary>
+    /// Destroy the lobby. Only the owner can call this. Returns true if the destroy was successful
+    /// </summary>
     public async Task<bool> DestroyAsync() => (await Heos.Await(Native, Native.Call("destroy_async"))).AsBool();
+
+    /// <summary>
+    /// Returns true if the current user can invite another user p_product_user_id: The product user id of the user to invite
+    /// </summary>
     public bool CanInvite(string productUserId) => Native.Call("can_invite", productUserId).AsBool();
+
+    /// <summary>
+    /// Invite another player to this lobby. The lobby must allow invites (see <see cref="AllowInvites"/>).<br/> <paramref name="productUserId"/> is the product user id of the player to invite. Their game gets <see cref="HLobbies.LobbyInviteReceived"/> and joins with <see cref="HLobbies.JoinByInviteAsync"/>.<br/> Returns <c>true</c> if EOS sent the invite. An id that is not a product user id fails with <c>EOS.Result.InvalidParameters</c>; EOS doesn't tell whether a well-formed id belongs to a player.
+    /// </summary>
     public async Task<bool> InviteAsync(string productUserId) => (await Heos.Await(Native, Native.Call("invite_async", productUserId))).AsBool();
+
+    /// <summary>
+    /// Send data as a Variant to all users in the lobby's RTC data channel. Note: max packet size is <c>EOS.RTCData.MAX_PACKET_SIZE_BYTES</c> bytes This does not encode objects by default. Use rtc_send_data_raw to encode arbitary data.
+    /// </summary>
     public bool RtcSendData(Variant data) => Native.Call("rtc_send_data", data).AsBool();
+
+    /// <summary>
+    /// Send raw bytes as PackedByteArray to all users in the lobby's RTC data channel Note: max packet size is <c>EOS.RTCData.MAX_PACKET_SIZE_BYTES</c> bytes
+    /// </summary>
     public bool RtcSendDataRaw(byte[] data) => Native.Call("rtc_send_data_raw", data).AsBool();
 }

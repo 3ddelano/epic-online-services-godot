@@ -16,12 +16,18 @@ public static partial class Widgets
         Star = 16,
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-port">EOS_Widgets_Port</see>.
+    /// </summary>
     public sealed class Port : Data
     {
         public Port(GDictionary raw) : base(raw) { }
         public string PortName => GetString("port_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-setting">EOS_Widgets_Setting</see>.
+    /// </summary>
     public sealed class Setting : Data
     {
         public Setting(GDictionary raw) : base(raw) { }
@@ -29,6 +35,9 @@ public static partial class Widgets
         public Variant Value => GetVariant("value");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-settings">EOS_Widgets_Settings</see>.
+    /// </summary>
     public sealed class Settings : Data
     {
         public Settings(GDictionary raw) : base(raw) { }
@@ -37,6 +46,9 @@ public static partial class Widgets
         public long[] AllowedPlatformIds => GetLongs("allowed_platform_ids");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-widget">EOS_Widgets_Widget</see>.
+    /// </summary>
     public sealed class Widget : Data
     {
         public Widget(GDictionary raw) : base(raw) { }
@@ -63,6 +75,9 @@ public static partial class Widgets
         public GDictionary Buffer => GetDictionary("buffer");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-sound-before-play-options">EOS_Widgets_AddNotifySoundBeforePlayOptions</see>.
+    /// </summary>
     public sealed class AddNotifySoundBeforePlayOptions : Options
     {
         public AddNotifySoundBeforePlayOptions() : base("Widgets", "AddNotifySoundBeforePlayOptions") { }
@@ -76,6 +91,9 @@ public static partial class Widgets
         public Widgets.WidgetShape Shape => GetEnum<Widgets.WidgetShape>("shape");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-widget-changed-options">EOS_Widgets_AddNotifyWidgetChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyWidgetChangedOptions : Options
     {
         public AddNotifyWidgetChangedOptions() : base("Widgets", "AddNotifyWidgetChangedOptions") { }
@@ -88,19 +106,31 @@ public static partial class Widgets
         public string WidgetId => GetString("widget_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-widget-deleted-options">EOS_Widgets_AddNotifyWidgetDeletedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyWidgetDeletedOptions : Options
     {
         public AddNotifyWidgetDeletedOptions() : base("Widgets", "AddNotifyWidgetDeletedOptions") { }
         internal AddNotifyWidgetDeletedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options">EOS_Widgets_CopyWidgetByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllWidgetsOptions : Options
     {
         public CopyAllWidgetsOptions() : base("Widgets", "CopyAllWidgetsOptions") { }
         internal CopyAllWidgetsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-port-by-index-options">EOS_Widgets_CopyPortByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyPortByIndexOptions : Options
     {
         public CopyPortByIndexOptions() : base("Widgets", "CopyPortByIndexOptions") { }
@@ -114,10 +144,16 @@ public static partial class Widgets
         public Port? Port => GetStruct("port", d => new Port(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options">EOS_Widgets_CopyWidgetByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyWidgetByIndexOptions : Options
     {
         public CopyWidgetByIndexOptions() : base("Widgets", "CopyWidgetByIndexOptions") { }
         internal CopyWidgetByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public long WidgetIndex { get => GetLong("widget_index"); set => Set("widget_index", value); }
     }
@@ -128,6 +164,9 @@ public static partial class Widgets
         public Widget? WidgetInfo => GetStruct("widget_info", d => new Widget(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-details-handle-options">EOS_Widgets_CopyWidgetDetailsHandleOptions</see>.
+    /// </summary>
     public sealed class CopyWidgetDetailsHandleOptions : Options
     {
         public CopyWidgetDetailsHandleOptions() : base("Widgets", "CopyWidgetDetailsHandleOptions") { }
@@ -141,10 +180,16 @@ public static partial class Widgets
         public WidgetDetails? WidgetDetails => GetHandle("widget_details", o => new WidgetDetails(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-create-widget-options">EOS_Widgets_CreateWidgetOptions</see>.
+    /// </summary>
     public sealed class CreateWidgetOptions : Options
     {
         public CreateWidgetOptions() : base("Widgets", "CreateWidgetOptions") { }
         internal CreateWidgetOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Name { get => GetString("name"); set => Set("name", value); }
         public Widgets.WidgetShape Shape { get => GetEnum<Widgets.WidgetShape>("shape"); set => SetEnum("shape", value); }
@@ -161,23 +206,38 @@ public static partial class Widgets
         public long RevisionCount => GetLong("revision_count");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options">EOS_Widgets_GetTagByIndexOptions</see>.
+    /// </summary>
     public sealed class GetAllTagsOptions : Options
     {
         public GetAllTagsOptions() : base("Widgets", "GetAllTagsOptions") { }
         internal GetAllTagsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-ports-count-options">EOS_Widgets_GetPortsCountOptions</see>.
+    /// </summary>
     public sealed class GetPortsCountOptions : Options
     {
         public GetPortsCountOptions() : base("Widgets", "GetPortsCountOptions") { }
         internal GetPortsCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-room-name-options">EOS_Widgets_GetRoomNameOptions</see>.
+    /// </summary>
     public sealed class GetRoomNameOptions : Options
     {
         public GetRoomNameOptions() : base("Widgets", "GetRoomNameOptions") { }
         internal GetRoomNameOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string RoomId { get => GetString("room_id"); set => Set("room_id", value); }
     }
@@ -188,6 +248,9 @@ public static partial class Widgets
         public string RoomName => GetString("room_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-secret-options">EOS_Widgets_GetSecretOptions</see>.
+    /// </summary>
     public sealed class GetSecretOptions : Options
     {
         public GetSecretOptions() : base("Widgets", "GetSecretOptions") { }
@@ -200,6 +263,9 @@ public static partial class Widgets
         public string Secret => GetString("secret");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-setting-options">EOS_Widgets_GetSettingOptions</see>.
+    /// </summary>
     public sealed class GetSettingOptions : Options
     {
         public GetSettingOptions() : base("Widgets", "GetSettingOptions") { }
@@ -214,10 +280,16 @@ public static partial class Widgets
         public Variant Value => GetVariant("value");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options">EOS_Widgets_GetTagByIndexOptions</see>.
+    /// </summary>
     public sealed class GetTagByIndexOptions : Options
     {
         public GetTagByIndexOptions() : base("Widgets", "GetTagByIndexOptions") { }
         internal GetTagByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public int TagIndex { get => GetInt("tag_index"); set => Set("tag_index", value); }
     }
@@ -228,10 +300,16 @@ public static partial class Widgets
         public string Tag => GetString("tag");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tags-count-options">EOS_Widgets_GetTagsCountOptions</see>.
+    /// </summary>
     public sealed class GetTagsCountOptions : Options
     {
         public GetTagsCountOptions() : base("Widgets", "GetTagsCountOptions") { }
         internal GetTagsCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -241,13 +319,22 @@ public static partial class Widgets
         public long TagsCount => GetLong("tags_count");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-count-options">EOS_Widgets_GetWidgetCountOptions</see>.
+    /// </summary>
     public sealed class GetWidgetCountOptions : Options
     {
         public GetWidgetCountOptions() : base("Widgets", "GetWidgetCountOptions") { }
         internal GetWidgetCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-name-options">EOS_Widgets_GetWidgetNameOptions</see>.
+    /// </summary>
     public sealed class GetWidgetNameOptions : Options
     {
         public GetWidgetNameOptions() : base("Widgets", "GetWidgetNameOptions") { }
@@ -261,6 +348,9 @@ public static partial class Widgets
         public string WidgetName => GetString("widget_name");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-status-options">EOS_Widgets_GetWidgetStatusOptions</see>.
+    /// </summary>
     public sealed class GetWidgetStatusOptions : Options
     {
         public GetWidgetStatusOptions() : base("Widgets", "GetWidgetStatusOptions") { }
@@ -275,14 +365,23 @@ public static partial class Widgets
         public string Reason => GetString("reason");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-play-sound-options">EOS_Widgets_PlaySoundOptions</see>.
+    /// </summary>
     public sealed class PlaySoundOptions : Options
     {
         public PlaySoundOptions() : base("Widgets", "PlaySoundOptions") { }
         internal PlaySoundOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public SoundBuffer? Buffer { get => GetObject("buffer", o => new SoundBuffer(o)); set => SetObject("buffer", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-query-ports-options">EOS_Widgets_QueryPortsOptions</see>.
+    /// </summary>
     public sealed class QueryPortsOptions : Options
     {
         public QueryPortsOptions() : base("Widgets", "QueryPortsOptions") { }
@@ -295,10 +394,16 @@ public static partial class Widgets
         public Port[] Ports => GetStructs("ports", d => new Port(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-read-widget-options">EOS_Widgets_ReadWidgetOptions</see>.
+    /// </summary>
     public sealed class ReadWidgetOptions : Options
     {
         public ReadWidgetOptions() : base("Widgets", "ReadWidgetOptions") { }
         internal ReadWidgetOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
         public long ReadChunkLengthBytes { get => GetLong("read_chunk_length_bytes"); set => Set("read_chunk_length_bytes", value); }
@@ -311,13 +416,22 @@ public static partial class Widgets
         public string Filename => GetString("filename");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-write-widget-options">EOS_Widgets_WriteWidgetOptions</see>.
+    /// </summary>
     public sealed class WriteWidgetOptions : Options
     {
         public WriteWidgetOptions() : base("Widgets", "WriteWidgetOptions") { }
         internal WriteWidgetOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string Filename { get => GetString("filename"); set => Set("filename", value); }
         public long ChunkLengthBytes { get => GetLong("chunk_length_bytes"); set => Set("chunk_length_bytes", value); }
+        /// <summary>
+        /// The bytes to send. The call keeps the bytes it was given, so changing this field later does not affect the transfer.
+        /// </summary>
         public byte[] Data { get => GetBytes("data"); set => Set("data", value); }
     }
 
@@ -330,36 +444,130 @@ public static partial class Widgets
 
     public static partial class WidgetsInterface
     {
+        /// <summary>
+        /// Raised for each <c>widgets_interface_sound_before_play</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-sound-before-play">EOS_Widgets_AddNotifySoundBeforePlay</see>.
+        /// </summary>
         public static event Action<SoundBeforePlayInfo> SoundBeforePlay { add => Signals.Add("widgets_interface_sound_before_play", value, d => new SoundBeforePlayInfo(d)); remove => Signals.Remove("widgets_interface_sound_before_play", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-sound-before-play">EOS_Widgets_AddNotifySoundBeforePlay</see>.
+        /// <para>Raises <see cref="SoundBeforePlay"/> on each event until the returned id is passed to <see cref="RemoveNotifySoundBeforePlay"/>.</para>
+        /// </summary>
         public static long AddNotifySoundBeforePlay(AddNotifySoundBeforePlayOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "add_notify_sound_before_play", (options ?? new AddNotifySoundBeforePlayOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>widgets_interface_widget_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-changed">EOS_Widgets_AddNotifyWidgetChanged</see>.
+        /// </summary>
         public static event Action<WidgetChangedInfo> WidgetChanged { add => Signals.Add("widgets_interface_widget_changed", value, d => new WidgetChangedInfo(d)); remove => Signals.Remove("widgets_interface_widget_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-changed">EOS_Widgets_AddNotifyWidgetChanged</see>.
+        /// <para>Fires only for widgets that change shape.</para>
+        /// <para>Raises <see cref="WidgetChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyWidgetChanged"/>.</para>
+        /// </summary>
         public static long AddNotifyWidgetChanged(AddNotifyWidgetChangedOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "add_notify_widget_changed", (options ?? new AddNotifyWidgetChangedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>widgets_interface_widget_deleted</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-deleted">EOS_Widgets_AddNotifyWidgetDeleted</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyWidgetDeleted"/>.</para>
+        /// </summary>
         public static event Action<WidgetDeletedInfo> WidgetDeleted { add => Signals.Add("widgets_interface_widget_deleted", value, d => new WidgetDeletedInfo(d)); remove => Signals.Remove("widgets_interface_widget_deleted", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-deleted">EOS_Widgets_AddNotifyWidgetDeleted</see>.
+        /// <para>Raises <see cref="WidgetDeleted"/> on each event until the returned id is passed to <see cref="RemoveNotifyWidgetDeleted"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"widgets_interface_widget_deleted"</c>, to <see cref="RemoveNotifyWidgetDeleted"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyWidgetDeleted(AddNotifyWidgetDeletedOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "add_notify_widget_deleted", (options ?? new AddNotifyWidgetDeletedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Calls <see cref="GetWidgetCount"/>, then <see cref="CopyWidgetByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-by-index">EOS_Widgets_CopyWidgetByIndex</see>.
+        /// </summary>
         public static Widget[] CopyAllWidgets(CopyAllWidgetsOptions options) => Native.CallStatic("Widgets", "WidgetsInterface", "copy_all_widgets", options.Native).AsGodotArray().Select(v => new Widget(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-port-by-index">EOS_Widgets_CopyPortByIndex</see>.
+        /// </summary>
         public static CopyPortByIndexResult CopyPortByIndex(CopyPortByIndexOptions options) => new CopyPortByIndexResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_port_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-by-index">EOS_Widgets_CopyWidgetByIndex</see>.
+        /// </summary>
         public static CopyWidgetByIndexResult CopyWidgetByIndex(CopyWidgetByIndexOptions options) => new CopyWidgetByIndexResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_widget_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-copy-widget-details-handle">EOS_Widgets_CopyWidgetDetailsHandle</see>.
+        /// </summary>
         public static CopyWidgetDetailsHandleResult CopyWidgetDetailsHandle(CopyWidgetDetailsHandleOptions options) => new CopyWidgetDetailsHandleResult(Native.CallStatic("Widgets", "WidgetsInterface", "copy_widget_details_handle", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-create-widget">EOS_Widgets_CreateWidget</see>.
+        /// </summary>
         public static Request<CreateWidgetResult> CreateWidget(CreateWidgetOptions options) => new Request<CreateWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "create_widget", options.Native), d => new CreateWidgetResult(d));
+        /// <summary>
+        /// Calls <see cref="GetTagsCount"/>, then <see cref="GetTagByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tag-by-index">EOS_Widgets_GetTagByIndex</see>.
+        /// </summary>
         public static string[] GetAllTags(GetAllTagsOptions options) => Native.CallStatic("Widgets", "WidgetsInterface", "get_all_tags", options.Native).AsStringArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-ports-count">EOS_Widgets_GetPortsCount</see>.
+        /// </summary>
         public static long GetPortsCount(GetPortsCountOptions? options = null) => Native.CallStatic("Widgets", "WidgetsInterface", "get_ports_count", (options ?? new GetPortsCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-room-name">EOS_Widgets_GetRoomName</see>.
+        /// </summary>
         public static GetRoomNameResult GetRoomName(GetRoomNameOptions options) => new GetRoomNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_room_name", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-secret">EOS_Widgets_GetSecret</see>.
+        /// </summary>
         public static GetSecretResult GetSecret(GetSecretOptions? options = null) => new GetSecretResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_secret", (options ?? new GetSecretOptions()).Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-setting">EOS_Widgets_GetSetting</see>.
+        /// </summary>
         public static GetSettingResult GetSetting(GetSettingOptions options) => new GetSettingResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_setting", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tag-by-index">EOS_Widgets_GetTagByIndex</see>.
+        /// </summary>
         public static GetTagByIndexResult GetTagByIndex(GetTagByIndexOptions options) => new GetTagByIndexResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_tag_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-tags-count">EOS_Widgets_GetTagsCount</see>.
+        /// </summary>
         public static GetTagsCountResult GetTagsCount(GetTagsCountOptions options) => new GetTagsCountResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_tags_count", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-count">EOS_Widgets_GetWidgetCount</see>.
+        /// </summary>
         public static long GetWidgetCount(GetWidgetCountOptions options) => Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-name">EOS_Widgets_GetWidgetName</see>.
+        /// </summary>
         public static GetWidgetNameResult GetWidgetName(GetWidgetNameOptions options) => new GetWidgetNameResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_name", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-get-widget-status">EOS_Widgets_GetWidgetStatus</see>.
+        /// </summary>
         public static GetWidgetStatusResult GetWidgetStatus(GetWidgetStatusOptions options) => new GetWidgetStatusResult(Native.CallStatic("Widgets", "WidgetsInterface", "get_widget_status", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-play-sound">EOS_Widgets_PlaySound</see>.
+        /// </summary>
         public static Result PlaySound(PlaySoundOptions options) => (Result)Native.CallStatic("Widgets", "WidgetsInterface", "play_sound", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-query-ports">EOS_Widgets_QueryPorts</see>.
+        /// <para>The result lists the items in <c>ports</c>, copied while the callback runs: the SDK keeps the list only until then, so <see cref="GetPortsCount"/> and <see cref="CopyPortByIndex"/> return nothing once the request completes.</para>
+        /// </summary>
         public static Request<QueryPortsResult> QueryPorts(QueryPortsOptions? options = null) => new Request<QueryPortsResult>(Native.CallStatic("Widgets", "WidgetsInterface", "query_ports", (options ?? new QueryPortsOptions()).Native), d => new QueryPortsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-read-widget">EOS_Widgets_ReadWidget</see>.
+        /// </summary>
         public static FileTransferRequest<ReadWidgetResult> ReadWidget(ReadWidgetOptions options) => new FileTransferRequest<ReadWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "read_widget", options.Native), d => new ReadWidgetResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-sound-before-play">EOS_Widgets_RemoveNotifySoundBeforePlay</see>.
+        /// </summary>
         public static void RemoveNotifySoundBeforePlay(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_sound_before_play", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-widget-changed">EOS_Widgets_RemoveNotifyWidgetChanged</see>.
+        /// </summary>
         public static void RemoveNotifyWidgetChanged(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_widget_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-remove-notify-widget-deleted">EOS_Widgets_RemoveNotifyWidgetDeleted</see>.
+        /// </summary>
         public static void RemoveNotifyWidgetDeleted(long notificationId) => Native.CallStatic("Widgets", "WidgetsInterface", "remove_notify_widget_deleted", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-write-widget">EOS_Widgets_WriteWidget</see>.
+        /// </summary>
         public static FileTransferRequest<WriteWidgetResult> WriteWidget(WriteWidgetOptions options) => new FileTransferRequest<WriteWidgetResult>(Native.CallStatic("Widgets", "WidgetsInterface", "write_widget", options.Native), d => new WriteWidgetResult(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-add-parts-options">EOS_WidgetDetails_AddPartsOptions</see>. Pass it to <see cref="WidgetDetails.AddParts"/>.
+    /// </summary>
     public sealed class WidgetDetailsAddPartsOptions : Options
     {
         public WidgetDetailsAddPartsOptions() : base("Widgets", "WidgetDetailsAddPartsOptions") { }
@@ -367,18 +575,27 @@ public static partial class Widgets
         public GDictionary Parts { get => GetDictionary("parts"); set => Set("parts", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-owner-by-index-options">EOS_WidgetDetails_GetPartOwnerByIndexOptions</see>. Pass it to <see cref="WidgetDetails.GetAllPartOwners"/>.
+    /// </summary>
     public sealed class WidgetDetailsGetAllPartOwnersOptions : Options
     {
         public WidgetDetailsGetAllPartOwnersOptions() : base("Widgets", "WidgetDetailsGetAllPartOwnersOptions") { }
         internal WidgetDetailsGetAllPartOwnersOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-count-options">EOS_WidgetDetails_GetPartCountOptions</see>. Pass it to <see cref="WidgetDetails.GetPartCount"/>.
+    /// </summary>
     public sealed class WidgetDetailsGetPartCountOptions : Options
     {
         public WidgetDetailsGetPartCountOptions() : base("Widgets", "WidgetDetailsGetPartCountOptions") { }
         internal WidgetDetailsGetPartCountOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-owner-by-index-options">EOS_WidgetDetails_GetPartOwnerByIndexOptions</see>. Pass it to <see cref="WidgetDetails.GetPartOwnerByIndex"/>.
+    /// </summary>
     public sealed class WidgetDetailsGetPartOwnerByIndexOptions : Options
     {
         public WidgetDetailsGetPartOwnerByIndexOptions() : base("Widgets", "WidgetDetailsGetPartOwnerByIndexOptions") { }
@@ -386,6 +603,9 @@ public static partial class Widgets
         public long PartIndex { get => GetLong("part_index"); set => Set("part_index", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-attribute-options">EOS_WidgetDetails_SetAttributeOptions</see>. Pass it to <see cref="WidgetDetails.SetAttribute"/>.
+    /// </summary>
     public sealed class WidgetDetailsSetAttributeOptions : Options
     {
         public WidgetDetailsSetAttributeOptions() : base("Widgets", "WidgetDetailsSetAttributeOptions") { }
@@ -396,6 +616,9 @@ public static partial class Widgets
         public Widgets.WidgetShape Shape { get => GetEnum<Widgets.WidgetShape>("shape"); set => SetEnum("shape", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-label-options">EOS_WidgetDetails_SetLabelOptions</see>. Pass it to <see cref="WidgetDetails.SetLabel"/>.
+    /// </summary>
     public sealed class WidgetDetailsSetLabelOptions : Options
     {
         public WidgetDetailsSetLabelOptions() : base("Widgets", "WidgetDetailsSetLabelOptions") { }
@@ -404,14 +627,35 @@ public static partial class Widgets
         public bool Pinned { get => GetBool("pinned"); set => Set("pinned", value); }
     }
 
+    /// <summary>
+    /// Wraps <c>EOS_HWidgetDetails</c>, released with <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widget-details-release">EOS_WidgetDetails_Release</see>.
+    /// </summary>
     public sealed class WidgetDetails : Handle
     {
         public WidgetDetails(GodotObject native) : base(native) { }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widget-details-add-parts">EOS_WidgetDetails_AddParts</see>.
+        /// </summary>
         public Result AddParts(WidgetDetailsAddPartsOptions options) => (Result)Call("add_parts", options.Native).AsInt64();
+        /// <summary>
+        /// Calls <see cref="GetPartCount"/>, then <see cref="GetPartOwnerByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widget-details-get-part-owner-by-index">EOS_WidgetDetails_GetPartOwnerByIndex</see>.
+        /// </summary>
         public string[] GetAllPartOwners(WidgetDetailsGetAllPartOwnersOptions? options = null) => Call("get_all_part_owners", (options ?? new WidgetDetailsGetAllPartOwnersOptions()).Native).AsStringArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widget-details-get-part-count">EOS_WidgetDetails_GetPartCount</see>.
+        /// </summary>
         public long GetPartCount(WidgetDetailsGetPartCountOptions? options = null) => Call("get_part_count", (options ?? new WidgetDetailsGetPartCountOptions()).Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widget-details-get-part-owner-by-index">EOS_WidgetDetails_GetPartOwnerByIndex</see>.
+        /// </summary>
         public string GetPartOwnerByIndex(WidgetDetailsGetPartOwnerByIndexOptions options) => Call("get_part_owner_by_index", options.Native).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widget-details-set-attribute">EOS_WidgetDetails_SetAttribute</see>.
+        /// </summary>
         public Result SetAttribute(WidgetDetailsSetAttributeOptions options) => (Result)Call("set_attribute", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-widget-details-set-label">EOS_WidgetDetails_SetLabel</see>.
+        /// </summary>
         public Result SetLabel(WidgetDetailsSetLabelOptions options) => (Result)Call("set_label", options.Native).AsInt64();
     }
 }

@@ -9,23 +9,67 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// A user's presence, returned by <c>HPresence.get_presence_async</c>
+/// </summary>
 public sealed partial class HPresenceInfo : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hpresence_info.gd";
     public HPresenceInfo() : base(Heos.New(ScriptPath)) { }
     public HPresenceInfo(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Presence data key under which EOS stores the join info set with <c>HPresence.set_join_info_async</c>. It is read into <see cref="JoinInfo"/>, not <see cref="Data"/>
+    /// </summary>
     public const string JoinInfoKey = "EOS_JoinInfo";
 
+    /// <summary>
+    /// Epic account id of the user
+    /// </summary>
     public string EpicAccountId { get => Native.Get("epic_account_id").AsString(); set => Native.Set("epic_account_id", value); }
+
+    /// <summary>
+    /// Online status of the user
+    /// </summary>
     public EOSG.Presence.Status Status { get => (EOSG.Presence.Status)Native.Get("status").AsInt64(); set => Native.Set("status", (long)value); }
+
+    /// <summary>
+    /// Rich text the user's game set, like <c>"Racing in Margao"</c>
+    /// </summary>
     public string RichText { get => Native.Get("rich_text").AsString(); set => Native.Set("rich_text", value); }
+
+    /// <summary>
+    /// Custom key-value data the user's game set, with <c>String</c> keys and values. The join info is in <see cref="JoinInfo"/> instead
+    /// </summary>
     public GDictionary Data { get => Native.Get("data").AsGodotDictionary(); set => Native.Set("data", value); }
+
+    /// <summary>
+    /// Join info the user's game set with <c>HPresence.set_join_info_async</c>, empty when none is set
+    /// </summary>
     public string JoinInfo { get => Native.Get("join_info").AsString(); set => Native.Set("join_info", value); }
+
+    /// <summary>
+    /// Id of the product the user is playing, empty when unknown
+    /// </summary>
     public string ProductId { get => Native.Get("product_id").AsString(); set => Native.Set("product_id", value); }
+
+    /// <summary>
+    /// Name of the product the user is playing, empty when unknown
+    /// </summary>
     public string ProductName { get => Native.Get("product_name").AsString(); set => Native.Set("product_name", value); }
+
+    /// <summary>
+    /// Version of the product the user is playing, empty when unknown
+    /// </summary>
     public string ProductVersion { get => Native.Get("product_version").AsString(); set => Native.Set("product_version", value); }
+
+    /// <summary>
+    /// Platform the user is playing on, empty when unknown
+    /// </summary>
     public string Platform { get => Native.Get("platform").AsString(); set => Native.Set("platform", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HPresenceInfo"/> from a presence <c>Dictionary</c> returned by <c>EOS.Presence.PresenceInterface.copy_presence</c>
+    /// </summary>
     public static HPresenceInfo? FromPresence(GDictionary presence) => Heos.Object(Heos.Script(ScriptPath).Call("from_presence", presence), o => new HPresenceInfo(o));
 }

@@ -11,6 +11,9 @@ public static partial class Connect
 {
     public const long CONNECT_TIME_UNDEFINED = -1;
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-external-account-info">EOS_Connect_ExternalAccountInfo</see>.
+    /// </summary>
     public sealed class ExternalAccountInfo : Data
     {
         public ExternalAccountInfo(GDictionary raw) : base(raw) { }
@@ -21,6 +24,9 @@ public static partial class Connect
         public long LastLoginTime => GetLong("last_login_time");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-id-token">EOS_Connect_IdToken</see>.
+    /// </summary>
     public sealed class IdTokenData : Data
     {
         public IdTokenData(GDictionary raw) : base(raw) { }
@@ -58,6 +64,9 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-add-notify-auth-expiration-options">EOS_Connect_AddNotifyAuthExpirationOptions</see>.
+    /// </summary>
     public sealed class AddNotifyAuthExpirationOptions : Options
     {
         public AddNotifyAuthExpirationOptions() : base("Connect", "AddNotifyAuthExpirationOptions") { }
@@ -72,23 +81,38 @@ public static partial class Connect
         public LoginStatus CurrentStatus => GetEnum<LoginStatus>("current_status");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-add-notify-login-status-changed-options">EOS_Connect_AddNotifyLoginStatusChangedOptions</see>.
+    /// </summary>
     public sealed class AddNotifyLoginStatusChangedOptions : Options
     {
         public AddNotifyLoginStatusChangedOptions() : base("Connect", "AddNotifyLoginStatusChangedOptions") { }
         internal AddNotifyLoginStatusChangedOptions(GodotObject native) : base(native) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options">EOS_Connect_CopyProductUserExternalAccountByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyAllProductUserExternalAccountsOptions : Options
     {
         public CopyAllProductUserExternalAccountsOptions() : base("Connect", "CopyAllProductUserExternalAccountsOptions") { }
         internal CopyAllProductUserExternalAccountsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-id-token-options">EOS_Connect_CopyIdTokenOptions</see>.
+    /// </summary>
     public sealed class CopyIdTokenOptions : Options
     {
         public CopyIdTokenOptions() : base("Connect", "CopyIdTokenOptions") { }
         internal CopyIdTokenOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -98,10 +122,16 @@ public static partial class Connect
         public IdTokenData? IdToken => GetStruct("id_token", d => new IdTokenData(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-account-id-options">EOS_Connect_CopyProductUserExternalAccountByAccountIdOptions</see>.
+    /// </summary>
     public sealed class CopyProductUserExternalAccountByAccountIdOptions : Options
     {
         public CopyProductUserExternalAccountByAccountIdOptions() : base("Connect", "CopyProductUserExternalAccountByAccountIdOptions") { }
         internal CopyProductUserExternalAccountByAccountIdOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public string AccountId { get => GetString("account_id"); set => Set("account_id", value); }
     }
@@ -112,10 +142,16 @@ public static partial class Connect
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-account-type-options">EOS_Connect_CopyProductUserExternalAccountByAccountTypeOptions</see>.
+    /// </summary>
     public sealed class CopyProductUserExternalAccountByAccountTypeOptions : Options
     {
         public CopyProductUserExternalAccountByAccountTypeOptions() : base("Connect", "CopyProductUserExternalAccountByAccountTypeOptions") { }
         internal CopyProductUserExternalAccountByAccountTypeOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public ExternalAccountType AccountIdType { get => GetEnum<ExternalAccountType>("account_id_type"); set => SetEnum("account_id_type", value); }
     }
@@ -126,10 +162,16 @@ public static partial class Connect
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options">EOS_Connect_CopyProductUserExternalAccountByIndexOptions</see>.
+    /// </summary>
     public sealed class CopyProductUserExternalAccountByIndexOptions : Options
     {
         public CopyProductUserExternalAccountByIndexOptions() : base("Connect", "CopyProductUserExternalAccountByIndexOptions") { }
         internal CopyProductUserExternalAccountByIndexOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
         public long ExternalAccountInfoIndex { get => GetLong("external_account_info_index"); set => Set("external_account_info_index", value); }
     }
@@ -140,10 +182,16 @@ public static partial class Connect
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-info-options">EOS_Connect_CopyProductUserInfoOptions</see>.
+    /// </summary>
     public sealed class CopyProductUserInfoOptions : Options
     {
         public CopyProductUserInfoOptions() : base("Connect", "CopyProductUserInfoOptions") { }
         internal CopyProductUserInfoOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
@@ -153,6 +201,9 @@ public static partial class Connect
         public ExternalAccountInfo? ExternalAccountInfo => GetStruct("external_account_info", d => new ExternalAccountInfo(d));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-device-id-options">EOS_Connect_CreateDeviceIdOptions</see>.
+    /// </summary>
     public sealed class CreateDeviceIdOptions : Options
     {
         public CreateDeviceIdOptions() : base("Connect", "CreateDeviceIdOptions") { }
@@ -165,6 +216,9 @@ public static partial class Connect
         public CreateDeviceIdResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-user-options">EOS_Connect_CreateUserOptions</see>.
+    /// </summary>
     public sealed class CreateUserOptions : Options
     {
         public CreateUserOptions() : base("Connect", "CreateUserOptions") { }
@@ -178,6 +232,9 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-delete-device-id-options">EOS_Connect_DeleteDeviceIdOptions</see>.
+    /// </summary>
     public sealed class DeleteDeviceIdOptions : Options
     {
         public DeleteDeviceIdOptions() : base("Connect", "DeleteDeviceIdOptions") { }
@@ -189,28 +246,49 @@ public static partial class Connect
         public DeleteDeviceIdResult(GDictionary raw) : base(raw) { }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-external-account-mappings-options">EOS_Connect_GetExternalAccountMappingsOptions</see>.
+    /// </summary>
     public sealed class GetExternalAccountMappingsOptions : Options
     {
         public GetExternalAccountMappingsOptions() : base("Connect", "GetExternalAccountMappingsOptions") { }
         internal GetExternalAccountMappingsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public ExternalAccountType AccountIdType { get => GetEnum<ExternalAccountType>("account_id_type"); set => SetEnum("account_id_type", value); }
         public string TargetExternalUserId { get => GetString("target_external_user_id"); set => Set("target_external_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-product-user-external-account-count-options">EOS_Connect_GetProductUserExternalAccountCountOptions</see>.
+    /// </summary>
     public sealed class GetProductUserExternalAccountCountOptions : Options
     {
         public GetProductUserExternalAccountCountOptions() : base("Connect", "GetProductUserExternalAccountCountOptions") { }
         internal GetProductUserExternalAccountCountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetUserId { get => GetString("target_user_id"); set => Set("target_user_id", value); }
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-product-user-id-mapping-options">EOS_Connect_GetProductUserIdMappingOptions</see>.
+    /// </summary>
     public sealed class GetProductUserIdMappingOptions : Options
     {
         public GetProductUserIdMappingOptions() : base("Connect", "GetProductUserIdMappingOptions") { }
         internal GetProductUserIdMappingOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public ExternalAccountType AccountIdType { get => GetEnum<ExternalAccountType>("account_id_type"); set => SetEnum("account_id_type", value); }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string TargetProductUserId { get => GetString("target_product_user_id"); set => Set("target_product_user_id", value); }
     }
 
@@ -220,10 +298,16 @@ public static partial class Connect
         public string AccountId => GetString("account_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-link-account-options">EOS_Connect_LinkAccountOptions</see>.
+    /// </summary>
     public sealed class LinkAccountOptions : Options
     {
         public LinkAccountOptions() : base("Connect", "LinkAccountOptions") { }
         internal LinkAccountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public ContinuanceToken? ContinuanceToken { get => GetHandle("continuance_token", o => new ContinuanceToken(o)); set => SetHandle("continuance_token", value); }
     }
@@ -234,6 +318,9 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-login-options">EOS_Connect_LoginOptions</see>.
+    /// </summary>
     public sealed class LoginOptions : Options
     {
         public LoginOptions() : base("Connect", "LoginOptions") { }
@@ -249,10 +336,16 @@ public static partial class Connect
         public ContinuanceToken? ContinuanceToken => GetHandle("continuance_token", o => new ContinuanceToken(o));
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-logout-options">EOS_Connect_LogoutOptions</see>.
+    /// </summary>
     public sealed class LogoutOptions : Options
     {
         public LogoutOptions() : base("Connect", "LogoutOptions") { }
         internal LogoutOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -262,10 +355,16 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-external-account-mappings-options">EOS_Connect_QueryExternalAccountMappingsOptions</see>.
+    /// </summary>
     public sealed class QueryExternalAccountMappingsOptions : Options
     {
         public QueryExternalAccountMappingsOptions() : base("Connect", "QueryExternalAccountMappingsOptions") { }
         internal QueryExternalAccountMappingsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public ExternalAccountType AccountIdType { get => GetEnum<ExternalAccountType>("account_id_type"); set => SetEnum("account_id_type", value); }
         public string[] ExternalAccountIds { get => GetStrings("external_account_ids"); set => Set("external_account_ids", value); }
@@ -277,10 +376,16 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-product-user-id-mappings-options">EOS_Connect_QueryProductUserIdMappingsOptions</see>.
+    /// </summary>
     public sealed class QueryProductUserIdMappingsOptions : Options
     {
         public QueryProductUserIdMappingsOptions() : base("Connect", "QueryProductUserIdMappingsOptions") { }
         internal QueryProductUserIdMappingsOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
         public string[] ProductUserIds { get => GetStrings("product_user_ids"); set => Set("product_user_ids", value); }
     }
@@ -291,6 +396,9 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-transfer-device-id-account-options">EOS_Connect_TransferDeviceIdAccountOptions</see>.
+    /// </summary>
     public sealed class TransferDeviceIdAccountOptions : Options
     {
         public TransferDeviceIdAccountOptions() : base("Connect", "TransferDeviceIdAccountOptions") { }
@@ -306,10 +414,16 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-unlink-account-options">EOS_Connect_UnlinkAccountOptions</see>.
+    /// </summary>
     public sealed class UnlinkAccountOptions : Options
     {
         public UnlinkAccountOptions() : base("Connect", "UnlinkAccountOptions") { }
         internal UnlinkAccountOptions(GodotObject native) : base(native) { }
+        /// <summary>
+        /// Defaults to the logged in user.
+        /// </summary>
         public string LocalUserId { get => GetString("local_user_id"); set => Set("local_user_id", value); }
     }
 
@@ -319,6 +433,9 @@ public static partial class Connect
         public string LocalUserId => GetString("local_user_id");
     }
 
+    /// <summary>
+    /// See <see href="https://dev.epicgames.com/docs/api-ref/structs/eos-connect-verify-id-token-options">EOS_Connect_VerifyIdTokenOptions</see>.
+    /// </summary>
     public sealed class VerifyIdTokenOptions : Options
     {
         public VerifyIdTokenOptions() : base("Connect", "VerifyIdTokenOptions") { }
@@ -343,34 +460,127 @@ public static partial class Connect
 
     public static partial class ConnectInterface
     {
+        /// <summary>
+        /// Raised for each <c>connect_interface_auth_expiration</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration">EOS_Connect_AddNotifyAuthExpiration</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyAuthExpiration"/>.</para>
+        /// </summary>
         public static event Action<AuthExpirationInfo> AuthExpiration { add => Signals.Add("connect_interface_auth_expiration", value, d => new AuthExpirationInfo(d)); remove => Signals.Remove("connect_interface_auth_expiration", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration">EOS_Connect_AddNotifyAuthExpiration</see>.
+        /// <para>Raises <see cref="AuthExpiration"/> on each event until the returned id is passed to <see cref="RemoveNotifyAuthExpiration"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"connect_interface_auth_expiration"</c>, to <see cref="RemoveNotifyAuthExpiration"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyAuthExpiration(AddNotifyAuthExpirationOptions? options = null) => Native.CallStatic("Connect", "ConnectInterface", "add_notify_auth_expiration", (options ?? new AddNotifyAuthExpirationOptions()).Native).AsInt64();
+        /// <summary>
+        /// Raised for each <c>connect_interface_login_status_changed</c> notification. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed">EOS_Connect_AddNotifyLoginStatusChanged</see>.
+        /// <para>The platform subscribes it when it is created, so a handler gets events without calling <see cref="AddNotifyLoginStatusChanged"/>.</para>
+        /// </summary>
         public static event Action<LoginStatusChangedInfo> LoginStatusChanged { add => Signals.Add("connect_interface_login_status_changed", value, d => new LoginStatusChangedInfo(d)); remove => Signals.Remove("connect_interface_login_status_changed", value); }
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed">EOS_Connect_AddNotifyLoginStatusChanged</see>.
+        /// <para>Raises <see cref="LoginStatusChanged"/> on each event until the returned id is passed to <see cref="RemoveNotifyLoginStatusChanged"/>.</para>
+        /// <para>The platform already subscribes this notification when it is created, so subscribe to the event instead of calling this: a second subscription raises the event twice per event. To manage it yourself, first pass the default id, which <see cref="Platform.PlatformInterface.GetNotificationIds"/> holds under <c>"connect_interface_login_status_changed"</c>, to <see cref="RemoveNotifyLoginStatusChanged"/>. While no subscription exists, no handler of the event gets these events, the <c>H*</c> autoloads included.</para>
+        /// </summary>
         public static long AddNotifyLoginStatusChanged(AddNotifyLoginStatusChangedOptions? options = null) => Native.CallStatic("Connect", "ConnectInterface", "add_notify_login_status_changed", (options ?? new AddNotifyLoginStatusChangedOptions()).Native).AsInt64();
+        /// <summary>
+        /// Calls <see cref="GetProductUserExternalAccountCount"/>, then <see cref="CopyProductUserExternalAccountByIndex"/> for each index, and returns every item. An item the SDK fails to copy is left out with a warning. See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index">EOS_Connect_CopyProductUserExternalAccountByIndex</see>.
+        /// </summary>
         public static ExternalAccountInfo[] CopyAllProductUserExternalAccounts(CopyAllProductUserExternalAccountsOptions options) => Native.CallStatic("Connect", "ConnectInterface", "copy_all_product_user_external_accounts", options.Native).AsGodotArray().Select(v => new ExternalAccountInfo(v.AsGodotDictionary())).ToArray();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-id-token">EOS_Connect_CopyIdToken</see>.
+        /// </summary>
         public static CopyIdTokenResult CopyIdToken(CopyIdTokenOptions options) => new CopyIdTokenResult(Native.CallStatic("Connect", "ConnectInterface", "copy_id_token", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-account-id">EOS_Connect_CopyProductUserExternalAccountByAccountId</see>.
+        /// </summary>
         public static CopyProductUserExternalAccountByAccountIdResult CopyProductUserExternalAccountByAccountId(CopyProductUserExternalAccountByAccountIdOptions options) => new CopyProductUserExternalAccountByAccountIdResult(Native.CallStatic("Connect", "ConnectInterface", "copy_product_user_external_account_by_account_id", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-account-type">EOS_Connect_CopyProductUserExternalAccountByAccountType</see>.
+        /// </summary>
         public static CopyProductUserExternalAccountByAccountTypeResult CopyProductUserExternalAccountByAccountType(CopyProductUserExternalAccountByAccountTypeOptions options) => new CopyProductUserExternalAccountByAccountTypeResult(Native.CallStatic("Connect", "ConnectInterface", "copy_product_user_external_account_by_account_type", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-external-account-by-index">EOS_Connect_CopyProductUserExternalAccountByIndex</see>.
+        /// </summary>
         public static CopyProductUserExternalAccountByIndexResult CopyProductUserExternalAccountByIndex(CopyProductUserExternalAccountByIndexOptions options) => new CopyProductUserExternalAccountByIndexResult(Native.CallStatic("Connect", "ConnectInterface", "copy_product_user_external_account_by_index", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-copy-product-user-info">EOS_Connect_CopyProductUserInfo</see>.
+        /// </summary>
         public static CopyProductUserInfoResult CopyProductUserInfo(CopyProductUserInfoOptions options) => new CopyProductUserInfoResult(Native.CallStatic("Connect", "ConnectInterface", "copy_product_user_info", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-device-id">EOS_Connect_CreateDeviceId</see>.
+        /// </summary>
         public static Request<CreateDeviceIdResult> CreateDeviceId(CreateDeviceIdOptions options) => new Request<CreateDeviceIdResult>(Native.CallStatic("Connect", "ConnectInterface", "create_device_id", options.Native), d => new CreateDeviceIdResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-create-user">EOS_Connect_CreateUser</see>.
+        /// </summary>
         public static Request<CreateUserResult> CreateUser(CreateUserOptions options) => new Request<CreateUserResult>(Native.CallStatic("Connect", "ConnectInterface", "create_user", options.Native), d => new CreateUserResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-delete-device-id">EOS_Connect_DeleteDeviceId</see>.
+        /// </summary>
         public static Request<DeleteDeviceIdResult> DeleteDeviceId(DeleteDeviceIdOptions? options = null) => new Request<DeleteDeviceIdResult>(Native.CallStatic("Connect", "ConnectInterface", "delete_device_id", (options ?? new DeleteDeviceIdOptions()).Native), d => new DeleteDeviceIdResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-external-account-mapping">EOS_Connect_GetExternalAccountMapping</see>.
+        /// </summary>
         public static string GetExternalAccountMapping(GetExternalAccountMappingsOptions options) => Native.CallStatic("Connect", "ConnectInterface", "get_external_account_mapping", options.Native).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-logged-in-user-by-index">EOS_Connect_GetLoggedInUserByIndex</see>.
+        /// </summary>
         public static string GetLoggedInUserByIndex(int index) => Native.CallStatic("Connect", "ConnectInterface", "get_logged_in_user_by_index", index).AsString();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-logged-in-users-count">EOS_Connect_GetLoggedInUsersCount</see>.
+        /// </summary>
         public static long GetLoggedInUsersCount() => Native.CallStatic("Connect", "ConnectInterface", "get_logged_in_users_count").AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-login-status">EOS_Connect_GetLoginStatus</see>.
+        /// </summary>
         public static LoginStatus GetLoginStatus(string? localUserId = null) => (LoginStatus)Native.CallStatic("Connect", "ConnectInterface", "get_login_status", localUserId ?? Runtime.LocalProductUserId).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-product-user-external-account-count">EOS_Connect_GetProductUserExternalAccountCount</see>.
+        /// </summary>
         public static long GetProductUserExternalAccountCount(GetProductUserExternalAccountCountOptions options) => Native.CallStatic("Connect", "ConnectInterface", "get_product_user_external_account_count", options.Native).AsInt64();
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-get-product-user-id-mapping">EOS_Connect_GetProductUserIdMapping</see>.
+        /// </summary>
         public static GetProductUserIdMappingResult GetProductUserIdMapping(GetProductUserIdMappingOptions options) => new GetProductUserIdMappingResult(Native.CallStatic("Connect", "ConnectInterface", "get_product_user_id_mapping", options.Native).AsGodotDictionary());
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-link-account">EOS_Connect_LinkAccount</see>.
+        /// </summary>
         public static Request<LinkAccountResult> LinkAccount(LinkAccountOptions options) => new Request<LinkAccountResult>(Native.CallStatic("Connect", "ConnectInterface", "link_account", options.Native), d => new LinkAccountResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-login">EOS_Connect_Login</see>.
+        /// </summary>
         public static Request<LoginResult> Login(LoginOptions options) => new Request<LoginResult>(Native.CallStatic("Connect", "ConnectInterface", "login", options.Native), d => new LoginResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-logout">EOS_Connect_Logout</see>.
+        /// </summary>
         public static Request<LogoutResult> Logout(LogoutOptions options) => new Request<LogoutResult>(Native.CallStatic("Connect", "ConnectInterface", "logout", options.Native), d => new LogoutResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-external-account-mappings">EOS_Connect_QueryExternalAccountMappings</see>.
+        /// </summary>
         public static Request<QueryExternalAccountMappingsResult> QueryExternalAccountMappings(QueryExternalAccountMappingsOptions options) => new Request<QueryExternalAccountMappingsResult>(Native.CallStatic("Connect", "ConnectInterface", "query_external_account_mappings", options.Native), d => new QueryExternalAccountMappingsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-query-product-user-id-mappings">EOS_Connect_QueryProductUserIdMappings</see>.
+        /// </summary>
         public static Request<QueryProductUserIdMappingsResult> QueryProductUserIdMappings(QueryProductUserIdMappingsOptions options) => new Request<QueryProductUserIdMappingsResult>(Native.CallStatic("Connect", "ConnectInterface", "query_product_user_id_mappings", options.Native), d => new QueryProductUserIdMappingsResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-remove-notify-auth-expiration">EOS_Connect_RemoveNotifyAuthExpiration</see>.
+        /// </summary>
         public static void RemoveNotifyAuthExpiration(long notificationId) => Native.CallStatic("Connect", "ConnectInterface", "remove_notify_auth_expiration", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-remove-notify-login-status-changed">EOS_Connect_RemoveNotifyLoginStatusChanged</see>.
+        /// </summary>
         public static void RemoveNotifyLoginStatusChanged(long notificationId) => Native.CallStatic("Connect", "ConnectInterface", "remove_notify_login_status_changed", notificationId);
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-transfer-device-id-account">EOS_Connect_TransferDeviceIdAccount</see>.
+        /// </summary>
         public static Request<TransferDeviceIdAccountResult> TransferDeviceIdAccount(TransferDeviceIdAccountOptions options) => new Request<TransferDeviceIdAccountResult>(Native.CallStatic("Connect", "ConnectInterface", "transfer_device_id_account", options.Native), d => new TransferDeviceIdAccountResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-unlink-account">EOS_Connect_UnlinkAccount</see>.
+        /// </summary>
         public static Request<UnlinkAccountResult> UnlinkAccount(UnlinkAccountOptions options) => new Request<UnlinkAccountResult>(Native.CallStatic("Connect", "ConnectInterface", "unlink_account", options.Native), d => new UnlinkAccountResult(d));
+        /// <summary>
+        /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-connect-verify-id-token">EOS_Connect_VerifyIdToken</see>.
+        /// </summary>
         public static Request<VerifyIdTokenResult> VerifyIdToken(VerifyIdTokenOptions options) => new Request<VerifyIdTokenResult>(Native.CallStatic("Connect", "ConnectInterface", "verify_id_token", options.Native), d => new VerifyIdTokenResult(d));
     }
 }

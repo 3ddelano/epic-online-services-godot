@@ -9,17 +9,42 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// An external account linked to a product user, returned by <c>HAuth</c>
+/// </summary>
 public sealed partial class HExternalAccount : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hexternal_account.gd";
     public HExternalAccount() : base(Heos.New(ScriptPath)) { }
     public HExternalAccount(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Product user id the external account is linked to
+    /// </summary>
     public string ProductUserId { get => Native.Get("product_user_id").AsString(); set => Native.Set("product_user_id", value); }
+
+    /// <summary>
+    /// Display name of the external account, empty when it has none
+    /// </summary>
     public string DisplayName { get => Native.Get("display_name").AsString(); set => Native.Set("display_name", value); }
+
+    /// <summary>
+    /// Id of the external account
+    /// </summary>
     public string AccountId { get => Native.Get("account_id").AsString(); set => Native.Set("account_id", value); }
+
+    /// <summary>
+    /// Type of the external account
+    /// </summary>
     public EOSG.ExternalAccountType AccountIdType { get => (EOSG.ExternalAccountType)Native.Get("account_id_type").AsInt64(); set => Native.Set("account_id_type", (long)value); }
+
+    /// <summary>
+    /// Unix timestamp of the user's last login with this account, or <c>EOS.Connect.CONNECT_TIME_UNDEFINED</c>
+    /// </summary>
     public long LastLoginTime { get => Native.Get("last_login_time").AsInt64(); set => Native.Set("last_login_time", value); }
 
+    /// <summary>
+    /// Creates an <see cref="HExternalAccount"/> from an external account info <c>Dictionary</c> of the low-level API
+    /// </summary>
     public static HExternalAccount? FromExternalAccountInfo(GDictionary info) => Heos.Object(Heos.Script(ScriptPath).Call("from_external_account_info", info), o => new HExternalAccount(o));
 }

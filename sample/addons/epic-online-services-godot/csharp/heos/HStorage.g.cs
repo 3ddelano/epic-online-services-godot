@@ -9,27 +9,86 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// Autoload for cloud saves: saves, loads, lists, copies and deletes the local player's files in Player Data Storage, and downloads Title Storage files.<br/> It needs a platform created with an encryption key (<see cref="HCredentials.EncryptionKey"/>). Without one the SDK provides no storage, and every call fails with <c>EOS.Result.NotConfigured</c>.
+/// </summary>
 public static partial class HStorage
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hstorage.gd";
     public static Godot.Node Node => Heos.Autoload("HStorage");
 
+    /// <summary>
+    /// Largest file <see cref="SaveBytesAsync"/> can store: 200 MiB minus the 44 bytes EOS adds to each file. <see cref="SaveAsync"/> stores the <c>var_to_bytes()</c> form of the value, which is a little bigger than the value. A bigger file fails at once with <c>EOS.Result.PlayerDataStorageFileSizeTooLarge</c>.
+    /// </summary>
     public const long MaxFileSizeBytes = 209715156;
 
+    /// <summary>
+    /// Emitted while a file is uploaded or downloaded by <see cref="SaveAsync"/>, <see cref="SaveBytesAsync"/>, <see cref="LoadAsync"/>, <see cref="LoadBytesAsync"/> or <see cref="LoadTitleFileAsync"/>.<br/> <c>total_bytes</c> is the size of the file as stored, which includes EOS's file header, so it is a little larger than the data
+    /// </summary>
     public static event Action<string, long, long> TransferProgressed { add => Signals.Connect(Node, "transfer_progressed", value, live => Callable.From((Variant a0, Variant a1, Variant a2) => { if (live()) value(a0.AsString(), a1.AsInt64(), a2.AsInt64()); })); remove => Signals.Disconnect(Node, "transfer_progressed", value); }
 
+    /// <summary>
+    /// Read-only. Result of the last call that talked to EOS. <c>EOS.Result.Success</c> when it worked
+    /// </summary>
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
+
+    /// <summary>
+    /// Largest number of bytes sent or received per chunk. Files bigger than this are transferred in several chunks
+    /// </summary>
     public static long ChunkLengthBytes { get => Node.Get("chunk_length_bytes").AsInt64(); set => Node.Set("chunk_length_bytes", value); }
 
+    /// <summary>
+    /// Saves <paramref name="data"/> to the local player's cloud file <paramref name="fileName"/>, replacing it if it exists. Returns <c>true</c> when it worked.<br/> <paramref name="data"/> is stored with <c>@GlobalScope.var_to_bytes()</c>, so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an <c>Object</c> fails with <c>EOS.Result.InvalidParameters</c>. <see cref="LoadAsync"/> reads it back without allowing objects, so a file can never run code.
+    /// </summary>
     public static async Task<bool> SaveAsync(string fileName, Variant data) => (await Heos.Await(Node, Node.Call("save_async", fileName, data))).AsBool();
+
+    /// <summary>
+    /// Saves <paramref name="bytes"/> to the local player's cloud file <paramref name="fileName"/> as they are, replacing it if it exists. Returns <c>true</c> when it worked
+    /// </summary>
     public static async Task<bool> SaveBytesAsync(string fileName, byte[] bytes) => (await Heos.Await(Node, Node.Call("save_bytes_async", fileName, bytes))).AsBool();
+
+    /// <summary>
+    /// Loads a value saved with <see cref="SaveAsync"/> from the local player's cloud file <paramref name="fileName"/>.<br/> Returns <c>null</c> on failure: <see cref="LastResult"/> is <c>EOS.Result.NotFound</c> when the file does not exist and <c>EOS.Result.PlayerDataStorageDataInvalid</c> when it does not hold a value saved with <see cref="SaveAsync"/>. A saved <c>null</c> also returns <c>null</c>, with <see cref="LastResult"/> <c>EOS.Result.Success</c>.<br/> A missing file is expected (the first time a game runs), so it does not emit <see cref="HPlatform.OperationFailed"/> and is not logged as an error.<br/> Objects are never decoded.
+    /// </summary>
     public static async Task<Variant> LoadAsync(string fileName) => await Heos.Await(Node, Node.Call("load_async", fileName));
+
+    /// <summary>
+    /// Loads the local player's cloud file <paramref name="fileName"/> as raw bytes. Returns an empty <c>PackedByteArray</c> on failure: <see cref="LastResult"/> is <c>EOS.Result.NotFound</c> when the file does not exist.<br/> A missing file is expected, so it does not emit <see cref="HPlatform.OperationFailed"/> and is not logged as an error
+    /// </summary>
     public static async Task<byte[]> LoadBytesAsync(string fileName) => (await Heos.Await(Node, Node.Call("load_bytes_async", fileName))).AsByteArray();
+
+    /// <summary>
+    /// Returns the local player's cloud file <paramref name="fileName"/>, or <c>null</c> on failure. <see cref="LastResult"/> is <c>EOS.Result.NotFound</c> when the file does not exist.<br/> A missing file is expected, so it does not emit <see cref="HPlatform.OperationFailed"/> and is not logged as an error
+    /// </summary>
     public static async Task<HStorageFile?> GetFileAsync(string fileName) => Heos.Object(await Heos.Await(Node, Node.Call("get_file_async", fileName)), o => new HStorageFile(o));
+
+    /// <summary>
+    /// Returns whether the local player has a cloud file named <paramref name="fileName"/>. <see cref="LastResult"/> is <c>EOS.Result.Success</c> when the check worked, whether or not the file exists
+    /// </summary>
     public static async Task<bool> ExistsAsync(string fileName) => (await Heos.Await(Node, Node.Call("exists_async", fileName))).AsBool();
+
+    /// <summary>
+    /// Returns the local player's cloud files. The array is empty on failure; <see cref="LastResult"/> tells a failure from no files. A file whose details can't be read is skipped and logged.<br/> Only stored files are listed. EOS keeps an empty entry for each missing file that <see cref="ExistsAsync"/>, <see cref="GetFileAsync"/>, <see cref="LoadAsync"/> or <see cref="LoadBytesAsync"/> asked for, and those are left out
+    /// </summary>
     public static async Task<IReadOnlyList<HStorageFile>> ListAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("list_async")), o => new HStorageFile(o));
+
+    /// <summary>
+    /// Copies the local player's cloud file <paramref name="sourceFileName"/> to <paramref name="destinationFileName"/>, replacing it if it exists. Returns <c>true</c> when it worked
+    /// </summary>
     public static async Task<bool> CopyAsync(string sourceFileName, string destinationFileName) => (await Heos.Await(Node, Node.Call("copy_async", sourceFileName, destinationFileName))).AsBool();
+
+    /// <summary>
+    /// Deletes the local player's cloud file <paramref name="fileName"/>. Returns <c>true</c> when it worked, including when the file did not exist
+    /// </summary>
     public static async Task<bool> DeleteAsync(string fileName) => (await Heos.Await(Node, Node.Call("delete_async", fileName))).AsBool();
+
+    /// <summary>
+    /// Returns the Title Storage files that have any of <paramref name="tags"/>. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; <see cref="LastResult"/> tells a failure from no files. A file whose details can't be read is skipped and logged
+    /// </summary>
     public static async Task<IReadOnlyList<HStorageFile>> ListTitleFilesAsync(IEnumerable<string> tags) => Heos.Objects(await Heos.Await(Node, Node.Call("list_title_files_async", Heos.Strings(tags))), o => new HStorageFile(o));
+
+    /// <summary>
+    /// Downloads the Title Storage file <paramref name="fileName"/> as raw bytes. Returns an empty <c>PackedByteArray</c> on failure: <see cref="LastResult"/> is <c>EOS.Result.NotFound</c> when the file does not exist.<br/> Use <c>PackedByteArray.get_string_from_utf8()</c> for a text file
+    /// </summary>
     public static async Task<byte[]> LoadTitleFileAsync(string fileName) => (await Heos.Await(Node, Node.Call("load_title_file_async", fileName))).AsByteArray();
 }

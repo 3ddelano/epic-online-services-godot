@@ -9,28 +9,97 @@ using GDictionary = Godot.Collections.Dictionary;
 
 namespace EOSG;
 
+/// <summary>
+/// An offer in the Epic Games Store that the local user can buy, returned by <see cref="HEcom.GetOffersAsync"/>
+/// </summary>
 public sealed partial class HOffer : HObject
 {
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hoffer.gd";
     public HOffer() : base(Heos.New(ScriptPath)) { }
     public HOffer(GodotObject native) : base(native) { }
 
+    /// <summary>
+    /// Id of the offer, passed to <see cref="HEcom.CheckoutAsync"/>
+    /// </summary>
     public string OfferId { get => Native.Get("offer_id").AsString(); set => Native.Set("offer_id", value); }
+
+    /// <summary>
+    /// Title of the offer, in the user's language
+    /// </summary>
     public string Title { get => Native.Get("title").AsString(); set => Native.Set("title", value); }
+
+    /// <summary>
+    /// Short description of the offer
+    /// </summary>
     public string Description { get => Native.Get("description").AsString(); set => Native.Set("description", value); }
+
+    /// <summary>
+    /// Long description of the offer
+    /// </summary>
     public string LongDescription { get => Native.Get("long_description").AsString(); set => Native.Set("long_description", value); }
+
+    /// <summary>
+    /// Currency of <see cref="Price"/> and <see cref="OriginalPrice"/>, like <c>"USD"</c>
+    /// </summary>
     public string CurrencyCode { get => Native.Get("currency_code").AsString(); set => Native.Set("currency_code", value); }
+
+    /// <summary>
+    /// Whether EOS could read the price. When it is not <c>EOS.Result.Success</c>, <see cref="Price"/>, <see cref="OriginalPrice"/> and <see cref="DiscountPercentage"/> are <c>0</c>
+    /// </summary>
     public EOSG.Result PriceResult { get => (EOSG.Result)Native.Get("price_result").AsInt64(); set => Native.Set("price_result", (long)value); }
+
+    /// <summary>
+    /// Price to pay, with discounts, in the smallest unit of the currency: <c>499</c> with a <see cref="DecimalPoint"/> of <c>2</c> is <c>4.99</c>. Use <see cref="GetPrice"/> for the amount
+    /// </summary>
     public long Price { get => Native.Get("price").AsInt64(); set => Native.Set("price", value); }
+
+    /// <summary>
+    /// Price before discounts, in the smallest unit of the currency like <see cref="Price"/>
+    /// </summary>
     public long OriginalPrice { get => Native.Get("original_price").AsInt64(); set => Native.Set("original_price", value); }
+
+    /// <summary>
+    /// Number of digits of <see cref="Price"/> and <see cref="OriginalPrice"/> after the decimal point
+    /// </summary>
     public long DecimalPoint { get => Native.Get("decimal_point").AsInt64(); set => Native.Set("decimal_point", value); }
+
+    /// <summary>
+    /// How much is taken off <see cref="OriginalPrice"/>, in percent: <c>0</c> when the offer is not discounted, <c>25</c> for 25% off
+    /// </summary>
     public long DiscountPercentage { get => Native.Get("discount_percentage").AsInt64(); set => Native.Set("discount_percentage", value); }
+
+    /// <summary>
+    /// How many times the user can buy the offer, or <c>-1</c> for no limit
+    /// </summary>
     public long PurchaseLimit { get => Native.Get("purchase_limit").AsInt64(); set => Native.Set("purchase_limit", value); }
+
+    /// <summary>
+    /// Whether the user can buy the offer now
+    /// </summary>
     public bool AvailableForPurchase { get => Native.Get("available_for_purchase").AsBool(); set => Native.Set("available_for_purchase", value); }
+
+    /// <summary>
+    /// Unix timestamp when the offer expires, or <c>-1</c> when it never expires
+    /// </summary>
     public long ExpirationTimestamp { get => Native.Get("expiration_timestamp").AsInt64(); set => Native.Set("expiration_timestamp", value); }
 
+    /// <summary>
+    /// Returns <see cref="Price"/> as an amount of the currency, like <c>4.99</c>
+    /// </summary>
     public double GetPrice() => Native.Call("get_price").AsDouble();
+
+    /// <summary>
+    /// Returns <see cref="OriginalPrice"/> as an amount of the currency
+    /// </summary>
     public double GetOriginalPrice() => Native.Call("get_original_price").AsDouble();
+
+    /// <summary>
+    /// Returns the price to show, like <c>"4.99 USD"</c>
+    /// </summary>
     public string GetPriceText() => Native.Call("get_price_text").AsString();
+
+    /// <summary>
+    /// Creates an <see cref="HOffer"/> from an offer <c>Dictionary</c> returned by <c>EOS.Ecom.EcomInterface.copy_all_offers</c>
+    /// </summary>
     public static HOffer? FromOffer(GDictionary offer) => Heos.Object(Heos.Script(ScriptPath).Call("from_offer", offer), o => new HOffer(o));
 }
