@@ -125,7 +125,7 @@ Whether the logged in user has an Epic account, logged in to Epic Account Servic
 func login_auto_async(p_display_name: String = "") -> bool
 ```
 
-Log in the way that fits the platform, without picking a login function. Returns `true` when the user is logged in, also when they already were.<br /> It tries the Epic login stored by an earlier Epic Account Portal login first (see [`login_persistent_auth_async()`](#login_persistent_auth_async)). Without one it follows [`auto_login_mode`](#auto_login_mode): the Epic Account Portal on desktop, or an anonymous device id login on mobile or for games without Epic accounts.<br /> `p_display_name` is the name for an anonymous login, `"Player"` when empty. A failed attempt at the stored login is expected and is not reported through [`login_error`](#login_error) or [`HPlatform.operation_failed`](./hplatform.md#operation_failed); a stored login the SDK rejects is deleted.
+Log in the way that fits the platform, without picking a login function. Returns `true` when the user is logged in, also when they already were: then it changes nothing and emits no signal.<br /> It tries the Epic login stored by an earlier Epic Account Portal login first (see [`login_persistent_auth_async()`](#login_persistent_auth_async)). Without one it follows [`auto_login_mode`](#auto_login_mode): the Epic Account Portal on desktop, or an anonymous device id login on mobile or for games without Epic accounts.<br /> `p_display_name` is the name for an anonymous login, `"Player"` when empty. A failed attempt at the stored login is expected and is not reported through [`login_error`](#login_error) or [`HPlatform.operation_failed`](./hplatform.md#operation_failed); a stored login the SDK rejects is deleted.
 
 ### login_devtool_async {#login_devtool_async}
 
@@ -133,7 +133,7 @@ Log in the way that fits the platform, without picking a login function. Returns
 func login_devtool_async(server_url: String, credential_name: String) -> bool
 ```
 
-Login using the Epic Dev Auth tool
+Login using the Epic Dev Auth tool<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
 
 ### login_account_portal_async {#login_account_portal_async}
 
@@ -141,7 +141,7 @@ Login using the Epic Dev Auth tool
 func login_account_portal_async() -> bool
 ```
 
-Login using Epic Account Portal
+Login using Epic Account Portal<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
 
 ### login_launcher_async {#login_launcher_async}
 
@@ -149,7 +149,7 @@ Login using Epic Account Portal
 func login_launcher_async() -> bool
 ```
 
-Login using credentials provided by the Epic Games Launcher<br /> To test this locally provide the cli argument -AUTH\_PASSWORD=&lt;exchange\_code&gt; when running your game like `godot4 . -AUTH_PASSWORD=1234`<br /> You can generate an exchange code by using the DevAuthTool and accessing the following link on a browser: `http://localhost:<PORT>/<credential_name>/exchange_code`
+Login using credentials provided by the Epic Games Launcher<br /> To test this locally provide the cli argument -AUTH\_PASSWORD=&lt;exchange\_code&gt; when running your game like `godot4 . -AUTH_PASSWORD=1234`<br /> You can generate an exchange code by using the DevAuthTool and accessing the following link on a browser: `http://localhost:<PORT>/<credential_name>/exchange_code`<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
 
 ### login_async {#login_async}
 
@@ -157,7 +157,7 @@ Login using credentials provided by the Epic Games Launcher<br /> To test this l
 func login_async(opts: EOS.Auth.LoginOptions) -> bool
 ```
 
-Login using EOS Auth by either using an Identity provider or Epic games Account. Allows you to use Epic Account Services: Friends, Presence, Social Overlay, ECom, etc. This is the recommended way of logging in as you get many additional features compared to [`login_game_services_async()`](#login_game_services_async)
+Login using EOS Auth by either using an Identity provider or Epic games Account. Allows you to use Epic Account Services: Friends, Presence, Social Overlay, ECom, etc. This is the recommended way of logging in as you get many additional features compared to [`login_game_services_async()`](#login_game_services_async)<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
 
 ### logout_async {#logout_async}
 
@@ -173,7 +173,7 @@ Logout from EOS Auth and or EOS Connect. It first leaves every session [`HSessio
 func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool
 ```
 
-Login with EOS Connect by using external credentials
+Login with EOS Connect by using external credentials.<br /> While a user is logged in, it only takes credentials of the same type as the current Epic Game Services login, to refresh that login with a fresh token after [`connect_auth_expiring`](#connect_auth_expiring): the player keeps the same product user id and it emits [`login_refreshed`](#login_refreshed) instead of [`logged_in`](#logged_in). Other credentials fail with `EOS.Result.InvalidState`; call [`logout_async()`](#logout_async) first to switch users
 
 ### login_persistent_auth_async {#login_persistent_auth_async}
 
@@ -181,7 +181,7 @@ Login with EOS Connect by using external credentials
 func login_persistent_auth_async() -> bool
 ```
 
-Login automatically if an Epic refresh token is stored by a previous login with Epic Account Portal
+Login automatically if an Epic refresh token is stored by a previous login with Epic Account Portal<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
 
 ### delete_persistent_auth_async {#delete_persistent_auth_async}
 
@@ -197,7 +197,7 @@ Delete the internally stored Epic refresh token
 func login_anonymous_async(p_user_display_name: String) -> bool
 ```
 
-Login to Epic Game Services without any credentials. You must provide a user display name.<br /> The same Product User ID is used on every login from this device, until the device id is deleted with [`delete_device_id_async()`](#delete_device_id_async).
+Login to Epic Game Services without any credentials. You must provide a user display name.<br /> The same Product User ID is used on every login from this device, until the device id is deleted with [`delete_device_id_async()`](#delete_device_id_async).<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
 
 ### delete_device_id_async {#delete_device_id_async}
 
@@ -247,7 +247,7 @@ Returns the external account the product user `p_product_user_id` most recently 
 signal logged_in
 ```
 
-Emitted when the user is logged in: after the Epic Game Services login (so [`product_user_id`](#product_user_id) is set), which every login method ends with, also after an Epic account login. With [`auto_connect_account`](#auto_connect_account) off, an Epic account login emits it right after [`logged_in_auth`](#logged_in_auth) instead, without a product user id. [`display_name`](#display_name) and [`external_account_info`](#external_account_info) are already filled.<br /> Not emitted when HAuth refreshes the login, see [`login_refreshed`](#login_refreshed). A new [`login_game_services_async()`](#login_game_services_async) call after [`connect_auth_expiring`](#connect_auth_expiring) emits it again
+Emitted when the user is logged in: after the Epic Game Services login (so [`product_user_id`](#product_user_id) is set), which every login method ends with, also after an Epic account login. With [`auto_connect_account`](#auto_connect_account) off, an Epic account login emits it right after [`logged_in_auth`](#logged_in_auth) instead, without a product user id. [`display_name`](#display_name) and [`external_account_info`](#external_account_info) are already filled.<br /> Not emitted when the login is refreshed, by HAuth or by a [`login_game_services_async()`](#login_game_services_async) call after [`connect_auth_expiring`](#connect_auth_expiring), see [`login_refreshed`](#login_refreshed). A login call made while a user is logged in fails and doesn't emit it either
 
 ### logged_out {#logged_out}
 
@@ -263,7 +263,7 @@ Emitted when the user logs out of Epic Game Services: after [`logout_async()`](#
 signal login_error(result_code: EOS.Result)
 ```
 
-Emitted once with `result_code` when a login call fails, whatever the step: a check HAuth makes before calling the SDK (like an empty display name, a missing `-AUTH_PASSWORD` or a platform that isn't set up), a failed device id creation in [`login_anonymous_async()`](#login_anonymous_async), or the SDK rejecting the login. It comes after [`login_auth_error`](#login_auth_error) or [`login_connect_error`](#login_connect_error) when the SDK rejected a step, with the same `result_code` as [`last_result`](#last_result) and [`HPlatform.operation_failed`](./hplatform.md#operation_failed).<br /> Also emitted when HAuth fails to refresh the login before it expires. Not emitted for the attempt at the stored login in [`login_auto_async()`](#login_auto_async), which is expected to fail when there is none
+Emitted once with `result_code` when a login call fails, whatever the step: a check HAuth makes before calling the SDK (like an empty display name, a missing `-AUTH_PASSWORD`, a platform that isn't set up or a user that is already logged in), a failed device id creation in [`login_anonymous_async()`](#login_anonymous_async), or the SDK rejecting the login. It comes after [`login_auth_error`](#login_auth_error) or [`login_connect_error`](#login_connect_error) when the SDK rejected a step, with the same `result_code` as [`last_result`](#last_result) and [`HPlatform.operation_failed`](./hplatform.md#operation_failed).<br /> Also emitted when HAuth fails to refresh the login before it expires. Not emitted for the attempt at the stored login in [`login_auto_async()`](#login_auto_async), which is expected to fail when there is none
 
 ### logged_in_auth {#logged_in_auth}
 
@@ -319,7 +319,7 @@ Emitted with `result_code` when the SDK rejected the Epic Game Services login, o
 signal login_refreshed
 ```
 
-Emitted when HAuth refreshed the Epic Game Services login before it expired, which happens about once an hour after a device id or Epic account login. The user stays logged in with the same ids; [`logged_in`](#logged_in) is not emitted again
+Emitted when the Epic Game Services login was refreshed before it expired: by HAuth itself, about once an hour after a device id or Epic account login, or by a [`login_game_services_async()`](#login_game_services_async) call with fresh external credentials after [`connect_auth_expiring`](#connect_auth_expiring). The user stays logged in with the same ids; [`logged_in`](#logged_in) is not emitted again
 
 ### connect_auth_expiring {#connect_auth_expiring}
 
@@ -327,7 +327,7 @@ Emitted when HAuth refreshed the Epic Game Services login before it expired, whi
 signal connect_auth_expiring
 ```
 
-Emitted when the Epic Game Services login is about to expire and HAuth cannot refresh it itself. This happens when the user logged in with [`login_game_services_async()`](#login_game_services_async) using external credentials (Steam, OpenID, Apple, ...). Get fresh credentials from the identity provider and call [`login_game_services_async()`](#login_game_services_async) again to keep the session.
+Emitted when the Epic Game Services login is about to expire and HAuth cannot refresh it itself. This happens when the user logged in with [`login_game_services_async()`](#login_game_services_async) using external credentials (Steam, OpenID, Apple, ...). Get fresh credentials from the identity provider and call [`login_game_services_async()`](#login_game_services_async) again to keep the session; it emits [`login_refreshed`](#login_refreshed).
 
 ### pin_grant_requested {#pin_grant_requested}
 

@@ -158,7 +158,7 @@ func _notification(what: int) -> void:
 ## - [code]port[/code]: [int], ENet only (default [member enet_port])[br]
 ## - [code]bucket_id[/code]: [String], EOS only, the lobby bucket id (default [constant DEFAULT_BUCKET]). [code]bucket[/code] is a deprecated name for it[br]
 ## - [code]attributes[/code]: [Dictionary] of lobby attributes, EOS only[br]
-## The keys are the same as for [method HLobbies.create_lobby_async] and [method HSessions.create_session_async]. Another key fails with [code]EOS.Result.InvalidParameters[/code].[br]
+## These keys mean the same as in [method HLobbies.create_lobby_async]. No other key is taken: it fails with [code]EOS.Result.InvalidParameters[/code]. The other lobby options are fixed, since the game's lobby must be public and searchable ([code]PublicAdvertised[/code]), without presence and without host migration. A game that needs other lobby options (invites, presence, voice) uses [HLobbies] and [EOSGMultiplayerPeer] directly.[br]
 ## Returns [code]true[/code] and emits [signal hosted] when the game is hosted.
 func host_async(settings: Dictionary = {}) -> bool:
 	var operation: String = "HMultiplayer.host_async"
@@ -188,7 +188,7 @@ func join_async(target: Variant = null) -> bool:
 ## Join any game with free slots, or host one when there is none.[br]
 ## On ENet it hosts when the port is free and otherwise joins [code]127.0.0.1[/code], so two local instances find each other.[br]
 ## On EOS it searches the bucket for lobbies with free slots whose attributes equal [code]settings.attributes[/code], joins the first that works, and hosts when none does. It tries at most [member quick_join_max_attempts] lobbies within [member quick_join_timeout] seconds. After hosting it searches again for up to [member quick_join_recheck_time] seconds, so two players that call it at the same moment end up in one game: the one whose product user id sorts higher joins the other's lobby.[br]
-## [param settings] takes the same keys as [method host_async]. Returns [code]true[/code] and emits [signal hosted] or [signal joined] when hosting or connected, otherwise emits [signal join_failed].
+## [param settings] takes the same keys as [method host_async], and no other. Lobbies it tried to join before hosting are not reported as failures. Returns [code]true[/code] and emits [signal hosted] or [signal joined] when hosting or connected, otherwise emits [signal join_failed].
 func quick_join_async(settings: Dictionary = {}) -> bool:
 	var operation: String = "HMultiplayer.quick_join_async"
 	if not _check_settings(settings, operation) or not _can_start(operation):
@@ -287,7 +287,7 @@ func _transport_from_settings() -> Transport:
 func _check_settings(settings: Dictionary, operation: String) -> bool:
 	for key: Variant in settings:
 		if not str(key) in _SETTING_KEYS:
-			_log.error("Unknown setting %s, expected one of %s" % [str(key), ", ".join(_SETTING_KEYS)])
+			_log.error("Unknown setting %s, expected one of %s. Use HLobbies and EOSGMultiplayerPeer for other lobby options" % [str(key), ", ".join(_SETTING_KEYS)])
 			return _fail(operation, EOS.Result.InvalidParameters)
 	if not settings.get("attributes", {}) is Dictionary:
 		_log.error("The attributes setting must be a Dictionary")
@@ -440,7 +440,7 @@ func _host_enet(settings: Dictionary, operation: String, report: bool = true) ->
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	var err: Error = peer.create_server(port, maxi(1, int(settings.get("max_players", DEFAULT_MAX_PLAYERS)) - 1))
 	if err != OK:
-		_log.error("Failed to host on ENet port %d: %s" % [port, error_string(err)])
+		_log_failure("Failed to host on ENet port %d: %s" % [port, error_string(err)], report)
 		return _fail(operation, EOS.Result.NoConnection, report)
 	_start_peer(peer, true)
 	_log.debug("Hosting on ENet port %d" % port)
@@ -525,7 +525,7 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 			break
 		var seconds_left: float = _seconds_left(deadline)
 		if seconds_left <= 0.0:
-			_log.error("The host of lobby %s is not connected to it" % lobby_id)
+			_log_failure("The host of lobby %s is not connected to it" % lobby_id, report)
 			return _fail(operation, EOS.Result.NoConnection, report)
 		_log.debug("Waiting for the host of lobby %s to reconnect to it" % lobby_id)
 		await get_tree().create_timer(minf(_HOST_WAIT_INTERVAL, seconds_left)).timeout
@@ -536,7 +536,7 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 	var peer: EOSGMultiplayerPeer = EOSGMultiplayerPeer.new()
 	var err: int = peer.create_client(eos_socket_name, joined_lobby.owner_product_user_id)
 	if err != OK:
-		_log.error("Failed to start the EOS P2P client: %s" % error_string(err))
+		_log_failure("Failed to start the EOS P2P client: %s" % error_string(err), report)
 		await joined_lobby._leave_async()
 		return _fail(operation, EOS.Result.InvalidParameters, report)
 	_use_lobby(joined_lobby)
@@ -705,11 +705,18 @@ func _local_display_name() -> String:
 
 
 func _fail(operation: String, result_code: EOS.Result, report: bool = true) -> bool:
-	_log.error("%s failed: %s" % [operation, EOS.result_str(result_code)])
+	_log_failure("%s failed: %s" % [operation, EOS.result_str(result_code)], report)
 	if report:
 		return HUtil._report_result(self, operation, result_code)
 	last_result = result_code
 	return false
+
+
+func _log_failure(message: String, report: bool) -> void:
+	if report:
+		_log.error(message)
+	else:
+		_log.debug(message)
 
 #endregion
 
@@ -765,7 +772,7 @@ func _on_connection_failed() -> void:
 
 func _on_connect_timeout() -> void:
 	if _connecting:
-		_log.error("Timed out waiting for the host")
+		_log.debug("Timed out waiting for the host")
 		_connecting = false
 		_connection_settled.emit(false)
 

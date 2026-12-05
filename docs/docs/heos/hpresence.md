@@ -51,7 +51,7 @@ Sets the local user's rich text, a short line like `"Racing in Margao"` that the
 func set_data_async(data: Dictionary) -> bool
 ```
 
-Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as `String`s, other values are converted with `@GlobalScope.str()`. Keys not in `data` keep their values. Returns `true` when it worked.<br /> Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
+Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as `String`s, other values are converted with `@GlobalScope.str()`. Keys not in `data` keep their values. An empty `data` changes nothing and returns `true`. Returns `true` when it worked.<br /> Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
 
 ### remove_data_async {#remove_data_async}
 
@@ -59,7 +59,7 @@ Adds or replaces custom key-value data in the local user's presence. Keys and va
 func remove_data_async(keys: PackedStringArray) -> bool
 ```
 
-Removes the custom data `keys` from the local user's presence. Returns `true` when it worked.<br /> Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
+Removes the custom data `keys` from the local user's presence. An empty `keys` changes nothing and returns `true`. Returns `true` when it worked.<br /> Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
 
 ### set_join_info_async {#set_join_info_async}
 
@@ -67,7 +67,7 @@ Removes the custom data `keys` from the local user's presence. Returns `true` wh
 func set_join_info_async(join_info: String) -> bool
 ```
 
-Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits [`join_game_requested`](#join_game_requested) in their game. Returns `true` when it worked.<br /> The overlay shows a Join button for only one of: a lobby with presence ([`HLobbies.presence_enabled`](./hlobbies.md#presence_enabled)), a session with presence, or join info. Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
+Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits [`join_game_requested`](#join_game_requested) in their game. An empty `join_info` removes the join info, and with it the Join button. Returns `true` when it worked.<br /> The overlay shows a Join button for only one of: a lobby with presence ([`HLobbies.presence_enabled`](./hlobbies.md#presence_enabled)), a session with presence, or join info. Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
 
 ### get_presence_async {#get_presence_async}
 

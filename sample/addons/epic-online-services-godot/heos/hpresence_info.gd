@@ -3,6 +3,10 @@ class_name HPresenceInfo
 extends RefCounted
 
 
+## Presence data key under which EOS stores the join info set with [code]HPresence.set_join_info_async[/code]. It is read into [member join_info], not [member data]
+const JOIN_INFO_KEY: String = "EOS_JoinInfo"
+
+
 ## Epic account id of the user
 var epic_account_id: String
 
@@ -12,8 +16,11 @@ var status: EOS.Presence.Status = EOS.Presence.Status.Offline
 ## Rich text the user's game set, like [code]"Racing in Margao"[/code]
 var rich_text: String
 
-## Custom key-value data the user's game set, with [String] keys and values
+## Custom key-value data the user's game set, with [String] keys and values. The join info is in [member join_info] instead
 var data: Dictionary = {}
+
+## Join info the user's game set with [code]HPresence.set_join_info_async[/code], empty when none is set
+var join_info: String
 
 ## Id of the product the user is playing, empty when unknown
 var product_id: String
@@ -39,7 +46,11 @@ static func from_presence(presence: Dictionary) -> HPresenceInfo:
 	info.product_version = presence.get("product_version", "")
 	info.platform = presence.get("platform", "")
 	for record: Dictionary in presence.get("records", []):
-		info.data[record.get("key", "")] = record.get("value", "")
+		var key: String = record.get("key", "")
+		if key == JOIN_INFO_KEY:
+			info.join_info = record.get("value", "")
+		else:
+			info.data[key] = record.get("value", "")
 	return info
 
 

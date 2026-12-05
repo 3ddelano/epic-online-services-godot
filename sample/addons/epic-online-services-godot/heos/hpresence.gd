@@ -88,11 +88,13 @@ func set_rich_text_async(text: String) -> bool:
 	return HUtil._report_result(self, "HPresence.set_rich_text_async", await _modify_async(change), true)
 
 
-## Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as [String]s, other values are converted with [method @GlobalScope.str]. Keys not in [param data] keep their values. Returns [code]true[/code] when it worked.[br]
+## Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as [String]s, other values are converted with [method @GlobalScope.str]. Keys not in [param data] keep their values. An empty [param data] changes nothing and returns [code]true[/code]. Returns [code]true[/code] when it worked.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_data_async(data: Dictionary) -> bool:
 	if not HUtil._check_ready(self, "HPresence.set_data_async", HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
+	if data.is_empty():
+		return HUtil._report_result(self, "HPresence.set_data_async", EOS.Result.Success)
 	var records := _records(data)
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationSetDataOptions.new()
@@ -101,11 +103,13 @@ func set_data_async(data: Dictionary) -> bool:
 	return HUtil._report_result(self, "HPresence.set_data_async", await _modify_async(change), true)
 
 
-## Removes the custom data [param keys] from the local user's presence. Returns [code]true[/code] when it worked.[br]
+## Removes the custom data [param keys] from the local user's presence. An empty [param keys] changes nothing and returns [code]true[/code]. Returns [code]true[/code] when it worked.[br]
 ## Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func remove_data_async(keys: PackedStringArray) -> bool:
 	if not HUtil._check_ready(self, "HPresence.remove_data_async", HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
+	if keys.is_empty():
+		return HUtil._report_result(self, "HPresence.remove_data_async", EOS.Result.Success)
 	var change := func(modification: EOSGPresenceModification) -> int:
 		var opts := EOS.Presence.PresenceModificationDeleteDataOptions.new()
 		opts.records = Array(keys)
@@ -113,12 +117,16 @@ func remove_data_async(keys: PackedStringArray) -> bool:
 	return HUtil._report_result(self, "HPresence.remove_data_async", await _modify_async(change), true)
 
 
-## Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits [signal join_game_requested] in their game. Returns [code]true[/code] when it worked.[br]
+## Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits [signal join_game_requested] in their game. An empty [param join_info] removes the join info, and with it the Join button. Returns [code]true[/code] when it worked.[br]
 ## The overlay shows a Join button for only one of: a lobby with presence ([member HLobbies.presence_enabled]), a session with presence, or join info. Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
 func set_join_info_async(join_info: String) -> bool:
 	if not HUtil._check_ready(self, "HPresence.set_join_info_async", HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
 	var change := func(modification: EOSGPresenceModification) -> int:
+		if join_info.is_empty():
+			var delete_opts := EOS.Presence.PresenceModificationDeleteDataOptions.new()
+			delete_opts.records = [HPresenceInfo.JOIN_INFO_KEY]
+			return modification.delete_data(delete_opts)
 		var opts := EOS.Presence.PresenceModificationSetJoinInfoOptions.new()
 		opts.join_info = join_info
 		return modification.set_join_info(opts)

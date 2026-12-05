@@ -17,8 +17,8 @@ HPresence.presence_changed.connect(func(epic_account_id: String) -> void:
 ## Set and read presence
 
 - `set_presence_async(status, rich_text, data)` sets the status and rich text and adds the data in one request. An empty `rich_text` clears it.
-- `set_status_async(status)`, `set_rich_text_async(text)`, `set_data_async(data)` and `remove_data_async(keys)` each change one part of the presence and leave the rest as it was. Data keys and values are stored as strings.
-- `get_presence_async(epic_account_id)` returns an `HPresenceInfo` (status, rich text, data, product and platform). Presence is shared between friends only, so reading someone who is not a friend fails. Pass `HAuth.epic_account_id` to read your own.
+- `set_status_async(status)`, `set_rich_text_async(text)`, `set_data_async(data)` and `remove_data_async(keys)` each change one part of the presence and leave the rest as it was. Data keys and values are stored as strings. An empty `data` or `keys` changes nothing and returns `true`.
+- `get_presence_async(epic_account_id)` returns an `HPresenceInfo` (status, rich text, data, join info, product and platform). Presence is shared between friends only, so reading someone who is not a friend fails. Pass `HAuth.epic_account_id` to read your own.
 - `presence_changed(epic_account_id)` is emitted when the local player's or a friend's presence changes.
 
 ## Join a friend's game
@@ -32,6 +32,8 @@ HPresence.join_game_requested.connect(func(join_info: String, _epic_account_id: 
 	await HMultiplayer.join_async(join_info)
 )
 ```
+
+`HPresenceInfo.join_info` holds a player's join info. `set_join_info_async("")` removes it, and with it the Join button, for example when the player leaves their game.
 
 The overlay shows a Join button for one of: a lobby with presence (`HLobbies.presence_enabled`), a session with presence, or join info. A friend's lobby or session emits `HLobbies.join_requested` or `HSessions.join_requested` instead.
 
