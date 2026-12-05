@@ -83,7 +83,7 @@ Returns whether the local player has a cloud file named `file_name`. [`last_resu
 func list_async() -> Array[HStorageFile]
 ```
 
-Returns the local player's cloud files. The array is empty on failure; [`last_result`](#last_result) tells a failure from no files. A file whose details can't be read is skipped and logged
+Returns the local player's cloud files. The array is empty on failure; [`last_result`](#last_result) tells a failure from no files. A file whose details can't be read is skipped and logged.<br /> Only stored files are listed. EOS keeps an empty entry for each missing file that [`exists_async()`](#exists_async), [`get_file_async()`](#get_file_async), [`load_async()`](#load_async) or [`load_bytes_async()`](#load_bytes_async) asked for, and those are left out
 
 ### copy_async {#copy_async}
 
