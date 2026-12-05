@@ -163,7 +163,7 @@ Returns `true` if the local player is in this session, `false` for a search resu
 func is_owner(product_user_id: String = "") -> bool
 ```
 
-Returns `true` if `product_user_id` owns the session. Empty means the local player, so it is `false` when nobody is logged in.
+Returns `true` if `product_user_id` owns the session. Empty means the local player, or on a dedicated server where nobody is logged in, this server: then it is `true` when [`owner_server_client_id`](#owner_server_client_id) is the client id the platform was set up with.
 
 ### get_attribute {#get_attribute}
 
