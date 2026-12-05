@@ -1,6 +1,7 @@
 extends Mission
 
 const STATUSES := ["Online", "Away", "ExtendedAway", "DoNotDisturb", "Offline"]
+const MAX_TEXT_LENGTH := 255
 
 var _status: OptionButton
 var _rich_text: LineEdit
@@ -57,11 +58,20 @@ func _set_presence() -> void:
 	modification.set_status(status_opts)
 	var text_opts := EOS.Presence.PresenceModificationSetRawRichTextOptions.new()
 	text_opts.rich_text = _rich_text.text
-	modification.set_raw_rich_text(text_opts)
+	var text_result := modification.set_raw_rich_text(text_opts)
+	var join_result := EOS.Result.Success
 	if _join_info.text != "":
 		var join_opts := EOS.Presence.PresenceModificationSetJoinInfoOptions.new()
 		join_opts.join_info = _join_info.text
-		modification.set_join_info(join_opts)
+		join_result = modification.set_join_info(join_opts)
+	#endregion
+	if not ok(text_result):
+		_reject("set_raw_rich_text", text_result, "Rich text", _rich_text.text)
+		return
+	if not ok(join_result):
+		_reject("set_join_info", join_result, "Join info", _join_info.text)
+		return
+	#region set
 	var opts := EOS.Presence.SetPresenceOptions.new()
 	opts.presence_modification = modification
 	var ret: Dictionary = await track(EOS.Presence.PresenceInterface.set_presence(opts), "set_presence").completed
@@ -70,6 +80,12 @@ func _set_presence() -> void:
 		done("set", "Published: %s · \"%s\"" % [STATUSES[_status.selected], _rich_text.text])
 	else:
 		failed("set", ret)
+
+
+func _reject(call_name: String, result: int, what: String, text: String) -> void:
+	record(call_name, result, "%d characters" % text.length())
+	var hint := "%s can be at most %d characters and this is %d. Shorten it and publish again." % [what, MAX_TEXT_LENGTH, text.length()] if text.length() > MAX_TEXT_LENGTH else "Nothing was published."
+	failed("set", "Failed: %s. %s" % [result_text(result), hint])
 
 
 func _read_own() -> void:

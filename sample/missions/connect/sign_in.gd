@@ -100,6 +100,9 @@ func _sign_in() -> void:
 	if method == "Dev Auth Tool" and _credential.text.strip_edges() == "":
 		failed("sign_in", "Type the credential name you gave the account in the Dev Auth Tool.")
 		return
+	if method == "Device ID" and _display_name.text.strip_edges() == "":
+		failed("sign_in", "Type a display name. A device ID sign-in creates a player with that name.")
+		return
 	_remember(method)
 	Playground.begin_sign_in(method)
 	waiting("sign_in", "Signing in with %s…" % method)

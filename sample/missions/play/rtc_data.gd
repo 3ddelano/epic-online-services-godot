@@ -196,6 +196,9 @@ func _send() -> void:
 	var result := EOS.RTCData.RTCDataInterface.send_data(opts)
 	#endregion
 	record("send_data", result, "%d bytes" % opts.data.size())
+	if not ok(result) and opts.data.size() > EOS.RTCData.MAX_PACKET_SIZE_BYTES:
+		failed("send", "Failed: %s. A message can be at most %d bytes and this one is %d. Send a shorter one." % [result_text(result), EOS.RTCData.MAX_PACKET_SIZE_BYTES, opts.data.size()])
+		return
 	if not ok(result):
 		failed("send", result)
 		return
@@ -210,7 +213,6 @@ func _on_data(data: Dictionary) -> void:
 		return
 	#region listen
 	var text: String = data.data.get_string_from_utf8()
-	print("Received: ", text)
 	#endregion
 	_log.add_row([who(data.participant_id), text])
 	if guest and not is_step_done("receive"):

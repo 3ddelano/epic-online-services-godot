@@ -33,7 +33,7 @@ func build() -> void:
 	create.add_action("Create session", _create, true)
 	var start := add_step("start", "Start the match", "Mark the session as in progress.")
 	start.add_action("Start session", _start, true)
-	var register := add_step("register", "Register %s" % partner_name(), "After they join in the other window, record them as a player of this session.")
+	var register := add_step("register", "Register %s" % partner_name(), "Sessions don't tell the host who joined, so a game registers players as they connect to it. Wait until %s joins in the other window, then record them as a player." % partner_name())
 	register.add_action("Register player", _register, true)
 	var finish := add_step("finish", "End and close", "End the match, then destroy the session.")
 	finish.add_action("End and destroy", _finish, true)
@@ -141,7 +141,7 @@ func _register() -> void:
 	var names: PackedStringArray = []
 	for player in ret.get("registered_players", []):
 		names.append(who(player))
-	done("register", "Registered: %s." % (", ".join(names) if names.size() > 0 else partner_name()))
+	done("register", "Registered: %s. EOS takes the host's word for it and doesn't check that they joined." % (", ".join(names) if names.size() > 0 else partner_name()))
 
 
 func _finish() -> void:

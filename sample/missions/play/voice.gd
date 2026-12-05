@@ -183,6 +183,14 @@ func _on_member_status(data: Dictionary) -> void:
 		done("invite", "%s joined the lobby and its voice room." % who(data.target_user_id))
 		if not is_step_done("hear"):
 			waiting("hear", "Waiting for %s's voice" % partner_name())
+	elif data.current_status in [EOS.Lobby.LobbyMemberStatus.Left, EOS.Lobby.LobbyMemberStatus.Disconnected, EOS.Lobby.LobbyMemberStatus.Kicked]:
+		_states.erase(data.target_user_id)
+		_refresh_voices()
+		if not is_step_done("mute"):
+			step("invite").set_state(StepRow.State.TODO)
+			step("mute").set_state(StepRow.State.TODO)
+			page.update_flow()
+			toast("%s left the lobby and its voice room. Send the invite again to bring them back." % partner_name())
 
 
 func _on_invite_received(data: Dictionary) -> void:
@@ -252,6 +260,8 @@ func _mute_locally() -> void:
 	#endregion
 	if ok(ret):
 		toast("You no longer hear %s. They can still hear you." % partner_name())
+	elif ret.get("result_code") == EOS.Result.NotFound:
+		failed("mute", "Failed: NotFound. %s is not in the voice room anymore. Invite them again, then mute them." % partner_name())
 	else:
 		failed("mute", ret)
 
