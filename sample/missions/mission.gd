@@ -192,6 +192,7 @@ func option_input(items: Array, selected := 0) -> OptionButton:
 func check_input(text: String, on := false) -> CheckBox:
 	var c := CheckBox.new()
 	c.text = text
+	c.set(&"autowrap_mode", TextServer.AUTOWRAP_WORD_SMART)
 	c.button_pressed = on
 	return c
 
