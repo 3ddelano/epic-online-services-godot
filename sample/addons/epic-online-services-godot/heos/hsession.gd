@@ -71,7 +71,8 @@ var allow_invites: bool = true
 var sanctions_enabled: bool = false
 
 ## The platforms that can join, or empty for every platform.[br]
-## After the session is created, platforms can be added but not removed: EOS adds the ids it gets to the session's list instead of replacing it. [method update_async] sends only the ids added since the session was last read, and returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if an id was removed or the list was cleared, setting this back to the session's list.
+## After the session is created, platforms can be added but not removed: EOS adds the ids it gets to the session's list instead of replacing it. [method update_async] sends only the ids added since the session was last read, and returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if an id was removed or the list was cleared. When an update fails for any reason, this goes back to the session's list.[br]
+## EOS may reject an id: on the sample's product it rejects [code]100[/code] ([code]EOS.OnlinePlatformType.Epic[/code]) with [code]EOS.Result.SessionsInvalidSession[/code]. EOS then keeps the rejected id in its own copy of the session and sends it with every later update, so every later [method update_async] fails the same way: destroy the session and create a new one.
 var allowed_platform_ids: Array = []
 
 ## Read-only. The state of the session for the local player. [code]NoSession[/code] for a search result.
@@ -157,7 +158,7 @@ func remove_attribute(key: String) -> bool:
 
 
 ## Send the pending attribute changes and the current [member bucket_id], [member max_players], [member permission_level], [member allow_join_in_progress], [member allow_invites], [member host_address], and the platforms added to [member allowed_platform_ids].[br]
-## Returns [code]true[/code] if it worked, [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if a platform was removed from [member allowed_platform_ids], which EOS can't do, and then nothing is sent.[br]
+## Returns [code]true[/code] if it worked, [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if a platform was removed from [member allowed_platform_ids], which EOS can't do, and then nothing is sent. When it fails, [member allowed_platform_ids] goes back to the session's list; the other settings and the attribute changes stay as they are, to fix and send again.[br]
 ## Only the owner can update a session. For a player who doesn't own it, EOS would change only the copy on this device, so it fails with [code]EOS.Result.SessionsNoPermission[/code], nothing is sent, the settings go back to the session's values and pending attribute changes are dropped.
 func update_async() -> bool:
 	if not HUtil._check_ready(self, "HSession.update_async", HUtil._NEEDS_PLATFORM):
@@ -405,6 +406,32 @@ func _refresh_async() -> EOS.Result:
 
 
 func _update_async() -> EOS.Result:
+	var res: EOS.Result = await _send_update_async()
+	if res != EOS.Result.Success:
+		allowed_platform_ids = _known_allowed_platform_ids.duplicate()
+		if _has_rejected_platform_ids():
+			_log.error("EOS keeps platform ids it rejected in its copy of the session and sends them with every later update, so this session can't be updated any more: destroy it and create a new one")
+	return res
+
+
+func _has_rejected_platform_ids() -> bool:
+	if not is_active():
+		return false
+	var opts := EOS.Sessions.CopyActiveSessionHandleOptions.new()
+	opts.session_name = session_name
+	var ret: Dictionary = EOS.Sessions.SessionsInterface.copy_active_session_handle(opts)
+	if not EOS.is_success(ret):
+		return false
+	var info_ret: Dictionary = (ret.active_session as EOSGActiveSession).copy_info()
+	if not EOS.is_success(info_ret):
+		return false
+	for platform_id: Variant in info_ret.active_session_info.session_details.settings.allowed_platform_ids:
+		if not platform_id in _known_allowed_platform_ids:
+			return true
+	return false
+
+
+func _send_update_async() -> EOS.Result:
 	if not is_active():
 		return EOS.Result.InvalidState
 	if not is_owner():
@@ -416,7 +443,6 @@ func _update_async() -> EOS.Result:
 	for platform_id: Variant in _known_allowed_platform_ids:
 		if not platform_id in allowed_platform_ids:
 			_log.error("Failed to update session: platforms can't be removed from allowed_platform_ids after the session is created")
-			allowed_platform_ids = _known_allowed_platform_ids.duplicate()
 			return EOS.Result.InvalidParameters
 	var added_platform_ids: Array = []
 	for platform_id: Variant in allowed_platform_ids:
