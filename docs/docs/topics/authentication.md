@@ -52,7 +52,7 @@ if await HAuth.login_auto_async("Player 1"):
 | `login_async(opts)` | Yes | Any Epic Account Services login, with an `EOS.Auth.LoginOptions` |
 | `login_game_services_async(opts)` | No | Any login with external credentials (Steam, PlayStation, Apple, OpenID, ...), with an `EOS.Connect.LoginOptions`. See [External logins](./external-logins.md) |
 
-After an Epic account login, `HAuth` also logs the player in to Epic Game Services, so they get a product user id too. `logout_async()` logs out of both.
+After an Epic account login, `HAuth` also logs the player in to Epic Game Services, so they get a product user id too. `logout_async()` logs out of both. Before that it ends the player's online activity: it leaves the `HMultiplayer` game on EOS (`ended` with `LEFT`), then every session and lobby that `HSessions` and `HLobbies` track, destroying the ones the player owns, and each emits `left`.
 
 ## Test with two players
 

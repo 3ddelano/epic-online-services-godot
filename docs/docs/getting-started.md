@@ -29,10 +29,13 @@ Open **Project > Project Settings > General > Eosg > Credentials** and fill in t
 
 ## 4. Set up EOS and log in
 
-Add this script to your first scene, or to an autoload of your own:
+Save this script as `online.gd` and add it as an autoload named `Online` (**Project > Project Settings > Globals > Autoload**), so it runs once when the game starts. Don't put it in a scene: each time the scene loads again, `setup_eos_async()` would fail with `EOS.Result.AlreadyConfigured`, as the platform already exists, and the handler would be connected once more.
 
 ```gdscript
 extends Node
+
+signal failed(message: String)
+
 
 func _ready() -> void:
 	HPlatform.operation_failed.connect(_on_operation_failed)
@@ -44,12 +47,12 @@ func _ready() -> void:
 
 
 func _on_operation_failed(operation: String, result_code: EOS.Result) -> void:
-	printerr("%s failed: %s" % [operation, EOS.result_str(result_code)])
+	failed.emit("%s failed: %s" % [operation, EOS.result_str(result_code)])
 ```
 
 - `HPlatform.setup_eos_async()` initializes the SDK and creates the platform from the Project Settings.
 - `HAuth.login_anonymous_async()` logs the player in with an id EOS stores on the device, so they need no account and you need no extra setup in the Developer Portal. The player keeps the same product user id on this device. Lobbies, multiplayer, sessions, cloud saves, achievements, stats and leaderboards work with this login; see [Which login a feature needs](#which-login-a-feature-needs).
-- `HPlatform.operation_failed` is emitted once for every high-level call that fails, with the call's name and the `EOS.Result`, so one handler can log or show every error. See [Handling failures](#handling-failures).
+- `HPlatform.operation_failed` is emitted once for every high-level call that fails, with the call's name and the `EOS.Result`. The plugin already prints each failure to Godot's output, so the handler is for the player: here it emits `failed`, which your UI can connect to (`Online.failed`) to show the error. See [Handling failures](#handling-failures).
 
 ## 5. Use a feature
 

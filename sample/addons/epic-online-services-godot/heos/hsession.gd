@@ -72,7 +72,7 @@ var sanctions_enabled: bool = false
 
 ## The platforms that can join, or empty for every platform.[br]
 ## After the session is created, platforms can be added but not removed: EOS adds the ids it gets to the session's list instead of replacing it. [method update_async] sends only the ids added since the session was last read, and returns [code]false[/code] with [code]EOS.Result.InvalidParameters[/code] if an id was removed or the list was cleared. When an update fails for any reason, this goes back to the session's list.[br]
-## EOS may reject an id: on the sample's product it rejects [code]100[/code] ([code]EOS.OnlinePlatformType.Epic[/code]) with [code]EOS.Result.SessionsInvalidSession[/code]. EOS then keeps the rejected id in its own copy of the session and sends it with every later update, so every later [method update_async] fails the same way: destroy the session and create a new one.
+## EOS may reject an id, depending on the product and the login, for example [code]100[/code] ([code]EOS.OnlinePlatformType.Epic[/code]) for an anonymous login, with [code]EOS.Result.SessionsInvalidSession[/code]. EOS then keeps the rejected id in its own copy of the session and sends it with every later update, so every later [method update_async] fails the same way: destroy the session and create a new one.
 var allowed_platform_ids: Array = []
 
 ## Read-only. The state of the session for the local player. [code]NoSession[/code] for a search result.

@@ -23,13 +23,21 @@ HPresence.presence_changed.connect(func(epic_account_id: String) -> void:
 
 ## Join a friend's game
 
-`set_join_info_async(join_info)` puts a string in the player's presence that your game uses to join them, like a server address. Friends then see a Join button in the [social overlay](./overlay.md), and clicking it emits `HPresence.join_game_requested(join_info, epic_account_id)` in their game:
+`set_join_info_async(join_info)` puts a string in the player's presence that your game uses to join them. Friends then see a Join button in the [social overlay](./overlay.md), and clicking it emits `HPresence.join_game_requested(join_info, epic_account_id)` in their game. For a game hosted with [Multiplayer](./multiplayer.md) over EOS, use the id of its lobby, which `HMultiplayer.join_async()` takes; a server address only works for a game that players connect to directly, like ENet on a public address:
 
 ```gdscript
-await HPresence.set_join_info_async("203.0.113.7:7777")
+HMultiplayer.hosted.connect(func() -> void:
+	if HMultiplayer.lobby and not await HPresence.set_join_info_async(HMultiplayer.lobby.lobby_id):
+		printerr("Could not set the join info: ", EOS.result_str(HPresence.last_result))
+)
+HMultiplayer.ended.connect(func(_reason: HMultiplayer.EndReason) -> void:
+	if HAuth.has_epic_account():
+		await HPresence.set_join_info_async("")
+)
 
 HPresence.join_game_requested.connect(func(join_info: String, _epic_account_id: String) -> void:
-	await HMultiplayer.join_async(join_info)
+	if not await HMultiplayer.join_async(join_info):
+		printerr("Could not join: ", EOS.result_str(HMultiplayer.last_result))
 )
 ```
 

@@ -39,15 +39,19 @@ A search returns `HSession` search results with the session's info and attribute
 The owner changes and runs the session:
 
 ```gdscript
-await session.register_players_async([product_user_id])
-await session.start_async()
+if not await session.register_players_async([product_user_id]) or not await session.start_async():
+	printerr("Could not start the match: ", EOS.result_str(session.last_result))
+	return
 
 session.set_attribute("map", "snow")
 session.max_players = 10
-await session.update_async()
+if not await session.update_async():
+	printerr("Update failed: ", EOS.result_str(session.last_result))
 
-await session.end_async()
-await session.destroy_async()
+if not await session.end_async():
+	printerr("End failed: ", EOS.result_str(session.last_result))
+if not await session.destroy_async():
+	printerr("Destroy failed: ", EOS.result_str(session.last_result))
 ```
 
 - `register_players_async()` and `unregister_players_async()` track who is in the game, e.g. when players connect to and leave your server. Registered players fill `open_slots` and can be found with `search_by_product_user_id_async()`. `registered_players` is only filled on the owner: EOS doesn't send it to the other players, and `refresh_async()` doesn't read it.
@@ -55,8 +59,9 @@ await session.destroy_async()
 - `update_async()` sends attribute changes and the current `bucket_id`, `max_players`, `permission_level`, `allow_join_in_progress`, `allow_invites` and `host_address`, and the platforms added to `allowed_platform_ids`. Only the owner can update a session: for another player `update_async()`, `set_attribute()` and `remove_attribute()` fail with `EOS.Result.SessionsNoPermission`, and `update_async()` puts the settings back to the session's values.
 - For a player who doesn't own the session, `start_async()`, `end_async()`, `register_players_async()` and `unregister_players_async()` work but change only the session on that player's device. EOS allows this so players can mirror the owner's calls; the backend, other players and searches only see the owner's.
 - `allowed_platform_ids` is fixed when the session is created, except that platforms can be added: EOS adds the ids an update sends to the session's list instead of replacing it. `update_async()` sends only the added ids. If an id was removed or the list was cleared, it returns `false` with `EOS.Result.InvalidParameters` and sends nothing. Whenever `update_async()` fails, `allowed_platform_ids` goes back to the session's list. To open a restricted session to every platform, create a new one.
-- EOS checks the platform ids. On the sample's product, with anonymous logins, it rejects `100` (`EOS.OnlinePlatformType.Epic`) when a session is created or updated (`EOS.Result.SessionsInvalidSession`) and when a lobby is created (`EOS.Result.LobbyInvalidSession`), while `0`, `1000`, `2000`, `3000` and `4000` work for sessions. The plugin passes the ids to EOS unchanged, so test the ids your game uses with your own product. When EOS rejects an id in an update, it still keeps that id in its own copy of the session and sends it with every later update, so every later `update_async()` on that session fails with `EOS.Result.SessionsInvalidSession`, even one that only changes attributes. Destroy the session and create a new one.
+- EOS checks the platform ids, depending on the product and the login: for example, it can reject `100` (`EOS.OnlinePlatformType.Epic`) for a player logged in anonymously, when a session is created or updated (`EOS.Result.SessionsInvalidSession`) or a lobby is created (`EOS.Result.LobbyInvalidSession`). The plugin passes the ids to EOS unchanged, so test the ids your game uses with your own product and logins. When EOS rejects an id in an update, it still keeps that id in its own copy of the session and sends it with every later update, so every later `update_async()` on that session fails with `EOS.Result.SessionsInvalidSession`, even one that only changes attributes. Destroy the session and create a new one.
 - `leave_async()` leaves the session; for the owner it destroys it. `destroy_async()` is owner-only. Both emit `left(reason)` with an `HSession.LeaveReason`: `LEFT` when a player who doesn't own the session left (also from the social overlay), `DESTROYED` when the session was destroyed.
+- `HAuth.logout_async()` leaves every session `HSessions` tracks before it logs out, the same way: it destroys the ones the player owns, and each emits `left`.
 
 ```gdscript
 session.left.connect(func(reason: HSession.LeaveReason) -> void:

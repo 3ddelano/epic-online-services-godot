@@ -58,7 +58,7 @@ func _ready() -> void:
 - `HPlatform.is_server = true` creates the platform as a server, which never logs in. The calls that act for the local player (`HAuth`, `HStorage`, `HFriends`, ...) don't apply; use the ones that take a product user id, like `HSession.register_players_async()`.
 - `EOS.Platform.PlatformFlags.DisableOverlay` turns off the [social overlay](./overlay.md), which a server has no use for.
 - A separate `cache_directory` keeps the server's cache apart from a player's, when both run on one machine.
-- `host_address` is how players reach the server. Use its public address.
+- `host_address` is how players reach the server. Use its public address, as `host:port`. A session can have an empty or malformed `host_address`, so a player checks it before connecting, as below.
 - Read the credentials from the environment or a file on the server (the sample uses `Env.get_var()`) rather than writing them in the script.
 
 To run it without a window, start Godot with `--headless` and the server scene, for example `godot --headless --path sample res://dedicated_server_example/server_main.tscn`, or export a [dedicated server build](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html).
@@ -75,9 +75,12 @@ func join_server() -> void:
 	var session := await HSessions.join_async(sessions[0], "Match")
 	if not session:
 		return
-	var address := session.host_address.split(":")
+	var address := session.host_address.rsplit(":", true, 1)
 	var peer := ENetMultiplayerPeer.new()
-	peer.create_client(address[0], int(address[1]))
+	if address.size() != 2 or not address[1].is_valid_int() or peer.create_client(address[0], address[1].to_int()) != OK:
+		printerr("Could not connect to the session's host_address")
+		await session.leave_async()
+		return
 	multiplayer.multiplayer_peer = peer
 ```
 
@@ -119,8 +122,8 @@ func register_player(product_user_id: String, json_web_token: String) -> void:
 		return
 
 	var session := HSessions.get_session("Match")
-	if session:
-		await session.register_players_async([ret.product_user_id])
+	if session and not await session.register_players_async([ret.product_user_id]):
+		printerr("Could not register the player: ", EOS.result_str(session.last_result))
 ```
 
 `verify_id_token()` also returns the `platform` and `device_type` the player logged in from, and the `client_id`, `product_id`, `sandbox_id` and `deployment_id` the token was issued for, so the server can check that the player runs your game. Call `session.unregister_players_async([product_user_id])` when a player disconnects, so the session's `open_slots` stays right. See Epic's [Sessions](https://dev.epicgames.com/docs/epic-online-services/multiplayer/lobbies-and-sessions/sessions-interface/sessions-intro) page for how a server-owned session behaves.

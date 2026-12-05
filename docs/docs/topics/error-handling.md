@@ -82,10 +82,11 @@ Some results are normal: they are not reported through `operation_failed` and no
 | Result | Usual cause |
 | --- | --- |
 | `NotConfigured` | The platform isn't set up yet (`HPlatform.setup_eos_async()`), or the feature isn't available on this platform, like cloud saves without an encryption key |
+| `AlreadyConfigured` | `HPlatform.setup_eos_async()` was called again after the platform was set up, for example when the scene that calls it is reloaded. Set up once, in an autoload, or check `HPlatform.is_ready()` first |
 | `InvalidUser` | No player is logged in, or the call needs an Epic account and the player logged in without one. `HAuth.logout_async()` also fails with it when nobody is logged in. See [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) |
 | `InvalidParameters` | An argument is empty or out of range, or a product user id is not one. The log says which |
 | `NotFound` | The lobby, session, file or player doesn't exist, or the player isn't in that lobby |
-| `InvalidState` | The object can't be used any more, like an `HLobby` that emitted `left` |
+| `InvalidState` | A login call while a player is logged in (call `HAuth.logout_async()` first to switch players), or the object can't be used any more, like an `HLobby` that emitted `left` |
 | `AlreadyPending` | The same call is still running, or `HMultiplayer` already has a game |
 | `Canceled` | The call was stopped before it finished, for example by `HMultiplayer.leave_async()` |
 | `TimedOut`, `NoConnection` | The backend could not be reached. See [Application and network status](./initialization.md#application-and-network-status) |
@@ -99,9 +100,9 @@ Each guide lists the results of its own calls under **When a call fails**.
 The `EOS.*` calls of the [low-level API](../api-reference.md) don't emit `operation_failed` or set `last_result`. They return an `EOS.Result`, a Dictionary with a `result_code`, or an `EOSGRequest` whose `completed` signal gives that Dictionary. `EOS.is_success()` and `EOS.result_str()` take either:
 
 ```gdscript
-func query_ownership(offer_id: String) -> void:
+func query_ownership(catalog_item_id: String) -> void:
 	var opts := EOS.Ecom.QueryOwnershipOptions.new()
-	opts.catalog_item_ids = [offer_id]
+	opts.catalog_item_ids = [catalog_item_id]
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.query_ownership(opts).completed
 	if not EOS.is_success(ret):
 		printerr("Query failed: ", EOS.result_str(ret))

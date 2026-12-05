@@ -2,6 +2,8 @@
 
 The `HEcom` autoload lists the game's offers in the Epic Games Store, checks what the local player owns, reads and redeems their entitlements, and opens the checkout. Ecom is part of Epic Account Services, so the player must log in with an Epic account (`HAuth.login_account_portal_async()`, `HAuth.login_devtool_async()`, ...). With an anonymous or device id login, `HAuth.has_epic_account()` is `false` and every call fails with `EOS.Result.InvalidUser`. [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) lists the features that need an Epic account.
 
+`HPlatform.is_interface_available("Ecom")` tells whether the platform provides the Ecom interface (see [Checking the setup and login state](./initialization.md#checking-the-setup-and-login-state)), so a game can hide its store where it doesn't. It is also `true` where the checkout doesn't run (see below), such as Linux, so also check `HAuth.has_epic_account()` before you show the store.
+
 ## Quick start
 
 ```gdscript
@@ -25,11 +27,15 @@ if await HEcom.checkout_async(["<offer id>"]):
 
 ```gdscript
 for offer in await HEcom.get_offers_async():
-	if offer.available_for_purchase:
+	if not offer.available_for_purchase:
+		continue
+	if offer.price_result == EOS.Result.Success:
 		print(offer.title, " ", offer.get_price_text())
+	else:
+		print(offer.title, " (price not available)")
 ```
 
-- `get_offers_async()` returns the offers set up for the product as `HOffer` objects: `offer_id`, `title`, `description`, `price` and `original_price` in the smallest unit of `currency_code` (`get_price()` and `get_price_text()` give the amount), `discount_percentage` (percent off, `0` when not discounted), `purchase_limit` (`-1` for no limit), `available_for_purchase` and `expiration_timestamp`.
+- `get_offers_async()` returns the offers set up for the product as `HOffer` objects: `offer_id`, `title`, `description`, `price` and `original_price` in the smallest unit of `currency_code` (`get_price()` and `get_price_text()` give the amount), `discount_percentage` (percent off, `0` when not discounted), `purchase_limit` (`-1` for no limit), `available_for_purchase` and `expiration_timestamp`. When EOS could not read an offer's price, `price_result` is not `EOS.Result.Success` and the prices are `0`, so don't show them as free.
 - Pass `offer.offer_id` to `checkout_async()` to buy it.
 
 ## Ownership, entitlements and checkout
