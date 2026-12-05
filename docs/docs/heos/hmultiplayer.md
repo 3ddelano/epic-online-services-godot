@@ -106,7 +106,7 @@ Host a game. On ENet it listens on [`enet_port`](#enet_port). On EOS it creates 
 - `bucket_id`: `String`, EOS only, the lobby bucket id (default [`DEFAULT_BUCKET`](#DEFAULT_BUCKET)). `bucket` is a deprecated name for it
 - `attributes`: `Dictionary` of lobby attributes, EOS only
 
-The keys are the same as for [`HLobbies.create_lobby_async()`](./hlobbies.md#create_lobby_async) and [`HSessions.create_session_async()`](./hsessions.md#create_session_async). Another key fails with `EOS.Result.InvalidParameters`.<br /> Returns `true` and emits [`hosted`](#hosted) when the game is hosted.
+These keys mean the same as in [`HLobbies.create_lobby_async()`](./hlobbies.md#create_lobby_async). No other key is taken: it fails with `EOS.Result.InvalidParameters`. The other lobby options are fixed, since the game's lobby must be public and searchable (`PublicAdvertised`), without presence and without host migration. A game that needs other lobby options (invites, presence, voice) uses [`HLobbies`](./hlobbies.md) and `EOSGMultiplayerPeer` directly.<br /> Returns `true` and emits [`hosted`](#hosted) when the game is hosted.
 
 ### join_async {#join_async}
 
@@ -122,7 +122,7 @@ Join a hosted game.<br /> On ENet `target` is an address `String`, optionally wi
 func quick_join_async(settings: Dictionary = {}) -> bool
 ```
 
-Join any game with free slots, or host one when there is none.<br /> On ENet it hosts when the port is free and otherwise joins `127.0.0.1`, so two local instances find each other.<br /> On EOS it searches the bucket for lobbies with free slots whose attributes equal `settings.attributes`, joins the first that works, and hosts when none does. It tries at most [`quick_join_max_attempts`](#quick_join_max_attempts) lobbies within [`quick_join_timeout`](#quick_join_timeout) seconds. After hosting it searches again for up to [`quick_join_recheck_time`](#quick_join_recheck_time) seconds, so two players that call it at the same moment end up in one game: the one whose product user id sorts higher joins the other's lobby.<br /> `settings` takes the same keys as [`host_async()`](#host_async). Returns `true` and emits [`hosted`](#hosted) or [`joined`](#joined) when hosting or connected, otherwise emits [`join_failed`](#join_failed).
+Join any game with free slots, or host one when there is none.<br /> On ENet it hosts when the port is free and otherwise joins `127.0.0.1`, so two local instances find each other.<br /> On EOS it searches the bucket for lobbies with free slots whose attributes equal `settings.attributes`, joins the first that works, and hosts when none does. It tries at most [`quick_join_max_attempts`](#quick_join_max_attempts) lobbies within [`quick_join_timeout`](#quick_join_timeout) seconds. After hosting it searches again for up to [`quick_join_recheck_time`](#quick_join_recheck_time) seconds, so two players that call it at the same moment end up in one game: the one whose product user id sorts higher joins the other's lobby.<br /> `settings` takes the same keys as [`host_async()`](#host_async), and no other. Lobbies it tried to join before hosting are not reported as failures. Returns `true` and emits [`hosted`](#hosted) or [`joined`](#joined) when hosting or connected, otherwise emits [`join_failed`](#join_failed).
 
 ### leave_async {#leave_async}
 

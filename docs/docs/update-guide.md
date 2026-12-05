@@ -35,6 +35,25 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### A login while logged in fails with `InvalidState`
+
+The `HAuth` login calls no longer log in a second time while a user is logged in. Log out with `HAuth.logout_async()` first to switch users.
+
+| Before | After |
+| --- | --- |
+| `login_devtool_async()`, `login_anonymous_async()`, `login_account_portal_async()`, `login_launcher_async()`, `login_persistent_auth_async()` and `login_async()` while logged in logged in again, returned `true` and emitted `logged_in`, `logged_in_auth`, `display_name_changed` and `external_account_info_changed` again. An anonymous login after an Epic account login replaced `HAuth.product_user_id` | Return `false` at once with `last_result` `InvalidState`, emit `login_error` and `HPlatform.operation_failed`, and keep the current login. `login_auto_async()` still returns `true` without doing anything |
+| `login_game_services_async()` after `connect_auth_expiring` emitted `logged_in` again | Emits `login_refreshed`, like the refreshes `HAuth` makes itself. With credentials of another type than the current login, it fails with `InvalidState` |
+
+### `HPresenceInfo.data` no longer holds the join info
+
+The join info set with `HPresence.set_join_info_async()` is now in the new `HPresenceInfo.join_info` field. EOS stores it as presence data under the `EOS_JoinInfo` key, which `HPresenceInfo.data` no longer includes.
+
+| Before | After |
+| --- | --- |
+| `info.data.get("EOS_JoinInfo", "")` | `info.join_info` |
+| `set_join_info_async("")` failed with `NotConfigured` | Removes the join info |
+| `set_data_async({})` and `remove_data_async([])` failed with `PresenceDataLengthInvalid` | Change nothing and return `true` |
+
 ### A second platform setup fails with `AlreadyConfigured`
 
 `HPlatform.setup_eos_async()` and `HPlatform.create_platform_async()` no longer retry failures that can't go away. Before, they retried for about 2 seconds, printed an engine error per try and failed with `UnexpectedError`.

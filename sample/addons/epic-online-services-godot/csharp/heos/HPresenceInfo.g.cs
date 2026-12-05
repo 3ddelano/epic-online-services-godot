@@ -15,10 +15,13 @@ public sealed partial class HPresenceInfo : HObject
     public HPresenceInfo() : base(Heos.New(ScriptPath)) { }
     public HPresenceInfo(GodotObject native) : base(native) { }
 
+    public const string JoinInfoKey = "EOS_JoinInfo";
+
     public string EpicAccountId { get => Native.Get("epic_account_id").AsString(); set => Native.Set("epic_account_id", value); }
     public EOSG.Presence.Status Status { get => (EOSG.Presence.Status)Native.Get("status").AsInt64(); set => Native.Set("status", (long)value); }
     public string RichText { get => Native.Get("rich_text").AsString(); set => Native.Set("rich_text", value); }
     public GDictionary Data { get => Native.Get("data").AsGodotDictionary(); set => Native.Set("data", value); }
+    public string JoinInfo { get => Native.Get("join_info").AsString(); set => Native.Set("join_info", value); }
     public string ProductId { get => Native.Get("product_id").AsString(); set => Native.Set("product_id", value); }
     public string ProductName { get => Native.Get("product_name").AsString(); set => Native.Set("product_name", value); }
     public string ProductVersion { get => Native.Get("product_version").AsString(); set => Native.Set("product_version", value); }

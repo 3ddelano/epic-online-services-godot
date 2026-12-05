@@ -41,7 +41,15 @@ Rich text the user's game set, like `"Racing in Margao"`
 var data: Dictionary = {}
 ```
 
-Custom key-value data the user's game set, with `String` keys and values
+Custom key-value data the user's game set, with `String` keys and values. The join info is in [`join_info`](#join_info) instead
+
+### join_info {#join_info}
+
+```gdscript
+var join_info: String
+```
+
+Join info the user's game set with `HPresence.set_join_info_async`, empty when none is set
 
 ### product_id {#product_id}
 
@@ -84,3 +92,13 @@ static func from_presence(presence: Dictionary) -> HPresenceInfo
 ```
 
 Creates an [`HPresenceInfo`](./hpresenceinfo.md) from a presence `Dictionary` returned by `EOS.Presence.PresenceInterface.copy_presence`
+
+## Constants
+
+### JOIN_INFO_KEY {#JOIN_INFO_KEY}
+
+```gdscript
+const JOIN_INFO_KEY: String = "EOS_JoinInfo"
+```
+
+Presence data key under which EOS stores the join info set with `HPresence.set_join_info_async`. It is read into [`join_info`](#join_info), not [`data`](#data)

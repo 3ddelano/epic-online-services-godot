@@ -17,7 +17,7 @@ Status: Accepted
 - Peers introduce themselves with one reliable RPC on `/root/HMultiplayer` (display name, and product user id on EOS). `peer_joined` is emitted when that RPC arrives, so `get_peer_display_name` and `get_peer_user_id` work inside its handlers on both transports, including for other clients, whose product user ids the client's `EOSGMultiplayerPeer` does not know. The introduced name wins over the lobby member's name, so `HMultiplayer.display_name` changes what others see on both transports. On EOS it defaults to `HAuth.display_name`.
 - `ended` is emitted right after the peer closes and before the lobby is left or destroyed, so a game can free its networked nodes before they run without a peer. `peer_left` is emitted for every remaining peer before `ended`. It is only emitted for a game that emitted `hosted` or `joined`: `leave_async` during `host_async`, `join_async` or `quick_join_async` cancels that call, which fails with `Canceled`.
 - Every `join_async` and `quick_join_async` that returns `false` emits `join_failed`, also when it is rejected before it starts.
-- Failures follow ADR 0025. Joins that `quick_join_async` tries before falling back to hosting are not reported, only the outcome of the call is. `HMultiplayer` uses private `HLobbies` calls that return a result code without reporting, so it never changes `HLobbies.last_result`.
+- Failures follow ADR 0025. Joins that `quick_join_async` tries before falling back to hosting are not reported and are logged at debug level; only the outcome of the call is reported. `HMultiplayer` uses private `HLobbies` calls that return a result code without reporting, so it never changes `HLobbies.last_result`.
 
 ## Consequences
 

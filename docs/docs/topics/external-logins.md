@@ -53,7 +53,7 @@ For an OpenID provider, use `EOS.ExternalCredentialType.OpenidAccessToken` and t
 
 ## Keep the login alive
 
-An Epic Game Services login expires after about an hour. After a device id or Epic account login, `HAuth` logs in again on its own. It can't do that with an external token, because it can't get a fresh one: about a minute before the login expires it emits `HAuth.connect_auth_expiring`. Get a fresh token from the platform and call `login_game_services_async()` again with it, as `_on_connect_auth_expiring()` does in the script above. The player keeps the same product user id. `HAuth` emits `logged_in` again for this login, so don't treat every `logged_in` as a new player.
+An Epic Game Services login expires after about an hour. After a device id or Epic account login, `HAuth` logs in again on its own. It can't do that with an external token, because it can't get a fresh one: about a minute before the login expires it emits `HAuth.connect_auth_expiring`. Get a fresh token from the platform and call `login_game_services_async()` again with it, as `_on_connect_auth_expiring()` does in the script above. The player keeps the same product user id, and `HAuth` emits `login_refreshed`, not `logged_in`. While the player is logged in, `login_game_services_async()` only takes credentials of the same type; to log in with another type, call `logout_async()` first.
 
 ## Log in with an Epic account through the external account
 
@@ -80,7 +80,8 @@ On Windows this login type needs the EOS bootstrapper, like the Account Portal; 
 
 | Signal | Emitted when |
 | --- | --- |
-| `logged_in` | The player is logged in to Epic Game Services, also after a new `login_game_services_async()` call that refreshes an external login |
+| `logged_in` | The player is logged in to Epic Game Services |
+| `login_refreshed` | A new `login_game_services_async()` call refreshed an external login, or `HAuth` refreshed a device id or Epic account login |
 | `login_error(result_code)` | The SDK rejected the login |
 | `connect_auth_expiring` | An external login is about to expire; log in again with a fresh token |
 | `external_account_info_changed` | `HAuth.external_account_info` was read after the login, or cleared on logout |

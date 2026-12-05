@@ -613,6 +613,7 @@ const EOS.Version.PATCH_VERSION: int = 1
 const EOS.Version.PRODUCT_IDENTIFIER: String = "Epic Online Services SDK"
 const EOS.Version.PRODUCT_NAME: String = "Epic Online Services SDK"
 const HCredentials.PROJECT_SETTINGS_PREFIX: String = "eosg/credentials/"
+const HPresenceInfo.JOIN_INFO_KEY: String = "EOS_JoinInfo"
 const android_export_plugin.gd.CLIENT_ID_OPTION: String = "epic_online_services/client_id"
 const android_export_plugin.gd.DEPENDENCIES: PackedStringArray = PackedStringArray("androidx.appcompat:appcompat:1.5.1", "androidx.constraintlayout:constraintlayout:2.1.4", "androidx.security:security-crypto:1.0.0", "androidx.browser:browser:1.4.0", "androidx.webkit:webkit:1.7.0")
 const android_export_plugin.gd.DESUGAR_LIBRARY: String = "com.android.tools:desugar_jdk_libs:2.0.3"
@@ -3725,6 +3726,7 @@ var HP2PPortRange.max_additional_ports_to_try: int
 var HP2PPortRange.port: int
 var HPresenceInfo.data: Dictionary
 var HPresenceInfo.epic_account_id: String
+var HPresenceInfo.join_info: String
 var HPresenceInfo.platform: String
 var HPresenceInfo.product_id: String
 var HPresenceInfo.product_name: String
