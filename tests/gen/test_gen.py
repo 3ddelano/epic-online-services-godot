@@ -30,6 +30,8 @@ import sdk as eos_sdk
 FIXTURE = HERE / "fixture" / "Include"
 SPEC = HERE / "specs" / "widgets.toml"
 FREE_SPEC = HERE / "specs" / "gadgets.toml"
+GUARDS_SPEC = HERE / "specs" / "guards.toml"
+WIRED = ["Widgets", "Gadgets", "Guards"]
 SHARED = HERE / "enums.toml"
 SHARED_TEMPLATE = "class Widgets:\n\tconst Size = 1\n"
 EXPECTED = HERE / "expected"
@@ -64,26 +66,30 @@ def _reference(ifaces, shared, **changes):
 
 
 def _outputs(sdk, spec=SPEC):
-    iface = model.load(spec, sdk, wired=["Widgets", "Gadgets"])
-    free = model.load(FREE_SPEC, sdk, wired=["Widgets", "Gadgets"])
-    files = {path.name: text for i in (iface, free) for path, text in render_cpp.render(i, pathlib.Path("gen")).items()}
+    iface = model.load(spec, sdk, wired=WIRED)
+    free = model.load(FREE_SPEC, sdk, wired=WIRED)
+    guards = model.load(GUARDS_SPEC, sdk, wired=WIRED)
+    ifaces = [iface, free, guards]
+    files = {path.name: text for i in ifaces for path, text in render_cpp.render(i, pathlib.Path("gen")).items()}
     files["eos_region.gd"] = render_gd.render(iface)
     files["gadgets_region.gd"] = render_gd.render(free)
-    files["handles.h"] = render_cpp.render_handles([iface, free], pathlib.Path("gen"))[pathlib.Path("gen") / "handles.h"]
-    files["cases.json"] = render_tests.render([iface, free])
+    files["guards_region.gd"] = render_gd.render(guards)
+    files.update({path.name: text for path, text in render_cpp.render_handles(ifaces, pathlib.Path("gen")).items()})
+    files["cases.json"] = render_tests.render(ifaces)
     files["Widgets.g.cs"] = render_cs.render(sdk, iface, {})
     files["Gadgets.g.cs"] = render_cs.render(sdk, free, {})
-    files.update({path.name: text for path, text in render_cpp.render_wiring([iface, free], pathlib.Path("gen")).items()})
+    files["Guards.g.cs"] = render_cs.render(sdk, guards, {})
+    files.update({path.name: text for path, text in render_cpp.render_wiring(ifaces, pathlib.Path("gen")).items()})
     shared = model.load_shared(SHARED, sdk)
     files["shared_enums.gd"] = render_gd.splice_shared(SHARED_TEMPLATE, shared)
     top_enums = render_cs.top_enums(files["shared_enums.gd"], shared)
     files["Enums.g.cs"] = render_cs.render_enums(top_enums)
-    docs, sidebar = _reference([iface, free], shared)
+    docs, sidebar = _reference(ifaces, shared)
     files.update({path.replace("/", "_"): text for path, text in docs.items()})
     files["reference-sidebar.json"] = sidebar
     autoloads = render_heos.read_autoloads((HEOS / "plugin.gd").read_text(encoding="utf-8"))
     files["heos_smoke_cases.json"] = render_heos_tests.render(_heos_sources(), autoloads)
-    files.update(_heos_cs_outputs([iface, free], top_enums))
+    files.update(_heos_cs_outputs(ifaces, top_enums))
     return files
 
 
@@ -345,7 +351,7 @@ class ReferenceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         sdk = eos_sdk.load(FIXTURE)
-        cls.ifaces = [model.load(SPEC, sdk, wired=["Widgets", "Gadgets"]), model.load(FREE_SPEC, sdk, wired=["Widgets", "Gadgets"])]
+        cls.ifaces = [model.load(spec, sdk, wired=WIRED) for spec in (SPEC, FREE_SPEC, GUARDS_SPEC)]
         cls.shared = model.load_shared(SHARED, sdk)
         cls.docs = _reference(cls.ifaces, cls.shared)[0]
 
@@ -395,7 +401,7 @@ class ReferenceTest(unittest.TestCase):
         self.assertReferenceError(model.SpecError, "heos ['HGadget'] in no feature",
                                   **{"reference.toml": ('heos = ["HWidgets", "HGadget"]', 'heos = ["HWidgets"]')})
         self.assertReferenceError(model.SpecError, "api ['Widgets'] listed in more than one feature",
-                                  **{"reference.toml": ('api = ["Gadgets"]', 'api = ["Gadgets", "Widgets"]')})
+                                  **{"reference.toml": ('api = ["Gadgets", "Guards"]', 'api = ["Gadgets", "Guards", "Widgets"]')})
         self.assertReferenceError(model.SpecError, "has no heading with the anchor #missing",
                                   **{"reference.toml": ('"widgets#advanced-use"', '"widgets#missing"')})
 

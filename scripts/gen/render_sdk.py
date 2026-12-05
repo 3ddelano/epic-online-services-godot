@@ -10,7 +10,8 @@ def render(sdk):
     for name, function in sorted(sdk.functions.items()):
         params = ", ".join(f"{p.type} {p.name}" for p in function.params)
         deprecated = " deprecated" if model.DEPRECATED.search(" ".join(function.doc)) else ""
-        lines.append(f"func {name}({params}) -> {function.result}{deprecated}")
+        off_thread = " off-thread" if model.off_thread(function) else ""
+        lines.append(f"func {name}({params}) -> {function.result}{deprecated}{off_thread}")
     for name, struct in sorted(sdk.structs.items()):
         lines.append(f"struct {name}")
         for field in struct.fields:

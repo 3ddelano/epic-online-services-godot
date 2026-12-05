@@ -26,6 +26,10 @@ using namespace godot;
 
 EOS_ProductUserId EOSGMultiplayerPeer::s_local_user_id = nullptr;
 
+static EOS_HP2P _p2p() {
+    return IEOS::get_singleton()->get_p2p_interface();
+}
+
 void EOSGMultiplayerPeer::_bind_methods() {
     ClassDB::bind_static_method("EOSGMultiplayerPeer", D_METHOD("get_local_user_id"), &EOSGMultiplayerPeer::get_local_user_id);
 
@@ -371,7 +375,7 @@ void EOSGMultiplayerPeer::accept_connection_request(const String &remote_user) {
     options.LocalUserId = s_local_user_id;
     options.RemoteUserId = remote_user_id;
     options.SocketId = socket.get_id();
-    EOS_EResult result = IEOS::get_singleton()->_p2p_accept_connection(&options);
+    EOS_EResult result = _p2p() ? EOS_P2P_AcceptConnection(_p2p(), &options) : EOS_EResult::EOS_InvalidState;
 
     ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to accept connection request! Invalid parameters.");
 
@@ -398,7 +402,7 @@ void EOSGMultiplayerPeer::deny_connection_request(const String &remote_user) {
     options.LocalUserId = s_local_user_id;
     options.RemoteUserId = remote_user_id;
     options.SocketId = socket.get_id();
-    EOS_EResult result = IEOS::get_singleton()->_p2p_close_connection(&options);
+    EOS_EResult result = _p2p() ? EOS_P2P_CloseConnection(_p2p(), &options) : EOS_EResult::EOS_InvalidState;
 
     ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to deny connection. Invalid parameters.");
 
@@ -734,7 +738,7 @@ Error EOSGMultiplayerPeer::_broadcast(const EOSGPacket &packet, int exclude) {
         }
 
         options.RemoteUserId = E.value;
-        EOS_EResult result = IEOS::get_singleton()->_p2p_send_packet(&options);
+        EOS_EResult result = _p2p() ? EOS_P2P_SendPacket(_p2p(), &options) : EOS_EResult::EOS_InvalidState;
 
         if (result == EOS_EResult::EOS_InvalidParameters) {
             ERR_PRINT(vformat("Failed to send packet to peer %d! Invalid parameters.", E.key));
@@ -766,7 +770,7 @@ Error EOSGMultiplayerPeer::_send_to(const EOS_ProductUserId &remote_peer, const 
     options.Reliability = packet.get_reliability();
     options.bDisableAutoAcceptConnection = EOS_FALSE;
 
-    EOS_EResult result = IEOS::get_singleton()->_p2p_send_packet(&options);
+    EOS_EResult result = _p2p() ? EOS_P2P_SendPacket(_p2p(), &options) : EOS_EResult::EOS_InvalidState;
 
     ERR_FAIL_COND_V_MSG(result == EOS_EResult::EOS_InvalidParameters, ERR_INVALID_PARAMETER, "Failed to send packet! Invalid parameters.");
     ERR_FAIL_COND_V_MSG(result == EOS_EResult::EOS_LimitExceeded, FAILED, "Failed to send packet! Packet is either too large or outgoing packet queue is full.");
@@ -816,7 +820,7 @@ void EOSGMultiplayerPeer::_disconnect_remote_user(const EOS_ProductUserId &remot
     options.LocalUserId = s_local_user_id;
     options.RemoteUserId = remote_user;
     options.SocketId = socket.get_id();
-    EOS_EResult result = IEOS::get_singleton()->_p2p_close_connection(&options);
+    EOS_EResult result = _p2p() ? EOS_P2P_CloseConnection(_p2p(), &options) : EOS_EResult::EOS_InvalidState;
 
     ERR_FAIL_COND_MSG(result == EOS_EResult::EOS_InvalidParameters, "Failed to close peer connection. Invalid parameters.");
 }
@@ -950,7 +954,9 @@ void EOSGMultiplayerPeer::EOSGSocket::close() {
     options.ApiVersion = EOS_P2P_CLOSECONNECTIONS_API_LATEST;
     options.LocalUserId = s_local_user_id;
     options.SocketId = &socket;
-    IEOS::get_singleton()->_p2p_close_all_connections(&options);
+    if (_p2p() != nullptr) {
+        EOS_P2P_CloseConnections(_p2p(), &options);
+    }
 }
 
 void EOSGMultiplayerPeer::EOSGSocket::clear_packets_from_peer(int p_peer) {

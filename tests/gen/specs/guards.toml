@@ -1,0 +1,26 @@
+name = "Guards"
+prefix = "anticheat_server"
+enums = ["EOS_EGuardIdType"]
+
+[shared_enums]
+AttributeType = "EOS_EWidgetAttributeType"
+
+[functions]
+RegisterClient = { optional = ["IpAddress"] }
+UnregisterClient = { release_handle = "ClientHandle" }
+ProtectMessage = {}
+AddNotifyMessageToClient = {}
+RemoveNotifyMessageToClient = {}
+IsWatching = {}
+GetSelectedAccountId = {}
+LoadCatalog = { paths = ["PathToBinFile"] }
+ApplyPass = {}
+Scan = { optional = ["Settings"] }
+QueryRules = {}
+GetPassCount = {}
+CopyPassByIndex = { copy_all = { count = "GetPassCount" } }
+CopyRecord = {}
+
+[handles.EOS_HGuardPass.functions]
+GetLevel = {}
+SetTags = {}

@@ -638,10 +638,12 @@ def _handle_header(handle):
         "}",
     ]
     wrappers = sorted({f'#include "gen/eosg_{snake_var(f.out.wrapper)}.h"' for f in handle.functions if f.kind == "copy_all" and f.copy_all.item == "handle"})
+    request = ['#include "eosg_request.h"'] if any(f.kind == "async" for f in handle.functions) else []
     return _file([
         "#pragma once",
         f'#include "{handle.header}"',
         '#include "eosg_platform_generation.h"',
+        *request,
         *wrappers,
         '#include "godot_cpp/classes/ref_counted.hpp"',
         "",
@@ -687,6 +689,88 @@ def _handle_source(iface, handle):
     ])
 
 
+def _transfer_header(transfer):
+    cls, handle = transfer.wrapper, transfer.c_type
+    return _file([
+        "#pragma once",
+        f'#include "{transfer.header}"',
+        '#include "eosg_file_transfer_request.h"',
+        '#include "eosg_platform_generation.h"',
+        "",
+        "namespace godot {",
+        "",
+        f"class {cls} : public EOSGFileTransferRequest {{",
+        f"{INDENT}GDCLASS({cls}, EOSGFileTransferRequest)",
+        "",
+        f"{INDENT}{handle} m_internal = nullptr;",
+        f"{INDENT}uint64_t m_platform_generation = 0;",
+        "",
+        "protected:",
+        f"{INDENT}static void _bind_methods();",
+        "",
+        "public:",
+        *_indent([
+            "int cancel_request() override;",
+            "int get_file_request_state() override;",
+            "Dictionary get_filename() override;",
+            "",
+            f"~{cls}() {{",
+            f"{INDENT}if (m_internal != nullptr && eosg_is_current_platform(m_platform_generation)) {{",
+            f"{INDENT * 2}{transfer.eos_prefix}_Release(m_internal);",
+            f"{INDENT}}}",
+            "}",
+            "",
+            f"void set_internal({handle} p_internal) {{",
+            f"{INDENT}m_internal = p_internal;",
+            f"{INDENT}m_platform_generation = eosg_current_platform_generation();",
+            "}",
+            "",
+            f"{handle} get_internal() const {{",
+            f"{INDENT}return eosg_is_current_platform(m_platform_generation) ? m_internal : nullptr;",
+            "}",
+        ]),
+        "};",
+        "",
+        "}",
+    ])
+
+
+def _transfer_source(transfer):
+    cls, prefix = transfer.wrapper, transfer.eos_prefix
+    stale = stale_handle_message(cls)
+    state = "static_cast<int>(EOS_EResult::EOS_InvalidState)"
+    return _file([
+        '#include "utils.h"',
+        "",
+        "using namespace godot;",
+        "",
+        f"void {cls}::_bind_methods() {{",
+        *_indent([f'ClassDB::bind_method(D_METHOD("{name}"), &{cls}::{name});' for name in ("cancel_request", "get_file_request_state", "get_filename")]),
+        "}",
+        "",
+        f"int {cls}::cancel_request() {{",
+        f'{INDENT}ERR_FAIL_NULL_V_MSG(get_internal(), {state}, "{stale}");',
+        f"{INDENT}return static_cast<int>({prefix}_CancelRequest(m_internal));",
+        "}",
+        "",
+        f"int {cls}::get_file_request_state() {{",
+        f'{INDENT}ERR_FAIL_NULL_V_MSG(get_internal(), {state}, "{stale}");',
+        f"{INDENT}return static_cast<int>({prefix}_GetFileRequestState(m_internal));",
+        "}",
+        "",
+        f"Dictionary {cls}::get_filename() {{",
+        f'{INDENT}ERR_FAIL_NULL_V_MSG(get_internal(), eosg_invalid_state_result(), "{stale}");',
+        f"{INDENT}char out_buffer[{transfer.filename_length} + 1] = {{}};",
+        f"{INDENT}int32_t out_length = 0;",
+        f"{INDENT}EOS_EResult result = {prefix}_GetFilename(m_internal, sizeof(out_buffer), out_buffer, &out_length);",
+        f"{INDENT}Dictionary ret;",
+        f'{INDENT}ret["result_code"] = static_cast<int>(result);',
+        f'{INDENT}ret["filename"] = eosg_get_string(out_buffer);',
+        f"{INDENT}return ret;",
+        "}",
+    ])
+
+
 def _ieos_bind(function):
     names = ", ".join(f'"{n}"' for n in [function.godot_name, *_param_names(function)])
     return f"ClassDB::bind_method(D_METHOD({names}), &IEOS::{function.godot_name});"
@@ -711,14 +795,19 @@ def render(iface, out_dir):
     for handle in iface.handles:
         files[out_dir / f"eosg_{handle.snake_name}.h"] = _handle_header(handle)
         files[out_dir / f"eosg_{handle.snake_name}.cpp"] = _handle_source(iface, handle)
+    for transfer in iface.transfers:
+        files[out_dir / f"eosg_{transfer.snake_name}.h"] = _transfer_header(transfer)
+        files[out_dir / f"eosg_{transfer.snake_name}.cpp"] = _transfer_source(transfer)
     return files
 
 
 def render_handles(ifaces, out_dir):
     handles = sorted((h for iface in ifaces for h in iface.handles), key=lambda h: h.wrapper)
+    transfers = sorted((t for iface in ifaces for t in iface.transfers), key=lambda t: t.wrapper)
     return {
         out_dir / "handles.h": _file(["#pragma once", *[f'#include "gen/eosg_{h.snake_name}.h"' for h in handles]]),
-        out_dir / "register_handles.h": _file([f"ClassDB::register_class<godot::{h.wrapper}>();" for h in handles]),
+        out_dir / "transfer_requests.h": _file(["#pragma once", *[f'#include "gen/eosg_{t.snake_name}.h"' for t in transfers]]),
+        out_dir / "register_handles.h": _file([f"ClassDB::register_class<godot::{c.wrapper}>();" for c in [*handles, *transfers]]),
     }
 
 

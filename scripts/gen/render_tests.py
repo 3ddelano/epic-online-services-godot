@@ -1,6 +1,7 @@
 import json
 
 from cpp import DICT_RESULTS
+from render_gd import remove_notify
 
 
 FREE_TYPES = {"string": "String", "result": "int", "count": "int", "bool": "bool", "id": "String", "buffer": "Dictionary", "id_result": "Dictionary"}
@@ -66,6 +67,9 @@ def render(ifaces):
                 case["options"] = [iface.name, function.options_class]
                 case["args"] = [_arg_kind(a) for a in function.extra_args]
                 cases.append(_null_options(case, function))
+            remove = remove_notify(iface, function) if function.kind == "notify" else None
+            if remove:
+                case["remove"] = remove
             cases.append(case)
         for handle in iface.handles:
             for function in handle.functions:

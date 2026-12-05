@@ -34,6 +34,7 @@
 #define EOS_WIDGETS_GETTAGBYINDEX_API_LATEST 1
 #define EOS_WIDGETS_TAG_MAX_LENGTH 24
 #define EOS_WIDGETDETAILS_GETPARTOWNERBYINDEX_API_LATEST 1
+#define EOS_WIDGETS_FILENAME_MAX_LENGTH_BYTES 64
 
 typedef struct EOS_PlatformHandle *EOS_HPlatform;
 typedef struct EOS_WidgetsHandle *EOS_HWidgets;
@@ -225,6 +226,12 @@ EOS_DECLARE_FUNC(EOS_HWidgetTransfer)
 EOS_Widgets_WriteWidget(EOS_HWidgets Handle, const EOS_Widgets_WriteWidgetOptions *WriteOptions, void *ClientData, const EOS_Widgets_OnWriteWidgetCompleteCallback CompletionCallback);
 EOS_DECLARE_FUNC(void)
 EOS_WidgetTransfer_Release(EOS_HWidgetTransfer Handle);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_WidgetTransfer_GetFileRequestState(EOS_HWidgetTransfer Handle);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_WidgetTransfer_GetFilename(EOS_HWidgetTransfer Handle, uint32_t FilenameStringBufferSizeBytes, char *OutStringBuffer, int32_t *OutStringLength);
+EOS_DECLARE_FUNC(EOS_EResult)
+EOS_WidgetTransfer_CancelRequest(EOS_HWidgetTransfer Handle);
 /** DEPRECATED! Use EOS_Widgets_GetWidgetCount instead. */
 EOS_DECLARE_FUNC(EOS_EResult)
 EOS_Widgets_OldThing(EOS_HWidgets Handle, const EOS_Widgets_OldThingOptions *Options);

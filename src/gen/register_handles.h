@@ -8,3 +8,5 @@ ClassDB::register_class<godot::EOSGSessionDetails>();
 ClassDB::register_class<godot::EOSGSessionModification>();
 ClassDB::register_class<godot::EOSGSessionSearch>();
 ClassDB::register_class<godot::EOSGTransaction>();
+ClassDB::register_class<godot::EOSGPlayerDataStorageFileTransferRequest>();
+ClassDB::register_class<godot::EOSGTitleStorageFileTransferRequest>();

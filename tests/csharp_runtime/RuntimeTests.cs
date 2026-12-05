@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using EOSG;
 using Godot;
 using GDictionary = Godot.Collections.Dictionary;
@@ -64,6 +65,76 @@ public partial class RuntimeTests : Node
             _failures.Add(name);
             GD.Print($"{Mark}fail {name} threw {error.GetType().Name}: {error.Message}");
         }
+    }
+
+    private async Task RunAsync(string name, Func<Task> test)
+    {
+        try
+        {
+            await test();
+        }
+        catch (Exception error)
+        {
+            _failures.Add(name);
+            GD.Print($"{Mark}fail {name} threw {error.GetType().Name}: {error.Message}");
+        }
+    }
+
+    private static GodotObject NewScript(string source)
+    {
+        var script = new GDScript { SourceCode = source };
+        script.Reload();
+        return script.New().AsGodotObject();
+    }
+
+    private async Task NextFrame() => await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+    private async Task RequestAwait()
+    {
+        var request = new Request<Lobby.DestroyLobbyResult>(NewNative("EOSGRequest"), d => new Lobby.DestroyLobbyResult(d));
+        var awaited = false;
+        async Task Wait()
+        {
+            await request;
+            awaited = true;
+        }
+        var task = Wait();
+        await NextFrame();
+        Expect("awaiting a request waits for completed", awaited, false);
+        request.Native.EmitSignal("completed", new GDictionary { { "result_code", (long)Result.Success } });
+        await task;
+        Expect("awaiting a request ends when completed is emitted", awaited, true);
+    }
+
+    private async Task HeosAwait()
+    {
+        var node = (Node)NewScript("extends Node\n\nfunc echo(value: int) -> int:\n\tawait get_tree().process_frame\n\treturn value\n");
+        AddChild(node);
+        Expect("Heos.Await returns what the coroutine returns", (await Heos.Await(node, node.Call("echo", 7))).AsInt64(), 7L);
+        Expect("Heos.Await passes a plain value through", (await Heos.Await(node, 3)).AsInt64(), 3L);
+        var waiter = NewScript("extends RefCounted\n\nsignal never\n\nfunc wait() -> int:\n\tawait never\n\treturn 1\n");
+        var pending = Heos.Await(node, waiter.Call("wait"));
+        node.QueueFree();
+        var freed = await pending;
+        Expect("Heos.Await ends when its object is freed", freed.VariantType, Variant.Type.Nil);
+    }
+
+    private void HeosCall()
+    {
+        var target = NewScript("extends RefCounted\n\nfunc pair(a: int = 1, b: int = 2) -> int:\n\treturn a * 10 + b\n");
+        Expect("Heos.Call passes every value", Heos.Call(target, "pair", 3, 4).AsInt64(), 34L);
+        Expect("Heos.Call drops trailing nulls so the defaults apply", Heos.Call(target, "pair", 3, null).AsInt64(), 32L);
+        Expect("Heos.Call with only nulls calls without arguments", Heos.Call(target, "pair", null, null).AsInt64(), 12L);
+        var threw = false;
+        try
+        {
+            Heos.Call(target, "pair", null, 4);
+        }
+        catch (ArgumentException)
+        {
+            threw = true;
+        }
+        Expect("Heos.Call rejects a null before a value", threw, true);
     }
 
     private void DuplicateHandlers(string kind, Action add, Action remove, Func<int> emit, GodotObject source, string signal)
@@ -211,7 +282,7 @@ public partial class RuntimeTests : Node
         Expect("notifications have no result code", typeof(CallResult).IsAssignableFrom(typeof(Lobby.LobbyUpdateReceivedInfo)), false);
     }
 
-    public override void _Ready()
+    public override async void _Ready()
     {
         Run("low-level duplicates", () => DuplicateHandlers("low-level",
             () => Lobby.LobbyInterface.LobbyUpdateReceived += OnLobbyUpdate,
@@ -243,6 +314,9 @@ public partial class RuntimeTests : Node
         Run("request progressed", RequestProgressed);
         Run("file transfer events", FileTransferEvents);
         Run("result base", ResultBase);
+        Run("heos call", HeosCall);
+        await RunAsync("request await", RequestAwait);
+        await RunAsync("heos await", HeosAwait);
         GD.Print($"{Mark}done {_failures.Count}");
         GetTree().Quit(_failures.Count == 0 ? 0 : 1);
     }

@@ -49,7 +49,7 @@ A file read or write in progress, an [EOSGRequest] with the progress of the tran
 
 [EOSGFileTransferRequest.members]
 cancel_request = "Cancels the transfer and returns an [enum EOS.Result]. The request then completes with [constant EOS.Result.Canceled]."
-get_file_request_state = "The transfer's state as an [enum EOS.Result]: [constant EOS.Result.RequestInProgress] while it runs, then how it ended."
+get_file_request_state = "The transfer's state as an [enum EOS.Result]: an in-progress code while it runs, such as [constant EOS.Result.PlayerDataStorageRequestInProgress] for Player Data Storage, then how it ended."
 get_filename = "Returns a Dictionary with [code]result_code[/code] ([enum EOS.Result]) and [code]filename[/code] (String), the name of the file being transferred."
 read_file_data = "Emitted for each chunk of a file being read. [param data] holds the chunk in [code]data_chunk[/code] (PackedByteArray) and [code]is_last_chunk[/code] (bool)."
 write_file_data = "Emitted each time the SDK takes the next chunk of a file being written. The data itself comes from the write call's Options."

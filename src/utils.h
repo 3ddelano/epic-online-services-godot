@@ -1,8 +1,7 @@
 #pragma once
 #include "eosg_continuance_token.h"
-#include "eosg_playerdatastorage_file_transfer_request.h"
-#include "eosg_titlestorage_file_transfer_request.h"
 #include "gen/handles.h"
+#include "gen/transfer_requests.h"
 #include "godot_cpp/core/memory.hpp"
 #include "godot_cpp/templates/local_vector.hpp"
 #include "godot_cpp/templates/vector.hpp"

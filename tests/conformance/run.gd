@@ -30,6 +30,9 @@ func _run() -> void:
 		for case in cases:
 			if case.get("platform", false):
 				_run_case(eos, case, "after setup ")
+		for case in cases:
+			if case.has("remove") and not case.get("null_options", false):
+				_run_double_subscription(eos, case)
 		await _run_after_release(eos, cases)
 	else:
 		printerr("CASE fail setup: HPlatform.setup_eos_async with dummy credentials failed")
@@ -64,6 +67,19 @@ func _run_case(eos: GDScript, case: Dictionary, prefix: String, target: Object =
 		result = _constant(eos, case.path.slice(0, -1)).callv(case.path[-1], args)
 	var problem := _problem(case.expected, result, eos)
 	printerr("CASE %s %s%s%s" % ["ok" if problem.is_empty() else "fail", prefix, case.binding, "" if problem.is_empty() else ": " + problem])
+
+
+func _run_double_subscription(eos: GDScript, case: Dictionary) -> void:
+	var interface: Object = _constant(eos, case.path.slice(0, -1))
+	var first: int = interface.call(case.path[-1], _constant(eos, case.options).new())
+	if first == 0:
+		printerr("CASE skip double %s: the dummy platform has no subscription for it" % case.binding)
+		return
+	var second: int = interface.call(case.path[-1], _constant(eos, case.options).new())
+	interface.call(case.remove, first)
+	interface.call(case.remove, second)
+	var problem := "" if second != 0 and second != first else "a second subscription returned %d after %d" % [second, first]
+	printerr("CASE %s double %s%s" % ["ok" if problem.is_empty() else "fail", case.binding, "" if problem.is_empty() else ": " + problem])
 
 
 func _run_after_release(eos: GDScript, cases: Array) -> void:

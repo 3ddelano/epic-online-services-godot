@@ -7,4 +7,4 @@ classes = ["EOS", "EOSGWidgetPeer", "EOSGRuntime"]
 
 [[feature]]
 name = "Gadgets"
-api = ["Gadgets"]
+api = ["Gadgets", "Guards"]
