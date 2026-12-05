@@ -162,7 +162,6 @@ func query_invites_async() -> Array[String]:
 		return invite_ids
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.query_invites(EOS.Sessions.QueryInvitesOptions.new()).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to query session invites: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HSessions.query_invites_async", ret.result_code)
 		return invite_ids
 
@@ -200,10 +199,7 @@ func reject_invite_async(invite_id: String) -> bool:
 	if invite_id == "":
 		return HUtil._report_result(self, "HSessions.reject_invite_async", EOS.Result.InvalidParameters)
 	_log.debug("Rejecting session invite: invite_id=%s" % invite_id)
-	var ret_code := await _reject_invite_async(invite_id)
-	if ret_code != EOS.Result.Success:
-		_log.error("Failed to reject session invite: result_code=%s" % EOS.result_str(ret_code))
-	return HUtil._report_result(self, "HSessions.reject_invite_async", ret_code)
+	return HUtil._report_result(self, "HSessions.reject_invite_async", await _reject_invite_async(invite_id))
 
 
 ## (Advanced) Create a session search to set up with the [EOSGSessionSearch] methods. Returns [EOSGSessionSearch] or [code]null[/code]. Run it with [method search_async].
@@ -317,7 +313,6 @@ func _join_async(session: HSession, session_name: String, presence_enabled: bool
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.join_session(opts).completed
 	_acknowledge_join(session.session_id, ret.result_code)
 	if not EOS.is_success(ret):
-		_log.error("Failed to join session: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
 		return null
 
@@ -399,7 +394,6 @@ func _create_search(opts: EOS.Sessions.CreateSessionSearchOptions, operation: St
 		return null
 	var ret: Dictionary = EOS.Sessions.SessionsInterface.create_session_search(opts)
 	if not EOS.is_success(ret):
-		_log.error("Failed to create session search: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
 		return null
 	return ret.session_search
@@ -413,7 +407,6 @@ func _search_async(session_search: EOSGSessionSearch, operation: String) -> Arra
 	_log.debug("Searching for sessions...")
 	var ret: Dictionary = await session_search.find(EOS.Sessions.SessionSearchFindOptions.new()).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to search for sessions: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
 		return sessions
 
@@ -431,7 +424,6 @@ func _get_session_by_invite_id(invite_id: String, operation: String) -> HSession
 	opts.invite_id = invite_id
 	var ret: Dictionary = EOS.Sessions.SessionsInterface.copy_session_handle_by_invite_id(opts)
 	if not EOS.is_success(ret):
-		_log.error("Failed to copy session by invite id: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
 		return null
 	var session := HSession.new()

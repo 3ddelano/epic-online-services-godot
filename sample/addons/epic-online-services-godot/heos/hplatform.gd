@@ -108,8 +108,6 @@ func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Log
 	var log_cat_str: String = str(EOS.Logging.LogCategory.find_key(log_category))
 	_log.verbose("Setting log level: log_category=%s, log_level=%s" % [log_cat_str, log_level])
 	var res: EOS.Result = EOS.Logging.LoggingInterface.set_log_level(log_category, log_level)
-	if not EOS.is_success(res):
-		_log.error("Failed to set log level: %s" % EOS.result_str(res))
 	return HUtil._report_result(self, "HPlatform.set_eos_log_level", res)
 
 
@@ -125,8 +123,8 @@ func is_ready() -> bool:
 
 ## Tell EOS whether the game can reach the internet. Backend calls wait for [code]Online[/code] (up to [member task_network_timeout_seconds]) while the status is [code]Offline[/code] or [code]Disabled[/code]. Desktop platforms start [code]Online[/code]; on consoles, and when the game knows the connection dropped, set it yourself. Returns [code]true[/code] when it worked; fails with [code]EOS.Result.NotConfigured[/code] before [method setup_eos_async]
 func set_network_status(status: EOS.Platform.NetworkStatus) -> bool:
-	if not _platform_created:
-		return HUtil._report_result(self, "HPlatform.set_network_status", EOS.Result.NotConfigured)
+	if not HUtil._check_ready(self, "HPlatform.set_network_status", HUtil._NEEDS_PLATFORM):
+		return false
 	return HUtil._report_result(self, "HPlatform.set_network_status", EOS.Platform.PlatformInterface.set_network_status(status))
 
 
@@ -263,7 +261,7 @@ func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 
 
 func _report_platform_exists(operation: String) -> EOS.Result:
-	_log.error("%s failed: the EOS platform already exists. It is created once per run; check HPlatform.is_ready() first" % operation)
+	_log.error("%s: the EOS platform already exists. It is created once per run; check HPlatform.is_ready() first" % operation)
 	return EOS.Result.AlreadyConfigured
 
 

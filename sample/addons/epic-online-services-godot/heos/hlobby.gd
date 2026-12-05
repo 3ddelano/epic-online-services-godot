@@ -329,7 +329,6 @@ func invite_async(product_user_id: String) -> bool:
 	opts.target_user_id = product_user_id
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.send_invite(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to send lobby invite: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, "HLobby.invite_async", ret.result_code)
 
 	_log.debug("Lobby invite sent: lobby_id=%s" % lobby_id)
@@ -533,7 +532,7 @@ func _set_current_member_attribute(key: String, value: Variant, visibility: EOS.
 func _queue_attribute(to_add: Dictionary, to_remove: Array[String], key: String, value: Variant, visibility: EOS.Lobby.LobbyAttributeVisibility, operation: String) -> EOS.Result:
 	var problem := HUtil._attribute_problem(key, value)
 	if not problem.is_empty():
-		_log.error("%s failed: %s" % [operation, problem])
+		_log.error("%s: %s" % [operation, problem])
 		return EOS.Result.InvalidParameters
 	HUtil._queue_attribute(to_add, to_remove, HUtil._new_attribute(key, value, &"visibility", visibility))
 	return EOS.Result.Success
@@ -541,7 +540,7 @@ func _queue_attribute(to_add: Dictionary, to_remove: Array[String], key: String,
 
 func _queue_attribute_removal(to_add: Dictionary, to_remove: Array[String], key: String, operation: String) -> EOS.Result:
 	if key.is_empty():
-		_log.error("%s failed: attribute keys must not be empty" % operation)
+		_log.error("%s: attribute keys must not be empty" % operation)
 		return EOS.Result.InvalidParameters
 	HUtil._queue_attribute_removal(to_add, to_remove, key)
 	return EOS.Result.Success

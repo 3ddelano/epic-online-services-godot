@@ -69,7 +69,6 @@ func get_stat_async(stat_name: String, product_user_id: String = "") -> HStat:
 		last_result = EOS.Result.NotFound
 		return null
 	if not EOS.is_success(name_ret):
-		_log.error("Failed to copy stat: result_code=%s" % EOS.result_str(name_ret))
 		HUtil._report_result(self, operation, name_ret.result_code)
 		return null
 	HUtil._report_result(self, operation, EOS.Result.Success)
@@ -105,7 +104,6 @@ func _query_stats_async(operation: String, target_user_id: String, stat_names: P
 	query_opts.stat_names = Array(stat_names)
 	var ret: Dictionary = await EOS.Stats.StatsInterface.query_stats(query_opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to query stats: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
 		return false
 	return true
@@ -129,8 +127,6 @@ func _ingest_async(stats: Dictionary) -> EOS.Result:
 	opts.target_user_id = HAuth.product_user_id
 	opts.stats = ingest_data
 	var ret: Dictionary = await EOS.Stats.StatsInterface.ingest_stat(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to ingest stats: result_code=%s" % EOS.result_str(ret))
 	return ret.result_code
 
 #endregion

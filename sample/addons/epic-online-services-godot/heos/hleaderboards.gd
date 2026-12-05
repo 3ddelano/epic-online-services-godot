@@ -34,7 +34,6 @@ func get_leaderboard_definitions_async() -> Array[HLeaderboard]:
 	var query_opts := EOS.Leaderboards.QueryLeaderboardDefinitionsOptions.new()
 	var ret: Dictionary = await EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(query_opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to query leaderboards: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HLeaderboards.get_leaderboard_definitions_async", ret.result_code)
 		return []
 	
@@ -135,7 +134,6 @@ func _get_user_rank(leaderboard_id: String, user_id: String, result: EOS.Result)
 		last_result = EOS.Result.NotFound
 		return null
 	if not EOS.is_success(copy_ret):
-		_log.error("Failed to copy leaderboard record: result_code=%s" % EOS.result_str(copy_ret))
 		HUtil._report_result(self, operation, copy_ret.result_code)
 		return null
 
@@ -164,7 +162,6 @@ func _get_user_scores_async(leaderboard_id: String, product_user_ids: PackedStri
 	query_opts.end_time = definition.end_time
 	var ret: Dictionary = await EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_user_scores(query_opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to query leaderboard user scores: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
 		return scores
 
@@ -182,8 +179,6 @@ func _query_ranks_async(leaderboard_id: String) -> EOS.Result:
 	var query_opts := EOS.Leaderboards.QueryLeaderboardRanksOptions.new()
 	query_opts.leaderboard_id = leaderboard_id
 	var ret: Dictionary = await EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_ranks(query_opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to query leaderboard ranks: result_code=%s" % EOS.result_str(ret))
 	return ret.result_code
 
 
@@ -194,7 +189,6 @@ func _get_definition_async(leaderboard_id: String) -> Dictionary:
 	if not EOS.is_success(copy_ret):
 		var query_ret: Dictionary = await EOS.Leaderboards.LeaderboardsInterface.query_leaderboard_definitions(EOS.Leaderboards.QueryLeaderboardDefinitionsOptions.new()).completed
 		if not EOS.is_success(query_ret):
-			_log.error("Failed to query leaderboards: result_code=%s" % EOS.result_str(query_ret))
 			return {result_code = query_ret.result_code}
 		copy_ret = EOS.Leaderboards.LeaderboardsInterface.copy_leaderboard_definition_by_leaderboard_id(copy_opts)
 	if not EOS.is_success(copy_ret):

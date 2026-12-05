@@ -707,7 +707,7 @@ func _local_display_name() -> String:
 func _fail(operation: String, result_code: EOS.Result, report: bool = true) -> bool:
 	_log_failure("%s failed: %s" % [operation, EOS.result_str(result_code)], report)
 	if report:
-		return HUtil._report_result(self, operation, result_code)
+		return HUtil._report_result(self, operation, result_code, false)
 	last_result = result_code
 	return false
 

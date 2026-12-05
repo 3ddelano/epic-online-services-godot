@@ -118,7 +118,6 @@ func set_muted_async(muted: bool) -> bool:
 		opts.audio_status = EOS.RTCAudio.RTCAudioStatus.Disabled if muted else EOS.RTCAudio.RTCAudioStatus.Enabled
 		var ret: Dictionary = await EOS.RTCAudio.RTCAudioInterface.update_sending(opts).completed
 		if not EOS.is_success(ret):
-			_log.error("Failed to update audio sending: result_code=%s" % EOS.result_str(ret))
 			return HUtil._report_result(self, operation, ret.result_code)
 		if HUtil._check_diff_and_set_dict(rtc_state, "is_audio_output_disabled", ret.audio_status == EOS.RTCAudio.RTCAudioStatus.Disabled, "member:" + product_user_id):
 			rtc_state_updated.emit()
@@ -132,7 +131,6 @@ func set_muted_async(muted: bool) -> bool:
 	receive_opts.audio_enabled = not muted
 	var receive_ret: Dictionary = await EOS.RTCAudio.RTCAudioInterface.update_receiving(receive_opts).completed
 	if not EOS.is_success(receive_ret):
-		_log.error("Failed to update audio receiving: result_code=%s" % EOS.result_str(receive_ret))
 		return HUtil._report_result(self, operation, receive_ret.result_code)
 	if HUtil._check_diff_and_set_dict(rtc_state, "is_locally_muted", receive_ret.audio_enabled == false, "member:" + product_user_id):
 		rtc_state_updated.emit()
@@ -159,7 +157,6 @@ func set_hard_muted_async(muted: bool) -> bool:
 	opts.hard_mute = muted
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.hard_mute_member(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to set hard mute of member: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, operation, ret.result_code)
 
 	if HUtil._check_diff_and_set_dict(rtc_state, "is_hard_muted", muted, "member:" + product_user_id):
@@ -185,7 +182,6 @@ func kick_async() -> bool:
 	opts.target_user_id = product_user_id
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.kick_member(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to kick member: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, operation, ret.result_code)
 
 	_log.debug("Kick member was successful: product_user_id=%s" % product_user_id)
@@ -209,7 +205,6 @@ func promote_async() -> bool:
 	opts.target_user_id = product_user_id
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.promote_member(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to promote member: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, operation, ret.result_code)
 
 	_log.debug("Promote member was successful: product_user_id=%s" % product_user_id)

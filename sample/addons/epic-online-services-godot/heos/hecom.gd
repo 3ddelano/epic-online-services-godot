@@ -26,7 +26,7 @@ func get_offers_async() -> Array[HOffer]:
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
 		return offers
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.query_offers(EOS.Ecom.QueryOffersOptions.new()).completed
-	if not HUtil._report_result(self, operation, ret.result_code, true):
+	if not HUtil._report_result(self, operation, ret.result_code):
 		return offers
 	for offer: Dictionary in EOS.Ecom.EcomInterface.copy_all_offers(EOS.Ecom.CopyAllOffersOptions.new()):
 		offers.append(HOffer.from_offer(offer))
@@ -41,7 +41,7 @@ func owns_async(item_ids: PackedStringArray) -> Array[String]:
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
 		return owned
 	var ret: Dictionary = await _query_ownership_async(item_ids)
-	if not HUtil._report_result(self, operation, ret.result_code, true):
+	if not HUtil._report_result(self, operation, ret.result_code):
 		return owned
 	for item: Dictionary in ret.get("item_ownership", []):
 		if item.get("ownership_status", EOS.Ecom.OwnershipStatus.NotOwned) == EOS.Ecom.OwnershipStatus.Owned:
@@ -57,7 +57,7 @@ func owns_item_async(item_id: String) -> bool:
 		return false
 	var item_ids := PackedStringArray([item_id])
 	var ret: Dictionary = await _query_ownership_async(item_ids)
-	if not HUtil._report_result(self, operation, ret.result_code, true):
+	if not HUtil._report_result(self, operation, ret.result_code):
 		return false
 	for item: Dictionary in ret.get("item_ownership", []):
 		if item.get("id", "") == item_id:
@@ -77,7 +77,7 @@ func get_entitlements_async(include_redeemed: bool = false, entitlement_names: P
 	query_opts.include_redeemed = include_redeemed
 	query_opts.entitlement_names = Array(entitlement_names)
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.query_entitlements(query_opts).completed
-	if not HUtil._report_result(self, operation, ret.result_code, true):
+	if not HUtil._report_result(self, operation, ret.result_code):
 		return entitlements
 	for entitlement: Dictionary in EOS.Ecom.EcomInterface.copy_all_entitlements(EOS.Ecom.CopyAllEntitlementsOptions.new()):
 		entitlements.append(HEntitlement.from_entitlement(entitlement))
@@ -93,7 +93,7 @@ func redeem_entitlements_async(entitlement_ids: PackedStringArray) -> bool:
 	var opts := EOS.Ecom.RedeemEntitlementsOptions.new()
 	opts.entitlement_ids = Array(entitlement_ids)
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.redeem_entitlements(opts).completed
-	return HUtil._report_result(self, operation, ret.result_code, true)
+	return HUtil._report_result(self, operation, ret.result_code)
 
 
 ## Opens the Epic overlay to buy the offers with [param offer_ids]. Returns [code]true[/code] when the purchase finished. When the player closes the purchase, it returns [code]false[/code] and [member last_result] is [code]EOS.Result.Canceled[/code].[br]
@@ -106,7 +106,7 @@ func checkout_async(offer_ids: PackedStringArray) -> bool:
 	for offer_id: String in offer_ids:
 		opts.entries.append({offer_id = offer_id})
 	var ret: Dictionary = await EOS.Ecom.EcomInterface.checkout(opts).completed
-	return HUtil._report_result(self, operation, ret.result_code, true)
+	return HUtil._report_result(self, operation, ret.result_code)
 
 #endregion
 

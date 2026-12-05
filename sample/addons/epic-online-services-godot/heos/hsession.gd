@@ -148,7 +148,7 @@ func set_attribute(key: String, value: Variant, advertisement_type: EOS.Sessions
 	if res == EOS.Result.Success:
 		var problem := HUtil._attribute_problem(key, value)
 		if not problem.is_empty():
-			_log.error("HSession.set_attribute failed: %s" % problem)
+			_log.error("HSession.set_attribute: %s" % problem)
 			res = EOS.Result.InvalidParameters
 		else:
 			HUtil._queue_attribute(_attributes_to_add, _attributes_to_remove, HUtil._new_attribute(key, value, &"advertisement_type", advertisement_type))
@@ -161,7 +161,7 @@ func remove_attribute(key: String) -> bool:
 	var res := _owner_write_result()
 	if res == EOS.Result.Success:
 		if key.is_empty():
-			_log.error("HSession.remove_attribute failed: attribute keys must not be empty")
+			_log.error("HSession.remove_attribute: attribute keys must not be empty")
 			res = EOS.Result.InvalidParameters
 		else:
 			HUtil._queue_attribute_removal(_attributes_to_add, _attributes_to_remove, key)
@@ -190,7 +190,6 @@ func start_async() -> bool:
 	opts.session_name = session_name
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.start_session(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to start session: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, "HSession.start_async", ret.result_code)
 	_refresh_active()
 	updated.emit()
@@ -210,7 +209,6 @@ func end_async() -> bool:
 	opts.session_name = session_name
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.end_session(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to end session: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, "HSession.end_async", ret.result_code)
 	_refresh_active()
 	updated.emit()
@@ -233,7 +231,6 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool:
 	opts.players_to_register = Array(product_user_ids)
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.register_players(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to register players: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, "HSession.register_players_async", ret.result_code)
 	_refresh_active()
 	updated.emit()
@@ -256,7 +253,6 @@ func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 	opts.players_to_unregister = Array(product_user_ids)
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.unregister_players(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to unregister players: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, "HSession.unregister_players_async", ret.result_code)
 	_refresh_active()
 	updated.emit()
@@ -279,7 +275,6 @@ func invite_async(product_user_id: String) -> bool:
 	opts.target_user_id = product_user_id
 	var ret: Dictionary = await EOS.Sessions.SessionsInterface.send_invite(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to send session invite: result_code=%s" % EOS.result_str(ret))
 		return HUtil._report_result(self, "HSession.invite_async", ret.result_code)
 	return HUtil._report_result(self, "HSession.invite_async", EOS.Result.Success)
 

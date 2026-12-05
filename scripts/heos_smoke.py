@@ -15,6 +15,7 @@ PLUGIN_AUTOLOAD = re.compile(r'"(\w+)"\s*[,:]\s*"(res://addons/epic-online-servi
 MARK = "HEOS_SMOKE "
 CONTINUATION = re.compile(r"^\s+(at: |GDScript backtrace|\[\d+\] )")
 EMPTY_HANDLE = re.compile(r'^ERROR: Parameter "m_internal" is null\.$')
+HEOS_ERROR = re.compile(r" UTC \[ERROR\] \[\w+\] (.*)$")
 PHASES = ("before", "after")
 
 
@@ -54,6 +55,8 @@ def parse(lines):
     stray = []
     finished = False
     allowed = False
+    logged = []
+    reported = ""
     for line in lines:
         if line.startswith(MARK):
             kind, _, rest = line[len(MARK):].partition(" ")
@@ -62,8 +65,16 @@ def parse(lines):
             if kind == "begin":
                 current = (phase, name)
                 errors = []
+                logged = []
+                reported = ""
+            elif kind == "reported":
+                reported = detail
             elif kind == "end":
                 problems = ([detail] if detail else []) + [f"engine error: {error}" for error in errors]
+                if reported:
+                    summaries = [message for message in logged if message.startswith(f"{reported} failed")]
+                    if len(summaries) != 1:
+                        problems.append(f"logged {len(summaries)} errors starting with '{reported} failed', expected one")
                 results[(phase, name)] = problems
                 current = None
             elif kind == "skip":
@@ -75,6 +86,10 @@ def parse(lines):
             elif kind == "done":
                 finished = True
             allowed = False
+            continue
+        heos_error = HEOS_ERROR.search(line)
+        if heos_error:
+            logged.append(heos_error.group(1))
             continue
         if CONTINUATION.match(line) and allowed:
             continue

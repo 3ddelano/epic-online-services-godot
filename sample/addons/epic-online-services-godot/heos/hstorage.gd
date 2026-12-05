@@ -38,15 +38,15 @@ func save_async(file_name: String, data: Variant) -> bool:
 	if not _is_configured(operation):
 		return false
 	if typeof(data) == TYPE_OBJECT:
-		return HUtil._report_result(self, operation, EOS.Result.InvalidParameters, true)
-	return HUtil._report_result(self, operation, await _write_async(file_name, var_to_bytes(data)), true)
+		return HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
+	return HUtil._report_result(self, operation, await _write_async(file_name, var_to_bytes(data)))
 
 
 ## Saves [param bytes] to the local player's cloud file [param file_name] as they are, replacing it if it exists. Returns [code]true[/code] when it worked
 func save_bytes_async(file_name: String, bytes: PackedByteArray) -> bool:
 	if not _is_configured("HStorage.save_bytes_async"):
 		return false
-	return HUtil._report_result(self, "HStorage.save_bytes_async", await _write_async(file_name, bytes), true)
+	return HUtil._report_result(self, "HStorage.save_bytes_async", await _write_async(file_name, bytes))
 
 
 ## Loads a value saved with [method save_async] from the local player's cloud file [param file_name].[br]
@@ -65,7 +65,7 @@ func load_async(file_name: String) -> Variant:
 	if bytes.size() >= 4 and (bytes.decode_u32(0) & 0xFF) < TYPE_MAX:
 		value = bytes_to_var(bytes)
 	if var_to_bytes(value) != bytes:
-		HUtil._report_result(self, operation, EOS.Result.PlayerDataStorageDataInvalid, true)
+		HUtil._report_result(self, operation, EOS.Result.PlayerDataStorageDataInvalid)
 		return null
 	return value
 
@@ -92,7 +92,7 @@ func get_file_async(file_name: String) -> HStorageFile:
 	var copy_opts := EOS.PlayerDataStorage.CopyFileMetadataByFilenameOptions.new()
 	copy_opts.filename = file_name
 	var copy_ret := EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_file_metadata_by_filename(copy_opts)
-	if not HUtil._report_result(self, operation, copy_ret.result_code, true):
+	if not HUtil._report_result(self, operation, copy_ret.result_code):
 		return null
 	return HStorageFile.from_metadata(copy_ret.metadata)
 
@@ -105,7 +105,7 @@ func exists_async(file_name: String) -> bool:
 	if result == EOS.Result.NotFound:
 		last_result = EOS.Result.Success
 		return false
-	return HUtil._report_result(self, "HStorage.exists_async", result, true)
+	return HUtil._report_result(self, "HStorage.exists_async", result)
 
 
 ## Returns the local player's cloud files. The array is empty on failure; [member last_result] tells a failure from no files. A file whose details can't be read is skipped and logged.[br]
@@ -116,7 +116,7 @@ func list_async() -> Array[HStorageFile]:
 	if not _is_configured(operation):
 		return files
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.query_file_list(EOS.PlayerDataStorage.QueryFileListOptions.new()).completed
-	if not HUtil._report_result(self, operation, ret.result_code, true):
+	if not HUtil._report_result(self, operation, ret.result_code):
 		return files
 	return _stored_files(EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_all_file_metadata(EOS.PlayerDataStorage.CopyAllFileMetadataOptions.new()))
 
@@ -129,7 +129,7 @@ func copy_async(source_file_name: String, destination_file_name: String) -> bool
 	opts.source_filename = source_file_name
 	opts.destination_filename = destination_file_name
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.duplicate_file(opts).completed
-	return HUtil._report_result(self, "HStorage.copy_async", ret.result_code, true)
+	return HUtil._report_result(self, "HStorage.copy_async", ret.result_code)
 
 
 ## Deletes the local player's cloud file [param file_name]. Returns [code]true[/code] when it worked, including when the file did not exist
@@ -139,7 +139,7 @@ func delete_async(file_name: String) -> bool:
 	var opts := EOS.PlayerDataStorage.DeleteFileOptions.new()
 	opts.filename = file_name
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.delete_file(opts).completed
-	return HUtil._report_result(self, "HStorage.delete_async", ret.result_code, true)
+	return HUtil._report_result(self, "HStorage.delete_async", ret.result_code)
 
 
 ## Returns the Title Storage files that have any of [param tags]. Title Storage files are uploaded in the Developer Portal and every player can read them. The array is empty on failure; [member last_result] tells a failure from no files. A file whose details can't be read is skipped and logged
@@ -151,7 +151,7 @@ func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 	var opts := EOS.TitleStorage.QueryFileListOptions.new()
 	opts.list_of_tags = Array(tags)
 	var ret: Dictionary = await EOS.TitleStorage.TitleStorageInterface.query_file_list(opts).completed
-	if not HUtil._report_result(self, operation, ret.result_code, true):
+	if not HUtil._report_result(self, operation, ret.result_code):
 		return files
 	for metadata: Dictionary in EOS.TitleStorage.TitleStorageInterface.copy_all_file_metadata(EOS.TitleStorage.CopyAllFileMetadataOptions.new()):
 		files.append(HStorageFile.from_metadata(metadata))
@@ -167,7 +167,7 @@ func load_title_file_async(file_name: String) -> PackedByteArray:
 	opts.filename = file_name
 	opts.read_chunk_length_bytes = chunk_length_bytes
 	var ret: Dictionary = await _receive_async(EOS.TitleStorage.TitleStorageInterface.read_file(opts))
-	if not HUtil._report_result(self, "HStorage.load_title_file_async", ret.result_code, true):
+	if not HUtil._report_result(self, "HStorage.load_title_file_async", ret.result_code):
 		return PackedByteArray()
 	return ret.bytes
 
@@ -229,7 +229,7 @@ func _is_configured(operation: String, needs: int = HUtil._NEEDS_LOGIN) -> bool:
 	if HPlatform._has_encryption_key:
 		return true
 	_log.error("%s failed: the platform was created without an encryption key, so EOS provides no cloud storage. Set HCredentials.encryption_key" % operation)
-	HUtil._report_result(self, operation, EOS.Result.NotConfigured)
+	HUtil._report_result(self, operation, EOS.Result.NotConfigured, false)
 	return false
 
 
@@ -238,7 +238,7 @@ func _report_read(operation: String, file_name: String, result_code: EOS.Result)
 		_log.debug("%s: no file named %s" % [operation, file_name])
 		last_result = result_code
 		return false
-	return HUtil._report_result(self, operation, result_code, true)
+	return HUtil._report_result(self, operation, result_code)
 
 
 func _on_file_transfer_progress(data: Dictionary) -> void:

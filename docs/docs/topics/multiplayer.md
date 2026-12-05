@@ -77,8 +77,8 @@ HP2P.set_port_range(7777, 10)
 
 - `get_nat_type_async()` returns the local player's NAT type: `Open`, `Moderate`, `Strict` or `Unknown`. A player with a `Strict` NAT often needs a relay to connect.
 - `set_relay_control(relay_control)` picks when relays are used: `AllowRelays` (the default) when a direct connection fails, `ForceRelays` always, which hides the players' IP addresses from each other, or `NoRelays` never.
-- `set_port_range(port, max_additional_ports_to_try)` sets the UDP port P2P uses first and how many ports above it it tries, for players behind a firewall. `get_port_range()` returns it as an `HP2PPortRange`.
-- `set_packet_queue_size(incoming_bytes, outgoing_bytes)` caps the memory of the packets waiting to be sent or received, and `get_packet_queue_info()` returns their current sizes as an `HP2PPacketQueueInfo`.
+- `set_port_range(port, max_additional_ports_to_try)` sets the UDP port P2P uses first and how many ports above it it tries, for players behind a firewall. `get_port_range()` returns it as an `HP2PPortRange`. `port` is `0` to `65535`, `0` lets the operating system pick one and then needs `max_additional_ports_to_try` to be `0`, and `port + max_additional_ports_to_try` must not be above `65535`; other values fail with `InvalidParameters` (see Epic's [EOS_P2P_SetPortRangeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-port-range-options)).
+- `set_packet_queue_size(incoming_bytes, outgoing_bytes)` caps the memory of the packets waiting to be sent or received, and `get_packet_queue_info()` returns their current sizes as an `HP2PPacketQueueInfo`. `0` means no limit and a negative size fails with `InvalidParameters` (see Epic's [EOS_P2P_SetPacketQueueSizeOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-packet-queue-size-options)).
 
 ## When a call fails
 
