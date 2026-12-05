@@ -49,8 +49,8 @@ func _check() -> void:
 	if available:
 		done("available", "The anti-cheat client is running.")
 		return
-	done("available", "Not available: this game was not started through the Easy Anti-Cheat bootstrapper.")
-	var reason := "Skipped: needs a build started by the anti-cheat bootstrapper."
+	skip("available", "Not available: this game was not started through the Easy Anti-Cheat bootstrapper.")
+	var reason := "Skipped: needs a build started by the anti-cheat bootstrapper. The code still shows how it works."
 	for id in ["begin", "register", "messages", "end"]:
 		skip(id, reason)
 

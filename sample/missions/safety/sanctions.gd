@@ -63,8 +63,8 @@ func _query() -> void:
 	_sanctions = sanctions
 	_table.clear()
 	for s in _sanctions:
-		var expires := "Never" if s.time_expires == 0 else Time.get_datetime_string_from_unix_time(s.time_expires, true)
-		_table.add_row([s.action, Time.get_datetime_string_from_unix_time(s.time_placed, true), expires])
+		var expires := "Never" if s.time_expires == 0 else utc_time(s.time_expires)
+		_table.add_row([s.action, utc_time(s.time_placed), expires])
 	if _sanctions.is_empty():
 		done("query", "No active sanctions. Add one for this player in the Developer Portal to see it here.")
 		skip("appeal", "Nothing to appeal: you have no active sanctions.")

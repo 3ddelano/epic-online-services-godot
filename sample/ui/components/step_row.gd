@@ -10,6 +10,7 @@ var region := ""
 var index := 0
 var repeatable := false
 var actions_while_waiting := false
+var continue_on_failure := false
 var state := State.TODO
 var _interactive := false
 var _compact := false

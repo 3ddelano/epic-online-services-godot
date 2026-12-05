@@ -225,5 +225,9 @@ func toast(text: String) -> void:
 	get_tree().call_group("toast_host", "show_toast", text)
 
 
+func utc_time(unix_time: int) -> String:
+	return "%s UTC" % Time.get_datetime_string_from_unix_time(unix_time, true)
+
+
 func short_id(id: String) -> String:
 	return id.substr(0, 8) + "…" if id.length() > 10 else id

@@ -5,6 +5,8 @@ const KEYWORDS := ["var", "const", "func", "await", "if", "elif", "else", "for",
 const COPY_ICON := preload("res://ui/icons/copy.tres")
 const COPIED_ICON := preload("res://ui/icons/check.tres")
 
+const NO_SOURCE_TEXT := "The code for each step shows here when you run the sample from the Godot editor."
+const NO_CODE_TEXT := "This step makes no SDK calls, so it has no code to show."
 const TYPES := ["String", "int", "float", "bool", "Array", "Dictionary", "PackedByteArray", "PackedStringArray", "Vector2", "Callable", "EOSGRequest", "StringName"]
 
 @onready var _code_tab: Button = %CodeTab
@@ -16,6 +18,7 @@ const TYPES := ["String", "int", "float", "bool", "Array", "Dictionary", "Packed
 @onready var _how_text: RichTextLabel = %HowText
 @onready var _links: HFlowContainer = %Links
 @onready var _empty: MarginContainer = %Empty
+@onready var _empty_label: Label = $VB/Empty/Label
 @onready var _toggle: Button = %Toggle
 @onready var _tabs: MarginContainer = $VB/Tabs
 @onready var _sep: HSeparator = $VB/Sep
@@ -81,10 +84,11 @@ func apply_palette() -> void:
 	_code.syntax_highlighter = _highlighter()
 
 
-func show_code(caption: String, code: String) -> void:
+func show_code(caption: String, code: String, empty_text := NO_SOURCE_TEXT) -> void:
 	_reset_copy()
 	_caption.text = caption
 	_code.text = code
+	_empty_label.text = empty_text
 	_show_tab(_code_tab_on)
 
 
