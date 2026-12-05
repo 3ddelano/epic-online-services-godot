@@ -50,7 +50,7 @@ func _ready() -> void:
 		max_players = 4,
 		bucket_id = "party-bucket",
 		host_address = "localhost:" + str(PORT),
-		attributes = {level = "margao"},
+		attributes = {level = "margao", started_at = int(Time.get_unix_time_from_system())},
 	})
 	if not session:
 		return
