@@ -175,7 +175,7 @@ Logout from EOS Auth and or EOS Connect. It first leaves the `HMultiplayer` game
 func login_game_services_async(opts: EOS.Connect.LoginOptions) -> bool
 ```
 
-Login with EOS Connect by using external credentials.<br /> While a user is logged in, it only takes credentials of the same type as the current Epic Game Services login, to refresh that login with a fresh token after [`connect_auth_expiring`](#connect_auth_expiring): the player keeps the same product user id and it emits [`login_refreshed`](#login_refreshed) instead of [`logged_in`](#logged_in). Other credentials fail with `EOS.Result.InvalidState`; call [`logout_async()`](#logout_async) first to switch users
+Login with EOS Connect by using external credentials.<br /> While a user is logged in, it only takes credentials of the same type as the current Epic Game Services login, to refresh that login with a fresh token after [`connect_auth_expiring`](#connect_auth_expiring): the player keeps the same product user id and it emits [`login_refreshed`](#login_refreshed) instead of [`logged_in`](#logged_in). Other credentials fail with `EOS.Result.InvalidState`; call [`logout_async()`](#logout_async) first to switch users.<br /> Credentials of the same type that belong to another account (another product user, or none yet) fail with `EOS.Result.InvalidState` too, without changing anything: the player stays logged in with the same ids, in the same lobbies, sessions and `HMultiplayer` game, and no product user is created for them
 
 ### login_persistent_auth_async {#login_persistent_auth_async}
 

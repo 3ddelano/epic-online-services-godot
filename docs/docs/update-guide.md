@@ -82,6 +82,15 @@ Options fields for the local player's own achievements and leaderboard records n
 | `EOS.Leaderboards.CopyLeaderboardRecordByUserIdOptions.user_id` and `CopyLeaderboardUserScoreByUserIdOptions.user_id` were empty | Default to the logged in user. Set them to read another player's record |
 | A script naming `EOS` without the `EOSGRuntime` autoload failed to compile with `Identifier "EOSGRuntime" not declared` | Compiles. Options user id fields, `start_time`, `end_time` and `CreateOptions.cache_directory` are typed |
 
+### A login refresh with another account's credentials fails
+
+`HAuth.login_game_services_async()` while a player is logged in, with credentials of the same type as their login, is a refresh after `connect_auth_expiring`. When the credentials belonged to another account, it logged that account in next to the player, replaced `HAuth.product_user_id` and emitted `logged_in` again, without leaving the player's lobbies, sessions or `HMultiplayer` game. It now fails with `InvalidState` and changes nothing. The refresh `HAuth` makes itself after a device id login does the same when the device id now belongs to another product user.
+
+| Before | After |
+| --- | --- |
+| A refresh with another product user's credentials returned `true`, switched `HAuth.product_user_id` and emitted `logged_in` without `logged_out`; the first user stayed logged in to the SDK and in their lobbies | Returns `false` with `InvalidState` and emits `login_error`. The player keeps their ids, lobbies, sessions and game, and the other account is logged out of the SDK again. To switch accounts, call `HAuth.logout_async()` first, then log in |
+| A refresh with credentials that have no product user yet created one and logged it in the same way | Returns `false` with `InvalidState` without creating a product user |
+
 ### Id searches that find nothing succeed, and product user ids are checked
 
 A search that finds nothing now always returns an empty array with `Success`, and calls that take a product user id fail when it isn't one.
