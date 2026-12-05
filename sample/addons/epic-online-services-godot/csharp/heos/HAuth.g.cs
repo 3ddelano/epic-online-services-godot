@@ -198,7 +198,7 @@ public static partial class HAuth
     public static async Task<bool> LogoutAsync() => (await Heos.Await(Node, Node.Call("logout_async"))).AsBool();
 
     /// <summary>
-    /// Login with EOS Connect by using external credentials.<br/> While a user is logged in, it only takes credentials of the same type as the current Epic Game Services login, to refresh that login with a fresh token after <see cref="ConnectAuthExpiring"/>: the player keeps the same product user id and it emits <see cref="LoginRefreshed"/> instead of <see cref="LoggedIn"/>. Other credentials fail with <c>EOS.Result.InvalidState</c>; call <see cref="LogoutAsync"/> first to switch users
+    /// Login with EOS Connect by using external credentials.<br/> While a user is logged in, it only takes credentials of the same type as the current Epic Game Services login, to refresh that login with a fresh token after <see cref="ConnectAuthExpiring"/>: the player keeps the same product user id and it emits <see cref="LoginRefreshed"/> instead of <see cref="LoggedIn"/>. Other credentials fail with <c>EOS.Result.InvalidState</c>; call <see cref="LogoutAsync"/> first to switch users.<br/> Credentials of the same type that belong to another account (another product user, or none yet) fail with <c>EOS.Result.InvalidState</c> too, without changing anything: the player stays logged in with the same ids, in the same lobbies, sessions and <c>HMultiplayer</c> game, and no product user is created for them
     /// </summary>
     public static async Task<bool> LoginGameServicesAsync(EOSG.Connect.LoginOptions opts) => (await Heos.Await(Node, Node.Call("login_game_services_async", Heos.From(opts)))).AsBool();
 
