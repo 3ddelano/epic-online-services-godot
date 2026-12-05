@@ -7,6 +7,7 @@ Every online call can fail: the player isn't logged in, the network is down, a l
 - It returns `false` (actions), `null` (a query for one object) or an empty array (a query for a list).
 - The autoload or object that made the call stores why in `last_result`, an `EOS.Result`. It is `EOS.Result.Success` after a call that worked. `HLobby`, `HLobbyMember` and `HSession` have their own `last_result`; the `H*` autoloads have one each.
 - `HPlatform.operation_failed(operation, result_code)` is emitted once, with the call's name, like `"HLobbies.create_lobby_async"`.
+- The plugin logs one error line that starts with the same name, like `HLobbies.create_lobby_async failed: result_code=TooManyRequests`, or says why, like `HP2P.set_port_range failed: port must be 0 to 65535, got 70000`. Lines just before it can say which step of the call failed. See [Logging](./logging.md) to change how much is logged.
 
 Read `last_result` right after the call, before awaiting anything else, since the next call on the same object replaces it. Two calls that run at the same time on the same autoload or object share it: whichever finishes last sets it, so when you start several calls without awaiting each one, check each call's return value and get the reasons from `HPlatform.operation_failed`, which names the call:
 
@@ -51,7 +52,7 @@ A call built on other calls reports once, under its own name: a failed `HMultipl
 
 ## Results that aren't failures
 
-Some results are normal and are not reported through `operation_failed`. The call still returns `null` and sets `last_result`, so check for them where you make the call:
+Some results are normal: they are not reported through `operation_failed` and not logged as errors. The call still returns `null` and sets `last_result`, so check for them where you make the call:
 
 | Call | Result | Means |
 | --- | --- | --- |

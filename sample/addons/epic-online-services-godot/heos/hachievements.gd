@@ -81,7 +81,6 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 	var ret: Dictionary = await EOS.Achievements.AchievementsInterface.query_player_achievements(opts).completed
 
 	if not EOS.is_success(ret):
-		_log.error("Failed to query player achievements: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HAchievements.get_player_achievements_async", ret.result_code)
 		return []
 	
@@ -145,7 +144,6 @@ func _query_definitions_async() -> EOS.Result:
 	var opts := EOS.Achievements.QueryDefinitionsOptions.new()
 	var ret: Dictionary = await EOS.Achievements.AchievementsInterface.query_definitions(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to query achievements: result_code=%s" % EOS.result_str(ret))
 		return ret.result_code
 
 	var definitions: Array[Dictionary] = EOS.Achievements.AchievementsInterface.copy_all_achievement_definitions_v2()
@@ -195,7 +193,6 @@ func _unlock_achievements_async(achievement_ids: Array) -> EOS.Result:
 	var res: Dictionary = await EOS.Achievements.AchievementsInterface.unlock_achievements(opts).completed
 
 	if not EOS.is_success(res):
-		_log.error("Failed to unlock achievement(s): result_code=%s" % EOS.result_str(res))
 		return res.result_code
 
 	_log.debug("Unlocked %s achievement(s)" % res.achievements_count)

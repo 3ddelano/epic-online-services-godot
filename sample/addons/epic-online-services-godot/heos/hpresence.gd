@@ -61,7 +61,7 @@ func set_presence_async(status: EOS.Presence.Status, rich_text: String, data: Di
 		var data_opts := EOS.Presence.PresenceModificationSetDataOptions.new()
 		data_opts.records = records
 		return modification.set_data(data_opts)
-	return HUtil._report_result(self, "HPresence.set_presence_async", await _modify_async(change), true)
+	return HUtil._report_result(self, "HPresence.set_presence_async", await _modify_async(change))
 
 
 ## Sets the local user's online status, which their friends see. Returns [code]true[/code] when it worked.[br]
@@ -73,7 +73,7 @@ func set_status_async(status: EOS.Presence.Status) -> bool:
 		var opts := EOS.Presence.PresenceModificationSetStatusOptions.new()
 		opts.status = status
 		return modification.set_status(opts)
-	return HUtil._report_result(self, "HPresence.set_status_async", await _modify_async(change), true)
+	return HUtil._report_result(self, "HPresence.set_status_async", await _modify_async(change))
 
 
 ## Sets the local user's rich text, a short line like [code]"Racing in Margao"[/code] that their friends see. Returns [code]true[/code] when it worked.[br]
@@ -85,7 +85,7 @@ func set_rich_text_async(text: String) -> bool:
 		var opts := EOS.Presence.PresenceModificationSetRawRichTextOptions.new()
 		opts.rich_text = text
 		return modification.set_raw_rich_text(opts)
-	return HUtil._report_result(self, "HPresence.set_rich_text_async", await _modify_async(change), true)
+	return HUtil._report_result(self, "HPresence.set_rich_text_async", await _modify_async(change))
 
 
 ## Adds or replaces custom key-value data in the local user's presence. Keys and values are stored as [String]s, other values are converted with [method @GlobalScope.str]. Keys not in [param data] keep their values. An empty [param data] changes nothing and returns [code]true[/code]. Returns [code]true[/code] when it worked.[br]
@@ -100,7 +100,7 @@ func set_data_async(data: Dictionary) -> bool:
 		var opts := EOS.Presence.PresenceModificationSetDataOptions.new()
 		opts.records = records
 		return modification.set_data(opts)
-	return HUtil._report_result(self, "HPresence.set_data_async", await _modify_async(change), true)
+	return HUtil._report_result(self, "HPresence.set_data_async", await _modify_async(change))
 
 
 ## Removes the custom data [param keys] from the local user's presence. An empty [param keys] changes nothing and returns [code]true[/code]. Returns [code]true[/code] when it worked.[br]
@@ -114,7 +114,7 @@ func remove_data_async(keys: PackedStringArray) -> bool:
 		var opts := EOS.Presence.PresenceModificationDeleteDataOptions.new()
 		opts.records = Array(keys)
 		return modification.delete_data(opts)
-	return HUtil._report_result(self, "HPresence.remove_data_async", await _modify_async(change), true)
+	return HUtil._report_result(self, "HPresence.remove_data_async", await _modify_async(change))
 
 
 ## Sets the join info in the local user's presence: a string the game defines and uses to join them, like a server address or a lobby id. Friends then get a Join button in the Epic social overlay, and clicking it emits [signal join_game_requested] in their game. An empty [param join_info] removes the join info, and with it the Join button. Returns [code]true[/code] when it worked.[br]
@@ -130,7 +130,7 @@ func set_join_info_async(join_info: String) -> bool:
 		var opts := EOS.Presence.PresenceModificationSetJoinInfoOptions.new()
 		opts.join_info = join_info
 		return modification.set_join_info(opts)
-	return HUtil._report_result(self, "HPresence.set_join_info_async", await _modify_async(change), true)
+	return HUtil._report_result(self, "HPresence.set_join_info_async", await _modify_async(change))
 
 
 ## Returns the presence of the user with [param epic_account_id], or [code]null[/code] on failure. Pass [member HAuth.epic_account_id] for the local user.[br]
@@ -142,12 +142,12 @@ func get_presence_async(epic_account_id: String) -> HPresenceInfo:
 	var query_opts := EOS.Presence.QueryPresenceOptions.new()
 	query_opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Presence.PresenceInterface.query_presence(query_opts).completed
-	if not HUtil._report_result(self, operation, ret.result_code, true):
+	if not HUtil._report_result(self, operation, ret.result_code):
 		return null
 	var copy_opts := EOS.Presence.CopyPresenceOptions.new()
 	copy_opts.target_user_id = epic_account_id
 	var copy_ret: Dictionary = EOS.Presence.PresenceInterface.copy_presence(copy_opts)
-	if not HUtil._report_result(self, operation, copy_ret.result_code, true):
+	if not HUtil._report_result(self, operation, copy_ret.result_code):
 		return null
 	return HPresenceInfo.from_presence(copy_ret.presence)
 

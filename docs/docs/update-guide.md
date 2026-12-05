@@ -35,6 +35,17 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### HP2P checks its port range and packet queue sizes
+
+`HP2P.set_port_range()` and `HP2P.set_packet_queue_size()` passed any value to the SDK, which cut it to the size of its field. They now fail with `InvalidParameters` for values outside the SDK's range, and log which value is wrong.
+
+Every failed heos call now logs one error line that starts with its name, like `HP2P.set_port_range failed: ...`. Some failures, like an owner-only lobby call from a member, used to log nothing.
+
+| Before | After |
+| --- | --- |
+| `set_port_range(70000, 5)` returned `true` and set port 4464 | Returns `false` with `InvalidParameters`. `port` is `0` to `65535`, and `port + max_additional_ports_to_try` must not be above `65535` |
+| `set_packet_queue_size(-5, -5)` returned `true` and set a size of `-5` | Returns `false` with `InvalidParameters`. `0` still means no limit |
+
 ### A login while logged in fails with `InvalidState`
 
 The `HAuth` login calls no longer log in a second time while a user is logged in. Log out with `HAuth.logout_async()` first to switch users.

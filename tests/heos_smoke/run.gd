@@ -39,7 +39,7 @@ func _run() -> void:
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
 		_classes[entry["class"]] = entry.path
 	var log_class: GDScript = load(_classes["HLog"])
-	log_class.set(&"log_level", 0)
+	log_class.set(&"log_level", 1)
 	var platform := root.get_node_or_null(^"/root/HPlatform")
 	if platform == null:
 		printerr("SCRIPT ERROR: the HPlatform autoload is missing")
@@ -122,6 +122,8 @@ func _run_case(phase: String, case: Dictionary, manual: Dictionary) -> void:
 			problem = "expected %s, got %s" % [var_to_str(values[name]), var_to_str(state.value)]
 		if problem.is_empty():
 			problem = _signal_problem(case, target.get(&"last_result") if has_result else SENTINEL, manual.get("aliases", {}).get(name, name))
+	if _failed.size() == 1:
+		_emit("reported", phase, name, _failed[0][0])
 	_emit("end", phase, name, problem)
 
 

@@ -52,7 +52,6 @@ func get_friends_async() -> Array[HUserInfo]:
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.query_friends(query_opts).completed
 
 	if not EOS.is_success(ret):
-		_log.error("Failed to query friends: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HFriends.get_friends_async", ret.result_code)
 		return []
 	
@@ -82,7 +81,7 @@ func send_invite_async(epic_account_id: String) -> bool:
 	var opts := EOS.Friends.SendInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.send_invite(opts).completed
-	return HUtil._report_result(self, "HFriends.send_invite_async", ret.result_code, true)
+	return HUtil._report_result(self, "HFriends.send_invite_async", ret.result_code)
 
 
 ## Accepts the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked
@@ -92,7 +91,7 @@ func accept_invite_async(epic_account_id: String) -> bool:
 	var opts := EOS.Friends.AcceptInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.accept_invite(opts).completed
-	return HUtil._report_result(self, "HFriends.accept_invite_async", ret.result_code, true)
+	return HUtil._report_result(self, "HFriends.accept_invite_async", ret.result_code)
 
 
 ## Rejects the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked
@@ -102,7 +101,7 @@ func reject_invite_async(epic_account_id: String) -> bool:
 	var opts := EOS.Friends.RejectInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.reject_invite(opts).completed
-	return HUtil._report_result(self, "HFriends.reject_invite_async", ret.result_code, true)
+	return HUtil._report_result(self, "HFriends.reject_invite_async", ret.result_code)
 
 #endregion
 

@@ -59,7 +59,7 @@ Returns the port P2P tries first and how many ports above it it tries when that 
 func set_port_range(port: int, max_additional_ports_to_try: int) -> bool
 ```
 
-Set configuration options related to network ports. Returns true if it worked
+Set the UDP port P2P tries first, `port`, and how many ports above it it tries when that port is in use, `max_additional_ports_to_try`. Returns true if it worked.<br /> `port` is `0` to `65535`, where `0` lets the operating system pick a port and then `max_additional_ports_to_try` must be `0` too. The last port tried, `port + max_additional_ports_to_try`, must not be above `65535`. Other values fail with `EOS.Result.InvalidParameters`
 
 ### get_packet_queue_info {#get_packet_queue_info}
 
@@ -75,4 +75,4 @@ Returns the current sizes of the incoming and outgoing packet queues as an [`HP2
 func set_packet_queue_size(incoming_packet_queue_max_size_bytes: int, outgoing_packet_queue_max_size_bytes: int) -> bool
 ```
 
-Sets the maximum packet queue sizes that packets waiting to be sent or received can use. Returns true if it worked
+Sets the maximum packet queue sizes that packets waiting to be sent or received can use. Returns true if it worked.<br /> A size of `0` lets that queue grow without a limit. A negative size fails with `EOS.Result.InvalidParameters`

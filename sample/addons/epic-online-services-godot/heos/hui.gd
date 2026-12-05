@@ -44,7 +44,7 @@ func show_friends_async() -> bool:
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
 	var ret: Dictionary = await EOS.UI.UIInterface.show_friends(EOS.UI.ShowFriendsOptions.new()).completed
-	return HUtil._report_result(self, operation, ret.result_code, true)
+	return HUtil._report_result(self, operation, ret.result_code)
 
 
 ## Hides the friends list in the overlay. Returns [code]true[/code] when it worked.[br]
@@ -54,7 +54,7 @@ func hide_friends_async() -> bool:
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
 		return false
 	var ret: Dictionary = await EOS.UI.UIInterface.hide_friends(EOS.UI.HideFriendsOptions.new()).completed
-	return HUtil._report_result(self, operation, ret.result_code, true)
+	return HUtil._report_result(self, operation, ret.result_code)
 
 
 ## Returns [code]true[/code] when the friends list is open in the overlay. Without an Epic account login it returns [code]false[/code] and fails with [code]EOS.Result.InvalidUser[/code]
@@ -89,7 +89,7 @@ func set_toggle_friends_key(key_combination: EOS.UI.KeyCombination) -> bool:
 		return false
 	var opts := EOS.UI.SetToggleFriendsKeyOptions.new()
 	opts.key_combination = key_combination
-	return HUtil._report_result(self, operation, EOS.UI.UIInterface.set_toggle_friends_key(opts), true)
+	return HUtil._report_result(self, operation, EOS.UI.UIInterface.set_toggle_friends_key(opts))
 
 
 ## Returns the corner where overlay notifications appear. Returns [code]EOS.UI.NotificationLocation.TopLeft[/code] when the platform is not set up
@@ -106,7 +106,7 @@ func set_notification_location(location: EOS.UI.NotificationLocation) -> bool:
 		return false
 	var opts := EOS.UI.SetDisplayPreferenceOptions.new()
 	opts.notification_location = location
-	return HUtil._report_result(self, operation, EOS.UI.UIInterface.set_display_preference(opts), true)
+	return HUtil._report_result(self, operation, EOS.UI.UIInterface.set_display_preference(opts))
 
 #endregion
 

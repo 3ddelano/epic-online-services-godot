@@ -158,7 +158,7 @@ static func _search_filters(attributes: Variant) -> Array[Dictionary]:
 	return filters
 
 
-static func _report_result(source: Object, operation: String, result_code: EOS.Result, log_failure: bool = false) -> bool:
+static func _report_result(source: Object, operation: String, result_code: EOS.Result, log_failure: bool = true) -> bool:
 	source.set(&"last_result", result_code)
 	if result_code == EOS.Result.Success:
 		return true
@@ -173,7 +173,7 @@ static func _report_result(source: Object, operation: String, result_code: EOS.R
 
 static func _check_ready(source: Object, operation: String, needs: int = _NEEDS_LOGIN) -> bool:
 	var result_code := _ready_result(operation, needs)
-	return result_code == EOS.Result.Success or _report_result(source, operation, result_code)
+	return result_code == EOS.Result.Success or _report_result(source, operation, result_code, false)
 
 
 static func _ready_result(operation: String, needs: int = _NEEDS_LOGIN) -> EOS.Result:

@@ -125,7 +125,6 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby_by_id(opts).completed
 	_acknowledge_join(lobby_id, ret.result_code)
 	if not EOS.is_success(ret):
-		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HLobbies.join_by_id_async", ret.result_code)
 		return null
 
@@ -155,7 +154,6 @@ func query_invites_async() -> Array[String]:
 	_log.debug("Querying lobby invites...")
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.query_invites(EOS.Lobby.QueryInvitesOptions.new()).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to query lobby invites: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HLobbies.query_invites_async", ret.result_code)
 		return []
 
@@ -198,8 +196,6 @@ func reject_invite_async(invite_id: String) -> bool:
 	var opts := EOS.Lobby.RejectInviteOptions.new()
 	opts.invite_id = invite_id
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.reject_invite(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to reject lobby invite: result_code=%s" % EOS.result_str(ret))
 	return HUtil._report_result(self, "HLobbies.reject_invite_async", ret.result_code)
 
 
@@ -478,7 +474,6 @@ func _join_async(lobby: HLobby, operation: String) -> HLobby:
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(opts).completed
 	_acknowledge_join(lobby.lobby_id, ret.result_code)
 	if not EOS.is_success(ret):
-		_log.error("Failed to join lobby: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
 		return null
 	
@@ -496,7 +491,6 @@ func _get_lobby_by_invite_id(invite_id: String, operation: String) -> HLobby:
 	opts.invite_id = invite_id
 	var ret: Dictionary = EOS.Lobby.LobbyInterface.copy_lobby_details_handle_by_invite_id(opts)
 	if not EOS.is_success(ret):
-		_log.error("Failed to copy lobby details by invite id: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, operation, ret.result_code)
 		return null
 

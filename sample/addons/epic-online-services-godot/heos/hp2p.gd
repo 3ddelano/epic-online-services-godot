@@ -13,6 +13,8 @@ var last_result: EOS.Result = EOS.Result.Success
 
 #region Private vars 
 
+const _MAX_PORT := 65535
+
 var _log := HLog.logger("HP2P")
 
 #endregion
@@ -29,7 +31,6 @@ func get_nat_type_async() -> EOS.P2P.NATType:
 	var opts := EOS.P2P.QueryNATTypeOptions.new()
 	var ret: Dictionary = await EOS.P2P.P2PInterface.query_nat_type(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to get nat type: %s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HP2P.get_nat_type_async", ret.result_code)
 		return EOS.P2P.NATType.Unknown
 
@@ -44,7 +45,6 @@ func get_relay_control() -> EOS.P2P.RelayControl:
 		return EOS.P2P.RelayControl.NoRelays
 	var ret: Dictionary = EOS.P2P.P2PInterface.get_relay_control()
 	if not EOS.is_success(ret):
-		_log.error("Failed to get relay control: %s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HP2P.get_relay_control", ret.result_code)
 		return EOS.P2P.RelayControl.NoRelays
 
@@ -67,7 +67,6 @@ func get_port_range() -> HP2PPortRange:
 		return null
 	var ret: Dictionary = EOS.P2P.P2PInterface.get_port_range()
 	if not EOS.is_success(ret):
-		_log.error("Failed to get port range: %s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HP2P.get_port_range", ret.result_code)
 		return null
 
@@ -78,10 +77,21 @@ func get_port_range() -> HP2PPortRange:
 	return port_range
 
 
-## Set configuration options related to network ports. Returns true if it worked
+## Set the UDP port P2P tries first, [param port], and how many ports above it it tries when that port is in use, [param max_additional_ports_to_try]. Returns true if it worked.[br]
+## [param port] is [code]0[/code] to [code]65535[/code], where [code]0[/code] lets the operating system pick a port and then [param max_additional_ports_to_try] must be [code]0[/code] too. The last port tried, [code]port + max_additional_ports_to_try[/code], must not be above [code]65535[/code]. Other values fail with [code]EOS.Result.InvalidParameters[/code]
 func set_port_range(port: int, max_additional_ports_to_try: int) -> bool:
 	if not HUtil._check_ready(self, "HP2P.set_port_range", HUtil._NEEDS_PLATFORM):
 		return false
+	var problem := ""
+	if port < 0 or port > _MAX_PORT:
+		problem = "port must be 0 to %d, got %d" % [_MAX_PORT, port]
+	elif max_additional_ports_to_try < 0 or port + max_additional_ports_to_try > _MAX_PORT:
+		problem = "max_additional_ports_to_try must be 0 to %d for port %d, got %d" % [_MAX_PORT - port, port, max_additional_ports_to_try]
+	elif port == 0 and max_additional_ports_to_try != 0:
+		problem = "max_additional_ports_to_try must be 0 when port is 0, got %d" % max_additional_ports_to_try
+	if not problem.is_empty():
+		_log.error("HP2P.set_port_range failed: %s" % problem)
+		return HUtil._report_result(self, "HP2P.set_port_range", EOS.Result.InvalidParameters, false)
 	var opts := EOS.P2P.SetPortRangeOptions.new()
 	opts.port = port
 	opts.max_additional_ports_to_try = max_additional_ports_to_try
@@ -94,7 +104,6 @@ func get_packet_queue_info() -> HP2PPacketQueueInfo:
 		return null
 	var ret: Dictionary = EOS.P2P.P2PInterface.get_packet_queue_info()
 	if not EOS.is_success(ret) or ret.packet_queue_info == null:
-		_log.error("Failed to get packet queue info: %s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HP2P.get_packet_queue_info", ret.result_code if not EOS.is_success(ret) else EOS.Result.UnexpectedError)
 		return null
 
@@ -102,10 +111,14 @@ func get_packet_queue_info() -> HP2PPacketQueueInfo:
 	return HP2PPacketQueueInfo.from_packet_queue_info(ret.packet_queue_info)
 
 
-## Sets the maximum packet queue sizes that packets waiting to be sent or received can use. Returns true if it worked
+## Sets the maximum packet queue sizes that packets waiting to be sent or received can use. Returns true if it worked.[br]
+## A size of [code]0[/code] lets that queue grow without a limit. A negative size fails with [code]EOS.Result.InvalidParameters[/code]
 func set_packet_queue_size(incoming_packet_queue_max_size_bytes: int, outgoing_packet_queue_max_size_bytes: int) -> bool:
 	if not HUtil._check_ready(self, "HP2P.set_packet_queue_size", HUtil._NEEDS_PLATFORM):
 		return false
+	if incoming_packet_queue_max_size_bytes < 0 or outgoing_packet_queue_max_size_bytes < 0:
+		_log.error("HP2P.set_packet_queue_size failed: the sizes must not be negative, got %d and %d" % [incoming_packet_queue_max_size_bytes, outgoing_packet_queue_max_size_bytes])
+		return HUtil._report_result(self, "HP2P.set_packet_queue_size", EOS.Result.InvalidParameters, false)
 	var opts := EOS.P2P.SetPacketQueueSizeOptions.new()
 	opts.incoming_packet_queue_max_size_bytes = incoming_packet_queue_max_size_bytes
 	opts.outgoing_packet_queue_max_size_bytes = outgoing_packet_queue_max_size_bytes

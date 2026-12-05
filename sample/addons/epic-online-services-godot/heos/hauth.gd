@@ -259,8 +259,6 @@ func delete_persistent_auth_async(refresh_token: String = "") -> bool:
 	var opts := EOS.Auth.DeletePersistentAuthOptions.new()
 	opts.refresh_token = refresh_token
 	var ret: Dictionary = await EOS.Auth.AuthInterface.delete_persistent_auth(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to delete persistent auth: result_code=%s" % EOS.result_str(ret))
 	return HUtil._report_result(self, "HAuth.delete_persistent_auth_async", ret.result_code)
 
 
@@ -282,8 +280,6 @@ func delete_device_id_async() -> bool:
 	_log.debug("Deleting device id...")
 	var opts := EOS.Connect.DeleteDeviceIdOptions.new()
 	var ret: Dictionary = await EOS.Connect.ConnectInterface.delete_device_id(opts).completed
-	if not EOS.is_success(ret):
-		_log.error("Failed to delete device id: result_code=%s" % EOS.result_str(ret))
 	return HUtil._report_result(self, "HAuth.delete_device_id_async", ret.result_code)
 
 
@@ -306,7 +302,6 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 	opts.product_user_ids = [p_product_user_id]
 	var ret: Dictionary = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", ret.result_code)
 		return null
 
@@ -315,7 +310,6 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 	copy_opts.target_user_id = p_product_user_id
 	var copy_ret: Dictionary = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_type(copy_opts)
 	if not EOS.is_success(copy_ret):
-		_log.error("Failed to copy external account: result_code=%s" % EOS.result_str(copy_ret))
 		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", copy_ret.result_code)
 		return null
 	
@@ -341,7 +335,6 @@ func get_external_accounts_async(p_product_user_id: String = product_user_id) ->
 	opts.product_user_ids = [p_product_user_id]
 	var ret: Dictionary = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 	if not EOS.is_success(ret):
-		_log.error("Failed to query product user id mappings: result_code=%s" % EOS.result_str(ret))
 		HUtil._report_result(self, "HAuth.get_external_accounts_async", ret.result_code)
 		return []
 
@@ -785,7 +778,7 @@ func _check_login_ready(operation: String, p_already_logged_in: bool) -> bool:
 	if result_code == EOS.Result.Success and p_already_logged_in:
 		_log.error("%s failed: a user is already logged in. Call logout_async() first to log in as someone else" % operation)
 		result_code = EOS.Result.InvalidState
-	return result_code == EOS.Result.Success or _report_login(operation, result_code)
+	return result_code == EOS.Result.Success or _report_login(operation, result_code, false)
 
 
 func _has_any_login() -> bool:
@@ -798,10 +791,10 @@ func _is_same_connect_login(opts: EOS.Connect.LoginOptions) -> bool:
 	return opts.credentials.type == _last_connect_login_opts.credentials.type
 
 
-func _report_login(operation: String, result_code: EOS.Result) -> bool:
+func _report_login(operation: String, result_code: EOS.Result, log_failure: bool = true) -> bool:
 	if result_code != EOS.Result.Success:
 		login_error.emit(result_code)
-	return HUtil._report_result(self, operation, result_code)
+	return HUtil._report_result(self, operation, result_code, log_failure)
 
 
 func _get_command_line_options() -> Dictionary:
