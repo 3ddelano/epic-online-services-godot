@@ -34,5 +34,6 @@ No other loop stays in the addon or the sample.
 ## Consequences
 
 - The sample, the editor and `scripts/conformance.py` exit with no leaked resources or RIDs on Godot 4.7.2.
+- `scripts/conformance.py` and `scripts/heos_smoke.py` fail on Godot's exit-time leak summaries (`resources still in use at exit`, leaked RIDs), so a new loop that leaks fails CI. They allowed these summaries until #393.
 - New addon and sample code follows these rules until the minimum supported Godot version is 4.8. A quick check: run the sample with `--verbose --quit-after 300` and look for `Resource still in use`.
 - `Engine` metadata holds `hlog_log_level`.
