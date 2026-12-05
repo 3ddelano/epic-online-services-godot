@@ -225,6 +225,8 @@ func register_players_async(product_user_ids: PackedStringArray) -> bool:
 		return HUtil._report_result(self, "HSession.register_players_async", EOS.Result.InvalidState)
 	if product_user_ids.is_empty():
 		return HUtil._report_result(self, "HSession.register_players_async", EOS.Result.InvalidParameters)
+	if not HUtil._check_product_user_ids(self, "HSession.register_players_async", product_user_ids):
+		return false
 	_log.debug("Registering players: session_name=%s, count=%d" % [session_name, product_user_ids.size()])
 	var opts := EOS.Sessions.RegisterPlayersOptions.new()
 	opts.session_name = session_name
@@ -247,6 +249,8 @@ func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 		return HUtil._report_result(self, "HSession.unregister_players_async", EOS.Result.InvalidState)
 	if product_user_ids.is_empty():
 		return HUtil._report_result(self, "HSession.unregister_players_async", EOS.Result.InvalidParameters)
+	if not HUtil._check_product_user_ids(self, "HSession.unregister_players_async", product_user_ids):
+		return false
 	_log.debug("Unregistering players: session_name=%s, count=%d" % [session_name, product_user_ids.size()])
 	var opts := EOS.Sessions.UnregisterPlayersOptions.new()
 	opts.session_name = session_name
@@ -261,14 +265,14 @@ func unregister_players_async(product_user_ids: PackedStringArray) -> bool:
 
 ## Invite another player to this session. The session must allow invites (see [member allow_invites]).[br]
 ## Their game gets [signal HSessions.session_invite_received] and joins with [method HSessions.join_by_invite_async].[br]
-## Returns [code]true[/code] if EOS sent the invite
+## Returns [code]true[/code] if EOS sent the invite. An id that is not a product user id fails with [code]EOS.Result.InvalidParameters[/code]; EOS doesn't tell whether a well-formed id belongs to a player
 func invite_async(product_user_id: String) -> bool:
 	if not HUtil._check_ready(self, "HSession.invite_async"):
 		return false
 	if not is_active():
 		return HUtil._report_result(self, "HSession.invite_async", EOS.Result.InvalidState)
-	if product_user_id == "":
-		return HUtil._report_result(self, "HSession.invite_async", EOS.Result.InvalidParameters)
+	if not HUtil._check_product_user_ids(self, "HSession.invite_async", PackedStringArray([product_user_id])):
+		return false
 	_log.debug("Sending session invite: session_name=%s" % session_name)
 	var opts := EOS.Sessions.SendInviteOptions.new()
 	opts.session_name = session_name

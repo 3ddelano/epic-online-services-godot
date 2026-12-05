@@ -313,15 +313,15 @@ func can_invite(p_product_user_id: String) -> bool:
 
 ## Invite another player to this lobby. The lobby must allow invites (see [member allow_invites]).[br]
 ## [param product_user_id] is the product user id of the player to invite. Their game gets [signal HLobbies.lobby_invite_received] and joins with [method HLobbies.join_by_invite_async].[br]
-## Returns [code]true[/code] if EOS sent the invite.
+## Returns [code]true[/code] if EOS sent the invite. An id that is not a product user id fails with [code]EOS.Result.InvalidParameters[/code]; EOS doesn't tell whether a well-formed id belongs to a player.
 func invite_async(product_user_id: String) -> bool:
 	if not HUtil._check_ready(self, "HLobby.invite_async"):
 		return false
 	if lobby_id == "":
 		return HUtil._report_result(self, "HLobby.invite_async", EOS.Result.InvalidState)
 
-	if product_user_id == "":
-		return HUtil._report_result(self, "HLobby.invite_async", EOS.Result.InvalidParameters)
+	if not HUtil._check_product_user_ids(self, "HLobby.invite_async", PackedStringArray([product_user_id])):
+		return false
 
 	_log.debug("Sending lobby invite: lobby_id=%s" % lobby_id)
 	var opts := EOS.Lobby.SendInviteOptions.new()

@@ -347,7 +347,7 @@ Returns true if the current user can invite another user p\_product\_user\_id: T
 func invite_async(product_user_id: String) -> bool
 ```
 
-Invite another player to this lobby. The lobby must allow invites (see [`allow_invites`](#allow_invites)).<br /> `product_user_id` is the product user id of the player to invite. Their game gets [`HLobbies.lobby_invite_received`](./hlobbies.md#lobby_invite_received) and joins with [`HLobbies.join_by_invite_async()`](./hlobbies.md#join_by_invite_async).<br /> Returns `true` if EOS sent the invite.
+Invite another player to this lobby. The lobby must allow invites (see [`allow_invites`](#allow_invites)).<br /> `product_user_id` is the product user id of the player to invite. Their game gets [`HLobbies.lobby_invite_received`](./hlobbies.md#lobby_invite_received) and joins with [`HLobbies.join_by_invite_async()`](./hlobbies.md#join_by_invite_async).<br /> Returns `true` if EOS sent the invite. An id that is not a product user id fails with `EOS.Result.InvalidParameters`; EOS doesn't tell whether a well-formed id belongs to a player.
 
 ### rtc_send_data {#rtc_send_data}
 

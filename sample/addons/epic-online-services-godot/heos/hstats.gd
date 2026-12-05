@@ -21,7 +21,7 @@ var _log := HLog.logger("HStats")
 #region Public methods
 
 ## Returns the stats of a player as an [Array] of [HStat], or an empty [Array] on failure.[br]
-## [param product_user_id] is the player to read; empty means the local player. Whether a game client can read another player's stats depends on the client policy in the Developer Portal.[br]
+## [param product_user_id] is the player to read; empty means the local player. Whether a game client can read another player's stats depends on the client policy in the Developer Portal. An id that is not a product user id fails with [code]EOS.Result.InvalidParameters[/code].[br]
 ## [param stat_names] limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with [code]EOS.Result.NotFound[/code].
 func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray = PackedStringArray()) -> Array[HStat]:
 	var operation := "HStats.get_stats_async"
@@ -76,14 +76,15 @@ func get_stat_async(stat_name: String, product_user_id: String = "") -> HStat:
 
 
 ## Ingest several stats for the local player in one request. Returns true if it worked.[br]
-## [param stats] maps each stat name ([String]) to the amount to ingest ([int]), e.g. [code]{"kills": 1, "wins": 1}[/code]. EOS applies each stat's aggregation to the amount.
+## [param stats] maps each stat name ([String]) to the amount to ingest ([int]), e.g. [code]{"kills": 1, "wins": 1}[/code]. EOS applies each stat's aggregation to the amount.[br]
+## EOS doesn't check the names: an ingest of a name that is not a stat of this product succeeds and changes nothing, and reading it with [method get_stat_async] then fails with [code]EOS.Result.NotFound[/code].
 func ingest_async(stats: Dictionary) -> bool:
 	if not HUtil._check_ready(self, "HStats.ingest_async"):
 		return false
 	return HUtil._report_result(self, "HStats.ingest_async", await _ingest_async(stats))
 
 
-## Ingest a stat by the specified amount. Returns true if it worked
+## Ingest a stat by the specified amount. Returns true if it worked. Like [method ingest_async], it succeeds for a name that is not a stat of this product
 func ingest_stat_async(stat_name: String, ingest_amount: int) -> bool:
 	if not HUtil._check_ready(self, "HStats.ingest_stat_async"):
 		return false
@@ -96,13 +97,17 @@ func ingest_stat_async(stat_name: String, ingest_amount: int) -> bool:
 #region Private methods
 
 func _query_stats_async(operation: String, target_user_id: String, stat_names: PackedStringArray) -> bool:
-	if not HUtil._check_ready(self, operation):
+	if not HUtil._check_ready(self, operation) or not HUtil._check_product_user_ids(self, operation, PackedStringArray([target_user_id])):
 		return false
 	_log.debug("Getting stats for user...")
 	var query_opts := EOS.Stats.QueryStatsOptions.new()
 	query_opts.target_user_id = target_user_id
 	query_opts.stat_names = Array(stat_names)
 	var ret: Dictionary = await EOS.Stats.StatsInterface.query_stats(query_opts).completed
+	if ret.result_code == EOS.Result.NotFound and not stat_names.is_empty():
+		_log.error("%s failed: result_code=NotFound. This product has no stat named %s; the names are the ones under Stats in the Developer Portal" % [operation, " or ".join(stat_names)])
+		HUtil._report_result(self, operation, ret.result_code, false)
+		return false
 	if not EOS.is_success(ret):
 		HUtil._report_result(self, operation, ret.result_code)
 		return false

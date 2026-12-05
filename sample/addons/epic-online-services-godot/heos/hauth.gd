@@ -294,7 +294,7 @@ func get_user_info_async(p_epic_account_id: String = epic_account_id) -> HUserIn
 
 ## Returns the external account of type [param p_external_account_type] linked to the product user [param p_product_user_id] as an [HExternalAccount], or [code]null[/code] on failure or when they have none
 func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> HExternalAccount:
-	if not HUtil._check_ready(self, "HAuth.get_external_account_by_type_async", HUtil._NEEDS_PLATFORM):
+	if not HUtil._check_ready(self, "HAuth.get_external_account_by_type_async", HUtil._NEEDS_PLATFORM) or not HUtil._check_product_user_ids(self, "HAuth.get_external_account_by_type_async", PackedStringArray([p_product_user_id])):
 		return null
 	_log.debug("Getting external account by type: external_account_type=%s product_user_id=%s" % [p_external_account_type, p_product_user_id])
 
@@ -325,9 +325,9 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 	return HExternalAccount.from_external_account_info(acc_info)
 
 
-## Returns all external accounts linked to the product user [param p_product_user_id] as an [Array] of [HExternalAccount], or an empty [Array] on failure
+## Returns all external accounts linked to the product user [param p_product_user_id] as an [Array] of [HExternalAccount], or an empty [Array] on failure. An id that is not a product user id fails with [code]EOS.Result.InvalidParameters[/code]
 func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array[HExternalAccount]:
-	if not HUtil._check_ready(self, "HAuth.get_external_accounts_async", HUtil._NEEDS_PLATFORM):
+	if not HUtil._check_ready(self, "HAuth.get_external_accounts_async", HUtil._NEEDS_PLATFORM) or not HUtil._check_product_user_ids(self, "HAuth.get_external_accounts_async", PackedStringArray([p_product_user_id])):
 		return []
 	_log.debug("Getting all external accounts: product_user_id=%s" % p_product_user_id)
 
@@ -351,7 +351,7 @@ func get_external_accounts_async(p_product_user_id: String = product_user_id) ->
 
 ## Returns the external account the product user [param p_product_user_id] most recently logged in to Epic Game Services with, as an [HExternalAccount], or [code]null[/code] on failure
 func get_product_user_info_async(p_product_user_id: String = product_user_id) -> HExternalAccount:
-	if not HUtil._check_ready(self, "HAuth.get_product_user_info_async", HUtil._NEEDS_PLATFORM):
+	if not HUtil._check_ready(self, "HAuth.get_product_user_info_async", HUtil._NEEDS_PLATFORM) or not HUtil._check_product_user_ids(self, "HAuth.get_product_user_info_async", PackedStringArray([p_product_user_id])):
 		return null
 	var ret: Dictionary = await _get_product_user_info_async(p_product_user_id)
 	HUtil._report_result(self, "HAuth.get_product_user_info_async", ret.result_code)

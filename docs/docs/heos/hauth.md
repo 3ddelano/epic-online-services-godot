@@ -229,7 +229,7 @@ Returns the external account of type `p_external_account_type` linked to the pro
 func get_external_accounts_async(p_product_user_id: String = product_user_id) -> Array[HExternalAccount]
 ```
 
-Returns all external accounts linked to the product user `p_product_user_id` as an `Array` of [`HExternalAccount`](./hexternalaccount.md), or an empty `Array` on failure
+Returns all external accounts linked to the product user `p_product_user_id` as an `Array` of [`HExternalAccount`](./hexternalaccount.md), or an empty `Array` on failure. An id that is not a product user id fails with `EOS.Result.InvalidParameters`
 
 ### get_product_user_info_async {#get_product_user_info_async}
 

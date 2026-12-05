@@ -89,7 +89,7 @@ Search for sessions in a bucket, set with the `bucket_id` setting of [`create_se
 func search_by_session_id_async(session_id: String) -> Array[HSession]
 ```
 
-Search for a session by its id. Returns an `Array` with at most one [`HSession`](./hsession.md), empty if none match or the search failed
+Search for a session by its id. Returns an `Array` with at most one [`HSession`](./hsession.md), empty if none match or the search failed. A session that doesn't exist is no match: [`last_result`](#last_result) is `EOS.Result.Success`
 
 ### search_by_product_user_id_async {#search_by_product_user_id_async}
 
@@ -97,7 +97,7 @@ Search for a session by its id. Returns an `Array` with at most one [`HSession`]
 func search_by_product_user_id_async(product_user_id: String) -> Array[HSession]
 ```
 
-Search for the public sessions a player is registered in with [`HSession.register_players_async()`](./hsession.md#register_players_async). Creating or joining a session doesn't register the player.<br /> Returns an `Array` of [`HSession`](./hsession.md), empty if none match or the search failed
+Search for the public sessions a player is registered in with [`HSession.register_players_async()`](./hsession.md#register_players_async). Creating or joining a session doesn't register the player.<br /> Returns an `Array` of [`HSession`](./hsession.md), empty if none match or the search failed. Fails with `EOS.Result.InvalidParameters` when `product_user_id` is not a product user id
 
 ### query_invites_async {#query_invites_async}
 

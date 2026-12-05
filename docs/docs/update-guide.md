@@ -35,6 +35,15 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### Id searches that find nothing succeed, and product user ids are checked
+
+A search that finds nothing now always returns an empty array with `Success`, and calls that take a product user id fail when it isn't one.
+
+| Before | After |
+| --- | --- |
+| `HLobbies.search_by_lobby_id_async()` and `HSessions.search_by_session_id_async()` for a lobby or session that doesn't exist returned an empty array with `NotFound`, emitted `HPlatform.operation_failed` and logged an error | Return an empty array with `Success`, like a bucket or attribute search with no match. Check `lobbies.is_empty()` |
+| `HStats.get_stats_async("notauser")` and `HAuth.get_external_accounts_async("notauser")` returned an empty array with `Success`; `HLobby.invite_async()`, `HSession.invite_async()`, `register_players_async()` and `unregister_players_async()` returned `true` | Fail with `InvalidParameters` and log it. The same check runs in `HStats.get_stat_async()`, `HAuth.get_external_account_by_type_async()`, `get_product_user_info_async()`, `HLeaderboards.get_user_rank_async()`, `get_user_scores_async()` and the `search_by_product_user_id_async()` calls. A product user id has 32 hexadecimal characters |
+
 ### Low-level calls with `null` options fail with `InvalidParameters`
 
 A low-level `EOS.*` call or `EOSG*` handle method given `null` instead of its Options object crashed the game once the platform existed. It now logs `options is null` and returns its failure value, with or without a platform. Calls whose Options class has no fields still accept `null`.

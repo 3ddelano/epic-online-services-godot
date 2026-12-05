@@ -199,10 +199,10 @@ func reject_invite_async(invite_id: String) -> bool:
 	return HUtil._report_result(self, "HLobbies.reject_invite_async", ret.result_code)
 
 
-## Search for public lobbies that a user is in.
-## Returns an [Array] of [HLobby], empty on failure
+## Search for the public lobbies the player [param product_user_id] is in.[br]
+## Returns an [Array] of [HLobby], empty if none match or the search failed. Fails with [code]EOS.Result.InvalidParameters[/code] when [param product_user_id] is not a product user id
 func search_by_product_user_id_async(product_user_id: String) -> Array[HLobby]:
-	if not HUtil._check_ready(self, "HLobbies.search_by_product_user_id_async"):
+	if not HUtil._check_ready(self, "HLobbies.search_by_product_user_id_async") or not HUtil._check_product_user_ids(self, "HLobbies.search_by_product_user_id_async", PackedStringArray([product_user_id])):
 		return []
 	_log.debug("Searching for lobbies by product user id: product_user_id=%s" % product_user_id)
 	var opts := EOS.Lobby.CreateLobbySearchOptions.new()
@@ -223,23 +223,22 @@ func search_by_product_user_id_async(product_user_id: String) -> Array[HLobby]:
 ## Search for public lobbies with the given attributes, all of which must match.[br]
 ## [param attributes] takes the same form as the [code]attributes[/code] setting of [method create_lobby_async], attribute key to value ([bool], [int], [float] or [String]), each compared with [code]Equal[/code]: [code]{map = "desert", mode = "ranked"}[/code].[br]
 ## For another comparison, pass a filter [Dictionary] with the keys [code]key[/code], [code]value[/code] and [code]comparison[/code] ([enum EOS.ComparisonOp], default [code]Equal[/code]), or an [Array] of such filters and attribute Dictionaries: [code][{key = "level", value = 10, comparison = EOS.ComparisonOp.GreaterThanOrEqual}][/code]. A Dictionary with a [code]key[/code] entry is read as a filter, so an attribute named [code]key[/code] needs the filter form.[br]
-## Fails with [code]EOS.Result.InvalidParameters[/code] for an empty or malformed filter. Returns an [Array] of [HLobby], empty on failure
+## Fails with [code]EOS.Result.InvalidParameters[/code] for an empty or malformed filter. Returns an [Array] of [HLobby], empty if none match or the search failed
 func search_by_attribute_async(attributes: Variant) -> Array[HLobby]:
 	if not HUtil._check_ready(self, "HLobbies.search_by_attribute_async"):
 		return []
 	return await _search_by_attribute_async(attributes, "HLobbies.search_by_attribute_async")
 
 
-## Search for lobby by id. At most will return one lobby.
-## Returns an [Array] of [HLobby], empty on failure
+## Search for a lobby by its id. Returns an [Array] with at most one [HLobby], empty if none match or the search failed. A lobby that doesn't exist is no match: [member last_result] is [code]EOS.Result.Success[/code]
 func search_by_lobby_id_async(lobby_id: String) -> Array[HLobby]:
 	if not HUtil._check_ready(self, "HLobbies.search_by_lobby_id_async"):
 		return []
 	return await _search_by_lobby_id_async(lobby_id, "HLobbies.search_by_lobby_id_async")
 
 
-## Search for lobby by bucket id.
-## Returns an [Array] of [HLobby], empty on failure
+## Search for lobbies in a bucket, set with the [code]bucket_id[/code] setting of [method create_lobby_async].[br]
+## Returns an [Array] of [HLobby], empty if none match or the search failed
 func search_by_bucket_id_async(bucket_id: String) -> Array[HLobby]:
 	if not HUtil._check_ready(self, "HLobbies.search_by_bucket_id_async"):
 		return []
@@ -258,7 +257,7 @@ func create_search(opts: EOS.Lobby.CreateLobbySearchOptions) -> EOSGLobbySearch:
 	return _create_search(opts, "HLobbies.create_search")
 
 
-## (Advanced) Perform the lobby search. Returns an [Array] of [HLobby], empty on failure, with [code]EOS.Result.InvalidParameters[/code] when [param lobby_search] is [code]null[/code]
+## (Advanced) Perform the lobby search. Returns an [Array] of [HLobby], empty if none match or the search failed, with [code]EOS.Result.InvalidParameters[/code] when [param lobby_search] is [code]null[/code]
 func search_async(lobby_search: EOSGLobbySearch) -> Array[HLobby]:
 	if not HUtil._check_ready(self, "HLobbies.search_async"):
 		return []
@@ -437,6 +436,9 @@ func _try_search_async(lobby_search: EOSGLobbySearch) -> Dictionary:
 	var find_opts := EOS.Lobby.LobbySearchFindOptions.new()
 	find_opts.local_user_id = HAuth.product_user_id
 	var search_ret: Dictionary = await lobby_search.find(find_opts).completed
+	if search_ret.result_code == EOS.Result.NotFound:
+		_log.debug("Found no lobbies")
+		return _no_lobbies(EOS.Result.Success)
 	if not EOS.is_success(search_ret):
 		_log.error("Failed to search for lobbies: result_code=%s" % EOS.result_str(search_ret))
 		return _no_lobbies(search_ret.result_code)

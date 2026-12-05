@@ -31,7 +31,9 @@ func create_match() -> void:
 
 A call made before `HPlatform.setup_eos_async()` has created the platform doesn't reach the SDK: it fails with `EOS.Result.NotConfigured` and logs one line that says to call `HPlatform.setup_eos_async()` first. `HPlatform.is_ready()` tells whether the platform is set up.
 
-A call that needs a logged in player fails with `EOS.Result.InvalidUser` when nobody is logged in, and so does a call that needs an Epic account (friends, presence, the store, user info and the overlay's friends list) when the player has none. `HAuth.is_logged_in()` and `HAuth.has_epic_account()` tell which login the player has. Calls a dedicated server makes without a login, like creating a session, aren't blocked; the SDK decides whether the client policy allows them.
+A call that needs a logged in player fails with `EOS.Result.InvalidUser` when nobody is logged in, and so does a call that needs an Epic account (friends, presence, the store, user info and the overlay's friends list) when the player has none. `HAuth.is_logged_in()` and `HAuth.has_epic_account()` tell which login the player has. Calls a dedicated server makes without a login, like creating a session, aren't blocked; the SDK decides whether the client policy allows them. Those are the session calls, achievement and leaderboard definitions, leaderboard records and other players' scores, title storage, a player's external accounts and the P2P settings. A client policy that allows them without a user lets a game call them before login, for example to show news from title storage. With a policy that needs a user they fail with `EOS.Result.InvalidUser` and log the same `no user is logged in` line as the other calls.
+
+A call that takes a product user id, like `HStats.get_stats_async()`, `HAuth.get_external_accounts_async()` or `HLobby.invite_async()`, fails with `EOS.Result.InvalidParameters` when the id is not one: product user ids have 32 hexadecimal characters, like `HAuth.product_user_id`. EOS doesn't tell whether a well-formed id belongs to a player, so an invite to one that doesn't still succeeds.
 
 ## Handle every failure in one place
 
@@ -50,6 +52,20 @@ func _on_operation_failed(operation: String, result_code: EOS.Result) -> void:
 
 A call built on other calls reports once, under its own name: a failed `HMultiplayer.join_async()` emits `operation_failed` for `"HMultiplayer.join_async"`, not also for the lobby calls it made.
 
+## Searches that find nothing
+
+A search that finds nothing returns an empty array with `last_result` `EOS.Result.Success`, does not emit `operation_failed` and logs nothing at the error level. That holds for every `HLobbies.search_*` and `HSessions.search_*` call, including `search_by_lobby_id_async()` and `search_by_session_id_async()` for a lobby or session that doesn't exist. Check the size of the array:
+
+```gdscript
+func find_lobby(lobby_id: String) -> HLobby:
+	var lobbies := await HLobbies.search_by_lobby_id_async(lobby_id)
+	if lobbies.is_empty():
+		if HLobbies.last_result == EOS.Result.Success:
+			print("That lobby is gone")
+		return null
+	return lobbies[0]
+```
+
 ## Results that aren't failures
 
 Some results are normal: they are not reported through `operation_failed` and not logged as errors. The call still returns `null` and sets `last_result`, so check for them where you make the call:
@@ -67,7 +83,7 @@ Some results are normal: they are not reported through `operation_failed` and no
 | --- | --- |
 | `NotConfigured` | The platform isn't set up yet (`HPlatform.setup_eos_async()`), or the feature isn't available on this platform, like cloud saves without an encryption key |
 | `InvalidUser` | No player is logged in, or the call needs an Epic account and the player logged in without one. `HAuth.logout_async()` also fails with it when nobody is logged in. See [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) |
-| `InvalidParameters` | An argument is empty or out of range. The log says which |
+| `InvalidParameters` | An argument is empty or out of range, or a product user id is not one. The log says which |
 | `NotFound` | The lobby, session, file or player doesn't exist, or the player isn't in that lobby |
 | `InvalidState` | The object can't be used any more, like an `HLobby` that emitted `left` |
 | `AlreadyPending` | The same call is still running, or `HMultiplayer` already has a game |

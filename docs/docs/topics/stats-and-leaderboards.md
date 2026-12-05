@@ -33,7 +33,8 @@ if their_wins:
 
 - `get_stats_async(product_user_id, stat_names)` returns a player's stats as `HStat` (`name`, `value`, `product_user_id`). Leave `product_user_id` empty for the local player, and `stat_names` empty for every stat.
 - `get_stat_async(stat_name, product_user_id)` returns one stat as an `HStat`, or `null`. When the player has no value for it yet, `last_result` is `EOS.Result.NotFound` and `HPlatform.operation_failed` is not emitted.
-- A stat the player has no value for yet is left out of `get_stats_async`. A name in `stat_names` that is not a stat of the game makes the call fail with `EOS.Result.NotFound`.
+- A stat the player has no value for yet is left out of `get_stats_async`. A name in `stat_names` that is not a stat of the game makes the call fail with `EOS.Result.NotFound`, and the log names it.
+- EOS doesn't check stat names on ingest: `ingest_stat_async()` with a misspelled name succeeds and changes nothing. Use the names under **Stats** in the Developer Portal.
 - Reading another player's stats depends on the client policy in the Developer Portal.
 
 ## Leaderboards
