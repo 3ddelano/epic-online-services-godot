@@ -121,7 +121,7 @@ Read-only. Whether players sanctioned by Epic are kept out of the session
 var allowed_platform_ids: Array = []
 ```
 
-The platforms that can join, or empty for every platform.<br /> After the session is created, platforms can be added but not removed: EOS adds the ids it gets to the session's list instead of replacing it. [`update_async()`](#update_async) sends only the ids added since the session was last read, and returns `false` with `EOS.Result.InvalidParameters` if an id was removed or the list was cleared, setting this back to the session's list.
+The platforms that can join, or empty for every platform.<br /> After the session is created, platforms can be added but not removed: EOS adds the ids it gets to the session's list instead of replacing it. [`update_async()`](#update_async) sends only the ids added since the session was last read, and returns `false` with `EOS.Result.InvalidParameters` if an id was removed or the list was cleared. When an update fails for any reason, this goes back to the session's list.<br /> EOS may reject an id: on the sample's product it rejects `100` (`EOS.OnlinePlatformType.Epic`) with `EOS.Result.SessionsInvalidSession`. EOS then keeps the rejected id in its own copy of the session and sends it with every later update, so every later [`update_async()`](#update_async) fails the same way: destroy the session and create a new one.
 
 ### state {#state}
 
@@ -203,7 +203,7 @@ Remove the session attribute `key`. Call [`update_async()`](#update_async) to se
 func update_async() -> bool
 ```
 
-Send the pending attribute changes and the current [`bucket_id`](#bucket_id), [`max_players`](#max_players), [`permission_level`](#permission_level), [`allow_join_in_progress`](#allow_join_in_progress), [`allow_invites`](#allow_invites), [`host_address`](#host_address), and the platforms added to [`allowed_platform_ids`](#allowed_platform_ids).<br /> Returns `true` if it worked, `false` with `EOS.Result.InvalidParameters` if a platform was removed from [`allowed_platform_ids`](#allowed_platform_ids), which EOS can't do, and then nothing is sent.<br /> Only the owner can update a session. For a player who doesn't own it, EOS would change only the copy on this device, so it fails with `EOS.Result.SessionsNoPermission`, nothing is sent, the settings go back to the session's values and pending attribute changes are dropped.
+Send the pending attribute changes and the current [`bucket_id`](#bucket_id), [`max_players`](#max_players), [`permission_level`](#permission_level), [`allow_join_in_progress`](#allow_join_in_progress), [`allow_invites`](#allow_invites), [`host_address`](#host_address), and the platforms added to [`allowed_platform_ids`](#allowed_platform_ids).<br /> Returns `true` if it worked, `false` with `EOS.Result.InvalidParameters` if a platform was removed from [`allowed_platform_ids`](#allowed_platform_ids), which EOS can't do, and then nothing is sent. When it fails, [`allowed_platform_ids`](#allowed_platform_ids) goes back to the session's list; the other settings and the attribute changes stay as they are, to fix and send again.<br /> Only the owner can update a session. For a player who doesn't own it, EOS would change only the copy on this device, so it fails with `EOS.Result.SessionsNoPermission`, nothing is sent, the settings go back to the session's values and pending attribute changes are dropped.
 
 ### start_async {#start_async}
 

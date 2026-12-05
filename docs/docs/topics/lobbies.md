@@ -66,7 +66,7 @@ func _on_left(reason: HLobby.LeaveReason) -> void:
 | `rtc_room_enabled` | `bool`, give the lobby a voice room and data channel (see [Voice and data](#voice-and-data)) | `false` |
 | `allow_host_migration` | `bool`, make another member the owner when the owner leaves | `true` |
 | `rejoin_after_kick_requires_invite` | `bool` | `false` |
-| `allowed_platform_ids` | `Array` of `int` | every platform |
+| `allowed_platform_ids` | `Array` of `int`, the `EOS.OnlinePlatformType` values that can join. EOS checks them: on the sample's product it rejects `100` (`Epic`) with `EOS.Result.LobbyInvalidSession`, and, for a desktop player, a list without `0` with `EOS.Result.LobbyPlatformNotAllowed` | every platform |
 | `attributes` | `Dictionary` of lobby attributes, key to value | none |
 | `member_attributes` | `Dictionary` of the local member's attributes | none |
 
