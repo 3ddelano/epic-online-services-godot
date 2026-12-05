@@ -3,3 +3,4 @@ EOS_HWidgets s_widgetsInterface = nullptr;
 
 void _acquire_interfaces();
 void _release_interfaces();
+Dictionary _interface_availability() const;

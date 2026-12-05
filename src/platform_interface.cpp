@@ -177,6 +177,10 @@ Dictionary IEOS::platform_interface_get_notification_ids() {
     return platform_notification_ids.duplicate();
 }
 
+Dictionary IEOS::platform_interface_get_interface_availability() {
+    return _interface_availability();
+}
+
 void IEOS::platform_interface_release() {
     if (EOSGPacketPeerMediator::get_singleton() != nullptr) {
         EOSGPacketPeerMediator::get_singleton()->terminate();

@@ -125,6 +125,18 @@ func _on_eos_log_msg(msg: HLogMessage) -> void:
 - `HPlatform.is_ready()` is `true` once `setup_eos_async()` or `create_platform_async()` created the platform.
 - `HAuth.is_logged_in()` is `true` while a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats and achievements need.
 - `HAuth.has_epic_account()` is `true` when that user also has an Epic account. Friends, presence and user info need one; an anonymous login has none.
+- `HPlatform.is_interface_available(interface_name)` is `true` when the platform provides an EOS interface, named as in `EOS` (`"Mods"`, `"AntiCheatClient"`, `"Lobby"`, ...). Some exist only on some platforms or setups: Mods only on Windows and macOS, the anti-cheat client only in a game started through the Easy Anti-Cheat bootstrapper. Calling a missing interface prints an engine error, so check first and hide the feature:
+
+```gdscript
+@export var mods_button: Button
+
+
+func _ready() -> void:
+	await HPlatform.setup_eos_async()
+	mods_button.visible = HPlatform.is_interface_available("Mods")
+```
+
+  An available interface can still fail its calls, for example when the feature isn't set up in the Developer Portal. `EOS.Platform.PlatformInterface.get_interface_availability()` returns the whole list as a Dictionary.
 
 `HAuth.product_user_id` and `HAuth.epic_account_id` are the same values as `EOSGRuntime.local_product_user_id` and `EOSGRuntime.local_epic_account_id`, so they also follow logins and logouts made with `EOS.Connect` or `EOS.Auth` directly.
 

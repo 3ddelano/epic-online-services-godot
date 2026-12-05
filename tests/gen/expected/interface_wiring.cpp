@@ -11,3 +11,9 @@ void IEOS::_acquire_interfaces() {
 void IEOS::_release_interfaces() {
     s_widgetsInterface = nullptr;
 }
+
+Dictionary IEOS::_interface_availability() const {
+    Dictionary availability;
+    availability["Widgets"] = s_widgetsInterface != nullptr;
+    return availability;
+}

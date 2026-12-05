@@ -6,6 +6,7 @@
   {"binding": "platform_interface_create", "skip": "creates the platform this test runs without"},
   {"binding": "platform_interface_create(null)", "path": ["Platform", "PlatformInterface", "create"], "args": [], "null_options": true, "platform": true, "expected": {"bool": false}},
   {"binding": "platform_interface_get_notification_ids", "path": ["Platform", "PlatformInterface", "get_notification_ids"], "args": [], "expected": {"type": "Dictionary"}},
+  {"binding": "platform_interface_get_interface_availability", "path": ["Platform", "PlatformInterface", "get_interface_availability"], "args": [], "expected": {"type": "Dictionary"}},
   {"binding": "platform_interface_initialize", "skip": "initializes the SDK, which the sample does once per process"},
   {"binding": "platform_interface_initialize(null)", "path": ["Platform", "PlatformInterface", "initialize"], "args": [], "null_options": true, "platform": true, "expected": {"result": "InvalidParameters"}},
   {"binding": "platform_interface_release", "skip": "releases the platform this test runs without"},

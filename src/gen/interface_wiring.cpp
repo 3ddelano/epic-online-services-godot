@@ -78,3 +78,36 @@ void IEOS::_release_interfaces() {
     s_antiCheatClientInterface = nullptr;
     s_achievementsInterface = nullptr;
 }
+
+Dictionary IEOS::_interface_availability() const {
+    Dictionary availability;
+    availability["Achievements"] = s_achievementsInterface != nullptr;
+    availability["AntiCheatClient"] = s_antiCheatClientInterface != nullptr;
+    availability["AntiCheatServer"] = s_antiCheatServerInterface != nullptr;
+    availability["Auth"] = s_authInterface != nullptr;
+    availability["Connect"] = s_connectInterface != nullptr;
+    availability["CustomInvites"] = s_customInvitesInterface != nullptr;
+    availability["Ecom"] = s_ecomInterface != nullptr;
+    availability["Friends"] = s_friendsInterface != nullptr;
+    availability["KWS"] = s_kwsInterface != nullptr;
+    availability["Leaderboards"] = s_leaderboardsInterface != nullptr;
+    availability["Lobby"] = s_lobbyInterface != nullptr;
+    availability["Metrics"] = s_metricsInterface != nullptr;
+    availability["Mods"] = s_modsInterface != nullptr;
+    availability["P2P"] = s_p2pInterface != nullptr;
+    availability["PlayerDataStorage"] = s_playerDataStorageInterface != nullptr;
+    availability["Presence"] = s_presenceInterface != nullptr;
+    availability["ProgressionSnapshot"] = s_progressionSnapshotInterface != nullptr;
+    availability["RTC"] = s_rtcInterface != nullptr;
+    availability["RTCAdmin"] = s_rtcAdminInterface != nullptr;
+    availability["RTCAudio"] = s_rtcAudioInterface != nullptr;
+    availability["RTCData"] = s_rtcDataInterface != nullptr;
+    availability["Reports"] = s_reportsInterface != nullptr;
+    availability["Sanctions"] = s_sanctionsInterface != nullptr;
+    availability["Sessions"] = s_sessionsInterface != nullptr;
+    availability["Stats"] = s_statsInterface != nullptr;
+    availability["TitleStorage"] = s_titleStorageInterface != nullptr;
+    availability["UI"] = s_uiInterface != nullptr;
+    availability["UserInfo"] = s_userInfoInterface != nullptr;
+    return availability;
+}

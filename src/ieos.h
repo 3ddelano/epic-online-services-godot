@@ -87,6 +87,7 @@ public:
 
     bool platform_interface_create(Ref<RefCounted> options);
     Dictionary platform_interface_get_notification_ids();
+    Dictionary platform_interface_get_interface_availability();
     int platform_interface_initialize(Ref<RefCounted> options);
     void platform_interface_release();
     int platform_interface_shutdown();

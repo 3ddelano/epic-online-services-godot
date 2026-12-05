@@ -1,7 +1,6 @@
 extends Mission
 
 const EGS_HINT := "Mods are managed by the Epic Games Store, so this only works for a game published there and launched from the Epic Games Launcher."
-const PLATFORMS := ["Windows", "macOS"]
 
 var _installed: DataTable
 var _available: DataTable
@@ -34,8 +33,8 @@ func build() -> void:
 
 
 func on_start() -> void:
-	if OS.get_name() not in PLATFORMS:
-		var reason := "Skipped: the SDK has no Mods interface on %s, because mods come from the Epic Games Launcher, which runs on Windows and macOS. The code still shows how it works." % OS.get_name()
+	if HPlatform.is_ready() and not HPlatform.is_interface_available("Mods"):
+		var reason := "Skipped: HPlatform.is_interface_available(\"Mods\") is false. The SDK has no Mods interface on %s, because mods come from the Epic Games Launcher, which runs on Windows and macOS. The code still shows how it works." % OS.get_name()
 		for id in ["installed", "available"]:
 			step(id).repeatable = false
 			skip(id, reason)

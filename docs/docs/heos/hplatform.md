@@ -143,13 +143,21 @@ func get_network_status() -> EOS.Platform.NetworkStatus
 
 The network status EOS last got from [`set_network_status()`](#set_network_status). Returns `Disabled` before [`setup_eos_async()`](#setup_eos_async)
 
+### is_interface_available {#is_interface_available}
+
+```gdscript
+func is_interface_available(interface_name: String) -> bool
+```
+
+Whether the platform provides the EOS interface `interface_name`, named as in `EOS`: `"Mods"`, `"AntiCheatClient"`, `"Lobby"`, ... Some interfaces exist only on some platforms or setups, for example Mods only on Windows and macOS, and the anti-cheat client only in a game started through the Easy Anti-Cheat bootstrapper. Calling a missing interface prints an engine error, so check first to hide a feature instead.<br /> An available interface can still fail its calls, for example when the feature isn't set up in the Developer Portal, or the social overlay outside Windows.<br /> Returns `false` for a missing interface. Also fails with `EOS.Result.NotConfigured` before [`setup_eos_async()`](#setup_eos_async), and with `EOS.Result.InvalidParameters` for a name that isn't an interface.
+
 ### is_anticheat_client_available {#is_anticheat_client_available}
 
 ```gdscript
 func is_anticheat_client_available() -> bool
 ```
 
-Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an `EOS.AntiCheatClient` function, this logs no error when the interface is missing. It reads the anti-cheat client subscriptions in `EOS.Platform.PlatformInterface.get_notification_ids()`, so it returns `false` after the game removes all of them.
+Whether the platform has the anti-cheat client interface. The SDK provides it only to a game started through the Easy Anti-Cheat bootstrapper. Unlike calling an `EOS.AntiCheatClient` function, this logs no error when the interface is missing. The same as `is_interface_available("AntiCheatClient")`, but without reporting a failure before [`setup_eos_async()`](#setup_eos_async)
 
 ## Signals
 
