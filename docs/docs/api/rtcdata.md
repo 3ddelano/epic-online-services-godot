@@ -36,6 +36,8 @@ C#: `RTCData.RTCDataInterface.AddNotifyDataReceived` returns `long`.
 
 SDK: [EOS_RTCData_AddNotifyDataReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received)
 
+Emits [`rtc_data_interface_data_received`](#rtc_data_interface_data_received) on each event until the returned id is passed to [`remove_notify_data_received()`](#remove_notify_data_received).
+
 Options: `AddNotifyDataReceivedOptions` ([EOS_RTCData_AddNotifyDataReceivedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-add-notify-data-received-options))
 
 | Field | Type | Notes |
@@ -52,6 +54,8 @@ EOS.RTCData.RTCDataInterface.add_notify_participant_updated(options: AddNotifyPa
 C#: `RTCData.RTCDataInterface.AddNotifyParticipantUpdated` returns `long`.
 
 SDK: [EOS_RTCData_AddNotifyParticipantUpdated](https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-participant-updated)
+
+Emits [`rtc_data_interface_participant_updated`](#rtc_data_interface_participant_updated) on each event until the returned id is passed to [`remove_notify_participant_updated()`](#remove_notify_participant_updated).
 
 Options: `AddNotifyParticipantUpdatedOptions` ([EOS_RTCData_AddNotifyParticipantUpdatedOptions](https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-add-notify-participant-updated-options))
 

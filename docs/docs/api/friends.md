@@ -56,6 +56,10 @@ C#: `Friends.FriendsInterface.AddNotifyBlockedUsersUpdate` returns `long`.
 
 SDK: [EOS_Friends_AddNotifyBlockedUsersUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update)
 
+Emits [`friends_interface_blocked_users_update`](#friends_interface_blocked_users_update) on each event until the returned id is passed to [`remove_notify_blocked_users_update()`](#remove_notify_blocked_users_update).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"friends_interface_blocked_users_update"`, to [`remove_notify_blocked_users_update()`](#remove_notify_blocked_users_update). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_friends_update
 
 ```gdscript
@@ -65,6 +69,10 @@ EOS.Friends.FriendsInterface.add_notify_friends_update(options: AddNotifyFriends
 C#: `Friends.FriendsInterface.AddNotifyFriendsUpdate` returns `long`.
 
 SDK: [EOS_Friends_AddNotifyFriendsUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update)
+
+Emits [`friends_interface_friends_update`](#friends_interface_friends_update) on each event until the returned id is passed to [`remove_notify_friends_update()`](#remove_notify_friends_update).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"friends_interface_friends_update"`, to [`remove_notify_friends_update()`](#remove_notify_friends_update). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### get_all_blocked_users
 
@@ -286,7 +294,7 @@ Signal on `IEOS`. C#: event `Friends.FriendsInterface.BlockedUsersUpdate`.
 
 SDK: [EOS_Friends_AddNotifyBlockedUsersUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-blocked-users-update)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["friends_interface_blocked_users_update"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_blocked_users_update()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["friends_interface_blocked_users_update"]`.
 
 | Key | Type |
 | --- | --- |
@@ -300,7 +308,7 @@ Signal on `IEOS`. C#: event `Friends.FriendsInterface.FriendsUpdate`.
 
 SDK: [EOS_Friends_AddNotifyFriendsUpdate](https://dev.epicgames.com/docs/api-ref/functions/eos-friends-add-notify-friends-update)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["friends_interface_friends_update"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_friends_update()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["friends_interface_friends_update"]`.
 
 | Key | Type |
 | --- | --- |

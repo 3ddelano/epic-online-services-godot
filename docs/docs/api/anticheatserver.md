@@ -18,6 +18,10 @@ C#: `AntiCheatServer.AntiCheatServerInterface.AddNotifyClientActionRequired` ret
 
 SDK: [EOS_AntiCheatServer_AddNotifyClientActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required)
 
+Emits [`anticheat_server_interface_client_action_required`](#anticheat_server_interface_client_action_required) on each event until the returned id is passed to [`remove_notify_client_action_required()`](#remove_notify_client_action_required).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"anticheat_server_interface_client_action_required"`, to [`remove_notify_client_action_required()`](#remove_notify_client_action_required). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_client_auth_status_changed
 
 ```gdscript
@@ -28,6 +32,10 @@ C#: `AntiCheatServer.AntiCheatServerInterface.AddNotifyClientAuthStatusChanged` 
 
 SDK: [EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed)
 
+Emits [`anticheat_server_interface_client_auth_status_changed`](#anticheat_server_interface_client_auth_status_changed) on each event until the returned id is passed to [`remove_notify_client_auth_status_changed()`](#remove_notify_client_auth_status_changed).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"anticheat_server_interface_client_auth_status_changed"`, to [`remove_notify_client_auth_status_changed()`](#remove_notify_client_auth_status_changed). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_message_to_client
 
 ```gdscript
@@ -37,6 +45,10 @@ EOS.AntiCheatServer.AntiCheatServerInterface.add_notify_message_to_client(option
 C#: `AntiCheatServer.AntiCheatServerInterface.AddNotifyMessageToClient` returns `long`.
 
 SDK: [EOS_AntiCheatServer_AddNotifyMessageToClient](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client)
+
+Emits [`anticheat_server_interface_message_to_client`](#anticheat_server_interface_message_to_client) on each event until the returned id is passed to [`remove_notify_message_to_client()`](#remove_notify_message_to_client).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"anticheat_server_interface_message_to_client"`, to [`remove_notify_message_to_client()`](#remove_notify_message_to_client). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### begin_session
 
@@ -499,7 +511,7 @@ Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.ClientActi
 
 SDK: [EOS_AntiCheatServer_AddNotifyClientActionRequired](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_client_action_required"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_client_action_required()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_client_action_required"]`.
 
 | Key | Type |
 | --- | --- |
@@ -514,7 +526,7 @@ Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.ClientAuth
 
 SDK: [EOS_AntiCheatServer_AddNotifyClientAuthStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-auth-status-changed)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_client_auth_status_changed"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_client_auth_status_changed()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_client_auth_status_changed"]`.
 
 | Key | Type |
 | --- | --- |
@@ -527,7 +539,7 @@ Signal on `IEOS`. C#: event `AntiCheatServer.AntiCheatServerInterface.MessageToC
 
 SDK: [EOS_AntiCheatServer_AddNotifyMessageToClient](https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-message-to-client)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_message_to_client"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_message_to_client()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["anticheat_server_interface_message_to_client"]`.
 
 | Key | Type |
 | --- | --- |

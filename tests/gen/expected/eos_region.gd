@@ -222,15 +222,19 @@ class Widgets:
 
 	class WidgetsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-sound-before-play]EOS_Widgets_AddNotifySoundBeforePlay[/url].
+		## Emits [signal IEOS.widgets_interface_sound_before_play] on each event until the returned id is passed to [method remove_notify_sound_before_play].
 		static func add_notify_sound_before_play(options: AddNotifySoundBeforePlayOptions = AddNotifySoundBeforePlayOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_sound_before_play(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-changed]EOS_Widgets_AddNotifyWidgetChanged[/url].
 		## Fires only for widgets that change shape.
+		## Emits [signal IEOS.widgets_interface_widget_changed] on each event until the returned id is passed to [method remove_notify_widget_changed].
 		static func add_notify_widget_changed(options: AddNotifyWidgetChangedOptions = AddNotifyWidgetChangedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_changed(options)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-widget-deleted]EOS_Widgets_AddNotifyWidgetDeleted[/url].
+		## Emits [signal IEOS.widgets_interface_widget_deleted] on each event until the returned id is passed to [method remove_notify_widget_deleted].
+		## The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which [method EOS.Platform.PlatformInterface.get_notification_ids] holds under [code]"widgets_interface_widget_deleted"[/code], to [method remove_notify_widget_deleted]. While no subscription exists, nothing connected to the signal gets these events, the [code]H*[/code] autoloads included.
 		static func add_notify_widget_deleted(options: AddNotifyWidgetDeletedOptions = AddNotifyWidgetDeletedOptions.new()) -> int:
 			return IEOS.widgets_interface_add_notify_widget_deleted(options)
 

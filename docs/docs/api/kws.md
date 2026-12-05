@@ -30,6 +30,10 @@ C#: `KWS.KWSInterface.AddNotifyPermissionsUpdateReceived` returns `long`.
 
 SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
 
+Emits [`kws_interface_permissions_update_received`](#kws_interface_permissions_update_received) on each event until the returned id is passed to [`remove_notify_permissions_update_received()`](#remove_notify_permissions_update_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"kws_interface_permissions_update_received"`, to [`remove_notify_permissions_update_received()`](#remove_notify_permissions_update_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### copy_all_permissions
 
 ```gdscript
@@ -250,7 +254,7 @@ Signal on `IEOS`. C#: event `KWS.KWSInterface.PermissionsUpdateReceived`.
 
 SDK: [EOS_KWS_AddNotifyPermissionsUpdateReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["kws_interface_permissions_update_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_permissions_update_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["kws_interface_permissions_update_received"]`.
 
 | Key | Type |
 | --- | --- |

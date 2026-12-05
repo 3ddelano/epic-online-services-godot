@@ -77,6 +77,10 @@ C#: `Auth.AuthInterface.AddNotifyLoginStatusChanged` returns `long`.
 
 SDK: [EOS_Auth_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed)
 
+Emits [`auth_interface_login_status_changed`](#auth_interface_login_status_changed) on each event until the returned id is passed to [`remove_notify_login_status_changed()`](#remove_notify_login_status_changed).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"auth_interface_login_status_changed"`, to [`remove_notify_login_status_changed()`](#remove_notify_login_status_changed). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### cancel_login
 
 ```gdscript
@@ -389,7 +393,7 @@ Signal on `IEOS`. C#: event `Auth.AuthInterface.LoginStatusChanged`.
 
 SDK: [EOS_Auth_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["auth_interface_login_status_changed"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_login_status_changed()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["auth_interface_login_status_changed"]`.
 
 | Key | Type |
 | --- | --- |

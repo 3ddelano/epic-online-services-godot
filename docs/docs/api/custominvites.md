@@ -54,6 +54,10 @@ C#: `CustomInvites.CustomInvitesInterface.AddNotifyCustomInviteAccepted` returns
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted)
 
+Emits [`custom_invites_interface_custom_invite_accepted`](#custom_invites_interface_custom_invite_accepted) on each event until the returned id is passed to [`remove_notify_custom_invite_accepted()`](#remove_notify_custom_invite_accepted).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"custom_invites_interface_custom_invite_accepted"`, to [`remove_notify_custom_invite_accepted()`](#remove_notify_custom_invite_accepted). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_custom_invite_received
 
 ```gdscript
@@ -63,6 +67,10 @@ EOS.CustomInvites.CustomInvitesInterface.add_notify_custom_invite_received(optio
 C#: `CustomInvites.CustomInvitesInterface.AddNotifyCustomInviteReceived` returns `long`.
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received)
+
+Emits [`custom_invites_interface_custom_invite_received`](#custom_invites_interface_custom_invite_received) on each event until the returned id is passed to [`remove_notify_custom_invite_received()`](#remove_notify_custom_invite_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"custom_invites_interface_custom_invite_received"`, to [`remove_notify_custom_invite_received()`](#remove_notify_custom_invite_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### add_notify_custom_invite_rejected
 
@@ -74,6 +82,10 @@ C#: `CustomInvites.CustomInvitesInterface.AddNotifyCustomInviteRejected` returns
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected)
 
+Emits [`custom_invites_interface_custom_invite_rejected`](#custom_invites_interface_custom_invite_rejected) on each event until the returned id is passed to [`remove_notify_custom_invite_rejected()`](#remove_notify_custom_invite_rejected).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"custom_invites_interface_custom_invite_rejected"`, to [`remove_notify_custom_invite_rejected()`](#remove_notify_custom_invite_rejected). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_request_to_join_accepted
 
 ```gdscript
@@ -83,6 +95,10 @@ EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_accepted(opt
 C#: `CustomInvites.CustomInvitesInterface.AddNotifyRequestToJoinAccepted` returns `long`.
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted)
+
+Emits [`custom_invites_interface_request_to_join_accepted`](#custom_invites_interface_request_to_join_accepted) on each event until the returned id is passed to [`remove_notify_request_to_join_accepted()`](#remove_notify_request_to_join_accepted).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"custom_invites_interface_request_to_join_accepted"`, to [`remove_notify_request_to_join_accepted()`](#remove_notify_request_to_join_accepted). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### add_notify_request_to_join_received
 
@@ -94,6 +110,10 @@ C#: `CustomInvites.CustomInvitesInterface.AddNotifyRequestToJoinReceived` return
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received)
 
+Emits [`custom_invites_interface_request_to_join_received`](#custom_invites_interface_request_to_join_received) on each event until the returned id is passed to [`remove_notify_request_to_join_received()`](#remove_notify_request_to_join_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"custom_invites_interface_request_to_join_received"`, to [`remove_notify_request_to_join_received()`](#remove_notify_request_to_join_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_request_to_join_rejected
 
 ```gdscript
@@ -103,6 +123,10 @@ EOS.CustomInvites.CustomInvitesInterface.add_notify_request_to_join_rejected(opt
 C#: `CustomInvites.CustomInvitesInterface.AddNotifyRequestToJoinRejected` returns `long`.
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected)
+
+Emits [`custom_invites_interface_request_to_join_rejected`](#custom_invites_interface_request_to_join_rejected) on each event until the returned id is passed to [`remove_notify_request_to_join_rejected()`](#remove_notify_request_to_join_rejected).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"custom_invites_interface_request_to_join_rejected"`, to [`remove_notify_request_to_join_rejected()`](#remove_notify_request_to_join_rejected). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### add_notify_request_to_join_response_received
 
@@ -114,6 +138,10 @@ C#: `CustomInvites.CustomInvitesInterface.AddNotifyRequestToJoinResponseReceived
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received)
 
+Emits [`custom_invites_interface_request_to_join_response_received`](#custom_invites_interface_request_to_join_response_received) on each event until the returned id is passed to [`remove_notify_request_to_join_response_received()`](#remove_notify_request_to_join_response_received).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"custom_invites_interface_request_to_join_response_received"`, to [`remove_notify_request_to_join_response_received()`](#remove_notify_request_to_join_response_received). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_send_custom_native_invite_requested
 
 ```gdscript
@@ -123,6 +151,10 @@ EOS.CustomInvites.CustomInvitesInterface.add_notify_send_custom_native_invite_re
 C#: `CustomInvites.CustomInvitesInterface.AddNotifySendCustomNativeInviteRequested` returns `long`.
 
 SDK: [EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested)
+
+Emits [`custom_invites_interface_send_custom_native_invite_requested`](#custom_invites_interface_send_custom_native_invite_requested) on each event until the returned id is passed to [`remove_notify_send_custom_native_invite_requested()`](#remove_notify_send_custom_native_invite_requested).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"custom_invites_interface_send_custom_native_invite_requested"`, to [`remove_notify_send_custom_native_invite_requested()`](#remove_notify_send_custom_native_invite_requested). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### disable_request_to_join
 
@@ -333,7 +365,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteAc
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-accepted)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_accepted"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_custom_invite_accepted()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -348,7 +380,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteRe
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-received)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_custom_invite_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -363,7 +395,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.CustomInviteRe
 
 SDK: [EOS_CustomInvites_AddNotifyCustomInviteRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-custom-invite-rejected)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_rejected"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_custom_invite_rejected()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_custom_invite_rejected"]`.
 
 | Key | Type |
 | --- | --- |
@@ -378,7 +410,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinA
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinAccepted](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-accepted)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_accepted"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_request_to_join_accepted()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_accepted"]`.
 
 | Key | Type |
 | --- | --- |
@@ -391,7 +423,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinR
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-received)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_request_to_join_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -404,7 +436,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinR
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinRejected](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-rejected)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_rejected"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_request_to_join_rejected()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_rejected"]`.
 
 | Key | Type |
 | --- | --- |
@@ -417,7 +449,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.RequestToJoinR
 
 SDK: [EOS_CustomInvites_AddNotifyRequestToJoinResponseReceived](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-request-to-join-response-received)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_response_received"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_request_to_join_response_received()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_request_to_join_response_received"]`.
 
 | Key | Type |
 | --- | --- |
@@ -431,7 +463,7 @@ Signal on `IEOS`. C#: event `CustomInvites.CustomInvitesInterface.SendCustomNati
 
 SDK: [EOS_CustomInvites_AddNotifySendCustomNativeInviteRequested](https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-add-notify-send-custom-native-invite-requested)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_send_custom_native_invite_requested"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_send_custom_native_invite_requested()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["custom_invites_interface_send_custom_native_invite_requested"]`.
 
 | Key | Type |
 | --- | --- |

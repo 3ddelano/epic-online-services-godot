@@ -615,6 +615,12 @@ class NamingTest(unittest.TestCase):
         for name, expected in cases.items():
             self.assertEqual(naming.enum_name(name), expected)
 
+    def test_versioned_notification_finds_its_remove_function(self):
+        removes = [model.Function("RemoveNotifyAchievementsUnlocked", "remove_notify", "", "", "remove_notify_achievements_unlocked", "", (), (), None, None)]
+        add = model.Function("AddNotifyAchievementsUnlockedV2", "notify", "", "", "add_notify_achievements_unlocked_v2", "", (), (), None, None)
+        iface = type("Iface", (), {"functions": [*removes, add]})
+        self.assertEqual(render_gd.remove_notify(iface, add), "remove_notify_achievements_unlocked")
+
 
 if __name__ == "__main__":
     unittest.main()

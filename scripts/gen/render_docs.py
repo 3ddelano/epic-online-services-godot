@@ -1,7 +1,7 @@
 from model import ElementField
 from naming import epic_slug, snake
 from render_cs import Names, _notify_name, _result_name, pascal, wrapper_name
-from render_gd import GD_DEFAULTS, GD_TYPES, return_type
+from render_gd import GD_DEFAULTS, GD_TYPES, notify_doc, return_type
 
 DOCS_DIR = ("docs", "docs", "api")
 EPIC = "https://dev.epicgames.com/docs/api-ref"
@@ -36,6 +36,10 @@ def _option_note(option):
     if option.optional:
         notes.append("optional")
     return ", ".join(notes)
+
+
+def _method_link(name):
+    return _code(f"{name}()") if "." in name else f"[{_code(name + '()')}](#{name})"
 
 
 def _note(function):
@@ -138,6 +142,9 @@ def _function(iface, function):
     result_cls = _notify_name(function) if function.kind == "notify" else _result_name(function)
     lines += [f"C#: {_code(f'{iface.name}.{iface.gd_interface_class}.{pascal(function.short_name)}')} returns {_code(_cs_return(iface, function, result_cls))}.", ""]
     lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(function), *_copy_all(function, lambda name: name)]
+    if function.kind == "notify":
+        for line in notify_doc(iface, function, lambda name: f"[{_code(name)}](#{name})", _method_link, _code):
+            lines += [line, ""]
     if function.kind == "remove_notify" or function.args is not None:
         return lines
     rows = [[_code(o.name), _option_type(o), _option_note(o)] for o in function.options]
@@ -158,7 +165,8 @@ def _notification(iface, function):
     lines = [f"### {function.signal}", "", f"Signal on `IEOS`. C#: event {_code(f'{iface.name}.{iface.gd_interface_class}.{event}')}.", ""]
     lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(function)]
     if function.platform:
-        lines += [f"Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()[\"{function.signal}\"]`.", ""]
+        lines += [f"Subscribed when the platform is created, so connect to it without calling {_code(function.short_name + '()')}, which would make it fire "
+                  f"twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()[\"{function.signal}\"]`.", ""]
     return lines + _table(["Key", "Type"], _result_rows(function))
 
 

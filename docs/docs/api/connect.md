@@ -24,6 +24,10 @@ C#: `Connect.ConnectInterface.AddNotifyAuthExpiration` returns `long`.
 
 SDK: [EOS_Connect_AddNotifyAuthExpiration](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration)
 
+Emits [`connect_interface_auth_expiration`](#connect_interface_auth_expiration) on each event until the returned id is passed to [`remove_notify_auth_expiration()`](#remove_notify_auth_expiration).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"connect_interface_auth_expiration"`, to [`remove_notify_auth_expiration()`](#remove_notify_auth_expiration). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
+
 ### add_notify_login_status_changed
 
 ```gdscript
@@ -33,6 +37,10 @@ EOS.Connect.ConnectInterface.add_notify_login_status_changed(options: AddNotifyL
 C#: `Connect.ConnectInterface.AddNotifyLoginStatusChanged` returns `long`.
 
 SDK: [EOS_Connect_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed)
+
+Emits [`connect_interface_login_status_changed`](#connect_interface_login_status_changed) on each event until the returned id is passed to [`remove_notify_login_status_changed()`](#remove_notify_login_status_changed).
+
+The platform already subscribes this notification when it is created, so connect to the signal instead of calling this: a second subscription makes the signal fire twice per event. To manage it yourself, first pass the default id, which `EOS.Platform.PlatformInterface.get_notification_ids()` holds under `"connect_interface_login_status_changed"`, to [`remove_notify_login_status_changed()`](#remove_notify_login_status_changed). While no subscription exists, nothing connected to the signal gets these events, the `H*` autoloads included.
 
 ### copy_all_product_user_external_accounts
 
@@ -549,7 +557,7 @@ Signal on `IEOS`. C#: event `Connect.ConnectInterface.AuthExpiration`.
 
 SDK: [EOS_Connect_AddNotifyAuthExpiration](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["connect_interface_auth_expiration"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_auth_expiration()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["connect_interface_auth_expiration"]`.
 
 | Key | Type |
 | --- | --- |
@@ -561,7 +569,7 @@ Signal on `IEOS`. C#: event `Connect.ConnectInterface.LoginStatusChanged`.
 
 SDK: [EOS_Connect_AddNotifyLoginStatusChanged](https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-login-status-changed)
 
-Subscribed when the platform is created. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["connect_interface_login_status_changed"]`.
+Subscribed when the platform is created, so connect to it without calling `add_notify_login_status_changed()`, which would make it fire twice per event. Its id is `EOS.Platform.PlatformInterface.get_notification_ids()["connect_interface_login_status_changed"]`.
 
 | Key | Type |
 | --- | --- |
