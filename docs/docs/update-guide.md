@@ -36,7 +36,7 @@ These are additions. Nothing here breaks 3.0.0 code, but some of it changed duri
 - `HPresence` keeps the join info in `HPresenceInfo.join_info`, not in `HPresenceInfo.data`. `set_join_info_async("")` removes it, and `set_data_async({})` and `remove_data_async([])` change nothing and return `true`.
 - `HStats.get_stat_async()`, `ingest_async()` for several stats, and `get_stats_async(product_user_id, stat_names)` for another player. `HLeaderboards.get_user_rank_async()` and `get_user_scores_async()`. These, like the other calls that take a product user id, fail with `InvalidParameters` for an id that isn't one.
 - `HAchievements.unlocked(achievement_id, unlock_time)`, `HFriends.friends` (an `Array[HUserInfo]`), `friends_updated` and friend requests.
-- Account Portal login on iOS: `EOS.Auth.AuthInterface.login()` passes the window to show the login in, and the iOS export adds the `eos.<client id>` URL scheme from the new **Client ID** export option under **Epic Online Services**. See [Exporting on iOS](/docs/topics/exporting#ios). Not tested on a device yet.
+- Account Portal login on iOS: `EOS.Auth.AuthInterface.login()` passes the window to show the login in, and the iOS export adds the `eos.<client id>` URL scheme from the new **Client ID** export option under **Epic Online Services**. See [Exporting on iOS](/docs/topics/exporting#ios). The sign-in sheet opens on an iPhone; a finished sign-in isn't tested yet.
 - C# wrappers for the `H*` autoloads and classes in `csharp/heos/`. Their events are delegates named after the event, such as `HLobbies.LobbyInviteReceivedEventHandler(string inviteId, string senderProductUserId)`, they keep every handler you add, like any C# event, and `HPlatform.InitializeAsync()` and `CreatePlatformAsync()` take `Platform.InitializeOptions` and `Platform.CreateOptions`.
 - Low-level: `add_notify_*` and `remove_notify_*` for every notification, `EOS.Platform.PlatformInterface.get_notification_ids()`, `copy_all_*` helpers on the handle classes (`EOSGLobbySearch.copy_all_search_results()`, ...), `EOS.get_local_product_user_id()` and `EOS.get_local_epic_account_id()`. In C#, `Lobby.SearchBucketId` and the other `Search*` constants of `Lobby` and `Sessions`, `Lobby.GetRtcRoomNameOptions` and `Lobby.AddNotifyRtcRoomConnectionChangedOptions`.
 
@@ -908,6 +908,10 @@ The plugin now sets up Android exports itself (see [Initialization on Android](/
 #### macOS builds load on older macOS
 
 The 3.0.0 macOS library required macOS 26. It is now built for macOS 10.13 and newer on Intel Macs and macOS 11 and newer on Apple silicon, like Godot. Nothing to change in your project.
+
+#### macOS exports are smaller
+
+The macOS export no longer adds a second copy of `libEOSSDK-Mac-Shipping.dylib` (about 50 MB) to `Contents/Frameworks`; the one inside the plugin's framework is the one that loads. The plugin's frameworks now have an `Info.plist`, so the export no longer warns `Info.plist missing or invalid`. Nothing to change in your project.
 
 #### New autoloads are registered for you
 
