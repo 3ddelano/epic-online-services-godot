@@ -87,7 +87,7 @@ def eos_types(ifaces, top_enums):
         types.update({f"EOS.{iface.name}.{name}": ("enum", f"{class_name(iface)}.{dotnet(name)}") for name in enums})
         _enum_values(types, f"EOS.{iface.name}", f"{class_name(iface)}.", enums)
         functions = [*iface.functions, *(f for h in iface.handles for f in h.functions)]
-        classes = [f.options_class for f in functions if f.args is None and f.kind != "remove_notify"]
+        classes = [f.options_class for f in functions if f.args is None]
         classes += [name for name, _ in iface.struct_classes]
         types.update({f"EOS.{iface.name}.{name}": ("options", f"{class_name(iface)}.{dotnet(name)}") for name in classes})
         types.update({h.wrapper: ("handle", f"{class_name(iface)}.{wrapper_name(h.wrapper)}") for h in iface.handles})

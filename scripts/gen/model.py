@@ -21,7 +21,7 @@ VARIANT_KINDS = {"EOS_AntiCheatCommon_Vec3f": "vec3f", "EOS_AntiCheatCommon_Quat
 GODOT_TYPES = {"string": "String", "bool": "bool", "result": "Result", "product_user_id": "String", "epic_account_id": "String",
                "anticheat_handle": "String", "union": "String", "vec3f": "Vector3", "quat": "Quaternion", "float": "float", "double": "float",
                **{k: "int" for k in NUMBERS if k not in ("float", "double")}, "bytes": "PackedByteArray", "struct": "Dictionary", "samples": "PackedInt32Array",
-               "variant": "Variant", "upload": "PackedByteArray", **{k: "Array" for k in ("string_array", "struct_array", "product_user_id_array", "uint32_array")}}
+               "variant": "Variant", "upload": "PackedByteArray", "notification_id": "int", **{k: "Array" for k in ("string_array", "struct_array", "product_user_id_array", "uint32_array")}}
 
 
 OPTION_ARRAY_TYPES = {"string_array": "PackedStringArray", "product_user_id_array": "PackedStringArray", "uint32_array": "PackedInt64Array"}
@@ -315,12 +315,6 @@ class Function:
     string_buffer: Output | None = None
     flatten: tuple = ()
     copy_all: CopyAll | None = None
-
-    @property
-    def return_kind(self):
-        if self.unwrap:
-            return "id"
-        return self.kind
 
     @property
     def params(self):
@@ -1056,7 +1050,7 @@ def _function(sdk, owner, iface_name, snake_name, name, table, where, structs, e
         short_name = snake(name)
         return Function(name=name, kind="remove_notify", options_struct="", api_version="", short_name=short_name,
                         godot_name=owner.godot_name(short_name), options=(), callback=(), callback_info=None, out=None,
-                        eos_function=eos_name)
+                        args=(Arg("notification_id", "notification_id"),), eos_function=eos_name)
     if params and params[0].type == handle_type and not any(OPTIONS_PARAM.fullmatch(p.type) for p in params[1:]):
         return _args_function(sdk, owner, declaration, name, table, where, enums)
     if len(params) < 2 or params[0].type != handle_type or not OPTIONS_PARAM.fullmatch(params[1].type):
@@ -1756,7 +1750,7 @@ def _header(sdk, name, functions):
 
 def _check_classes(functions, where):
     structs = {}
-    options_classes = [f.options_class for f in functions if f.args is None and f.kind != "remove_notify"]
+    options_classes = [f.options_class for f in functions if f.args is None]
     twice = sorted({c for c in options_classes if options_classes.count(c) > 1})
     if twice:
         raise SpecError(f"{where}: several functions use the Options classes {twice}")

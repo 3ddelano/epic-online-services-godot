@@ -1,7 +1,92 @@
-from cpp import (INDENT, USER_ID_C_TYPES, VECTOR_TYPES, _anticheat_lookup, _assign_number, _dict_get, _fail_msg, _fail_null, _id_value, _indent,
-                 _struct_get, _variant_assignments, explicit_tags, registers_handle)
-from model import NUMBERS, option_array_type
+from cpp import INDENT, USER_ID_C_TYPES, VECTOR_TYPES, _id_value, _indent, explicit_tags, registers_handle
+from function_kinds import fail_msg, fail_null
+from model import GODOT_TYPES, NUMBERS, option_array_type
 from naming import plural, snake
+
+FROM_VARIANT = {"uint8": "static_cast<uint8_t>(static_cast<int>({}))", "uint16": "static_cast<uint16_t>(static_cast<int>({}))",
+                "int32": "static_cast<int32_t>(static_cast<int>({}))", "uint32": "static_cast<uint32_t>(static_cast<int>({}))",
+                "int64": "static_cast<int64_t>({})", "uint64": "static_cast<uint64_t>({})", "float": "static_cast<float>({})",
+                "double": "static_cast<double>({})", "bool": "static_cast<bool>({}) ? EOS_TRUE : EOS_FALSE",
+                "result": "static_cast<EOS_EResult>(static_cast<int>({}))", "vec3f": "eosg_variant_to_anticheat_vec3f({})",
+                "quat": "eosg_variant_to_anticheat_quat({})"}
+VARIANT_ENUMS = {"bool": "Variant::BOOL", "int64": "Variant::INT", "int32": "Variant::INT", "double": "Variant::FLOAT", "float": "Variant::FLOAT",
+                 "string": "Variant::STRING", "vec3f": "Variant::VECTOR3", "quat": "Variant::QUATERNION"}
+INT_RANGES = {"uint8": (0, 255), "uint16": (0, 65535), "int32": (-2147483648, 2147483647), "uint32": (0, 4294967295)}
+ANTICHEAT_REGISTER = {"anticheat_server_handles": "register_client", "anticheat_client_handles": "register_peer"}
+
+
+def _from_variant(kind, source, enum=None):
+    if kind == "enum":
+        return f"static_cast<{enum.c_type}>(static_cast<int>({source}))"
+    if kind not in FROM_VARIANT:
+        raise ValueError(f"no conversion from a Variant to {kind!r}")
+    return FROM_VARIANT[kind].format(source)
+
+
+def _assign_number(function, kind, target, source, where, enum=None):
+    if kind not in INT_RANGES:
+        return [f"{target} = {_from_variant(kind, source, enum)};"]
+    low, high = INT_RANGES[kind]
+    return [f"if (!eosg_int_to({source}, {target})) {{", f"{INDENT}{fail_msg(function, f'{where} must be between {low} and {high}.')}", "}"]
+
+
+def _dict_get(dictionary, key):
+    return f'{dictionary}.get("{key}", Variant())'
+
+
+def _struct_get(ctx, option, key):
+    if ctx.flat:
+        return ctx.get(key)
+    if option.struct_class:
+        return f'p_{option.name}.get("{key}")'
+    return _dict_get(f"p_{option.name}", key)
+
+
+def _or(names):
+    names = list(dict.fromkeys(names))
+    return " or ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+
+
+def _accepted(kind, explicit):
+    return [VARIANT_ENUMS[kind], *(["Variant::INT"] if explicit and kind in ("double", "float") else []),
+            *(["Variant::STRING_NAME"] if kind == "string" else [])]
+
+
+def _accepted_names(kind, explicit):
+    return _or([GODOT_TYPES[kind], *(["int"] if explicit and kind in ("double", "float") else [])])
+
+
+def _variant_assignments(function, target, field_name, union, source, holder, declare=True, tag_source=None, local=None):
+    lines = [f"CharString {holder};"] if declare and any(kind == "string" for _, kind, _ in union.members) else []
+    if union.explicit:
+        lines += [f"Variant {local} = {source};", f"int {local}_type = static_cast<int>({tag_source});"]
+        source = local
+    for i, (member, kind, tag) in enumerate(union.members):
+        types = _accepted(kind, union.explicit)
+        check = " || ".join(f"{source}.get_type() == {t}" for t in types)
+        if union.explicit:
+            check = f"{local}_type == static_cast<int>({union.tag_type}::{tag}) && {check if len(types) == 1 else f'({check})'}"
+        if kind == "string":
+            value = [f"{holder} = VARIANT_TO_CHARSTRING({source});", f"{target}.{field_name}.{member} = {holder}.get_data();"]
+        else:
+            value = _assign_number(function, kind, f"{target}.{field_name}.{member}", source, snake(field_name))
+        lines += [f"{'} else ' if i else ''}if ({check}) {{", f"{INDENT}{target}.{union.tag} = {union.tag_type}::{tag};", *_indent(value)]
+    if union.explicit:
+        pairs = ", ".join(f"{_accepted_names(kind, True)} for {name}" for (_, kind, _), name in zip(union.members, union.tag_names))
+        message = f"{snake(field_name)} must match {snake(union.tag)}: {pairs}."
+    else:
+        message = f"{snake(field_name)} must be {_or([GODOT_TYPES[kind] for _, kind, _ in union.members])}."
+    return [*lines, "} else {", f"{INDENT}{fail_msg(function, message)}", "}"]
+
+
+def _anticheat_lookup(ctx, function, local, where):
+    message = f"{where} is not registered: call {ANTICHEAT_REGISTER[ctx.anticheat_handles]} with it first."
+    return [
+        f"void *{local}_handle = _anticheat_find_handle({ctx.anticheat_handles}, {local});",
+        f"if ({local}_handle == nullptr && {local}.length() != 0) {{",
+        f"{INDENT}{fail_msg(function, message)}",
+        "}",
+    ]
 
 
 class Kind:
@@ -72,7 +157,7 @@ class AntiCheatHandle(Text):
             return _anticheat_lookup(ctx, function, n, where)
         return [
             f"if ({n}.length() == 0) {{",
-            f"{INDENT}{_fail_msg(function, f'{where} is empty.')}",
+            f"{INDENT}{fail_msg(function, f'{where} is empty.')}",
             "}",
             f"void *{n}_handle = _anticheat_handle_to_register({ctx.anticheat_handles}, {n});",
         ]
@@ -135,8 +220,8 @@ class Handle(Kind):
         n, where = option.name, f"{function.options_class}.{option.name}"
         return [
             f"Ref<{option.wrapper}> {n} = Object::cast_to<{option.wrapper}>({ctx.get(n)});",
-            _fail_null(function, n, f"{where} is null."),
-            _fail_null(function, f"{n}->get_internal()", f"{where} has no EOS handle, or the platform it came from was released."),
+            fail_null(function, n, f"{where} is null."),
+            fail_null(function, f"{n}->get_internal()", f"{where} has no EOS handle, or the platform it came from was released."),
         ]
 
     def assign(self, ctx, option, function):
@@ -170,10 +255,10 @@ class Struct(Kind):
         return [
             f"int {channels} = static_cast<int>({_struct_get(ctx, option, snake(field.channels))});",
             f"if ({channels} <= 0) {{",
-            f"{INDENT}{_fail_msg(function, f'{n}.{snake(field.channels)} must be at least 1.')}",
+            f"{INDENT}{fail_msg(function, f'{n}.{snake(field.channels)} must be at least 1.')}",
             "}",
             f"if ({local}.size() % {channels} != 0) {{",
-            f"{INDENT}{_fail_msg(function, f'{n}.{field.name} must hold the same number of samples for every channel.')}",
+            f"{INDENT}{fail_msg(function, f'{n}.{field.name} must hold the same number of samples for every channel.')}",
             "}",
             f"LocalVector<int16_t> {local}_samples;",
             f"{local}_samples.resize({local}.size());",
@@ -241,7 +326,7 @@ class Array(Kind):
         n, target, value = option.name, f"options.{option.field}", self.pointer.format(option.name)
         if option.parallel:
             message = f"{n} must be empty or have one entry per {option.parallel}."
-            return [f"if ({n}_count != 0) {{", f"{INDENT}if ({n}_count != {option.parallel}_count) {{", f"{INDENT * 2}{_fail_msg(function, message)}",
+            return [f"if ({n}_count != 0) {{", f"{INDENT}if ({n}_count != {option.parallel}_count) {{", f"{INDENT * 2}{fail_msg(function, message)}",
                     f"{INDENT}}}", f"{INDENT}{target} = {value};", "}"]
         return [f"{target} = {value};", f"options.{option.count} = {n}_count;"]
 

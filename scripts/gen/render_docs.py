@@ -1,12 +1,13 @@
 import re
 
+import function_kinds
 import gdscript
 import render_heos
 from links import Links, slug
 from model import ElementField, option_array_type
 from naming import epic_slug, snake
 from render_cs import Names, _notify_name, _result_name, class_name, dotnet, pascal, wrapper_name
-from render_gd import GD_DEFAULTS, GD_TYPES, RESULT_KINDS, callback_type, check_spec_text, notify_doc, result_rows, return_type, spec_text
+from render_gd import GD_DEFAULTS, GD_TYPES, callback_type, check_spec_text, result_rows, return_type, spec_text
 
 DOCS_DIR = ("docs", "docs", "api")
 API_DIR = "api"
@@ -76,9 +77,9 @@ def add_links(links, iface):
         links.add_constant(prefix, constant.name, path, "constants")
     for function in iface.functions:
         links.add(f"{prefix}.{iface.gd_interface_class}.{function.short_name}", path, function.short_name)
-        if function.args is None and function.kind != "remove_notify":
+        if function.args is None:
             links.add(f"{prefix}.{function.options_class}", path, function.short_name)
-        if function.kind == "notify":
+        if function.signal:
             links.add(f"IEOS.{function.signal}", path, function.signal)
     for name, _ in iface.manual_functions:
         links.add(f"{prefix}.{iface.gd_interface_class}.{name}", path, name)
@@ -202,8 +203,6 @@ def _option_note(option):
 
 def _gd_signature(iface, function):
     result = return_type(function)
-    if function.kind == "remove_notify":
-        return f"{function.short_name}(notification_id: int) -> void"
     if function.args is not None:
         params = [f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.args]
     else:
@@ -222,52 +221,28 @@ def _copy_all(function, method, types):
             f"each a {item}. An item the SDK fails to copy is left out with a warning.", ""]
 
 
-def _cs_copy_all(iface, function):
-    if function.copy_all.item == "copy":
-        names = Names(None, iface, {})
-        return f"{names.struct_class(names.structs[function.out.struct])}[]"
-    if function.copy_all.item == "handle":
-        return f"{wrapper_name(function.out.wrapper)}[]"
-    return "string[]"
-
-
 def _cs_return(iface, function, result_cls):
-    kind = function.return_kind
-    if kind == "copy_all":
-        return _cs_copy_all(iface, function)
-    if kind == "async":
-        return f"Request<{result_cls}>"
-    if kind == "transfer":
-        return f"FileTransferRequest<{result_cls}>"
-    if kind in RESULT_KINDS:
-        return result_cls
-    return {"result": "Result", "count": "long", "notify": "long", "id": "string", "string": "string", "bool": "bool"}.get(kind, "void")
+    return function_kinds.of(function).cs_doc_type(Names(None, iface, {}), function, result_cls)
 
 
 def _result_table(function, types):
-    fields = {f.name: f for f in function.callback} if function.kind in ("async", "notify", "transfer") else {}
+    fields = {f.name: f for f in function.callback} if function_kinds.of(function).callback else {}
     return _table(["Key", "Type"], [[_code(key), types.callback(fields[key]) if key in fields else types.name(kind)] for key, kind in result_rows(function)])
 
 
 def _returns(function, types):
-    lines = []
-    if function.kind in ("async", "transfer"):
-        request = "EOSGRequest" if function.kind == "async" else function.out.wrapper
-        lines += [f"Returns {types.name(request)}, which completes with:", ""] + _result_table(function, types)
-    elif function.return_kind in RESULT_KINDS:
-        lines += ["Returns:", ""] + _result_table(function, types)
-    return lines
+    lead = function_kinds.of(function).docs_returns(function, types)
+    return [lead, "", *_result_table(function, types)] if lead else []
 
 
 def _function(iface, function, types):
     lines = [f"### {function.short_name}", "", f"```gdscript\nEOS.{iface.name}.{iface.gd_interface_class}.{_gd_signature(iface, function)}\n```", ""]
-    result_cls = _notify_name(function) if function.kind == "notify" else _result_name(function)
+    result_cls = _notify_name(function) if function.signal else _result_name(function)
     lines += [f"C#: {_code(f'{class_name(iface)}.{dotnet(iface.gd_interface_class)}.{pascal(function.short_name)}')} returns {_code(_cs_return(iface, function, result_cls))}.", ""]
     lines += [f"SDK: {_epic(function.eos_function, 'functions')}", "", *_note(iface, function), *_copy_all(function, lambda name: name, types)]
-    if function.kind == "notify":
-        for line in notify_doc(iface, function, lambda name: f"[{_code(name)}](#{name})", _method_link, _code):
-            lines += [line, ""]
-    if function.kind == "remove_notify" or function.args is not None:
+    for line in function_kinds.of(function).doc(iface, function, lambda name: f"[{_code(name)}](#{name})", _method_link, _code):
+        lines += [line, ""]
+    if function.args is not None:
         return lines
     rows = [[_code(o.name), types.option(o), _option_note(o)] for o in function.options]
     if rows:
@@ -430,7 +405,7 @@ def render(iface, links=None, related=(), structs=None):
         for name, function in entries:
             lines += _function(iface, function, types) if function else _manual_function(iface, name, manual[name], types, links)
     lines += _manual(iface, links)
-    notifications = sorted((f for f in iface.functions if f.kind == "notify"), key=lambda f: f.signal)
+    notifications = sorted((f for f in iface.functions if f.signal), key=lambda f: f.signal)
     if notifications:
         lines += ["## Notifications", ""]
         for function in notifications:

@@ -1,5 +1,6 @@
 import re
 
+import function_kinds
 from model import GODOT_TYPES, ElementField, SpecError, option_array_type
 from naming import epic_slug, snake
 
@@ -9,29 +10,11 @@ END = "#endregion"
 GD_TYPES = GODOT_TYPES
 GD_DEFAULTS = {"product_user_id": "EOS.get_local_product_user_id()", "epic_account_id": "EOS.get_local_epic_account_id()"}
 NULLABLE_TYPES = ("vec3f", "quat")
-RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "EOSGRequest",
-                "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
-                "bytes_out": "Dictionary", "string": "String"}
-RESULT_KINDS = ("copy", "fill", "get", "buffer", "handle", "id_result", "bytes_out")
 HIDDEN_FIELDS = ("access_token", "client_secret", "encryption_key", "json_web_token", "nsa_id_token", "participant_token", "refresh_token", "token")
 
 
 def return_type(function):
-    if function.return_enum:
-        return function.return_enum.name
-    if function.kind == "transfer":
-        return function.out.wrapper
-    if function.kind == "copy_all":
-        return copy_all_type(function)
-    return RETURN_TYPES[function.return_kind]
-
-
-def copy_all_type(function):
-    if function.copy_all.item == "copy":
-        return "Array[Dictionary]"
-    if function.copy_all.item == "handle":
-        return f"Array[{function.out.wrapper}]"
-    return "PackedStringArray"
+    return function_kinds.of(function).gd_return_type(function)
 
 
 def copy_all_doc(function):
@@ -53,7 +36,8 @@ def callback_type(field):
 
 
 def result_rows(function):
-    if function.kind in ("async", "notify", "transfer"):
+    kind = function_kinds.of(function)
+    if kind.callback:
         rows = [("result_code", "Result")] if function.callback_result else []
         rows += [(f.name, callback_type(f)) for f in function.callback]
         return rows + ([(function.snapshot.key, f"Array of Dictionary ({function.snapshot.struct})")] if function.snapshot else [])
@@ -62,7 +46,10 @@ def result_rows(function):
     if function.flatten:
         return rows + [(key, "int" if kind == "enum" else GD_TYPES.get(kind, "Variant")) for key, kind in function.flatten]
     for out in outs:
-        if out.wrapper:
+        out_kind = kind.out_kind(function, out)
+        if out_kind:
+            rows.append((out.key, GD_TYPES[out_kind]))
+        elif out.wrapper:
             rows.append((out.key, out.wrapper))
         elif out.struct:
             rows.append((out.key, f"Dictionary ({out.struct})"))
@@ -70,10 +57,8 @@ def result_rows(function):
             rows.append((out.key, out.enum.name))
         elif out.c_type == "EOS_Bool":
             rows.append((out.key, "bool"))
-        elif function.kind in ("buffer", "id_result") or out.sized_by or out.c_type in ("EOS_ProductUserId", "EOS_EpicAccountId"):
+        elif out.sized_by or out.c_type in ("EOS_ProductUserId", "EOS_EpicAccountId"):
             rows.append((out.key, "String"))
-        elif function.kind == "bytes_out":
-            rows.append((out.key, "PackedByteArray" if out is outs[0] else "int"))
         else:
             rows.append((out.key, "int"))
     return rows
@@ -102,27 +87,6 @@ def gd_spec_text(iface, function, text):
     check_spec_text(iface, function, text, f"{iface.name}.{function.name}")
     names = {"method": f"EOS.{iface.name}.{iface.gd_interface_class}.", "enum": f"EOS.{iface.name}.", "member": f"EOS.{iface.name}.{function.options_class}.", "signal": ""}
     return spec_text(text, lambda kind, name: f"[code]{name}[/code]" if kind == "code" else f"[{kind} {names[kind]}{name}]")
-
-
-def remove_notify(iface, function):
-    names = {f.name: f.short_name for f in iface.functions if f.kind == "remove_notify"}
-    base = function.name.removeprefix("AddNotify")
-    return names.get(f"RemoveNotify{base}") or names.get(f"RemoveNotify{re.sub(r'V[0-9]+$', '', base)}")
-
-
-def notify_doc(iface, function, signal, method, code, event=False):
-    remove = remove_notify(iface, function)
-    until = f" until the returned id is passed to {method(remove)}" if remove else ""
-    lines = [f"{'Raises' if event else 'Emits'} {signal(function.signal)} on each event{until}."]
-    if function.platform:
-        ids, key = method("EOS.Platform.PlatformInterface.get_notification_ids"), code(f'"{function.signal}"')
-        noun, listeners = ("subscribe to the event", "no handler of the event") if event else ("connect to the signal", "nothing connected to the signal")
-        twice = "raises the event" if event else "makes the signal fire"
-        lines.append(f"The platform already subscribes this notification when it is created, so {noun} instead of calling this: "
-                     f"a second subscription {twice} twice per event. To manage it yourself, first pass the default id, "
-                     f"which {ids} holds under {key}, to {method(remove)}. While no subscription exists, {listeners} "
-                     f"gets these events, the {code('H*')} autoloads included.")
-    return lines
 
 
 def _signals(function):
@@ -251,25 +215,17 @@ def _keys(rows):
 
 def result_doc(function):
     rows = result_rows(function)
-    if not rows:
-        return []
-    if function.kind == "notify":
-        return [f"Each event's Dictionary has {_keys(rows)}."]
-    if function.kind in ("async", "transfer"):
-        return [f"Completes with {_keys(rows)}."]
-    if function.return_kind in RESULT_KINDS:
-        return [f"Returns a Dictionary with {_keys(rows)}."]
-    return []
+    lead = function_kinds.of(function).result_lead
+    return [f"{lead} {_keys(rows)}."] if rows and lead else []
 
 
 def _interface_function(iface, function):
     reference = _reference(function.eos_function, "functions", "\t\t")
     lines = [f"\t\t## {copy_all_doc(function)}", reference] if function.copy_all else [reference]
     lines += _doc_lines((gd_spec_text(iface, function, function.note),) if function.note else (), "\t\t")
-    if function.kind == "notify":
-        lines += _doc_lines(notify_doc(iface, function, lambda name: f"[signal IEOS.{name}]", lambda name: f"[method {name}]",
-                                       lambda text: f"[code]{text}[/code]"), "\t\t")
-    if function.kind == "transfer":
+    lines += _doc_lines(function_kinds.of(function).doc(iface, function, lambda name: f"[signal IEOS.{name}]", lambda name: f"[method {name}]",
+                                                         lambda text: f"[code]{text}[/code]"), "\t\t")
+    if function.chunks:
         lines.append(f"\t\t## The returned request emits {_signals(function)} during the transfer, then [signal EOSGRequest.completed] once with the result.")
         lines += [f"\t\t## [code]{chunk.signal}[/code] gives {_keys((f.name, callback_type(f)) for f in chunk.fields)}." for chunk in function.chunks]
     if function.snapshot:
@@ -281,17 +237,13 @@ def _interface_function(iface, function):
 
 
 def _function_body(function):
-    if function.kind == "remove_notify":
-        return [
-            f"\t\tstatic func {function.short_name}(notification_id: int) -> void:",
-            f"\t\t\tIEOS.{function.godot_name}(notification_id)",
-        ]
     result = return_type(function)
     if function.args is not None:
         params = ", ".join(f"{a.name}: {a.enum.name if a.enum else GD_TYPES[a.type]}" + (f" = {GD_DEFAULTS[a.type]}" if a.default else "") for a in function.args)
+        call = f"IEOS.{function.godot_name}({', '.join(a.name for a in function.args)})"
         return [
             f"\t\tstatic func {function.short_name}({params}) -> {result}:",
-            f"\t\t\treturn IEOS.{function.godot_name}({', '.join(a.name for a in function.args)})",
+            f"\t\t\t{call}" if result == "void" else f"\t\t\treturn {call}",
         ]
     call = f"IEOS.{function.godot_name}({', '.join(['options', *(a.name for a in function.extra_args)])})"
     options_class = function.options_class
@@ -341,7 +293,7 @@ def render(iface):
     for name, element in iface.struct_classes:
         lines += [*_struct_class(iface.name, name, element), ""]
     for function in sorted(iface.functions, key=lambda f: f.name):
-        if function.kind != "remove_notify" and function.args is None:
+        if function.args is None:
             lines += [*_options_class(iface, function), ""]
     for handle, function in sorted(((h, f) for h in iface.handles for f in h.functions if f.args is None), key=lambda p: p[1].options_class):
         lines += [*_options_class(iface, function, handle), ""]

@@ -2,6 +2,7 @@ import re
 
 SINGULAR_ENDINGS = (("sses", "ss"), ("xes", "x"), ("ches", "ch"), ("shes", "sh"), ("ies", "y"))
 UNCOUNTABLE_ENDINGS = ("ss", "us", "is", "Data", "data", "Info", "info")
+ACRONYM = re.compile(r"[A-Z]{3,}(?=[A-Z][a-z]|[^A-Za-z]|$)")
 
 
 def snake(name):
@@ -41,3 +42,11 @@ def enum_name(c_type):
 
 def lower_first(name):
     return name[:1].lower() + name[1:]
+
+
+def dotnet(name):
+    return ACRONYM.sub(lambda m: m.group(0).capitalize(), name)
+
+
+def wrapper_name(wrapper):
+    return dotnet(wrapper.removeprefix("EOSG"))
