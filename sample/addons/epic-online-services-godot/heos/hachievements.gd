@@ -3,7 +3,8 @@ extends Node
 
 #region Signals
 
-## Emitted when the local player unlocks the achievement [param achievement_id], also when a stat unlocked it. [param unlock_time] is a Unix timestamp
+## Emitted once when the local player unlocks the achievement [param achievement_id], also when a stat unlocked it. [param unlock_time] is a Unix timestamp.[br]
+## EOS sends the unlock over a connection it opens about a second after login, and sends nothing for an unlock in that time. An unlock by [method unlock_achievement_async] or [method unlock_achievements_async] still emits it, when the call succeeds; an unlock by a stat in that time is seen with [method get_player_achievements_async]
 signal unlocked(achievement_id: String, unlock_time: int)
 
 ## Deprecated: use [signal unlocked] instead.
@@ -24,6 +25,7 @@ var last_result: EOS.Result = EOS.Result.Success
 
 var _log := HLog.logger("HAchievements")
 var _achievements: Array[HAchievementData]= [] 
+var _emitted_unlocks: Dictionary = {}
 
 #endregion
 
@@ -184,6 +186,7 @@ func _copy_achievement(achievement: HAchievementData) -> HAchievementData:
 
 func _unlock_achievements_async(achievement_ids: Array) -> EOS.Result:
 	_log.debug("Unlocking multiple achievement(s): achievement_ids=%s" % str(achievement_ids))
+	var locked_ids: Array[String] = await _locked_achievement_ids_async(achievement_ids)
 	
 	var opts := EOS.Achievements.UnlockAchievementsOptions.new()
 	opts.user_id = HAuth.product_user_id
@@ -196,17 +199,52 @@ func _unlock_achievements_async(achievement_ids: Array) -> EOS.Result:
 		return res.result_code
 
 	_log.debug("Unlocked %s achievement(s)" % res.achievements_count)
+	for achievement_id: String in locked_ids:
+		_emit_unlocked(HAuth.product_user_id, achievement_id, _cached_unlock_time(achievement_id))
 
 	return EOS.Result.Success
 
 
+func _locked_achievement_ids_async(achievement_ids: Array) -> Array[String]:
+	var locked_ids: Array[String] = []
+	var ret: Dictionary = await EOS.Achievements.AchievementsInterface.query_player_achievements(EOS.Achievements.QueryPlayerAchievementsOptions.new()).completed
+	if not EOS.is_success(ret):
+		_log.debug("Could not check which achievements are locked before unlocking: result_code=%s" % EOS.result_str(ret))
+		return locked_ids
+	for achievement_id: Variant in achievement_ids:
+		var opts := EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions.new()
+		opts.achievement_id = str(achievement_id)
+		var copy_ret: Dictionary = EOS.Achievements.AchievementsInterface.copy_player_achievement_by_achievement_id(opts)
+		if EOS.is_success(copy_ret) and int(copy_ret.achievement.unlock_time) == EOS.Achievements.UNLOCK_TIME_UNDEFINED:
+			locked_ids.append(str(achievement_id))
+	return locked_ids
+
+
+func _cached_unlock_time(achievement_id: String) -> int:
+	var opts := EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions.new()
+	opts.achievement_id = achievement_id
+	var ret: Dictionary = EOS.Achievements.AchievementsInterface.copy_player_achievement_by_achievement_id(opts)
+	if EOS.is_success(ret) and int(ret.achievement.unlock_time) != EOS.Achievements.UNLOCK_TIME_UNDEFINED:
+		return int(ret.achievement.unlock_time)
+	return int(Time.get_unix_time_from_system())
+
+
+func _emit_unlocked(user_id: String, achievement_id: String, unlock_time: int) -> void:
+	var key := "%s/%s" % [user_id, achievement_id]
+	if _emitted_unlocks.has(key):
+		return
+	_emitted_unlocks[key] = true
+	achievement_unlocked.emit({user_id = user_id, achievement_id = achievement_id, unlock_time = unlock_time})
+	unlocked.emit(achievement_id, unlock_time)
+
+
 func _on_auth_logged_out() -> void:
 	_achievements = []
+	_emitted_unlocks.clear()
 
 
 func _on_achievements_interface_achievements_unlocked_v2(data: Dictionary) -> void:
 	_log.verbose("Got Achievement unlocked v2 callback")
-	achievement_unlocked.emit(data)
-	unlocked.emit(str(data.get("achievement_id", "")), int(data.get("unlock_time", EOS.Achievements.UNLOCK_TIME_UNDEFINED)))
+	_emit_unlocked(str(data.get("user_id", "")), str(data.get("achievement_id", "")), int(data.get("unlock_time", EOS.Achievements.UNLOCK_TIME_UNDEFINED)))
 
 #endregion
