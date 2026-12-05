@@ -21,20 +21,20 @@ public static partial class HAuth
         Anonymous = 2,
     }
 
-    public static event Action LoggedIn { add => Heos.Connect(Node, "logged_in", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "logged_in", value); }
-    public static event Action LoggedOut { add => Heos.Connect(Node, "logged_out", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "logged_out", value); }
-    public static event Action<EOSG.Result> LoginError { add => Heos.Connect(Node, "login_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Heos.Disconnect(Node, "login_error", value); }
-    public static event Action LoggedInAuth { add => Heos.Connect(Node, "logged_in_auth", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "logged_in_auth", value); }
-    public static event Action LoggedOutAuth { add => Heos.Connect(Node, "logged_out_auth", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "logged_out_auth", value); }
-    public static event Action<EOSG.Result> LoginAuthError { add => Heos.Connect(Node, "login_auth_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Heos.Disconnect(Node, "login_auth_error", value); }
-    public static event Action LoggedInConnect { add => Heos.Connect(Node, "logged_in_connect", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "logged_in_connect", value); }
-    public static event Action LoggedOutConnect { add => Heos.Connect(Node, "logged_out_connect", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "logged_out_connect", value); }
-    public static event Action<EOSG.Result> LoginConnectError { add => Heos.Connect(Node, "login_connect_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Heos.Disconnect(Node, "login_connect_error", value); }
-    public static event Action LoginRefreshed { add => Heos.Connect(Node, "login_refreshed", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "login_refreshed", value); }
-    public static event Action ConnectAuthExpiring { add => Heos.Connect(Node, "connect_auth_expiring", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "connect_auth_expiring", value); }
-    public static event Action<GDictionary> PinGrantRequested { add => Heos.Connect(Node, "pin_grant_requested", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsGodotDictionary()); })); remove => Heos.Disconnect(Node, "pin_grant_requested", value); }
-    public static event Action DisplayNameChanged { add => Heos.Connect(Node, "display_name_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "display_name_changed", value); }
-    public static event Action ExternalAccountInfoChanged { add => Heos.Connect(Node, "external_account_info_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "external_account_info_changed", value); }
+    public static event Action LoggedIn { add => Signals.Connect(Node, "logged_in", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_in", value); }
+    public static event Action LoggedOut { add => Signals.Connect(Node, "logged_out", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out", value); }
+    public static event Action<EOSG.Result> LoginError { add => Signals.Connect(Node, "login_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_error", value); }
+    public static event Action LoggedInAuth { add => Signals.Connect(Node, "logged_in_auth", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_in_auth", value); }
+    public static event Action LoggedOutAuth { add => Signals.Connect(Node, "logged_out_auth", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out_auth", value); }
+    public static event Action<EOSG.Result> LoginAuthError { add => Signals.Connect(Node, "login_auth_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_auth_error", value); }
+    public static event Action LoggedInConnect { add => Signals.Connect(Node, "logged_in_connect", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_in_connect", value); }
+    public static event Action LoggedOutConnect { add => Signals.Connect(Node, "logged_out_connect", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "logged_out_connect", value); }
+    public static event Action<EOSG.Result> LoginConnectError { add => Signals.Connect(Node, "login_connect_error", value, live => Callable.From((Variant a0) => { if (live()) value((EOSG.Result)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "login_connect_error", value); }
+    public static event Action LoginRefreshed { add => Signals.Connect(Node, "login_refreshed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "login_refreshed", value); }
+    public static event Action ConnectAuthExpiring { add => Signals.Connect(Node, "connect_auth_expiring", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "connect_auth_expiring", value); }
+    public static event Action<GDictionary> PinGrantRequested { add => Signals.Connect(Node, "pin_grant_requested", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsGodotDictionary()); })); remove => Signals.Disconnect(Node, "pin_grant_requested", value); }
+    public static event Action DisplayNameChanged { add => Signals.Connect(Node, "display_name_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "display_name_changed", value); }
+    public static event Action ExternalAccountInfoChanged { add => Signals.Connect(Node, "external_account_info_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "external_account_info_changed", value); }
 
     public static string EpicAccountId => Node.Get("epic_account_id").AsString();
     public static string ProductUserId => Node.Get("product_user_id").AsString();

@@ -85,7 +85,7 @@ if (!await HMultiplayer.HostAsync())
 }
 ```
 
-An event handler that is a method of a `GodotObject`, such as a `Node`, stops being called when that object is freed. Remove other handlers with `-=`. An `...Async` call whose autoload or object is freed while it waits completes with its failure value (`false`, `null` or an empty list).
+Events behave like other C# events: a handler added twice is called twice, and each `-=` removes one. An event handler that is a method of a `GodotObject`, such as a `Node`, stops being called when that object is freed, for the high-level events and the low-level notifications alike. Remove other handlers, such as lambdas, with `-=`. An `...Async` call whose autoload or object is freed while it waits completes with its failure value (`false`, `null` or an empty list).
 
 Optional parameters keep their GDScript defaults. A player id that defaults to `""`, such as `productUserId` in `HLobby.IsOwner(productUserId)` or `HStats.GetStatAsync(statName, productUserId)`, means the local player.
 

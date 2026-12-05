@@ -37,12 +37,12 @@ public static partial class HMultiplayer
     public const string DefaultBucket = "eosg:game";
     public const long DefaultMaxPlayers = 4;
 
-    public static event Action Hosted { add => Heos.Connect(Node, "hosted", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "hosted", value); }
-    public static event Action Joined { add => Heos.Connect(Node, "joined", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "joined", value); }
-    public static event Action JoinFailed { add => Heos.Connect(Node, "join_failed", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Node, "join_failed", value); }
-    public static event Action<long> PeerJoined { add => Heos.Connect(Node, "peer_joined", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Heos.Disconnect(Node, "peer_joined", value); }
-    public static event Action<long> PeerLeft { add => Heos.Connect(Node, "peer_left", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Heos.Disconnect(Node, "peer_left", value); }
-    public static event Action<EndReason> Ended { add => Heos.Connect(Node, "ended", value, live => Callable.From((Variant a0) => { if (live()) value((EndReason)a0.AsInt64()); })); remove => Heos.Disconnect(Node, "ended", value); }
+    public static event Action Hosted { add => Signals.Connect(Node, "hosted", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "hosted", value); }
+    public static event Action Joined { add => Signals.Connect(Node, "joined", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "joined", value); }
+    public static event Action JoinFailed { add => Signals.Connect(Node, "join_failed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Node, "join_failed", value); }
+    public static event Action<long> PeerJoined { add => Signals.Connect(Node, "peer_joined", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Signals.Disconnect(Node, "peer_joined", value); }
+    public static event Action<long> PeerLeft { add => Signals.Connect(Node, "peer_left", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsInt64()); })); remove => Signals.Disconnect(Node, "peer_left", value); }
+    public static event Action<EndReason> Ended { add => Signals.Connect(Node, "ended", value, live => Callable.From((Variant a0) => { if (live()) value((EndReason)a0.AsInt64()); })); remove => Signals.Disconnect(Node, "ended", value); }
 
     public static TransportEnum Transport { get => (TransportEnum)Node.Get("transport").AsInt64(); set => Node.Set("transport", (long)value); }
     public static long EnetPort { get => Node.Get("enet_port").AsInt64(); set => Node.Set("enet_port", value); }

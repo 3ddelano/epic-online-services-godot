@@ -339,6 +339,15 @@ jobs:
       - name: Check doc snippets
         run: python scripts/check_doc_snippets.py --godot ./godot --dotnet dotnet
 
+      - name: Download Godot .NET
+        shell: sh
+        run: |
+          curl -sSL -o godot-mono.zip https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_mono_linux_x86_64.zip
+          unzip -q godot-mono.zip
+
+      - name: Check C# wrappers at runtime
+        run: python scripts/csharp_runtime.py --godot ./Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64 --dotnet dotnet
+
   merge-platforms:
     if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest

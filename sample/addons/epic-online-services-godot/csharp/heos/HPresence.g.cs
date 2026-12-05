@@ -14,8 +14,8 @@ public static partial class HPresence
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hpresence.gd";
     public static Godot.Node Node => Heos.Autoload("HPresence");
 
-    public static event Action<string> PresenceChanged { add => Heos.Connect(Node, "presence_changed", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsString()); })); remove => Heos.Disconnect(Node, "presence_changed", value); }
-    public static event Action<string, string> JoinGameRequested { add => Heos.Connect(Node, "join_game_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Heos.Disconnect(Node, "join_game_requested", value); }
+    public static event Action<string> PresenceChanged { add => Signals.Connect(Node, "presence_changed", value, live => Callable.From((Variant a0) => { if (live()) value(a0.AsString()); })); remove => Signals.Disconnect(Node, "presence_changed", value); }
+    public static event Action<string, string> JoinGameRequested { add => Signals.Connect(Node, "join_game_requested", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsString(), a1.AsString()); })); remove => Signals.Disconnect(Node, "join_game_requested", value); }
 
     public static EOSG.Result LastResult => (EOSG.Result)Node.Get("last_result").AsInt64();
 

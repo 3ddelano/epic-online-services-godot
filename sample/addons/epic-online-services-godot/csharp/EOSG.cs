@@ -228,20 +228,85 @@ public sealed class FileTransferRequest<T> : Request<T>
 
 public static class Signals
 {
-    private static readonly Dictionary<(string, Delegate), Callable> Connections = new();
+    private static readonly Dictionary<(ulong, string, Delegate), List<Callable>> Connections = new();
 
-    public static void Add<T>(string signal, Action<T> handler, Func<GDictionary, T> make)
+    public static void Add<T>(string signal, Action<T> handler, Func<GDictionary, T> make) =>
+        Connect(Native.IEOS, signal, handler, live => Callable.From((GDictionary data) =>
+        {
+            if (live())
+            {
+                handler(make(data));
+            }
+        }));
+
+    public static void Remove(string signal, Delegate handler) => Disconnect(Native.IEOS, signal, handler);
+
+    public static void Connect(GodotObject source, string signal, Delegate handler, Func<Func<bool>, Callable> make)
     {
-        var callable = Callable.From((GDictionary data) => handler(make(data)));
-        Connections[(signal, handler)] = callable;
-        Native.IEOS.Connect(signal, callable);
+        Prune();
+        var key = (source.GetInstanceId(), signal, handler);
+        var callable = default(Callable);
+        callable = make(() => Live(source, key, callable));
+        if (!Connections.TryGetValue(key, out var callables))
+        {
+            callables = new List<Callable>();
+            Connections[key] = callables;
+        }
+        callables.Add(callable);
+        source.Connect(signal, callable);
     }
 
-    public static void Remove(string signal, Delegate handler)
+    public static void Disconnect(GodotObject source, string signal, Delegate handler)
     {
-        if (Connections.Remove((signal, handler), out var callable) && Native.IEOS.IsConnected(signal, callable))
+        var key = (source.GetInstanceId(), signal, handler);
+        if (Connections.TryGetValue(key, out var callables) && callables.Count > 0)
         {
-            Native.IEOS.Disconnect(signal, callable);
+            Drop(source, key, callables[^1]);
+        }
+    }
+
+    private static bool Live(GodotObject source, (ulong, string, Delegate) key, Callable callable)
+    {
+        if (key.Item3.Target is not GodotObject subscriber || GodotObject.IsInstanceValid(subscriber))
+        {
+            return true;
+        }
+        Drop(source, key, callable);
+        return false;
+    }
+
+    private static void Drop(GodotObject source, (ulong, string, Delegate) key, Callable callable)
+    {
+        if (Connections.TryGetValue(key, out var callables))
+        {
+            callables.Remove(callable);
+            if (callables.Count == 0)
+            {
+                Connections.Remove(key);
+            }
+        }
+        if (GodotObject.IsInstanceValid(source) && source.IsConnected(key.Item2, callable))
+        {
+            source.Disconnect(key.Item2, callable);
+        }
+    }
+
+    private static void Prune()
+    {
+        foreach (var (key, callables) in Connections.ToArray())
+        {
+            var source = GodotObject.InstanceFromId(key.Item1);
+            if (source is null)
+            {
+                Connections.Remove(key);
+            }
+            else if (key.Item3.Target is GodotObject subscriber && !GodotObject.IsInstanceValid(subscriber))
+            {
+                foreach (var callable in callables.ToArray())
+                {
+                    Drop(source, key, callable);
+                }
+            }
         }
     }
 }
@@ -251,7 +316,6 @@ public static class Heos
     public const string UtilScriptPath = "res://addons/epic-online-services-godot/heos/hutil.gd";
 
     private static readonly Dictionary<string, GDScript> Scripts = new();
-    private static readonly Dictionary<(ulong, string, Delegate), Callable> Connections = new();
 
     public static Node Autoload(string name) =>
         (Engine.GetMainLoop() as SceneTree)?.Root.GetNodeOrNull(name)
@@ -346,39 +410,6 @@ public static class Heos
     public static Variant From(Options? value) => value is null ? default : Variant.From(value.Native);
 
     public static Variant From(GodotObject? value) => value is null ? default : Variant.From(value);
-
-    public static void Connect(GodotObject source, string signal, Delegate handler, Func<Func<bool>, Callable> make)
-    {
-        foreach (var key in Connections.Keys.Where(key => GodotObject.InstanceFromId(key.Item1) is null).ToArray())
-        {
-            Connections.Remove(key);
-        }
-        Disconnect(source, signal, handler);
-        var callable = make(() => Live(source, signal, handler));
-        Connections[(source.GetInstanceId(), signal, handler)] = callable;
-        source.Connect(signal, callable);
-    }
-
-    private static bool Live(GodotObject source, string signal, Delegate handler)
-    {
-        if (handler.Target is not GodotObject subscriber || GodotObject.IsInstanceValid(subscriber))
-        {
-            return true;
-        }
-        if (GodotObject.IsInstanceValid(source))
-        {
-            Disconnect(source, signal, handler);
-        }
-        return false;
-    }
-
-    public static void Disconnect(GodotObject source, string signal, Delegate handler)
-    {
-        if (Connections.Remove((source.GetInstanceId(), signal, handler), out var callable) && source.IsConnected(signal, callable))
-        {
-            source.Disconnect(signal, callable);
-        }
-    }
 }
 
 public abstract class HObject : IEquatable<HObject>

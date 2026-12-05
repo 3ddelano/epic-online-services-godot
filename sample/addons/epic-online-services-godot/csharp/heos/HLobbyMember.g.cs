@@ -14,7 +14,7 @@ public sealed partial class HLobbyMember : HObject
     public const string ScriptPath = "res://addons/epic-online-services-godot/heos/hlobbymember.gd";
     public HLobbyMember(GodotObject native) : base(native) { }
 
-    public event Action RtcStateUpdated { add => Heos.Connect(Native, "rtc_state_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Native, "rtc_state_updated", value); }
+    public event Action RtcStateUpdated { add => Signals.Connect(Native, "rtc_state_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "rtc_state_updated", value); }
 
     public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
     public string ProductUserId => Native.Get("product_user_id").AsString();

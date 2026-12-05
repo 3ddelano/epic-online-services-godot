@@ -23,10 +23,10 @@ public sealed partial class HLobby : HObject
         Disconnected = 3,
     }
 
-    public event Action LobbyUpdated { add => Heos.Connect(Native, "lobby_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Native, "lobby_updated", value); }
-    public event Action<LeaveReason> Left { add => Heos.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Heos.Disconnect(Native, "left", value); }
-    public event Action LobbyOwnerChanged { add => Heos.Connect(Native, "lobby_owner_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Heos.Disconnect(Native, "lobby_owner_changed", value); }
-    public event Action<byte[], string> RtcDataReceived { add => Heos.Connect(Native, "rtc_data_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsByteArray(), a1.AsString()); })); remove => Heos.Disconnect(Native, "rtc_data_received", value); }
+    public event Action LobbyUpdated { add => Signals.Connect(Native, "lobby_updated", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "lobby_updated", value); }
+    public event Action<LeaveReason> Left { add => Signals.Connect(Native, "left", value, live => Callable.From((Variant a0) => { if (live()) value((LeaveReason)a0.AsInt64()); })); remove => Signals.Disconnect(Native, "left", value); }
+    public event Action LobbyOwnerChanged { add => Signals.Connect(Native, "lobby_owner_changed", value, live => Callable.From(() => { if (live()) value(); })); remove => Signals.Disconnect(Native, "lobby_owner_changed", value); }
+    public event Action<byte[], string> RtcDataReceived { add => Signals.Connect(Native, "rtc_data_received", value, live => Callable.From((Variant a0, Variant a1) => { if (live()) value(a0.AsByteArray(), a1.AsString()); })); remove => Signals.Disconnect(Native, "rtc_data_received", value); }
 
     public EOSG.Result LastResult => (EOSG.Result)Native.Get("last_result").AsInt64();
     public string LobbyId => Native.Get("lobby_id").AsString();
