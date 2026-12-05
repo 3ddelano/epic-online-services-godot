@@ -8,64 +8,61 @@ class Widgets:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-sound-buffer]EOS_Widgets_SoundBuffer[/url].
-	class SoundBuffer extends BaseClass:
-		func _init():
-			super._init("SoundBuffer")
-
+	class SoundBuffer extends RefCounted:
 		## Interleaved signed 16-bit samples, [member channels] values per frame
 		var frames: PackedInt32Array
 		var sample_rate: int
 		var channels: int = 1
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.SoundBuffer")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-sound-before-play-options]EOS_Widgets_AddNotifySoundBeforePlayOptions[/url].
-	class AddNotifySoundBeforePlayOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifySoundBeforePlayOptions")
+	class AddNotifySoundBeforePlayOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.AddNotifySoundBeforePlayOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-widget-changed-options]EOS_Widgets_AddNotifyWidgetChangedOptions[/url].
-	class AddNotifyWidgetChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyWidgetChangedOptions")
+	class AddNotifyWidgetChangedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.AddNotifyWidgetChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-add-notify-widget-deleted-options]EOS_Widgets_AddNotifyWidgetDeletedOptions[/url].
-	class AddNotifyWidgetDeletedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyWidgetDeletedOptions")
+	class AddNotifyWidgetDeletedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.AddNotifyWidgetDeletedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options]EOS_Widgets_CopyWidgetByIndexOptions[/url].
-	class CopyAllWidgetsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllWidgetsOptions")
-
+	class CopyAllWidgetsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-port-by-index-options]EOS_Widgets_CopyPortByIndexOptions[/url].
-	class CopyPortByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyPortByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.CopyAllWidgetsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-port-by-index-options]EOS_Widgets_CopyPortByIndexOptions[/url].
+	class CopyPortByIndexOptions extends RefCounted:
 		var port_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options]EOS_Widgets_CopyWidgetByIndexOptions[/url].
-	class CopyWidgetByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyWidgetByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.CopyPortByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-by-index-options]EOS_Widgets_CopyWidgetByIndexOptions[/url].
+	class CopyWidgetByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var widget_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-details-handle-options]EOS_Widgets_CopyWidgetDetailsHandleOptions[/url].
-	class CopyWidgetDetailsHandleOptions extends BaseClass:
-		func _init():
-			super._init("CopyWidgetDetailsHandleOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.CopyWidgetByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-copy-widget-details-handle-options]EOS_Widgets_CopyWidgetDetailsHandleOptions[/url].
+	class CopyWidgetDetailsHandleOptions extends RefCounted:
 		var widget_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-create-widget-options]EOS_Widgets_CreateWidgetOptions[/url].
-	class CreateWidgetOptions extends BaseClass:
-		func _init():
-			super._init("CreateWidgetOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.CopyWidgetDetailsHandleOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-create-widget-options]EOS_Widgets_CreateWidgetOptions[/url].
+	class CreateWidgetOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var name: String
 		var shape: WidgetShape
@@ -75,150 +72,153 @@ class Widgets:
 		## Array of String
 		var shared_with: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options]EOS_Widgets_GetTagByIndexOptions[/url].
-	class GetAllTagsOptions extends BaseClass:
-		func _init():
-			super._init("GetAllTagsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.CreateWidgetOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options]EOS_Widgets_GetTagByIndexOptions[/url].
+	class GetAllTagsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetAllTagsOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-ports-count-options]EOS_Widgets_GetPortsCountOptions[/url].
-	class GetPortsCountOptions extends BaseClass:
-		func _init():
-			super._init("GetPortsCountOptions")
+	class GetPortsCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetPortsCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-room-name-options]EOS_Widgets_GetRoomNameOptions[/url].
-	class GetRoomNameOptions extends BaseClass:
-		func _init():
-			super._init("GetRoomNameOptions")
-
+	class GetRoomNameOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_id: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetRoomNameOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-secret-options]EOS_Widgets_GetSecretOptions[/url].
-	class GetSecretOptions extends BaseClass:
-		func _init():
-			super._init("GetSecretOptions")
+	class GetSecretOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetSecretOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-setting-options]EOS_Widgets_GetSettingOptions[/url].
-	class GetSettingOptions extends BaseClass:
-		func _init():
-			super._init("GetSettingOptions")
-
+	class GetSettingOptions extends RefCounted:
 		var shape: WidgetShape
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options]EOS_Widgets_GetTagByIndexOptions[/url].
-	class GetTagByIndexOptions extends BaseClass:
-		func _init():
-			super._init("GetTagByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetSettingOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tag-by-index-options]EOS_Widgets_GetTagByIndexOptions[/url].
+	class GetTagByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var tag_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tags-count-options]EOS_Widgets_GetTagsCountOptions[/url].
-	class GetTagsCountOptions extends BaseClass:
-		func _init():
-			super._init("GetTagsCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetTagByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-tags-count-options]EOS_Widgets_GetTagsCountOptions[/url].
+	class GetTagsCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetTagsCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-count-options]EOS_Widgets_GetWidgetCountOptions[/url].
-	class GetWidgetCountOptions extends BaseClass:
-		func _init():
-			super._init("GetWidgetCountOptions")
-
+	class GetWidgetCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-name-options]EOS_Widgets_GetWidgetNameOptions[/url].
-	class GetWidgetNameOptions extends BaseClass:
-		func _init():
-			super._init("GetWidgetNameOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetWidgetCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-name-options]EOS_Widgets_GetWidgetNameOptions[/url].
+	class GetWidgetNameOptions extends RefCounted:
 		var widget_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetWidgetNameOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-get-widget-status-options]EOS_Widgets_GetWidgetStatusOptions[/url].
-	class GetWidgetStatusOptions extends BaseClass:
-		func _init():
-			super._init("GetWidgetStatusOptions")
-
+	class GetWidgetStatusOptions extends RefCounted:
 		var widget_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-play-sound-options]EOS_Widgets_PlaySoundOptions[/url].
-	class PlaySoundOptions extends BaseClass:
-		func _init():
-			super._init("PlaySoundOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.GetWidgetStatusOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-play-sound-options]EOS_Widgets_PlaySoundOptions[/url].
+	class PlaySoundOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var buffer: SoundBuffer
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.PlaySoundOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-query-ports-options]EOS_Widgets_QueryPortsOptions[/url].
-	class QueryPortsOptions extends BaseClass:
-		func _init():
-			super._init("QueryPortsOptions")
+	class QueryPortsOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.QueryPortsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-read-widget-options]EOS_Widgets_ReadWidgetOptions[/url].
-	class ReadWidgetOptions extends BaseClass:
-		func _init():
-			super._init("ReadWidgetOptions")
-
+	class ReadWidgetOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 		var read_chunk_length_bytes: int = 4096
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-write-widget-options]EOS_Widgets_WriteWidgetOptions[/url].
-	class WriteWidgetOptions extends BaseClass:
-		func _init():
-			super._init("WriteWidgetOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.ReadWidgetOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widgets-write-widget-options]EOS_Widgets_WriteWidgetOptions[/url].
+	class WriteWidgetOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 		var chunk_length_bytes: int
 		## The bytes to send. The call keeps the bytes it was given, so changing this field later does not affect the transfer.
 		var data: PackedByteArray
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-add-parts-options]EOS_WidgetDetails_AddPartsOptions[/url].
-	class WidgetDetailsAddPartsOptions extends BaseClass:
-		func _init():
-			super._init("WidgetDetailsAddPartsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.WriteWidgetOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-add-parts-options]EOS_WidgetDetails_AddPartsOptions[/url].
+	class WidgetDetailsAddPartsOptions extends RefCounted:
 		## Dictionary of String keys to String values
 		var parts: Dictionary
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsAddPartsOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-owner-by-index-options]EOS_WidgetDetails_GetPartOwnerByIndexOptions[/url].
-	class WidgetDetailsGetAllPartOwnersOptions extends BaseClass:
-		func _init():
-			super._init("WidgetDetailsGetAllPartOwnersOptions")
+	class WidgetDetailsGetAllPartOwnersOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsGetAllPartOwnersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-count-options]EOS_WidgetDetails_GetPartCountOptions[/url].
-	class WidgetDetailsGetPartCountOptions extends BaseClass:
-		func _init():
-			super._init("WidgetDetailsGetPartCountOptions")
+	class WidgetDetailsGetPartCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsGetPartCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-get-part-owner-by-index-options]EOS_WidgetDetails_GetPartOwnerByIndexOptions[/url].
-	class WidgetDetailsGetPartOwnerByIndexOptions extends BaseClass:
-		func _init():
-			super._init("WidgetDetailsGetPartOwnerByIndexOptions")
-
+	class WidgetDetailsGetPartOwnerByIndexOptions extends RefCounted:
 		var part_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-attribute-options]EOS_WidgetDetails_SetAttributeOptions[/url].
-	class WidgetDetailsSetAttributeOptions extends BaseClass:
-		func _init():
-			super._init("WidgetDetailsSetAttributeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsGetPartOwnerByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-attribute-options]EOS_WidgetDetails_SetAttributeOptions[/url].
+	class WidgetDetailsSetAttributeOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
 		var value: Variant
 		var value_type: AttributeType
 		var shape: WidgetShape
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-label-options]EOS_WidgetDetails_SetLabelOptions[/url].
-	class WidgetDetailsSetLabelOptions extends BaseClass:
-		func _init():
-			super._init("WidgetDetailsSetLabelOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsSetAttributeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-widget-details-set-label-options]EOS_WidgetDetails_SetLabelOptions[/url].
+	class WidgetDetailsSetLabelOptions extends RefCounted:
 		var label: String
 		var pinned: bool
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Widgets.WidgetDetailsSetLabelOptions")
 
 	class WidgetsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-widgets-add-notify-sound-before-play]EOS_Widgets_AddNotifySoundBeforePlay[/url].

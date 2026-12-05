@@ -6,6 +6,8 @@
 class_name EOS
 extends RefCounted
 
+const _ObjectString := preload("res://addons/epic-online-services-godot/object_string.gd")
+
 ## Pretty prints the [enum Result] code and its string representation.[br]
 ## [code]p_result[/code] is a [enum Result] or a [Dictionary] with a [code]result_code[/code] key
 static func print_result(p_result) -> void:
@@ -55,90 +57,90 @@ class Achievements:
 	const UNLOCK_TIME_UNDEFINED: int = -1
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-add-notify-achievements-unlocked-v-2-options]EOS_Achievements_AddNotifyAchievementsUnlockedV2Options[/url].
-	class AddNotifyAchievementsUnlockedV2Options extends BaseClass:
-		func _init():
-			super._init("AddNotifyAchievementsUnlockedV2Options")
+	class AddNotifyAchievementsUnlockedV2Options extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.AddNotifyAchievementsUnlockedV2Options")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-achievement-id-options]EOS_Achievements_CopyAchievementDefinitionV2ByAchievementIdOptions[/url].
-	class CopyAchievementDefinitionV2ByAchievementIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyAchievementDefinitionV2ByAchievementIdOptions")
-
+	class CopyAchievementDefinitionV2ByAchievementIdOptions extends RefCounted:
 		var achievement_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-index-options]EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions[/url].
-	class CopyAchievementDefinitionV2ByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyAchievementDefinitionV2ByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-index-options]EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions[/url].
+	class CopyAchievementDefinitionV2ByIndexOptions extends RefCounted:
 		var achievement_index: int
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-achievement-definition-v-2-by-index-options]EOS_Achievements_CopyAchievementDefinitionV2ByIndexOptions[/url].
-	class CopyAllAchievementDefinitionsV2Options extends BaseClass:
-		func _init():
-			super._init("CopyAllAchievementDefinitionsV2Options")
+	class CopyAllAchievementDefinitionsV2Options extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.CopyAllAchievementDefinitionsV2Options")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options]EOS_Achievements_CopyPlayerAchievementByIndexOptions[/url].
-	class CopyAllPlayerAchievementsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllPlayerAchievementsOptions")
-
+	class CopyAllPlayerAchievementsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.CopyAllPlayerAchievementsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-achievement-id-options]EOS_Achievements_CopyPlayerAchievementByAchievementIdOptions[/url].
-	class CopyPlayerAchievementByAchievementIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyPlayerAchievementByAchievementIdOptions")
-
+	class CopyPlayerAchievementByAchievementIdOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id = EOSGRuntime.local_product_user_id
 		var achievement_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options]EOS_Achievements_CopyPlayerAchievementByIndexOptions[/url].
-	class CopyPlayerAchievementByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyPlayerAchievementByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.CopyPlayerAchievementByAchievementIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-copy-player-achievement-by-index-options]EOS_Achievements_CopyPlayerAchievementByIndexOptions[/url].
+	class CopyPlayerAchievementByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
 		var achievement_index: int
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.CopyPlayerAchievementByIndexOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-get-achievement-definition-count-options]EOS_Achievements_GetAchievementDefinitionCountOptions[/url].
-	class GetAchievementDefinitionCountOptions extends BaseClass:
-		func _init():
-			super._init("GetAchievementDefinitionCountOptions")
+	class GetAchievementDefinitionCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.GetAchievementDefinitionCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-get-player-achievement-count-options]EOS_Achievements_GetPlayerAchievementCountOptions[/url].
-	class GetPlayerAchievementCountOptions extends BaseClass:
-		func _init():
-			super._init("GetPlayerAchievementCountOptions")
-
+	class GetPlayerAchievementCountOptions extends RefCounted:
 		var user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-definitions-options]EOS_Achievements_QueryDefinitionsOptions[/url].
-	class QueryDefinitionsOptions extends BaseClass:
-		func _init():
-			super._init("QueryDefinitionsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.GetPlayerAchievementCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-definitions-options]EOS_Achievements_QueryDefinitionsOptions[/url].
+	class QueryDefinitionsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-player-achievements-options]EOS_Achievements_QueryPlayerAchievementsOptions[/url].
-	class QueryPlayerAchievementsOptions extends BaseClass:
-		func _init():
-			super._init("QueryPlayerAchievementsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.QueryDefinitionsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-query-player-achievements-options]EOS_Achievements_QueryPlayerAchievementsOptions[/url].
+	class QueryPlayerAchievementsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-unlock-achievements-options]EOS_Achievements_UnlockAchievementsOptions[/url].
-	class UnlockAchievementsOptions extends BaseClass:
-		func _init():
-			super._init("UnlockAchievementsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.QueryPlayerAchievementsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-achievements-unlock-achievements-options]EOS_Achievements_UnlockAchievementsOptions[/url].
+	class UnlockAchievementsOptions extends RefCounted:
 		var user_id: String
 		## Array of String
 		var achievement_ids: Array
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Achievements.UnlockAchievementsOptions")
 
 	class AchievementsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-achievements-add-notify-achievements-unlocked-v-2]EOS_Achievements_AddNotifyAchievementsUnlockedV2[/url].
@@ -203,192 +205,192 @@ class Connect:
 	const CONNECT_TIME_UNDEFINED: int = -1
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-credentials]EOS_Connect_Credentials[/url].
-	class Credentials extends BaseClass:
-		func _init():
-			super._init("Credentials")
-
+	class Credentials extends RefCounted:
 		var token = null
 		var type: ExternalCredentialType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-id-token]EOS_Connect_IdToken[/url].
-	class IdToken extends BaseClass:
-		func _init():
-			super._init("IdToken")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.Credentials", PackedStringArray(["token"]))
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-id-token]EOS_Connect_IdToken[/url].
+	class IdToken extends RefCounted:
 		var product_user_id: String
 		var json_web_token: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-user-login-info]EOS_Connect_UserLoginInfo[/url].
-	class UserLoginInfo extends BaseClass:
-		func _init():
-			super._init("UserLoginInfo")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.IdToken", PackedStringArray(["json_web_token"]))
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-user-login-info]EOS_Connect_UserLoginInfo[/url].
+	class UserLoginInfo extends RefCounted:
 		var display_name: String
 		var nsa_id_token: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.UserLoginInfo", PackedStringArray(["nsa_id_token"]))
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-add-notify-auth-expiration-options]EOS_Connect_AddNotifyAuthExpirationOptions[/url].
-	class AddNotifyAuthExpirationOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyAuthExpirationOptions")
+	class AddNotifyAuthExpirationOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.AddNotifyAuthExpirationOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-add-notify-login-status-changed-options]EOS_Connect_AddNotifyLoginStatusChangedOptions[/url].
-	class AddNotifyLoginStatusChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLoginStatusChangedOptions")
+	class AddNotifyLoginStatusChangedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.AddNotifyLoginStatusChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options]EOS_Connect_CopyProductUserExternalAccountByIndexOptions[/url].
-	class CopyAllProductUserExternalAccountsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllProductUserExternalAccountsOptions")
-
+	class CopyAllProductUserExternalAccountsOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-id-token-options]EOS_Connect_CopyIdTokenOptions[/url].
-	class CopyIdTokenOptions extends BaseClass:
-		func _init():
-			super._init("CopyIdTokenOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.CopyAllProductUserExternalAccountsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-id-token-options]EOS_Connect_CopyIdTokenOptions[/url].
+	class CopyIdTokenOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-account-id-options]EOS_Connect_CopyProductUserExternalAccountByAccountIdOptions[/url].
-	class CopyProductUserExternalAccountByAccountIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyProductUserExternalAccountByAccountIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.CopyIdTokenOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-account-id-options]EOS_Connect_CopyProductUserExternalAccountByAccountIdOptions[/url].
+	class CopyProductUserExternalAccountByAccountIdOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 		var account_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-account-type-options]EOS_Connect_CopyProductUserExternalAccountByAccountTypeOptions[/url].
-	class CopyProductUserExternalAccountByAccountTypeOptions extends BaseClass:
-		func _init():
-			super._init("CopyProductUserExternalAccountByAccountTypeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.CopyProductUserExternalAccountByAccountIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-account-type-options]EOS_Connect_CopyProductUserExternalAccountByAccountTypeOptions[/url].
+	class CopyProductUserExternalAccountByAccountTypeOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 		var account_id_type: ExternalAccountType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options]EOS_Connect_CopyProductUserExternalAccountByIndexOptions[/url].
-	class CopyProductUserExternalAccountByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyProductUserExternalAccountByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.CopyProductUserExternalAccountByAccountTypeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-external-account-by-index-options]EOS_Connect_CopyProductUserExternalAccountByIndexOptions[/url].
+	class CopyProductUserExternalAccountByIndexOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 		var external_account_info_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-info-options]EOS_Connect_CopyProductUserInfoOptions[/url].
-	class CopyProductUserInfoOptions extends BaseClass:
-		func _init():
-			super._init("CopyProductUserInfoOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.CopyProductUserExternalAccountByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-copy-product-user-info-options]EOS_Connect_CopyProductUserInfoOptions[/url].
+	class CopyProductUserInfoOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-device-id-options]EOS_Connect_CreateDeviceIdOptions[/url].
-	class CreateDeviceIdOptions extends BaseClass:
-		func _init():
-			super._init("CreateDeviceIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.CopyProductUserInfoOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-device-id-options]EOS_Connect_CreateDeviceIdOptions[/url].
+	class CreateDeviceIdOptions extends RefCounted:
 		var device_model: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-user-options]EOS_Connect_CreateUserOptions[/url].
-	class CreateUserOptions extends BaseClass:
-		func _init():
-			super._init("CreateUserOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.CreateDeviceIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-create-user-options]EOS_Connect_CreateUserOptions[/url].
+	class CreateUserOptions extends RefCounted:
 		var continuance_token: EOSGContinuanceToken
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.CreateUserOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-delete-device-id-options]EOS_Connect_DeleteDeviceIdOptions[/url].
-	class DeleteDeviceIdOptions extends BaseClass:
-		func _init():
-			super._init("DeleteDeviceIdOptions")
+	class DeleteDeviceIdOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.DeleteDeviceIdOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-external-account-mappings-options]EOS_Connect_GetExternalAccountMappingsOptions[/url].
-	class GetExternalAccountMappingsOptions extends BaseClass:
-		func _init():
-			super._init("GetExternalAccountMappingsOptions")
-
+	class GetExternalAccountMappingsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var account_id_type: ExternalAccountType
 		var target_external_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-product-user-external-account-count-options]EOS_Connect_GetProductUserExternalAccountCountOptions[/url].
-	class GetProductUserExternalAccountCountOptions extends BaseClass:
-		func _init():
-			super._init("GetProductUserExternalAccountCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.GetExternalAccountMappingsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-product-user-external-account-count-options]EOS_Connect_GetProductUserExternalAccountCountOptions[/url].
+	class GetProductUserExternalAccountCountOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-product-user-id-mapping-options]EOS_Connect_GetProductUserIdMappingOptions[/url].
-	class GetProductUserIdMappingOptions extends BaseClass:
-		func _init():
-			super._init("GetProductUserIdMappingOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.GetProductUserExternalAccountCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-get-product-user-id-mapping-options]EOS_Connect_GetProductUserIdMappingOptions[/url].
+	class GetProductUserIdMappingOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var account_id_type: ExternalAccountType
 		var target_product_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-link-account-options]EOS_Connect_LinkAccountOptions[/url].
-	class LinkAccountOptions extends BaseClass:
-		func _init():
-			super._init("LinkAccountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.GetProductUserIdMappingOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-link-account-options]EOS_Connect_LinkAccountOptions[/url].
+	class LinkAccountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var continuance_token: EOSGContinuanceToken
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-login-options]EOS_Connect_LoginOptions[/url].
-	class LoginOptions extends BaseClass:
-		func _init():
-			super._init("LoginOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.LinkAccountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-login-options]EOS_Connect_LoginOptions[/url].
+	class LoginOptions extends RefCounted:
 		var credentials: Credentials
 		var user_login_info: UserLoginInfo
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-logout-options]EOS_Connect_LogoutOptions[/url].
-	class LogoutOptions extends BaseClass:
-		func _init():
-			super._init("LogoutOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.LoginOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-logout-options]EOS_Connect_LogoutOptions[/url].
+	class LogoutOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-external-account-mappings-options]EOS_Connect_QueryExternalAccountMappingsOptions[/url].
-	class QueryExternalAccountMappingsOptions extends BaseClass:
-		func _init():
-			super._init("QueryExternalAccountMappingsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.LogoutOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-external-account-mappings-options]EOS_Connect_QueryExternalAccountMappingsOptions[/url].
+	class QueryExternalAccountMappingsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var account_id_type: ExternalAccountType
 		## Array of String
 		var external_account_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-product-user-id-mappings-options]EOS_Connect_QueryProductUserIdMappingsOptions[/url].
-	class QueryProductUserIdMappingsOptions extends BaseClass:
-		func _init():
-			super._init("QueryProductUserIdMappingsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.QueryExternalAccountMappingsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-query-product-user-id-mappings-options]EOS_Connect_QueryProductUserIdMappingsOptions[/url].
+	class QueryProductUserIdMappingsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		## Array of String
 		var product_user_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-transfer-device-id-account-options]EOS_Connect_TransferDeviceIdAccountOptions[/url].
-	class TransferDeviceIdAccountOptions extends BaseClass:
-		func _init():
-			super._init("TransferDeviceIdAccountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.QueryProductUserIdMappingsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-transfer-device-id-account-options]EOS_Connect_TransferDeviceIdAccountOptions[/url].
+	class TransferDeviceIdAccountOptions extends RefCounted:
 		var primary_local_user_id: String
 		var local_device_user_id: String
 		var product_user_id_to_preserve: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-unlink-account-options]EOS_Connect_UnlinkAccountOptions[/url].
-	class UnlinkAccountOptions extends BaseClass:
-		func _init():
-			super._init("UnlinkAccountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.TransferDeviceIdAccountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-unlink-account-options]EOS_Connect_UnlinkAccountOptions[/url].
+	class UnlinkAccountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-verify-id-token-options]EOS_Connect_VerifyIdTokenOptions[/url].
-	class VerifyIdTokenOptions extends BaseClass:
-		func _init():
-			super._init("VerifyIdTokenOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.UnlinkAccountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-connect-verify-id-token-options]EOS_Connect_VerifyIdTokenOptions[/url].
+	class VerifyIdTokenOptions extends RefCounted:
 		var id_token: IdToken
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Connect.VerifyIdTokenOptions")
 
 	class ConnectInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-connect-add-notify-auth-expiration]EOS_Connect_AddNotifyAuthExpiration[/url].
@@ -548,28 +550,25 @@ class Auth:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-credentials]EOS_Auth_Credentials[/url].
-	class Credentials extends BaseClass:
-		func _init():
-			super._init("Credentials")
-
+	class Credentials extends RefCounted:
 		var id: String
 		var token: String
 		var type: LoginCredentialType
 		var external_type: ExternalCredentialType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-id-token]EOS_Auth_IdToken[/url].
-	class IdToken extends BaseClass:
-		func _init():
-			super._init("IdToken")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.Credentials", PackedStringArray(["token"]))
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-id-token]EOS_Auth_IdToken[/url].
+	class IdToken extends RefCounted:
 		var account_id: String
 		var json_web_token: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-token]EOS_Auth_Token[/url].
-	class Token extends BaseClass:
-		func _init():
-			super._init("Token")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.IdToken", PackedStringArray(["json_web_token"]))
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-token]EOS_Auth_Token[/url].
+	class Token extends RefCounted:
 		var app: String
 		var client_id: String
 		var account_id: String
@@ -581,81 +580,84 @@ class Auth:
 		var refresh_expires_in: float
 		var refresh_expires_at: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.Token", PackedStringArray(["access_token", "refresh_token"]))
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-add-notify-login-status-changed-options]EOS_Auth_AddNotifyLoginStatusChangedOptions[/url].
-	class AddNotifyLoginStatusChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLoginStatusChangedOptions")
+	class AddNotifyLoginStatusChangedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.AddNotifyLoginStatusChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-cancel-login-options]EOS_Auth_CancelLoginOptions[/url].
-	class CancelLoginOptions extends BaseClass:
-		func _init():
-			super._init("CancelLoginOptions")
+	class CancelLoginOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.CancelLoginOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-copy-id-token-options]EOS_Auth_CopyIdTokenOptions[/url].
-	class CopyIdTokenOptions extends BaseClass:
-		func _init():
-			super._init("CopyIdTokenOptions")
-
+	class CopyIdTokenOptions extends RefCounted:
 		var account_id = EOSGRuntime.local_epic_account_id
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.CopyIdTokenOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-copy-user-auth-token-options]EOS_Auth_CopyUserAuthTokenOptions[/url].
-	class CopyUserAuthTokenOptions extends BaseClass:
-		func _init():
-			super._init("CopyUserAuthTokenOptions")
+	class CopyUserAuthTokenOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.CopyUserAuthTokenOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-delete-persistent-auth-options]EOS_Auth_DeletePersistentAuthOptions[/url].
-	class DeletePersistentAuthOptions extends BaseClass:
-		func _init():
-			super._init("DeletePersistentAuthOptions")
-
+	class DeletePersistentAuthOptions extends RefCounted:
 		var refresh_token: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-link-account-options]EOS_Auth_LinkAccountOptions[/url].
-	class LinkAccountOptions extends BaseClass:
-		func _init():
-			super._init("LinkAccountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.DeletePersistentAuthOptions", PackedStringArray(["refresh_token"]))
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-link-account-options]EOS_Auth_LinkAccountOptions[/url].
+	class LinkAccountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var link_account_flags: LinkAccountFlags
 		var continuance_token: EOSGContinuanceToken
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-login-options]EOS_Auth_LoginOptions[/url].
-	class LoginOptions extends BaseClass:
-		func _init():
-			super._init("LoginOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.LinkAccountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-login-options]EOS_Auth_LoginOptions[/url].
+	class LoginOptions extends RefCounted:
 		var credentials: Credentials
 		var scope_flags: AuthScopeFlags
 		var login_flags: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-logout-options]EOS_Auth_LogoutOptions[/url].
-	class LogoutOptions extends BaseClass:
-		func _init():
-			super._init("LogoutOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.LoginOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-logout-options]EOS_Auth_LogoutOptions[/url].
+	class LogoutOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-query-id-token-options]EOS_Auth_QueryIdTokenOptions[/url].
-	class QueryIdTokenOptions extends BaseClass:
-		func _init():
-			super._init("QueryIdTokenOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.LogoutOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-query-id-token-options]EOS_Auth_QueryIdTokenOptions[/url].
+	class QueryIdTokenOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_account_id = EOSGRuntime.local_epic_account_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-id-token-options]EOS_Auth_VerifyIdTokenOptions[/url].
-	class VerifyIdTokenOptions extends BaseClass:
-		func _init():
-			super._init("VerifyIdTokenOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.QueryIdTokenOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-id-token-options]EOS_Auth_VerifyIdTokenOptions[/url].
+	class VerifyIdTokenOptions extends RefCounted:
 		var id_token: IdToken
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-user-auth-options]EOS_Auth_VerifyUserAuthOptions[/url].
-	class VerifyUserAuthOptions extends BaseClass:
-		func _init():
-			super._init("VerifyUserAuthOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.VerifyIdTokenOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-auth-verify-user-auth-options]EOS_Auth_VerifyUserAuthOptions[/url].
+	class VerifyUserAuthOptions extends RefCounted:
 		var auth_token: Token
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Auth.VerifyUserAuthOptions")
 
 	class AuthInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-auth-add-notify-login-status-changed]EOS_Auth_AddNotifyLoginStatusChanged[/url].
@@ -742,100 +744,100 @@ class CustomInvites:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-accept-request-to-join-options]EOS_CustomInvites_AcceptRequestToJoinOptions[/url].
-	class AcceptRequestToJoinOptions extends BaseClass:
-		func _init():
-			super._init("AcceptRequestToJoinOptions")
-
+	class AcceptRequestToJoinOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AcceptRequestToJoinOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-accepted-options]EOS_CustomInvites_AddNotifyCustomInviteAcceptedOptions[/url].
-	class AddNotifyCustomInviteAcceptedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyCustomInviteAcceptedOptions")
+	class AddNotifyCustomInviteAcceptedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AddNotifyCustomInviteAcceptedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-received-options]EOS_CustomInvites_AddNotifyCustomInviteReceivedOptions[/url].
-	class AddNotifyCustomInviteReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyCustomInviteReceivedOptions")
+	class AddNotifyCustomInviteReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AddNotifyCustomInviteReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-custom-invite-rejected-options]EOS_CustomInvites_AddNotifyCustomInviteRejectedOptions[/url].
-	class AddNotifyCustomInviteRejectedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyCustomInviteRejectedOptions")
+	class AddNotifyCustomInviteRejectedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AddNotifyCustomInviteRejectedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-accepted-options]EOS_CustomInvites_AddNotifyRequestToJoinAcceptedOptions[/url].
-	class AddNotifyRequestToJoinAcceptedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyRequestToJoinAcceptedOptions")
+	class AddNotifyRequestToJoinAcceptedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AddNotifyRequestToJoinAcceptedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-received-options]EOS_CustomInvites_AddNotifyRequestToJoinReceivedOptions[/url].
-	class AddNotifyRequestToJoinReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyRequestToJoinReceivedOptions")
+	class AddNotifyRequestToJoinReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AddNotifyRequestToJoinReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-rejected-options]EOS_CustomInvites_AddNotifyRequestToJoinRejectedOptions[/url].
-	class AddNotifyRequestToJoinRejectedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyRequestToJoinRejectedOptions")
+	class AddNotifyRequestToJoinRejectedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AddNotifyRequestToJoinRejectedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-request-to-join-response-received-options]EOS_CustomInvites_AddNotifyRequestToJoinResponseReceivedOptions[/url].
-	class AddNotifyRequestToJoinResponseReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyRequestToJoinResponseReceivedOptions")
+	class AddNotifyRequestToJoinResponseReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AddNotifyRequestToJoinResponseReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-add-notify-send-custom-native-invite-requested-options]EOS_CustomInvites_AddNotifySendCustomNativeInviteRequestedOptions[/url].
-	class AddNotifySendCustomNativeInviteRequestedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifySendCustomNativeInviteRequestedOptions")
+	class AddNotifySendCustomNativeInviteRequestedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.AddNotifySendCustomNativeInviteRequestedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-disable-request-to-join-options]EOS_CustomInvites_DisableRequestToJoinOptions[/url].
-	class DisableRequestToJoinOptions extends BaseClass:
-		func _init():
-			super._init("DisableRequestToJoinOptions")
+	class DisableRequestToJoinOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.DisableRequestToJoinOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-finalize-invite-options]EOS_CustomInvites_FinalizeInviteOptions[/url].
-	class FinalizeInviteOptions extends BaseClass:
-		func _init():
-			super._init("FinalizeInviteOptions")
-
+	class FinalizeInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
 		var custom_invite_id: String
 		var processing_result: Result
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-reject-request-to-join-options]EOS_CustomInvites_RejectRequestToJoinOptions[/url].
-	class RejectRequestToJoinOptions extends BaseClass:
-		func _init():
-			super._init("RejectRequestToJoinOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.FinalizeInviteOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-reject-request-to-join-options]EOS_CustomInvites_RejectRequestToJoinOptions[/url].
+	class RejectRequestToJoinOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-custom-invite-options]EOS_CustomInvites_SendCustomInviteOptions[/url].
-	class SendCustomInviteOptions extends BaseClass:
-		func _init():
-			super._init("SendCustomInviteOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.RejectRequestToJoinOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-custom-invite-options]EOS_CustomInvites_SendCustomInviteOptions[/url].
+	class SendCustomInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		## Array of String
 		var target_user_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-request-to-join-options]EOS_CustomInvites_SendRequestToJoinOptions[/url].
-	class SendRequestToJoinOptions extends BaseClass:
-		func _init():
-			super._init("SendRequestToJoinOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.SendCustomInviteOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-send-request-to-join-options]EOS_CustomInvites_SendRequestToJoinOptions[/url].
+	class SendRequestToJoinOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-set-custom-invite-options]EOS_CustomInvites_SetCustomInviteOptions[/url].
-	class SetCustomInviteOptions extends BaseClass:
-		func _init():
-			super._init("SetCustomInviteOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.SendRequestToJoinOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-custom-invites-set-custom-invite-options]EOS_CustomInvites_SetCustomInviteOptions[/url].
+	class SetCustomInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var payload: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.CustomInvites.SetCustomInviteOptions")
 
 	class CustomInvitesInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-custom-invites-accept-request-to-join]EOS_CustomInvites_AcceptRequestToJoin[/url].
@@ -938,56 +940,56 @@ class Stats:
 	const STATS_TIME_UNDEFINED: int = -1
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options]EOS_Stats_CopyStatByIndexOptions[/url].
-	class CopyAllStatsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllStatsOptions")
-
+	class CopyAllStatsOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options]EOS_Stats_CopyStatByIndexOptions[/url].
-	class CopyStatByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyStatByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Stats.CopyAllStatsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-index-options]EOS_Stats_CopyStatByIndexOptions[/url].
+	class CopyStatByIndexOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 		var stat_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-name-options]EOS_Stats_CopyStatByNameOptions[/url].
-	class CopyStatByNameOptions extends BaseClass:
-		func _init():
-			super._init("CopyStatByNameOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Stats.CopyStatByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-copy-stat-by-name-options]EOS_Stats_CopyStatByNameOptions[/url].
+	class CopyStatByNameOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 		var name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-get-stat-count-options]EOS_Stats_GetStatCountOptions[/url].
-	class GetStatsCountOptions extends BaseClass:
-		func _init():
-			super._init("GetStatsCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Stats.CopyStatByNameOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-get-stat-count-options]EOS_Stats_GetStatCountOptions[/url].
+	class GetStatsCountOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-ingest-stat-options]EOS_Stats_IngestStatOptions[/url].
-	class IngestStatOptions extends BaseClass:
-		func _init():
-			super._init("IngestStatOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Stats.GetStatsCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-ingest-stat-options]EOS_Stats_IngestStatOptions[/url].
+	class IngestStatOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id = EOSGRuntime.local_product_user_id
 		## Array[Dictionary] {stat_name: String, ingest_amount: int}
 		var stats: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-query-stats-options]EOS_Stats_QueryStatsOptions[/url].
-	class QueryStatsOptions extends BaseClass:
-		func _init():
-			super._init("QueryStatsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Stats.IngestStatOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-stats-query-stats-options]EOS_Stats_QueryStatsOptions[/url].
+	class QueryStatsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var start_time = STATS_TIME_UNDEFINED
 		var end_time = STATS_TIME_UNDEFINED
 		var target_user_id = EOSGRuntime.local_product_user_id
 		## Array of String
 		var stat_names: Array
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Stats.QueryStatsOptions")
 
 	class StatsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-stats-copy-stat-by-index]EOS_Stats_CopyStatByIndex[/url].
@@ -1068,10 +1070,7 @@ class Platform:
 		EnableOverlayDebugLogging = 256,
 	}
 
-	class InitializeOptions extends BaseClass:
-		func _init():
-			super._init("InitializeOptions")
-
+	class InitializeOptions extends RefCounted:
 		var product_name: String
 		var product_version: String
 
@@ -1080,16 +1079,16 @@ class Platform:
 		## Android only. Full path of the external directory the SDK uses. Leave empty to let the SDK choose.
 		var android_external_directory: String
 
-	class RTCOptions extends BaseClass:
-		func _init():
-			super._init("RTCOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Platform.InitializeOptions")
 
+	class RTCOptions extends RefCounted:
 		var background_mode = null ## See [enum EOS.Platform.RTCBackgroundMode]
 
-	class CreateOptions extends BaseClass:
-		func _init():
-			super._init("CreateOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Platform.RTCOptions")
 
+	class CreateOptions extends RefCounted:
 		var client_id: String
 		var client_secret: String
 		var deployment_id: String
@@ -1107,10 +1106,13 @@ class Platform:
 
 		var rtc_options: RTCOptions = RTCOptions.new()
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Platform.CreateOptions", PackedStringArray(["client_secret", "encryption_key"]))
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-platform-get-desktop-crossplay-status-options]EOS_Platform_GetDesktopCrossplayStatusOptions[/url].
-	class GetDesktopCrossplayStatusOptions extends BaseClass:
-		func _init():
-			super._init("GetDesktopCrossplayStatusOptions")
+	class GetDesktopCrossplayStatusOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Platform.GetDesktopCrossplayStatusOptions")
 
 	class PlatformInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-check-for-launcher-and-restart]EOS_Platform_CheckForLauncherAndRestart[/url].
@@ -1210,360 +1212,360 @@ class Ecom:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-checkout-options]EOS_Ecom_CheckoutOptions[/url].
-	class CheckoutOptions extends BaseClass:
-		func _init():
-			super._init("CheckoutOptions")
-
+	class CheckoutOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var override_catalog_namespace: String
 		var preferred_orientation: CheckoutOrientation
 		## Array[Dictionary] {offer_id: String}
 		var entries: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options]EOS_Ecom_CopyEntitlementByIndexOptions[/url].
-	class CopyAllEntitlementsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllEntitlementsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CheckoutOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options]EOS_Ecom_CopyEntitlementByIndexOptions[/url].
+	class CopyAllEntitlementsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllEntitlementsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options]EOS_Ecom_CopyItemImageInfoByIndexOptions[/url].
-	class CopyAllItemImageInfoOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllItemImageInfoOptions")
-
+	class CopyAllItemImageInfoOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var item_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllItemImageInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options]EOS_Ecom_CopyItemReleaseByIndexOptions[/url].
-	class CopyAllItemReleasesOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllItemReleasesOptions")
-
+	class CopyAllItemReleasesOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var item_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions[/url].
-	class CopyAllLastRedeemEntitlementsResultsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllLastRedeemEntitlementsResultsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllItemReleasesOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions[/url].
+	class CopyAllLastRedeemEntitlementsResultsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var result_type: RedeemEntitlementsResultListType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options]EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions[/url].
-	class CopyAllLastRedeemedEntitlementsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllLastRedeemedEntitlementsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllLastRedeemEntitlementsResultsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options]EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions[/url].
+	class CopyAllLastRedeemedEntitlementsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllLastRedeemedEntitlementsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options]EOS_Ecom_CopyOfferImageInfoByIndexOptions[/url].
-	class CopyAllOfferImageInfoOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllOfferImageInfoOptions")
-
+	class CopyAllOfferImageInfoOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var offer_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllOfferImageInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options]EOS_Ecom_CopyOfferItemByIndexOptions[/url].
-	class CopyAllOfferItemsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllOfferItemsOptions")
-
+	class CopyAllOfferItemsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var offer_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options]EOS_Ecom_CopyOfferByIndexOptions[/url].
-	class CopyAllOffersOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllOffersOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllOfferItemsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options]EOS_Ecom_CopyOfferByIndexOptions[/url].
+	class CopyAllOffersOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllOffersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options]EOS_Ecom_CopyTransactionByIndexOptions[/url].
-	class CopyAllTransactionsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllTransactionsOptions")
-
+	class CopyAllTransactionsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-id-options]EOS_Ecom_CopyEntitlementByIdOptions[/url].
-	class CopyEntitlementByIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyEntitlementByIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyAllTransactionsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-id-options]EOS_Ecom_CopyEntitlementByIdOptions[/url].
+	class CopyEntitlementByIdOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var entitlement_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options]EOS_Ecom_CopyEntitlementByIndexOptions[/url].
-	class CopyEntitlementByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyEntitlementByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyEntitlementByIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-index-options]EOS_Ecom_CopyEntitlementByIndexOptions[/url].
+	class CopyEntitlementByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var entitlement_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-name-and-index-options]EOS_Ecom_CopyEntitlementByNameAndIndexOptions[/url].
-	class CopyEntitlementByNameAndIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyEntitlementByNameAndIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyEntitlementByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-entitlement-by-name-and-index-options]EOS_Ecom_CopyEntitlementByNameAndIndexOptions[/url].
+	class CopyEntitlementByNameAndIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var entitlement_name: String
 		var index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-by-id-options]EOS_Ecom_CopyItemByIdOptions[/url].
-	class CopyItemByIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyItemByIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyEntitlementByNameAndIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-by-id-options]EOS_Ecom_CopyItemByIdOptions[/url].
+	class CopyItemByIdOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var item_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options]EOS_Ecom_CopyItemImageInfoByIndexOptions[/url].
-	class CopyItemImageInfoByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyItemImageInfoByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyItemByIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-image-info-by-index-options]EOS_Ecom_CopyItemImageInfoByIndexOptions[/url].
+	class CopyItemImageInfoByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var item_id: String
 		var image_info_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options]EOS_Ecom_CopyItemReleaseByIndexOptions[/url].
-	class CopyItemReleaseByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyItemReleaseByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyItemImageInfoByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-item-release-by-index-options]EOS_Ecom_CopyItemReleaseByIndexOptions[/url].
+	class CopyItemReleaseByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var item_id: String
 		var release_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions[/url].
-	class CopyLastRedeemEntitlementsResultByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyLastRedeemEntitlementsResultByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyItemReleaseByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeem-entitlements-result-by-index-options]EOS_Ecom_CopyLastRedeemEntitlementsResultByIndexOptions[/url].
+	class CopyLastRedeemEntitlementsResultByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var entitlement_index: int
 		var result_type: RedeemEntitlementsResultListType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options]EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions[/url].
-	class CopyLastRedeemedEntitlementByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyLastRedeemedEntitlementByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyLastRedeemEntitlementsResultByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-last-redeemed-entitlement-by-index-options]EOS_Ecom_CopyLastRedeemedEntitlementByIndexOptions[/url].
+	class CopyLastRedeemedEntitlementByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var redeemed_entitlement_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-id-options]EOS_Ecom_CopyOfferByIdOptions[/url].
-	class CopyOfferByIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyOfferByIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyLastRedeemedEntitlementByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-id-options]EOS_Ecom_CopyOfferByIdOptions[/url].
+	class CopyOfferByIdOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var offer_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options]EOS_Ecom_CopyOfferByIndexOptions[/url].
-	class CopyOfferByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyOfferByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyOfferByIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-by-index-options]EOS_Ecom_CopyOfferByIndexOptions[/url].
+	class CopyOfferByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var offer_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options]EOS_Ecom_CopyOfferImageInfoByIndexOptions[/url].
-	class CopyOfferImageInfoByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyOfferImageInfoByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyOfferByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-image-info-by-index-options]EOS_Ecom_CopyOfferImageInfoByIndexOptions[/url].
+	class CopyOfferImageInfoByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var offer_id: String
 		var image_info_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options]EOS_Ecom_CopyOfferItemByIndexOptions[/url].
-	class CopyOfferItemByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyOfferItemByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyOfferImageInfoByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-offer-item-by-index-options]EOS_Ecom_CopyOfferItemByIndexOptions[/url].
+	class CopyOfferItemByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var offer_id: String
 		var item_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-id-options]EOS_Ecom_CopyTransactionByIdOptions[/url].
-	class CopyTransactionByIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyTransactionByIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyOfferItemByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-id-options]EOS_Ecom_CopyTransactionByIdOptions[/url].
+	class CopyTransactionByIdOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var transaction_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options]EOS_Ecom_CopyTransactionByIndexOptions[/url].
-	class CopyTransactionByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyTransactionByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyTransactionByIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-copy-transaction-by-index-options]EOS_Ecom_CopyTransactionByIndexOptions[/url].
+	class CopyTransactionByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var transaction_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-entitlements-by-name-count-options]EOS_Ecom_GetEntitlementsByNameCountOptions[/url].
-	class GetEntitlementsByNameCountOptions extends BaseClass:
-		func _init():
-			super._init("GetEntitlementsByNameCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.CopyTransactionByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-entitlements-by-name-count-options]EOS_Ecom_GetEntitlementsByNameCountOptions[/url].
+	class GetEntitlementsByNameCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var entitlement_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-entitlements-count-options]EOS_Ecom_GetEntitlementsCountOptions[/url].
-	class GetEntitlementsCountOptions extends BaseClass:
-		func _init():
-			super._init("GetEntitlementsCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetEntitlementsByNameCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-entitlements-count-options]EOS_Ecom_GetEntitlementsCountOptions[/url].
+	class GetEntitlementsCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetEntitlementsCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-item-image-info-count-options]EOS_Ecom_GetItemImageInfoCountOptions[/url].
-	class GetItemImageInfoCountOptions extends BaseClass:
-		func _init():
-			super._init("GetItemImageInfoCountOptions")
-
+	class GetItemImageInfoCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var item_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetItemImageInfoCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-item-release-count-options]EOS_Ecom_GetItemReleaseCountOptions[/url].
-	class GetItemReleaseCountOptions extends BaseClass:
-		func _init():
-			super._init("GetItemReleaseCountOptions")
-
+	class GetItemReleaseCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var item_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-last-redeem-entitlements-result-count-options]EOS_Ecom_GetLastRedeemEntitlementsResultCountOptions[/url].
-	class GetLastRedeemEntitlementsResultCountOptions extends BaseClass:
-		func _init():
-			super._init("GetLastRedeemEntitlementsResultCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetItemReleaseCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-last-redeem-entitlements-result-count-options]EOS_Ecom_GetLastRedeemEntitlementsResultCountOptions[/url].
+	class GetLastRedeemEntitlementsResultCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var result_type: RedeemEntitlementsResultListType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-last-redeemed-entitlements-count-options]EOS_Ecom_GetLastRedeemedEntitlementsCountOptions[/url].
-	class GetLastRedeemedEntitlementsCountOptions extends BaseClass:
-		func _init():
-			super._init("GetLastRedeemedEntitlementsCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetLastRedeemEntitlementsResultCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-last-redeemed-entitlements-count-options]EOS_Ecom_GetLastRedeemedEntitlementsCountOptions[/url].
+	class GetLastRedeemedEntitlementsCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetLastRedeemedEntitlementsCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-count-options]EOS_Ecom_GetOfferCountOptions[/url].
-	class GetOfferCountOptions extends BaseClass:
-		func _init():
-			super._init("GetOfferCountOptions")
-
+	class GetOfferCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetOfferCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-image-info-count-options]EOS_Ecom_GetOfferImageInfoCountOptions[/url].
-	class GetOfferImageInfoCountOptions extends BaseClass:
-		func _init():
-			super._init("GetOfferImageInfoCountOptions")
-
+	class GetOfferImageInfoCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var offer_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetOfferImageInfoCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-offer-item-count-options]EOS_Ecom_GetOfferItemCountOptions[/url].
-	class GetOfferItemCountOptions extends BaseClass:
-		func _init():
-			super._init("GetOfferItemCountOptions")
-
+	class GetOfferItemCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var offer_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-transaction-count-options]EOS_Ecom_GetTransactionCountOptions[/url].
-	class GetTransactionCountOptions extends BaseClass:
-		func _init():
-			super._init("GetTransactionCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetOfferItemCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-get-transaction-count-options]EOS_Ecom_GetTransactionCountOptions[/url].
+	class GetTransactionCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlement-token-options]EOS_Ecom_QueryEntitlementTokenOptions[/url].
-	class QueryEntitlementTokenOptions extends BaseClass:
-		func _init():
-			super._init("QueryEntitlementTokenOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.GetTransactionCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlement-token-options]EOS_Ecom_QueryEntitlementTokenOptions[/url].
+	class QueryEntitlementTokenOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		## Array of String
 		var entitlement_names: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlements-options]EOS_Ecom_QueryEntitlementsOptions[/url].
-	class QueryEntitlementsOptions extends BaseClass:
-		func _init():
-			super._init("QueryEntitlementsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.QueryEntitlementTokenOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-entitlements-options]EOS_Ecom_QueryEntitlementsOptions[/url].
+	class QueryEntitlementsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var include_redeemed: bool
 		var override_catalog_namespace: String
 		## Array of String
 		var entitlement_names: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-offers-options]EOS_Ecom_QueryOffersOptions[/url].
-	class QueryOffersOptions extends BaseClass:
-		func _init():
-			super._init("QueryOffersOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.QueryEntitlementsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-offers-options]EOS_Ecom_QueryOffersOptions[/url].
+	class QueryOffersOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var override_catalog_namespace: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-options]EOS_Ecom_QueryOwnershipOptions[/url].
-	class QueryOwnershipOptions extends BaseClass:
-		func _init():
-			super._init("QueryOwnershipOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.QueryOffersOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-options]EOS_Ecom_QueryOwnershipOptions[/url].
+	class QueryOwnershipOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var catalog_namespace: String
 		## Array of String
 		var catalog_item_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-by-sandbox-ids-options]EOS_Ecom_QueryOwnershipBySandboxIdsOptions[/url].
-	class QueryOwnershipBySandboxIdsOptions extends BaseClass:
-		func _init():
-			super._init("QueryOwnershipBySandboxIdsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.QueryOwnershipOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-by-sandbox-ids-options]EOS_Ecom_QueryOwnershipBySandboxIdsOptions[/url].
+	class QueryOwnershipBySandboxIdsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		## Array of String
 		var sandbox_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-token-options]EOS_Ecom_QueryOwnershipTokenOptions[/url].
-	class QueryOwnershipTokenOptions extends BaseClass:
-		func _init():
-			super._init("QueryOwnershipTokenOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.QueryOwnershipBySandboxIdsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-query-ownership-token-options]EOS_Ecom_QueryOwnershipTokenOptions[/url].
+	class QueryOwnershipTokenOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var catalog_namespace: String
 		## Array of String
 		var catalog_item_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-redeem-entitlements-options]EOS_Ecom_RedeemEntitlementsOptions[/url].
-	class RedeemEntitlementsOptions extends BaseClass:
-		func _init():
-			super._init("RedeemEntitlementsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.QueryOwnershipTokenOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-redeem-entitlements-options]EOS_Ecom_RedeemEntitlementsOptions[/url].
+	class RedeemEntitlementsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		## Array of String
 		var entitlement_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options]EOS_Ecom_Transaction_CopyEntitlementByIndexOptions[/url].
-	class TransactionCopyAllEntitlementsOptions extends BaseClass:
-		func _init():
-			super._init("TransactionCopyAllEntitlementsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.RedeemEntitlementsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options]EOS_Ecom_Transaction_CopyEntitlementByIndexOptions[/url].
-	class TransactionCopyEntitlementByIndexOptions extends BaseClass:
-		func _init():
-			super._init("TransactionCopyEntitlementByIndexOptions")
+	class TransactionCopyAllEntitlementsOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.TransactionCopyAllEntitlementsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-copy-entitlement-by-index-options]EOS_Ecom_Transaction_CopyEntitlementByIndexOptions[/url].
+	class TransactionCopyEntitlementByIndexOptions extends RefCounted:
 		var entitlement_index: int
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.TransactionCopyEntitlementByIndexOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ecom-transaction-get-entitlements-count-options]EOS_Ecom_Transaction_GetEntitlementsCountOptions[/url].
-	class TransactionGetEntitlementsCountOptions extends BaseClass:
-		func _init():
-			super._init("TransactionGetEntitlementsCountOptions")
+	class TransactionGetEntitlementsCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Ecom.TransactionGetEntitlementsCountOptions")
 
 	class EcomInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ecom-checkout]EOS_Ecom_Checkout[/url].
@@ -1753,97 +1755,97 @@ class Friends:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-accept-invite-options]EOS_Friends_AcceptInviteOptions[/url].
-	class AcceptInviteOptions extends BaseClass:
-		func _init():
-			super._init("AcceptInviteOptions")
-
+	class AcceptInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.AcceptInviteOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-add-notify-blocked-users-update-options]EOS_Friends_AddNotifyBlockedUsersUpdateOptions[/url].
-	class AddNotifyBlockedUsersUpdateOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyBlockedUsersUpdateOptions")
+	class AddNotifyBlockedUsersUpdateOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.AddNotifyBlockedUsersUpdateOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-add-notify-friends-update-options]EOS_Friends_AddNotifyFriendsUpdateOptions[/url].
-	class AddNotifyFriendsUpdateOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyFriendsUpdateOptions")
+	class AddNotifyFriendsUpdateOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.AddNotifyFriendsUpdateOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options]EOS_Friends_GetBlockedUserAtIndexOptions[/url].
-	class GetAllBlockedUsersOptions extends BaseClass:
-		func _init():
-			super._init("GetAllBlockedUsersOptions")
-
+	class GetAllBlockedUsersOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.GetAllBlockedUsersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friend-at-index-options]EOS_Friends_GetFriendAtIndexOptions[/url].
-	class GetAllFriendsOptions extends BaseClass:
-		func _init():
-			super._init("GetAllFriendsOptions")
-
+	class GetAllFriendsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.GetAllFriendsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-user-at-index-options]EOS_Friends_GetBlockedUserAtIndexOptions[/url].
-	class GetBlockedUserAtIndexOptions extends BaseClass:
-		func _init():
-			super._init("GetBlockedUserAtIndexOptions")
-
+	class GetBlockedUserAtIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var index: int
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.GetBlockedUserAtIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-blocked-users-count-options]EOS_Friends_GetBlockedUsersCountOptions[/url].
-	class GetBlockedUsersCountOptions extends BaseClass:
-		func _init():
-			super._init("GetBlockedUsersCountOptions")
-
+	class GetBlockedUsersCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friend-at-index-options]EOS_Friends_GetFriendAtIndexOptions[/url].
-	class GetFriendAtIndexOptions extends BaseClass:
-		func _init():
-			super._init("GetFriendAtIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.GetBlockedUsersCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friend-at-index-options]EOS_Friends_GetFriendAtIndexOptions[/url].
+	class GetFriendAtIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friends-count-options]EOS_Friends_GetFriendsCountOptions[/url].
-	class GetFriendsCountOptions extends BaseClass:
-		func _init():
-			super._init("GetFriendsCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.GetFriendAtIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-friends-count-options]EOS_Friends_GetFriendsCountOptions[/url].
+	class GetFriendsCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.GetFriendsCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-get-status-options]EOS_Friends_GetStatusOptions[/url].
-	class GetStatusOptions extends BaseClass:
-		func _init():
-			super._init("GetStatusOptions")
-
+	class GetStatusOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.GetStatusOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-query-friends-options]EOS_Friends_QueryFriendsOptions[/url].
-	class QueryFriendsOptions extends BaseClass:
-		func _init():
-			super._init("QueryFriendsOptions")
-
+	class QueryFriendsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.QueryFriendsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-reject-invite-options]EOS_Friends_RejectInviteOptions[/url].
-	class RejectInviteOptions extends BaseClass:
-		func _init():
-			super._init("RejectInviteOptions")
-
+	class RejectInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.RejectInviteOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-friends-send-invite-options]EOS_Friends_SendInviteOptions[/url].
-	class SendInviteOptions extends BaseClass:
-		func _init():
-			super._init("SendInviteOptions")
-
+	class SendInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Friends.SendInviteOptions")
 
 	class FriendsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-friends-accept-invite]EOS_Friends_AcceptInvite[/url].
@@ -1921,78 +1923,78 @@ class KWS:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-add-notify-permissions-update-received-options]EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions[/url].
-	class AddNotifyPermissionsUpdateReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyPermissionsUpdateReceivedOptions")
+	class AddNotifyPermissionsUpdateReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.AddNotifyPermissionsUpdateReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options]EOS_KWS_CopyPermissionByIndexOptions[/url].
-	class CopyAllPermissionsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllPermissionsOptions")
-
+	class CopyAllPermissionsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options]EOS_KWS_CopyPermissionByIndexOptions[/url].
-	class CopyPermissionByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyPermissionByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.CopyAllPermissionsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-copy-permission-by-index-options]EOS_KWS_CopyPermissionByIndexOptions[/url].
+	class CopyPermissionByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-create-user-options]EOS_KWS_CreateUserOptions[/url].
-	class CreateUserOptions extends BaseClass:
-		func _init():
-			super._init("CreateUserOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.CopyPermissionByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-create-user-options]EOS_KWS_CreateUserOptions[/url].
+	class CreateUserOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		## Date of birth in ISO8601 form (YYYY-MM-DD)
 		var date_of_birth: String
 		var parent_email: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permission-by-key-options]EOS_KWS_GetPermissionByKeyOptions[/url].
-	class GetPermissionByKeyOptions extends BaseClass:
-		func _init():
-			super._init("GetPermissionByKeyOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.CreateUserOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permission-by-key-options]EOS_KWS_GetPermissionByKeyOptions[/url].
+	class GetPermissionByKeyOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var key: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permissions-count-options]EOS_KWS_GetPermissionsCountOptions[/url].
-	class GetPermissionsCountOptions extends BaseClass:
-		func _init():
-			super._init("GetPermissionsCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.GetPermissionByKeyOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-get-permissions-count-options]EOS_KWS_GetPermissionsCountOptions[/url].
+	class GetPermissionsCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.GetPermissionsCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-query-age-gate-options]EOS_KWS_QueryAgeGateOptions[/url].
-	class QueryAgeGateOptions extends BaseClass:
-		func _init():
-			super._init("QueryAgeGateOptions")
+	class QueryAgeGateOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.QueryAgeGateOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-query-permissions-options]EOS_KWS_QueryPermissionsOptions[/url].
-	class QueryPermissionsOptions extends BaseClass:
-		func _init():
-			super._init("QueryPermissionsOptions")
-
+	class QueryPermissionsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-request-permissions-options]EOS_KWS_RequestPermissionsOptions[/url].
-	class RequestPermissionsOptions extends BaseClass:
-		func _init():
-			super._init("RequestPermissionsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.QueryPermissionsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-request-permissions-options]EOS_KWS_RequestPermissionsOptions[/url].
+	class RequestPermissionsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		## Array of String
 		var permission_keys: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-update-parent-email-options]EOS_KWS_UpdateParentEmailOptions[/url].
-	class UpdateParentEmailOptions extends BaseClass:
-		func _init():
-			super._init("UpdateParentEmailOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.RequestPermissionsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-kws-update-parent-email-options]EOS_KWS_UpdateParentEmailOptions[/url].
+	class UpdateParentEmailOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var parent_email: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.KWS.UpdateParentEmailOptions")
 
 	class KWSInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-kws-add-notify-permissions-update-received]EOS_KWS_AddNotifyPermissionsUpdateReceived[/url].
@@ -2056,105 +2058,102 @@ class Leaderboards:
 	const LEADERBOARD_TIME_UNDEFINED: int = -1
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-index-options]EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions[/url].
-	class CopyAllLeaderboardDefinitionsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllLeaderboardDefinitionsOptions")
+	class CopyAllLeaderboardDefinitionsOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyAllLeaderboardDefinitionsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-index-options]EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions[/url].
-	class CopyAllLeaderboardRecordsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllLeaderboardRecordsOptions")
+	class CopyAllLeaderboardRecordsOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyAllLeaderboardRecordsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-index-options]EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions[/url].
-	class CopyAllLeaderboardUserScoresOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllLeaderboardUserScoresOptions")
-
+	class CopyAllLeaderboardUserScoresOptions extends RefCounted:
 		var stat_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-index-options]EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions[/url].
-	class CopyLeaderboardDefinitionByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyLeaderboardDefinitionByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyAllLeaderboardUserScoresOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-index-options]EOS_Leaderboards_CopyLeaderboardDefinitionByIndexOptions[/url].
+	class CopyLeaderboardDefinitionByIndexOptions extends RefCounted:
 		var leaderboard_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-leaderboard-id-options]EOS_Leaderboards_CopyLeaderboardDefinitionByLeaderboardIdOptions[/url].
-	class CopyLeaderboardDefinitionByLeaderboardIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyLeaderboardDefinitionByLeaderboardIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyLeaderboardDefinitionByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-definition-by-leaderboard-id-options]EOS_Leaderboards_CopyLeaderboardDefinitionByLeaderboardIdOptions[/url].
+	class CopyLeaderboardDefinitionByLeaderboardIdOptions extends RefCounted:
 		var leaderboard_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-index-options]EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions[/url].
-	class CopyLeaderboardRecordByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyLeaderboardRecordByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyLeaderboardDefinitionByLeaderboardIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-index-options]EOS_Leaderboards_CopyLeaderboardRecordByIndexOptions[/url].
+	class CopyLeaderboardRecordByIndexOptions extends RefCounted:
 		var leaderboard_record_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-user-id-options]EOS_Leaderboards_CopyLeaderboardRecordByUserIdOptions[/url].
-	class CopyLeaderboardRecordByUserIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyLeaderboardRecordByUserIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyLeaderboardRecordByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-record-by-user-id-options]EOS_Leaderboards_CopyLeaderboardRecordByUserIdOptions[/url].
+	class CopyLeaderboardRecordByUserIdOptions extends RefCounted:
 		var user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-index-options]EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions[/url].
-	class CopyLeaderboardUserScoreByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyLeaderboardUserScoreByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyLeaderboardRecordByUserIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-index-options]EOS_Leaderboards_CopyLeaderboardUserScoreByIndexOptions[/url].
+	class CopyLeaderboardUserScoreByIndexOptions extends RefCounted:
 		var leaderboard_user_score_index: int
 		var stat_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-user-id-options]EOS_Leaderboards_CopyLeaderboardUserScoreByUserIdOptions[/url].
-	class CopyLeaderboardUserScoreByUserIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyLeaderboardUserScoreByUserIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyLeaderboardUserScoreByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-copy-leaderboard-user-score-by-user-id-options]EOS_Leaderboards_CopyLeaderboardUserScoreByUserIdOptions[/url].
+	class CopyLeaderboardUserScoreByUserIdOptions extends RefCounted:
 		var user_id: String
 		var stat_name: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.CopyLeaderboardUserScoreByUserIdOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-get-leaderboard-definition-count-options]EOS_Leaderboards_GetLeaderboardDefinitionCountOptions[/url].
-	class GetLeaderboardDefinitionCountOptions extends BaseClass:
-		func _init():
-			super._init("GetLeaderboardDefinitionCountOptions")
+	class GetLeaderboardDefinitionCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.GetLeaderboardDefinitionCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-get-leaderboard-record-count-options]EOS_Leaderboards_GetLeaderboardRecordCountOptions[/url].
-	class GetLeaderboardRecordCountOptions extends BaseClass:
-		func _init():
-			super._init("GetLeaderboardRecordCountOptions")
+	class GetLeaderboardRecordCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.GetLeaderboardRecordCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-get-leaderboard-user-score-count-options]EOS_Leaderboards_GetLeaderboardUserScoreCountOptions[/url].
-	class GetLeaderboardUserScoreCountOptions extends BaseClass:
-		func _init():
-			super._init("GetLeaderboardUserScoreCountOptions")
-
+	class GetLeaderboardUserScoreCountOptions extends RefCounted:
 		var stat_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-definitions-options]EOS_Leaderboards_QueryLeaderboardDefinitionsOptions[/url].
-	class QueryLeaderboardDefinitionsOptions extends BaseClass:
-		func _init():
-			super._init("QueryLeaderboardDefinitionsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.GetLeaderboardUserScoreCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-definitions-options]EOS_Leaderboards_QueryLeaderboardDefinitionsOptions[/url].
+	class QueryLeaderboardDefinitionsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var start_time = LEADERBOARD_TIME_UNDEFINED
 		var end_time = LEADERBOARD_TIME_UNDEFINED
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-ranks-options]EOS_Leaderboards_QueryLeaderboardRanksOptions[/url].
-	class QueryLeaderboardRanksOptions extends BaseClass:
-		func _init():
-			super._init("QueryLeaderboardRanksOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.QueryLeaderboardDefinitionsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-ranks-options]EOS_Leaderboards_QueryLeaderboardRanksOptions[/url].
+	class QueryLeaderboardRanksOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var leaderboard_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-user-scores-options]EOS_Leaderboards_QueryLeaderboardUserScoresOptions[/url].
-	class QueryLeaderboardUserScoresOptions extends BaseClass:
-		func _init():
-			super._init("QueryLeaderboardUserScoresOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.QueryLeaderboardRanksOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-leaderboards-query-leaderboard-user-scores-options]EOS_Leaderboards_QueryLeaderboardUserScoresOptions[/url].
+	class QueryLeaderboardUserScoresOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var start_time = LEADERBOARD_TIME_UNDEFINED
 		var end_time = LEADERBOARD_TIME_UNDEFINED
@@ -2162,6 +2161,9 @@ class Leaderboards:
 		var user_ids: Array
 		## Array[Dictionary] {stat_name: String, aggregation: LeaderboardAggregation}
 		var stat_info: Array
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Leaderboards.QueryLeaderboardUserScoresOptions")
 
 	class LeaderboardsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-leaderboards-copy-leaderboard-definition-by-index]EOS_Leaderboards_CopyLeaderboardDefinitionByIndex[/url].
@@ -2266,82 +2268,79 @@ class Lobby:
 	const SEARCH_MINSLOTSAVAILABLE: String = "minslotsavailable"
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-join-lobby-accepted-options]EOS_Lobby_AddNotifyJoinLobbyAcceptedOptions[/url].
-	class AddNotifyJoinLobbyAcceptedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyJoinLobbyAcceptedOptions")
+	class AddNotifyJoinLobbyAcceptedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyJoinLobbyAcceptedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-leave-lobby-requested-options]EOS_Lobby_AddNotifyLeaveLobbyRequestedOptions[/url].
-	class AddNotifyLeaveLobbyRequestedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLeaveLobbyRequestedOptions")
+	class AddNotifyLeaveLobbyRequestedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyLeaveLobbyRequestedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-accepted-options]EOS_Lobby_AddNotifyLobbyInviteAcceptedOptions[/url].
-	class AddNotifyLobbyInviteAcceptedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLobbyInviteAcceptedOptions")
+	class AddNotifyLobbyInviteAcceptedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyLobbyInviteAcceptedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-received-options]EOS_Lobby_AddNotifyLobbyInviteReceivedOptions[/url].
-	class AddNotifyLobbyInviteReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLobbyInviteReceivedOptions")
+	class AddNotifyLobbyInviteReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyLobbyInviteReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-invite-rejected-options]EOS_Lobby_AddNotifyLobbyInviteRejectedOptions[/url].
-	class AddNotifyLobbyInviteRejectedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLobbyInviteRejectedOptions")
+	class AddNotifyLobbyInviteRejectedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyLobbyInviteRejectedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-member-status-received-options]EOS_Lobby_AddNotifyLobbyMemberStatusReceivedOptions[/url].
-	class AddNotifyLobbyMemberStatusReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLobbyMemberStatusReceivedOptions")
+	class AddNotifyLobbyMemberStatusReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyLobbyMemberStatusReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-member-update-received-options]EOS_Lobby_AddNotifyLobbyMemberUpdateReceivedOptions[/url].
-	class AddNotifyLobbyMemberUpdateReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLobbyMemberUpdateReceivedOptions")
+	class AddNotifyLobbyMemberUpdateReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyLobbyMemberUpdateReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-lobby-update-received-options]EOS_Lobby_AddNotifyLobbyUpdateReceivedOptions[/url].
-	class AddNotifyLobbyUpdateReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLobbyUpdateReceivedOptions")
+	class AddNotifyLobbyUpdateReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyLobbyUpdateReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-rtc-room-connection-changed-options]EOS_Lobby_AddNotifyRTCRoomConnectionChangedOptions[/url].
-	class AddNotifyRTCRoomConnectionChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyRTCRoomConnectionChangedOptions")
+	class AddNotifyRTCRoomConnectionChangedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifyRTCRoomConnectionChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-add-notify-send-lobby-native-invite-requested-options]EOS_Lobby_AddNotifySendLobbyNativeInviteRequestedOptions[/url].
-	class AddNotifySendLobbyNativeInviteRequestedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifySendLobbyNativeInviteRequestedOptions")
+	class AddNotifySendLobbyNativeInviteRequestedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.AddNotifySendLobbyNativeInviteRequestedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-options]EOS_Lobby_CopyLobbyDetailsHandleOptions[/url].
-	class CopyLobbyDetailsHandleOptions extends BaseClass:
-		func _init():
-			super._init("CopyLobbyDetailsHandleOptions")
-
+	class CopyLobbyDetailsHandleOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-invite-id-options]EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions[/url].
-	class CopyLobbyDetailsHandleByInviteIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyLobbyDetailsHandleByInviteIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.CopyLobbyDetailsHandleOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-invite-id-options]EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions[/url].
+	class CopyLobbyDetailsHandleByInviteIdOptions extends RefCounted:
 		var invite_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-ui-event-id-options]EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions[/url].
-	class CopyLobbyDetailsHandleByUiEventIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyLobbyDetailsHandleByUiEventIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.CopyLobbyDetailsHandleByInviteIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-copy-lobby-details-handle-by-ui-event-id-options]EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions[/url].
+	class CopyLobbyDetailsHandleByUiEventIdOptions extends RefCounted:
 		var ui_event_id: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-options]EOS_Lobby_CreateLobbyOptions[/url].
-	class CreateLobbyOptions extends BaseClass:
-		func _init():
-			super._init("CreateLobbyOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.CopyLobbyDetailsHandleByUiEventIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-options]EOS_Lobby_CreateLobbyOptions[/url].
+	class CreateLobbyOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var max_lobby_members: int
 		var permission_level: LobbyPermissionLevel
@@ -2360,82 +2359,82 @@ class Lobby:
 		## Array of int
 		var allowed_platform_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-search-options]EOS_Lobby_CreateLobbySearchOptions[/url].
-	class CreateLobbySearchOptions extends BaseClass:
-		func _init():
-			super._init("CreateLobbySearchOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.CreateLobbyOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-create-lobby-search-options]EOS_Lobby_CreateLobbySearchOptions[/url].
+	class CreateLobbySearchOptions extends RefCounted:
 		var max_results: int = 10
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-destroy-lobby-options]EOS_Lobby_DestroyLobbyOptions[/url].
-	class DestroyLobbyOptions extends BaseClass:
-		func _init():
-			super._init("DestroyLobbyOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.CreateLobbySearchOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-destroy-lobby-options]EOS_Lobby_DestroyLobbyOptions[/url].
+	class DestroyLobbyOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options]EOS_Lobby_GetInviteIdByIndexOptions[/url].
-	class GetAllInviteIdsOptions extends BaseClass:
-		func _init():
-			super._init("GetAllInviteIdsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.DestroyLobbyOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options]EOS_Lobby_GetInviteIdByIndexOptions[/url].
+	class GetAllInviteIdsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.GetAllInviteIdsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-connect-string-options]EOS_Lobby_GetConnectStringOptions[/url].
-	class GetConnectStringOptions extends BaseClass:
-		func _init():
-			super._init("GetConnectStringOptions")
-
+	class GetConnectStringOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-count-options]EOS_Lobby_GetInviteCountOptions[/url].
-	class GetInviteCountOptions extends BaseClass:
-		func _init():
-			super._init("GetInviteCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.GetConnectStringOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-count-options]EOS_Lobby_GetInviteCountOptions[/url].
+	class GetInviteCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options]EOS_Lobby_GetInviteIdByIndexOptions[/url].
-	class GetInviteIdByIndexOptions extends BaseClass:
-		func _init():
-			super._init("GetInviteIdByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.GetInviteCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-invite-id-by-index-options]EOS_Lobby_GetInviteIdByIndexOptions[/url].
+	class GetInviteIdByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options]EOS_Lobby_GetRTCRoomNameOptions[/url].
-	class GetRTCRoomNameOptions extends BaseClass:
-		func _init():
-			super._init("GetRTCRoomNameOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.GetInviteIdByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-get-rtc-room-name-options]EOS_Lobby_GetRTCRoomNameOptions[/url].
+	class GetRTCRoomNameOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-hard-mute-member-options]EOS_Lobby_HardMuteMemberOptions[/url].
-	class HardMuteMemberOptions extends BaseClass:
-		func _init():
-			super._init("HardMuteMemberOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.GetRTCRoomNameOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-hard-mute-member-options]EOS_Lobby_HardMuteMemberOptions[/url].
+	class HardMuteMemberOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 		var target_user_id: String
 		var hard_mute: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options]EOS_Lobby_IsRTCRoomConnectedOptions[/url].
-	class IsRTCRoomConnectedOptions extends BaseClass:
-		func _init():
-			super._init("IsRTCRoomConnectedOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.HardMuteMemberOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-is-rtc-room-connected-options]EOS_Lobby_IsRTCRoomConnectedOptions[/url].
+	class IsRTCRoomConnectedOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-options]EOS_Lobby_JoinLobbyOptions[/url].
-	class JoinLobbyOptions extends BaseClass:
-		func _init():
-			super._init("JoinLobbyOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.IsRTCRoomConnectedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-options]EOS_Lobby_JoinLobbyOptions[/url].
+	class JoinLobbyOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_details: EOSGLobbyDetails
 		var presence_enabled: bool
@@ -2444,11 +2443,11 @@ class Lobby:
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-by-id-options]EOS_Lobby_JoinLobbyByIdOptions[/url].
-	class JoinLobbyByIdOptions extends BaseClass:
-		func _init():
-			super._init("JoinLobbyByIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.JoinLobbyOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-lobby-by-id-options]EOS_Lobby_JoinLobbyByIdOptions[/url].
+	class JoinLobbyByIdOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 		var presence_enabled: bool
@@ -2457,319 +2456,322 @@ class Lobby:
 		var crossplay_opt_out: bool
 		var rtc_room_join_action_type: LobbyRTCRoomJoinActionType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-rtc-room-options]EOS_Lobby_JoinRTCRoomOptions[/url].
-	class JoinRTCRoomOptions extends BaseClass:
-		func _init():
-			super._init("JoinRTCRoomOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.JoinLobbyByIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-join-rtc-room-options]EOS_Lobby_JoinRTCRoomOptions[/url].
+	class JoinRTCRoomOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 		## Dictionary {flags: int, use_manual_audio_input: bool, use_manual_audio_output: bool, local_audio_device_input_starts_muted: bool}, or empty when not available
 		var local_rtc_options: Dictionary
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-kick-member-options]EOS_Lobby_KickMemberOptions[/url].
-	class KickMemberOptions extends BaseClass:
-		func _init():
-			super._init("KickMemberOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.JoinRTCRoomOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-kick-member-options]EOS_Lobby_KickMemberOptions[/url].
+	class KickMemberOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.KickMemberOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-lobby-options]EOS_Lobby_LeaveLobbyOptions[/url].
-	class LeaveLobbyOptions extends BaseClass:
-		func _init():
-			super._init("LeaveLobbyOptions")
-
+	class LeaveLobbyOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LeaveLobbyOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-leave-rtc-room-options]EOS_Lobby_LeaveRTCRoomOptions[/url].
-	class LeaveRTCRoomOptions extends BaseClass:
-		func _init():
-			super._init("LeaveRTCRoomOptions")
-
+	class LeaveRTCRoomOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-parse-connect-string-options]EOS_Lobby_ParseConnectStringOptions[/url].
-	class ParseConnectStringOptions extends BaseClass:
-		func _init():
-			super._init("ParseConnectStringOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LeaveRTCRoomOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-parse-connect-string-options]EOS_Lobby_ParseConnectStringOptions[/url].
+	class ParseConnectStringOptions extends RefCounted:
 		var connect_string: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-promote-member-options]EOS_Lobby_PromoteMemberOptions[/url].
-	class PromoteMemberOptions extends BaseClass:
-		func _init():
-			super._init("PromoteMemberOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.ParseConnectStringOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-promote-member-options]EOS_Lobby_PromoteMemberOptions[/url].
+	class PromoteMemberOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 		var target_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-query-invites-options]EOS_Lobby_QueryInvitesOptions[/url].
-	class QueryInvitesOptions extends BaseClass:
-		func _init():
-			super._init("QueryInvitesOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.PromoteMemberOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-query-invites-options]EOS_Lobby_QueryInvitesOptions[/url].
+	class QueryInvitesOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-reject-invite-options]EOS_Lobby_RejectInviteOptions[/url].
-	class RejectInviteOptions extends BaseClass:
-		func _init():
-			super._init("RejectInviteOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.QueryInvitesOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-reject-invite-options]EOS_Lobby_RejectInviteOptions[/url].
+	class RejectInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var invite_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-send-invite-options]EOS_Lobby_SendInviteOptions[/url].
-	class SendInviteOptions extends BaseClass:
-		func _init():
-			super._init("SendInviteOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.RejectInviteOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-send-invite-options]EOS_Lobby_SendInviteOptions[/url].
+	class SendInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.SendInviteOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-options]EOS_Lobby_UpdateLobbyOptions[/url].
-	class UpdateLobbyOptions extends BaseClass:
-		func _init():
-			super._init("UpdateLobbyOptions")
-
+	class UpdateLobbyOptions extends RefCounted:
 		var lobby_modification: EOSGLobbyModification
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-modification-options]EOS_Lobby_UpdateLobbyModificationOptions[/url].
-	class UpdateLobbyModificationOptions extends BaseClass:
-		func _init():
-			super._init("UpdateLobbyModificationOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.UpdateLobbyOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-update-lobby-modification-options]EOS_Lobby_UpdateLobbyModificationOptions[/url].
+	class UpdateLobbyModificationOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var lobby_id: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.UpdateLobbyModificationOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options]EOS_LobbyDetails_CopyAttributeByIndexOptions[/url].
-	class LobbyDetailsCopyAllAttributesOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsCopyAllAttributesOptions")
+	class LobbyDetailsCopyAllAttributesOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyAllAttributesOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options]EOS_LobbyDetails_CopyMemberAttributeByIndexOptions[/url].
-	class LobbyDetailsCopyAllMemberAttributesOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsCopyAllMemberAttributesOptions")
-
+	class LobbyDetailsCopyAllMemberAttributesOptions extends RefCounted:
 		var target_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options]EOS_LobbyDetails_CopyAttributeByIndexOptions[/url].
-	class LobbyDetailsCopyAttributeByIndexOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsCopyAttributeByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyAllMemberAttributesOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-index-options]EOS_LobbyDetails_CopyAttributeByIndexOptions[/url].
+	class LobbyDetailsCopyAttributeByIndexOptions extends RefCounted:
 		var attr_index: int
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyAttributeByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-attribute-by-key-options]EOS_LobbyDetails_CopyAttributeByKeyOptions[/url].
-	class LobbyDetailsCopyAttributeByKeyOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsCopyAttributeByKeyOptions")
-
+	class LobbyDetailsCopyAttributeByKeyOptions extends RefCounted:
 		var attr_key: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyAttributeByKeyOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-info-options]EOS_LobbyDetails_CopyInfoOptions[/url].
-	class LobbyDetailsCopyInfoOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsCopyInfoOptions")
+	class LobbyDetailsCopyInfoOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-index-options]EOS_LobbyDetails_CopyMemberAttributeByIndexOptions[/url].
-	class LobbyDetailsCopyMemberAttributeByIndexOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsCopyMemberAttributeByIndexOptions")
-
+	class LobbyDetailsCopyMemberAttributeByIndexOptions extends RefCounted:
 		var target_user_id: String
 		var attr_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-key-options]EOS_LobbyDetails_CopyMemberAttributeByKeyOptions[/url].
-	class LobbyDetailsCopyMemberAttributeByKeyOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsCopyMemberAttributeByKeyOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyMemberAttributeByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-attribute-by-key-options]EOS_LobbyDetails_CopyMemberAttributeByKeyOptions[/url].
+	class LobbyDetailsCopyMemberAttributeByKeyOptions extends RefCounted:
 		var target_user_id: String
 		var attr_key: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-info-options]EOS_LobbyDetails_CopyMemberInfoOptions[/url].
-	class LobbyDetailsCopyMemberInfoOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsCopyMemberInfoOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyMemberAttributeByKeyOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-copy-member-info-options]EOS_LobbyDetails_CopyMemberInfoOptions[/url].
+	class LobbyDetailsCopyMemberInfoOptions extends RefCounted:
 		var target_user_id: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsCopyMemberInfoOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options]EOS_LobbyDetails_GetMemberByIndexOptions[/url].
-	class LobbyDetailsGetAllMembersOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsGetAllMembersOptions")
+	class LobbyDetailsGetAllMembersOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetAllMembersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-attribute-count-options]EOS_LobbyDetails_GetAttributeCountOptions[/url].
-	class LobbyDetailsGetAttributeCountOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsGetAttributeCountOptions")
+	class LobbyDetailsGetAttributeCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetAttributeCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-lobby-owner-options]EOS_LobbyDetails_GetLobbyOwnerOptions[/url].
-	class LobbyDetailsGetLobbyOwnerOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsGetLobbyOwnerOptions")
+	class LobbyDetailsGetLobbyOwnerOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetLobbyOwnerOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-attribute-count-options]EOS_LobbyDetails_GetMemberAttributeCountOptions[/url].
-	class LobbyDetailsGetMemberAttributeCountOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsGetMemberAttributeCountOptions")
-
+	class LobbyDetailsGetMemberAttributeCountOptions extends RefCounted:
 		var target_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options]EOS_LobbyDetails_GetMemberByIndexOptions[/url].
-	class LobbyDetailsGetMemberByIndexOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsGetMemberByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetMemberAttributeCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-by-index-options]EOS_LobbyDetails_GetMemberByIndexOptions[/url].
+	class LobbyDetailsGetMemberByIndexOptions extends RefCounted:
 		var member_index: int
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetMemberByIndexOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-details-get-member-count-options]EOS_LobbyDetails_GetMemberCountOptions[/url].
-	class LobbyDetailsGetMemberCountOptions extends BaseClass:
-		func _init():
-			super._init("LobbyDetailsGetMemberCountOptions")
+	class LobbyDetailsGetMemberCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyDetailsGetMemberCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-attribute-options]EOS_LobbyModification_AddAttributeOptions[/url].
-	class LobbyModificationAddAttributeOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationAddAttributeOptions")
-
+	class LobbyModificationAddAttributeOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
 		var value: Variant
 		var value_type: AttributeType
 		var visibility: LobbyAttributeVisibility
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationAddAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-add-member-attribute-options]EOS_LobbyModification_AddMemberAttributeOptions[/url].
-	class LobbyModificationAddMemberAttributeOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationAddMemberAttributeOptions")
-
+	class LobbyModificationAddMemberAttributeOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
 		var value: Variant
 		var value_type: AttributeType
 		var visibility: LobbyAttributeVisibility
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-attribute-options]EOS_LobbyModification_RemoveAttributeOptions[/url].
-	class LobbyModificationRemoveAttributeOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationRemoveAttributeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationAddMemberAttributeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-attribute-options]EOS_LobbyModification_RemoveAttributeOptions[/url].
+	class LobbyModificationRemoveAttributeOptions extends RefCounted:
 		var key: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationRemoveAttributeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-remove-member-attribute-options]EOS_LobbyModification_RemoveMemberAttributeOptions[/url].
-	class LobbyModificationRemoveMemberAttributeOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationRemoveMemberAttributeOptions")
-
+	class LobbyModificationRemoveMemberAttributeOptions extends RefCounted:
 		var key: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-allowed-platform-ids-options]EOS_LobbyModification_SetAllowedPlatformIdsOptions[/url].
-	class LobbyModificationSetAllowedPlatformIdsOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationSetAllowedPlatformIdsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationRemoveMemberAttributeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-allowed-platform-ids-options]EOS_LobbyModification_SetAllowedPlatformIdsOptions[/url].
+	class LobbyModificationSetAllowedPlatformIdsOptions extends RefCounted:
 		## Array of int
 		var allowed_platform_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-bucket-id-options]EOS_LobbyModification_SetBucketIdOptions[/url].
-	class LobbyModificationSetBucketIdOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationSetBucketIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetAllowedPlatformIdsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-bucket-id-options]EOS_LobbyModification_SetBucketIdOptions[/url].
+	class LobbyModificationSetBucketIdOptions extends RefCounted:
 		var bucket_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-invites-allowed-options]EOS_LobbyModification_SetInvitesAllowedOptions[/url].
-	class LobbyModificationSetInvitesAllowedOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationSetInvitesAllowedOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetBucketIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-invites-allowed-options]EOS_LobbyModification_SetInvitesAllowedOptions[/url].
+	class LobbyModificationSetInvitesAllowedOptions extends RefCounted:
 		var invites_allowed: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-max-members-options]EOS_LobbyModification_SetMaxMembersOptions[/url].
-	class LobbyModificationSetMaxMembersOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationSetMaxMembersOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetInvitesAllowedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-max-members-options]EOS_LobbyModification_SetMaxMembersOptions[/url].
+	class LobbyModificationSetMaxMembersOptions extends RefCounted:
 		var max_members: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-permission-level-options]EOS_LobbyModification_SetPermissionLevelOptions[/url].
-	class LobbyModificationSetPermissionLevelOptions extends BaseClass:
-		func _init():
-			super._init("LobbyModificationSetPermissionLevelOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetMaxMembersOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-modification-set-permission-level-options]EOS_LobbyModification_SetPermissionLevelOptions[/url].
+	class LobbyModificationSetPermissionLevelOptions extends RefCounted:
 		var permission_level: LobbyPermissionLevel
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options]EOS_LobbySearch_CopySearchResultByIndexOptions[/url].
-	class LobbySearchCopyAllSearchResultsOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchCopyAllSearchResultsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbyModificationSetPermissionLevelOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options]EOS_LobbySearch_CopySearchResultByIndexOptions[/url].
-	class LobbySearchCopySearchResultByIndexOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchCopySearchResultByIndexOptions")
+	class LobbySearchCopyAllSearchResultsOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchCopyAllSearchResultsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-copy-search-result-by-index-options]EOS_LobbySearch_CopySearchResultByIndexOptions[/url].
+	class LobbySearchCopySearchResultByIndexOptions extends RefCounted:
 		var lobby_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-find-options]EOS_LobbySearch_FindOptions[/url].
-	class LobbySearchFindOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchFindOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchCopySearchResultByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-find-options]EOS_LobbySearch_FindOptions[/url].
+	class LobbySearchFindOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchFindOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-get-search-result-count-options]EOS_LobbySearch_GetSearchResultCountOptions[/url].
-	class LobbySearchGetSearchResultCountOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchGetSearchResultCountOptions")
+	class LobbySearchGetSearchResultCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchGetSearchResultCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-remove-parameter-options]EOS_LobbySearch_RemoveParameterOptions[/url].
-	class LobbySearchRemoveParameterOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchRemoveParameterOptions")
-
+	class LobbySearchRemoveParameterOptions extends RefCounted:
 		var key: String
 		var comparison_op: ComparisonOp
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-lobby-id-options]EOS_LobbySearch_SetLobbyIdOptions[/url].
-	class LobbySearchSetLobbyIdOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchSetLobbyIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchRemoveParameterOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-lobby-id-options]EOS_LobbySearch_SetLobbyIdOptions[/url].
+	class LobbySearchSetLobbyIdOptions extends RefCounted:
 		var lobby_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-max-results-options]EOS_LobbySearch_SetMaxResultsOptions[/url].
-	class LobbySearchSetMaxResultsOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchSetMaxResultsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchSetLobbyIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-max-results-options]EOS_LobbySearch_SetMaxResultsOptions[/url].
+	class LobbySearchSetMaxResultsOptions extends RefCounted:
 		var max_results: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-parameter-options]EOS_LobbySearch_SetParameterOptions[/url].
-	class LobbySearchSetParameterOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchSetParameterOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchSetMaxResultsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-parameter-options]EOS_LobbySearch_SetParameterOptions[/url].
+	class LobbySearchSetParameterOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
 		var value: Variant
 		var value_type: AttributeType
 		var comparison_op: ComparisonOp
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-target-user-id-options]EOS_LobbySearch_SetTargetUserIdOptions[/url].
-	class LobbySearchSetTargetUserIdOptions extends BaseClass:
-		func _init():
-			super._init("LobbySearchSetTargetUserIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchSetParameterOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-lobby-search-set-target-user-id-options]EOS_LobbySearch_SetTargetUserIdOptions[/url].
+	class LobbySearchSetTargetUserIdOptions extends RefCounted:
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Lobby.LobbySearchSetTargetUserIdOptions")
 
 	class LobbyInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-lobby-add-notify-join-lobby-accepted]EOS_Lobby_AddNotifyJoinLobbyAccepted[/url].
@@ -2979,10 +2981,7 @@ class Metrics:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-metrics-begin-player-session-options]EOS_Metrics_BeginPlayerSessionOptions[/url].
-	class BeginPlayerSessionOptions extends BaseClass:
-		func _init():
-			super._init("BeginPlayerSessionOptions")
-
+	class BeginPlayerSessionOptions extends RefCounted:
 		var account_id_type: MetricsAccountIdType
 		var account_id: String
 		var display_name: String
@@ -2990,13 +2989,16 @@ class Metrics:
 		var server_ip: String
 		var game_session_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-metrics-end-player-session-options]EOS_Metrics_EndPlayerSessionOptions[/url].
-	class EndPlayerSessionOptions extends BaseClass:
-		func _init():
-			super._init("EndPlayerSessionOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Metrics.BeginPlayerSessionOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-metrics-end-player-session-options]EOS_Metrics_EndPlayerSessionOptions[/url].
+	class EndPlayerSessionOptions extends RefCounted:
 		var account_id_type: MetricsAccountIdType
 		var account_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Metrics.EndPlayerSessionOptions")
 
 	class MetricsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-metrics-begin-player-session]EOS_Metrics_BeginPlayerSession[/url].
@@ -3019,48 +3021,48 @@ class Mods:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-copy-mod-info-options]EOS_Mods_CopyModInfoOptions[/url].
-	class CopyModInfoOptions extends BaseClass:
-		func _init():
-			super._init("CopyModInfoOptions")
-
+	class CopyModInfoOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var type: ModEnumerationType
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Mods.CopyModInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-enumerate-mods-options]EOS_Mods_EnumerateModsOptions[/url].
-	class EnumerateModsOptions extends BaseClass:
-		func _init():
-			super._init("EnumerateModsOptions")
-
+	class EnumerateModsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var type: ModEnumerationType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-install-mod-options]EOS_Mods_InstallModOptions[/url].
-	class InstallModOptions extends BaseClass:
-		func _init():
-			super._init("InstallModOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Mods.EnumerateModsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-install-mod-options]EOS_Mods_InstallModOptions[/url].
+	class InstallModOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		## Dictionary {namespace_id: String, item_id: String, artifact_id: String, title: String, version: String}
 		var mod: Dictionary
 		var remove_after_exit: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-uninstall-mod-options]EOS_Mods_UninstallModOptions[/url].
-	class UninstallModOptions extends BaseClass:
-		func _init():
-			super._init("UninstallModOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Mods.InstallModOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-uninstall-mod-options]EOS_Mods_UninstallModOptions[/url].
+	class UninstallModOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		## Dictionary {namespace_id: String, item_id: String, artifact_id: String, title: String, version: String}
 		var mod: Dictionary
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Mods.UninstallModOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-mods-update-mod-options]EOS_Mods_UpdateModOptions[/url].
-	class UpdateModOptions extends BaseClass:
-		func _init():
-			super._init("UpdateModOptions")
-
+	class UpdateModOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		## Dictionary {namespace_id: String, item_id: String, artifact_id: String, title: String, version: String}
 		var mod: Dictionary
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Mods.UpdateModOptions")
 
 	class ModsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-mods-copy-mod-info]EOS_Mods_CopyModInfo[/url].
@@ -3140,57 +3142,57 @@ class P2P:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-add-notify-incoming-packet-queue-full-options]EOS_P2P_AddNotifyIncomingPacketQueueFullOptions[/url].
-	class AddNotifyIncomingPacketQueueFullOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyIncomingPacketQueueFullOptions")
+	class AddNotifyIncomingPacketQueueFullOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.AddNotifyIncomingPacketQueueFullOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-nat-type-options]EOS_P2P_GetNATTypeOptions[/url].
-	class GetNATTypeOptions extends BaseClass:
-		func _init():
-			super._init("GetNATTypeOptions")
+	class GetNATTypeOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.GetNATTypeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-packet-queue-info-options]EOS_P2P_GetPacketQueueInfoOptions[/url].
-	class GetPacketQueueInfoOptions extends BaseClass:
-		func _init():
-			super._init("GetPacketQueueInfoOptions")
+	class GetPacketQueueInfoOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.GetPacketQueueInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-port-range-options]EOS_P2P_GetPortRangeOptions[/url].
-	class GetPortRangeOptions extends BaseClass:
-		func _init():
-			super._init("GetPortRangeOptions")
+	class GetPortRangeOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.GetPortRangeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-get-relay-control-options]EOS_P2P_GetRelayControlOptions[/url].
-	class GetRelayControlOptions extends BaseClass:
-		func _init():
-			super._init("GetRelayControlOptions")
+	class GetRelayControlOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.GetRelayControlOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-query-nat-type-options]EOS_P2P_QueryNATTypeOptions[/url].
-	class QueryNATTypeOptions extends BaseClass:
-		func _init():
-			super._init("QueryNATTypeOptions")
+	class QueryNATTypeOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.QueryNATTypeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-packet-queue-size-options]EOS_P2P_SetPacketQueueSizeOptions[/url].
-	class SetPacketQueueSizeOptions extends BaseClass:
-		func _init():
-			super._init("SetPacketQueueSizeOptions")
-
+	class SetPacketQueueSizeOptions extends RefCounted:
 		var incoming_packet_queue_max_size_bytes: int
 		var outgoing_packet_queue_max_size_bytes: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-port-range-options]EOS_P2P_SetPortRangeOptions[/url].
-	class SetPortRangeOptions extends BaseClass:
-		func _init():
-			super._init("SetPortRangeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.SetPacketQueueSizeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-port-range-options]EOS_P2P_SetPortRangeOptions[/url].
+	class SetPortRangeOptions extends RefCounted:
 		var port: int
 		var max_additional_ports_to_try: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-relay-control-options]EOS_P2P_SetRelayControlOptions[/url].
-	class SetRelayControlOptions extends BaseClass:
-		func _init():
-			super._init("SetRelayControlOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.SetPortRangeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-p-2-p-set-relay-control-options]EOS_P2P_SetRelayControlOptions[/url].
+	class SetRelayControlOptions extends RefCounted:
 		var relay_control: RelayControl
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.P2P.SetRelayControlOptions")
 
 	class P2PInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-p-2-p-add-notify-incoming-packet-queue-full]EOS_P2P_AddNotifyIncomingPacketQueueFull[/url].
@@ -3254,122 +3256,122 @@ class Presence:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-add-notify-join-game-accepted-options]EOS_Presence_AddNotifyJoinGameAcceptedOptions[/url].
-	class AddNotifyJoinGameAcceptedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyJoinGameAcceptedOptions")
+	class AddNotifyJoinGameAcceptedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.AddNotifyJoinGameAcceptedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-add-notify-on-presence-changed-options]EOS_Presence_AddNotifyOnPresenceChangedOptions[/url].
-	class AddNotifyOnPresenceChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyOnPresenceChangedOptions")
+	class AddNotifyOnPresenceChangedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.AddNotifyOnPresenceChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-copy-presence-options]EOS_Presence_CopyPresenceOptions[/url].
-	class CopyPresenceOptions extends BaseClass:
-		func _init():
-			super._init("CopyPresenceOptions")
-
+	class CopyPresenceOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.CopyPresenceOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-create-presence-modification-options]EOS_Presence_CreatePresenceModificationOptions[/url].
-	class CreatePresenceModificationOptions extends BaseClass:
-		func _init():
-			super._init("CreatePresenceModificationOptions")
-
+	class CreatePresenceModificationOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.CreatePresenceModificationOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-get-join-info-options]EOS_Presence_GetJoinInfoOptions[/url].
-	class GetJoinInfoOptions extends BaseClass:
-		func _init():
-			super._init("GetJoinInfoOptions")
-
+	class GetJoinInfoOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.GetJoinInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-has-explicit-presence-options]EOS_Presence_HasExplicitPresenceOptions[/url].
-	class HasExplicitPresenceOptions extends BaseClass:
-		func _init():
-			super._init("HasExplicitPresenceOptions")
-
+	class HasExplicitPresenceOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.HasExplicitPresenceOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-has-presence-options]EOS_Presence_HasPresenceOptions[/url].
-	class HasPresenceOptions extends BaseClass:
-		func _init():
-			super._init("HasPresenceOptions")
-
+	class HasPresenceOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.HasPresenceOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-query-presence-options]EOS_Presence_QueryPresenceOptions[/url].
-	class QueryPresenceOptions extends BaseClass:
-		func _init():
-			super._init("QueryPresenceOptions")
-
+	class QueryPresenceOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-set-presence-options]EOS_Presence_SetPresenceOptions[/url].
-	class SetPresenceOptions extends BaseClass:
-		func _init():
-			super._init("SetPresenceOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.QueryPresenceOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-set-presence-options]EOS_Presence_SetPresenceOptions[/url].
+	class SetPresenceOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var presence_modification: EOSGPresenceModification
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-delete-data-options]EOS_PresenceModification_DeleteDataOptions[/url].
-	class PresenceModificationDeleteDataOptions extends BaseClass:
-		func _init():
-			super._init("PresenceModificationDeleteDataOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.SetPresenceOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-delete-data-options]EOS_PresenceModification_DeleteDataOptions[/url].
+	class PresenceModificationDeleteDataOptions extends RefCounted:
 		## Array of String
 		var records: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-data-options]EOS_PresenceModification_SetDataOptions[/url].
-	class PresenceModificationSetDataOptions extends BaseClass:
-		func _init():
-			super._init("PresenceModificationSetDataOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationDeleteDataOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-data-options]EOS_PresenceModification_SetDataOptions[/url].
+	class PresenceModificationSetDataOptions extends RefCounted:
 		## Dictionary of String keys to String values
 		var records: Dictionary
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-join-info-options]EOS_PresenceModification_SetJoinInfoOptions[/url].
-	class PresenceModificationSetJoinInfoOptions extends BaseClass:
-		func _init():
-			super._init("PresenceModificationSetJoinInfoOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetDataOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-join-info-options]EOS_PresenceModification_SetJoinInfoOptions[/url].
+	class PresenceModificationSetJoinInfoOptions extends RefCounted:
 		var join_info: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-raw-rich-text-options]EOS_PresenceModification_SetRawRichTextOptions[/url].
-	class PresenceModificationSetRawRichTextOptions extends BaseClass:
-		func _init():
-			super._init("PresenceModificationSetRawRichTextOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetJoinInfoOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-raw-rich-text-options]EOS_PresenceModification_SetRawRichTextOptions[/url].
+	class PresenceModificationSetRawRichTextOptions extends RefCounted:
 		var rich_text: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-status-options]EOS_PresenceModification_SetStatusOptions[/url].
-	class PresenceModificationSetStatusOptions extends BaseClass:
-		func _init():
-			super._init("PresenceModificationSetStatusOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetRawRichTextOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-status-options]EOS_PresenceModification_SetStatusOptions[/url].
+	class PresenceModificationSetStatusOptions extends RefCounted:
 		var status: Status
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-data-options]EOS_PresenceModification_SetTemplateDataOptions[/url].
-	class PresenceModificationSetTemplateDataOptions extends BaseClass:
-		func _init():
-			super._init("PresenceModificationSetTemplateDataOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetStatusOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-data-options]EOS_PresenceModification_SetTemplateDataOptions[/url].
+	class PresenceModificationSetTemplateDataOptions extends RefCounted:
 		var key: String
 		## int or String, matching value_type
 		var value: Variant
 		var value_type: PresenceModificationTemplateType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-id-options]EOS_PresenceModification_SetTemplateIdOptions[/url].
-	class PresenceModificationSetTemplateIdOptions extends BaseClass:
-		func _init():
-			super._init("PresenceModificationSetTemplateIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetTemplateDataOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-presence-modification-set-template-id-options]EOS_PresenceModification_SetTemplateIdOptions[/url].
+	class PresenceModificationSetTemplateIdOptions extends RefCounted:
 		var template_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Presence.PresenceModificationSetTemplateIdOptions")
 
 	class PresenceInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-presence-add-notify-join-game-accepted]EOS_Presence_AddNotifyJoinGameAccepted[/url].
@@ -3434,15 +3436,15 @@ class Reports:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-reports-send-player-behavior-report-options]EOS_Reports_SendPlayerBehaviorReportOptions[/url].
-	class SendPlayerBehaviorReportOptions extends BaseClass:
-		func _init():
-			super._init("SendPlayerBehaviorReportOptions")
-
+	class SendPlayerBehaviorReportOptions extends RefCounted:
 		var reporter_user_id = EOSGRuntime.local_product_user_id
 		var reported_user_id: String
 		var category: PlayerReportsCategory
 		var message: String
 		var context: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Reports.SendPlayerBehaviorReportOptions")
 
 	class ReportsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-reports-send-player-behavior-report]EOS_Reports_SendPlayerBehaviorReport[/url].
@@ -3455,41 +3457,41 @@ class Reports:
 #region ProgressionSnapshot (GENERATED by scripts/gen, DO NOT EDIT)
 class ProgressionSnapshot:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-add-progression-options]EOS_ProgressionSnapshot_AddProgressionOptions[/url].
-	class AddProgressionOptions extends BaseClass:
-		func _init():
-			super._init("AddProgressionOptions")
-
+	class AddProgressionOptions extends RefCounted:
 		var snapshot_id: int
 		var key: String
 		var value: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-begin-snapshot-options]EOS_ProgressionSnapshot_BeginSnapshotOptions[/url].
-	class BeginSnapshotOptions extends BaseClass:
-		func _init():
-			super._init("BeginSnapshotOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.ProgressionSnapshot.AddProgressionOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-begin-snapshot-options]EOS_ProgressionSnapshot_BeginSnapshotOptions[/url].
+	class BeginSnapshotOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.ProgressionSnapshot.BeginSnapshotOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-delete-snapshot-options]EOS_ProgressionSnapshot_DeleteSnapshotOptions[/url].
-	class DeleteSnapshotOptions extends BaseClass:
-		func _init():
-			super._init("DeleteSnapshotOptions")
-
+	class DeleteSnapshotOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-end-snapshot-options]EOS_ProgressionSnapshot_EndSnapshotOptions[/url].
-	class EndSnapshotOptions extends BaseClass:
-		func _init():
-			super._init("EndSnapshotOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.ProgressionSnapshot.DeleteSnapshotOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-end-snapshot-options]EOS_ProgressionSnapshot_EndSnapshotOptions[/url].
+	class EndSnapshotOptions extends RefCounted:
 		var snapshot_id: int
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.ProgressionSnapshot.EndSnapshotOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-progression-snapshot-submit-snapshot-options]EOS_ProgressionSnapshot_SubmitSnapshotOptions[/url].
-	class SubmitSnapshotOptions extends BaseClass:
-		func _init():
-			super._init("SubmitSnapshotOptions")
-
+	class SubmitSnapshotOptions extends RefCounted:
 		var snapshot_id: int
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.ProgressionSnapshot.SubmitSnapshotOptions")
 
 	class ProgressionSnapshotInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-progression-snapshot-add-progression]EOS_ProgressionSnapshot_AddProgression[/url].
@@ -3693,89 +3695,86 @@ class UI:
 	const ValidModifierMask: int = 2031616
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-acknowledge-event-id-options]EOS_UI_AcknowledgeEventIdOptions[/url].
-	class AcknowledgeEventIdOptions extends BaseClass:
-		func _init():
-			super._init("AcknowledgeEventIdOptions")
-
+	class AcknowledgeEventIdOptions extends RefCounted:
 		var ui_event_id: int
 		var result: Result
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.AcknowledgeEventIdOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-display-settings-updated-options]EOS_UI_AddNotifyDisplaySettingsUpdatedOptions[/url].
-	class AddNotifyDisplaySettingsUpdatedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyDisplaySettingsUpdatedOptions")
+	class AddNotifyDisplaySettingsUpdatedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.AddNotifyDisplaySettingsUpdatedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-memory-monitor-options]EOS_UI_AddNotifyMemoryMonitorOptions[/url].
-	class AddNotifyMemoryMonitorOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyMemoryMonitorOptions")
+	class AddNotifyMemoryMonitorOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.AddNotifyMemoryMonitorOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-add-notify-on-screen-keyboard-requested-options]EOS_UI_AddNotifyOnScreenKeyboardRequestedOptions[/url].
-	class AddNotifyOnScreenKeyboardRequestedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyOnScreenKeyboardRequestedOptions")
+	class AddNotifyOnScreenKeyboardRequestedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.AddNotifyOnScreenKeyboardRequestedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-configure-on-screen-keyboard-options]EOS_UI_ConfigureOnScreenKeyboardOptions[/url].
-	class ConfigureOnScreenKeyboardOptions extends BaseClass:
-		func _init():
-			super._init("ConfigureOnScreenKeyboardOptions")
-
+	class ConfigureOnScreenKeyboardOptions extends RefCounted:
 		var behavior: OnScreenKeyboardBehavior
 		var is_device_checks_enabled: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-friends-exclusive-input-options]EOS_UI_GetFriendsExclusiveInputOptions[/url].
-	class GetFriendsExclusiveInputOptions extends BaseClass:
-		func _init():
-			super._init("GetFriendsExclusiveInputOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.ConfigureOnScreenKeyboardOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-friends-exclusive-input-options]EOS_UI_GetFriendsExclusiveInputOptions[/url].
+	class GetFriendsExclusiveInputOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.GetFriendsExclusiveInputOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-friends-visible-options]EOS_UI_GetFriendsVisibleOptions[/url].
-	class GetFriendsVisibleOptions extends BaseClass:
-		func _init():
-			super._init("GetFriendsVisibleOptions")
-
+	class GetFriendsVisibleOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.GetFriendsVisibleOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-toggle-friends-button-options]EOS_UI_GetToggleFriendsButtonOptions[/url].
-	class GetToggleFriendsButtonOptions extends BaseClass:
-		func _init():
-			super._init("GetToggleFriendsButtonOptions")
+	class GetToggleFriendsButtonOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.GetToggleFriendsButtonOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-get-toggle-friends-key-options]EOS_UI_GetToggleFriendsKeyOptions[/url].
-	class GetToggleFriendsKeyOptions extends BaseClass:
-		func _init():
-			super._init("GetToggleFriendsKeyOptions")
+	class GetToggleFriendsKeyOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.GetToggleFriendsKeyOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-hide-friends-options]EOS_UI_HideFriendsOptions[/url].
-	class HideFriendsOptions extends BaseClass:
-		func _init():
-			super._init("HideFriendsOptions")
-
+	class HideFriendsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.HideFriendsOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-is-social-overlay-paused-options]EOS_UI_IsSocialOverlayPausedOptions[/url].
-	class IsSocialOverlayPausedOptions extends BaseClass:
-		func _init():
-			super._init("IsSocialOverlayPausedOptions")
+	class IsSocialOverlayPausedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.IsSocialOverlayPausedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-pause-social-overlay-options]EOS_UI_PauseSocialOverlayOptions[/url].
-	class PauseSocialOverlayOptions extends BaseClass:
-		func _init():
-			super._init("PauseSocialOverlayOptions")
-
+	class PauseSocialOverlayOptions extends RefCounted:
 		var is_paused: bool
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.PauseSocialOverlayOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-pre-present-options]EOS_UI_PrePresentOptions[/url].
-	class PrePresentOptions extends BaseClass:
-		func _init():
-			super._init("PrePresentOptions")
+	class PrePresentOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.PrePresentOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-report-input-state-options]EOS_UI_ReportInputStateOptions[/url].
-	class ReportInputStateOptions extends BaseClass:
-		func _init():
-			super._init("ReportInputStateOptions")
-
+	class ReportInputStateOptions extends RefCounted:
 		var button_down_flags: InputStateButtonFlags
 		var accept_is_face_button_right: bool
 		var mouse_button_down: bool
@@ -3789,57 +3788,60 @@ class UI:
 		var left_trigger: float
 		var right_trigger: float
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-display-preference-options]EOS_UI_SetDisplayPreferenceOptions[/url].
-	class SetDisplayPreferenceOptions extends BaseClass:
-		func _init():
-			super._init("SetDisplayPreferenceOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.ReportInputStateOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-display-preference-options]EOS_UI_SetDisplayPreferenceOptions[/url].
+	class SetDisplayPreferenceOptions extends RefCounted:
 		var notification_location: NotificationLocation
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-toggle-friends-button-options]EOS_UI_SetToggleFriendsButtonOptions[/url].
-	class SetToggleFriendsButtonOptions extends BaseClass:
-		func _init():
-			super._init("SetToggleFriendsButtonOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.SetDisplayPreferenceOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-toggle-friends-button-options]EOS_UI_SetToggleFriendsButtonOptions[/url].
+	class SetToggleFriendsButtonOptions extends RefCounted:
 		var button_combination: InputStateButtonFlags
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-toggle-friends-key-options]EOS_UI_SetToggleFriendsKeyOptions[/url].
-	class SetToggleFriendsKeyOptions extends BaseClass:
-		func _init():
-			super._init("SetToggleFriendsKeyOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.SetToggleFriendsButtonOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-set-toggle-friends-key-options]EOS_UI_SetToggleFriendsKeyOptions[/url].
+	class SetToggleFriendsKeyOptions extends RefCounted:
 		var key_combination: KeyCombination
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-block-player-options]EOS_UI_ShowBlockPlayerOptions[/url].
-	class ShowBlockPlayerOptions extends BaseClass:
-		func _init():
-			super._init("ShowBlockPlayerOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.SetToggleFriendsKeyOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-block-player-options]EOS_UI_ShowBlockPlayerOptions[/url].
+	class ShowBlockPlayerOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.ShowBlockPlayerOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-friends-options]EOS_UI_ShowFriendsOptions[/url].
-	class ShowFriendsOptions extends BaseClass:
-		func _init():
-			super._init("ShowFriendsOptions")
-
+	class ShowFriendsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.ShowFriendsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-native-profile-options]EOS_UI_ShowNativeProfileOptions[/url].
-	class ShowNativeProfileOptions extends BaseClass:
-		func _init():
-			super._init("ShowNativeProfileOptions")
-
+	class ShowNativeProfileOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.ShowNativeProfileOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-ui-show-report-player-options]EOS_UI_ShowReportPlayerOptions[/url].
-	class ShowReportPlayerOptions extends BaseClass:
-		func _init():
-			super._init("ShowReportPlayerOptions")
-
+	class ShowReportPlayerOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UI.ShowReportPlayerOptions")
 
 	class UIInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-ui-acknowledge-event-id]EOS_UI_AcknowledgeEventId[/url].
@@ -3955,102 +3957,102 @@ class UI:
 #region UserInfo (GENERATED by scripts/gen, DO NOT EDIT)
 class UserInfo:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-index-options]EOS_UserInfo_CopyExternalUserInfoByIndexOptions[/url].
-	class CopyAllExternalUserInfoOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllExternalUserInfoOptions")
-
+	class CopyAllExternalUserInfoOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.CopyAllExternalUserInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-best-display-name-options]EOS_UserInfo_CopyBestDisplayNameOptions[/url].
-	class CopyBestDisplayNameOptions extends BaseClass:
-		func _init():
-			super._init("CopyBestDisplayNameOptions")
-
+	class CopyBestDisplayNameOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-best-display-name-with-platform-options]EOS_UserInfo_CopyBestDisplayNameWithPlatformOptions[/url].
-	class CopyBestDisplayNameWithPlatformOptions extends BaseClass:
-		func _init():
-			super._init("CopyBestDisplayNameWithPlatformOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.CopyBestDisplayNameOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-best-display-name-with-platform-options]EOS_UserInfo_CopyBestDisplayNameWithPlatformOptions[/url].
+	class CopyBestDisplayNameWithPlatformOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 		var target_platform_type: OnlinePlatformType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-account-id-options]EOS_UserInfo_CopyExternalUserInfoByAccountIdOptions[/url].
-	class CopyExternalUserInfoByAccountIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyExternalUserInfoByAccountIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.CopyBestDisplayNameWithPlatformOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-account-id-options]EOS_UserInfo_CopyExternalUserInfoByAccountIdOptions[/url].
+	class CopyExternalUserInfoByAccountIdOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 		var account_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-account-type-options]EOS_UserInfo_CopyExternalUserInfoByAccountTypeOptions[/url].
-	class CopyExternalUserInfoByAccountTypeOptions extends BaseClass:
-		func _init():
-			super._init("CopyExternalUserInfoByAccountTypeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.CopyExternalUserInfoByAccountIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-account-type-options]EOS_UserInfo_CopyExternalUserInfoByAccountTypeOptions[/url].
+	class CopyExternalUserInfoByAccountTypeOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 		var account_type: ExternalAccountType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-index-options]EOS_UserInfo_CopyExternalUserInfoByIndexOptions[/url].
-	class CopyExternalUserInfoByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyExternalUserInfoByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.CopyExternalUserInfoByAccountTypeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-external-user-info-by-index-options]EOS_UserInfo_CopyExternalUserInfoByIndexOptions[/url].
+	class CopyExternalUserInfoByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 		var index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-user-info-options]EOS_UserInfo_CopyUserInfoOptions[/url].
-	class CopyUserInfoOptions extends BaseClass:
-		func _init():
-			super._init("CopyUserInfoOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.CopyExternalUserInfoByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-copy-user-info-options]EOS_UserInfo_CopyUserInfoOptions[/url].
+	class CopyUserInfoOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.CopyUserInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-get-external-user-info-count-options]EOS_UserInfo_GetExternalUserInfoCountOptions[/url].
-	class GetExternalUserInfoCountOptions extends BaseClass:
-		func _init():
-			super._init("GetExternalUserInfoCountOptions")
-
+	class GetExternalUserInfoCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.GetExternalUserInfoCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-get-local-platform-type-options]EOS_UserInfo_GetLocalPlatformTypeOptions[/url].
-	class GetLocalPlatformTypeOptions extends BaseClass:
-		func _init():
-			super._init("GetLocalPlatformTypeOptions")
+	class GetLocalPlatformTypeOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.GetLocalPlatformTypeOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-options]EOS_UserInfo_QueryUserInfoOptions[/url].
-	class QueryUserInfoOptions extends BaseClass:
-		func _init():
-			super._init("QueryUserInfoOptions")
-
+	class QueryUserInfoOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var target_user_id = EOSGRuntime.local_epic_account_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-by-display-name-options]EOS_UserInfo_QueryUserInfoByDisplayNameOptions[/url].
-	class QueryUserInfoByDisplayNameOptions extends BaseClass:
-		func _init():
-			super._init("QueryUserInfoByDisplayNameOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.QueryUserInfoOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-by-display-name-options]EOS_UserInfo_QueryUserInfoByDisplayNameOptions[/url].
+	class QueryUserInfoByDisplayNameOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var display_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-by-external-account-options]EOS_UserInfo_QueryUserInfoByExternalAccountOptions[/url].
-	class QueryUserInfoByExternalAccountOptions extends BaseClass:
-		func _init():
-			super._init("QueryUserInfoByExternalAccountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.QueryUserInfoByDisplayNameOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-user-info-query-user-info-by-external-account-options]EOS_UserInfo_QueryUserInfoByExternalAccountOptions[/url].
+	class QueryUserInfoByExternalAccountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_epic_account_id
 		var external_account_id: String
 		var account_type: ExternalAccountType
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.UserInfo.QueryUserInfoByExternalAccountOptions")
 
 	class UserInfoInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-user-info-copy-external-user-info-by-index]EOS_UserInfo_CopyExternalUserInfoByIndex[/url].
@@ -4167,67 +4169,67 @@ class Logging:
 #region TitleStorage (GENERATED by scripts/gen, DO NOT EDIT)
 class TitleStorage:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options]EOS_TitleStorage_CopyFileMetadataAtIndexOptions[/url].
-	class CopyAllFileMetadataOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllFileMetadataOptions")
-
+	class CopyAllFileMetadataOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options]EOS_TitleStorage_CopyFileMetadataAtIndexOptions[/url].
-	class CopyFileMetadataAtIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyFileMetadataAtIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.TitleStorage.CopyAllFileMetadataOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-at-index-options]EOS_TitleStorage_CopyFileMetadataAtIndexOptions[/url].
+	class CopyFileMetadataAtIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-by-filename-options]EOS_TitleStorage_CopyFileMetadataByFilenameOptions[/url].
-	class CopyFileMetadataByFilenameOptions extends BaseClass:
-		func _init():
-			super._init("CopyFileMetadataByFilenameOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.TitleStorage.CopyFileMetadataAtIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-copy-file-metadata-by-filename-options]EOS_TitleStorage_CopyFileMetadataByFilenameOptions[/url].
+	class CopyFileMetadataByFilenameOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.TitleStorage.CopyFileMetadataByFilenameOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-delete-cache-options]EOS_TitleStorage_DeleteCacheOptions[/url].
-	class DeleteCacheOptions extends BaseClass:
-		func _init():
-			super._init("DeleteCacheOptions")
-
+	class DeleteCacheOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.TitleStorage.DeleteCacheOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-get-file-metadata-count-options]EOS_TitleStorage_GetFileMetadataCountOptions[/url].
-	class GetFileMetadataCountOptions extends BaseClass:
-		func _init():
-			super._init("GetFileMetadataCountOptions")
-
+	class GetFileMetadataCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-query-file-options]EOS_TitleStorage_QueryFileOptions[/url].
-	class QueryFileOptions extends BaseClass:
-		func _init():
-			super._init("QueryFileOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.TitleStorage.GetFileMetadataCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-query-file-options]EOS_TitleStorage_QueryFileOptions[/url].
+	class QueryFileOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-query-file-list-options]EOS_TitleStorage_QueryFileListOptions[/url].
-	class QueryFileListOptions extends BaseClass:
-		func _init():
-			super._init("QueryFileListOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.TitleStorage.QueryFileOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-query-file-list-options]EOS_TitleStorage_QueryFileListOptions[/url].
+	class QueryFileListOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		## Array of String
 		var list_of_tags: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-read-file-options]EOS_TitleStorage_ReadFileOptions[/url].
-	class ReadFileOptions extends BaseClass:
-		func _init():
-			super._init("ReadFileOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.TitleStorage.QueryFileListOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-title-storage-read-file-options]EOS_TitleStorage_ReadFileOptions[/url].
+	class ReadFileOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 		var read_chunk_length_bytes: int = 4096
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.TitleStorage.ReadFileOptions")
 
 	class TitleStorageInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-title-storage-copy-file-metadata-at-index]EOS_TitleStorage_CopyFileMetadataAtIndex[/url].
@@ -4270,93 +4272,93 @@ class TitleStorage:
 #region PlayerDataStorage (GENERATED by scripts/gen, DO NOT EDIT)
 class PlayerDataStorage:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options]EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions[/url].
-	class CopyAllFileMetadataOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllFileMetadataOptions")
-
+	class CopyAllFileMetadataOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options]EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions[/url].
-	class CopyFileMetadataAtIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyFileMetadataAtIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.CopyAllFileMetadataOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-at-index-options]EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions[/url].
+	class CopyFileMetadataAtIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-by-filename-options]EOS_PlayerDataStorage_CopyFileMetadataByFilenameOptions[/url].
-	class CopyFileMetadataByFilenameOptions extends BaseClass:
-		func _init():
-			super._init("CopyFileMetadataByFilenameOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.CopyFileMetadataAtIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-copy-file-metadata-by-filename-options]EOS_PlayerDataStorage_CopyFileMetadataByFilenameOptions[/url].
+	class CopyFileMetadataByFilenameOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.CopyFileMetadataByFilenameOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-delete-cache-options]EOS_PlayerDataStorage_DeleteCacheOptions[/url].
-	class DeleteCacheOptions extends BaseClass:
-		func _init():
-			super._init("DeleteCacheOptions")
-
+	class DeleteCacheOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-delete-file-options]EOS_PlayerDataStorage_DeleteFileOptions[/url].
-	class DeleteFileOptions extends BaseClass:
-		func _init():
-			super._init("DeleteFileOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.DeleteCacheOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-delete-file-options]EOS_PlayerDataStorage_DeleteFileOptions[/url].
+	class DeleteFileOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-duplicate-file-options]EOS_PlayerDataStorage_DuplicateFileOptions[/url].
-	class DuplicateFileOptions extends BaseClass:
-		func _init():
-			super._init("DuplicateFileOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.DeleteFileOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-duplicate-file-options]EOS_PlayerDataStorage_DuplicateFileOptions[/url].
+	class DuplicateFileOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var source_filename: String
 		var destination_filename: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-get-file-metadata-count-options]EOS_PlayerDataStorage_GetFileMetadataCountOptions[/url].
-	class GetFileMetadataCountOptions extends BaseClass:
-		func _init():
-			super._init("GetFileMetadataCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.DuplicateFileOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-get-file-metadata-count-options]EOS_PlayerDataStorage_GetFileMetadataCountOptions[/url].
+	class GetFileMetadataCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-query-file-options]EOS_PlayerDataStorage_QueryFileOptions[/url].
-	class QueryFileOptions extends BaseClass:
-		func _init():
-			super._init("QueryFileOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.GetFileMetadataCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-query-file-options]EOS_PlayerDataStorage_QueryFileOptions[/url].
+	class QueryFileOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-query-file-list-options]EOS_PlayerDataStorage_QueryFileListOptions[/url].
-	class QueryFileListOptions extends BaseClass:
-		func _init():
-			super._init("QueryFileListOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.QueryFileOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-query-file-list-options]EOS_PlayerDataStorage_QueryFileListOptions[/url].
+	class QueryFileListOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-read-file-options]EOS_PlayerDataStorage_ReadFileOptions[/url].
-	class ReadFileOptions extends BaseClass:
-		func _init():
-			super._init("ReadFileOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.QueryFileListOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-read-file-options]EOS_PlayerDataStorage_ReadFileOptions[/url].
+	class ReadFileOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 		var read_chunk_length_bytes: int = 4096
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-write-file-options]EOS_PlayerDataStorage_WriteFileOptions[/url].
-	class WriteFileOptions extends BaseClass:
-		func _init():
-			super._init("WriteFileOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.ReadFileOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-player-data-storage-write-file-options]EOS_PlayerDataStorage_WriteFileOptions[/url].
+	class WriteFileOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var filename: String
 		var chunk_length_bytes: int = 4096
 		## The bytes to send. The call keeps the bytes it was given, so changing this field later does not affect the transfer.
 		var data: PackedByteArray
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.PlayerDataStorage.WriteFileOptions")
 
 	class PlayerDataStorageInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-player-data-storage-copy-file-metadata-at-index]EOS_PlayerDataStorage_CopyFileMetadataAtIndex[/url].
@@ -4421,43 +4423,43 @@ class Sanctions:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options]EOS_Sanctions_CopyPlayerSanctionByIndexOptions[/url].
-	class CopyAllPlayerSanctionsOptions extends BaseClass:
-		func _init():
-			super._init("CopyAllPlayerSanctionsOptions")
-
+	class CopyAllPlayerSanctionsOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options]EOS_Sanctions_CopyPlayerSanctionByIndexOptions[/url].
-	class CopyPlayerSanctionByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyPlayerSanctionByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sanctions.CopyAllPlayerSanctionsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-copy-player-sanction-by-index-options]EOS_Sanctions_CopyPlayerSanctionByIndexOptions[/url].
+	class CopyPlayerSanctionByIndexOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
 		var sanction_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-create-player-sanction-appeal-options]EOS_Sanctions_CreatePlayerSanctionAppealOptions[/url].
-	class CreatePlayerSanctionAppealOptions extends BaseClass:
-		func _init():
-			super._init("CreatePlayerSanctionAppealOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sanctions.CopyPlayerSanctionByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-create-player-sanction-appeal-options]EOS_Sanctions_CreatePlayerSanctionAppealOptions[/url].
+	class CreatePlayerSanctionAppealOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var reason: SanctionAppealReason
 		var reference_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-get-player-sanction-count-options]EOS_Sanctions_GetPlayerSanctionCountOptions[/url].
-	class GetPlayerSanctionCountOptions extends BaseClass:
-		func _init():
-			super._init("GetPlayerSanctionCountOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sanctions.CreatePlayerSanctionAppealOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-get-player-sanction-count-options]EOS_Sanctions_GetPlayerSanctionCountOptions[/url].
+	class GetPlayerSanctionCountOptions extends RefCounted:
 		var target_user_id = EOSGRuntime.local_product_user_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sanctions.GetPlayerSanctionCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sanctions-query-active-player-sanctions-options]EOS_Sanctions_QueryActivePlayerSanctionsOptions[/url].
-	class QueryActivePlayerSanctionsOptions extends BaseClass:
-		func _init():
-			super._init("QueryActivePlayerSanctionsOptions")
-
+	class QueryActivePlayerSanctionsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var target_user_id = EOSGRuntime.local_product_user_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sanctions.QueryActivePlayerSanctionsOptions")
 
 	class SanctionsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sanctions-copy-player-sanction-by-index]EOS_Sanctions_CopyPlayerSanctionByIndex[/url].
@@ -4517,68 +4519,65 @@ class Sessions:
 	const SEARCH_MINSLOTSAVAILABLE: String = "minslotsavailable"
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-join-session-accepted-options]EOS_Sessions_AddNotifyJoinSessionAcceptedOptions[/url].
-	class AddNotifyJoinSessionAcceptedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyJoinSessionAcceptedOptions")
+	class AddNotifyJoinSessionAcceptedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.AddNotifyJoinSessionAcceptedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-leave-session-requested-options]EOS_Sessions_AddNotifyLeaveSessionRequestedOptions[/url].
-	class AddNotifyLeaveSessionRequestedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyLeaveSessionRequestedOptions")
+	class AddNotifyLeaveSessionRequestedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.AddNotifyLeaveSessionRequestedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-send-session-native-invite-requested-options]EOS_Sessions_AddNotifySendSessionNativeInviteRequestedOptions[/url].
-	class AddNotifySendSessionNativeInviteRequestedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifySendSessionNativeInviteRequestedOptions")
+	class AddNotifySendSessionNativeInviteRequestedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.AddNotifySendSessionNativeInviteRequestedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-accepted-options]EOS_Sessions_AddNotifySessionInviteAcceptedOptions[/url].
-	class AddNotifySessionInviteAcceptedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifySessionInviteAcceptedOptions")
+	class AddNotifySessionInviteAcceptedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.AddNotifySessionInviteAcceptedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-received-options]EOS_Sessions_AddNotifySessionInviteReceivedOptions[/url].
-	class AddNotifySessionInviteReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifySessionInviteReceivedOptions")
+	class AddNotifySessionInviteReceivedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.AddNotifySessionInviteReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-add-notify-session-invite-rejected-options]EOS_Sessions_AddNotifySessionInviteRejectedOptions[/url].
-	class AddNotifySessionInviteRejectedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifySessionInviteRejectedOptions")
+	class AddNotifySessionInviteRejectedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.AddNotifySessionInviteRejectedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-active-session-handle-options]EOS_Sessions_CopyActiveSessionHandleOptions[/url].
-	class CopyActiveSessionHandleOptions extends BaseClass:
-		func _init():
-			super._init("CopyActiveSessionHandleOptions")
-
+	class CopyActiveSessionHandleOptions extends RefCounted:
 		var session_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-invite-id-options]EOS_Sessions_CopySessionHandleByInviteIdOptions[/url].
-	class CopySessionHandleByInviteIdOptions extends BaseClass:
-		func _init():
-			super._init("CopySessionHandleByInviteIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.CopyActiveSessionHandleOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-invite-id-options]EOS_Sessions_CopySessionHandleByInviteIdOptions[/url].
+	class CopySessionHandleByInviteIdOptions extends RefCounted:
 		var invite_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-ui-event-id-options]EOS_Sessions_CopySessionHandleByUiEventIdOptions[/url].
-	class CopySessionHandleByUiEventIdOptions extends BaseClass:
-		func _init():
-			super._init("CopySessionHandleByUiEventIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.CopySessionHandleByInviteIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-by-ui-event-id-options]EOS_Sessions_CopySessionHandleByUiEventIdOptions[/url].
+	class CopySessionHandleByUiEventIdOptions extends RefCounted:
 		var ui_event_id: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-for-presence-options]EOS_Sessions_CopySessionHandleForPresenceOptions[/url].
-	class CopySessionHandleForPresenceOptions extends BaseClass:
-		func _init():
-			super._init("CopySessionHandleForPresenceOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.CopySessionHandleByUiEventIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-copy-session-handle-for-presence-options]EOS_Sessions_CopySessionHandleForPresenceOptions[/url].
+	class CopySessionHandleForPresenceOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-create-session-modification-options]EOS_Sessions_CreateSessionModificationOptions[/url].
-	class CreateSessionModificationOptions extends BaseClass:
-		func _init():
-			super._init("CreateSessionModificationOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.CopySessionHandleForPresenceOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-create-session-modification-options]EOS_Sessions_CreateSessionModificationOptions[/url].
+	class CreateSessionModificationOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var session_name: String
 		var bucket_id: String
@@ -4589,319 +4588,322 @@ class Sessions:
 		## Array of int
 		var allowed_platform_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-create-session-search-options]EOS_Sessions_CreateSessionSearchOptions[/url].
-	class CreateSessionSearchOptions extends BaseClass:
-		func _init():
-			super._init("CreateSessionSearchOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.CreateSessionModificationOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-create-session-search-options]EOS_Sessions_CreateSessionSearchOptions[/url].
+	class CreateSessionSearchOptions extends RefCounted:
 		var max_search_results: int = 10
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-destroy-session-options]EOS_Sessions_DestroySessionOptions[/url].
-	class DestroySessionOptions extends BaseClass:
-		func _init():
-			super._init("DestroySessionOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.CreateSessionSearchOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-destroy-session-options]EOS_Sessions_DestroySessionOptions[/url].
+	class DestroySessionOptions extends RefCounted:
 		var session_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.DestroySessionOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-dump-session-state-options]EOS_Sessions_DumpSessionStateOptions[/url].
-	class DumpSessionStateOptions extends BaseClass:
-		func _init():
-			super._init("DumpSessionStateOptions")
-
+	class DumpSessionStateOptions extends RefCounted:
 		var session_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.DumpSessionStateOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-end-session-options]EOS_Sessions_EndSessionOptions[/url].
-	class EndSessionOptions extends BaseClass:
-		func _init():
-			super._init("EndSessionOptions")
-
+	class EndSessionOptions extends RefCounted:
 		var session_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-id-by-index-options]EOS_Sessions_GetInviteIdByIndexOptions[/url].
-	class GetAllInviteIdsOptions extends BaseClass:
-		func _init():
-			super._init("GetAllInviteIdsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.EndSessionOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-id-by-index-options]EOS_Sessions_GetInviteIdByIndexOptions[/url].
+	class GetAllInviteIdsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.GetAllInviteIdsOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-count-options]EOS_Sessions_GetInviteCountOptions[/url].
-	class GetInviteCountOptions extends BaseClass:
-		func _init():
-			super._init("GetInviteCountOptions")
-
+	class GetInviteCountOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-id-by-index-options]EOS_Sessions_GetInviteIdByIndexOptions[/url].
-	class GetInviteIdByIndexOptions extends BaseClass:
-		func _init():
-			super._init("GetInviteIdByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.GetInviteCountOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-get-invite-id-by-index-options]EOS_Sessions_GetInviteIdByIndexOptions[/url].
+	class GetInviteIdByIndexOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-is-user-in-session-options]EOS_Sessions_IsUserInSessionOptions[/url].
-	class IsUserInSessionOptions extends BaseClass:
-		func _init():
-			super._init("IsUserInSessionOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.GetInviteIdByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-is-user-in-session-options]EOS_Sessions_IsUserInSessionOptions[/url].
+	class IsUserInSessionOptions extends RefCounted:
 		var session_name: String
 		var target_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-join-session-options]EOS_Sessions_JoinSessionOptions[/url].
-	class JoinSessionOptions extends BaseClass:
-		func _init():
-			super._init("JoinSessionOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.IsUserInSessionOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-join-session-options]EOS_Sessions_JoinSessionOptions[/url].
+	class JoinSessionOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var session_name: String
 		var session_details: EOSGSessionDetails
 		var presence_enabled: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-query-invites-options]EOS_Sessions_QueryInvitesOptions[/url].
-	class QueryInvitesOptions extends BaseClass:
-		func _init():
-			super._init("QueryInvitesOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.JoinSessionOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-query-invites-options]EOS_Sessions_QueryInvitesOptions[/url].
+	class QueryInvitesOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-register-players-options]EOS_Sessions_RegisterPlayersOptions[/url].
-	class RegisterPlayersOptions extends BaseClass:
-		func _init():
-			super._init("RegisterPlayersOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.QueryInvitesOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-register-players-options]EOS_Sessions_RegisterPlayersOptions[/url].
+	class RegisterPlayersOptions extends RefCounted:
 		var session_name: String
 		## Array of String
 		var players_to_register: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-reject-invite-options]EOS_Sessions_RejectInviteOptions[/url].
-	class RejectInviteOptions extends BaseClass:
-		func _init():
-			super._init("RejectInviteOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.RegisterPlayersOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-reject-invite-options]EOS_Sessions_RejectInviteOptions[/url].
+	class RejectInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var invite_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-send-invite-options]EOS_Sessions_SendInviteOptions[/url].
-	class SendInviteOptions extends BaseClass:
-		func _init():
-			super._init("SendInviteOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.RejectInviteOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-send-invite-options]EOS_Sessions_SendInviteOptions[/url].
+	class SendInviteOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var session_name: String
 		var target_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-start-session-options]EOS_Sessions_StartSessionOptions[/url].
-	class StartSessionOptions extends BaseClass:
-		func _init():
-			super._init("StartSessionOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SendInviteOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-start-session-options]EOS_Sessions_StartSessionOptions[/url].
+	class StartSessionOptions extends RefCounted:
 		var session_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-unregister-players-options]EOS_Sessions_UnregisterPlayersOptions[/url].
-	class UnregisterPlayersOptions extends BaseClass:
-		func _init():
-			super._init("UnregisterPlayersOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.StartSessionOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-unregister-players-options]EOS_Sessions_UnregisterPlayersOptions[/url].
+	class UnregisterPlayersOptions extends RefCounted:
 		var session_name: String
 		## Array of String
 		var players_to_unregister: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-update-session-options]EOS_Sessions_UpdateSessionOptions[/url].
-	class UpdateSessionOptions extends BaseClass:
-		func _init():
-			super._init("UpdateSessionOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.UnregisterPlayersOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-update-session-options]EOS_Sessions_UpdateSessionOptions[/url].
+	class UpdateSessionOptions extends RefCounted:
 		var session_modification: EOSGSessionModification
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-update-session-modification-options]EOS_Sessions_UpdateSessionModificationOptions[/url].
-	class UpdateSessionModificationOptions extends BaseClass:
-		func _init():
-			super._init("UpdateSessionModificationOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.UpdateSessionOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-sessions-update-session-modification-options]EOS_Sessions_UpdateSessionModificationOptions[/url].
+	class UpdateSessionModificationOptions extends RefCounted:
 		var session_name: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.UpdateSessionModificationOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-copy-info-options]EOS_ActiveSession_CopyInfoOptions[/url].
-	class ActiveSessionCopyInfoOptions extends BaseClass:
-		func _init():
-			super._init("ActiveSessionCopyInfoOptions")
+	class ActiveSessionCopyInfoOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.ActiveSessionCopyInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options]EOS_ActiveSession_GetRegisteredPlayerByIndexOptions[/url].
-	class ActiveSessionGetAllRegisteredPlayersOptions extends BaseClass:
-		func _init():
-			super._init("ActiveSessionGetAllRegisteredPlayersOptions")
+	class ActiveSessionGetAllRegisteredPlayersOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.ActiveSessionGetAllRegisteredPlayersOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-by-index-options]EOS_ActiveSession_GetRegisteredPlayerByIndexOptions[/url].
-	class ActiveSessionGetRegisteredPlayerByIndexOptions extends BaseClass:
-		func _init():
-			super._init("ActiveSessionGetRegisteredPlayerByIndexOptions")
-
+	class ActiveSessionGetRegisteredPlayerByIndexOptions extends RefCounted:
 		var player_index: int
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.ActiveSessionGetRegisteredPlayerByIndexOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-active-session-get-registered-player-count-options]EOS_ActiveSession_GetRegisteredPlayerCountOptions[/url].
-	class ActiveSessionGetRegisteredPlayerCountOptions extends BaseClass:
-		func _init():
-			super._init("ActiveSessionGetRegisteredPlayerCountOptions")
+	class ActiveSessionGetRegisteredPlayerCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.ActiveSessionGetRegisteredPlayerCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options]EOS_SessionDetails_CopySessionAttributeByIndexOptions[/url].
-	class SessionDetailsCopyAllSessionAttributesOptions extends BaseClass:
-		func _init():
-			super._init("SessionDetailsCopyAllSessionAttributesOptions")
+	class SessionDetailsCopyAllSessionAttributesOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsCopyAllSessionAttributesOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-info-options]EOS_SessionDetails_CopyInfoOptions[/url].
-	class SessionDetailsCopyInfoOptions extends BaseClass:
-		func _init():
-			super._init("SessionDetailsCopyInfoOptions")
+	class SessionDetailsCopyInfoOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsCopyInfoOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-index-options]EOS_SessionDetails_CopySessionAttributeByIndexOptions[/url].
-	class SessionDetailsCopySessionAttributeByIndexOptions extends BaseClass:
-		func _init():
-			super._init("SessionDetailsCopySessionAttributeByIndexOptions")
-
+	class SessionDetailsCopySessionAttributeByIndexOptions extends RefCounted:
 		var attr_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-key-options]EOS_SessionDetails_CopySessionAttributeByKeyOptions[/url].
-	class SessionDetailsCopySessionAttributeByKeyOptions extends BaseClass:
-		func _init():
-			super._init("SessionDetailsCopySessionAttributeByKeyOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsCopySessionAttributeByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-copy-session-attribute-by-key-options]EOS_SessionDetails_CopySessionAttributeByKeyOptions[/url].
+	class SessionDetailsCopySessionAttributeByKeyOptions extends RefCounted:
 		var attr_key: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsCopySessionAttributeByKeyOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-details-get-session-attribute-count-options]EOS_SessionDetails_GetSessionAttributeCountOptions[/url].
-	class SessionDetailsGetSessionAttributeCountOptions extends BaseClass:
-		func _init():
-			super._init("SessionDetailsGetSessionAttributeCountOptions")
+	class SessionDetailsGetSessionAttributeCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionDetailsGetSessionAttributeCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-add-attribute-options]EOS_SessionModification_AddAttributeOptions[/url].
-	class SessionModificationAddAttributeOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationAddAttributeOptions")
-
+	class SessionModificationAddAttributeOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
 		var value: Variant
 		var value_type: AttributeType
 		var advertisement_type: SessionAttributeAdvertisementType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-remove-attribute-options]EOS_SessionModification_RemoveAttributeOptions[/url].
-	class SessionModificationRemoveAttributeOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationRemoveAttributeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationAddAttributeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-remove-attribute-options]EOS_SessionModification_RemoveAttributeOptions[/url].
+	class SessionModificationRemoveAttributeOptions extends RefCounted:
 		var key: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-allowed-platform-ids-options]EOS_SessionModification_SetAllowedPlatformIdsOptions[/url].
-	class SessionModificationSetAllowedPlatformIdsOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationSetAllowedPlatformIdsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationRemoveAttributeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-allowed-platform-ids-options]EOS_SessionModification_SetAllowedPlatformIdsOptions[/url].
+	class SessionModificationSetAllowedPlatformIdsOptions extends RefCounted:
 		## Array of int
 		var allowed_platform_ids: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-bucket-id-options]EOS_SessionModification_SetBucketIdOptions[/url].
-	class SessionModificationSetBucketIdOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationSetBucketIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetAllowedPlatformIdsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-bucket-id-options]EOS_SessionModification_SetBucketIdOptions[/url].
+	class SessionModificationSetBucketIdOptions extends RefCounted:
 		var bucket_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-host-address-options]EOS_SessionModification_SetHostAddressOptions[/url].
-	class SessionModificationSetHostAddressOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationSetHostAddressOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetBucketIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-host-address-options]EOS_SessionModification_SetHostAddressOptions[/url].
+	class SessionModificationSetHostAddressOptions extends RefCounted:
 		var host_address: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-invites-allowed-options]EOS_SessionModification_SetInvitesAllowedOptions[/url].
-	class SessionModificationSetInvitesAllowedOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationSetInvitesAllowedOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetHostAddressOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-invites-allowed-options]EOS_SessionModification_SetInvitesAllowedOptions[/url].
+	class SessionModificationSetInvitesAllowedOptions extends RefCounted:
 		var invites_allowed: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-join-in-progress-allowed-options]EOS_SessionModification_SetJoinInProgressAllowedOptions[/url].
-	class SessionModificationSetJoinInProgressAllowedOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationSetJoinInProgressAllowedOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetInvitesAllowedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-join-in-progress-allowed-options]EOS_SessionModification_SetJoinInProgressAllowedOptions[/url].
+	class SessionModificationSetJoinInProgressAllowedOptions extends RefCounted:
 		var allow_join_in_progress: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-max-players-options]EOS_SessionModification_SetMaxPlayersOptions[/url].
-	class SessionModificationSetMaxPlayersOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationSetMaxPlayersOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetJoinInProgressAllowedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-max-players-options]EOS_SessionModification_SetMaxPlayersOptions[/url].
+	class SessionModificationSetMaxPlayersOptions extends RefCounted:
 		var max_players: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-permission-level-options]EOS_SessionModification_SetPermissionLevelOptions[/url].
-	class SessionModificationSetPermissionLevelOptions extends BaseClass:
-		func _init():
-			super._init("SessionModificationSetPermissionLevelOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetMaxPlayersOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-modification-set-permission-level-options]EOS_SessionModification_SetPermissionLevelOptions[/url].
+	class SessionModificationSetPermissionLevelOptions extends RefCounted:
 		var permission_level: OnlineSessionPermissionLevel
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options]EOS_SessionSearch_CopySearchResultByIndexOptions[/url].
-	class SessionSearchCopyAllSearchResultsOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchCopyAllSearchResultsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionModificationSetPermissionLevelOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options]EOS_SessionSearch_CopySearchResultByIndexOptions[/url].
-	class SessionSearchCopySearchResultByIndexOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchCopySearchResultByIndexOptions")
+	class SessionSearchCopyAllSearchResultsOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchCopyAllSearchResultsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-copy-search-result-by-index-options]EOS_SessionSearch_CopySearchResultByIndexOptions[/url].
+	class SessionSearchCopySearchResultByIndexOptions extends RefCounted:
 		var session_index: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-find-options]EOS_SessionSearch_FindOptions[/url].
-	class SessionSearchFindOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchFindOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchCopySearchResultByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-find-options]EOS_SessionSearch_FindOptions[/url].
+	class SessionSearchFindOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchFindOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-get-search-result-count-options]EOS_SessionSearch_GetSearchResultCountOptions[/url].
-	class SessionSearchGetSearchResultCountOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchGetSearchResultCountOptions")
+	class SessionSearchGetSearchResultCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchGetSearchResultCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-remove-parameter-options]EOS_SessionSearch_RemoveParameterOptions[/url].
-	class SessionSearchRemoveParameterOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchRemoveParameterOptions")
-
+	class SessionSearchRemoveParameterOptions extends RefCounted:
 		var key: String
 		var comparison_op: ComparisonOp
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-max-results-options]EOS_SessionSearch_SetMaxResultsOptions[/url].
-	class SessionSearchSetMaxResultsOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchSetMaxResultsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchRemoveParameterOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-max-results-options]EOS_SessionSearch_SetMaxResultsOptions[/url].
+	class SessionSearchSetMaxResultsOptions extends RefCounted:
 		var max_search_results: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-parameter-options]EOS_SessionSearch_SetParameterOptions[/url].
-	class SessionSearchSetParameterOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchSetParameterOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchSetMaxResultsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-parameter-options]EOS_SessionSearch_SetParameterOptions[/url].
+	class SessionSearchSetParameterOptions extends RefCounted:
 		var key: String
 		## int, float, bool or String, matching value_type
 		var value: Variant
 		var value_type: AttributeType
 		var comparison_op: ComparisonOp
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-session-id-options]EOS_SessionSearch_SetSessionIdOptions[/url].
-	class SessionSearchSetSessionIdOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchSetSessionIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchSetParameterOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-session-id-options]EOS_SessionSearch_SetSessionIdOptions[/url].
+	class SessionSearchSetSessionIdOptions extends RefCounted:
 		var session_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-target-user-id-options]EOS_SessionSearch_SetTargetUserIdOptions[/url].
-	class SessionSearchSetTargetUserIdOptions extends BaseClass:
-		func _init():
-			super._init("SessionSearchSetTargetUserIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchSetSessionIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-session-search-set-target-user-id-options]EOS_SessionSearch_SetTargetUserIdOptions[/url].
+	class SessionSearchSetTargetUserIdOptions extends RefCounted:
 		var target_user_id: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.Sessions.SessionSearchSetTargetUserIdOptions")
 
 	class SessionsInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-sessions-add-notify-join-session-accepted]EOS_Sessions_AddNotifyJoinSessionAccepted[/url].
@@ -5062,51 +5064,48 @@ class RTC:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-disconnected-options]EOS_RTC_AddNotifyDisconnectedOptions[/url].
-	class AddNotifyDisconnectedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyDisconnectedOptions")
-
+	class AddNotifyDisconnectedOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.AddNotifyDisconnectedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-participant-status-changed-options]EOS_RTC_AddNotifyParticipantStatusChangedOptions[/url].
-	class AddNotifyParticipantStatusChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyParticipantStatusChangedOptions")
-
+	class AddNotifyParticipantStatusChangedOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.AddNotifyParticipantStatusChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-before-join-options]EOS_RTC_AddNotifyRoomBeforeJoinOptions[/url].
-	class AddNotifyRoomBeforeJoinOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyRoomBeforeJoinOptions")
-
+	class AddNotifyRoomBeforeJoinOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-statistics-updated-options]EOS_RTC_AddNotifyRoomStatisticsUpdatedOptions[/url].
-	class AddNotifyRoomStatisticsUpdatedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyRoomStatisticsUpdatedOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.AddNotifyRoomBeforeJoinOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-add-notify-room-statistics-updated-options]EOS_RTC_AddNotifyRoomStatisticsUpdatedOptions[/url].
+	class AddNotifyRoomStatisticsUpdatedOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-block-participant-options]EOS_RTC_BlockParticipantOptions[/url].
-	class BlockParticipantOptions extends BaseClass:
-		func _init():
-			super._init("BlockParticipantOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.AddNotifyRoomStatisticsUpdatedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-block-participant-options]EOS_RTC_BlockParticipantOptions[/url].
+	class BlockParticipantOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var participant_id: String
 		var blocked: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-join-room-options]EOS_RTC_JoinRoomOptions[/url].
-	class JoinRoomOptions extends BaseClass:
-		func _init():
-			super._init("JoinRoomOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.BlockParticipantOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-join-room-options]EOS_RTC_JoinRoomOptions[/url].
+	class JoinRoomOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var client_base_url: String
@@ -5117,31 +5116,34 @@ class RTC:
 		var manual_audio_input_enabled: bool
 		var manual_audio_output_enabled: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-leave-room-options]EOS_RTC_LeaveRoomOptions[/url].
-	class LeaveRoomOptions extends BaseClass:
-		func _init():
-			super._init("LeaveRoomOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.JoinRoomOptions", PackedStringArray(["participant_token"]))
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-leave-room-options]EOS_RTC_LeaveRoomOptions[/url].
+	class LeaveRoomOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.LeaveRoomOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-set-room-setting-options]EOS_RTC_SetRoomSettingOptions[/url].
-	class SetRoomSettingOptions extends BaseClass:
-		func _init():
-			super._init("SetRoomSettingOptions")
-
+	class SetRoomSettingOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var setting_name: String
 		var setting_value: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-set-setting-options]EOS_RTC_SetSettingOptions[/url].
-	class SetSettingOptions extends BaseClass:
-		func _init():
-			super._init("SetSettingOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.SetRoomSettingOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-set-setting-options]EOS_RTC_SetSettingOptions[/url].
+	class SetSettingOptions extends RefCounted:
 		var setting_name: String
 		var setting_value: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTC.SetSettingOptions")
 
 	class RTCInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-add-notify-disconnected]EOS_RTC_AddNotifyDisconnected[/url].
@@ -5227,181 +5229,181 @@ class RTCAudio:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-audio-buffer]EOS_RTCAudio_AudioBuffer[/url].
-	class AudioBuffer extends BaseClass:
-		func _init():
-			super._init("AudioBuffer")
-
+	class AudioBuffer extends RefCounted:
 		## Interleaved signed 16-bit samples, [member channels] values per frame
 		var frames: PackedInt32Array
 		var sample_rate: int = 48000
 		var channels: int = 1
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-render-options]EOS_RTCAudio_AddNotifyAudioBeforeRenderOptions[/url].
-	class AddNotifyAudioBeforeRenderOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyAudioBeforeRenderOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.AudioBuffer")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-render-options]EOS_RTCAudio_AddNotifyAudioBeforeRenderOptions[/url].
+	class AddNotifyAudioBeforeRenderOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var unmixed_audio: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-send-options]EOS_RTCAudio_AddNotifyAudioBeforeSendOptions[/url].
-	class AddNotifyAudioBeforeSendOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyAudioBeforeSendOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.AddNotifyAudioBeforeRenderOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-before-send-options]EOS_RTCAudio_AddNotifyAudioBeforeSendOptions[/url].
+	class AddNotifyAudioBeforeSendOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.AddNotifyAudioBeforeSendOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-devices-changed-options]EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions[/url].
-	class AddNotifyAudioDevicesChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyAudioDevicesChangedOptions")
+	class AddNotifyAudioDevicesChangedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.AddNotifyAudioDevicesChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-input-state-options]EOS_RTCAudio_AddNotifyAudioInputStateOptions[/url].
-	class AddNotifyAudioInputStateOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyAudioInputStateOptions")
-
+	class AddNotifyAudioInputStateOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.AddNotifyAudioInputStateOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-audio-output-state-options]EOS_RTCAudio_AddNotifyAudioOutputStateOptions[/url].
-	class AddNotifyAudioOutputStateOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyAudioOutputStateOptions")
-
+	class AddNotifyAudioOutputStateOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.AddNotifyAudioOutputStateOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-add-notify-participant-updated-options]EOS_RTCAudio_AddNotifyParticipantUpdatedOptions[/url].
-	class AddNotifyParticipantUpdatedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyParticipantUpdatedOptions")
-
+	class AddNotifyParticipantUpdatedOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-copy-input-device-information-by-index-options]EOS_RTCAudio_CopyInputDeviceInformationByIndexOptions[/url].
-	class CopyInputDeviceInformationByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyInputDeviceInformationByIndexOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.AddNotifyParticipantUpdatedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-copy-input-device-information-by-index-options]EOS_RTCAudio_CopyInputDeviceInformationByIndexOptions[/url].
+	class CopyInputDeviceInformationByIndexOptions extends RefCounted:
 		var device_index: int
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.CopyInputDeviceInformationByIndexOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-copy-output-device-information-by-index-options]EOS_RTCAudio_CopyOutputDeviceInformationByIndexOptions[/url].
-	class CopyOutputDeviceInformationByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyOutputDeviceInformationByIndexOptions")
-
+	class CopyOutputDeviceInformationByIndexOptions extends RefCounted:
 		var device_index: int
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.CopyOutputDeviceInformationByIndexOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-get-input-devices-count-options]EOS_RTCAudio_GetInputDevicesCountOptions[/url].
-	class GetInputDevicesCountOptions extends BaseClass:
-		func _init():
-			super._init("GetInputDevicesCountOptions")
+	class GetInputDevicesCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.GetInputDevicesCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-get-output-devices-count-options]EOS_RTCAudio_GetOutputDevicesCountOptions[/url].
-	class GetOutputDevicesCountOptions extends BaseClass:
-		func _init():
-			super._init("GetOutputDevicesCountOptions")
+	class GetOutputDevicesCountOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.GetOutputDevicesCountOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-query-input-devices-information-options]EOS_RTCAudio_QueryInputDevicesInformationOptions[/url].
-	class QueryInputDevicesInformationOptions extends BaseClass:
-		func _init():
-			super._init("QueryInputDevicesInformationOptions")
+	class QueryInputDevicesInformationOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.QueryInputDevicesInformationOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-query-output-devices-information-options]EOS_RTCAudio_QueryOutputDevicesInformationOptions[/url].
-	class QueryOutputDevicesInformationOptions extends BaseClass:
-		func _init():
-			super._init("QueryOutputDevicesInformationOptions")
+	class QueryOutputDevicesInformationOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.QueryOutputDevicesInformationOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-register-platform-user-options]EOS_RTCAudio_RegisterPlatformUserOptions[/url].
-	class RegisterPlatformUserOptions extends BaseClass:
-		func _init():
-			super._init("RegisterPlatformUserOptions")
-
+	class RegisterPlatformUserOptions extends RefCounted:
 		var platform_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-send-audio-options]EOS_RTCAudio_SendAudioOptions[/url].
-	class SendAudioOptions extends BaseClass:
-		func _init():
-			super._init("SendAudioOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.RegisterPlatformUserOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-send-audio-options]EOS_RTCAudio_SendAudioOptions[/url].
+	class SendAudioOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var buffer: AudioBuffer
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-input-device-settings-options]EOS_RTCAudio_SetInputDeviceSettingsOptions[/url].
-	class SetInputDeviceSettingsOptions extends BaseClass:
-		func _init():
-			super._init("SetInputDeviceSettingsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.SendAudioOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-input-device-settings-options]EOS_RTCAudio_SetInputDeviceSettingsOptions[/url].
+	class SetInputDeviceSettingsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var real_device_id: String
 		var platform_aec: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-output-device-settings-options]EOS_RTCAudio_SetOutputDeviceSettingsOptions[/url].
-	class SetOutputDeviceSettingsOptions extends BaseClass:
-		func _init():
-			super._init("SetOutputDeviceSettingsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.SetInputDeviceSettingsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-set-output-device-settings-options]EOS_RTCAudio_SetOutputDeviceSettingsOptions[/url].
+	class SetOutputDeviceSettingsOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var real_device_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-unregister-platform-user-options]EOS_RTCAudio_UnregisterPlatformUserOptions[/url].
-	class UnregisterPlatformUserOptions extends BaseClass:
-		func _init():
-			super._init("UnregisterPlatformUserOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.SetOutputDeviceSettingsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-unregister-platform-user-options]EOS_RTCAudio_UnregisterPlatformUserOptions[/url].
+	class UnregisterPlatformUserOptions extends RefCounted:
 		var platform_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-participant-volume-options]EOS_RTCAudio_UpdateParticipantVolumeOptions[/url].
-	class UpdateParticipantVolumeOptions extends BaseClass:
-		func _init():
-			super._init("UpdateParticipantVolumeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.UnregisterPlatformUserOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-participant-volume-options]EOS_RTCAudio_UpdateParticipantVolumeOptions[/url].
+	class UpdateParticipantVolumeOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var participant_id: String
 		var volume: float
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-receiving-options]EOS_RTCAudio_UpdateReceivingOptions[/url].
-	class UpdateReceivingOptions extends BaseClass:
-		func _init():
-			super._init("UpdateReceivingOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.UpdateParticipantVolumeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-receiving-options]EOS_RTCAudio_UpdateReceivingOptions[/url].
+	class UpdateReceivingOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var participant_id: String
 		var audio_enabled: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-receiving-volume-options]EOS_RTCAudio_UpdateReceivingVolumeOptions[/url].
-	class UpdateReceivingVolumeOptions extends BaseClass:
-		func _init():
-			super._init("UpdateReceivingVolumeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.UpdateReceivingOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-receiving-volume-options]EOS_RTCAudio_UpdateReceivingVolumeOptions[/url].
+	class UpdateReceivingVolumeOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var volume: float
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-sending-options]EOS_RTCAudio_UpdateSendingOptions[/url].
-	class UpdateSendingOptions extends BaseClass:
-		func _init():
-			super._init("UpdateSendingOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.UpdateReceivingVolumeOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-sending-options]EOS_RTCAudio_UpdateSendingOptions[/url].
+	class UpdateSendingOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var audio_status: RTCAudioStatus
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-sending-volume-options]EOS_RTCAudio_UpdateSendingVolumeOptions[/url].
-	class UpdateSendingVolumeOptions extends BaseClass:
-		func _init():
-			super._init("UpdateSendingVolumeOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.UpdateSendingOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-audio-update-sending-volume-options]EOS_RTCAudio_UpdateSendingVolumeOptions[/url].
+	class UpdateSendingVolumeOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var volume: float
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAudio.UpdateSendingVolumeOptions")
 
 	class RTCAudioInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-audio-add-notify-audio-before-render]EOS_RTCAudio_AddNotifyAudioBeforeRender[/url].
@@ -5524,34 +5526,31 @@ class RTCAudio:
 #region RTCAdmin (GENERATED by scripts/gen, DO NOT EDIT)
 class RTCAdmin:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-copy-user-token-by-index-options]EOS_RTCAdmin_CopyUserTokenByIndexOptions[/url].
-	class CopyUserTokenByIndexOptions extends BaseClass:
-		func _init():
-			super._init("CopyUserTokenByIndexOptions")
-
+	class CopyUserTokenByIndexOptions extends RefCounted:
 		var user_token_index: int
 		var query_id: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-copy-user-token-by-user-id-options]EOS_RTCAdmin_CopyUserTokenByUserIdOptions[/url].
-	class CopyUserTokenByUserIdOptions extends BaseClass:
-		func _init():
-			super._init("CopyUserTokenByUserIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAdmin.CopyUserTokenByIndexOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-copy-user-token-by-user-id-options]EOS_RTCAdmin_CopyUserTokenByUserIdOptions[/url].
+	class CopyUserTokenByUserIdOptions extends RefCounted:
 		var target_user_id: String
 		var query_id: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-kick-options]EOS_RTCAdmin_KickOptions[/url].
-	class KickOptions extends BaseClass:
-		func _init():
-			super._init("KickOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAdmin.CopyUserTokenByUserIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-kick-options]EOS_RTCAdmin_KickOptions[/url].
+	class KickOptions extends RefCounted:
 		var room_name: String
 		var target_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-query-join-room-token-options]EOS_RTCAdmin_QueryJoinRoomTokenOptions[/url].
-	class QueryJoinRoomTokenOptions extends BaseClass:
-		func _init():
-			super._init("QueryJoinRoomTokenOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAdmin.KickOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-query-join-room-token-options]EOS_RTCAdmin_QueryJoinRoomTokenOptions[/url].
+	class QueryJoinRoomTokenOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		## Array of String
@@ -5560,14 +5559,17 @@ class RTCAdmin:
 		## Array of String
 		var target_user_ip_addresses: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-set-participant-hard-mute-options]EOS_RTCAdmin_SetParticipantHardMuteOptions[/url].
-	class SetParticipantHardMuteOptions extends BaseClass:
-		func _init():
-			super._init("SetParticipantHardMuteOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAdmin.QueryJoinRoomTokenOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-admin-set-participant-hard-mute-options]EOS_RTCAdmin_SetParticipantHardMuteOptions[/url].
+	class SetParticipantHardMuteOptions extends RefCounted:
 		var room_name: String
 		var target_user_id: String
 		var mute: bool
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCAdmin.SetParticipantHardMuteOptions")
 
 	class RTCAdminInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-admin-copy-user-token-by-index]EOS_RTCAdmin_CopyUserTokenByIndex[/url].
@@ -5604,48 +5606,48 @@ class RTCData:
 	const MAX_PACKET_SIZE_BYTES: int = 1170
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-add-notify-data-received-options]EOS_RTCData_AddNotifyDataReceivedOptions[/url].
-	class AddNotifyDataReceivedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyDataReceivedOptions")
-
+	class AddNotifyDataReceivedOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCData.AddNotifyDataReceivedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-add-notify-participant-updated-options]EOS_RTCData_AddNotifyParticipantUpdatedOptions[/url].
-	class AddNotifyParticipantUpdatedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyParticipantUpdatedOptions")
-
+	class AddNotifyParticipantUpdatedOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-send-data-options]EOS_RTCData_SendDataOptions[/url].
-	class SendDataOptions extends BaseClass:
-		func _init():
-			super._init("SendDataOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCData.AddNotifyParticipantUpdatedOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-send-data-options]EOS_RTCData_SendDataOptions[/url].
+	class SendDataOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var data: PackedByteArray
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-receiving-options]EOS_RTCData_UpdateReceivingOptions[/url].
-	class UpdateReceivingOptions extends BaseClass:
-		func _init():
-			super._init("UpdateReceivingOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCData.SendDataOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-receiving-options]EOS_RTCData_UpdateReceivingOptions[/url].
+	class UpdateReceivingOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var participant_id: String
 		var data_enabled: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-sending-options]EOS_RTCData_UpdateSendingOptions[/url].
-	class UpdateSendingOptions extends BaseClass:
-		func _init():
-			super._init("UpdateSendingOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCData.UpdateReceivingOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-rtc-data-update-sending-options]EOS_RTCData_UpdateSendingOptions[/url].
+	class UpdateSendingOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var room_name: String
 		var data_enabled: bool
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.RTCData.UpdateSendingOptions")
 
 	class RTCDataInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-add-notify-data-received]EOS_RTCData_AddNotifyDataReceived[/url].
@@ -5681,99 +5683,96 @@ class RTCData:
 #region AntiCheatServer (GENERATED by scripts/gen, DO NOT EDIT)
 class AntiCheatServer:
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-client-action-required-options]EOS_AntiCheatServer_AddNotifyClientActionRequiredOptions[/url].
-	class AddNotifyClientActionRequiredOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyClientActionRequiredOptions")
+	class AddNotifyClientActionRequiredOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.AddNotifyClientActionRequiredOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-client-auth-status-changed-options]EOS_AntiCheatServer_AddNotifyClientAuthStatusChangedOptions[/url].
-	class AddNotifyClientAuthStatusChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyClientAuthStatusChangedOptions")
+	class AddNotifyClientAuthStatusChangedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.AddNotifyClientAuthStatusChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-add-notify-message-to-client-options]EOS_AntiCheatServer_AddNotifyMessageToClientOptions[/url].
-	class AddNotifyMessageToClientOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyMessageToClientOptions")
+	class AddNotifyMessageToClientOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.AddNotifyMessageToClientOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-begin-session-options]EOS_AntiCheatServer_BeginSessionOptions[/url].
-	class BeginSessionOptions extends BaseClass:
-		func _init():
-			super._init("BeginSessionOptions")
-
+	class BeginSessionOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var register_timeout_seconds: int = 60
 		var server_name: String
 		var enable_gameplay_data: bool
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.BeginSessionOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-end-session-options]EOS_AntiCheatServer_EndSessionOptions[/url].
-	class EndSessionOptions extends BaseClass:
-		func _init():
-			super._init("EndSessionOptions")
+	class EndSessionOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.EndSessionOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-get-protect-message-output-length-options]EOS_AntiCheatServer_GetProtectMessageOutputLengthOptions[/url].
-	class GetProtectMessageOutputLengthOptions extends BaseClass:
-		func _init():
-			super._init("GetProtectMessageOutputLengthOptions")
-
+	class GetProtectMessageOutputLengthOptions extends RefCounted:
 		var data_length_bytes: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-event-options]EOS_AntiCheatCommon_LogEventOptions[/url].
-	class LogEventOptions extends BaseClass:
-		func _init():
-			super._init("LogEventOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.GetProtectMessageOutputLengthOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-event-options]EOS_AntiCheatCommon_LogEventOptions[/url].
+	class LogEventOptions extends RefCounted:
 		var client_handle: String
 		var event_id: int
 		## Array of String, int, Vector3, Quaternion or float
 		var params: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-game-round-end-options]EOS_AntiCheatCommon_LogGameRoundEndOptions[/url].
-	class LogGameRoundEndOptions extends BaseClass:
-		func _init():
-			super._init("LogGameRoundEndOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogEventOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-game-round-end-options]EOS_AntiCheatCommon_LogGameRoundEndOptions[/url].
+	class LogGameRoundEndOptions extends RefCounted:
 		var winning_team_id: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-game-round-start-options]EOS_AntiCheatCommon_LogGameRoundStartOptions[/url].
-	class LogGameRoundStartOptions extends BaseClass:
-		func _init():
-			super._init("LogGameRoundStartOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogGameRoundEndOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-game-round-start-options]EOS_AntiCheatCommon_LogGameRoundStartOptions[/url].
+	class LogGameRoundStartOptions extends RefCounted:
 		var session_identifier: String
 		var level_name: String
 		var mode_name: String
 		var round_time_seconds: int
 		var competition_type: AntiCheatCommonGameRoundCompetitionType
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-despawn-options]EOS_AntiCheatCommon_LogPlayerDespawnOptions[/url].
-	class LogPlayerDespawnOptions extends BaseClass:
-		func _init():
-			super._init("LogPlayerDespawnOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogGameRoundStartOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-despawn-options]EOS_AntiCheatCommon_LogPlayerDespawnOptions[/url].
+	class LogPlayerDespawnOptions extends RefCounted:
 		var despawned_player_handle: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-revive-options]EOS_AntiCheatCommon_LogPlayerReviveOptions[/url].
-	class LogPlayerReviveOptions extends BaseClass:
-		func _init():
-			super._init("LogPlayerReviveOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogPlayerDespawnOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-revive-options]EOS_AntiCheatCommon_LogPlayerReviveOptions[/url].
+	class LogPlayerReviveOptions extends RefCounted:
 		var revived_player_handle: String
 		var reviver_player_handle: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-spawn-options]EOS_AntiCheatCommon_LogPlayerSpawnOptions[/url].
-	class LogPlayerSpawnOptions extends BaseClass:
-		func _init():
-			super._init("LogPlayerSpawnOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogPlayerReviveOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-spawn-options]EOS_AntiCheatCommon_LogPlayerSpawnOptions[/url].
+	class LogPlayerSpawnOptions extends RefCounted:
 		var spawned_player_handle: String
 		var team_id: int
 		var character_id: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-take-damage-options]EOS_AntiCheatCommon_LogPlayerTakeDamageOptions[/url].
-	class LogPlayerTakeDamageOptions extends BaseClass:
-		func _init():
-			super._init("LogPlayerTakeDamageOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogPlayerSpawnOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-take-damage-options]EOS_AntiCheatCommon_LogPlayerTakeDamageOptions[/url].
+	class LogPlayerTakeDamageOptions extends RefCounted:
 		var victim_player_handle: String
 		var victim_player_position: Vector3
 		var victim_player_view_rotation: Quaternion
@@ -5798,11 +5797,11 @@ class AntiCheatServer:
 		## Vector3, or null when not available
 		var attacker_player_view_position = null
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-tick-options]EOS_AntiCheatCommon_LogPlayerTickOptions[/url].
-	class LogPlayerTickOptions extends BaseClass:
-		func _init():
-			super._init("LogPlayerTickOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogPlayerTakeDamageOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-tick-options]EOS_AntiCheatCommon_LogPlayerTickOptions[/url].
+	class LogPlayerTickOptions extends RefCounted:
 		var player_handle: String
 		var player_position: Vector3
 		var player_view_rotation: Quaternion
@@ -5811,46 +5810,46 @@ class AntiCheatServer:
 		var player_movement_state: AntiCheatCommonPlayerMovementState
 		var player_view_position: Vector3
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-use-ability-options]EOS_AntiCheatCommon_LogPlayerUseAbilityOptions[/url].
-	class LogPlayerUseAbilityOptions extends BaseClass:
-		func _init():
-			super._init("LogPlayerUseAbilityOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogPlayerTickOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-use-ability-options]EOS_AntiCheatCommon_LogPlayerUseAbilityOptions[/url].
+	class LogPlayerUseAbilityOptions extends RefCounted:
 		var player_handle: String
 		var ability_id: int
 		var ability_duration_ms: int
 		var ability_cooldown_ms: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-use-weapon-options]EOS_AntiCheatCommon_LogPlayerUseWeaponOptions[/url].
-	class LogPlayerUseWeaponOptions extends BaseClass:
-		func _init():
-			super._init("LogPlayerUseWeaponOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogPlayerUseAbilityOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-log-player-use-weapon-options]EOS_AntiCheatCommon_LogPlayerUseWeaponOptions[/url].
+	class LogPlayerUseWeaponOptions extends RefCounted:
 		## Dictionary {player_handle: String, player_position: Vector3, player_view_rotation: Quaternion, is_player_view_zoomed: bool, is_melee_attack: bool, weapon_name: String}
 		var use_weapon_data: Dictionary
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-protect-message-options]EOS_AntiCheatServer_ProtectMessageOptions[/url].
-	class ProtectMessageOptions extends BaseClass:
-		func _init():
-			super._init("ProtectMessageOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.LogPlayerUseWeaponOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-protect-message-options]EOS_AntiCheatServer_ProtectMessageOptions[/url].
+	class ProtectMessageOptions extends RefCounted:
 		var client_handle: String
 		var data: PackedByteArray
 		var out_buffer_size_bytes: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-receive-message-from-client-options]EOS_AntiCheatServer_ReceiveMessageFromClientOptions[/url].
-	class ReceiveMessageFromClientOptions extends BaseClass:
-		func _init():
-			super._init("ReceiveMessageFromClientOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.ProtectMessageOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-receive-message-from-client-options]EOS_AntiCheatServer_ReceiveMessageFromClientOptions[/url].
+	class ReceiveMessageFromClientOptions extends RefCounted:
 		var client_handle: String
 		var data: PackedByteArray
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-register-client-options]EOS_AntiCheatServer_RegisterClientOptions[/url].
-	class RegisterClientOptions extends BaseClass:
-		func _init():
-			super._init("RegisterClientOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.ReceiveMessageFromClientOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-register-client-options]EOS_AntiCheatServer_RegisterClientOptions[/url].
+	class RegisterClientOptions extends RefCounted:
 		var client_handle: String
 		var client_type: AntiCheatCommonClientType
 		var client_platform: AntiCheatCommonClientPlatform
@@ -5858,56 +5857,59 @@ class AntiCheatServer:
 		var user_id: String
 		var required_system_config: AntiCheatCommonClientSystemConfig
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-register-event-options]EOS_AntiCheatCommon_RegisterEventOptions[/url].
-	class RegisterEventOptions extends BaseClass:
-		func _init():
-			super._init("RegisterEventOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.RegisterClientOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-register-event-options]EOS_AntiCheatCommon_RegisterEventOptions[/url].
+	class RegisterEventOptions extends RefCounted:
 		var event_id: int
 		var event_name: String
 		var event_type: AntiCheatCommonEventType
 		## Array[Dictionary] {param_name: String, param_type: AntiCheatCommonEventParamType}
 		var param_defs: Array
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-set-client-details-options]EOS_AntiCheatCommon_SetClientDetailsOptions[/url].
-	class SetClientDetailsOptions extends BaseClass:
-		func _init():
-			super._init("SetClientDetailsOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.RegisterEventOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-set-client-details-options]EOS_AntiCheatCommon_SetClientDetailsOptions[/url].
+	class SetClientDetailsOptions extends RefCounted:
 		var client_handle: String
 		var client_flags: AntiCheatCommonClientFlags
 		var client_input_method: AntiCheatCommonClientInput
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-set-client-network-state-options]EOS_AntiCheatServer_SetClientNetworkStateOptions[/url].
-	class SetClientNetworkStateOptions extends BaseClass:
-		func _init():
-			super._init("SetClientNetworkStateOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.SetClientDetailsOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-set-client-network-state-options]EOS_AntiCheatServer_SetClientNetworkStateOptions[/url].
+	class SetClientNetworkStateOptions extends RefCounted:
 		var client_handle: String
 		var is_network_active: bool
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-set-game-session-id-options]EOS_AntiCheatCommon_SetGameSessionIdOptions[/url].
-	class SetGameSessionIdOptions extends BaseClass:
-		func _init():
-			super._init("SetGameSessionIdOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.SetClientNetworkStateOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-common-set-game-session-id-options]EOS_AntiCheatCommon_SetGameSessionIdOptions[/url].
+	class SetGameSessionIdOptions extends RefCounted:
 		var game_session_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-unprotect-message-options]EOS_AntiCheatServer_UnprotectMessageOptions[/url].
-	class UnprotectMessageOptions extends BaseClass:
-		func _init():
-			super._init("UnprotectMessageOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.SetGameSessionIdOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-unprotect-message-options]EOS_AntiCheatServer_UnprotectMessageOptions[/url].
+	class UnprotectMessageOptions extends RefCounted:
 		var client_handle: String
 		var data: PackedByteArray
 		var out_buffer_size_bytes: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-unregister-client-options]EOS_AntiCheatServer_UnregisterClientOptions[/url].
-	class UnregisterClientOptions extends BaseClass:
-		func _init():
-			super._init("UnregisterClientOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.UnprotectMessageOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-server-unregister-client-options]EOS_AntiCheatServer_UnregisterClientOptions[/url].
+	class UnregisterClientOptions extends RefCounted:
 		var client_handle: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatServer.UnregisterClientOptions")
 
 	class AntiCheatServerInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-server-add-notify-client-action-required]EOS_AntiCheatServer_AddNotifyClientActionRequired[/url].
@@ -6061,109 +6063,106 @@ class AntiCheatClient:
 	}
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-external-integrity-catalog-options]EOS_AntiCheatClient_AddExternalIntegrityCatalogOptions[/url].
-	class AddExternalIntegrityCatalogOptions extends BaseClass:
-		func _init():
-			super._init("AddExternalIntegrityCatalogOptions")
-
+	class AddExternalIntegrityCatalogOptions extends RefCounted:
 		var path_to_bin_file: String
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.AddExternalIntegrityCatalogOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-client-integrity-violated-options]EOS_AntiCheatClient_AddNotifyClientIntegrityViolatedOptions[/url].
-	class AddNotifyClientIntegrityViolatedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyClientIntegrityViolatedOptions")
+	class AddNotifyClientIntegrityViolatedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.AddNotifyClientIntegrityViolatedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-message-to-peer-options]EOS_AntiCheatClient_AddNotifyMessageToPeerOptions[/url].
-	class AddNotifyMessageToPeerOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyMessageToPeerOptions")
+	class AddNotifyMessageToPeerOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.AddNotifyMessageToPeerOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-message-to-server-options]EOS_AntiCheatClient_AddNotifyMessageToServerOptions[/url].
-	class AddNotifyMessageToServerOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyMessageToServerOptions")
+	class AddNotifyMessageToServerOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.AddNotifyMessageToServerOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-peer-action-required-options]EOS_AntiCheatClient_AddNotifyPeerActionRequiredOptions[/url].
-	class AddNotifyPeerActionRequiredOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyPeerActionRequiredOptions")
+	class AddNotifyPeerActionRequiredOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.AddNotifyPeerActionRequiredOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-add-notify-peer-auth-status-changed-options]EOS_AntiCheatClient_AddNotifyPeerAuthStatusChangedOptions[/url].
-	class AddNotifyPeerAuthStatusChangedOptions extends BaseClass:
-		func _init():
-			super._init("AddNotifyPeerAuthStatusChangedOptions")
+	class AddNotifyPeerAuthStatusChangedOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.AddNotifyPeerAuthStatusChangedOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-begin-session-options]EOS_AntiCheatClient_BeginSessionOptions[/url].
-	class BeginSessionOptions extends BaseClass:
-		func _init():
-			super._init("BeginSessionOptions")
-
+	class BeginSessionOptions extends RefCounted:
 		var local_user_id = EOSGRuntime.local_product_user_id
 		var mode: AntiCheatClientMode
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.BeginSessionOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-end-session-options]EOS_AntiCheatClient_EndSessionOptions[/url].
-	class EndSessionOptions extends BaseClass:
-		func _init():
-			super._init("EndSessionOptions")
+	class EndSessionOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.EndSessionOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-module-build-id-options]EOS_AntiCheatClient_GetModuleBuildIdOptions[/url].
-	class GetModuleBuildIdOptions extends BaseClass:
-		func _init():
-			super._init("GetModuleBuildIdOptions")
+	class GetModuleBuildIdOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.GetModuleBuildIdOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-persistent-setting-options]EOS_AntiCheatClient_GetPersistentSettingOptions[/url].
-	class GetPersistentSettingOptions extends BaseClass:
-		func _init():
-			super._init("GetPersistentSettingOptions")
-
+	class GetPersistentSettingOptions extends RefCounted:
 		var setting: AntiCheatClientPersistentSetting
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-protect-message-output-length-options]EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions[/url].
-	class GetProtectMessageOutputLengthOptions extends BaseClass:
-		func _init():
-			super._init("GetProtectMessageOutputLengthOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.GetPersistentSettingOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-protect-message-output-length-options]EOS_AntiCheatClient_GetProtectMessageOutputLengthOptions[/url].
+	class GetProtectMessageOutputLengthOptions extends RefCounted:
 		var data_length_bytes: int
 
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.GetProtectMessageOutputLengthOptions")
+
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-system-config-options]EOS_AntiCheatClient_GetSystemConfigOptions[/url].
-	class GetSystemConfigOptions extends BaseClass:
-		func _init():
-			super._init("GetSystemConfigOptions")
+	class GetSystemConfigOptions extends RefCounted:
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.GetSystemConfigOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-get-system-requirement-status-options]EOS_AntiCheatClient_GetSystemRequirementStatusOptions[/url].
-	class GetSystemRequirementStatusOptions extends BaseClass:
-		func _init():
-			super._init("GetSystemRequirementStatusOptions")
-
+	class GetSystemRequirementStatusOptions extends RefCounted:
 		var client_system_config: AntiCheatCommonClientSystemConfig
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-protect-message-options]EOS_AntiCheatClient_ProtectMessageOptions[/url].
-	class ProtectMessageOptions extends BaseClass:
-		func _init():
-			super._init("ProtectMessageOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.GetSystemRequirementStatusOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-protect-message-options]EOS_AntiCheatClient_ProtectMessageOptions[/url].
+	class ProtectMessageOptions extends RefCounted:
 		var data: PackedByteArray
 		var out_buffer_size_bytes: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-receive-message-from-peer-options]EOS_AntiCheatClient_ReceiveMessageFromPeerOptions[/url].
-	class ReceiveMessageFromPeerOptions extends BaseClass:
-		func _init():
-			super._init("ReceiveMessageFromPeerOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.ProtectMessageOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-receive-message-from-peer-options]EOS_AntiCheatClient_ReceiveMessageFromPeerOptions[/url].
+	class ReceiveMessageFromPeerOptions extends RefCounted:
 		var peer_handle: String
 		var data: PackedByteArray
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-receive-message-from-server-options]EOS_AntiCheatClient_ReceiveMessageFromServerOptions[/url].
-	class ReceiveMessageFromServerOptions extends BaseClass:
-		func _init():
-			super._init("ReceiveMessageFromServerOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.ReceiveMessageFromPeerOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-receive-message-from-server-options]EOS_AntiCheatClient_ReceiveMessageFromServerOptions[/url].
+	class ReceiveMessageFromServerOptions extends RefCounted:
 		var data: PackedByteArray
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-register-peer-options]EOS_AntiCheatClient_RegisterPeerOptions[/url].
-	class RegisterPeerOptions extends BaseClass:
-		func _init():
-			super._init("RegisterPeerOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.ReceiveMessageFromServerOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-register-peer-options]EOS_AntiCheatClient_RegisterPeerOptions[/url].
+	class RegisterPeerOptions extends RefCounted:
 		var peer_handle: String
 		var client_type: AntiCheatCommonClientType
 		var client_platform: AntiCheatCommonClientPlatform
@@ -6171,37 +6170,40 @@ class AntiCheatClient:
 		var ip_address: String
 		var peer_product_user_id: String
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-reserved-02-options]EOS_AntiCheatClient_Reserved02Options[/url].
-	class Reserved02Options extends BaseClass:
-		func _init():
-			super._init("Reserved02Options")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.RegisterPeerOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-reserved-02-options]EOS_AntiCheatClient_Reserved02Options[/url].
+	class Reserved02Options extends RefCounted:
 		var reserved1: int
 		var reserved2: int
 		var reserved3: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-set-persistent-setting-options]EOS_AntiCheatClient_SetPersistentSettingOptions[/url].
-	class SetPersistentSettingOptions extends BaseClass:
-		func _init():
-			super._init("SetPersistentSettingOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.Reserved02Options")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-set-persistent-setting-options]EOS_AntiCheatClient_SetPersistentSettingOptions[/url].
+	class SetPersistentSettingOptions extends RefCounted:
 		var setting: AntiCheatClientPersistentSetting
 		var value: Variant
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unprotect-message-options]EOS_AntiCheatClient_UnprotectMessageOptions[/url].
-	class UnprotectMessageOptions extends BaseClass:
-		func _init():
-			super._init("UnprotectMessageOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.SetPersistentSettingOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unprotect-message-options]EOS_AntiCheatClient_UnprotectMessageOptions[/url].
+	class UnprotectMessageOptions extends RefCounted:
 		var data: PackedByteArray
 		var out_buffer_size_bytes: int
 
-	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unregister-peer-options]EOS_AntiCheatClient_UnregisterPeerOptions[/url].
-	class UnregisterPeerOptions extends BaseClass:
-		func _init():
-			super._init("UnregisterPeerOptions")
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.UnprotectMessageOptions")
 
+	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-anti-cheat-client-unregister-peer-options]EOS_AntiCheatClient_UnregisterPeerOptions[/url].
+	class UnregisterPeerOptions extends RefCounted:
 		var peer_handle: String
+
+		func _to_string() -> String:
+			return _ObjectString.describe(self, "EOS.AntiCheatClient.UnregisterPeerOptions")
 
 	class AntiCheatClientInterface:
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-anti-cheat-client-add-external-integrity-catalog]EOS_AntiCheatClient_AddExternalIntegrityCatalog[/url].

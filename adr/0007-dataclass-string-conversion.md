@@ -1,6 +1,6 @@
 # 7. Dataclass string conversion
 
-Status: Accepted
+Status: Superseded. `Dataclass` was removed, and the `EOS.*` Options classes and heos objects print through `object_string.gd`, which leaves nested objects to their own `_to_string()`.
 
 ## Context
 

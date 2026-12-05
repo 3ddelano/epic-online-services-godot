@@ -13,6 +13,7 @@ ARRAY_ELEMENTS = {"string_array": "String", "product_user_id_array": "String", "
 RETURN_TYPES = {"copy": "Dictionary", "fill": "Dictionary", "get": "Dictionary", "count": "int", "result": "Result", "id": "String", "async": "EOSGRequest",
                 "notify": "int", "remove_notify": "void", "bool": "bool", "buffer": "Dictionary", "handle": "Dictionary", "id_result": "Dictionary",
                 "bytes_out": "Dictionary", "string": "String"}
+HIDDEN_FIELDS = ("access_token", "client_secret", "encryption_key", "json_web_token", "nsa_id_token", "participant_token", "refresh_token", "token")
 
 
 def return_type(function):
@@ -86,12 +87,17 @@ def _value_types(field):
     return " or ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
 
 
-def _options_class(function, flat=False):
+def _to_string(iface_name, class_name, names):
+    hidden = ", ".join(f'"{name}"' for name in names if name in HIDDEN_FIELDS)
+    hidden_arg = f", PackedStringArray([{hidden}])" if hidden else ""
+    return ["\t\tfunc _to_string() -> String:", f'\t\t\treturn _ObjectString.describe(self, "EOS.{iface_name}.{class_name}"{hidden_arg})']
+
+
+def _options_class(iface_name, function, flat=False):
     class_name = function.options_class
-    lines = [_reference(function.options_struct, "structs", "\t"), f"\tclass {class_name} extends BaseClass:", "\t\tfunc _init():", f'\t\t\tsuper._init("{class_name}")']
+    lines = [_reference(function.options_struct, "structs", "\t"), f"\tclass {class_name} extends RefCounted:"]
     fields = function.params if flat else function.options
     if fields:
-        lines.append("")
         for option in fields:
             if isinstance(option, ElementField):
                 if option.type == "variant" and option.variant.explicit:
@@ -115,7 +121,8 @@ def _options_class(function, flat=False):
             if option.optional and option.type in NULLABLE_TYPES:
                 lines.append(f"\t\t## {GD_TYPES[option.type]}, or null when not available")
             lines.append(f"\t\t{_var(option)}")
-    return lines
+        lines.append("")
+    return lines + _to_string(iface_name, class_name, [option.name for option in fields or ()])
 
 
 def _element_var(field):
@@ -129,15 +136,15 @@ def _element_var(field):
     return f"var {field.name}: {gd_type}"
 
 
-def _struct_class(name, element):
-    lines = [_reference(element.c_type, "structs", "\t"), f"\tclass {name} extends BaseClass:", "\t\tfunc _init():", f'\t\t\tsuper._init("{name}")']
-    if element.fields:
-        lines.append("")
+def _struct_class(iface_name, name, element):
+    lines = [_reference(element.c_type, "structs", "\t"), f"\tclass {name} extends RefCounted:"]
     for field in element.fields:
         if field.type == "samples":
             lines.append(f"\t\t## Interleaved signed 16-bit samples, [member {snake(field.channels)}] values per frame")
         lines.append(f"\t\t{_element_var(field)}")
-    return lines
+    if element.fields:
+        lines.append("")
+    return lines + _to_string(iface_name, name, [field.name for field in element.fields])
 
 
 def _doc_lines(lines, indent):
@@ -220,12 +227,12 @@ def render(iface):
     if iface.manual_members:
         lines += [*_indent(iface.manual_members), ""]
     for name, element in iface.struct_classes:
-        lines += [*_struct_class(name, element), ""]
+        lines += [*_struct_class(iface.name, name, element), ""]
     for function in sorted(iface.functions, key=lambda f: f.name):
         if function.kind != "remove_notify" and function.args is None:
-            lines += [*_options_class(function), ""]
+            lines += [*_options_class(iface.name, function), ""]
     for function in sorted((f for h in iface.handles for f in h.functions if f.args is None), key=lambda f: f.options_class):
-        lines += [*_options_class(function, flat=True), ""]
+        lines += [*_options_class(iface.name, function, flat=True), ""]
     lines.append(f"\tclass {iface.gd_interface_class}:")
     bodies = [(f.short_name, _interface_function(f)) for f in iface.functions]
     bodies += [(name, _indent(body)) for name, body in iface.manual_functions]

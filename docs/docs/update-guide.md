@@ -35,28 +35,32 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
-### heos objects no longer extend `BaseClass`
+### `Dataclass` and `BaseClass` are removed
 
-`HLobby`, `HLobbyMember`, `HSession`, `HCredentials`, `HLogMessage` and the result classes (`HStat`, `HAchievementData`, `HLeaderboard`, `HLeaderboardRecord`, `HLeaderboardUserScore`, `HUserInfo`, `HExternalAccount`, `HPresenceInfo`, `HStorageFile`, `HOffer`, `HEntitlement`, `HP2PPortRange`, `HP2PPacketQueueInfo`) extend `RefCounted` instead of `BaseClass`, so they no longer have the dataclass helpers. Their fields and methods are unchanged. The `EOS.*` Options classes still extend `BaseClass`.
+`dataclass.gd` and `base_class.gd` are gone. The `EOS.*` Options classes and the heos objects (`HLobby`, `HLobbyMember`, `HSession`, `HCredentials`, `HLogMessage` and the result classes `HStat`, `HAchievementData`, `HLeaderboard`, `HLeaderboardRecord`, `HLeaderboardUserScore`, `HUserInfo`, `HExternalAccount`, `HPresenceInfo`, `HStorageFile`, `HOffer`, `HEntitlement`, `HP2PPortRange`, `HP2PPacketQueueInfo`) extend `RefCounted`, so they no longer have the dataclass helpers. Their fields and methods are unchanged.
 
 ```gdscript
 # Before
 var credentials := HCredentials.new().from_dict({product_id = "...", sandbox_id = "..."})
 print(credentials.to_dict())
+var options := EOS.Achievements.QueryDefinitionsOptions.new().from_dict({local_user_id = "..."})
 
 # After
 var credentials := HCredentials.new()
 credentials.product_id = "..."
 credentials.sandbox_id = "..."
-print(inst_to_dict(credentials))
+print(credentials)
+var options := EOS.Achievements.QueryDefinitionsOptions.new()
+options.local_user_id = "..."
 ```
 
 | Before | After |
 | --- | --- |
-| `from_dict(dict)` on a heos object | Removed. Set the fields, or use the `from_*` constructors such as `HStat.from_stat()` |
-| `to_dict()` on a heos object | Removed. Read the fields, or use `inst_to_dict(object)` |
+| `from_dict(dict)` | Removed. Set the fields, or use the heos `from_*` constructors such as `HStat.from_stat()` |
+| `to_dict()` | Removed. Read the fields |
 | `__name__`, `__options__` | Removed |
-| `print(object)` printed every field | Prints the class and its public fields on one line, like `HStat(name="KILLS", value=3, ...)`. `HCredentials` hides `client_secret` and `encryption_key`, and `HLogMessage` keeps its `category \| level \| message` text |
+| `get_class()` returned the class name, such as `"LoginOptions"` | Returns `"RefCounted"`. `print(object)` shows the class name |
+| `print(object)` printed every field, secrets included | Prints the class and its public fields on one line, like `HStat(name="KILLS", value=3, ...)` or `EOS.Connect.LoginOptions(credentials=EOS.Connect.Credentials(token=<hidden>, ...), ...)`. Tokens, `client_secret` and `encryption_key` show `<hidden>`, and `HLogMessage` keeps its `category \| level \| message` text |
 
 ### HSessions returns `HSession` objects
 
@@ -568,7 +572,7 @@ The low-level API now only has EOS SDK calls and shapes:
 | `EOS.is_success(value)` accepted a `bool` and returned it | Takes only an `EOS.Result` or a result Dictionary with `result_code`. Any other value logs an error and returns `false`. `EOS.Platform.PlatformInterface.create()` and `HPlatform.create_platform_async()` return a `bool`: test it directly |
 | `EOS.Logging.LogMessage` | `HLogMessage`, emitted by `HPlatform.log_msg` with the same `category`, `level` and `message`. `IEOS.logging_interface_log_message` still sends the SDK's Dictionary |
 | `EOS.Logging.LogMessage.from(dict)` | `HLogMessage.new()` with its `category`, `level` and `message` set from the Dictionary |
-| `EOS.Auth.AuthInterface.copy_user_auth_token()` returned `token` as an `EOS.Auth.Token` | `user_auth_token` is a Dictionary with the same keys, like other copy results, and `null` when the SDK returns no token. To pass it to `verify_user_auth`, use `EOS.Auth.Token.new().from_dict(ret.user_auth_token)` |
+| `EOS.Auth.AuthInterface.copy_user_auth_token()` returned `token` as an `EOS.Auth.Token` | `user_auth_token` is a Dictionary with the same keys, like other copy results, and `null` when the SDK returns no token. To pass it to `verify_user_auth`, create an `EOS.Auth.Token` and set its fields from the Dictionary, such as `token.set(key, ret.user_auth_token[key])` for each key |
 | `EOS.AntiCheatClient.AntiCheatClientInterface.is_available()` and `IEOS.anticheat_client_interface_is_available()` | Removed. `HPlatform.is_anticheat_client_available()` returns whether the game was started through the anti-cheat bootstrapper, without logging an error |
 | C#: `EOSG.Auth.CopyUserAuthTokenResult.Token` was an `Options` | `TokenData` |
 

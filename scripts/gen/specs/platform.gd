@@ -1,7 +1,4 @@
-class InitializeOptions extends BaseClass:
-	func _init():
-		super._init("InitializeOptions")
-
+class InitializeOptions extends RefCounted:
 	var product_name: String
 	var product_version: String
 
@@ -10,16 +7,16 @@ class InitializeOptions extends BaseClass:
 	## Android only. Full path of the external directory the SDK uses. Leave empty to let the SDK choose.
 	var android_external_directory: String
 
-class RTCOptions extends BaseClass:
-	func _init():
-		super._init("RTCOptions")
+	func _to_string() -> String:
+		return _ObjectString.describe(self, "EOS.Platform.InitializeOptions")
 
+class RTCOptions extends RefCounted:
 	var background_mode = null ## See [enum EOS.Platform.RTCBackgroundMode]
 
-class CreateOptions extends BaseClass:
-	func _init():
-		super._init("CreateOptions")
+	func _to_string() -> String:
+		return _ObjectString.describe(self, "EOS.Platform.RTCOptions")
 
+class CreateOptions extends RefCounted:
 	var client_id: String
 	var client_secret: String
 	var deployment_id: String
@@ -36,6 +33,9 @@ class CreateOptions extends BaseClass:
 	var task_network_timeout_seconds = null ## float
 
 	var rtc_options: RTCOptions = RTCOptions.new()
+
+	func _to_string() -> String:
+		return _ObjectString.describe(self, "EOS.Platform.CreateOptions", PackedStringArray(["client_secret", "encryption_key"]))
 
 class PlatformInterface:
 	static func create(options: CreateOptions) -> bool:
