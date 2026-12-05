@@ -36,6 +36,7 @@ godotcpp_bin_dir=./godot-cpp/bin
 
 echo "\nDeleting existing libgodot-cpp xcframework(s) if any"
 rm -rf ${eosg_ios_bin_dir}/libgodot-cpp.ios.template*
+rm -rf ${eosg_ios_bin_dir}/libeosg.ios.template*.xcframework
 
 echo "\nCreating libgodot-cpp xcframework for template_debug"
 xcodebuild -create-xcframework \
