@@ -126,6 +126,8 @@ func _find() -> void:
 func _join(found: HLobby) -> void:
 	if HMultiplayer.is_active():
 		return
+	step("wait").set_state(StepRow.State.TODO)
+	step("back").set_state(StepRow.State.TODO)
 	waiting("find", "Joining and connecting over P2P")
 	#region find
 	HMultiplayer.display_name = PlayerLink.display_name()
@@ -151,8 +153,15 @@ func _on_game_shown() -> void:
 func _on_ended(reason: HMultiplayer.EndReason) -> void:
 	if reason == HMultiplayer.EndReason.LEFT:
 		return
-	toast("Player 1 ended the match." if reason == HMultiplayer.EndReason.HOST_LEFT else "The match ended: %s." % HMultiplayer.EndReason.find_key(reason))
+	var text := "Player 1 ended the match." if reason == HMultiplayer.EndReason.HOST_LEFT else "The match ended: %s." % HMultiplayer.EndReason.find_key(reason)
+	toast(text)
 	_leave_match()
+	if not guest:
+		return
+	_results.clear()
+	if not is_step_done("wait"):
+		skip("wait", "The match ended before it started.")
+	done("back", "%s Search again to join Player 1's next match." % text)
 
 
 func _end() -> void:
