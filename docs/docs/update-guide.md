@@ -905,6 +905,10 @@ In C#, `EOSG.UI.KeyCombination` had the wrong modifier values (`Shift` was `1` i
 
 The plugin now sets up Android exports itself (see [Initialization on Android](/docs/topics/initialization#initialization-on-android)). If you added the EOS SDK to `res://android/build` by hand for an older version, delete the `res://android` folder, install the Android build template again, and set **Client ID** under **Epic Online Services** in your Android export preset.
 
+#### macOS builds load on older macOS
+
+The 3.0.0 macOS library required macOS 26. It is now built for macOS 10.13 and newer on Intel Macs and macOS 11 and newer on Apple silicon, like Godot. Nothing to change in your project.
+
 #### New autoloads are registered for you
 
 3.1.0 adds the `HPresence`, `HStorage`, `HMultiplayer`, `HEcom` and `HUI` autoloads. If you replace the addon files without disabling the plugin, the editor registers them the next time it loads the plugin, as the top of this page explains.
