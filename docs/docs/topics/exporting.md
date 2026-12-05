@@ -26,7 +26,7 @@ The export puts `libeosg.linux.<target>.x86_64.so` and `libEOSSDK-Linux-Shipping
 
 ## macOS
 
-The plugin's macOS library is a framework, `bin/macos/libeosg.macos.<target>.framework`, with the EOS SDK's `libEOSSDK-Mac-Shipping.dylib` inside it. The export puts the framework and a copy of the dylib in the app's `Contents/Frameworks`. We haven't signed, notarized or run an exported game with the plugin on a Mac ourselves, so treat this as a list of things to check:
+The plugin's macOS library is a framework, `bin/macos/libeosg.macos.<target>.framework`, with the EOS SDK's `libEOSSDK-Mac-Shipping.dylib` inside it. The export puts the framework and a copy of the dylib in the app's `Contents/Frameworks`. The plugin's library is built for macOS 10.13 and newer on Intel Macs, and macOS 11 and newer on Apple silicon, like Godot itself. We haven't signed, notarized or run an exported game with the plugin on a Mac ourselves, so treat this as a list of things to check:
 
 - Open the exported `.app` (**Show Package Contents**) and check that the framework and `libEOSSDK-Mac-Shipping.dylib` inside it are there, then start the app from a Mac other than the one you built on.
 - A game you distribute outside the Mac App Store has to be signed with a Developer ID and notarized, or macOS blocks it. Godot's [Exporting for macOS](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html) page covers signing and notarizing from the export dialog, and recommends the **Disable Library Validation** entitlement for games that use GDExtension add-ons like this one.
