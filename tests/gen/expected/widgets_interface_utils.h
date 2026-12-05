@@ -4,7 +4,7 @@ static Variant eosg_widgets_port_to_dict_and_release(EOS_Widgets_Port *port) {
         return Variant();
     }
     Dictionary ret;
-    ret["port_name"] = EOSG_GET_STRING(port->PortName);
+    ret["port_name"] = eosg_get_string(port->PortName);
     EOS_Widgets_Port_Release(port);
     return ret;
 }
@@ -24,7 +24,7 @@ static Variant eosg_widgets_setting_to_dict(const EOS_Widgets_Setting *setting) 
             ret["value"] = setting->Value.AsInt64;
             break;
         case EOS_EAttributeType::EOS_AT_STRING:
-            ret["value"] = EOSG_GET_STRING(setting->Value.AsUtf8);
+            ret["value"] = eosg_get_string(setting->Value.AsUtf8);
             break;
         default:
             ret["value"] = Variant();
@@ -54,7 +54,7 @@ static Variant eosg_widgets_widget_to_dict_and_release(EOS_Widgets_Widget *widge
         return Variant();
     }
     Dictionary ret;
-    ret["widget_id"] = EOSG_GET_STRING(widget->WidgetId);
+    ret["widget_id"] = eosg_get_string(widget->WidgetId);
     ret["owner_id"] = eosg_product_user_id_to_string(widget->OwnerId);
     ret["size"] = widget->Size;
     ret["settings"] = eosg_widgets_settings_to_dict(widget->Settings);
@@ -70,7 +70,7 @@ static Variant eosg_widgets_widget_to_dict_and_release(EOS_Widgets_Widget *widge
             ret["value"] = EOSG_GET_BOOL(widget->Value.AsBool);
             break;
         case EOS_EWidgetAttributeType::EOS_AT_STRING:
-            ret["value"] = EOSG_GET_STRING(widget->Value.AsUtf8);
+            ret["value"] = eosg_get_string(widget->Value.AsUtf8);
             break;
         default:
             ret["value"] = Variant();
@@ -79,7 +79,7 @@ static Variant eosg_widgets_widget_to_dict_and_release(EOS_Widgets_Widget *widge
 
     Array tags = Array();
     for (int i = 0; i < widget->TagsCount; i++) {
-        tags.append(EOSG_GET_STRING(widget->Tags[i]));
+        tags.append(eosg_get_string(widget->Tags[i]));
     }
     ret["tags"] = tags;
     EOS_Widgets_Widget_Release(widget);

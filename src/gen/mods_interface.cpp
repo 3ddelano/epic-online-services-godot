@@ -5,7 +5,7 @@ using namespace godot;
 
 Dictionary IEOS::mods_interface_copy_mod_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_modsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_modsInterface, eosg_invalid_state_result(), "The Mods interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Mods\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Mods_CopyModInfoOptions options;
@@ -25,7 +25,7 @@ Dictionary IEOS::mods_interface_copy_mod_info(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::mods_interface_enumerate_mods(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_modsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_modsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Mods interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Mods\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Mods_EnumerateModsOptions options;
@@ -51,7 +51,7 @@ Ref<EOSGRequest> IEOS::mods_interface_enumerate_mods(Ref<RefCounted> p_options) 
 
 Ref<EOSGRequest> IEOS::mods_interface_install_mod(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_modsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_modsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Mods interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Mods\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Dictionary p_mod = p_options->get("mod");
     CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod.get("namespace_id", Variant()));
@@ -93,7 +93,7 @@ Ref<EOSGRequest> IEOS::mods_interface_install_mod(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::mods_interface_uninstall_mod(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_modsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_modsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Mods interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Mods\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Dictionary p_mod = p_options->get("mod");
     CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod.get("namespace_id", Variant()));
@@ -134,7 +134,7 @@ Ref<EOSGRequest> IEOS::mods_interface_uninstall_mod(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::mods_interface_update_mod(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_modsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_modsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Mods interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Mods\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Dictionary p_mod = p_options->get("mod");
     CharString mod_namespace_id = VARIANT_TO_CHARSTRING(p_mod.get("namespace_id", Variant()));

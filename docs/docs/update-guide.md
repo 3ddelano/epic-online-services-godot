@@ -35,6 +35,18 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### Low-level calls check integer ranges and anti-cheat ids
+
+Options fields that the SDK stores in fewer than 64 bits, and anti-cheat client and peer ids, are now checked before the SDK is called. A failed check logs which field is wrong and returns the call's `InvalidParameters` value.
+
+| Before | After |
+| --- | --- |
+| A value outside the field's C type was cut to fit: `EOS.P2P.SetPortRangeOptions.port = 70000` set port 4464, and `max_results = -1` became 4294967295 | Fails with `InvalidParameters`, for example `SetPortRangeOptions.port must be between 0 and 65535.` |
+| RTC audio samples outside the 16-bit range wrapped, so 40000 became a negative sample | Clamped to -32768..32767 |
+| An anti-cheat call with an id that was never registered (`log_player_spawn`, `receive_message_from_client`, `unregister_client`, ...) made up a new handle and usually returned `Success` | Fails with `InvalidParameters`: register it with `register_client` (server) or `register_peer` (client) first. An empty id is still passed on as no player, for optional fields such as `LogEventOptions.client_handle` |
+| Registered anti-cheat ids lived on after `IEOS.platform_interface_release()` | Forgotten on release; register them again on the new platform |
+| A call before the platform exists logged `Parameter "s_lobbyInterface" is null.` | Logs `The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available("Lobby").` |
+
 ### `EOS.result_str()`, `is_operation_complete()` and `is_success()` check their argument
 
 They take a `Result` or a Dictionary with an int `result_code`. Anything else now logs an error naming the call and returns a failure value instead of stopping the script.

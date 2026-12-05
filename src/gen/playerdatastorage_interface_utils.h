@@ -5,8 +5,8 @@ static Variant eosg_playerdatastorage_file_metadata_to_dict_and_release(EOS_Play
     }
     Dictionary ret;
     ret["file_size_bytes"] = file_metadata->FileSizeBytes;
-    ret["md5_hash"] = EOSG_GET_STRING(file_metadata->MD5Hash);
-    ret["filename"] = EOSG_GET_STRING(file_metadata->Filename);
+    ret["md5_hash"] = eosg_get_string(file_metadata->MD5Hash);
+    ret["filename"] = eosg_get_string(file_metadata->Filename);
     ret["last_modified_time"] = file_metadata->LastModifiedTime;
     ret["unencrypted_data_size_bytes"] = file_metadata->UnencryptedDataSizeBytes;
     EOS_PlayerDataStorage_FileMetadata_Release(file_metadata);

@@ -2,6 +2,7 @@ import os
 import pathlib
 import sys
 import tempfile
+import types
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -10,6 +11,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "gen"))
 
 import cs_doc
 import gdscript
+import kinds
 import model
 import naming
 import render_cpp
@@ -92,6 +94,56 @@ class NativeCodeTest(unittest.TestCase):
         self.assertIn("return eosg_is_current_platform(m_platform_generation) ? m_internal : nullptr;", header)
         self.assertNotIn("ERR_FAIL_NULL_V(m_internal", source)
         self.assertIn('ERR_FAIL_NULL_V_MSG(get_internal(), 0, "EOSGWidgetDetails has no EOS handle, or the platform it came from was released.");', source)
+
+    def test_narrow_ints_are_range_checked(self):
+        source = self.files["widgets_interface.cpp"]
+        self.assertIn('if (!eosg_int_to(p_options->get("port_index"), options.PortIndex)) {', source)
+        self.assertNotIn("static_cast<uint32_t>(static_cast<int>(", source)
+        self.assertIn('must be between 0 and 4294967295.");', source)
+
+    def test_audio_samples_are_clamped(self):
+        self.assertIn("static_cast<int16_t>(CLAMP(buffer_frames[i], INT16_MIN, INT16_MAX));", self.files["widgets_interface.cpp"])
+
+    def test_notification_ids_are_int64(self):
+        source = self.files["widgets_interface.cpp"]
+        self.assertIn("int64_t IEOS::widgets_interface_add_notify_widget_changed(Ref<RefCounted> p_options) {", source)
+        self.assertIn("void IEOS::widgets_interface_remove_notify_widget_changed(int64_t p_notification_id) {", source)
+        self.assertNotIn("static_cast<int>(EOS_INVALID_NOTIFICATIONID)", source)
+
+    def test_ieos_methods_bind_their_argument_names(self):
+        binds = self.files["widgets_interface_bind_methods.h"]
+        self.assertNotIn("IEOS_BIND_METHOD", binds)
+        self.assertIn('ClassDB::bind_method(D_METHOD("widgets_interface_remove_notify_widget_changed", "notification_id"), '
+                      '&IEOS::widgets_interface_remove_notify_widget_changed);', binds)
+
+    def test_missing_interface_says_what_to_do(self):
+        self.assertIn('"The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\\"Widgets\\").");',
+                      self.files["widgets_interface.cpp"])
+
+    def test_struct_array_items_are_zeroed_and_range_checked(self):
+        field = types.SimpleNamespace(name="count", field="Count", type="uint32", enum=None)
+        element = types.SimpleNamespace(c_type="EOS_Widgets_Entry", api_version="EOS_WIDGETS_ENTRY_API_LATEST", fields=(field,))
+        option = types.SimpleNamespace(name="entries", item="entry", shape=None, element=element, parallel=None)
+        function = types.SimpleNamespace(options_class="SetEntriesOptions", kind="result", return_kind="result")
+        lines = [line.strip() for line in kinds.StructArray().setup(None, option, function)]
+        loop = lines.index("for (int i = 0; i < entries_count; i++) {")
+        self.assertEqual(lines[loop + 1], "memset(&entries[i], 0, sizeof(entries[i]));")
+        self.assertIn('if (!eosg_int_to(p_entry.get("count", Variant()), entries[i].Count)) {', lines)
+
+    def _anticheat_setup(self, eos_function):
+        option = types.SimpleNamespace(name="client_handle", field="ClientHandle", type="anticheat_handle")
+        function = types.SimpleNamespace(options_class="SomeOptions", kind="result", return_kind="result", eos_function=eos_function)
+        ctx = types.SimpleNamespace(anticheat_handles="anticheat_server_handles")
+        return [line.strip() for line in kinds.AntiCheatHandle().setup(ctx, option, function)]
+
+    def test_anticheat_ids_are_only_created_by_register(self):
+        lookup = self._anticheat_setup("EOS_AntiCheatServer_LogPlayerSpawn")
+        self.assertEqual(lookup[0], "void *client_handle_handle = _anticheat_find_handle(anticheat_server_handles, client_handle);")
+        self.assertIn('ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), '
+                      '"SomeOptions.client_handle is not registered: call register_client with it first.");', lookup)
+        register = self._anticheat_setup("EOS_AntiCheatServer_RegisterClient")
+        self.assertIn("void *client_handle_handle = _anticheat_handle_to_register(anticheat_server_handles, client_handle);", register)
+        self.assertFalse(any("_anticheat_find_handle" in line for line in register))
 
 
 class AntiCheatCallbackTest(unittest.TestCase):

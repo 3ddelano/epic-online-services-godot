@@ -4,7 +4,7 @@ static Variant eosg_sessions_attribute_data_to_dict(const EOS_Sessions_Attribute
         return Variant();
     }
     Dictionary ret;
-    ret["key"] = EOSG_GET_STRING(attribute_data->Key);
+    ret["key"] = eosg_get_string(attribute_data->Key);
     ret["value_type"] = static_cast<int>(attribute_data->ValueType);
     switch (attribute_data->ValueType) {
         case EOS_ESessionAttributeType::EOS_AT_INT64:
@@ -17,7 +17,7 @@ static Variant eosg_sessions_attribute_data_to_dict(const EOS_Sessions_Attribute
             ret["value"] = EOSG_GET_BOOL(attribute_data->Value.AsBool);
             break;
         case EOS_ESessionAttributeType::EOS_AT_STRING:
-            ret["value"] = EOSG_GET_STRING(attribute_data->Value.AsUtf8);
+            ret["value"] = eosg_get_string(attribute_data->Value.AsUtf8);
             break;
         default:
             ret["value"] = Variant();
@@ -31,7 +31,7 @@ static Variant eosg_sessions_session_details_settings_to_dict(const EOS_SessionD
         return Variant();
     }
     Dictionary ret;
-    ret["bucket_id"] = EOSG_GET_STRING(session_details_settings->BucketId);
+    ret["bucket_id"] = eosg_get_string(session_details_settings->BucketId);
     ret["num_public_connections"] = session_details_settings->NumPublicConnections;
     ret["allow_join_in_progress"] = EOSG_GET_BOOL(session_details_settings->bAllowJoinInProgress);
     ret["permission_level"] = static_cast<int>(session_details_settings->PermissionLevel);
@@ -62,12 +62,12 @@ static Variant eosg_sessions_session_details_info_to_dict(const EOS_SessionDetai
         return Variant();
     }
     Dictionary ret;
-    ret["session_id"] = EOSG_GET_STRING(session_details_info->SessionId);
-    ret["host_address"] = EOSG_GET_STRING(session_details_info->HostAddress);
+    ret["session_id"] = eosg_get_string(session_details_info->SessionId);
+    ret["host_address"] = eosg_get_string(session_details_info->HostAddress);
     ret["num_open_public_connections"] = session_details_info->NumOpenPublicConnections;
     ret["settings"] = eosg_sessions_session_details_settings_to_dict(session_details_info->Settings);
     ret["owner_user_id"] = eosg_product_user_id_to_string(session_details_info->OwnerUserId);
-    ret["owner_server_client_id"] = EOSG_GET_STRING(session_details_info->OwnerServerClientId);
+    ret["owner_server_client_id"] = eosg_get_string(session_details_info->OwnerServerClientId);
     return ret;
 }
 
@@ -85,7 +85,7 @@ static Variant eosg_sessions_active_session_info_to_dict_and_release(EOS_ActiveS
     }
     Dictionary ret;
     ret["local_user_id"] = eosg_product_user_id_to_string(active_session_info->LocalUserId);
-    ret["session_name"] = EOSG_GET_STRING(active_session_info->SessionName);
+    ret["session_name"] = eosg_get_string(active_session_info->SessionName);
     ret["state"] = static_cast<int>(active_session_info->State);
     ret["session_details"] = eosg_sessions_session_details_info_to_dict(active_session_info->SessionDetails);
     EOS_ActiveSession_Info_Release(active_session_info);

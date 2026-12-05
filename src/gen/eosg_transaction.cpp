@@ -41,7 +41,9 @@ Dictionary EOSGTransaction::copy_entitlement_by_index(Ref<RefCounted> p_options)
     EOS_Ecom_Transaction_CopyEntitlementByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_ECOM_TRANSACTION_COPYENTITLEMENTBYINDEX_API_LATEST;
-    options.EntitlementIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("entitlement_index")));
+    if (!eosg_int_to(p_options->get("entitlement_index"), options.EntitlementIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "TransactionCopyEntitlementByIndexOptions.entitlement_index must be between 0 and 4294967295.");
+    }
 
     EOS_Ecom_Entitlement *outEntitlement = nullptr;
     EOS_EResult res = EOS_Ecom_Transaction_CopyEntitlementByIndex(m_internal, &options, &outEntitlement);
@@ -67,5 +69,5 @@ String EOSGTransaction::get_transaction_id() {
     int32_t outBufferLength = sizeof(outBuffer);
     EOS_EResult res = EOS_Ecom_Transaction_GetTransactionId(m_internal, outBuffer, &outBufferLength);
 
-    return res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outBuffer) : String();
+    return res == EOS_EResult::EOS_Success ? eosg_get_string(outBuffer) : String();
 }

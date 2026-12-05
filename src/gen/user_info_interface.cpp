@@ -5,7 +5,7 @@ using namespace godot;
 
 TypedArray<Dictionary> IEOS::user_info_interface_copy_all_external_user_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, TypedArray<Dictionary>(), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -38,7 +38,7 @@ TypedArray<Dictionary> IEOS::user_info_interface_copy_all_external_user_info(Ref
 
 Dictionary IEOS::user_info_interface_copy_best_display_name(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, eosg_invalid_state_result(), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -59,7 +59,7 @@ Dictionary IEOS::user_info_interface_copy_best_display_name(Ref<RefCounted> p_op
 
 Dictionary IEOS::user_info_interface_copy_best_display_name_with_platform(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, eosg_invalid_state_result(), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -81,7 +81,7 @@ Dictionary IEOS::user_info_interface_copy_best_display_name_with_platform(Ref<Re
 
 Dictionary IEOS::user_info_interface_copy_external_user_info_by_account_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, eosg_invalid_state_result(), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
@@ -104,7 +104,7 @@ Dictionary IEOS::user_info_interface_copy_external_user_info_by_account_id(Ref<R
 
 Dictionary IEOS::user_info_interface_copy_external_user_info_by_account_type(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, eosg_invalid_state_result(), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -126,7 +126,7 @@ Dictionary IEOS::user_info_interface_copy_external_user_info_by_account_type(Ref
 
 Dictionary IEOS::user_info_interface_copy_external_user_info_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, eosg_invalid_state_result(), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -135,7 +135,9 @@ Dictionary IEOS::user_info_interface_copy_external_user_info_by_index(Ref<RefCou
     options.ApiVersion = EOS_USERINFO_COPYEXTERNALUSERINFOBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_epic_account_id(local_user_id.get_data());
     options.TargetUserId = eosg_string_to_epic_account_id(target_user_id.get_data());
-    options.Index = static_cast<uint32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyExternalUserInfoByIndexOptions.index must be between 0 and 4294967295.");
+    }
 
     EOS_UserInfo_ExternalUserInfo *outExternalUserInfo = nullptr;
     EOS_EResult res = EOS_UserInfo_CopyExternalUserInfoByIndex(s_userInfoInterface, &options, &outExternalUserInfo);
@@ -148,7 +150,7 @@ Dictionary IEOS::user_info_interface_copy_external_user_info_by_index(Ref<RefCou
 
 Dictionary IEOS::user_info_interface_copy_user_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, eosg_invalid_state_result(), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -169,7 +171,7 @@ Dictionary IEOS::user_info_interface_copy_user_info(Ref<RefCounted> p_options) {
 
 int IEOS::user_info_interface_get_external_user_info_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, 0, "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -183,7 +185,7 @@ int IEOS::user_info_interface_get_external_user_info_count(Ref<RefCounted> p_opt
 }
 
 int IEOS::user_info_interface_get_local_platform_type(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_userInfoInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, 0, "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     EOS_UserInfo_GetLocalPlatformTypeOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_USERINFO_GETLOCALPLATFORMTYPE_API_LATEST;
@@ -193,7 +195,7 @@ int IEOS::user_info_interface_get_local_platform_type(Ref<RefCounted> p_options)
 
 Ref<EOSGRequest> IEOS::user_info_interface_query_user_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
@@ -220,7 +222,7 @@ Ref<EOSGRequest> IEOS::user_info_interface_query_user_info(Ref<RefCounted> p_opt
 
 Ref<EOSGRequest> IEOS::user_info_interface_query_user_info_by_display_name(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString display_name = VARIANT_TO_CHARSTRING(p_options->get("display_name"));
 
@@ -239,7 +241,7 @@ Ref<EOSGRequest> IEOS::user_info_interface_query_user_info_by_display_name(Ref<R
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
-        ret["display_name"] = EOSG_GET_STRING(data->DisplayName);
+        ret["display_name"] = eosg_get_string(data->DisplayName);
         pending.request->complete(ret);
     });
 
@@ -248,7 +250,7 @@ Ref<EOSGRequest> IEOS::user_info_interface_query_user_info_by_display_name(Ref<R
 
 Ref<EOSGRequest> IEOS::user_info_interface_query_user_info_by_external_account(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_userInfoInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The UserInfo interface is not available: create the platform first, or check HPlatform.is_interface_available(\"UserInfo\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString external_account_id = VARIANT_TO_CHARSTRING(p_options->get("external_account_id"));
 
@@ -267,7 +269,7 @@ Ref<EOSGRequest> IEOS::user_info_interface_query_user_info_by_external_account(R
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
-        ret["external_account_id"] = EOSG_GET_STRING(data->ExternalAccountId);
+        ret["external_account_id"] = eosg_get_string(data->ExternalAccountId);
         ret["account_type"] = static_cast<int>(data->AccountType);
         ret["target_user_id"] = eosg_epic_account_id_to_string(data->TargetUserId);
         pending.request->complete(ret);

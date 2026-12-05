@@ -126,7 +126,9 @@ int EOSGLobbyModification::set_allowed_platform_ids(Ref<RefCounted> p_options) {
     LocalVector<uint32_t> allowed_platform_ids;
     allowed_platform_ids.resize(allowed_platform_ids_count);
     for (int i = 0; i < allowed_platform_ids_count; i++) {
-        allowed_platform_ids[i] = static_cast<uint32_t>(static_cast<int64_t>(p_allowed_platform_ids[i]));
+        if (!eosg_int_to(p_allowed_platform_ids[i], allowed_platform_ids[i])) {
+            ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Every LobbyModificationSetAllowedPlatformIdsOptions.allowed_platform_ids value must be between 0 and 4294967295.");
+        }
     }
 
     EOS_LobbyModification_SetAllowedPlatformIdsOptions options;
@@ -168,7 +170,9 @@ int EOSGLobbyModification::set_max_members(Ref<RefCounted> p_options) {
     EOS_LobbyModification_SetMaxMembersOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYMODIFICATION_SETMAXMEMBERS_API_LATEST;
-    options.MaxMembers = static_cast<uint32_t>(static_cast<int>(p_options->get("max_members")));
+    if (!eosg_int_to(p_options->get("max_members"), options.MaxMembers)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "LobbyModificationSetMaxMembersOptions.max_members must be between 0 and 4294967295.");
+    }
 
     return static_cast<int>(EOS_LobbyModification_SetMaxMembers(m_internal, &options));
 }

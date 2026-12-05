@@ -5,9 +5,9 @@ static Variant eosg_user_info_best_display_name_to_dict_and_release(EOS_UserInfo
     }
     Dictionary ret;
     ret["user_id"] = eosg_epic_account_id_to_string(best_display_name->UserId);
-    ret["display_name"] = EOSG_GET_STRING(best_display_name->DisplayName);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(best_display_name->DisplayNameSanitized);
-    ret["nickname"] = EOSG_GET_STRING(best_display_name->Nickname);
+    ret["display_name"] = eosg_get_string(best_display_name->DisplayName);
+    ret["display_name_sanitized"] = eosg_get_string(best_display_name->DisplayNameSanitized);
+    ret["nickname"] = eosg_get_string(best_display_name->Nickname);
     ret["platform_type"] = static_cast<int>(best_display_name->PlatformType);
     EOS_UserInfo_BestDisplayName_Release(best_display_name);
     return ret;
@@ -19,9 +19,9 @@ static Variant eosg_user_info_external_user_info_to_dict_and_release(EOS_UserInf
     }
     Dictionary ret;
     ret["account_type"] = static_cast<int>(external_user_info->AccountType);
-    ret["account_id"] = EOSG_GET_STRING(external_user_info->AccountId);
-    ret["display_name"] = EOSG_GET_STRING(external_user_info->DisplayName);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(external_user_info->DisplayNameSanitized);
+    ret["account_id"] = eosg_get_string(external_user_info->AccountId);
+    ret["display_name"] = eosg_get_string(external_user_info->DisplayName);
+    ret["display_name_sanitized"] = eosg_get_string(external_user_info->DisplayNameSanitized);
     EOS_UserInfo_ExternalUserInfo_Release(external_user_info);
     return ret;
 }
@@ -32,11 +32,11 @@ static Variant eosg_user_info_user_info_to_dict_and_release(EOS_UserInfo *user_i
     }
     Dictionary ret;
     ret["user_id"] = eosg_epic_account_id_to_string(user_info->UserId);
-    ret["country"] = EOSG_GET_STRING(user_info->Country);
-    ret["display_name"] = EOSG_GET_STRING(user_info->DisplayName);
-    ret["preferred_language"] = EOSG_GET_STRING(user_info->PreferredLanguage);
-    ret["nickname"] = EOSG_GET_STRING(user_info->Nickname);
-    ret["display_name_sanitized"] = EOSG_GET_STRING(user_info->DisplayNameSanitized);
+    ret["country"] = eosg_get_string(user_info->Country);
+    ret["display_name"] = eosg_get_string(user_info->DisplayName);
+    ret["preferred_language"] = eosg_get_string(user_info->PreferredLanguage);
+    ret["nickname"] = eosg_get_string(user_info->Nickname);
+    ret["display_name_sanitized"] = eosg_get_string(user_info->DisplayNameSanitized);
     EOS_UserInfo_Release(user_info);
     return ret;
 }

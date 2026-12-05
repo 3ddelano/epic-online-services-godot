@@ -14,7 +14,7 @@ static Variant eosg_anticheat_client_persistent_setting_value_to_dict(const EOS_
             ret["value"] = persistent_setting_value->Value.AsInt64;
             break;
         case EOS_EAttributeType::EOS_AT_STRING:
-            ret["value"] = EOSG_GET_STRING(persistent_setting_value->Value.AsUtf8);
+            ret["value"] = eosg_get_string(persistent_setting_value->Value.AsUtf8);
             break;
         default:
             ret["value"] = Variant();

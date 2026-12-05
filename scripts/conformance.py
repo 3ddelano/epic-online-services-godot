@@ -7,7 +7,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CASES = REPO / "tests" / "conformance"
-NULL_HANDLE = re.compile(r'^ERROR: (Parameter "s_\w+Interface" is null|EOSG\w+ has no EOS handle, or the platform it came from was released)\.$')
+NULL_HANDLE = re.compile(r'^ERROR: (The (\w+) interface is not available: create the platform first, or check HPlatform\.is_interface_available\("\2"\)'
+                         r'|EOSG\w+ has no EOS handle, or the platform it came from was released)\.$')
 NULL_OPTIONS = re.compile(r'^ERROR: (options is null|Parameter "p_ptr" is null)\.$')
 CONTINUATION = re.compile(r"^\s+(at: |GDScript backtrace|\[\d+\] )")
 

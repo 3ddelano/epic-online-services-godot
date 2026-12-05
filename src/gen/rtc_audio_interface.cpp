@@ -3,9 +3,9 @@
 
 using namespace godot;
 
-int IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -16,10 +16,10 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_o
     options.RoomName = room_name.get_data();
     options.bUnmixedAudio = static_cast<bool>(p_options->get("unmixed_audio")) ? EOS_TRUE : EOS_FALSE;
 
-    return static_cast<int>(EOS_RTCAudio_AddNotifyAudioBeforeRender(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioBeforeRenderCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTCAudio_AddNotifyAudioBeforeRender(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioBeforeRenderCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
 
         if (data->Buffer != nullptr) {
             Dictionary buffer_dict;
@@ -41,9 +41,9 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted> p_o
     }));
 }
 
-int IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -53,10 +53,10 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p_opt
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTCAudio_AddNotifyAudioBeforeSend(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioBeforeSendCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTCAudio_AddNotifyAudioBeforeSend(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioBeforeSendCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
 
         if (data->Buffer != nullptr) {
             Dictionary buffer_dict;
@@ -77,21 +77,21 @@ int IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p_opt
     }));
 }
 
-int IEOS::rtc_audio_interface_add_notify_audio_devices_changed(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_audio_interface_add_notify_audio_devices_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_AddNotifyAudioDevicesChangedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_ADDNOTIFYAUDIODEVICESCHANGED_API_LATEST;
 
-    return static_cast<int>(EOS_RTCAudio_AddNotifyAudioDevicesChanged(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioDevicesChangedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTCAudio_AddNotifyAudioDevicesChanged(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioDevicesChangedCallbackInfo *data) {
         Dictionary ret;
         IEOS::get_singleton()->emit_signal("rtc_audio_interface_audio_devices_changed", ret);
     }));
 }
 
-int IEOS::rtc_audio_interface_add_notify_audio_input_state(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_audio_interface_add_notify_audio_input_state(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -101,18 +101,18 @@ int IEOS::rtc_audio_interface_add_notify_audio_input_state(Ref<RefCounted> p_opt
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTCAudio_AddNotifyAudioInputState(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioInputStateCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTCAudio_AddNotifyAudioInputState(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioInputStateCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["status"] = static_cast<int>(data->Status);
         IEOS::get_singleton()->emit_signal("rtc_audio_interface_audio_input_state", ret);
     }));
 }
 
-int IEOS::rtc_audio_interface_add_notify_audio_output_state(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_audio_interface_add_notify_audio_output_state(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -122,18 +122,18 @@ int IEOS::rtc_audio_interface_add_notify_audio_output_state(Ref<RefCounted> p_op
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTCAudio_AddNotifyAudioOutputState(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioOutputStateCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTCAudio_AddNotifyAudioOutputState(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_AudioOutputStateCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["status"] = static_cast<int>(data->Status);
         IEOS::get_singleton()->emit_signal("rtc_audio_interface_audio_output_state", ret);
     }));
 }
 
-int IEOS::rtc_audio_interface_add_notify_participant_updated(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_audio_interface_add_notify_participant_updated(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -143,10 +143,10 @@ int IEOS::rtc_audio_interface_add_notify_participant_updated(Ref<RefCounted> p_o
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTCAudio_AddNotifyParticipantUpdated(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_ParticipantUpdatedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTCAudio_AddNotifyParticipantUpdated(s_rtcAudioInterface, &options, nullptr, [](const EOS_RTCAudio_ParticipantUpdatedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["speaking"] = EOSG_GET_BOOL(data->bSpeaking);
         ret["audio_status"] = static_cast<int>(data->AudioStatus);
@@ -156,11 +156,13 @@ int IEOS::rtc_audio_interface_add_notify_participant_updated(Ref<RefCounted> p_o
 
 Dictionary IEOS::rtc_audio_interface_copy_input_device_information_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, eosg_invalid_state_result(), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_CopyInputDeviceInformationByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_COPYINPUTDEVICEINFORMATIONBYINDEX_API_LATEST;
-    options.DeviceIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("device_index")));
+    if (!eosg_int_to(p_options->get("device_index"), options.DeviceIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyInputDeviceInformationByIndexOptions.device_index must be between 0 and 4294967295.");
+    }
 
     EOS_RTCAudio_InputDeviceInformation *outInputDeviceInformation = nullptr;
     EOS_EResult res = EOS_RTCAudio_CopyInputDeviceInformationByIndex(s_rtcAudioInterface, &options, &outInputDeviceInformation);
@@ -173,11 +175,13 @@ Dictionary IEOS::rtc_audio_interface_copy_input_device_information_by_index(Ref<
 
 Dictionary IEOS::rtc_audio_interface_copy_output_device_information_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, eosg_invalid_state_result(), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_CopyOutputDeviceInformationByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_COPYOUTPUTDEVICEINFORMATIONBYINDEX_API_LATEST;
-    options.DeviceIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("device_index")));
+    if (!eosg_int_to(p_options->get("device_index"), options.DeviceIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyOutputDeviceInformationByIndexOptions.device_index must be between 0 and 4294967295.");
+    }
 
     EOS_RTCAudio_OutputDeviceInformation *outOutputDeviceInformation = nullptr;
     EOS_EResult res = EOS_RTCAudio_CopyOutputDeviceInformationByIndex(s_rtcAudioInterface, &options, &outOutputDeviceInformation);
@@ -189,7 +193,7 @@ Dictionary IEOS::rtc_audio_interface_copy_output_device_information_by_index(Ref
 }
 
 int IEOS::rtc_audio_interface_get_input_devices_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, 0, "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_GetInputDevicesCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_GETINPUTDEVICESCOUNT_API_LATEST;
@@ -198,7 +202,7 @@ int IEOS::rtc_audio_interface_get_input_devices_count(Ref<RefCounted> p_options)
 }
 
 int IEOS::rtc_audio_interface_get_output_devices_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, 0, "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_GetOutputDevicesCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_GETOUTPUTDEVICESCOUNT_API_LATEST;
@@ -207,7 +211,7 @@ int IEOS::rtc_audio_interface_get_output_devices_count(Ref<RefCounted> p_options
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_query_input_devices_information(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_QueryInputDevicesInformationOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_QUERYINPUTDEVICESINFORMATION_API_LATEST;
@@ -245,7 +249,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_query_input_devices_information(Ref<R
 }
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_query_output_devices_information(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_QueryOutputDevicesInformationOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_RTCAUDIO_QUERYOUTPUTDEVICESINFORMATION_API_LATEST;
@@ -284,7 +288,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_query_output_devices_information(Ref<
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_register_platform_user(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString platform_user_id = VARIANT_TO_CHARSTRING(p_options->get("platform_user_id"));
 
     EOS_RTCAudio_RegisterPlatformUserOptions options;
@@ -299,46 +303,46 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_register_platform_user(Ref<RefCounted
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["platform_user_id"] = EOSG_GET_STRING(data->PlatformUserId);
+        ret["platform_user_id"] = eosg_get_string(data->PlatformUserId);
         pending.request->complete(ret);
     });
 
     return request;
 }
 
-void IEOS::rtc_audio_interface_remove_notify_audio_before_render(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+void IEOS::rtc_audio_interface_remove_notify_audio_before_render(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcAudioInterface, "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_RemoveNotifyAudioBeforeRender(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_audio_interface_remove_notify_audio_before_send(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+void IEOS::rtc_audio_interface_remove_notify_audio_before_send(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcAudioInterface, "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_RemoveNotifyAudioBeforeSend(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_audio_interface_remove_notify_audio_devices_changed(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+void IEOS::rtc_audio_interface_remove_notify_audio_devices_changed(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcAudioInterface, "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_RemoveNotifyAudioDevicesChanged(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_audio_interface_remove_notify_audio_input_state(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+void IEOS::rtc_audio_interface_remove_notify_audio_input_state(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcAudioInterface, "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_RemoveNotifyAudioInputState(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_audio_interface_remove_notify_audio_output_state(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+void IEOS::rtc_audio_interface_remove_notify_audio_output_state(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcAudioInterface, "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_RemoveNotifyAudioOutputState(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_audio_interface_remove_notify_participant_updated(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcAudioInterface);
+void IEOS::rtc_audio_interface_remove_notify_participant_updated(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcAudioInterface, "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     EOS_RTCAudio_RemoveNotifyParticipantUpdated(s_rtcAudioInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 int IEOS::rtc_audio_interface_send_audio(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     Variant p_buffer = p_options->get("buffer");
@@ -354,7 +358,7 @@ int IEOS::rtc_audio_interface_send_audio(Ref<RefCounted> p_options) {
     LocalVector<int16_t> buffer_frames_samples;
     buffer_frames_samples.resize(buffer_frames.size());
     for (int i = 0; i < buffer_frames.size(); i++) {
-        buffer_frames_samples[i] = static_cast<int16_t>(buffer_frames[i]);
+        buffer_frames_samples[i] = static_cast<int16_t>(CLAMP(buffer_frames[i], INT16_MIN, INT16_MAX));
     }
 
     EOS_RTCAudio_AudioBuffer buffer;
@@ -362,8 +366,12 @@ int IEOS::rtc_audio_interface_send_audio(Ref<RefCounted> p_options) {
     buffer.ApiVersion = EOS_RTCAUDIO_AUDIOBUFFER_API_LATEST;
     buffer.Frames = buffer_frames_samples.ptr();
     buffer.FramesCount = static_cast<uint32_t>(buffer_frames.size() / buffer_channels);
-    buffer.SampleRate = static_cast<uint32_t>(static_cast<int>(p_buffer.get("sample_rate")));
-    buffer.Channels = static_cast<uint32_t>(static_cast<int>(p_buffer.get("channels")));
+    if (!eosg_int_to(p_buffer.get("sample_rate"), buffer.SampleRate)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "SendAudioOptions.buffer.sample_rate must be between 0 and 4294967295.");
+    }
+    if (!eosg_int_to(p_buffer.get("channels"), buffer.Channels)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "SendAudioOptions.buffer.channels must be between 0 and 4294967295.");
+    }
 
     EOS_RTCAudio_SendAudioOptions options;
     memset(&options, 0, sizeof(options));
@@ -377,7 +385,7 @@ int IEOS::rtc_audio_interface_send_audio(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString real_device_id = VARIANT_TO_CHARSTRING(p_options->get("real_device_id"));
 
@@ -395,7 +403,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCoun
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["real_device_id"] = EOSG_GET_STRING(data->RealDeviceId);
+        ret["real_device_id"] = eosg_get_string(data->RealDeviceId);
         pending.request->complete(ret);
     });
 
@@ -404,7 +412,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_set_input_device_settings(Ref<RefCoun
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString real_device_id = VARIANT_TO_CHARSTRING(p_options->get("real_device_id"));
 
@@ -421,7 +429,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCou
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["real_device_id"] = EOSG_GET_STRING(data->RealDeviceId);
+        ret["real_device_id"] = eosg_get_string(data->RealDeviceId);
         pending.request->complete(ret);
     });
 
@@ -430,7 +438,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_set_output_device_settings(Ref<RefCou
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString platform_user_id = VARIANT_TO_CHARSTRING(p_options->get("platform_user_id"));
 
     EOS_RTCAudio_UnregisterPlatformUserOptions options;
@@ -445,7 +453,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCount
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["platform_user_id"] = EOSG_GET_STRING(data->PlatformUserId);
+        ret["platform_user_id"] = eosg_get_string(data->PlatformUserId);
         pending.request->complete(ret);
     });
 
@@ -454,7 +462,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_unregister_platform_user(Ref<RefCount
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString participant_id = VARIANT_TO_CHARSTRING(p_options->get("participant_id"));
@@ -475,7 +483,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCoun
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["volume"] = data->Volume;
         pending.request->complete(ret);
@@ -486,7 +494,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_participant_volume(Ref<RefCoun
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString participant_id = VARIANT_TO_CHARSTRING(p_options->get("participant_id"));
@@ -507,7 +515,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_op
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["audio_enabled"] = EOSG_GET_BOOL(data->bAudioEnabled);
         pending.request->complete(ret);
@@ -518,7 +526,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving(Ref<RefCounted> p_op
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -537,7 +545,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounte
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["volume"] = data->Volume;
         pending.request->complete(ret);
     });
@@ -547,7 +555,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_receiving_volume(Ref<RefCounte
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -566,7 +574,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_opti
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["audio_status"] = static_cast<int>(data->AudioStatus);
         pending.request->complete(ret);
     });
@@ -576,7 +584,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending(Ref<RefCounted> p_opti
 
 Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending_volume(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcAudioInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAudio interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAudio\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -595,7 +603,7 @@ Ref<EOSGRequest> IEOS::rtc_audio_interface_update_sending_volume(Ref<RefCounted>
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["volume"] = data->Volume;
         pending.request->complete(ret);
     });

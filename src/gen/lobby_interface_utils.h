@@ -4,7 +4,7 @@ static Variant eosg_lobby_attribute_data_to_dict(const EOS_Lobby_AttributeData *
         return Variant();
     }
     Dictionary ret;
-    ret["key"] = EOSG_GET_STRING(attribute_data->Key);
+    ret["key"] = eosg_get_string(attribute_data->Key);
     ret["value_type"] = static_cast<int>(attribute_data->ValueType);
     switch (attribute_data->ValueType) {
         case EOS_ELobbyAttributeType::EOS_AT_INT64:
@@ -17,7 +17,7 @@ static Variant eosg_lobby_attribute_data_to_dict(const EOS_Lobby_AttributeData *
             ret["value"] = EOSG_GET_BOOL(attribute_data->Value.AsBool);
             break;
         case EOS_ELobbyAttributeType::EOS_AT_STRING:
-            ret["value"] = EOSG_GET_STRING(attribute_data->Value.AsUtf8);
+            ret["value"] = eosg_get_string(attribute_data->Value.AsUtf8);
             break;
         default:
             ret["value"] = Variant();
@@ -31,13 +31,13 @@ static Variant eosg_lobby_lobby_details_info_to_dict_and_release(EOS_LobbyDetail
         return Variant();
     }
     Dictionary ret;
-    ret["lobby_id"] = EOSG_GET_STRING(lobby_details_info->LobbyId);
+    ret["lobby_id"] = eosg_get_string(lobby_details_info->LobbyId);
     ret["lobby_owner_user_id"] = eosg_product_user_id_to_string(lobby_details_info->LobbyOwnerUserId);
     ret["permission_level"] = static_cast<int>(lobby_details_info->PermissionLevel);
     ret["available_slots"] = lobby_details_info->AvailableSlots;
     ret["max_members"] = lobby_details_info->MaxMembers;
     ret["allow_invites"] = EOSG_GET_BOOL(lobby_details_info->bAllowInvites);
-    ret["bucket_id"] = EOSG_GET_STRING(lobby_details_info->BucketId);
+    ret["bucket_id"] = eosg_get_string(lobby_details_info->BucketId);
     ret["allow_host_migration"] = EOSG_GET_BOOL(lobby_details_info->bAllowHostMigration);
     ret["rtc_room_enabled"] = EOSG_GET_BOOL(lobby_details_info->bRTCRoomEnabled);
     ret["allow_join_by_id"] = EOSG_GET_BOOL(lobby_details_info->bAllowJoinById);

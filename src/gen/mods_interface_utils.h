@@ -9,11 +9,11 @@ static Variant eosg_mods_mod_info_to_dict_and_release(EOS_Mods_ModInfo *mod_info
     Array mods = Array();
     for (int i = 0; i < mod_info->ModsCount; i++) {
         Dictionary mod_dict;
-        mod_dict["namespace_id"] = EOSG_GET_STRING(mod_info->Mods[i].NamespaceId);
-        mod_dict["item_id"] = EOSG_GET_STRING(mod_info->Mods[i].ItemId);
-        mod_dict["artifact_id"] = EOSG_GET_STRING(mod_info->Mods[i].ArtifactId);
-        mod_dict["title"] = EOSG_GET_STRING(mod_info->Mods[i].Title);
-        mod_dict["version"] = EOSG_GET_STRING(mod_info->Mods[i].Version);
+        mod_dict["namespace_id"] = eosg_get_string(mod_info->Mods[i].NamespaceId);
+        mod_dict["item_id"] = eosg_get_string(mod_info->Mods[i].ItemId);
+        mod_dict["artifact_id"] = eosg_get_string(mod_info->Mods[i].ArtifactId);
+        mod_dict["title"] = eosg_get_string(mod_info->Mods[i].Title);
+        mod_dict["version"] = eosg_get_string(mod_info->Mods[i].Version);
         mods.append(mod_dict);
     }
     ret["mods"] = mods;

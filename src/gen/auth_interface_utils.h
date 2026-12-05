@@ -5,7 +5,7 @@ static Variant eosg_auth_id_token_to_dict_and_release(EOS_Auth_IdToken *id_token
     }
     Dictionary ret;
     ret["account_id"] = eosg_epic_account_id_to_string(id_token->AccountId);
-    ret["json_web_token"] = EOSG_GET_STRING(id_token->JsonWebToken);
+    ret["json_web_token"] = eosg_get_string(id_token->JsonWebToken);
     EOS_Auth_IdToken_Release(id_token);
     return ret;
 }
@@ -15,16 +15,16 @@ static Variant eosg_auth_token_to_dict_and_release(EOS_Auth_Token *token) {
         return Variant();
     }
     Dictionary ret;
-    ret["app"] = EOSG_GET_STRING(token->App);
-    ret["client_id"] = EOSG_GET_STRING(token->ClientId);
+    ret["app"] = eosg_get_string(token->App);
+    ret["client_id"] = eosg_get_string(token->ClientId);
     ret["account_id"] = eosg_epic_account_id_to_string(token->AccountId);
-    ret["access_token"] = EOSG_GET_STRING(token->AccessToken);
+    ret["access_token"] = eosg_get_string(token->AccessToken);
     ret["expires_in"] = token->ExpiresIn;
-    ret["expires_at"] = EOSG_GET_STRING(token->ExpiresAt);
+    ret["expires_at"] = eosg_get_string(token->ExpiresAt);
     ret["auth_type"] = static_cast<int>(token->AuthType);
-    ret["refresh_token"] = EOSG_GET_STRING(token->RefreshToken);
+    ret["refresh_token"] = eosg_get_string(token->RefreshToken);
     ret["refresh_expires_in"] = token->RefreshExpiresIn;
-    ret["refresh_expires_at"] = EOSG_GET_STRING(token->RefreshExpiresAt);
+    ret["refresh_expires_at"] = eosg_get_string(token->RefreshExpiresAt);
     EOS_Auth_Token_Release(token);
     return ret;
 }

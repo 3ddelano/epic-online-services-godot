@@ -23,6 +23,7 @@ int EOSGPresenceModification::delete_data(Ref<RefCounted> p_options) {
     records.resize(records_count);
     PERSISTENT_CHAR_ARRAY_CREATE(keys, key_charstrings, records_count)
     for (int i = 0; i < records_count; i++) {
+        memset(&records[i], 0, sizeof(records[i]));
         PERSISTENT_CHAR_ARRAY_SET(keys, key_charstrings, i, p_records[i]);
         records[i].ApiVersion = EOS_PRESENCEMODIFICATION_DATARECORDID_API_LATEST;
         records[i].Key = keys[i];
@@ -49,6 +50,7 @@ int EOSGPresenceModification::set_data(Ref<RefCounted> p_options) {
     PERSISTENT_CHAR_ARRAY_CREATE(keys, key_charstrings, records_count)
     PERSISTENT_CHAR_ARRAY_CREATE(values, value_charstrings, records_count)
     for (int i = 0; i < records_count; i++) {
+        memset(&records[i], 0, sizeof(records[i]));
         PERSISTENT_CHAR_ARRAY_SET(keys, key_charstrings, i, records_keys[i]);
         PERSISTENT_CHAR_ARRAY_SET(values, value_charstrings, i, p_records[records_keys[i]]);
         records[i].ApiVersion = EOS_PRESENCE_DATARECORD_API_LATEST;
@@ -116,7 +118,9 @@ int EOSGPresenceModification::set_template_data(Ref<RefCounted> p_options) {
     int value_type = static_cast<int>(p_options->get("value_type"));
     if (value_type == static_cast<int>(EOS_EPresenceModificationTemplateType::EOS_PMT_INT) && value.get_type() == Variant::INT) {
         options.ValueType = EOS_EPresenceModificationTemplateType::EOS_PMT_INT;
-        options.Value.AsInt32 = static_cast<int32_t>(static_cast<int>(value));
+        if (!eosg_int_to(value, options.Value.AsInt32)) {
+            ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "value must be between -2147483648 and 2147483647.");
+        }
     } else if (value_type == static_cast<int>(EOS_EPresenceModificationTemplateType::EOS_PMT_STRING) && (value.get_type() == Variant::STRING || value.get_type() == Variant::STRING_NAME)) {
         options.ValueType = EOS_EPresenceModificationTemplateType::EOS_PMT_STRING;
         value_string = VARIANT_TO_CHARSTRING(value);

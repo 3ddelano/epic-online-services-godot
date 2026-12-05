@@ -5,14 +5,16 @@ using namespace godot;
 
 int IEOS::progression_snapshot_interface_add_progression(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_progressionSnapshotInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The ProgressionSnapshot interface is not available: create the platform first, or check HPlatform.is_interface_available(\"ProgressionSnapshot\").");
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
     CharString value = VARIANT_TO_CHARSTRING(p_options->get("value"));
 
     EOS_ProgressionSnapshot_AddProgressionOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PROGRESSIONSNAPSHOT_ADDPROGRESSION_API_LATEST;
-    options.SnapshotId = static_cast<uint32_t>(static_cast<int>(p_options->get("snapshot_id")));
+    if (!eosg_int_to(p_options->get("snapshot_id"), options.SnapshotId)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "AddProgressionOptions.snapshot_id must be between 0 and 4294967295.");
+    }
     options.Key = key.get_data();
     options.Value = value.get_data();
 
@@ -21,7 +23,7 @@ int IEOS::progression_snapshot_interface_add_progression(Ref<RefCounted> p_optio
 
 Dictionary IEOS::progression_snapshot_interface_begin_snapshot(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_progressionSnapshotInterface, eosg_invalid_state_result(), "The ProgressionSnapshot interface is not available: create the platform first, or check HPlatform.is_interface_available(\"ProgressionSnapshot\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_ProgressionSnapshot_BeginSnapshotOptions options;
@@ -40,7 +42,7 @@ Dictionary IEOS::progression_snapshot_interface_begin_snapshot(Ref<RefCounted> p
 
 Ref<EOSGRequest> IEOS::progression_snapshot_interface_delete_snapshot(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_progressionSnapshotInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The ProgressionSnapshot interface is not available: create the platform first, or check HPlatform.is_interface_available(\"ProgressionSnapshot\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_ProgressionSnapshot_DeleteSnapshotOptions options;
@@ -64,22 +66,26 @@ Ref<EOSGRequest> IEOS::progression_snapshot_interface_delete_snapshot(Ref<RefCou
 
 int IEOS::progression_snapshot_interface_end_snapshot(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_progressionSnapshotInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The ProgressionSnapshot interface is not available: create the platform first, or check HPlatform.is_interface_available(\"ProgressionSnapshot\").");
     EOS_ProgressionSnapshot_EndSnapshotOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PROGRESSIONSNAPSHOT_ENDSNAPSHOT_API_LATEST;
-    options.SnapshotId = static_cast<uint32_t>(static_cast<int>(p_options->get("snapshot_id")));
+    if (!eosg_int_to(p_options->get("snapshot_id"), options.SnapshotId)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "EndSnapshotOptions.snapshot_id must be between 0 and 4294967295.");
+    }
 
     return static_cast<int>(EOS_ProgressionSnapshot_EndSnapshot(s_progressionSnapshotInterface, &options));
 }
 
 Ref<EOSGRequest> IEOS::progression_snapshot_interface_submit_snapshot(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_progressionSnapshotInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_progressionSnapshotInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The ProgressionSnapshot interface is not available: create the platform first, or check HPlatform.is_interface_available(\"ProgressionSnapshot\").");
     EOS_ProgressionSnapshot_SubmitSnapshotOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PROGRESSIONSNAPSHOT_SUBMITSNAPSHOT_API_LATEST;
-    options.SnapshotId = static_cast<uint32_t>(static_cast<int>(p_options->get("snapshot_id")));
+    if (!eosg_int_to(p_options->get("snapshot_id"), options.SnapshotId)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "SubmitSnapshotOptions.snapshot_id must be between 0 and 4294967295.");
+    }
 
     Ref<EOSGRequest> request;
     request.instantiate();

@@ -1,5 +1,5 @@
-from cpp import (INDENT, USER_ID_C_TYPES, VECTOR_TYPES, _dict_get, _element_value, _fail_msg, _fail_null, _from_variant, _id_value, _indent,
-                 _struct_get, _variant_assignments, explicit_tags)
+from cpp import (INDENT, USER_ID_C_TYPES, VECTOR_TYPES, _anticheat_lookup, _assign_number, _dict_get, _fail_msg, _fail_null, _id_value, _indent,
+                 _struct_get, _variant_assignments, explicit_tags, registers_handle)
 from model import NUMBERS
 from naming import plural, snake
 
@@ -21,7 +21,7 @@ class Number(Kind):
     names = (*NUMBERS, "bool", "result", "enum")
 
     def assign(self, ctx, option, function):
-        return [f"options.{option.field} = {_from_variant(option.type, ctx.get(option.name), option.enum)};"]
+        return _assign_number(function, option.type, f"options.{option.field}", ctx.get(option.name), f"{function.options_class}.{option.name}", option.enum)
 
 
 class Text(Kind):
@@ -66,8 +66,19 @@ class Union(Text):
 class AntiCheatHandle(Text):
     names = ("anticheat_handle",)
 
+    def setup(self, ctx, option, function):
+        n, where = option.name, f"{function.options_class}.{option.name}"
+        if not registers_handle(function):
+            return _anticheat_lookup(ctx, function, n, where)
+        return [
+            f"if ({n}.length() == 0) {{",
+            f"{INDENT}{_fail_msg(function, f'{where} is empty.')}",
+            "}",
+            f"void *{n}_handle = _anticheat_handle_to_register({ctx.anticheat_handles}, {n});",
+        ]
+
     def assign(self, ctx, option, function):
-        return [f"options.{option.field} = _anticheat_id_to_handle({ctx.anticheat_handles}, {option.name});"]
+        return [f"options.{option.field} = {option.name}_handle;"]
 
 
 class Variant(Kind):
@@ -167,7 +178,7 @@ class Struct(Kind):
             f"LocalVector<int16_t> {local}_samples;",
             f"{local}_samples.resize({local}.size());",
             f"for (int i = 0; i < {local}.size(); i++) {{",
-            f"{INDENT}{local}_samples[i] = static_cast<int16_t>({local}[i]);",
+            f"{INDENT}{local}_samples[i] = static_cast<int16_t>(CLAMP({local}[i], INT16_MIN, INT16_MAX));",
             "}",
             "",
         ]
@@ -189,7 +200,8 @@ class Struct(Kind):
             if field.type == "string":
                 value = f"{local}.get_data()"
             elif field.type == "anticheat_handle":
-                value = f"_anticheat_id_to_handle({ctx.anticheat_handles}, {local})"
+                lines += _anticheat_lookup(ctx, function, local, f"{function.options_class}.{n}.{field.name}")
+                value = f"{local}_handle"
             elif field.type in USER_ID_C_TYPES:
                 value = _id_value(field.type, local)
             elif field.type in VECTOR_TYPES:
@@ -204,7 +216,9 @@ class Struct(Kind):
                                               tag_source=tag, local=local)
                 continue
             else:
-                value = _element_value(field, _struct_get(ctx, option, field.name))
+                lines += _assign_number(function, field.type, f"{n}.{field.field}", _struct_get(ctx, option, field.name),
+                                        f"{function.options_class}.{n}.{field.name}", field.enum)
+                continue
             lines.append(f"{n}.{field.field} = {value};")
         return lines
 
@@ -268,7 +282,7 @@ class Uint32Array(Array):
             f"LocalVector<uint32_t> {n};",
             f"{n}.resize({n}_count);",
             f"for (int i = 0; i < {n}_count; i++) {{",
-            f"{INDENT}{n}[i] = static_cast<uint32_t>(static_cast<int64_t>(p_{n}[i]));",
+            *_indent(_assign_number(function, "uint32", f"{n}[i]", f"p_{n}[i]", f"Every {function.options_class}.{n} value")),
             "}",
         ]
 
@@ -291,6 +305,7 @@ class StructArray(Array):
             loop = [f"Dictionary {item} = p_{n}[i];"]
             sources = {f.name: _dict_get(item, f.name) for f in element.fields}
         loop += [f'PERSISTENT_CHAR_ARRAY_SET({plural(f.name)}, {f.name}_charstrings, i, {sources[f.name]});' for f in strings]
+        loop.insert(0, f"memset(&{n}[i], 0, sizeof({n}[i]));")
         if element.api_version:
             loop.append(f"{n}[i].ApiVersion = {element.api_version};")
         tags = explicit_tags(element.fields)
@@ -303,8 +318,11 @@ class StructArray(Array):
                 loop += _variant_assignments(function, f"{n}[i]", field.field, field.variant, sources[field.name], holder, declare=False,
                                              tag_source=tag, local=f"{n}_{field.name}")
                 continue
-            value = f"{plural(field.name)}[i]" if field.type == "string" else _element_value(field, sources[field.name])
-            loop.append(f"{n}[i].{field.field} = {value};")
+            if field.type == "string":
+                loop.append(f"{n}[i].{field.field} = {plural(field.name)}[i];")
+                continue
+            loop += _assign_number(function, field.type, f"{n}[i].{field.field}", sources[field.name], f"Every {function.options_class}.{n} {field.name}",
+                                   field.enum)
         return [
             *prelude,
             f"LocalVector<{element.c_type}> {n};",

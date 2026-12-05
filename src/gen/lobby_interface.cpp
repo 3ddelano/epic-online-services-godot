@@ -3,13 +3,13 @@
 
 using namespace godot;
 
-int IEOS::lobby_interface_add_notify_join_lobby_accepted(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_join_lobby_accepted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyJoinLobbyAcceptedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYJOINLOBBYACCEPTED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyJoinLobbyAccepted(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_JoinLobbyAcceptedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyJoinLobbyAccepted(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_JoinLobbyAcceptedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["ui_event_id"] = data->UiEventId;
@@ -17,145 +17,145 @@ int IEOS::lobby_interface_add_notify_join_lobby_accepted(Ref<RefCounted> p_optio
     }));
 }
 
-int IEOS::lobby_interface_add_notify_leave_lobby_requested(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_leave_lobby_requested(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyLeaveLobbyRequestedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLEAVELOBBYREQUESTED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyLeaveLobbyRequested(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LeaveLobbyRequestedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyLeaveLobbyRequested(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LeaveLobbyRequestedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         IEOS::get_singleton()->emit_signal("lobby_interface_leave_lobby_requested", ret);
     }));
 }
 
-int IEOS::lobby_interface_add_notify_lobby_invite_accepted(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_lobby_invite_accepted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyLobbyInviteAcceptedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITEACCEPTED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyLobbyInviteAccepted(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteAcceptedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyInviteAccepted(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteAcceptedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+        ret["invite_id"] = eosg_get_string(data->InviteId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_accepted", ret);
     }));
 }
 
-int IEOS::lobby_interface_add_notify_lobby_invite_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_lobby_invite_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyLobbyInviteReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITERECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyLobbyInviteReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyInviteReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteReceivedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+        ret["invite_id"] = eosg_get_string(data->InviteId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
         IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_received", ret);
     }));
 }
 
-int IEOS::lobby_interface_add_notify_lobby_invite_rejected(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_lobby_invite_rejected(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyLobbyInviteRejectedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYINVITEREJECTED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyLobbyInviteRejected(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteRejectedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyInviteRejected(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyInviteRejectedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+        ret["invite_id"] = eosg_get_string(data->InviteId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         IEOS::get_singleton()->emit_signal("lobby_interface_lobby_invite_rejected", ret);
     }));
 }
 
-int IEOS::lobby_interface_add_notify_lobby_member_status_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_lobby_member_status_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyLobbyMemberStatusReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYMEMBERSTATUSRECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyLobbyMemberStatusReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyMemberStatusReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyMemberStatusReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyMemberStatusReceivedCallbackInfo *data) {
         Dictionary ret;
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
         ret["current_status"] = static_cast<int>(data->CurrentStatus);
         IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_status_received", ret);
     }));
 }
 
-int IEOS::lobby_interface_add_notify_lobby_member_update_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_lobby_member_update_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyLobbyMemberUpdateReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYMEMBERUPDATERECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyLobbyMemberUpdateReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyMemberUpdateReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyMemberUpdateReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyMemberUpdateReceivedCallbackInfo *data) {
         Dictionary ret;
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
         IEOS::get_singleton()->emit_signal("lobby_interface_lobby_member_update_received", ret);
     }));
 }
 
-int IEOS::lobby_interface_add_notify_lobby_update_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_lobby_update_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyLobbyUpdateReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYLOBBYUPDATERECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyLobbyUpdateReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyUpdateReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyLobbyUpdateReceived(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_LobbyUpdateReceivedCallbackInfo *data) {
         Dictionary ret;
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         IEOS::get_singleton()->emit_signal("lobby_interface_lobby_update_received", ret);
     }));
 }
 
-int IEOS::lobby_interface_add_notify_rtc_room_connection_changed(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_rtc_room_connection_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifyRTCRoomConnectionChangedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYRTCROOMCONNECTIONCHANGED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifyRTCRoomConnectionChanged(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_RTCRoomConnectionChangedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifyRTCRoomConnectionChanged(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_RTCRoomConnectionChangedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         ret["is_connected"] = EOSG_GET_BOOL(data->bIsConnected);
         ret["disconnect_reason"] = static_cast<int>(data->DisconnectReason);
         IEOS::get_singleton()->emit_signal("lobby_interface_rtc_room_connection_changed", ret);
     }));
 }
 
-int IEOS::lobby_interface_add_notify_send_lobby_native_invite_requested(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_lobbyInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::lobby_interface_add_notify_send_lobby_native_invite_requested(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_AddNotifySendLobbyNativeInviteRequestedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_ADDNOTIFYSENDLOBBYNATIVEINVITEREQUESTED_API_LATEST;
 
-    return static_cast<int>(EOS_Lobby_AddNotifySendLobbyNativeInviteRequested(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_SendLobbyNativeInviteRequestedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Lobby_AddNotifySendLobbyNativeInviteRequested(s_lobbyInterface, &options, nullptr, [](const EOS_Lobby_SendLobbyNativeInviteRequestedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["ui_event_id"] = data->UiEventId;
-        ret["target_native_account_type"] = EOSG_GET_STRING(data->TargetNativeAccountType);
-        ret["target_user_native_account_id"] = EOSG_GET_STRING(data->TargetUserNativeAccountId);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["target_native_account_type"] = eosg_get_string(data->TargetNativeAccountType);
+        ret["target_user_native_account_id"] = eosg_get_string(data->TargetUserNativeAccountId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         IEOS::get_singleton()->emit_signal("lobby_interface_send_lobby_native_invite_requested", ret);
     }));
 }
 
 Dictionary IEOS::lobby_interface_copy_lobby_details_handle(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -176,7 +176,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details_handle(Ref<RefCounted> p_opt
 
 Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_invite_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
     EOS_Lobby_CopyLobbyDetailsHandleByInviteIdOptions options;
@@ -195,7 +195,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_invite_id(Ref<RefC
 
 Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_ui_event_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_CopyLobbyDetailsHandleByUiEventIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_COPYLOBBYDETAILSHANDLEBYUIEVENTID_API_LATEST;
@@ -212,7 +212,7 @@ Dictionary IEOS::lobby_interface_copy_lobby_details_handle_by_ui_event_id(Ref<Re
 
 Ref<EOSGRequest> IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString bucket_id = VARIANT_TO_CHARSTRING(p_options->get("bucket_id"));
     Dictionary p_local_rtc_options = p_options->get("local_rtc_options");
@@ -224,7 +224,9 @@ Ref<EOSGRequest> IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
     EOS_Lobby_LocalRTCOptions local_rtc_options;
     memset(&local_rtc_options, 0, sizeof(local_rtc_options));
     local_rtc_options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options.get("flags", Variant())));
+    if (!eosg_int_to(p_local_rtc_options.get("flags", Variant()), local_rtc_options.Flags)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "CreateLobbyOptions.local_rtc_options.flags must be between 0 and 4294967295.");
+    }
     local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_input", Variant())) ? EOS_TRUE : EOS_FALSE;
     local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_output", Variant())) ? EOS_TRUE : EOS_FALSE;
     local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options.get("local_audio_device_input_starts_muted", Variant())) ? EOS_TRUE : EOS_FALSE;
@@ -232,14 +234,18 @@ Ref<EOSGRequest> IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
     LocalVector<uint32_t> allowed_platform_ids;
     allowed_platform_ids.resize(allowed_platform_ids_count);
     for (int i = 0; i < allowed_platform_ids_count; i++) {
-        allowed_platform_ids[i] = static_cast<uint32_t>(static_cast<int64_t>(p_allowed_platform_ids[i]));
+        if (!eosg_int_to(p_allowed_platform_ids[i], allowed_platform_ids[i])) {
+            ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "Every CreateLobbyOptions.allowed_platform_ids value must be between 0 and 4294967295.");
+        }
     }
 
     EOS_Lobby_CreateLobbyOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_CREATELOBBY_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    options.MaxLobbyMembers = static_cast<uint32_t>(static_cast<int>(p_options->get("max_lobby_members")));
+    if (!eosg_int_to(p_options->get("max_lobby_members"), options.MaxLobbyMembers)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "CreateLobbyOptions.max_lobby_members must be between 0 and 4294967295.");
+    }
     options.PermissionLevel = static_cast<EOS_ELobbyPermissionLevel>(static_cast<int>(p_options->get("permission_level")));
     options.bPresenceEnabled = static_cast<bool>(p_options->get("presence_enabled")) ? EOS_TRUE : EOS_FALSE;
     options.bAllowInvites = static_cast<bool>(p_options->get("allow_invites")) ? EOS_TRUE : EOS_FALSE;
@@ -266,7 +272,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -275,11 +281,13 @@ Ref<EOSGRequest> IEOS::lobby_interface_create_lobby(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::lobby_interface_create_lobby_search(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_CreateLobbySearchOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_CREATELOBBYSEARCH_API_LATEST;
-    options.MaxResults = static_cast<uint32_t>(static_cast<int>(p_options->get("max_results")));
+    if (!eosg_int_to(p_options->get("max_results"), options.MaxResults)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CreateLobbySearchOptions.max_results must be between 0 and 4294967295.");
+    }
 
     EOS_HLobbySearch outLobbySearchHandle = nullptr;
     EOS_EResult res = EOS_Lobby_CreateLobbySearch(s_lobbyInterface, &options, &outLobbySearchHandle);
@@ -292,7 +300,7 @@ Dictionary IEOS::lobby_interface_create_lobby_search(Ref<RefCounted> p_options) 
 
 Ref<EOSGRequest> IEOS::lobby_interface_destroy_lobby(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -309,7 +317,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_destroy_lobby(Ref<RefCounted> p_options) 
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -318,7 +326,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_destroy_lobby(Ref<RefCounted> p_options) 
 
 PackedStringArray IEOS::lobby_interface_get_all_invite_ids(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, PackedStringArray(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Lobby_GetInviteIdByIndexOptions options;
@@ -339,7 +347,7 @@ PackedStringArray IEOS::lobby_interface_get_all_invite_ids(Ref<RefCounted> p_opt
         int32_t itemLength = sizeof(item);
         EOS_EResult res = EOS_Lobby_GetInviteIdByIndex(s_lobbyInterface, &options, item, &itemLength);
         if (res == EOS_EResult::EOS_Success) {
-            ret.append(EOSG_GET_STRING(item));
+            ret.append(eosg_get_string(item));
         } else {
             WARN_PRINT(vformat("EOS_Lobby_GetInviteIdByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
         }
@@ -349,7 +357,7 @@ PackedStringArray IEOS::lobby_interface_get_all_invite_ids(Ref<RefCounted> p_opt
 
 Dictionary IEOS::lobby_interface_get_connect_string(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -365,13 +373,13 @@ Dictionary IEOS::lobby_interface_get_connect_string(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["connect_string"] = EOSG_GET_STRING(outBuffer);
+    ret["connect_string"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 int IEOS::lobby_interface_get_invite_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, 0, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Lobby_GetInviteCountOptions options;
@@ -384,14 +392,16 @@ int IEOS::lobby_interface_get_invite_count(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::lobby_interface_get_invite_id_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Lobby_GetInviteIdByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBY_GETINVITEIDBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    options.Index = static_cast<uint32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "GetInviteIdByIndexOptions.index must be between 0 and 4294967295.");
+    }
 
     char outBuffer[EOS_LOBBY_INVITEID_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);
@@ -399,13 +409,13 @@ Dictionary IEOS::lobby_interface_get_invite_id_by_index(Ref<RefCounted> p_option
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["invite_id"] = EOSG_GET_STRING(outBuffer);
+    ret["invite_id"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 Dictionary IEOS::lobby_interface_get_rtc_room_name(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -426,13 +436,13 @@ Dictionary IEOS::lobby_interface_get_rtc_room_name(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["rtc_room_name"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outBuffer.ptr()) : String();
+    ret["rtc_room_name"] = res == EOS_EResult::EOS_Success ? eosg_get_string(outBuffer.ptr()) : String();
     return ret;
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_hard_mute_member(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -452,7 +462,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_hard_mute_member(Ref<RefCounted> p_option
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         ret["target_user_id"] = eosg_product_user_id_to_string(data->TargetUserId);
         pending.request->complete(ret);
     });
@@ -462,7 +472,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_hard_mute_member(Ref<RefCounted> p_option
 
 Dictionary IEOS::lobby_interface_is_rtc_room_connected(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -483,7 +493,7 @@ Dictionary IEOS::lobby_interface_is_rtc_room_connected(Ref<RefCounted> p_options
 
 Ref<EOSGRequest> IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGLobbyDetails> lobby_details = Object::cast_to<EOSGLobbyDetails>(p_options->get("lobby_details"));
     ERR_FAIL_NULL_V_MSG(lobby_details, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinLobbyOptions.lobby_details is null.");
@@ -494,7 +504,9 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
     EOS_Lobby_LocalRTCOptions local_rtc_options;
     memset(&local_rtc_options, 0, sizeof(local_rtc_options));
     local_rtc_options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options.get("flags", Variant())));
+    if (!eosg_int_to(p_local_rtc_options.get("flags", Variant()), local_rtc_options.Flags)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinLobbyOptions.local_rtc_options.flags must be between 0 and 4294967295.");
+    }
     local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_input", Variant())) ? EOS_TRUE : EOS_FALSE;
     local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_output", Variant())) ? EOS_TRUE : EOS_FALSE;
     local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options.get("local_audio_device_input_starts_muted", Variant())) ? EOS_TRUE : EOS_FALSE;
@@ -518,7 +530,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -527,7 +539,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
     Dictionary p_local_rtc_options = p_options->get("local_rtc_options");
@@ -536,7 +548,9 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_option
     EOS_Lobby_LocalRTCOptions local_rtc_options;
     memset(&local_rtc_options, 0, sizeof(local_rtc_options));
     local_rtc_options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options.get("flags", Variant())));
+    if (!eosg_int_to(p_local_rtc_options.get("flags", Variant()), local_rtc_options.Flags)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinLobbyByIdOptions.local_rtc_options.flags must be between 0 and 4294967295.");
+    }
     local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_input", Variant())) ? EOS_TRUE : EOS_FALSE;
     local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_output", Variant())) ? EOS_TRUE : EOS_FALSE;
     local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options.get("local_audio_device_input_starts_muted", Variant())) ? EOS_TRUE : EOS_FALSE;
@@ -560,7 +574,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_option
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -569,7 +583,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_lobby_by_id(Ref<RefCounted> p_option
 
 Ref<EOSGRequest> IEOS::lobby_interface_join_rtc_room(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
     Dictionary p_local_rtc_options = p_options->get("local_rtc_options");
@@ -578,7 +592,9 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_rtc_room(Ref<RefCounted> p_options) 
     EOS_Lobby_LocalRTCOptions local_rtc_options;
     memset(&local_rtc_options, 0, sizeof(local_rtc_options));
     local_rtc_options.ApiVersion = EOS_LOBBY_LOCALRTCOPTIONS_API_LATEST;
-    local_rtc_options.Flags = static_cast<uint32_t>(static_cast<int>(p_local_rtc_options.get("flags", Variant())));
+    if (!eosg_int_to(p_local_rtc_options.get("flags", Variant()), local_rtc_options.Flags)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "JoinRTCRoomOptions.local_rtc_options.flags must be between 0 and 4294967295.");
+    }
     local_rtc_options.bUseManualAudioInput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_input", Variant())) ? EOS_TRUE : EOS_FALSE;
     local_rtc_options.bUseManualAudioOutput = static_cast<bool>(p_local_rtc_options.get("use_manual_audio_output", Variant())) ? EOS_TRUE : EOS_FALSE;
     local_rtc_options.bLocalAudioDeviceInputStartsMuted = static_cast<bool>(p_local_rtc_options.get("local_audio_device_input_starts_muted", Variant())) ? EOS_TRUE : EOS_FALSE;
@@ -599,7 +615,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_rtc_room(Ref<RefCounted> p_options) 
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -608,7 +624,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_join_rtc_room(Ref<RefCounted> p_options) 
 
 Ref<EOSGRequest> IEOS::lobby_interface_kick_member(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -627,7 +643,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_kick_member(Ref<RefCounted> p_options) {
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -636,7 +652,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_kick_member(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::lobby_interface_leave_lobby(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -653,7 +669,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_leave_lobby(Ref<RefCounted> p_options) {
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -662,7 +678,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_leave_lobby(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::lobby_interface_leave_rtc_room(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 
@@ -679,7 +695,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_leave_rtc_room(Ref<RefCounted> p_options)
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -688,7 +704,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_leave_rtc_room(Ref<RefCounted> p_options)
 
 Dictionary IEOS::lobby_interface_parse_connect_string(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString connect_string = VARIANT_TO_CHARSTRING(p_options->get("connect_string"));
 
     EOS_Lobby_ParseConnectStringOptions options;
@@ -702,13 +718,13 @@ Dictionary IEOS::lobby_interface_parse_connect_string(Ref<RefCounted> p_options)
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["lobby_id"] = EOSG_GET_STRING(outBuffer);
+    ret["lobby_id"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_promote_member(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -727,7 +743,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_promote_member(Ref<RefCounted> p_options)
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -736,7 +752,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_promote_member(Ref<RefCounted> p_options)
 
 Ref<EOSGRequest> IEOS::lobby_interface_query_invites(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Lobby_QueryInvitesOptions options;
@@ -760,7 +776,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_query_invites(Ref<RefCounted> p_options) 
 
 Ref<EOSGRequest> IEOS::lobby_interface_reject_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString invite_id = VARIANT_TO_CHARSTRING(p_options->get("invite_id"));
 
@@ -777,66 +793,66 @@ Ref<EOSGRequest> IEOS::lobby_interface_reject_invite(Ref<RefCounted> p_options) 
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["invite_id"] = EOSG_GET_STRING(data->InviteId);
+        ret["invite_id"] = eosg_get_string(data->InviteId);
         pending.request->complete(ret);
     });
 
     return request;
 }
 
-void IEOS::lobby_interface_remove_notify_join_lobby_accepted(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_join_lobby_accepted(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyJoinLobbyAccepted(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_leave_lobby_requested(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_leave_lobby_requested(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyLeaveLobbyRequested(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_lobby_invite_accepted(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_lobby_invite_accepted(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyLobbyInviteAccepted(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_lobby_invite_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_lobby_invite_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyLobbyInviteReceived(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_lobby_invite_rejected(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_lobby_invite_rejected(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyLobbyInviteRejected(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_lobby_member_status_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_lobby_member_status_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyLobbyMemberStatusReceived(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_lobby_member_update_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_lobby_member_update_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyLobbyMemberUpdateReceived(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_lobby_update_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_lobby_update_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyLobbyUpdateReceived(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_rtc_room_connection_changed(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_rtc_room_connection_changed(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifyRTCRoomConnectionChanged(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::lobby_interface_remove_notify_send_lobby_native_invite_requested(int p_notification_id) {
-    ERR_FAIL_NULL(s_lobbyInterface);
+void IEOS::lobby_interface_remove_notify_send_lobby_native_invite_requested(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_lobbyInterface, "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     EOS_Lobby_RemoveNotifySendLobbyNativeInviteRequested(s_lobbyInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::lobby_interface_send_invite(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
@@ -855,7 +871,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_send_invite(Ref<RefCounted> p_options) {
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -864,7 +880,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_send_invite(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::lobby_interface_update_lobby(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     Ref<EOSGLobbyModification> lobby_modification = Object::cast_to<EOSGLobbyModification>(p_options->get("lobby_modification"));
     ERR_FAIL_NULL_V_MSG(lobby_modification, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateLobbyOptions.lobby_modification is null.");
     ERR_FAIL_NULL_V_MSG(lobby_modification->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "UpdateLobbyOptions.lobby_modification has no EOS handle, or the platform it came from was released.");
@@ -881,7 +897,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_update_lobby(Ref<RefCounted> p_options) {
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["lobby_id"] = EOSG_GET_STRING(data->LobbyId);
+        ret["lobby_id"] = eosg_get_string(data->LobbyId);
         pending.request->complete(ret);
     });
 
@@ -890,7 +906,7 @@ Ref<EOSGRequest> IEOS::lobby_interface_update_lobby(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::lobby_interface_update_lobby_modification(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_lobbyInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_lobbyInterface, eosg_invalid_state_result(), "The Lobby interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Lobby\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString lobby_id = VARIANT_TO_CHARSTRING(p_options->get("lobby_id"));
 

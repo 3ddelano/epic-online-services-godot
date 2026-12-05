@@ -4,7 +4,7 @@ static Variant eosg_kws_permission_status_to_dict_and_release(EOS_KWS_Permission
         return Variant();
     }
     Dictionary ret;
-    ret["name"] = EOSG_GET_STRING(permission_status->Name);
+    ret["name"] = eosg_get_string(permission_status->Name);
     ret["status"] = static_cast<int>(permission_status->Status);
     EOS_KWS_PermissionStatus_Release(permission_status);
     return ret;

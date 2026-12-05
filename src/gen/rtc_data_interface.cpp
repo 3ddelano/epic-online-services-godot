@@ -3,9 +3,9 @@
 
 using namespace godot;
 
-int IEOS::rtc_data_interface_add_notify_data_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcDataInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_data_interface_add_notify_data_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcDataInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCData interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCData\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -15,10 +15,10 @@ int IEOS::rtc_data_interface_add_notify_data_received(Ref<RefCounted> p_options)
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTCData_AddNotifyDataReceived(s_rtcDataInterface, &options, nullptr, [](const EOS_RTCData_DataReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTCData_AddNotifyDataReceived(s_rtcDataInterface, &options, nullptr, [](const EOS_RTCData_DataReceivedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
 
         PackedByteArray data_bytes;
         data_bytes.resize(data->DataLengthBytes);
@@ -31,9 +31,9 @@ int IEOS::rtc_data_interface_add_notify_data_received(Ref<RefCounted> p_options)
     }));
 }
 
-int IEOS::rtc_data_interface_add_notify_participant_updated(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_INVALID_NOTIFICATIONID), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcDataInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::rtc_data_interface_add_notify_participant_updated(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(p_options, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "options is null.");
+    ERR_FAIL_NULL_V_MSG(s_rtcDataInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The RTCData interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCData\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -43,29 +43,29 @@ int IEOS::rtc_data_interface_add_notify_participant_updated(Ref<RefCounted> p_op
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.RoomName = room_name.get_data();
 
-    return static_cast<int>(EOS_RTCData_AddNotifyParticipantUpdated(s_rtcDataInterface, &options, nullptr, [](const EOS_RTCData_ParticipantUpdatedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_RTCData_AddNotifyParticipantUpdated(s_rtcDataInterface, &options, nullptr, [](const EOS_RTCData_ParticipantUpdatedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["data_status"] = static_cast<int>(data->DataStatus);
         IEOS::get_singleton()->emit_signal("rtc_data_interface_participant_updated", ret);
     }));
 }
 
-void IEOS::rtc_data_interface_remove_notify_data_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcDataInterface);
+void IEOS::rtc_data_interface_remove_notify_data_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcDataInterface, "The RTCData interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCData\").");
     EOS_RTCData_RemoveNotifyDataReceived(s_rtcDataInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::rtc_data_interface_remove_notify_participant_updated(int p_notification_id) {
-    ERR_FAIL_NULL(s_rtcDataInterface);
+void IEOS::rtc_data_interface_remove_notify_participant_updated(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_rtcDataInterface, "The RTCData interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCData\").");
     EOS_RTCData_RemoveNotifyParticipantUpdated(s_rtcDataInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 int IEOS::rtc_data_interface_send_data(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcDataInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcDataInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The RTCData interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCData\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     PackedByteArray data = p_options->get("data");
@@ -83,7 +83,7 @@ int IEOS::rtc_data_interface_send_data(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::rtc_data_interface_update_receiving(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcDataInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcDataInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCData interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCData\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
     CharString participant_id = VARIANT_TO_CHARSTRING(p_options->get("participant_id"));
@@ -104,7 +104,7 @@ Ref<EOSGRequest> IEOS::rtc_data_interface_update_receiving(Ref<RefCounted> p_opt
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["participant_id"] = eosg_product_user_id_to_string(data->ParticipantId);
         ret["data_enabled"] = EOSG_GET_BOOL(data->bDataEnabled);
         pending.request->complete(ret);
@@ -115,7 +115,7 @@ Ref<EOSGRequest> IEOS::rtc_data_interface_update_receiving(Ref<RefCounted> p_opt
 
 Ref<EOSGRequest> IEOS::rtc_data_interface_update_sending(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_rtcDataInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_rtcDataInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCData interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCData\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
 
@@ -134,7 +134,7 @@ Ref<EOSGRequest> IEOS::rtc_data_interface_update_sending(Ref<RefCounted> p_optio
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["room_name"] = EOSG_GET_STRING(data->RoomName);
+        ret["room_name"] = eosg_get_string(data->RoomName);
         ret["data_enabled"] = EOSG_GET_BOOL(data->bDataEnabled);
         pending.request->complete(ret);
     });

@@ -4,7 +4,7 @@
 using namespace godot;
 
 String IEOS::gadgets_interface_get_vendor() {
-    return EOSG_GET_STRING(EOS_Gadgets_GetVendor());
+    return eosg_get_string(EOS_Gadgets_GetVendor());
 }
 
 int IEOS::gadgets_interface_set_level(int p_level) {

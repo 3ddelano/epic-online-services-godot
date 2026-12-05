@@ -5,7 +5,7 @@ using namespace godot;
 
 TypedArray<Dictionary> IEOS::stats_interface_copy_all_stats(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_statsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_statsInterface, TypedArray<Dictionary>(), "The Stats interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Stats\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Stats_CopyStatByIndexOptions options;
@@ -35,14 +35,16 @@ TypedArray<Dictionary> IEOS::stats_interface_copy_all_stats(Ref<RefCounted> p_op
 
 Dictionary IEOS::stats_interface_copy_stat_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_statsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_statsInterface, eosg_invalid_state_result(), "The Stats interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Stats\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Stats_CopyStatByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_STATS_COPYSTATBYINDEX_API_LATEST;
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    options.StatIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("stat_index")));
+    if (!eosg_int_to(p_options->get("stat_index"), options.StatIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyStatByIndexOptions.stat_index must be between 0 and 4294967295.");
+    }
 
     EOS_Stats_Stat *outStat = nullptr;
     EOS_EResult res = EOS_Stats_CopyStatByIndex(s_statsInterface, &options, &outStat);
@@ -55,7 +57,7 @@ Dictionary IEOS::stats_interface_copy_stat_by_index(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::stats_interface_copy_stat_by_name(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_statsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_statsInterface, eosg_invalid_state_result(), "The Stats interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Stats\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString name = VARIANT_TO_CHARSTRING(p_options->get("name"));
 
@@ -76,7 +78,7 @@ Dictionary IEOS::stats_interface_copy_stat_by_name(Ref<RefCounted> p_options) {
 
 int IEOS::stats_interface_get_stats_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_statsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_statsInterface, 0, "The Stats interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Stats\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Stats_GetStatCountOptions options;
@@ -89,7 +91,7 @@ int IEOS::stats_interface_get_stats_count(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Stats interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Stats\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     Array p_stats = p_options->get("stats");
@@ -99,11 +101,14 @@ Ref<EOSGRequest> IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
     stats.resize(stats_count);
     PERSISTENT_CHAR_ARRAY_CREATE(stat_names, stat_name_charstrings, stats_count)
     for (int i = 0; i < stats_count; i++) {
+        memset(&stats[i], 0, sizeof(stats[i]));
         Dictionary p_stat = p_stats[i];
         PERSISTENT_CHAR_ARRAY_SET(stat_names, stat_name_charstrings, i, p_stat.get("stat_name", Variant()));
         stats[i].ApiVersion = EOS_STATS_INGESTDATA_API_LATEST;
         stats[i].StatName = stat_names[i];
-        stats[i].IngestAmount = static_cast<int32_t>(static_cast<int>(p_stat.get("ingest_amount", Variant())));
+        if (!eosg_int_to(p_stat.get("ingest_amount", Variant()), stats[i].IngestAmount)) {
+            ERR_FAIL_V_MSG(EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "Every IngestStatOptions.stats ingest_amount must be between -2147483648 and 2147483647.");
+        }
     }
 
     EOS_Stats_IngestStatOptions options;
@@ -131,7 +136,7 @@ Ref<EOSGRequest> IEOS::stats_interface_ingest_stat(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::stats_interface_query_stats(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_statsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Stats interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Stats\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     Array p_stat_names = p_options->get("stat_names");

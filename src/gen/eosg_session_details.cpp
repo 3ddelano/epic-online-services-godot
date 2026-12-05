@@ -57,7 +57,9 @@ Dictionary EOSGSessionDetails::copy_session_attribute_by_index(Ref<RefCounted> p
     EOS_SessionDetails_CopySessionAttributeByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONDETAILS_COPYSESSIONATTRIBUTEBYINDEX_API_LATEST;
-    options.AttrIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("attr_index")));
+    if (!eosg_int_to(p_options->get("attr_index"), options.AttrIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "SessionDetailsCopySessionAttributeByIndexOptions.attr_index must be between 0 and 4294967295.");
+    }
 
     EOS_SessionDetails_Attribute *outSessionAttribute = nullptr;
     EOS_EResult res = EOS_SessionDetails_CopySessionAttributeByIndex(m_internal, &options, &outSessionAttribute);

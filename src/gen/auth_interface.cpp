@@ -3,13 +3,13 @@
 
 using namespace godot;
 
-int IEOS::auth_interface_add_notify_login_status_changed(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_authInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::auth_interface_add_notify_login_status_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_authInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     EOS_Auth_AddNotifyLoginStatusChangedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_AUTH_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
 
-    return static_cast<int>(EOS_Auth_AddNotifyLoginStatusChanged(s_authInterface, &options, nullptr, [](const EOS_Auth_LoginStatusChangedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Auth_AddNotifyLoginStatusChanged(s_authInterface, &options, nullptr, [](const EOS_Auth_LoginStatusChangedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_epic_account_id_to_string(data->LocalUserId);
         ret["prev_status"] = static_cast<int>(data->PrevStatus);
@@ -19,7 +19,7 @@ int IEOS::auth_interface_add_notify_login_status_changed(Ref<RefCounted> p_optio
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_cancel_login(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     EOS_Auth_CancelLoginOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_AUTH_CANCELLOGIN_API_LATEST;
@@ -39,7 +39,7 @@ Ref<EOSGRequest> IEOS::auth_interface_cancel_login(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::auth_interface_copy_id_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_authInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_authInterface, eosg_invalid_state_result(), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
 
     EOS_Auth_CopyIdTokenOptions options;
@@ -57,7 +57,7 @@ Dictionary IEOS::auth_interface_copy_id_token(Ref<RefCounted> p_options) {
 }
 
 Dictionary IEOS::auth_interface_copy_user_auth_token(Ref<RefCounted> p_options, const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_authInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_authInterface, eosg_invalid_state_result(), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString local_user_id = p_local_user_id.utf8();
 
     EOS_Auth_CopyUserAuthTokenOptions options;
@@ -75,7 +75,7 @@ Dictionary IEOS::auth_interface_copy_user_auth_token(Ref<RefCounted> p_options, 
 
 Ref<EOSGRequest> IEOS::auth_interface_delete_persistent_auth(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString refresh_token = VARIANT_TO_CHARSTRING(p_options->get("refresh_token"));
 
     EOS_Auth_DeletePersistentAuthOptions options;
@@ -99,38 +99,38 @@ Ref<EOSGRequest> IEOS::auth_interface_delete_persistent_auth(Ref<RefCounted> p_o
 }
 
 String IEOS::auth_interface_get_logged_in_account_by_index(int p_index) {
-    ERR_FAIL_NULL_V(s_authInterface, "");
+    ERR_FAIL_NULL_V_MSG(s_authInterface, "", "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     return eosg_epic_account_id_to_string(EOS_Auth_GetLoggedInAccountByIndex(s_authInterface, p_index));
 }
 
 int IEOS::auth_interface_get_logged_in_accounts_count() {
-    ERR_FAIL_NULL_V(s_authInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_authInterface, 0, "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     return static_cast<int>(EOS_Auth_GetLoggedInAccountsCount(s_authInterface));
 }
 
 int IEOS::auth_interface_get_login_status(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_authInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_authInterface, 0, "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString local_user_id = p_local_user_id.utf8();
 
     return static_cast<int>(EOS_Auth_GetLoginStatus(s_authInterface, eosg_string_to_epic_account_id(local_user_id.get_data())));
 }
 
 String IEOS::auth_interface_get_merged_account_by_index(const String &p_local_user_id, int p_index) {
-    ERR_FAIL_NULL_V(s_authInterface, "");
+    ERR_FAIL_NULL_V_MSG(s_authInterface, "", "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString local_user_id = p_local_user_id.utf8();
 
     return eosg_epic_account_id_to_string(EOS_Auth_GetMergedAccountByIndex(s_authInterface, eosg_string_to_epic_account_id(local_user_id.get_data()), p_index));
 }
 
 int IEOS::auth_interface_get_merged_accounts_count(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_authInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_authInterface, 0, "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString local_user_id = p_local_user_id.utf8();
 
     return static_cast<int>(EOS_Auth_GetMergedAccountsCount(s_authInterface, eosg_string_to_epic_account_id(local_user_id.get_data())));
 }
 
 Dictionary IEOS::auth_interface_get_selected_account_id(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_authInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_authInterface, eosg_invalid_state_result(), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString local_user_id = p_local_user_id.utf8();
 
     EOS_EpicAccountId outSelectedAccountId = nullptr;
@@ -144,7 +144,7 @@ Dictionary IEOS::auth_interface_get_selected_account_id(const String &p_local_us
 
 Ref<EOSGRequest> IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
     ERR_FAIL_NULL_V_MSG(continuance_token, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "LinkAccountOptions.continuance_token is null.");
@@ -168,10 +168,10 @@ Ref<EOSGRequest> IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
 
         if (data->PinGrantInfo != nullptr) {
             Dictionary pin_grant_info_dict;
-            pin_grant_info_dict["user_code"] = EOSG_GET_STRING(data->PinGrantInfo->UserCode);
-            pin_grant_info_dict["verification_uri"] = EOSG_GET_STRING(data->PinGrantInfo->VerificationURI);
+            pin_grant_info_dict["user_code"] = eosg_get_string(data->PinGrantInfo->UserCode);
+            pin_grant_info_dict["verification_uri"] = eosg_get_string(data->PinGrantInfo->VerificationURI);
             pin_grant_info_dict["expires_in"] = data->PinGrantInfo->ExpiresIn;
-            pin_grant_info_dict["verification_uri_complete"] = EOSG_GET_STRING(data->PinGrantInfo->VerificationURIComplete);
+            pin_grant_info_dict["verification_uri_complete"] = eosg_get_string(data->PinGrantInfo->VerificationURIComplete);
             ret["pin_grant_info"] = pin_grant_info_dict;
         } else {
             ret["pin_grant_info"] = Variant();
@@ -184,7 +184,7 @@ Ref<EOSGRequest> IEOS::auth_interface_link_account(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::auth_interface_login(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     Variant p_credentials = p_options->get("credentials");
     CharString credentials_id = VARIANT_TO_CHARSTRING(p_credentials.get("id"));
     CharString credentials_token = VARIANT_TO_CHARSTRING(p_credentials.get("token"));
@@ -219,10 +219,10 @@ Ref<EOSGRequest> IEOS::auth_interface_login(Ref<RefCounted> p_options) {
 
         if (data->PinGrantInfo != nullptr) {
             Dictionary pin_grant_info_dict;
-            pin_grant_info_dict["user_code"] = EOSG_GET_STRING(data->PinGrantInfo->UserCode);
-            pin_grant_info_dict["verification_uri"] = EOSG_GET_STRING(data->PinGrantInfo->VerificationURI);
+            pin_grant_info_dict["user_code"] = eosg_get_string(data->PinGrantInfo->UserCode);
+            pin_grant_info_dict["verification_uri"] = eosg_get_string(data->PinGrantInfo->VerificationURI);
             pin_grant_info_dict["expires_in"] = data->PinGrantInfo->ExpiresIn;
-            pin_grant_info_dict["verification_uri_complete"] = EOSG_GET_STRING(data->PinGrantInfo->VerificationURIComplete);
+            pin_grant_info_dict["verification_uri_complete"] = eosg_get_string(data->PinGrantInfo->VerificationURIComplete);
             ret["pin_grant_info"] = pin_grant_info_dict;
         } else {
             ret["pin_grant_info"] = Variant();
@@ -236,7 +236,7 @@ Ref<EOSGRequest> IEOS::auth_interface_login(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::auth_interface_logout(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Auth_LogoutOptions options;
@@ -260,7 +260,7 @@ Ref<EOSGRequest> IEOS::auth_interface_logout(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::auth_interface_query_id_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_account_id = VARIANT_TO_CHARSTRING(p_options->get("target_account_id"));
 
@@ -285,14 +285,14 @@ Ref<EOSGRequest> IEOS::auth_interface_query_id_token(Ref<RefCounted> p_options) 
     return request;
 }
 
-void IEOS::auth_interface_remove_notify_login_status_changed(int p_notification_id) {
-    ERR_FAIL_NULL(s_authInterface);
+void IEOS::auth_interface_remove_notify_login_status_changed(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_authInterface, "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     EOS_Auth_RemoveNotifyLoginStatusChanged(s_authInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::auth_interface_verify_id_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     Variant p_id_token = p_options->get("id_token");
     CharString id_token_account_id = VARIANT_TO_CHARSTRING(p_id_token.get("account_id"));
     CharString id_token_json_web_token = VARIANT_TO_CHARSTRING(p_id_token.get("json_web_token"));
@@ -315,17 +315,17 @@ Ref<EOSGRequest> IEOS::auth_interface_verify_id_token(Ref<RefCounted> p_options)
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["application_id"] = EOSG_GET_STRING(data->ApplicationId);
-        ret["client_id"] = EOSG_GET_STRING(data->ClientId);
-        ret["product_id"] = EOSG_GET_STRING(data->ProductId);
-        ret["sandbox_id"] = EOSG_GET_STRING(data->SandboxId);
-        ret["deployment_id"] = EOSG_GET_STRING(data->DeploymentId);
-        ret["display_name"] = EOSG_GET_STRING(data->DisplayName);
+        ret["application_id"] = eosg_get_string(data->ApplicationId);
+        ret["client_id"] = eosg_get_string(data->ClientId);
+        ret["product_id"] = eosg_get_string(data->ProductId);
+        ret["sandbox_id"] = eosg_get_string(data->SandboxId);
+        ret["deployment_id"] = eosg_get_string(data->DeploymentId);
+        ret["display_name"] = eosg_get_string(data->DisplayName);
         ret["is_external_account_info_present"] = EOSG_GET_BOOL(data->bIsExternalAccountInfoPresent);
         ret["external_account_id_type"] = static_cast<int>(data->ExternalAccountIdType);
-        ret["external_account_id"] = EOSG_GET_STRING(data->ExternalAccountId);
-        ret["external_account_display_name"] = EOSG_GET_STRING(data->ExternalAccountDisplayName);
-        ret["platform"] = EOSG_GET_STRING(data->Platform);
+        ret["external_account_id"] = eosg_get_string(data->ExternalAccountId);
+        ret["external_account_display_name"] = eosg_get_string(data->ExternalAccountDisplayName);
+        ret["platform"] = eosg_get_string(data->Platform);
         pending.request->complete(ret);
     });
 
@@ -334,7 +334,7 @@ Ref<EOSGRequest> IEOS::auth_interface_verify_id_token(Ref<RefCounted> p_options)
 
 Ref<EOSGRequest> IEOS::auth_interface_verify_user_auth(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_authInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Auth interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Auth\").");
     Variant p_auth_token = p_options->get("auth_token");
     CharString auth_token_app = VARIANT_TO_CHARSTRING(p_auth_token.get("app"));
     CharString auth_token_client_id = VARIANT_TO_CHARSTRING(p_auth_token.get("client_id"));

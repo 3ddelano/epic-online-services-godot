@@ -4,12 +4,12 @@
 using namespace godot;
 
 int IEOS::platform_interface_check_for_launcher_and_restart() {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     return static_cast<int>(EOS_Platform_CheckForLauncherAndRestart(s_platformInterface));
 }
 
 Dictionary IEOS::platform_interface_get_active_country_code(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, eosg_invalid_state_result(), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     CharString local_user_id = p_local_user_id.utf8();
 
     char outBuffer[EOS_COUNTRYCODE_MAX_LENGTH + 1] = {};
@@ -18,12 +18,12 @@ Dictionary IEOS::platform_interface_get_active_country_code(const String &p_loca
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["country_code"] = EOSG_GET_STRING(outBuffer);
+    ret["country_code"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 Dictionary IEOS::platform_interface_get_active_locale_code(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, eosg_invalid_state_result(), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     CharString local_user_id = p_local_user_id.utf8();
 
     char outBuffer[EOS_LOCALECODE_MAX_LENGTH + 1] = {};
@@ -32,17 +32,17 @@ Dictionary IEOS::platform_interface_get_active_locale_code(const String &p_local
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["locale_code"] = EOSG_GET_STRING(outBuffer);
+    ret["locale_code"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 int IEOS::platform_interface_get_application_status() {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EApplicationStatus::EOS_AS_Foreground));
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, static_cast<int>(EOS_EApplicationStatus::EOS_AS_Foreground), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     return static_cast<int>(EOS_Platform_GetApplicationStatus(s_platformInterface));
 }
 
 Dictionary IEOS::platform_interface_get_desktop_crossplay_status(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, eosg_invalid_state_result(), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     EOS_Platform_GetDesktopCrossplayStatusOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PLATFORM_GETDESKTOPCROSSPLAYSTATUS_API_LATEST;
@@ -58,53 +58,53 @@ Dictionary IEOS::platform_interface_get_desktop_crossplay_status(Ref<RefCounted>
 }
 
 int IEOS::platform_interface_get_network_status() {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_ENetworkStatus::EOS_NS_Online));
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, static_cast<int>(EOS_ENetworkStatus::EOS_NS_Online), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     return static_cast<int>(EOS_Platform_GetNetworkStatus(s_platformInterface));
 }
 
 Dictionary IEOS::platform_interface_get_override_country_code() {
-    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, eosg_invalid_state_result(), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     char outBuffer[EOS_COUNTRYCODE_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);
     EOS_EResult res = EOS_Platform_GetOverrideCountryCode(s_platformInterface, outBuffer, &outBufferLength);
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["country_code"] = EOSG_GET_STRING(outBuffer);
+    ret["country_code"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 Dictionary IEOS::platform_interface_get_override_locale_code() {
-    ERR_FAIL_NULL_V(s_platformInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, eosg_invalid_state_result(), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     char outBuffer[EOS_LOCALECODE_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);
     EOS_EResult res = EOS_Platform_GetOverrideLocaleCode(s_platformInterface, outBuffer, &outBufferLength);
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["locale_code"] = EOSG_GET_STRING(outBuffer);
+    ret["locale_code"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 int IEOS::platform_interface_set_application_status(int p_new_status) {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     return static_cast<int>(EOS_Platform_SetApplicationStatus(s_platformInterface, static_cast<EOS_EApplicationStatus>(p_new_status)));
 }
 
 int IEOS::platform_interface_set_network_status(int p_new_status) {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     return static_cast<int>(EOS_Platform_SetNetworkStatus(s_platformInterface, static_cast<EOS_ENetworkStatus>(p_new_status)));
 }
 
 int IEOS::platform_interface_set_override_country_code(const String &p_new_country_code) {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     CharString new_country_code = p_new_country_code.utf8();
 
     return static_cast<int>(EOS_Platform_SetOverrideCountryCode(s_platformInterface, new_country_code.get_data()));
 }
 
 int IEOS::platform_interface_set_override_locale_code(const String &p_new_locale_code) {
-    ERR_FAIL_NULL_V(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_platformInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The Platform interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Platform\").");
     CharString new_locale_code = p_new_locale_code.utf8();
 
     return static_cast<int>(EOS_Platform_SetOverrideLocaleCode(s_platformInterface, new_locale_code.get_data()));

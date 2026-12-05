@@ -3,13 +3,13 @@
 
 using namespace godot;
 
-int IEOS::widgets_interface_add_notify_sound_before_play(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::widgets_interface_add_notify_sound_before_play(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_AddNotifySoundBeforePlayOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_ADDNOTIFYSOUNDBEFOREPLAY_API_LATEST;
 
-    return static_cast<int>(EOS_Widgets_AddNotifySoundBeforePlay(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_SoundBeforePlayCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Widgets_AddNotifySoundBeforePlay(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_SoundBeforePlayCallbackInfo *data) {
         Dictionary ret;
 
         if (data->Buffer != nullptr) {
@@ -31,36 +31,36 @@ int IEOS::widgets_interface_add_notify_sound_before_play(Ref<RefCounted> p_optio
     }));
 }
 
-int IEOS::widgets_interface_add_notify_widget_changed(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::widgets_interface_add_notify_widget_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_AddNotifyWidgetChangedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_ADDNOTIFYWIDGETCHANGED_API_LATEST;
 
-    return static_cast<int>(EOS_Widgets_AddNotifyWidgetChanged(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetChangedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Widgets_AddNotifyWidgetChanged(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetChangedCallbackInfo *data) {
         Dictionary ret;
-        ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
+        ret["widget_id"] = eosg_get_string(data->WidgetId);
         ret["shape"] = static_cast<int>(data->Shape);
         IEOS::get_singleton()->emit_signal_deferred("widgets_interface_widget_changed", ret);
     }));
 }
 
-int IEOS::widgets_interface_add_notify_widget_deleted(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::widgets_interface_add_notify_widget_deleted(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_AddNotifyWidgetDeletedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_ADDNOTIFYWIDGETDELETED_API_LATEST;
 
-    return static_cast<int>(EOS_Widgets_AddNotifyWidgetDeleted(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetDeletedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Widgets_AddNotifyWidgetDeleted(s_widgetsInterface, &options, nullptr, [](const EOS_Widgets_WidgetDeletedCallbackInfo *data) {
         Dictionary ret;
-        ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
+        ret["widget_id"] = eosg_get_string(data->WidgetId);
         IEOS::get_singleton()->emit_signal("widgets_interface_widget_deleted", ret);
     }));
 }
 
 TypedArray<Dictionary> IEOS::widgets_interface_copy_all_widgets(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, TypedArray<Dictionary>(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Widgets_CopyWidgetByIndexOptions options;
@@ -90,11 +90,13 @@ TypedArray<Dictionary> IEOS::widgets_interface_copy_all_widgets(Ref<RefCounted> 
 
 Dictionary IEOS::widgets_interface_copy_port_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_CopyPortByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_COPYPORTBYINDEX_API_LATEST;
-    options.PortIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("port_index")));
+    if (!eosg_int_to(p_options->get("port_index"), options.PortIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyPortByIndexOptions.port_index must be between 0 and 4294967295.");
+    }
 
     EOS_Widgets_Port *outPort = nullptr;
     EOS_EResult res = EOS_Widgets_CopyPortByIndex(s_widgetsInterface, &options, &outPort);
@@ -107,14 +109,16 @@ Dictionary IEOS::widgets_interface_copy_port_by_index(Ref<RefCounted> p_options)
 
 Dictionary IEOS::widgets_interface_copy_widget_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Widgets_CopyWidgetByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_COPYWIDGETBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    options.WidgetIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("widget_index")));
+    if (!eosg_int_to(p_options->get("widget_index"), options.WidgetIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyWidgetByIndexOptions.widget_index must be between 0 and 4294967295.");
+    }
 
     EOS_Widgets_Widget *outWidgetInfo = nullptr;
     EOS_EResult res = EOS_Widgets_CopyWidgetByIndex(s_widgetsInterface, &options, &outWidgetInfo);
@@ -127,7 +131,7 @@ Dictionary IEOS::widgets_interface_copy_widget_by_index(Ref<RefCounted> p_option
 
 Dictionary IEOS::widgets_interface_copy_widget_details_handle(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString widget_id = VARIANT_TO_CHARSTRING(p_options->get("widget_id"));
 
     EOS_Widgets_CopyWidgetDetailsHandleOptions options;
@@ -146,7 +150,7 @@ Dictionary IEOS::widgets_interface_copy_widget_details_handle(Ref<RefCounted> p_
 
 Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString name = VARIANT_TO_CHARSTRING(p_options->get("name"));
     Dictionary p_attribute = p_options->get("attribute");
@@ -205,7 +209,7 @@ Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["widget_id"] = EOSG_GET_STRING(data->WidgetId);
+        ret["widget_id"] = eosg_get_string(data->WidgetId);
         ret["revision_count"] = data->RevisionCount;
         pending.request->complete(ret);
     });
@@ -215,7 +219,7 @@ Ref<EOSGRequest> IEOS::widgets_interface_create_widget(Ref<RefCounted> p_options
 
 PackedStringArray IEOS::widgets_interface_get_all_tags(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, PackedStringArray(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, PackedStringArray());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, PackedStringArray(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Widgets_GetTagByIndexOptions options;
@@ -239,7 +243,7 @@ PackedStringArray IEOS::widgets_interface_get_all_tags(Ref<RefCounted> p_options
         int32_t itemLength = sizeof(item);
         EOS_EResult res = EOS_Widgets_GetTagByIndex(s_widgetsInterface, &options, item, &itemLength);
         if (res == EOS_EResult::EOS_Success) {
-            ret.append(EOSG_GET_STRING(item));
+            ret.append(eosg_get_string(item));
         } else {
             WARN_PRINT(vformat("EOS_Widgets_GetTagByIndex skipped index %d: %s", i, EOS_EResult_ToString(res)));
         }
@@ -248,7 +252,7 @@ PackedStringArray IEOS::widgets_interface_get_all_tags(Ref<RefCounted> p_options
 }
 
 int IEOS::widgets_interface_get_ports_count(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_widgetsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, 0, "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_GetPortsCountOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_GETPORTSCOUNT_API_LATEST;
@@ -258,7 +262,7 @@ int IEOS::widgets_interface_get_ports_count(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::widgets_interface_get_room_name(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_id = VARIANT_TO_CHARSTRING(p_options->get("room_id"));
 
@@ -279,12 +283,12 @@ Dictionary IEOS::widgets_interface_get_room_name(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["room_name"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outBuffer.ptr()) : String();
+    ret["room_name"] = res == EOS_EResult::EOS_Success ? eosg_get_string(outBuffer.ptr()) : String();
     return ret;
 }
 
 Dictionary IEOS::widgets_interface_get_secret(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_GetSecretOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_GETSECRET_API_LATEST;
@@ -295,13 +299,13 @@ Dictionary IEOS::widgets_interface_get_secret(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["secret"] = EOSG_GET_STRING(outBuffer);
+    ret["secret"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 Dictionary IEOS::widgets_interface_get_setting(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_GetSettingOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_GETSETTING_API_LATEST;
@@ -327,14 +331,16 @@ Dictionary IEOS::widgets_interface_get_setting(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::widgets_interface_get_tag_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Widgets_GetTagByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_GETTAGBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    options.TagIndex = static_cast<int32_t>(static_cast<int>(p_options->get("tag_index")));
+    if (!eosg_int_to(p_options->get("tag_index"), options.TagIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "GetTagByIndexOptions.tag_index must be between -2147483648 and 2147483647.");
+    }
 
     char outBuffer[EOS_WIDGETS_TAG_MAX_LENGTH + 1] = {};
     int32_t outBufferLength = sizeof(outBuffer);
@@ -342,13 +348,13 @@ Dictionary IEOS::widgets_interface_get_tag_by_index(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["tag"] = EOSG_GET_STRING(outBuffer);
+    ret["tag"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 Dictionary IEOS::widgets_interface_get_tags_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Widgets_GetTagsCountOptions options;
@@ -367,7 +373,7 @@ Dictionary IEOS::widgets_interface_get_tags_count(Ref<RefCounted> p_options) {
 
 int IEOS::widgets_interface_get_widget_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, 0, "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Widgets_GetWidgetCountOptions options;
@@ -380,7 +386,7 @@ int IEOS::widgets_interface_get_widget_count(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::widgets_interface_get_widget_name(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString widget_id = VARIANT_TO_CHARSTRING(p_options->get("widget_id"));
 
     EOS_Widgets_GetWidgetNameOptions options;
@@ -394,13 +400,13 @@ Dictionary IEOS::widgets_interface_get_widget_name(Ref<RefCounted> p_options) {
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["widget_name"] = EOSG_GET_STRING(outBuffer);
+    ret["widget_name"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 Dictionary IEOS::widgets_interface_get_widget_status(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, eosg_invalid_state_result(), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString widget_id = VARIANT_TO_CHARSTRING(p_options->get("widget_id"));
 
     EOS_Widgets_GetWidgetStatusOptions options;
@@ -416,13 +422,13 @@ Dictionary IEOS::widgets_interface_get_widget_status(Ref<RefCounted> p_options) 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
     ret["shape"] = res == EOS_EResult::EOS_Success ? Variant(static_cast<int>(outShape)) : Variant();
-    ret["reason"] = res == EOS_EResult::EOS_Success ? EOSG_GET_STRING(outReason) : String();
+    ret["reason"] = res == EOS_EResult::EOS_Success ? eosg_get_string(outReason) : String();
     return ret;
 }
 
 int IEOS::widgets_interface_play_sound(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, static_cast<int>(EOS_EResult::EOS_InvalidState), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Variant p_buffer = p_options->get("buffer");
     PackedInt32Array buffer_frames = p_buffer.get("frames");
@@ -437,7 +443,7 @@ int IEOS::widgets_interface_play_sound(Ref<RefCounted> p_options) {
     LocalVector<int16_t> buffer_frames_samples;
     buffer_frames_samples.resize(buffer_frames.size());
     for (int i = 0; i < buffer_frames.size(); i++) {
-        buffer_frames_samples[i] = static_cast<int16_t>(buffer_frames[i]);
+        buffer_frames_samples[i] = static_cast<int16_t>(CLAMP(buffer_frames[i], INT16_MIN, INT16_MAX));
     }
 
     EOS_Widgets_SoundBuffer buffer;
@@ -445,8 +451,12 @@ int IEOS::widgets_interface_play_sound(Ref<RefCounted> p_options) {
     buffer.ApiVersion = EOS_WIDGETS_SOUNDBUFFER_API_LATEST;
     buffer.Frames = buffer_frames_samples.ptr();
     buffer.FramesCount = static_cast<uint32_t>(buffer_frames.size() / buffer_channels);
-    buffer.SampleRate = static_cast<uint32_t>(static_cast<int>(p_buffer.get("sample_rate")));
-    buffer.Channels = static_cast<uint32_t>(static_cast<int>(p_buffer.get("channels")));
+    if (!eosg_int_to(p_buffer.get("sample_rate"), buffer.SampleRate)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "PlaySoundOptions.buffer.sample_rate must be between 0 and 4294967295.");
+    }
+    if (!eosg_int_to(p_buffer.get("channels"), buffer.Channels)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "PlaySoundOptions.buffer.channels must be between 0 and 4294967295.");
+    }
 
     EOS_Widgets_PlaySoundOptions options;
     memset(&options, 0, sizeof(options));
@@ -458,7 +468,7 @@ int IEOS::widgets_interface_play_sound(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::widgets_interface_query_ports(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_QueryPortsOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETS_QUERYPORTS_API_LATEST;
@@ -497,7 +507,7 @@ Ref<EOSGRequest> IEOS::widgets_interface_query_ports(Ref<RefCounted> p_options) 
 
 Ref<EOSGWidgetTransfer> IEOS::widgets_interface_read_widget(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -506,13 +516,15 @@ Ref<EOSGWidgetTransfer> IEOS::widgets_interface_read_widget(Ref<RefCounted> p_op
     options.ApiVersion = EOS_WIDGETS_READWIDGET_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
-    options.ReadChunkLengthBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("read_chunk_length_bytes")));
+    if (!eosg_int_to(p_options->get("read_chunk_length_bytes"), options.ReadChunkLengthBytes)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidParameters), "ReadWidgetOptions.read_chunk_length_bytes must be between 0 and 4294967295.");
+    }
     options.ReadWidgetDataCallback = [](const EOS_Widgets_ReadWidgetDataCallbackInfo *data) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
         ERR_FAIL_NULL_V(pending.request, EOS_Widgets_EReadResult::EOS_WRR_CancelRequest);
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         ret["is_last_chunk"] = EOSG_GET_BOOL(data->bIsLastChunk);
         ret["data_chunk_length_bytes"] = data->DataChunkLengthBytes;
 
@@ -542,7 +554,7 @@ Ref<EOSGWidgetTransfer> IEOS::widgets_interface_read_widget(Ref<RefCounted> p_op
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         pending.request->complete(ret);
     });
     request->set_internal(request_handle);
@@ -550,24 +562,24 @@ Ref<EOSGWidgetTransfer> IEOS::widgets_interface_read_widget(Ref<RefCounted> p_op
     return request;
 }
 
-void IEOS::widgets_interface_remove_notify_sound_before_play(int p_notification_id) {
-    ERR_FAIL_NULL(s_widgetsInterface);
+void IEOS::widgets_interface_remove_notify_sound_before_play(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_widgetsInterface, "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_RemoveNotifySoundBeforePlay(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::widgets_interface_remove_notify_widget_changed(int p_notification_id) {
-    ERR_FAIL_NULL(s_widgetsInterface);
+void IEOS::widgets_interface_remove_notify_widget_changed(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_widgetsInterface, "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_RemoveNotifyWidgetChanged(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::widgets_interface_remove_notify_widget_deleted(int p_notification_id) {
-    ERR_FAIL_NULL(s_widgetsInterface);
+void IEOS::widgets_interface_remove_notify_widget_deleted(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_widgetsInterface, "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     EOS_Widgets_RemoveNotifyWidgetDeleted(s_widgetsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGWidgetTransfer> IEOS::widgets_interface_write_widget(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_widgetsInterface, EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidState), "The Widgets interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Widgets\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
     PackedByteArray data = p_options->get("data");
@@ -577,7 +589,9 @@ Ref<EOSGWidgetTransfer> IEOS::widgets_interface_write_widget(Ref<RefCounted> p_o
     options.ApiVersion = EOS_WIDGETS_WRITEWIDGET_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
-    options.ChunkLengthBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("chunk_length_bytes")));
+    if (!eosg_int_to(p_options->get("chunk_length_bytes"), options.ChunkLengthBytes)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed<EOSGWidgetTransfer>(EOS_EResult::EOS_InvalidParameters), "WriteWidgetOptions.chunk_length_bytes must be between 0 and 4294967295.");
+    }
     options.WriteWidgetDataCallback = [](const EOS_Widgets_WriteWidgetDataCallbackInfo *data, void *outDataBuffer, uint32_t *outDataWritten) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
         ERR_FAIL_NULL_V(pending.request, EOS_Widgets_EWriteResult::EOS_WWR_CancelRequest);
@@ -604,7 +618,7 @@ Ref<EOSGWidgetTransfer> IEOS::widgets_interface_write_widget(Ref<RefCounted> p_o
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         pending.request->complete(ret);
     });
     request->set_internal(request_handle);

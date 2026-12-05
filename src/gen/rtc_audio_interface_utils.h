@@ -5,8 +5,8 @@ static Variant eosg_rtc_audio_input_device_information_to_dict_and_release(EOS_R
     }
     Dictionary ret;
     ret["default_device"] = EOSG_GET_BOOL(input_device_information->bDefaultDevice);
-    ret["device_id"] = EOSG_GET_STRING(input_device_information->DeviceId);
-    ret["device_name"] = EOSG_GET_STRING(input_device_information->DeviceName);
+    ret["device_id"] = eosg_get_string(input_device_information->DeviceId);
+    ret["device_name"] = eosg_get_string(input_device_information->DeviceName);
     EOS_RTCAudio_InputDeviceInformation_Release(input_device_information);
     return ret;
 }
@@ -17,8 +17,8 @@ static Variant eosg_rtc_audio_output_device_information_to_dict_and_release(EOS_
     }
     Dictionary ret;
     ret["default_device"] = EOSG_GET_BOOL(output_device_information->bDefaultDevice);
-    ret["device_id"] = EOSG_GET_STRING(output_device_information->DeviceId);
-    ret["device_name"] = EOSG_GET_STRING(output_device_information->DeviceName);
+    ret["device_id"] = eosg_get_string(output_device_information->DeviceId);
+    ret["device_name"] = eosg_get_string(output_device_information->DeviceName);
     EOS_RTCAudio_OutputDeviceInformation_Release(output_device_information);
     return ret;
 }

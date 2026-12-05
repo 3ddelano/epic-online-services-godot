@@ -3,26 +3,26 @@
 
 using namespace godot;
 
-int IEOS::connect_interface_add_notify_auth_expiration(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::connect_interface_add_notify_auth_expiration(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     EOS_Connect_AddNotifyAuthExpirationOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CONNECT_ADDNOTIFYAUTHEXPIRATION_API_LATEST;
 
-    return static_cast<int>(EOS_Connect_AddNotifyAuthExpiration(s_connectInterface, &options, nullptr, [](const EOS_Connect_AuthExpirationCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Connect_AddNotifyAuthExpiration(s_connectInterface, &options, nullptr, [](const EOS_Connect_AuthExpirationCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         IEOS::get_singleton()->emit_signal("connect_interface_auth_expiration", ret);
     }));
 }
 
-int IEOS::connect_interface_add_notify_login_status_changed(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::connect_interface_add_notify_login_status_changed(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     EOS_Connect_AddNotifyLoginStatusChangedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CONNECT_ADDNOTIFYLOGINSTATUSCHANGED_API_LATEST;
 
-    return static_cast<int>(EOS_Connect_AddNotifyLoginStatusChanged(s_connectInterface, &options, nullptr, [](const EOS_Connect_LoginStatusChangedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_Connect_AddNotifyLoginStatusChanged(s_connectInterface, &options, nullptr, [](const EOS_Connect_LoginStatusChangedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
         ret["previous_status"] = static_cast<int>(data->PreviousStatus);
@@ -33,7 +33,7 @@ int IEOS::connect_interface_add_notify_login_status_changed(Ref<RefCounted> p_op
 
 TypedArray<Dictionary> IEOS::connect_interface_copy_all_product_user_external_accounts(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, TypedArray<Dictionary>(), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserExternalAccountByIndexOptions options;
@@ -63,7 +63,7 @@ TypedArray<Dictionary> IEOS::connect_interface_copy_all_product_user_external_ac
 
 Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, eosg_invalid_state_result(), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Connect_CopyIdTokenOptions options;
@@ -82,7 +82,7 @@ Dictionary IEOS::connect_interface_copy_id_token(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, eosg_invalid_state_result(), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
     CharString account_id = VARIANT_TO_CHARSTRING(p_options->get("account_id"));
 
@@ -103,7 +103,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account_type(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, eosg_invalid_state_result(), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserExternalAccountByAccountTypeOptions options;
@@ -123,14 +123,16 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_account
 
 Dictionary IEOS::connect_interface_copy_product_user_external_account_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, eosg_invalid_state_result(), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserExternalAccountByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CONNECT_COPYPRODUCTUSEREXTERNALACCOUNTBYINDEX_API_LATEST;
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    options.ExternalAccountInfoIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("external_account_info_index")));
+    if (!eosg_int_to(p_options->get("external_account_info_index"), options.ExternalAccountInfoIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyProductUserExternalAccountByIndexOptions.external_account_info_index must be between 0 and 4294967295.");
+    }
 
     EOS_Connect_ExternalAccountInfo *outExternalAccountInfo = nullptr;
     EOS_EResult res = EOS_Connect_CopyProductUserExternalAccountByIndex(s_connectInterface, &options, &outExternalAccountInfo);
@@ -143,7 +145,7 @@ Dictionary IEOS::connect_interface_copy_product_user_external_account_by_index(R
 
 Dictionary IEOS::connect_interface_copy_product_user_info(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, eosg_invalid_state_result(), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_CopyProductUserInfoOptions options;
@@ -162,7 +164,7 @@ Dictionary IEOS::connect_interface_copy_product_user_info(Ref<RefCounted> p_opti
 
 Ref<EOSGRequest> IEOS::connect_interface_create_device_id(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString device_model = VARIANT_TO_CHARSTRING(p_options->get("device_model"));
 
     EOS_Connect_CreateDeviceIdOptions options;
@@ -185,7 +187,7 @@ Ref<EOSGRequest> IEOS::connect_interface_create_device_id(Ref<RefCounted> p_opti
 
 Ref<EOSGRequest> IEOS::connect_interface_create_user(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
     ERR_FAIL_NULL_V_MSG(continuance_token, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "CreateUserOptions.continuance_token is null.");
     ERR_FAIL_NULL_V_MSG(continuance_token->get_internal(), EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "CreateUserOptions.continuance_token has no EOS handle, or the platform it came from was released.");
@@ -210,7 +212,7 @@ Ref<EOSGRequest> IEOS::connect_interface_create_user(Ref<RefCounted> p_options) 
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_delete_device_id(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     EOS_Connect_DeleteDeviceIdOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_CONNECT_DELETEDEVICEID_API_LATEST;
@@ -230,7 +232,7 @@ Ref<EOSGRequest> IEOS::connect_interface_delete_device_id(Ref<RefCounted> p_opti
 
 String IEOS::connect_interface_get_external_account_mapping(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, "", "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, "");
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, "", "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_external_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_external_user_id"));
 
@@ -245,17 +247,17 @@ String IEOS::connect_interface_get_external_account_mapping(Ref<RefCounted> p_op
 }
 
 String IEOS::connect_interface_get_logged_in_user_by_index(int p_index) {
-    ERR_FAIL_NULL_V(s_connectInterface, "");
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, "", "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     return eosg_product_user_id_to_string(EOS_Connect_GetLoggedInUserByIndex(s_connectInterface, p_index));
 }
 
 int IEOS::connect_interface_get_logged_in_users_count() {
-    ERR_FAIL_NULL_V(s_connectInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, 0, "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     return static_cast<int>(EOS_Connect_GetLoggedInUsersCount(s_connectInterface));
 }
 
 int IEOS::connect_interface_get_login_status(const String &p_local_user_id) {
-    ERR_FAIL_NULL_V(s_connectInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, 0, "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = p_local_user_id.utf8();
 
     return static_cast<int>(EOS_Connect_GetLoginStatus(s_connectInterface, eosg_string_to_product_user_id(local_user_id.get_data())));
@@ -263,7 +265,7 @@ int IEOS::connect_interface_get_login_status(const String &p_local_user_id) {
 
 int IEOS::connect_interface_get_product_user_external_account_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, 0, "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString target_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_user_id"));
 
     EOS_Connect_GetProductUserExternalAccountCountOptions options;
@@ -276,7 +278,7 @@ int IEOS::connect_interface_get_product_user_external_account_count(Ref<RefCount
 
 Dictionary IEOS::connect_interface_get_product_user_id_mapping(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, eosg_invalid_state_result(), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString target_product_user_id = VARIANT_TO_CHARSTRING(p_options->get("target_product_user_id"));
 
@@ -293,13 +295,13 @@ Dictionary IEOS::connect_interface_get_product_user_id_mapping(Ref<RefCounted> p
 
     Dictionary ret;
     ret["result_code"] = static_cast<int>(res);
-    ret["account_id"] = EOSG_GET_STRING(outBuffer);
+    ret["account_id"] = eosg_get_string(outBuffer);
     return ret;
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_link_account(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Ref<EOSGContinuanceToken> continuance_token = Object::cast_to<EOSGContinuanceToken>(p_options->get("continuance_token"));
     ERR_FAIL_NULL_V_MSG(continuance_token, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "LinkAccountOptions.continuance_token is null.");
@@ -327,7 +329,7 @@ Ref<EOSGRequest> IEOS::connect_interface_link_account(Ref<RefCounted> p_options)
 
 Ref<EOSGRequest> IEOS::connect_interface_login(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     Variant p_credentials = p_options->get("credentials");
     CharString credentials_token = VARIANT_TO_CHARSTRING(p_credentials.get("token"));
     Variant p_user_login_info = p_options->get("user_login_info");
@@ -378,7 +380,7 @@ Ref<EOSGRequest> IEOS::connect_interface_login(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Connect_LogoutOptions options;
@@ -402,7 +404,7 @@ Ref<EOSGRequest> IEOS::connect_interface_logout(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::connect_interface_query_external_account_mappings(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_external_account_ids = p_options->get("external_account_ids");
     int external_account_ids_count = p_external_account_ids.size();
@@ -436,7 +438,7 @@ Ref<EOSGRequest> IEOS::connect_interface_query_external_account_mappings(Ref<Ref
 
 Ref<EOSGRequest> IEOS::connect_interface_query_product_user_id_mappings(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_product_user_ids = p_options->get("product_user_ids");
     int product_user_ids_count = p_product_user_ids.size();
@@ -468,19 +470,19 @@ Ref<EOSGRequest> IEOS::connect_interface_query_product_user_id_mappings(Ref<RefC
     return request;
 }
 
-void IEOS::connect_interface_remove_notify_auth_expiration(int p_notification_id) {
-    ERR_FAIL_NULL(s_connectInterface);
+void IEOS::connect_interface_remove_notify_auth_expiration(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_connectInterface, "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     EOS_Connect_RemoveNotifyAuthExpiration(s_connectInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
-void IEOS::connect_interface_remove_notify_login_status_changed(int p_notification_id) {
-    ERR_FAIL_NULL(s_connectInterface);
+void IEOS::connect_interface_remove_notify_login_status_changed(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_connectInterface, "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     EOS_Connect_RemoveNotifyLoginStatusChanged(s_connectInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::connect_interface_transfer_device_id_account(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString primary_local_user_id = VARIANT_TO_CHARSTRING(p_options->get("primary_local_user_id"));
     CharString local_device_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_device_user_id"));
     CharString product_user_id_to_preserve = VARIANT_TO_CHARSTRING(p_options->get("product_user_id_to_preserve"));
@@ -508,7 +510,7 @@ Ref<EOSGRequest> IEOS::connect_interface_transfer_device_id_account(Ref<RefCount
 
 Ref<EOSGRequest> IEOS::connect_interface_unlink_account(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_Connect_UnlinkAccountOptions options;
@@ -532,7 +534,7 @@ Ref<EOSGRequest> IEOS::connect_interface_unlink_account(Ref<RefCounted> p_option
 
 Ref<EOSGRequest> IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     Variant p_id_token = p_options->get("id_token");
     CharString id_token_product_user_id = VARIANT_TO_CHARSTRING(p_id_token.get("product_user_id"));
     CharString id_token_json_web_token = VARIANT_TO_CHARSTRING(p_id_token.get("json_web_token"));
@@ -558,13 +560,13 @@ Ref<EOSGRequest> IEOS::connect_interface_verify_id_token(Ref<RefCounted> p_optio
         ret["product_user_id"] = eosg_product_user_id_to_string(data->ProductUserId);
         ret["is_account_info_present"] = EOSG_GET_BOOL(data->bIsAccountInfoPresent);
         ret["account_id_type"] = static_cast<int>(data->AccountIdType);
-        ret["account_id"] = EOSG_GET_STRING(data->AccountId);
-        ret["platform"] = EOSG_GET_STRING(data->Platform);
-        ret["device_type"] = EOSG_GET_STRING(data->DeviceType);
-        ret["client_id"] = EOSG_GET_STRING(data->ClientId);
-        ret["product_id"] = EOSG_GET_STRING(data->ProductId);
-        ret["sandbox_id"] = EOSG_GET_STRING(data->SandboxId);
-        ret["deployment_id"] = EOSG_GET_STRING(data->DeploymentId);
+        ret["account_id"] = eosg_get_string(data->AccountId);
+        ret["platform"] = eosg_get_string(data->Platform);
+        ret["device_type"] = eosg_get_string(data->DeviceType);
+        ret["client_id"] = eosg_get_string(data->ClientId);
+        ret["product_id"] = eosg_get_string(data->ProductId);
+        ret["sandbox_id"] = eosg_get_string(data->SandboxId);
+        ret["deployment_id"] = eosg_get_string(data->DeploymentId);
         pending.request->complete(ret);
     });
 

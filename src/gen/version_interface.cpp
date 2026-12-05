@@ -4,5 +4,5 @@
 using namespace godot;
 
 String IEOS::version_interface_get_version() {
-    return EOSG_GET_STRING(EOS_GetVersion());
+    return eosg_get_string(EOS_GetVersion());
 }

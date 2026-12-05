@@ -4,8 +4,8 @@ static Variant eosg_leaderboards_definition_to_dict_and_release(EOS_Leaderboards
         return Variant();
     }
     Dictionary ret;
-    ret["leaderboard_id"] = EOSG_GET_STRING(definition->LeaderboardId);
-    ret["stat_name"] = EOSG_GET_STRING(definition->StatName);
+    ret["leaderboard_id"] = eosg_get_string(definition->LeaderboardId);
+    ret["stat_name"] = eosg_get_string(definition->StatName);
     ret["aggregation"] = static_cast<int>(definition->Aggregation);
     ret["start_time"] = definition->StartTime;
     ret["end_time"] = definition->EndTime;
@@ -21,7 +21,7 @@ static Variant eosg_leaderboards_leaderboard_record_to_dict_and_release(EOS_Lead
     ret["user_id"] = eosg_product_user_id_to_string(leaderboard_record->UserId);
     ret["rank"] = leaderboard_record->Rank;
     ret["score"] = leaderboard_record->Score;
-    ret["user_display_name"] = EOSG_GET_STRING(leaderboard_record->UserDisplayName);
+    ret["user_display_name"] = eosg_get_string(leaderboard_record->UserDisplayName);
     EOS_Leaderboards_LeaderboardRecord_Release(leaderboard_record);
     return ret;
 }

@@ -24,6 +24,7 @@ int EOSGWidgetDetails::add_parts(Ref<RefCounted> p_options) {
     PERSISTENT_CHAR_ARRAY_CREATE(keys, key_charstrings, parts_count)
     PERSISTENT_CHAR_ARRAY_CREATE(values, value_charstrings, parts_count)
     for (int i = 0; i < parts_count; i++) {
+        memset(&parts[i], 0, sizeof(parts[i]));
         PERSISTENT_CHAR_ARRAY_SET(keys, key_charstrings, i, parts_keys[i]);
         PERSISTENT_CHAR_ARRAY_SET(values, value_charstrings, i, p_parts[parts_keys[i]]);
         parts[i].ApiVersion = EOS_WIDGETDETAILS_PART_API_LATEST;
@@ -74,7 +75,9 @@ String EOSGWidgetDetails::get_part_owner_by_index(Ref<RefCounted> p_options) {
     EOS_WidgetDetails_GetPartOwnerByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_WIDGETDETAILS_GETPARTOWNERBYINDEX_API_LATEST;
-    options.PartIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("part_index")));
+    if (!eosg_int_to(p_options->get("part_index"), options.PartIndex)) {
+        ERR_FAIL_V_MSG("", "WidgetDetailsGetPartOwnerByIndexOptions.part_index must be between 0 and 4294967295.");
+    }
 
     return eosg_product_user_id_to_string(EOS_WidgetDetails_GetPartOwnerByIndex(m_internal, &options));
 }

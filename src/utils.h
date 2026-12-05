@@ -9,6 +9,7 @@
 #include "godot_cpp/variant/char_string.hpp"
 #include "godot_cpp/variant/utility_functions.hpp"
 #include "ieos.h"
+#include <limits>
 
 using namespace godot;
 
@@ -22,6 +23,20 @@ static inline Dictionary eosg_invalid_parameters_result() {
     Dictionary ret;
     ret["result_code"] = static_cast<int>(EOS_EResult::EOS_InvalidParameters);
     return ret;
+}
+
+template <typename T>
+static inline bool eosg_int_to(const Variant &p_value, T &r_value) {
+    int64_t value = p_value;
+    if (value < static_cast<int64_t>(std::numeric_limits<T>::min()) || value > static_cast<int64_t>(std::numeric_limits<T>::max())) {
+        return false;
+    }
+    r_value = static_cast<T>(value);
+    return true;
+}
+
+static inline String eosg_get_string(const char *p_value) {
+    return p_value == nullptr ? String() : String::utf8(p_value);
 }
 
 static inline CharString eosg_variant_to_charstring(const Variant &p_value) {
@@ -50,7 +65,6 @@ static inline EOS_AntiCheatCommon_Quat eosg_variant_to_anticheat_quat(const Vari
 #define VARIANT_TO_CHARSTRING(str) eosg_variant_to_charstring(str)
 #define VARIANT_TO_EOS_BOOL(var) \
     ((var.get_type() == Variant::BOOL) ? ((var.operator bool()) ? EOS_TRUE : EOS_FALSE) : EOS_FALSE)
-#define EOSG_GET_STRING(str) ((str == nullptr) ? String("") : String::utf8(str))
 #define EOSG_GET_BOOL(eosBool) ((eosBool == EOS_TRUE) ? true : false)
 
 #ifdef _MSC_VER

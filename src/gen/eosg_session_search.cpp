@@ -46,7 +46,9 @@ Dictionary EOSGSessionSearch::copy_search_result_by_index(Ref<RefCounted> p_opti
     EOS_SessionSearch_CopySearchResultByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_COPYSEARCHRESULTBYINDEX_API_LATEST;
-    options.SessionIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("session_index")));
+    if (!eosg_int_to(p_options->get("session_index"), options.SessionIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "SessionSearchCopySearchResultByIndexOptions.session_index must be between 0 and 4294967295.");
+    }
 
     EOS_HSessionDetails outSessionHandle = nullptr;
     EOS_EResult res = EOS_SessionSearch_CopySearchResultByIndex(m_internal, &options, &outSessionHandle);
@@ -109,7 +111,9 @@ int EOSGSessionSearch::set_max_results(Ref<RefCounted> p_options) {
     EOS_SessionSearch_SetMaxResultsOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONSEARCH_SETMAXSEARCHRESULTS_API_LATEST;
-    options.MaxSearchResults = static_cast<uint32_t>(static_cast<int>(p_options->get("max_search_results")));
+    if (!eosg_int_to(p_options->get("max_search_results"), options.MaxSearchResults)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "SessionSearchSetMaxResultsOptions.max_search_results must be between 0 and 4294967295.");
+    }
 
     return static_cast<int>(EOS_SessionSearch_SetMaxResults(m_internal, &options));
 }

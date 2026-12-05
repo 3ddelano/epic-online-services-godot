@@ -75,7 +75,9 @@ int EOSGSessionModification::set_allowed_platform_ids(Ref<RefCounted> p_options)
     LocalVector<uint32_t> allowed_platform_ids;
     allowed_platform_ids.resize(allowed_platform_ids_count);
     for (int i = 0; i < allowed_platform_ids_count; i++) {
-        allowed_platform_ids[i] = static_cast<uint32_t>(static_cast<int64_t>(p_allowed_platform_ids[i]));
+        if (!eosg_int_to(p_allowed_platform_ids[i], allowed_platform_ids[i])) {
+            ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "Every SessionModificationSetAllowedPlatformIdsOptions.allowed_platform_ids value must be between 0 and 4294967295.");
+        }
     }
 
     EOS_SessionModification_SetAllowedPlatformIdsOptions options;
@@ -141,7 +143,9 @@ int EOSGSessionModification::set_max_players(Ref<RefCounted> p_options) {
     EOS_SessionModification_SetMaxPlayersOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_SESSIONMODIFICATION_SETMAXPLAYERS_API_LATEST;
-    options.MaxPlayers = static_cast<uint32_t>(static_cast<int>(p_options->get("max_players")));
+    if (!eosg_int_to(p_options->get("max_players"), options.MaxPlayers)) {
+        ERR_FAIL_V_MSG(static_cast<int>(EOS_EResult::EOS_InvalidParameters), "SessionModificationSetMaxPlayersOptions.max_players must be between 0 and 4294967295.");
+    }
 
     return static_cast<int>(EOS_SessionModification_SetMaxPlayers(m_internal, &options));
 }

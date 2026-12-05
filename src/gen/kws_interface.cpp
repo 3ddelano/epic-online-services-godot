@@ -3,26 +3,26 @@
 
 using namespace godot;
 
-int IEOS::kws_interface_add_notify_permissions_update_received(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_kwsInterface, static_cast<int>(EOS_INVALID_NOTIFICATIONID));
+int64_t IEOS::kws_interface_add_notify_permissions_update_received(Ref<RefCounted> p_options) {
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, static_cast<int64_t>(EOS_INVALID_NOTIFICATIONID), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     EOS_KWS_AddNotifyPermissionsUpdateReceivedOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_KWS_ADDNOTIFYPERMISSIONSUPDATERECEIVED_API_LATEST;
 
-    return static_cast<int>(EOS_KWS_AddNotifyPermissionsUpdateReceived(s_kwsInterface, &options, nullptr, [](const EOS_KWS_PermissionsUpdateReceivedCallbackInfo *data) {
+    return static_cast<int64_t>(EOS_KWS_AddNotifyPermissionsUpdateReceived(s_kwsInterface, &options, nullptr, [](const EOS_KWS_PermissionsUpdateReceivedCallbackInfo *data) {
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["kws_user_id"] = EOSG_GET_STRING(data->KWSUserId);
-        ret["date_of_birth"] = EOSG_GET_STRING(data->DateOfBirth);
+        ret["kws_user_id"] = eosg_get_string(data->KWSUserId);
+        ret["date_of_birth"] = eosg_get_string(data->DateOfBirth);
         ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
-        ret["parent_email"] = EOSG_GET_STRING(data->ParentEmail);
+        ret["parent_email"] = eosg_get_string(data->ParentEmail);
         IEOS::get_singleton()->emit_signal("kws_interface_permissions_update_received", ret);
     }));
 }
 
 TypedArray<Dictionary> IEOS::kws_interface_copy_all_permissions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_kwsInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, TypedArray<Dictionary>(), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_KWS_CopyPermissionByIndexOptions options;
@@ -52,14 +52,16 @@ TypedArray<Dictionary> IEOS::kws_interface_copy_all_permissions(Ref<RefCounted> 
 
 Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_kwsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, eosg_invalid_state_result(), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_KWS_CopyPermissionByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_KWS_COPYPERMISSIONBYINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    options.Index = static_cast<uint32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyPermissionByIndexOptions.index must be between 0 and 4294967295.");
+    }
 
     EOS_KWS_PermissionStatus *outPermission = nullptr;
     EOS_EResult res = EOS_KWS_CopyPermissionByIndex(s_kwsInterface, &options, &outPermission);
@@ -72,7 +74,7 @@ Dictionary IEOS::kws_interface_copy_permission_by_index(Ref<RefCounted> p_option
 
 Ref<EOSGRequest> IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString date_of_birth = VARIANT_TO_CHARSTRING(p_options->get("date_of_birth"));
     CharString parent_email = VARIANT_TO_CHARSTRING(p_options->get("parent_email"));
@@ -92,7 +94,7 @@ Ref<EOSGRequest> IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["kws_user_id"] = EOSG_GET_STRING(data->KWSUserId);
+        ret["kws_user_id"] = eosg_get_string(data->KWSUserId);
         ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
         pending.request->complete(ret);
     });
@@ -102,7 +104,7 @@ Ref<EOSGRequest> IEOS::kws_interface_create_user(Ref<RefCounted> p_options) {
 
 Dictionary IEOS::kws_interface_get_permission_by_key(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_kwsInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, eosg_invalid_state_result(), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString key = VARIANT_TO_CHARSTRING(p_options->get("key"));
 
@@ -123,7 +125,7 @@ Dictionary IEOS::kws_interface_get_permission_by_key(Ref<RefCounted> p_options) 
 
 int IEOS::kws_interface_get_permissions_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, 0, "options is null.");
-    ERR_FAIL_NULL_V(s_kwsInterface, 0);
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, 0, "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_KWS_GetPermissionsCountOptions options;
@@ -135,7 +137,7 @@ int IEOS::kws_interface_get_permissions_count(Ref<RefCounted> p_options) {
 }
 
 Ref<EOSGRequest> IEOS::kws_interface_query_age_gate(Ref<RefCounted> p_options) {
-    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     EOS_KWS_QueryAgeGateOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_KWS_QUERYAGEGATE_API_LATEST;
@@ -147,7 +149,7 @@ Ref<EOSGRequest> IEOS::kws_interface_query_age_gate(Ref<RefCounted> p_options) {
         ret["result_code"] = static_cast<int>(data->ResultCode);
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
-        ret["country_code"] = EOSG_GET_STRING(data->CountryCode);
+        ret["country_code"] = eosg_get_string(data->CountryCode);
         ret["age_of_consent"] = data->AgeOfConsent;
         pending.request->complete(ret);
     });
@@ -157,7 +159,7 @@ Ref<EOSGRequest> IEOS::kws_interface_query_age_gate(Ref<RefCounted> p_options) {
 
 Ref<EOSGRequest> IEOS::kws_interface_query_permissions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_KWS_QueryPermissionsOptions options;
@@ -173,24 +175,24 @@ Ref<EOSGRequest> IEOS::kws_interface_query_permissions(Ref<RefCounted> p_options
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["kws_user_id"] = EOSG_GET_STRING(data->KWSUserId);
-        ret["date_of_birth"] = EOSG_GET_STRING(data->DateOfBirth);
+        ret["kws_user_id"] = eosg_get_string(data->KWSUserId);
+        ret["date_of_birth"] = eosg_get_string(data->DateOfBirth);
         ret["is_minor"] = EOSG_GET_BOOL(data->bIsMinor);
-        ret["parent_email"] = EOSG_GET_STRING(data->ParentEmail);
+        ret["parent_email"] = eosg_get_string(data->ParentEmail);
         pending.request->complete(ret);
     });
 
     return request;
 }
 
-void IEOS::kws_interface_remove_notify_permissions_update_received(int p_notification_id) {
-    ERR_FAIL_NULL(s_kwsInterface);
+void IEOS::kws_interface_remove_notify_permissions_update_received(int64_t p_notification_id) {
+    ERR_FAIL_NULL_MSG(s_kwsInterface, "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     EOS_KWS_RemoveNotifyPermissionsUpdateReceived(s_kwsInterface, static_cast<EOS_NotificationId>(p_notification_id));
 }
 
 Ref<EOSGRequest> IEOS::kws_interface_request_permissions(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     Array p_permission_keys = p_options->get("permission_keys");
     int permission_keys_count = p_permission_keys.size();
@@ -223,7 +225,7 @@ Ref<EOSGRequest> IEOS::kws_interface_request_permissions(Ref<RefCounted> p_optio
 
 Ref<EOSGRequest> IEOS::kws_interface_update_parent_email(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_kwsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The KWS interface is not available: create the platform first, or check HPlatform.is_interface_available(\"KWS\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString parent_email = VARIANT_TO_CHARSTRING(p_options->get("parent_email"));
 

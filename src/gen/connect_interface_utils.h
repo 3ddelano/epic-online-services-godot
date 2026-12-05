@@ -5,8 +5,8 @@ static Variant eosg_connect_external_account_info_to_dict_and_release(EOS_Connec
     }
     Dictionary ret;
     ret["product_user_id"] = eosg_product_user_id_to_string(external_account_info->ProductUserId);
-    ret["display_name"] = EOSG_GET_STRING(external_account_info->DisplayName);
-    ret["account_id"] = EOSG_GET_STRING(external_account_info->AccountId);
+    ret["display_name"] = eosg_get_string(external_account_info->DisplayName);
+    ret["account_id"] = eosg_get_string(external_account_info->AccountId);
     ret["account_id_type"] = static_cast<int>(external_account_info->AccountIdType);
     ret["last_login_time"] = external_account_info->LastLoginTime;
     EOS_Connect_ExternalAccountInfo_Release(external_account_info);
@@ -19,7 +19,7 @@ static Variant eosg_connect_id_token_to_dict_and_release(EOS_Connect_IdToken *id
     }
     Dictionary ret;
     ret["product_user_id"] = eosg_product_user_id_to_string(id_token->ProductUserId);
-    ret["json_web_token"] = EOSG_GET_STRING(id_token->JsonWebToken);
+    ret["json_web_token"] = eosg_get_string(id_token->JsonWebToken);
     EOS_Connect_IdToken_Release(id_token);
     return ret;
 }

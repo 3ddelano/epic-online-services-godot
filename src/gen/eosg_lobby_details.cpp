@@ -81,7 +81,9 @@ Dictionary EOSGLobbyDetails::copy_attribute_by_index(Ref<RefCounted> p_options) 
     EOS_LobbyDetails_CopyAttributeByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_COPYATTRIBUTEBYINDEX_API_LATEST;
-    options.AttrIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("attr_index")));
+    if (!eosg_int_to(p_options->get("attr_index"), options.AttrIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "LobbyDetailsCopyAttributeByIndexOptions.attr_index must be between 0 and 4294967295.");
+    }
 
     EOS_Lobby_Attribute *outAttribute = nullptr;
     EOS_EResult res = EOS_LobbyDetails_CopyAttributeByIndex(m_internal, &options, &outAttribute);
@@ -135,7 +137,9 @@ Dictionary EOSGLobbyDetails::copy_member_attribute_by_index(Ref<RefCounted> p_op
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_COPYMEMBERATTRIBUTEBYINDEX_API_LATEST;
     options.TargetUserId = eosg_string_to_product_user_id(target_user_id.get_data());
-    options.AttrIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("attr_index")));
+    if (!eosg_int_to(p_options->get("attr_index"), options.AttrIndex)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "LobbyDetailsCopyMemberAttributeByIndexOptions.attr_index must be between 0 and 4294967295.");
+    }
 
     EOS_Lobby_Attribute *outAttribute = nullptr;
     EOS_EResult res = EOS_LobbyDetails_CopyMemberAttributeByIndex(m_internal, &options, &outAttribute);
@@ -242,7 +246,9 @@ String EOSGLobbyDetails::get_member_by_index(Ref<RefCounted> p_options) {
     EOS_LobbyDetails_GetMemberByIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_LOBBYDETAILS_GETMEMBERBYINDEX_API_LATEST;
-    options.MemberIndex = static_cast<uint32_t>(static_cast<int>(p_options->get("member_index")));
+    if (!eosg_int_to(p_options->get("member_index"), options.MemberIndex)) {
+        ERR_FAIL_V_MSG("", "LobbyDetailsGetMemberByIndexOptions.member_index must be between 0 and 4294967295.");
+    }
 
     return eosg_product_user_id_to_string(EOS_LobbyDetails_GetMemberByIndex(m_internal, &options));
 }

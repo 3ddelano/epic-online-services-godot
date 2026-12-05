@@ -4,20 +4,20 @@ static Variant eosg_achievements_definition_v2_to_dict_and_release(EOS_Achieveme
         return Variant();
     }
     Dictionary ret;
-    ret["achievement_id"] = EOSG_GET_STRING(definition_v2->AchievementId);
-    ret["unlocked_display_name"] = EOSG_GET_STRING(definition_v2->UnlockedDisplayName);
-    ret["unlocked_description"] = EOSG_GET_STRING(definition_v2->UnlockedDescription);
-    ret["locked_display_name"] = EOSG_GET_STRING(definition_v2->LockedDisplayName);
-    ret["locked_description"] = EOSG_GET_STRING(definition_v2->LockedDescription);
-    ret["flavor_text"] = EOSG_GET_STRING(definition_v2->FlavorText);
-    ret["unlocked_icon_url"] = EOSG_GET_STRING(definition_v2->UnlockedIconURL);
-    ret["locked_icon_url"] = EOSG_GET_STRING(definition_v2->LockedIconURL);
+    ret["achievement_id"] = eosg_get_string(definition_v2->AchievementId);
+    ret["unlocked_display_name"] = eosg_get_string(definition_v2->UnlockedDisplayName);
+    ret["unlocked_description"] = eosg_get_string(definition_v2->UnlockedDescription);
+    ret["locked_display_name"] = eosg_get_string(definition_v2->LockedDisplayName);
+    ret["locked_description"] = eosg_get_string(definition_v2->LockedDescription);
+    ret["flavor_text"] = eosg_get_string(definition_v2->FlavorText);
+    ret["unlocked_icon_url"] = eosg_get_string(definition_v2->UnlockedIconURL);
+    ret["locked_icon_url"] = eosg_get_string(definition_v2->LockedIconURL);
     ret["is_hidden"] = EOSG_GET_BOOL(definition_v2->bIsHidden);
 
     Array stat_thresholds = Array();
     for (int i = 0; i < definition_v2->StatThresholdsCount; i++) {
         Dictionary stat_threshold_dict;
-        stat_threshold_dict["name"] = EOSG_GET_STRING(definition_v2->StatThresholds[i].Name);
+        stat_threshold_dict["name"] = eosg_get_string(definition_v2->StatThresholds[i].Name);
         stat_threshold_dict["threshold"] = definition_v2->StatThresholds[i].Threshold;
         stat_thresholds.append(stat_threshold_dict);
     }
@@ -31,18 +31,18 @@ static Variant eosg_achievements_player_achievement_to_dict_and_release(EOS_Achi
         return Variant();
     }
     Dictionary ret;
-    ret["achievement_id"] = EOSG_GET_STRING(player_achievement->AchievementId);
+    ret["achievement_id"] = eosg_get_string(player_achievement->AchievementId);
     ret["progress"] = player_achievement->Progress;
     ret["unlock_time"] = player_achievement->UnlockTime;
-    ret["display_name"] = EOSG_GET_STRING(player_achievement->DisplayName);
-    ret["description"] = EOSG_GET_STRING(player_achievement->Description);
-    ret["icon_url"] = EOSG_GET_STRING(player_achievement->IconURL);
-    ret["flavor_text"] = EOSG_GET_STRING(player_achievement->FlavorText);
+    ret["display_name"] = eosg_get_string(player_achievement->DisplayName);
+    ret["description"] = eosg_get_string(player_achievement->Description);
+    ret["icon_url"] = eosg_get_string(player_achievement->IconURL);
+    ret["flavor_text"] = eosg_get_string(player_achievement->FlavorText);
 
     Array stat_infos = Array();
     for (int i = 0; i < player_achievement->StatInfoCount; i++) {
         Dictionary stat_info_dict;
-        stat_info_dict["name"] = EOSG_GET_STRING(player_achievement->StatInfo[i].Name);
+        stat_info_dict["name"] = eosg_get_string(player_achievement->StatInfo[i].Name);
         stat_info_dict["current_value"] = player_achievement->StatInfo[i].CurrentValue;
         stat_info_dict["threshold_value"] = player_achievement->StatInfo[i].ThresholdValue;
         stat_infos.append(stat_info_dict);

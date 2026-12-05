@@ -1689,7 +1689,8 @@ def check_handles(sdk, ifaces):
 
 def check_bindings(ifaces, hand_written):
     generated = {f.godot_name for i in ifaces for f in i.functions} | {n for i in ifaces for n in i.signal_names}
-    twice = sorted(set(re.findall(r"IEOS_BIND_(?:METHOD|SIGNAL)\((\w+)\)", hand_written)) & generated)
+    bound = re.findall(r'IEOS_BIND_SIGNAL\((\w+)\)|D_METHOD\("(\w+)"', hand_written)
+    twice = sorted({signal or method for signal, method in bound} & generated)
     if twice:
         raise SpecError(f"{twice} are bound by hand-written code in src/ and by the generated code, delete the hand-written bindings")
 

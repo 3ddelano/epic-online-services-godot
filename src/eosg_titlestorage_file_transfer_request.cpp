@@ -22,7 +22,7 @@ Dictionary EOSGTitleStorageFileTransferRequest::get_filename() {
     EOS_EResult result = EOS_TitleStorageFileTransferRequest_GetFilename(m_internal, sizeof(outBuffer), outBuffer, &outBufferLength);
     Dictionary ret;
     ret["result_code"] = static_cast<int>(result);
-    ret["filename"] = EOSG_GET_STRING(outBuffer);
+    ret["filename"] = eosg_get_string(outBuffer);
     return ret;
 }
 

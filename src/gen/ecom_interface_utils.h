@@ -4,14 +4,14 @@ static Variant eosg_ecom_catalog_item_to_dict_and_release(EOS_Ecom_CatalogItem *
         return Variant();
     }
     Dictionary ret;
-    ret["catalog_namespace"] = EOSG_GET_STRING(catalog_item->CatalogNamespace);
-    ret["id"] = EOSG_GET_STRING(catalog_item->Id);
-    ret["entitlement_name"] = EOSG_GET_STRING(catalog_item->EntitlementName);
-    ret["title_text"] = EOSG_GET_STRING(catalog_item->TitleText);
-    ret["description_text"] = EOSG_GET_STRING(catalog_item->DescriptionText);
-    ret["long_description_text"] = EOSG_GET_STRING(catalog_item->LongDescriptionText);
-    ret["technical_details_text"] = EOSG_GET_STRING(catalog_item->TechnicalDetailsText);
-    ret["developer_text"] = EOSG_GET_STRING(catalog_item->DeveloperText);
+    ret["catalog_namespace"] = eosg_get_string(catalog_item->CatalogNamespace);
+    ret["id"] = eosg_get_string(catalog_item->Id);
+    ret["entitlement_name"] = eosg_get_string(catalog_item->EntitlementName);
+    ret["title_text"] = eosg_get_string(catalog_item->TitleText);
+    ret["description_text"] = eosg_get_string(catalog_item->DescriptionText);
+    ret["long_description_text"] = eosg_get_string(catalog_item->LongDescriptionText);
+    ret["technical_details_text"] = eosg_get_string(catalog_item->TechnicalDetailsText);
+    ret["developer_text"] = eosg_get_string(catalog_item->DeveloperText);
     ret["item_type"] = static_cast<int>(catalog_item->ItemType);
     ret["entitlement_end_timestamp"] = catalog_item->EntitlementEndTimestamp;
     EOS_Ecom_CatalogItem_Release(catalog_item);
@@ -24,12 +24,12 @@ static Variant eosg_ecom_catalog_offer_to_dict_and_release(EOS_Ecom_CatalogOffer
     }
     Dictionary ret;
     ret["server_index"] = catalog_offer->ServerIndex;
-    ret["catalog_namespace"] = EOSG_GET_STRING(catalog_offer->CatalogNamespace);
-    ret["id"] = EOSG_GET_STRING(catalog_offer->Id);
-    ret["title_text"] = EOSG_GET_STRING(catalog_offer->TitleText);
-    ret["description_text"] = EOSG_GET_STRING(catalog_offer->DescriptionText);
-    ret["long_description_text"] = EOSG_GET_STRING(catalog_offer->LongDescriptionText);
-    ret["currency_code"] = EOSG_GET_STRING(catalog_offer->CurrencyCode);
+    ret["catalog_namespace"] = eosg_get_string(catalog_offer->CatalogNamespace);
+    ret["id"] = eosg_get_string(catalog_offer->Id);
+    ret["title_text"] = eosg_get_string(catalog_offer->TitleText);
+    ret["description_text"] = eosg_get_string(catalog_offer->DescriptionText);
+    ret["long_description_text"] = eosg_get_string(catalog_offer->LongDescriptionText);
+    ret["currency_code"] = eosg_get_string(catalog_offer->CurrencyCode);
     ret["price_result"] = static_cast<int>(catalog_offer->PriceResult);
     ret["discount_percentage"] = catalog_offer->DiscountPercentage;
     ret["expiration_timestamp"] = catalog_offer->ExpirationTimestamp;
@@ -49,17 +49,17 @@ static Variant eosg_ecom_catalog_release_to_dict_and_release(EOS_Ecom_CatalogRel
         return Variant();
     }
     Dictionary ret;
-    ret["release_note"] = EOSG_GET_STRING(catalog_release->ReleaseNote);
+    ret["release_note"] = eosg_get_string(catalog_release->ReleaseNote);
 
     Array compatible_app_ids = Array();
     for (int i = 0; i < catalog_release->CompatibleAppIdCount; i++) {
-        compatible_app_ids.append(EOSG_GET_STRING(catalog_release->CompatibleAppIds[i]));
+        compatible_app_ids.append(eosg_get_string(catalog_release->CompatibleAppIds[i]));
     }
     ret["compatible_app_ids"] = compatible_app_ids;
 
     Array compatible_platforms = Array();
     for (int i = 0; i < catalog_release->CompatiblePlatformCount; i++) {
-        compatible_platforms.append(EOSG_GET_STRING(catalog_release->CompatiblePlatforms[i]));
+        compatible_platforms.append(eosg_get_string(catalog_release->CompatiblePlatforms[i]));
     }
     ret["compatible_platforms"] = compatible_platforms;
     EOS_Ecom_CatalogRelease_Release(catalog_release);
@@ -71,9 +71,9 @@ static Variant eosg_ecom_entitlement_to_dict_and_release(EOS_Ecom_Entitlement *e
         return Variant();
     }
     Dictionary ret;
-    ret["entitlement_name"] = EOSG_GET_STRING(entitlement->EntitlementName);
-    ret["entitlement_id"] = EOSG_GET_STRING(entitlement->EntitlementId);
-    ret["catalog_item_id"] = EOSG_GET_STRING(entitlement->CatalogItemId);
+    ret["entitlement_name"] = eosg_get_string(entitlement->EntitlementName);
+    ret["entitlement_id"] = eosg_get_string(entitlement->EntitlementId);
+    ret["catalog_item_id"] = eosg_get_string(entitlement->CatalogItemId);
     ret["server_index"] = entitlement->ServerIndex;
     ret["redeemed"] = EOSG_GET_BOOL(entitlement->bRedeemed);
     ret["end_timestamp"] = entitlement->EndTimestamp;
@@ -86,8 +86,8 @@ static Variant eosg_ecom_key_image_info_to_dict_and_release(EOS_Ecom_KeyImageInf
         return Variant();
     }
     Dictionary ret;
-    ret["type"] = EOSG_GET_STRING(key_image_info->Type);
-    ret["url"] = EOSG_GET_STRING(key_image_info->Url);
+    ret["type"] = eosg_get_string(key_image_info->Type);
+    ret["url"] = eosg_get_string(key_image_info->Url);
     ret["width"] = key_image_info->Width;
     ret["height"] = key_image_info->Height;
     EOS_Ecom_KeyImageInfo_Release(key_image_info);

@@ -5,7 +5,7 @@ using namespace godot;
 
 TypedArray<Dictionary> IEOS::playerdatastorage_interface_copy_all_file_metadata(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, TypedArray<Dictionary>(), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, TypedArray<Dictionary>());
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, TypedArray<Dictionary>(), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions options;
@@ -38,14 +38,16 @@ TypedArray<Dictionary> IEOS::playerdatastorage_interface_copy_all_file_metadata(
 
 Dictionary IEOS::playerdatastorage_interface_copy_file_metadata_at_index(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, eosg_invalid_state_result(), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_PlayerDataStorage_CopyFileMetadataAtIndexOptions options;
     memset(&options, 0, sizeof(options));
     options.ApiVersion = EOS_PLAYERDATASTORAGE_COPYFILEMETADATAATINDEX_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
-    options.Index = static_cast<uint32_t>(static_cast<int>(p_options->get("index")));
+    if (!eosg_int_to(p_options->get("index"), options.Index)) {
+        ERR_FAIL_V_MSG(eosg_invalid_parameters_result(), "CopyFileMetadataAtIndexOptions.index must be between 0 and 4294967295.");
+    }
 
     EOS_PlayerDataStorage_FileMetadata *outMetadata = nullptr;
     EOS_EResult res = EOS_PlayerDataStorage_CopyFileMetadataAtIndex(s_playerDataStorageInterface, &options, &outMetadata);
@@ -58,7 +60,7 @@ Dictionary IEOS::playerdatastorage_interface_copy_file_metadata_at_index(Ref<Ref
 
 Dictionary IEOS::playerdatastorage_interface_copy_file_metadata_by_filename(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, eosg_invalid_state_result(), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -79,7 +81,7 @@ Dictionary IEOS::playerdatastorage_interface_copy_file_metadata_by_filename(Ref<
 
 Ref<EOSGRequest> IEOS::playerdatastorage_interface_delete_cache(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_PlayerDataStorage_DeleteCacheOptions options;
@@ -110,7 +112,7 @@ Ref<EOSGRequest> IEOS::playerdatastorage_interface_delete_cache(Ref<RefCounted> 
 
 Ref<EOSGRequest> IEOS::playerdatastorage_interface_delete_file(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -136,7 +138,7 @@ Ref<EOSGRequest> IEOS::playerdatastorage_interface_delete_file(Ref<RefCounted> p
 
 Ref<EOSGRequest> IEOS::playerdatastorage_interface_duplicate_file(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString source_filename = VARIANT_TO_CHARSTRING(p_options->get("source_filename"));
     CharString destination_filename = VARIANT_TO_CHARSTRING(p_options->get("destination_filename"));
@@ -164,7 +166,7 @@ Ref<EOSGRequest> IEOS::playerdatastorage_interface_duplicate_file(Ref<RefCounted
 
 Dictionary IEOS::playerdatastorage_interface_get_file_metadata_count(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, eosg_invalid_parameters_result(), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, eosg_invalid_state_result());
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, eosg_invalid_state_result(), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_PlayerDataStorage_GetFileMetadataCountOptions options;
@@ -183,7 +185,7 @@ Dictionary IEOS::playerdatastorage_interface_get_file_metadata_count(Ref<RefCoun
 
 Ref<EOSGRequest> IEOS::playerdatastorage_interface_query_file(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -209,7 +211,7 @@ Ref<EOSGRequest> IEOS::playerdatastorage_interface_query_file(Ref<RefCounted> p_
 
 Ref<EOSGRequest> IEOS::playerdatastorage_interface_query_file_list(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
 
     EOS_PlayerDataStorage_QueryFileListOptions options;
@@ -234,7 +236,7 @@ Ref<EOSGRequest> IEOS::playerdatastorage_interface_query_file_list(Ref<RefCounte
 
 Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_read_file(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed<EOSGPlayerDataStorageFileTransferRequest>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, EOSGRequest::failed<EOSGPlayerDataStorageFileTransferRequest>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, EOSGRequest::failed<EOSGPlayerDataStorageFileTransferRequest>(EOS_EResult::EOS_InvalidState), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
 
@@ -243,13 +245,15 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
     options.ApiVersion = EOS_PLAYERDATASTORAGE_READFILE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
-    options.ReadChunkLengthBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("read_chunk_length_bytes")));
+    if (!eosg_int_to(p_options->get("read_chunk_length_bytes"), options.ReadChunkLengthBytes)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed<EOSGPlayerDataStorageFileTransferRequest>(EOS_EResult::EOS_InvalidParameters), "ReadFileOptions.read_chunk_length_bytes must be between 0 and 4294967295.");
+    }
     options.ReadFileDataCallback = [](const EOS_PlayerDataStorage_ReadFileDataCallbackInfo *data) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
         ERR_FAIL_NULL_V(pending.request, EOS_PlayerDataStorage_EReadResult::EOS_RR_CancelRequest);
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         ret["total_file_size_bytes"] = data->TotalFileSizeBytes;
         ret["is_last_chunk"] = EOSG_GET_BOOL(data->bIsLastChunk);
         ret["data_chunk_length_bytes"] = data->DataChunkLengthBytes;
@@ -268,7 +272,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         ERR_FAIL_NULL(pending.request);
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         ret["bytes_transferred"] = data->BytesTransferred;
         ret["total_file_size_bytes"] = data->TotalFileSizeBytes;
         pending.request->emit_signal_deferred("file_transfer_progress", ret);
@@ -282,7 +286,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         pending.request->complete(ret);
     });
     request->set_internal(request_handle);
@@ -292,7 +296,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
 
 Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_write_file(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed<EOSGPlayerDataStorageFileTransferRequest>(EOS_EResult::EOS_InvalidParameters), "options is null.");
-    ERR_FAIL_NULL_V(s_playerDataStorageInterface, EOSGRequest::failed<EOSGPlayerDataStorageFileTransferRequest>(EOS_EResult::EOS_InvalidState));
+    ERR_FAIL_NULL_V_MSG(s_playerDataStorageInterface, EOSGRequest::failed<EOSGPlayerDataStorageFileTransferRequest>(EOS_EResult::EOS_InvalidState), "The PlayerDataStorage interface is not available: create the platform first, or check HPlatform.is_interface_available(\"PlayerDataStorage\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString filename = VARIANT_TO_CHARSTRING(p_options->get("filename"));
     PackedByteArray data = p_options->get("data");
@@ -302,13 +306,15 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
     options.ApiVersion = EOS_PLAYERDATASTORAGE_WRITEFILE_API_LATEST;
     options.LocalUserId = eosg_string_to_product_user_id(local_user_id.get_data());
     options.Filename = filename.get_data();
-    options.ChunkLengthBytes = static_cast<uint32_t>(static_cast<int>(p_options->get("chunk_length_bytes")));
+    if (!eosg_int_to(p_options->get("chunk_length_bytes"), options.ChunkLengthBytes)) {
+        ERR_FAIL_V_MSG(EOSGRequest::failed<EOSGPlayerDataStorageFileTransferRequest>(EOS_EResult::EOS_InvalidParameters), "WriteFileOptions.chunk_length_bytes must be between 0 and 4294967295.");
+    }
     options.WriteFileDataCallback = [](const EOS_PlayerDataStorage_WriteFileDataCallbackInfo *data, void *outDataBuffer, uint32_t *outDataWritten) {
         IEOS::PendingRequest pending = IEOS::get_singleton()->get_request(data->ClientData);
         ERR_FAIL_NULL_V(pending.request, EOS_PlayerDataStorage_EWriteResult::EOS_WR_CancelRequest);
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         ret["data_buffer_length_bytes"] = data->DataBufferLengthBytes;
         pending.request->emit_signal_deferred("write_file_data", ret);
         return IEOS::get_singleton()->next_upload_chunk(data->ClientData, outDataBuffer, data->DataBufferLengthBytes, outDataWritten) ? EOS_PlayerDataStorage_EWriteResult::EOS_WR_ContinueWriting : EOS_PlayerDataStorage_EWriteResult::EOS_WR_CompleteRequest;
@@ -318,7 +324,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         ERR_FAIL_NULL(pending.request);
         Dictionary ret;
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         ret["bytes_transferred"] = data->BytesTransferred;
         ret["total_file_size_bytes"] = data->TotalFileSizeBytes;
         pending.request->emit_signal_deferred("file_transfer_progress", ret);
@@ -332,7 +338,7 @@ Ref<EOSGPlayerDataStorageFileTransferRequest> IEOS::playerdatastorage_interface_
         IEOS::PendingRequest pending = IEOS::get_singleton()->finish_request(data->ClientData, data->ResultCode);
         ERR_FAIL_NULL(pending.request);
         ret["local_user_id"] = eosg_product_user_id_to_string(data->LocalUserId);
-        ret["filename"] = EOSG_GET_STRING(data->Filename);
+        ret["filename"] = eosg_get_string(data->Filename);
         pending.request->complete(ret);
     });
     request->set_internal(request_handle);
