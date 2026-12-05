@@ -16,7 +16,7 @@ void EOSGPresenceModification::_bind_methods() {
 int EOSGPresenceModification::delete_data(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGPresenceModification has no EOS handle, or the platform it came from was released.");
-    Array p_records = p_options->get("records");
+    PackedStringArray p_records = p_options->get("records");
     int records_count = p_records.size();
 
     LocalVector<EOS_PresenceModification_DataRecordId> records;

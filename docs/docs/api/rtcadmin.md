@@ -95,8 +95,8 @@ Options: `QueryJoinRoomTokenOptions` ([EOS_RTCAdmin_QueryJoinRoomTokenOptions](h
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `room_name` | String |  |
-| `target_user_ids` | Array |  |
-| `target_user_ip_addresses` | Array |  |
+| `target_user_ids` | PackedStringArray |  |
+| `target_user_ip_addresses` | PackedStringArray |  |
 
 Completes with:
 

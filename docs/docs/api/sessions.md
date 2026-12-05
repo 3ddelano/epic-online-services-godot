@@ -250,7 +250,7 @@ Options: `CreateSessionModificationOptions` ([EOS_Sessions_CreateSessionModifica
 | `presence_enabled` | bool |  |
 | `session_id` | String | optional |
 | `sanctions_enabled` | bool |  |
-| `allowed_platform_ids` | Array |  |
+| `allowed_platform_ids` | PackedInt64Array |  |
 
 Returns:
 
@@ -480,7 +480,7 @@ Options: `RegisterPlayersOptions` ([EOS_Sessions_RegisterPlayersOptions](https:/
 | Field | Type | Notes |
 | --- | --- | --- |
 | `session_name` | String |  |
-| `players_to_register` | Array |  |
+| `players_to_register` | PackedStringArray |  |
 
 Completes with:
 
@@ -634,7 +634,7 @@ Options: `UnregisterPlayersOptions` ([EOS_Sessions_UnregisterPlayersOptions](htt
 | Field | Type | Notes |
 | --- | --- | --- |
 | `session_name` | String |  |
-| `players_to_unregister` | Array |  |
+| `players_to_unregister` | PackedStringArray |  |
 
 Completes with:
 
@@ -979,7 +979,7 @@ Options: `SessionModificationSetAllowedPlatformIdsOptions` ([EOS_SessionModifica
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `allowed_platform_ids` | Array |  |
+| `allowed_platform_ids` | PackedInt64Array |  |
 
 ### EOSGSessionModification.set_bucket_id
 

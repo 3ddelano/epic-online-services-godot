@@ -129,7 +129,7 @@ func _on_rtc_audio_interface_audio_before_render(data: Dictionary):
 		return
 
 	var buffer_data: Dictionary = data.buffer
-	var frames: Array = buffer_data.frames
+	var frames: PackedInt32Array = buffer_data.frames
 	var sample_rate: int = buffer_data.sample_rate
 	var channels: int = buffer_data.channels
 	if channels < 1:

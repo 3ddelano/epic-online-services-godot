@@ -102,7 +102,7 @@ func _query_stats_async(operation: String, target_user_id: String, stat_names: P
 	_log.debug("Getting stats for user...")
 	var query_opts := EOS.Stats.QueryStatsOptions.new()
 	query_opts.target_user_id = target_user_id
-	query_opts.stat_names = Array(stat_names)
+	query_opts.stat_names = stat_names
 	var ret: Dictionary = await EOS.Stats.StatsInterface.query_stats(query_opts).completed
 	if ret.result_code == EOS.Result.NotFound and not stat_names.is_empty():
 		_log.error("%s failed: result_code=NotFound. This product has no stat named %s; the names are the ones under Stats in the Developer Portal" % [operation, " or ".join(stat_names)])

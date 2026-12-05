@@ -213,7 +213,7 @@ Options: `RequestPermissionsOptions` ([EOS_KWS_RequestPermissionsOptions](https:
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `permission_keys` | Array |  |
+| `permission_keys` | PackedStringArray |  |
 
 Completes with:
 

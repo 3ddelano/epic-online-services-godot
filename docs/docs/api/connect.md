@@ -416,7 +416,7 @@ Options: `QueryExternalAccountMappingsOptions` ([EOS_Connect_QueryExternalAccoun
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
 | `account_id_type` | ExternalAccountType |  |
-| `external_account_ids` | Array |  |
+| `external_account_ids` | PackedStringArray |  |
 
 Completes with:
 
@@ -440,7 +440,7 @@ Options: `QueryProductUserIdMappingsOptions` ([EOS_Connect_QueryProductUserIdMap
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `product_user_ids` | Array |  |
+| `product_user_ids` | PackedStringArray |  |
 
 Completes with:
 

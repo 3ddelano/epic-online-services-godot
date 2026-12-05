@@ -27,9 +27,11 @@ int64_t IEOS::rtc_audio_interface_add_notify_audio_before_render(Ref<RefCounted>
             buffer_dict["sample_rate"] = data->Buffer->SampleRate;
             buffer_dict["channels"] = data->Buffer->Channels;
 
-            Array frames = Array();
+            PackedInt32Array frames;
+            frames.resize(data->Buffer->FramesCount * data->Buffer->Channels);
+            int32_t *frames_ptr = frames.ptrw();
             for (uint32_t i = 0; i < data->Buffer->FramesCount * data->Buffer->Channels; i++) {
-                frames.append(data->Buffer->Frames[i]);
+                frames_ptr[i] = data->Buffer->Frames[i];
             }
             buffer_dict["frames"] = frames;
             ret["buffer"] = buffer_dict;
@@ -64,9 +66,11 @@ int64_t IEOS::rtc_audio_interface_add_notify_audio_before_send(Ref<RefCounted> p
             buffer_dict["sample_rate"] = data->Buffer->SampleRate;
             buffer_dict["channels"] = data->Buffer->Channels;
 
-            Array frames = Array();
+            PackedInt32Array frames;
+            frames.resize(data->Buffer->FramesCount * data->Buffer->Channels);
+            int32_t *frames_ptr = frames.ptrw();
             for (uint32_t i = 0; i < data->Buffer->FramesCount * data->Buffer->Channels; i++) {
-                frames.append(data->Buffer->Frames[i]);
+                frames_ptr[i] = data->Buffer->Frames[i];
             }
             buffer_dict["frames"] = frames;
             ret["buffer"] = buffer_dict;

@@ -152,7 +152,7 @@ Options: `QueryFileListOptions` ([EOS_TitleStorage_QueryFileListOptions](https:/
 | Field | Type | Notes |
 | --- | --- | --- |
 | `local_user_id` | String | defaults to the local user |
-| `list_of_tags` | Array |  |
+| `list_of_tags` | PackedStringArray |  |
 
 Completes with:
 

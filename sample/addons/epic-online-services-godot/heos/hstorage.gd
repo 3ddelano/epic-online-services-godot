@@ -152,7 +152,7 @@ func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 	if not _is_configured(operation, HUtil._NEEDS_PLATFORM):
 		return files
 	var opts := EOS.TitleStorage.QueryFileListOptions.new()
-	opts.list_of_tags = Array(tags)
+	opts.list_of_tags = tags
 	var ret: Dictionary = await EOS.TitleStorage.TitleStorageInterface.query_file_list(opts).completed
 	if not HUtil._report_result(self, operation, ret.result_code):
 		return files

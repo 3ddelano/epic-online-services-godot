@@ -288,7 +288,7 @@ Ref<EOSGRequest> IEOS::leaderboards_interface_query_leaderboard_user_scores(Ref<
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_leaderboardsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Leaderboards interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Leaderboards\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_user_ids = p_options->get("user_ids");
+    PackedStringArray p_user_ids = p_options->get("user_ids");
     int user_ids_count = p_user_ids.size();
     Array p_stat_info = p_options->get("stat_info");
     int stat_info_count = p_stat_info.size();

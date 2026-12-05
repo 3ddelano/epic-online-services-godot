@@ -310,7 +310,7 @@ Options: `QueryLeaderboardUserScoresOptions` ([EOS_Leaderboards_QueryLeaderboard
 | `local_user_id` | String | defaults to the local user |
 | `start_time` | int | defaults to LEADERBOARD_TIME_UNDEFINED |
 | `end_time` | int | defaults to LEADERBOARD_TIME_UNDEFINED |
-| `user_ids` | Array |  |
+| `user_ids` | PackedStringArray |  |
 | `stat_info` | Array |  |
 
 Completes with:

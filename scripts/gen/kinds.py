@@ -1,6 +1,6 @@
 from cpp import (INDENT, USER_ID_C_TYPES, VECTOR_TYPES, _anticheat_lookup, _assign_number, _dict_get, _fail_msg, _fail_null, _id_value, _indent,
                  _struct_get, _variant_assignments, explicit_tags, registers_handle)
-from model import NUMBERS
+from model import NUMBERS, option_array_type
 from naming import plural, snake
 
 
@@ -234,7 +234,8 @@ class Array(Kind):
 
     def locals(self, ctx, option, function):
         n = option.name
-        return [f'{"Dictionary" if option.shape == "map" else "Array"} p_{n} = {ctx.get(n)};', f"int {n}_count = p_{n}.size();"]
+        container = "Dictionary" if option.shape == "map" else option_array_type(option) or "Array"
+        return [f"{container} p_{n} = {ctx.get(n)};", f"int {n}_count = p_{n}.size();"]
 
     def assign(self, ctx, option, function):
         n, target, value = option.name, f"options.{option.field}", self.pointer.format(option.name)

@@ -241,7 +241,7 @@ Ref<EOSGRequest> IEOS::achievements_interface_unlock_achievements(Ref<RefCounted
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_achievementsInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Achievements interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Achievements\").");
     CharString user_id = VARIANT_TO_CHARSTRING(p_options->get("user_id"));
-    Array p_achievement_ids = p_options->get("achievement_ids");
+    PackedStringArray p_achievement_ids = p_options->get("achievement_ids");
     int achievement_ids_count = p_achievement_ids.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(achievement_ids, achievement_id_charstrings, achievement_ids_count)

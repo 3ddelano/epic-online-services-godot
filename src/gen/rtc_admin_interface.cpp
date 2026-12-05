@@ -77,9 +77,9 @@ Ref<EOSGRequest> IEOS::rtc_admin_interface_query_join_room_token(Ref<RefCounted>
     ERR_FAIL_NULL_V_MSG(s_rtcAdminInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The RTCAdmin interface is not available: create the platform first, or check HPlatform.is_interface_available(\"RTCAdmin\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
     CharString room_name = VARIANT_TO_CHARSTRING(p_options->get("room_name"));
-    Array p_target_user_ids = p_options->get("target_user_ids");
+    PackedStringArray p_target_user_ids = p_options->get("target_user_ids");
     int target_user_ids_count = p_target_user_ids.size();
-    Array p_target_user_ip_addresses = p_options->get("target_user_ip_addresses");
+    PackedStringArray p_target_user_ip_addresses = p_options->get("target_user_ip_addresses");
     int target_user_ip_addresses_count = p_target_user_ip_addresses.size();
 
     LocalVector<EOS_ProductUserId> target_user_ids;

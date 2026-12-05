@@ -105,8 +105,8 @@ public abstract class Values
     protected Variant GetVariant(string key) => Read(key);
     protected GDictionary GetDictionary(string key) => Has(key) ? Read(key).AsGodotDictionary() : new GDictionary();
 
-    protected string[] GetStrings(string key) => Has(key) ? Read(key).AsGodotArray().Select(v => v.AsString()).ToArray() : Array.Empty<string>();
-    protected long[] GetLongs(string key) => Has(key) ? Read(key).AsGodotArray().Select(v => v.AsInt64()).ToArray() : Array.Empty<long>();
+    protected string[] GetStrings(string key) => Has(key) ? Read(key).AsStringArray() : Array.Empty<string>();
+    protected long[] GetLongs(string key) => Has(key) ? Read(key).AsInt64Array() : Array.Empty<long>();
     protected int[] GetInts(string key) => Has(key) ? Read(key).AsInt32Array() : Array.Empty<int>();
 
     protected GDictionary[] GetDictionaries(string key) =>

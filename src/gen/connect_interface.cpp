@@ -406,7 +406,7 @@ Ref<EOSGRequest> IEOS::connect_interface_query_external_account_mappings(Ref<Ref
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_external_account_ids = p_options->get("external_account_ids");
+    PackedStringArray p_external_account_ids = p_options->get("external_account_ids");
     int external_account_ids_count = p_external_account_ids.size();
 
     PERSISTENT_CHAR_ARRAY_CREATE(external_account_ids, external_account_id_charstrings, external_account_ids_count)
@@ -440,7 +440,7 @@ Ref<EOSGRequest> IEOS::connect_interface_query_product_user_id_mappings(Ref<RefC
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_connectInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The Connect interface is not available: create the platform first, or check HPlatform.is_interface_available(\"Connect\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_product_user_ids = p_options->get("product_user_ids");
+    PackedStringArray p_product_user_ids = p_options->get("product_user_ids");
     int product_user_ids_count = p_product_user_ids.size();
 
     LocalVector<EOS_ProductUserId> product_user_ids;

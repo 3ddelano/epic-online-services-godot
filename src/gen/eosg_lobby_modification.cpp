@@ -120,7 +120,7 @@ int EOSGLobbyModification::remove_member_attribute(Ref<RefCounted> p_options) {
 int EOSGLobbyModification::set_allowed_platform_ids(Ref<RefCounted> p_options) {
     ERR_FAIL_NULL_V_MSG(p_options, static_cast<int>(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(get_internal(), static_cast<int>(EOS_EResult::EOS_InvalidState), "EOSGLobbyModification has no EOS handle, or the platform it came from was released.");
-    Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
+    PackedInt64Array p_allowed_platform_ids = p_options->get("allowed_platform_ids");
     int allowed_platform_ids_count = p_allowed_platform_ids.size();
 
     LocalVector<uint32_t> allowed_platform_ids;

@@ -250,7 +250,7 @@ Ref<EOSGRequest> IEOS::custom_invites_interface_send_custom_invite(Ref<RefCounte
     ERR_FAIL_NULL_V_MSG(p_options, EOSGRequest::failed(EOS_EResult::EOS_InvalidParameters), "options is null.");
     ERR_FAIL_NULL_V_MSG(s_customInvitesInterface, EOSGRequest::failed(EOS_EResult::EOS_InvalidState), "The CustomInvites interface is not available: create the platform first, or check HPlatform.is_interface_available(\"CustomInvites\").");
     CharString local_user_id = VARIANT_TO_CHARSTRING(p_options->get("local_user_id"));
-    Array p_target_user_ids = p_options->get("target_user_ids");
+    PackedStringArray p_target_user_ids = p_options->get("target_user_ids");
     int target_user_ids_count = p_target_user_ids.size();
 
     LocalVector<EOS_ProductUserId> target_user_ids;
