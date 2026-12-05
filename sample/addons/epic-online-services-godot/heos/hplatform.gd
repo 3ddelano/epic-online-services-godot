@@ -24,19 +24,21 @@ signal operation_failed(operation: String, result_code: EOS.Result)
 
 #region Constants
 
-## Number of times to retry initializing the EOS SDK
+## Number of times to retry initializing the EOS SDK after a failure that may go away. [code]InvalidParameters[/code] and [code]IncompatibleVersion[/code] are not retried
 const INITIALIZE_RETRY_COUNT: int = 10
 ## Delay between retries initializing the EOS SDK in seconds
 const INITIALIZE_RETRY_DELAY_SEC: float = 0.2
 ## Deprecated: use [constant INITIALIZE_RETRY_DELAY_SEC]
 const INITIALIZE_RETRY_DElAY_SEC: float = INITIALIZE_RETRY_DELAY_SEC
 
-## Number of times to retry creating the EOS platform
+## Number of times to retry creating the EOS platform after a failure that may go away. A platform that already exists, an SDK that isn't initialized and missing credentials are not retried
 const CREATE_RETRY_COUNT: int = 10
 ## Delay between retries creating the EOS platform in seconds
 const CREATE_RETRY_DELAY_SEC: float = 0.2
 ## Deprecated: use [constant CREATE_RETRY_DELAY_SEC]
 const CREATE_RETRY_DElAY_SEC: float = CREATE_RETRY_DELAY_SEC
+
+const _PERMANENT_INITIALIZE_ERRORS: Array[EOS.Result] = [EOS.Result.InvalidParameters, EOS.Result.IncompatibleVersion]
 
 #endregion
 
@@ -70,6 +72,7 @@ var rtc_options_background_mode: EOS.Platform.RTCBackgroundMode = EOS.Platform.R
 
 var _log := HLog.logger("HPlatform")
 var _platform_created := false
+var _sdk_initialized := false
 var _has_encryption_key := false
 var _client_id := ""
 
@@ -88,7 +91,8 @@ func _ready() -> void:
 
 
 ## Easy setup for EOS: initializes the SDK and creates the platform. Returns true if EOS setup is success.[br]
-## Without [param p_creds] it reads the credentials from the [code]eosg/credentials/*[/code] Project Settings that the plugin adds (see [method HCredentials.from_project_settings]).
+## Without [param p_creds] it reads the credentials from the [code]eosg/credentials/*[/code] Project Settings that the plugin adds (see [method HCredentials.from_project_settings]).[br]
+## The platform is created once per run. When it already exists this fails at once with [code]EOS.Result.AlreadyConfigured[/code], even with the same credentials, since it keeps the settings it was created with; check [method is_ready] first when the game may call it twice. Missing credentials fail with [code]EOS.Result.InvalidParameters[/code].
 func setup_eos_async(p_creds: HCredentials = null) -> bool:
 	return HUtil._report_result(self, "HPlatform.setup_eos_async", await _setup_eos_async(p_creds))
 
@@ -109,7 +113,7 @@ func set_eos_log_level(log_category: EOS.Logging.LogCategory, log_level: EOS.Log
 	return HUtil._report_result(self, "HPlatform.set_eos_log_level", res)
 
 
-## Create the EOS Platform. On failure [member last_result] is [code]EOS.Result.UnexpectedError[/code], as the SDK gives no reason
+## Create the EOS Platform. Returns [code]true[/code] when it worked. On failure [member last_result] is [code]EOS.Result.AlreadyConfigured[/code] when the platform already exists, [code]EOS.Result.NotConfigured[/code] when the SDK isn't initialized (see [method initialize_async]), [code]EOS.Result.InvalidParameters[/code] when [code]product_id[/code], [code]sandbox_id[/code], [code]deployment_id[/code], [code]client_id[/code] or [code]client_secret[/code] is empty, and [code]EOS.Result.UnexpectedError[/code] otherwise, as the SDK gives no reason
 func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
 	return HUtil._report_result(self, "HPlatform.create_platform_async", await _create_platform_async(opts))
 
@@ -147,6 +151,8 @@ func is_anticheat_client_available() -> bool:
 
 func _setup_eos_async(p_creds: HCredentials) -> EOS.Result:
 	_log.debug("Setting up EOS")
+	if _platform_created:
+		return _report_platform_exists("HPlatform.setup_eos_async")
 	if p_creds == null:
 		p_creds = HCredentials.from_project_settings()
 		if not (p_creds.product_id and p_creds.sandbox_id and p_creds.deployment_id and p_creds.client_id and p_creds.client_secret):
@@ -202,7 +208,7 @@ func _initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 	var res: EOS.Result = EOS.Platform.PlatformInterface.initialize(opts)
 	
 	var retry_count: int = INITIALIZE_RETRY_COUNT
-	while not (EOS.is_success(res) or res == EOS.Result.AlreadyConfigured) and retry_count > 0:
+	while not (EOS.is_success(res) or res == EOS.Result.AlreadyConfigured or res in _PERMANENT_INITIALIZE_ERRORS) and retry_count > 0:
 		_log.debug("Failed to initialize EOS SDK: result_code=%s, retry_count=%s" % [EOS.result_str(res), INITIALIZE_RETRY_COUNT - retry_count + 1])
 		await get_tree().create_timer(INITIALIZE_RETRY_DELAY_SEC).timeout
 		res = EOS.Platform.PlatformInterface.initialize(opts)
@@ -213,6 +219,7 @@ func _initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 		return res
 
 	_log.debug("EOS SDK initialized: result_code=%s" % EOS.result_str(res))
+	_sdk_initialized = true
 	if EOS.is_success(res):
 		platform_initialized.emit()
 
@@ -221,7 +228,20 @@ func _initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 
 func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 	_log.debug("Creating EOS Platform")
+	if _platform_created:
+		return _report_platform_exists("HPlatform.create_platform_async")
+	var missing: PackedStringArray = []
+	for option: String in ["product_id", "sandbox_id", "deployment_id", "client_id", "client_secret"]:
+		if str(opts.get(option)).is_empty():
+			missing.append(option)
+	if not missing.is_empty():
+		_log.error("Failed to create EOS Platform: %s cannot be empty" % ", ".join(missing))
+		return EOS.Result.InvalidParameters
+
 	var created: bool = EOS.Platform.PlatformInterface.create(opts)
+	if not created and not _sdk_initialized:
+		_log.error("Failed to create EOS Platform: initialize the EOS SDK first with HPlatform.initialize_async(), or use HPlatform.setup_eos_async()")
+		return EOS.Result.NotConfigured
 	
 	var retry_count: int = CREATE_RETRY_COUNT
 	while not created and retry_count > 0:
@@ -240,6 +260,11 @@ func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 	platform_created.emit()
 	
 	return EOS.Result.Success
+
+
+func _report_platform_exists(operation: String) -> EOS.Result:
+	_log.error("%s failed: the EOS platform already exists. It is created once per run; check HPlatform.is_ready() first" % operation)
+	return EOS.Result.AlreadyConfigured
 
 
 func _on_logging_callback(p_msg: Dictionary) -> void:

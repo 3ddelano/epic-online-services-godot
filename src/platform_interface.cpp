@@ -7,6 +7,7 @@ using namespace godot;
 
 bool IEOS::platform_interface_create(Ref<RefCounted> p_options) {
     ERR_FAIL_COND_V_MSG(s_platformInterface != nullptr, false, "An EOS platform already exists. Release it before creating another.");
+    ERR_FAIL_COND_V_MSG(!isEOSInitialized, false, "The EOS SDK is not initialized. Call EOS.Platform.PlatformInterface.initialize() before creating the platform.");
     CharString productId = VARIANT_TO_CHARSTRING(p_options->get("product_id"));
     CharString sandboxId = VARIANT_TO_CHARSTRING(p_options->get("sandbox_id"));
     CharString deploymentId = VARIANT_TO_CHARSTRING(p_options->get("deployment_id"));
@@ -141,9 +142,10 @@ int IEOS::platform_interface_initialize(Ref<RefCounted> p_options) {
 #endif
 
     EOS_EResult res = EOS_Initialize(&initOptions);
-    if (res == EOS_EResult::EOS_Success) {
-        isEOSInitialized = true;
+    if (res != EOS_EResult::EOS_Success) {
+        return static_cast<int>(res);
     }
+    isEOSInitialized = true;
 
     EOS_EResult setCallbackResult = EOS_Logging_SetCallback([](const EOS_LogMessage *logMessage) {
         if (IEOS::get_singleton() == nullptr || !IEOS::get_singleton()->isEOSInitialized) {

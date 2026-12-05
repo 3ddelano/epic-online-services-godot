@@ -35,6 +35,17 @@ These names still work and forward to the new ones, so existing games keep runni
 
 Updating from 3.0.0 to 3.1.0.
 
+### A second platform setup fails with `AlreadyConfigured`
+
+`HPlatform.setup_eos_async()` and `HPlatform.create_platform_async()` no longer retry failures that can't go away. Before, they retried for about 2 seconds, printed an engine error per try and failed with `UnexpectedError`.
+
+| Before | After |
+| --- | --- |
+| A second `setup_eos_async()` or `create_platform_async()` printed 11 `An EOS platform already exists` errors and failed with `UnexpectedError` | Fails at once with `AlreadyConfigured` and one log line. Check `HPlatform.is_ready()` before setting up again |
+| An empty product, sandbox, deployment or client id or client secret in `HCredentials` or `CreateOptions` failed with `UnexpectedError` after the retries | Fails at once with `InvalidParameters`, and the log names the empty option |
+| `create_platform_async()` before the SDK was initialized crashed the game | Fails with `NotConfigured` (`EOS.Platform.PlatformInterface.create()` returns `false` with an engine error) |
+| `initialize_async()` retried `InvalidParameters` (an empty product name) 10 times and printed `Failed to set logging callback` on every try | Fails at once with `InvalidParameters` |
+
 ### Lobby and session attributes of an unsupported type fail
 
 `HLobbies.create_lobby_async()` used to drop an attribute or member attribute with an empty key or a value that isn't a `bool`, `int`, `float` or `String`, and return the lobby without it. It now returns `null` with `EOS.Result.InvalidParameters` before it creates the lobby, like `HSessions.create_session_async()`, and logs the attribute. The attribute setters of `HLobby` and `HSession` now report their failures like the other calls.
