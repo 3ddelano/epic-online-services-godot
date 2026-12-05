@@ -35,6 +35,7 @@ func build() -> void:
 
 	var submit := add_step("submit", "Submit it", "Upload the snapshot to Epic.")
 	submit.add_action("Submit", _submit, true)
+	submit.continue_on_failure = true
 
 	var end := add_step("end", "Free the local snapshot", "Release the snapshot from memory now that it is sent.")
 	end.add_action("End", _end, true)
@@ -95,7 +96,7 @@ func _submit() -> void:
 	if ok(ret):
 		done("submit", "Snapshot uploaded.")
 	else:
-		failed("submit", "Failed: %s. %s" % [result_text(ret), PORTAL_HINT])
+		failed("submit", "Failed: %s. %s You can still free the local snapshot below." % [result_text(ret), PORTAL_HINT])
 
 
 func _end() -> void:

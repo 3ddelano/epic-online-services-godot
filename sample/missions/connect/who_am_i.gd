@@ -82,7 +82,7 @@ func _list_accounts() -> void:
 	for account in linked:
 		var type_name = EOS.ExternalAccountType.find_key(int(account.get("account_id_type", -1)))
 		var last_login: int = int(account.get("last_login_time", -1))
-		var when := Time.get_datetime_string_from_unix_time(last_login, true) if last_login > 0 else "–"
+		var when := utc_time(last_login) if last_login > 0 else "–"
 		_accounts.add_row([str(type_name) if type_name != null else "Unknown", _masked(account.get("display_name", "")), when])
 	done("accounts", "%d linked account%s." % [linked.size(), "" if linked.size() == 1 else "s"])
 

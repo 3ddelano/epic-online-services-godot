@@ -11,7 +11,7 @@ Two separate logs tell you what EOS and the plugin are doing:
 
 ## The plugin's log
 
-The `H*` classes print what they do, like `2026-01-01 12:00:00 [INFO] [HAuth] Logged into Epic Games Services ...`. Pick how much with `HLog.log_level`:
+The `H*` classes print what they do, like `2026-01-01 12:00:00 UTC [INFO] [HAuth] Logged into Epic Games Services ...`. Pick how much with `HLog.log_level`:
 
 ```gdscript
 HLog.log_level = HLog.LogLevel.WARN

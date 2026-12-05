@@ -97,7 +97,7 @@ func _list() -> void:
 	for f in files:
 		var modified := "Unknown"
 		if int(f.get("last_modified_time", -1)) >= 0:
-			modified = Time.get_datetime_string_from_unix_time(f.last_modified_time, true)
+			modified = utc_time(f.last_modified_time)
 		_files.add_row([f.filename, "%d B" % f.unencrypted_data_size_bytes, modified])
 	done("list", "%d file%s stored." % [files.size(), "" if files.size() == 1 else "s"])
 

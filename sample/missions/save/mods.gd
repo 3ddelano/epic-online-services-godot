@@ -1,6 +1,7 @@
 extends Mission
 
 const EGS_HINT := "Mods are managed by the Epic Games Store, so this only works for a game published there and launched from the Epic Games Launcher."
+const PLATFORMS := ["Windows", "macOS"]
 
 var _installed: DataTable
 var _available: DataTable
@@ -32,6 +33,14 @@ func build() -> void:
 	available.repeatable = true
 
 
+func on_start() -> void:
+	if OS.get_name() not in PLATFORMS:
+		var reason := "Skipped: the SDK has no Mods interface on %s, because mods come from the Epic Games Launcher, which runs on Windows and macOS. The code still shows how it works." % OS.get_name()
+		for id in ["installed", "available"]:
+			step(id).repeatable = false
+			skip(id, reason)
+
+
 func _list_installed() -> void:
 	await _list("installed", EOS.Mods.ModEnumerationType.Installed, _installed)
 
@@ -48,13 +57,15 @@ func _list(step_id: String, type: EOS.Mods.ModEnumerationType, target: DataTable
 	var opts := EOS.Mods.EnumerateModsOptions.new()
 	opts.type = type
 	var ret: Dictionary = await track(EOS.Mods.ModsInterface.enumerate_mods(opts), "enumerate_mods").completed
-	var copy_opts := EOS.Mods.CopyModInfoOptions.new()
-	copy_opts.type = type
-	var info := EOS.Mods.ModsInterface.copy_mod_info(copy_opts)
 	#endregion
 	if not ok(ret):
 		failed(step_id, "Failed: %s. %s" % [result_text(ret), EGS_HINT])
 		return
+	#region list
+	var copy_opts := EOS.Mods.CopyModInfoOptions.new()
+	copy_opts.type = type
+	var info := EOS.Mods.ModsInterface.copy_mod_info(copy_opts)
+	#endregion
 	target.clear()
 	var mods: Array = info.get("enumerated_mods", {}).get("mods", []) if info.get("enumerated_mods") is Dictionary else []
 	for m in mods:

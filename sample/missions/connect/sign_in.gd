@@ -137,6 +137,9 @@ func _on_logged_in_auth() -> void:
 func _on_logged_in() -> void:
 	if not is_step_done("sign_in"):
 		done("sign_in", "Signed in with a device ID, so Auth was skipped.")
+	if is_step_done("sign_out"):
+		step("sign_out").set_state(StepRow.State.TODO)
+		page.update_flow()
 
 
 func _on_login_error(result_code: EOS.Result) -> void:

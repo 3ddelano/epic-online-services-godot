@@ -21,6 +21,7 @@ var _snippets := Snippets.new()
 @onready var _margin: MarginContainer = %Margin
 @onready var _complete: PanelContainer = %Complete
 @onready var _complete_gap: Control = %CompleteGap
+@onready var _complete_title: Label = %CompleteTitle
 @onready var _complete_body: Label = %CompleteBody
 @onready var _next_btn: Button = %NextBtn
 @onready var _dock: PanelContainer = %Dock
@@ -88,7 +89,7 @@ func add_extra(control: Control) -> Control:
 
 func show_step_code(row: StepRow) -> void:
 	_code_step = row
-	_code.show_code("Step %d · %s" % [row.index + 1, row.title()], _snippet(row.region))
+	_code.show_code("Step %d · %s" % [row.index + 1, row.title()], _snippet(row.region), _empty_code_text())
 	_code.select_code_tab()
 
 
@@ -107,7 +108,7 @@ func update_flow() -> void:
 			row.set_interactive(can, blocked)
 			continue
 		if not active_found:
-			active_found = true
+			active_found = not (row.state == StepRow.State.FAILED and row.continue_on_failure)
 			if row.state == StepRow.State.TODO:
 				row.set_state(StepRow.State.ACTIVE)
 			row.set_interactive(can, blocked)
@@ -123,7 +124,9 @@ func update_flow() -> void:
 	_complete_gap.visible = _complete.visible
 	if complete:
 		var next_info := MissionCatalog.mission(Playground.next_mission(info.id))
-		_complete_body.text = "All %d steps done. Up next: %s." % [mission.steps.size(), next_info.title]
+		_complete.theme_type_variation = &"BannerSuccess" if any_done else &"BannerInfo"
+		_complete_title.text = "Mission complete" if any_done else "Nothing ran here"
+		_complete_body.text = "All %d steps done. Up next: %s." % [mission.steps.size(), next_info.title] if any_done else "Every step needs setup this machine doesn't have, so they were skipped. Up next: %s." % next_info.title
 		_next_btn.text = "Next: %s" % next_info.title
 	_update_dock(can)
 	if compact:
@@ -242,7 +245,11 @@ func _add_banner(style: String, text: String, action_text := "", action := Calla
 
 func _show_code_for(row: StepRow) -> void:
 	_code_step = row
-	_code.show_code("Step %d · %s" % [row.index + 1, row.title()], _snippet(row.region))
+	_code.show_code("Step %d · %s" % [row.index + 1, row.title()], _snippet(row.region), _empty_code_text())
+
+
+func _empty_code_text() -> String:
+	return CodePanel.NO_CODE_TEXT if _snippets.available(_script_path) else CodePanel.NO_SOURCE_TEXT
 
 
 func _snippet(region: String) -> String:

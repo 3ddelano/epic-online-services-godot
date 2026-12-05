@@ -78,7 +78,7 @@ const NEEDS := {
 	portal = {short = "Portal setup", text = "This feature must be set up for your deployment in the Epic Developer Portal first. Without that, the calls return an error that says so."},
 	egs = {short = "EGS only", text = "Mods are installed through the Epic Games Store, so this only works for products published there."},
 	store = {short = "Store setup", text = "The store needs offers set up for your product in the Developer Portal, and an Epic account signed in."},
-	anticheat = {short = "Anti-cheat", text = "Easy Anti-Cheat needs its bootstrapper and a protected build. The calls still run unprotected in a development build, which is what this mission shows."},
+	anticheat = {short = "Anti-cheat", text = "Easy Anti-Cheat needs its bootstrapper and a protected build. Without them the SDK has no anti-cheat client, so this mission checks for it and shows the code for each call."},
 }
 
 

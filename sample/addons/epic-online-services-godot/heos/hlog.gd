@@ -61,5 +61,5 @@ class HEOSLogger extends RefCounted:
 	func _log(level: LogLevel, msg: String) -> void:
 		if level <= Engine.get_meta(_LOG_LEVEL_META, _DEFAULT_LOG_LEVEL):
 			var timestamp: String = Time.get_datetime_string_from_system(true, true)
-			print("%s [%s] [%s] %s" % [timestamp, LogLevel.find_key(level), clazz_name, msg])
+			print("%s UTC [%s] [%s] %s" % [timestamp, LogLevel.find_key(level), clazz_name, msg])
 	
