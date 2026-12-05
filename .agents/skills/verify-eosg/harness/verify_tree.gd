@@ -137,7 +137,7 @@ class Driver extends Node:
 		return "@" + _ref_by_instance_id[iid]
 
 	func _resolve(target: String) -> Dictionary:
-		if target.begins_with("@"):
+		if target.begins_with("@") and target.substr(1).trim_prefix("e").is_valid_int():
 			var r := target.substr(1)
 			if not _instance_id_by_ref.has(r):
 				return {"error": _err("unknown_ref", "ref %s was never issued by this instance" % target, "run snapshot to get current refs")}
@@ -411,14 +411,17 @@ class Driver extends Node:
 			else:
 				var on_top := ("%s (%s)" % [hit.get_path(), hit.get_class()]) if hit else "nothing"
 				return _err("occluded", "click point %s on %s hits %s instead" % [pos, c.name, on_top], "close the overlay or popup on top, then retry")
+		var d := {"clicked": _ref_of(c), "name": str(c.name), "point": "%d,%d" % [pos.x, pos.y], "hit": str(hit.name) if hit else ""}
+		var was_disabled := c is BaseButton and (c as BaseButton).disabled
 		await _mouse_button(pos, true)
 		await _mouse_button(pos, false)
 		await _frames(2)
-		var d := {"clicked": _ref_of(c), "name": str(c.name), "point": "%d,%d" % [pos.x, pos.y], "hit": str(hit.name) if hit else ""}
 		if note:
 			d["note"] = note
-		if c is BaseButton and (c as BaseButton).disabled:
+		if was_disabled:
 			d["warning"] = "target is disabled; the click had no effect"
+		elif not is_instance_valid(c) or not c.is_inside_tree():
+			d["removed"] = true
 		return _ok(d)
 
 	func _wheel(pos: Vector2, button: MouseButton) -> void:
@@ -551,6 +554,8 @@ class Driver extends Node:
 			var select_all_mods := {"meta": true} if OS.get_name() == "macOS" else {"ctrl": true}
 			await _press(KEY_A, select_all_mods)
 			await _press(KEY_BACKSPACE)
+		var typed := _ref_of(c)
+		var field_name := str(c.name)
 		var text := str(a.get("text", ""))
 		for i in text.length():
 			var u := text.unicode_at(i)
@@ -560,7 +565,12 @@ class Driver extends Node:
 		if a.get("submit", false):
 			await _press(KEY_ENTER)
 			await _frames(2)
-		return _ok({"typed": _ref_of(c), "name": str(c.name), "chars": text.length(), "text": _text_of(c), "submitted": a.get("submit", false)})
+		var d := {"typed": typed, "name": field_name, "chars": text.length(), "submitted": a.get("submit", false)}
+		if is_instance_valid(c) and c.is_inside_tree():
+			d["text"] = _text_of(c)
+		else:
+			d["removed"] = true
+		return _ok(d)
 
 	func _select(a: Dictionary) -> Dictionary:
 		var r := _resolve_control(str(a.get("target", "")))
