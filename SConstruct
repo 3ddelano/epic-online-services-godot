@@ -6,6 +6,7 @@ import shutil
 import subprocess
 
 ARGUMENTS.setdefault("ios_min_version", "15.0")
+ARGUMENTS.setdefault("macos_deployment_target", "10.13")
 env = SConscript("godot-cpp/SConstruct")
 
 # Expose the godot-cpp API version to the C++ sources, so they can stay
