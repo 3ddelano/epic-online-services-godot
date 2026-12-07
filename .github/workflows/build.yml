@@ -172,6 +172,20 @@ jobs:
           scons target='${{ matrix.target }}' platform='${{ matrix.platform }}' arch='${{ matrix.arch }}' dev_build='${{ matrix.dev_build }}'
           find "$SCONS_CACHE" -mindepth 2 -type f ! -newer .scons-cache-start -delete
 
+      - name: (macOS) Check minimum macOS version and signature
+        shell: sh
+        if: ${{ matrix.platform == 'macos' }}
+        run: |
+          framework='sample/addons/epic-online-services-godot/bin/macos/libeosg.macos.${{ matrix.target }}.framework'
+          lib="$framework/libeosg.macos.${{ matrix.target }}"
+          for check in x86_64:10.13 arm64:11.0; do
+            arch="${check%%:*}"; expected="${check#*:}"
+            minos=$(otool -arch "$arch" -l "$lib" | awk '/cmd LC_BUILD_VERSION|cmd LC_VERSION_MIN_MACOSX/{f=1} f && ($1=="minos" || $1=="version"){print $2; exit}')
+            echo "$arch: minimum macOS $minos"
+            test "$minos" = "$expected" || { echo "Expected minimum macOS $expected for $arch, got $minos"; exit 1; }
+          done
+          codesign --verify --deep --strict --verbose=2 "$framework"
+
       - name: (iOS) Compile extension
         shell: sh
         if: ${{ matrix.platform == 'ios' }}
