@@ -107,7 +107,10 @@ def on_complete(target, source, env):
 		lib_path = f"{framework_folder}/{lib_name}.{platform}.{build_target}"
 		write_framework_info_plist(framework_folder, f"{lib_name}.{platform}.{build_target}")
 		print(f"Updating libEOSSDK-Mac-Shipping.dylib path in {lib_path}")
-		return subprocess.call(["install_name_tool", "-change", "@rpath/libEOSSDK-Mac-Shipping.dylib", "@loader_path/libEOSSDK-Mac-Shipping.dylib", lib_path])
+		result = subprocess.call(["install_name_tool", "-change", "@rpath/libEOSSDK-Mac-Shipping.dylib", "@loader_path/libEOSSDK-Mac-Shipping.dylib", lib_path])
+		if result == 0 and shutil.which("codesign"):
+			result = subprocess.call(["codesign", "--sign", "-", "--force", framework_folder])
+		return result
 
 
 
