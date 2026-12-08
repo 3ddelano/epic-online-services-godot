@@ -20,7 +20,7 @@ To run the sample project which showcases most of the EOS features, follow these
 
 5. Finally open the `./sample` folder in Godot.
 
-To run the sample on a phone, add `.env` to the export preset's include filter (in the **Resources** tab), so the credentials are packed into the app. For Android, also install the Android build template and set the **Client ID**, as described in [Initialization on Android](/docs/topics/initialization#initialization-on-android). Only do this for development builds; anyone with the app can read the packed `.env`.
+To run an exported build of the sample, on desktop as well as on a phone, add `.env` to the export preset's include filter (in the **Resources** tab), so the credentials are packed into the app. Godot doesn't export the file otherwise: the exported sample then logs `res://.env not found. Copy sample/.env.example to sample/.env...`, although the file is in the project, and setting up EOS fails with `EOS.Result.InvalidParameters`. For Android, also install the Android build template and set the **Client ID**, as described in [Initialization on Android](/docs/topics/initialization#initialization-on-android). Only do this for development builds; anyone with the app can read the packed `.env`.
 
 ## Using the sample
 

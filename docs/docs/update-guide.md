@@ -145,7 +145,7 @@ After `EOS.Platform.PlatformInterface.release()` or `shutdown()`, `HPlatform.is_
 
 | Before | After |
 | --- | --- |
-| A second `setup_eos_async()` or `create_platform_async()` printed 11 `An EOS platform already exists` errors and returned `false` after about 2 seconds | Returns `false` at once with `AlreadyConfigured` in `HPlatform.last_result` and one log line. Check `HPlatform.is_ready()` before setting up again |
+| A second `setup_eos_async()` or `create_platform_async()` printed 11 `An EOS platform already exists` errors and returned `false` after about 2 seconds | Returns `false` at once with `AlreadyConfigured` in `HPlatform.last_result` and logs two lines, `HPlatform.setup_eos_async: the EOS platform already exists. ...` and `HPlatform.setup_eos_async failed: result_code=AlreadyConfigured` (or the same for `create_platform_async`). Check `HPlatform.is_ready()` before setting up again |
 | An empty product, sandbox, deployment or client id or client secret in `HCredentials` or `CreateOptions` failed after the retries | Fails at once with `InvalidParameters`, and the log names the empty option |
 | `create_platform_async()` before the SDK was initialized crashed the game | Fails with `NotConfigured` and one log line, without calling `EOS.Platform.PlatformInterface.create()` (which returns `false` with an engine error) |
 | `initialize_async()` retried `InvalidParameters` (an empty product name) 10 times and printed `Failed to set logging callback` on every try | Fails at once with `InvalidParameters` |
@@ -160,6 +160,27 @@ After `EOS.Platform.PlatformInterface.release()` or `shutdown()`, `HPlatform.is_
 | `HPlatform.task_network_timeout_seconds = null` | `HPlatform.task_network_timeout_seconds = 0.0`, a `float` where `0` (the default) uses the SDK default |
 | `HPlatform.rtc_options_background_mode = null` | `HPlatform.rtc_options_background_mode = EOS.Platform.RTCBackgroundMode.LeaveRooms`, the default, which is what the SDK used before |
 | `HPlatform.log_msg` sent an `EOS.Logging.LogMessage` | Sends an `HLogMessage` with the same `category`, `level` and `message`, see [Non-SDK helpers moved out of `eos.gd`](#non-sdk-helpers-moved-out-of-eosgd) |
+
+Code that checked the result of `initialize_async()` with `EOS.is_success()` still parses, but no longer sets up: `EOS.is_success()` gets a `bool`, logs `EOS.is_success expects a Result or a Dictionary with a result_code, got bool` and returns `false`, so the code returns before creating the platform. Check the `bool` instead:
+
+```gdscript
+# Before
+var init_opts := EOS.Platform.InitializeOptions.new()
+init_opts.product_name = "My Game"
+init_opts.product_version = "1.0"
+var init_res := await HPlatform.initialize_async(init_opts)
+if not EOS.is_success(init_res):
+	printerr("Failed to initialize EOS SDK: ", EOS.result_str(init_res))
+	return
+
+# After
+var init_opts := EOS.Platform.InitializeOptions.new()
+init_opts.product_name = "My Game"
+init_opts.product_version = "1.0"
+if not await HPlatform.initialize_async(init_opts):
+	printerr("Failed to initialize EOS SDK: ", EOS.result_str(HPlatform.last_result))
+	return
+```
 
 #### EOSGRuntime keeps EOS running while the game is paused
 
@@ -348,6 +369,8 @@ var session := await HSessions.create_session_async("Match", {bucket_id = "death
 In C#, the transfers take the generated `ReadFileOptions` and `WriteFileOptions` classes and return a `FileTransferRequest<T>` with a typed result.
 
 ```csharp
+using EOSG;
+
 // Before
 var read = PlayerDataStorage.NewReadFileOptions();
 read["filename"] = "save.json";
@@ -618,7 +641,7 @@ Every notification signal on `IEOS` is named `<interface>_interface_<event>`, wi
 
 No change is needed. EOSG still subscribes to the notifications it always did (Auth and Connect login status, Lobby, Sessions, CustomInvites, Friends, Presence, UI, AntiCheat and the others) when the platform is created, and their `IEOS` signals fire once per SDK notification as before.
 
-Each of them now also has `add_notify_*` and `remove_notify_*` in `eos.gd` and C#, like the RTC notifications. `EOS.Platform.PlatformInterface.get_notification_ids()` (C#: `Platform.PlatformInterface.GetNotificationIds()`) returns the ids of the default subscriptions by signal name, until the platform is released. To manage a notification yourself, remove its default subscription first, or its signal fires once per subscription:
+Each of them now also has `add_notify_*` and `remove_notify_*` in `eos.gd` and C#, like the RTC notifications. `EOS.Platform.PlatformInterface.get_notification_ids()` (C#: `Platform.PlatformInterface.GetNotificationIds()`) returns the ids of the default subscriptions by signal name, until the platform is released. It doesn't change after the platform is created: a removed id stays in it and an id from your own `add_notify_*` call isn't added, so keep those yourself. To manage a notification yourself, remove its default subscription first, or its signal fires once per subscription:
 
 ```gdscript
 var ids := EOS.Platform.PlatformInterface.get_notification_ids()
@@ -887,6 +910,9 @@ The other GDScript renames reach C# the same way: the [interface enums](#interfa
 Some C# types changed as well:
 
 ```csharp
+using EOSG;
+using Godot;
+
 // Before
 var options = Platform.NewCreateOptions();
 options["product_id"] = "...";

@@ -12,6 +12,7 @@ Each `H*` autoload is a static class in the `EOSG` namespace with the same membe
 
 ```csharp
 using EOSG;
+using Godot;
 using GDictionary = Godot.Collections.Dictionary;
 
 public partial class Game : Node
@@ -65,6 +66,9 @@ public partial class Game : Node
 Objects such as `HLobby`, `HLobbyMember`, `HSession`, `HStat` and `HStorageFile` are typed classes over the GDScript object, which stays available as `Native`. Two wrappers of the same object are equal, with `==` as well as `Equals`. Properties that heos keeps up to date, such as `LastResult`, `HAuth.ProductUserId` and `HLobby.LobbyId`, have no setter; their docs start with "Read-only.". Queries return the typed object or `null`, and lists return an empty `IReadOnlyList<T>` on failure, with the reason in the autoload's or object's `LastResult`:
 
 ```csharp
+using EOSG;
+using Godot;
+
 foreach (var stat in await HStats.GetStatsAsync())
 {
     GD.Print(stat.Name, " = ", stat.Value);
@@ -77,6 +81,9 @@ var joined = lobbies.Count > 0 ? await HLobbies.JoinAsync(lobbies[0]) : null;
 Enums keep their GDScript values: `EOS.*` enums use the low-level wrappers (`EOSG.Lobby.LobbyPermissionLevel`), and heos enums are nested in their class with C# names (`HLobby.LeaveReason.Kicked`). An enum named like a property gets the `Enum` suffix, as in Godot's own C# API:
 
 ```csharp
+using EOSG;
+using Godot;
+
 HMultiplayer.Transport = HMultiplayer.TransportEnum.Enet;
 HMultiplayer.PeerJoined += peerId => GD.Print(HMultiplayer.GetPeerDisplayName(peerId), " joined");
 if (!await HMultiplayer.HostAsync())
@@ -88,6 +95,9 @@ if (!await HMultiplayer.HostAsync())
 An event with arguments has a delegate type named after it and nested in its class, as in Godot's own C# API, so the argument names show in your editor: `HLobbies.LobbyInviteReceived` is a `HLobbies.LobbyInviteReceivedEventHandler(string inviteId, string senderProductUserId)`. An event without arguments is an `Action`.
 
 ```csharp
+using EOSG;
+using Godot;
+
 public partial class Invites : Node
 {
     public override void _Ready()
@@ -114,6 +124,7 @@ Interfaces are static classes under the `EOSG` namespace, named like the GDScrip
 
 ```csharp
 using EOSG;
+using Godot;
 
 var created = await Lobby.LobbyInterface.CreateLobby(new Lobby.CreateLobbyOptions
 {
@@ -142,6 +153,9 @@ C# names follow Godot's C# API, which writes `HTTPRequest` as `HttpRequest` and 
 Handle classes such as `EOSGLobbyDetails` have typed wrappers too (`EOSG.Lobby.LobbyDetails`), and results that return a handle return the wrapper:
 
 ```csharp
+using EOSG;
+using Godot;
+
 var details = Lobby.LobbyInterface.CopyLobbyDetailsHandle(new Lobby.CopyLobbyDetailsHandleOptions { LobbyId = lobbyId }).LobbyDetails;
 var info = details?.CopyInfo().LobbyDetailsInfo;
 GD.Print(info?.MaxMembers);
@@ -153,6 +167,9 @@ Handles implement `IDisposable`. The SDK releases a handle when nothing referenc
 Notifications are C# events with a typed payload:
 
 ```csharp
+using EOSG;
+using Godot;
+
 Lobby.LobbyInterface.LobbyUpdateReceived += info => GD.Print(info.LobbyId);
 ```
 
@@ -161,6 +178,9 @@ Lobby.LobbyInterface.LobbyUpdateReceived += info => GD.Print(info.LobbyId);
 `PlayerDataStorage` and `TitleStorage` file transfers take typed Options like the other calls and return a `FileTransferRequest<T>`, a `Request<T>` with the `ReadFileData`, `WriteFileData` and `FileTransferProgress` events, whose payloads are `ReadFileDataInfo`, `WriteFileDataInfo` and `FileTransferProgressInfo`.
 
 ```csharp
+using EOSG;
+using Godot;
+
 var request = PlayerDataStorage.PlayerDataStorageInterface.ReadFile(new PlayerDataStorage.ReadFileOptions { Filename = "save.json" });
 request.ReadFileData += chunk => GD.Print(chunk.DataChunk.Length, chunk.IsLastChunk ? " (last)" : "");
 request.FileTransferProgress += progress => GD.Print(progress.BytesTransferred, " / ", progress.TotalFileSizeBytes);
@@ -172,6 +192,9 @@ var result = await request;
 `Platform.PlatformInterface.Create` and `Initialize` are hand-written and take the typed `Platform.CreateOptions` and `Platform.InitializeOptions`. `HPlatform.SetupEosAsync` does both for you; to set options it doesn't cover, pass them to `HPlatform.InitializeAsync` and `HPlatform.CreatePlatformAsync` instead:
 
 ```csharp
+using EOSG;
+using Godot;
+
 var initialize = new Platform.InitializeOptions { ProductName = "My Game", ProductVersion = "1.0" };
 var create = new Platform.CreateOptions
 {

@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from heos_smoke import ADDON, make_project
@@ -47,6 +47,7 @@ class Snippet:
     line: int
     lines: list
     offset: int = 0
+    usings: list = field(default_factory=list)
 
     @property
     def where(self):
@@ -74,6 +75,7 @@ def snippets(docs=DOCS):
                 after = next((k for k, line in enumerate(body) if AFTER.match(line)), None)
                 if any(BEFORE.match(line) for line in body):
                     if after is not None:
+                        snippet.usings = [line for line in body[:after] if line.startswith("using ")]
                         snippet.lines = body[after + 1:]
                         snippet.line += after + 1
                         found.append(snippet)
@@ -95,14 +97,12 @@ def gdscript_source(snippet):
 
 
 def csharp_source(snippet, name):
-    header = ["#nullable enable", "using System;", "using System.Threading.Tasks;", "using Godot;", "using EOSG;"]
-    usings = [line for line in snippet.lines if line.startswith("using ") and line not in header]
+    if any(re.match(r"(public |internal )?(partial |static )*class \w+", line) for line in snippet.lines):
+        snippet.offset = 0
+        return "\n".join(snippet.lines) + "\n", True
+    header = [*snippet.usings, *(line for line in snippet.lines if line.startswith("using "))]
     rest = [line if not line.startswith("using ") else "" for line in snippet.lines]
-    header += usings
-    if any(re.match(r"(public |internal )?(partial |static )*class \w+", line) for line in rest):
-        snippet.offset = len(header)
-        return "\n".join([*header, *rest]) + "\n", True
-    lines = [*header, f"public class {name} : EOSG.DocSnippets.Context", "{", "    public async Task Run()", "    {"]
+    lines = [*header, f"public class {name} : EOSG.DocSnippets.Context", "{", "    public async System.Threading.Tasks.Task Run()", "    {"]
     snippet.offset = len(lines)
     lines += ["        " + line if line.strip() else "" for line in rest]
     lines += ["    }", "}"]
