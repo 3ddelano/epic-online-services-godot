@@ -34,9 +34,11 @@ func build() -> void:
 	offers.add_body(field("Offer to buy", _offer_pick))
 	offers.add_action("Query offers", _query_offers, true)
 	offers.repeatable = true
+	offers.continue_on_failure = true
 	var buy := add_step("checkout", "Check out an offer", "Opens the purchase in the Epic overlay. Nothing is charged in a dev sandbox.")
 	buy.add_action("Check out", _checkout, true)
-	var owned := add_step("entitlements", "Read what you own", "Load the entitlements this account has for the product.")
+	buy.continue_on_failure = true
+	var owned := add_step("entitlements", "Read what you own", "Load the entitlements this account has for the product. This doesn't need the offers.")
 	_entitlement_table = table(["Entitlement", "Redeemed"], "No entitlements loaded yet.")
 	owned.add_body(_entitlement_table)
 	owned.add_action("Query entitlements", _query_entitlements, true)
@@ -59,7 +61,8 @@ func _query_offers() -> void:
 				offers.append(copy_ret.offer)
 	#endregion
 	if not ok(ret):
-		failed("offers", "query_offers failed: %s. This product needs store offers set up in the Developer Portal." % result_text(ret))
+		failed("offers", "query_offers failed: %s. This product needs store offers set up in the Developer Portal. You can still read entitlements below." % result_text(ret))
+		skip("checkout", "Skipped: no offers loaded.")
 		return
 	_offers = offers
 	_offer_pick.clear()
@@ -70,6 +73,8 @@ func _query_offers() -> void:
 		skip("checkout", "Skipped: the product has no offers.")
 	else:
 		_offer_pick.select(0)
+		if step("checkout").state == StepRow.State.SKIPPED:
+			step("checkout").set_state(StepRow.State.TODO)
 		done("offers", "Found %d offer%s." % [_offers.size(), "" if _offers.size() == 1 else "s"])
 
 

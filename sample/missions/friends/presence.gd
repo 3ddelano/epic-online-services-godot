@@ -2,6 +2,7 @@ extends Mission
 
 const STATUSES := ["Online", "Away", "ExtendedAway", "DoNotDisturb", "Offline"]
 const MAX_TEXT_LENGTH := 255
+const _NO_EPIC_ACCOUNT := "Signed in without an Epic account. Presence needs an Epic account (Dev Auth Tool or Account Portal)."
 
 var _status: OptionButton
 var _rich_text: LineEdit
@@ -35,9 +36,11 @@ func build() -> void:
 
 	var read := add_step("read", "Read it back", "Query your own presence and copy it from the cache.")
 	read.add_action("Read presence", _read_own, true)
+	read.repeatable = true
 
 	var partner := add_step("partner", "Read Player 2's presence", "Presence is shared between friends. Try reading the player in the other window.", "read")
 	partner.add_action("Read Player 2", _read_partner, true)
+	partner.repeatable = true
 
 	IEOS.presence_interface_on_presence_changed.connect(_on_presence_changed)
 
@@ -45,7 +48,7 @@ func build() -> void:
 func on_start() -> void:
 	if not HAuth.has_epic_account():
 		for id in ["set", "read", "partner"]:
-			skip(id, "Signed in without an Epic account. Presence needs an Epic account (Dev Auth Tool or Account Portal).")
+			skip(id, _NO_EPIC_ACCOUNT)
 
 
 func _set_presence() -> void:
@@ -77,7 +80,7 @@ func _set_presence() -> void:
 	var ret: Dictionary = await track(EOS.Presence.PresenceInterface.set_presence(opts), "set_presence").completed
 	#endregion
 	if ok(ret):
-		done("set", "Published: %s · \"%s\"" % [STATUSES[_status.selected], _rich_text.text])
+		done("set", "Published: %s" % _describe(STATUSES[_status.selected], _rich_text.text))
 	else:
 		failed("set", ret)
 
@@ -88,16 +91,26 @@ func _reject(call_name: String, result: int, what: String, text: String) -> void
 	failed("set", "Failed: %s. %s" % [result_text(result), hint])
 
 
+func _describe(status: String, rich_text: String) -> String:
+	return "%s · \"%s\"" % [status, rich_text] if rich_text != "" else "%s · no rich text" % status
+
+
 func _read_own() -> void:
+	if not HAuth.has_epic_account():
+		skip("read", _NO_EPIC_ACCOUNT)
+		return
 	waiting("read", "Querying presence…")
 	var info := await _read(HAuth.epic_account_id)
 	if info.has("error"):
 		failed("read", info.error)
 		return
-	done("read", "%s · \"%s\"%s" % [info.status, info.rich_text, " · join info set" if info.join_info != "" else ""])
+	done("read", "%s%s" % [_describe(info.status, info.rich_text), " · join info set" if info.join_info != "" else ""])
 
 
 func _read_partner() -> void:
+	if not HAuth.has_epic_account():
+		skip("partner", _NO_EPIC_ACCOUNT)
+		return
 	var partner_epic := PlayerLink.partner_epic_account_id()
 	if partner_epic == "":
 		failed("partner", "Add Player 2 with an Epic account (Dev Auth credential) first, then try again.")
@@ -107,7 +120,7 @@ func _read_partner() -> void:
 	if info.has("error"):
 		skip("partner", "Could not read %s's presence (%s). Presence is only visible between friends: add each other in the Epic Games Launcher and try again." % [partner_name(), info.error])
 		return
-	done("partner", "%s is %s · \"%s\"" % [partner_name(), info.status, info.rich_text])
+	done("partner", "%s is %s" % [partner_name(), _describe(info.status, info.rich_text)])
 
 
 func _read(target: String) -> Dictionary:

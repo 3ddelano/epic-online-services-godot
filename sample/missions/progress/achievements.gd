@@ -14,7 +14,7 @@ func lead() -> String:
 
 
 func how_it_works() -> String:
-	return "There are two lists: the [b]definitions[/b] (every achievement the product has, with names, icons and stat thresholds) and the [b]player achievements[/b] (this player's progress and unlock times). Both are queried into the SDK cache, then copied out one by one.\n\nWhen an achievement unlocks, either from [b]unlock_achievements[/b] or because an ingested stat crossed its threshold, EOS sends [b]achievements_unlocked[/b] to every client signed in as that player. Show your unlock popup from that event, not from the call result, so stat-driven unlocks get one too."
+	return "There are two lists: the [b]definitions[/b] (every achievement the product has, with names, icons and stat thresholds) and the [b]player achievements[/b] (this player's progress and unlock times). Both are queried into the SDK cache, then copied out one by one.\n\nA stat threshold is met when the stat reaches it: at or above it for SUM, MAX and LATEST stats, at or below it for MIN stats. The definitions don't say how a stat aggregates, so the table only lists each stat and its threshold.\n\nWhen an achievement unlocks, either from [b]unlock_achievements[/b] or because an ingested stat crossed its threshold, EOS sends [b]achievements_unlocked[/b] to every client signed in as that player. Show your unlock popup from that event, not from the call result, so stat-driven unlocks get one too."
 
 
 func docs() -> Array:
@@ -145,6 +145,14 @@ func _title(achievement_id: String) -> String:
 	return name if name != "" else achievement_id
 
 
+func _shown_title(achievement_id: String, unlocked: Array) -> String:
+	var d: Dictionary = _definitions.get(achievement_id, {})
+	if not d.get("is_hidden", false) or achievement_id in unlocked:
+		return _title(achievement_id)
+	var name: String = d.get("locked_display_name", "")
+	return name if name != "" else "Hidden achievement"
+
+
 func _unlocked_ids() -> Array:
 	var ids := []
 	for id in _progress:
@@ -160,16 +168,15 @@ func _refresh() -> void:
 		var d: Dictionary = _definitions[id]
 		var sources := []
 		for t in d.get("stat_thresholds", []):
-			sources.append("%s ≥ %d" % [t.name, t.threshold])
+			sources.append("%s: %d" % [t.name, t.threshold])
 		var you := "Unlocked" if id in unlocked else "Locked"
 		if not id in unlocked and _progress.has(id):
 			you = "%d%%" % int(float(_progress[id].get("progress", 0.0)) * 100.0)
-		var title: String = d.get("locked_display_name", "") if d.get("is_hidden", false) and not id in unlocked else _title(id)
-		_table.add_row([title, ", ".join(sources) if sources.size() > 0 else "Unlocked by the game", you])
+		_table.add_row([_shown_title(id, unlocked), ", ".join(sources) if sources.size() > 0 else "Unlocked by the game", you])
 	_pick.clear()
 	for id in _definitions:
 		if not id in unlocked:
-			_pick.add_item(_title(id))
+			_pick.add_item(_shown_title(id, unlocked))
 			_pick.set_item_metadata(_pick.item_count - 1, id)
 	if _pick.item_count > 0:
 		_pick.select(0)
