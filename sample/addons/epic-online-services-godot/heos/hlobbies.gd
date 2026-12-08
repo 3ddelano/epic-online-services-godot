@@ -66,6 +66,7 @@ var _ui_event_ids: Dictionary = {}
 
 func _ready() -> void:
 	HAuth.logged_out.connect(_on_logged_out)
+	HAuth.display_name_changed.connect(_on_display_name_changed)
 	IEOS.lobby_interface_lobby_invite_received.connect(_on_lobby_invite_received)
 	IEOS.lobby_interface_lobby_invite_accepted.connect(_on_lobby_invite_accepted)
 	IEOS.lobby_interface_join_lobby_accepted.connect(_on_join_lobby_accepted)
@@ -523,6 +524,7 @@ func _fill_member_info(lobby: HLobby) -> void:
 		var puid: String = member.product_user_id
 		if not puid:
 			continue
+		_set_member_display_name(member, member.display_name)
 		if _member_infos.has(puid):
 			_apply_member_info(member)
 			continue
@@ -595,10 +597,19 @@ func _copy_member_info(product_user_id: String) -> Dictionary:
 
 func _apply_member_info(member: HLobbyMember) -> bool:
 	var info: Dictionary = _member_infos[member.product_user_id]
-	var did_change: bool = member.epic_account_id != info.epic_account_id or member.display_name != info.display_name
+	var did_change: bool = member.epic_account_id != info.epic_account_id
 	member.epic_account_id = info.epic_account_id
-	member.display_name = info.display_name
-	return did_change
+	return _set_member_display_name(member, info.display_name) or did_change
+
+
+func _set_member_display_name(member: HLobbyMember, p_display_name: String) -> bool:
+	var new_name := p_display_name
+	if member.product_user_id == HAuth.product_user_id and HAuth.display_name != "":
+		new_name = HAuth.display_name
+	if member.display_name == new_name:
+		return false
+	member.display_name = new_name
+	return true
 
 
 func _update_member_info_lobbies() -> void:
@@ -660,6 +671,18 @@ func _on_join_lobby_accepted(data: Dictionary) -> void:
 	HUtil._report_result(self, "HLobbies.join_requested", EOS.Result.Success)
 	_ui_event_ids[lobby.lobby_id] = data.ui_event_id
 	join_requested.emit(lobby, "")
+
+
+func _on_display_name_changed() -> void:
+	if not HAuth.is_logged_in():
+		return
+	for lobby: HLobby in _lobbies.values():
+		var member := lobby.get_current_member()
+		if member == null:
+			continue
+		var info: Dictionary = _member_infos.get(member.product_user_id, {})
+		if _set_member_display_name(member, info.get("display_name", "")):
+			lobby.lobby_updated.emit()
 
 
 func _on_logged_out() -> void:

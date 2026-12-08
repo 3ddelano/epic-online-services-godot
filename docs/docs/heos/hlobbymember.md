@@ -96,7 +96,7 @@ var display_name: String
 
 C#: `HLobbyMember.DisplayName`
 
-Read-only. The member's display name, or empty if they have none.<br /> Filled in asynchronously after the member is first seen. [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
+Read-only. The member's display name, or empty if they have none.<br /> For the local member it is [`HAuth.display_name`](./hauth.md#display_name). For other members it is filled in asynchronously after the member is first seen, and [`HLobby.lobby_updated`](./hlobby.md#lobby_updated) is emitted when it arrives.<br /> EOS has no name for players who logged in anonymously or with a Device ID, so it stays empty for them on every other device. To show their names, have each player send theirs as a member attribute, e.g. `lobby.set_current_member_attribute("name", HAuth.display_name)` and [`HLobby.update_async()`](./hlobby.md#update_async), and read it with `member.get_attribute_value("name", member.display_name)`.<br /> Stays empty in lobbies returned by a search, which carry no member ids.
 
 ### attributes {#attributes}
 
