@@ -27,6 +27,15 @@ Godot keeps a list of the scripts that have a `class_name` (`HLobby`, `HSession`
 
 When the editor starts with a new version of the plugin, it also registers the autoloads that version added. The [Update guide](../update-guide.md) lists what changed between versions.
 
+## `Failed to instantiate an autoload` without a `.godot/` folder
+
+```
+ERROR: Resource file not found: res:// (expected type: unknown)
+ERROR: Failed to instantiate an autoload, can't load from path: .
+```
+
+Recent Godot versions, such as 4.7, save the autoloads the editor adds, like the plugin's, as `uid://` paths in `project.godot`, and look those up in the project's `.godot/` folder. A project run without that folder, such as a fresh clone or a CI checkout, prints these two lines once per autoload, and `EOSGRuntime` and the `H*` autoloads don't exist. Open the project in the editor once, or run `godot --headless --path <project> --import`, before running or exporting it.
+
 ## The native library doesn't load
 
 ```

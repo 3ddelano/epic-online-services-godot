@@ -174,7 +174,7 @@ EOS.Platform.PlatformInterface.get_notification_ids() -> Dictionary
 
 C#: `Platform.PlatformInterface.GetNotificationIds`. Hand-written in `scripts/gen/specs/platform.gd`.
 
-Ids of the notifications subscribed when the platform was created, by signal name. Pass one to the interface's `remove_notify_*` function to stop that signal. A notification the SDK could not subscribe to is left out, and the Dictionary is empty while no platform exists.
+Ids of the notifications subscribed when the platform was created, by signal name. Pass one to the interface's `remove_notify_*` function to stop that signal. A notification the SDK could not subscribe to is left out, and the Dictionary is empty while no platform exists. It lists only those default subscriptions and doesn't change after creation: an id you removed stays in it, and an id from your own `add_notify_*` call isn't added, so keep those yourself.
 
 ### get_override_country_code
 

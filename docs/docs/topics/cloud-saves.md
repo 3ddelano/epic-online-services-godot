@@ -22,7 +22,7 @@ if loaded == null and HStorage.last_result == EOS.Result.NotFound:
 - `list_title_files_async(tags)` and `load_title_file_async(file_name)` read Title Storage files, which you upload in the Developer Portal.
 - Large files are sent in chunks of `HStorage.chunk_length_bytes`. `HStorage.transfer_progressed` reports the progress.
 - A file holds at most `HStorage.MAX_FILE_SIZE_BYTES` (200 MiB minus the 44 bytes EOS adds). A bigger one fails at once with `EOS.Result.PlayerDataStorageFileSizeTooLarge`; without this check, EOS took about 30 seconds to refuse it.
-- File names are at most 64 characters (`EOS.Result.PlayerDataStorageFilenameLengthInvalid` above that). ASCII letters, digits and `-`, `_`, `.`, `(`, `)`, `!`, `'` work, and `/` makes folders. A space and most other symbols, such as `+ @ # , [ ~ = & $ ;` and `\`, fail with `EOS.Result.PlayerDataStorageFilenameInvalidChars`, and a non-ASCII character, such as `é`, fails with `EOS.Result.UnexpectedError`.
+- File names are at most 64 characters (`EOS.Result.PlayerDataStorageFilenameLengthInvalid` above that). ASCII letters, digits and `-`, `_`, `.`, `(`, `)`, `!`, `'` work, and `/` makes folders. A space and most other symbols, such as `+ @ # , [ ~ = & $ ;` and `\`, fail with `EOS.Result.PlayerDataStorageFilenameInvalidChars`, and non-ASCII characters fail too: some, such as `é` and `ü`, with `EOS.Result.UnexpectedError`, others, such as Cyrillic or CJK letters (`файл`, `文件`), with `EOS.Result.PlayerDataStorageFilenameInvalidChars`.
 
 ## When a call fails
 

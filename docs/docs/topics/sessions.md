@@ -34,6 +34,8 @@ if sessions:
 
 A search returns `HSession` search results with the session's info and attributes (`get_attribute_value("map")`). `join_async()` returns a new `HSession` for the joined session. Joining a session the player is already in, under any local name, fails with `EOS.Result.SessionsSessionAlreadyExists`; use the `HSession` you have. `search_by_session_id_async()` and `search_by_product_user_id_async()` find a known session or the sessions a registered player is in.
 
+A new session can take a few seconds to show up in searches: a search right after `create_session_async()` returns, also by its attributes, can find nothing. Search again after a short wait, as the [dedicated server](./dedicated-servers.md) example's client does.
+
 ## Run a match
 
 The owner changes and runs the session:
