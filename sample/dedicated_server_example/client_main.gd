@@ -16,7 +16,7 @@ const SESSION_SEARCH_MAX_DELAY_SEC = 8.0
 signal _connection_settled(connected: bool)
 
 func _log(msg: String):
-	print_rich("[color=WEB_GREEN]Client " + HAuth.product_user_id + ": " + msg + "[/color]")
+	print_rich("[color=WEB_GREEN]Client: " + msg + "[/color]")
 
 
 func _ready() -> void:
@@ -62,7 +62,7 @@ func _login() -> bool:
 
 
 func _join_server(found: HSession) -> bool:
-	_log("Joining session: session_id=%s" % found.session_id)
+	_log("Joining a session")
 	var session := await HSessions.join_async(found, "Party")
 	if not session:
 		return false
@@ -83,7 +83,7 @@ func _join_server(found: HSession) -> bool:
 	multiplayer.connected_to_server.disconnect(on_connected)
 	multiplayer.connection_failed.disconnect(on_failed)
 	if not connected:
-		_log("Could not connect to %s, leaving the session" % session.host_address)
+		_log("Could not connect to the session's host_address, leaving the session")
 		multiplayer.multiplayer_peer = null
 		await session.leave_async()
 		return false

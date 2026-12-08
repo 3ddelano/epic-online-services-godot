@@ -468,7 +468,8 @@ func _login_async(opts: EOS.Auth.LoginOptions, p_emit_errors: bool = true) -> EO
 	
 	if epic_account_id:
 		_auth_user_id = epic_account_id
-		_log.info("Logged into Epic Account Services with Epic Account ID: %s" % epic_account_id)
+		_log.info("Logged into Epic Account Services")
+		_log.debug("Epic account id: %s" % epic_account_id)
 
 	logged_in_auth.emit()
 
@@ -606,7 +607,8 @@ func _login_game_services_async(opts: EOS.Connect.LoginOptions, p_display_name: 
 		display_name_changed.emit()
 	
 	if product_user_id:
-		_log.info("Logged into Epic Games Services with Product User ID: %s" % product_user_id)
+		_log.info("Logged into Epic Games Services")
+		_log.debug("Product user id: %s" % product_user_id)
 		if auto_fetch_external_account and EOS.ExternalCredentialType.DeviceidAccessToken != opts.credentials.type:
 			await _get_product_user_info_async(product_user_id)
 

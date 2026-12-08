@@ -11,7 +11,7 @@ Two separate logs tell you what EOS and the plugin are doing:
 
 ## The plugin's log
 
-The `H*` classes print what they do, like `2026-01-01 12:00:00 UTC [INFO] [HAuth] Logged into Epic Games Services ...`. Pick how much with `HLog.log_level`:
+The `H*` classes print what they do, like `2026-01-01 12:00:00 UTC [INFO] [HAuth] Logged into Epic Games Services`. Pick how much with `HLog.log_level`:
 
 ```gdscript
 HLog.log_level = HLog.LogLevel.WARN
@@ -19,7 +19,7 @@ HLog.log_level = HLog.LogLevel.WARN
 
 The levels, from least to most output, are `OFF`, `ERROR`, `WARN`, `INFO`, `DEBUG` and `VERBOSE`. `DEBUG` shows each step of a call, and `VERBOSE` also each lobby update: every setting, attribute and voice state that changed on an `HLobby` or its members. Sessions don't log their changes. `HLog.log_level` is shared by every `H*` class and can be changed at any time.
 
-At `INFO` and more, the log includes the player's product user id and Epic account id. Set `WARN` or `ERROR` in release builds if your logs are shared.
+Player, lobby and session ids, like the player's product user id and Epic account id, are logged only at `DEBUG` and `VERBOSE`. Keep `INFO` or less in builds whose logs are shared.
 
 ## The EOS SDK log
 

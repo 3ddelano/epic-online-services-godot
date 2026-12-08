@@ -492,7 +492,7 @@ func _update_async() -> EOS.Result:
 	else:
 		_log.debug("Updating lobby as user...")
 		if _restore_owner_settings():
-			_log.error("Only the lobby owner can change the lobby settings: lobby_id=%s" % lobby_id)
+			_log.error("Only the lobby owner can change the lobby settings")
 			return EOS.Result.LobbyNotOwner
 
 	var member: HLobbyMember = get_current_member()
@@ -507,7 +507,7 @@ func _update_async() -> EOS.Result:
 	update_opts.lobby_modification = lobby_mod
 	var update_ret: Dictionary = await EOS.Lobby.LobbyInterface.update_lobby(update_opts).completed
 	if not EOS.is_success(update_ret):
-		_log.error("Failed to update lobby: result_code=%s. lobby_id=%s" % [EOS.result_str(update_ret), lobby_id])
+		_log.error("Failed to update lobby: result_code=%s" % EOS.result_str(update_ret))
 		return update_ret.result_code
 	
 	_log.debug("Lobby updated successfully: lobby_id=%s" % lobby_id)
