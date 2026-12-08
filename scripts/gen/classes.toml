@@ -6,6 +6,12 @@ The engine singleton that holds the EOS platform and that [code]eos.gd[/code] ca
 Each [code]EOS.<Interface>.<Interface>Interface.<function>()[/code] binding calls the [code]IEOS[/code] method named [code]<interface>_interface_<function>[/code]. Call the bindings under [code]EOS.*[/code] or the [code]H*[/code] autoloads instead of these methods: they take typed Options and fill in defaults.
 
 SDK notifications arrive as signals on [code]IEOS[/code], named [code]<interface>_interface_<notification>[/code], like [code]lobby_interface_lobby_update_received[/code]. Each interface page lists its signals under Notifications. This page lists the members that are not generated from an interface."""
+editor = """
+The engine singleton that holds the EOS platform and that [code]eos.gd[/code] calls.
+
+Each method binds one SDK function and is called by the static method of [EOS] that its description names. Call that method, or the [code]H*[/code] autoloads, instead: it takes the typed Options class where the method here shows [code]options: RefCounted[/code], fills in defaults, and documents what the call returns.
+
+Each signal carries one SDK notification as a Dictionary and is named [code]<interface>_interface_<notification>[/code]. The platform subscribes most notifications when it is created, see [method EOS.Platform.PlatformInterface.get_notification_ids]."""
 
 [IEOS.members]
 tick = "Ticks the EOS platform: runs the SDK's work and calls the callbacks of finished requests and notifications. The [EOSGRuntime] autoload calls it every frame; call it yourself only without that autoload, such as in a [code]--script[/code] run."

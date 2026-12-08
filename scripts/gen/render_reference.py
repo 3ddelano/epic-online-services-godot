@@ -27,7 +27,7 @@ MANIFEST_LINE = re.compile(r"^(static func|func|signal|var|const|enum) (\w+)\.(\
 CLASS_LINE = re.compile(r"^class (\w+) extends (\w+)$")
 HEADING = re.compile(r"^(#+)\s+(.*?)\s*(\{#[^}]*\})?\s*$")
 FEATURE_KEYS = {"name", "guides", "heos", "api", "classes"}
-CLASS_KEYS = {"source", "description", "members", "merge", "csharp"}
+CLASS_KEYS = {"source", "description", "editor", "members", "merge", "csharp"}
 CSHARP = {"EOSGRuntime": "EOSG.Runtime"}
 CLASS_DOCS = "`scripts/gen/classes.toml`"
 

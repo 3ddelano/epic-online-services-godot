@@ -1,4 +1,5 @@
 import function_kinds
+import render_editor_help
 from cpp import (INDENT, MARKER, USER_ID_C_TYPES, Ctx, _id_value, _indent, _item_lines, _struct_array_lines, explicit_tags, snake_var,
                  stale_handle_message)
 from function_kinds import cpp_guard, fail_null, payload_name
@@ -363,7 +364,7 @@ def render_wiring(ifaces, out_dir):
 UNITY_FILES = 4
 
 
-def render_unity(files, out_dir, count=UNITY_FILES):
+def render_unity(files, out_dir, count=UNITY_FILES, unsized=()):
     sources = sorted((path.name, len(text)) for path, text in files.items() if path.suffix == ".cpp")
     total = sum(size for _, size in sources)
     groups, done = [[]], 0
@@ -372,6 +373,7 @@ def render_unity(files, out_dir, count=UNITY_FILES):
             groups.append([])
         groups[-1].append(name)
         done += size
+    groups[-1] = sorted([*groups[-1], *(path.name for path in unsized)])
     return {out_dir / f"unity_{i}.cpp": _file([f'#include "gen/{name}"' for name in names]) for i, names in enumerate(groups, 1) if names}
 
 
@@ -382,5 +384,7 @@ def emit(sdk, ifaces, repo, shared):
         files.update(render(iface, out_dir))
     files.update(render_handles(ifaces, out_dir))
     files.update(render_wiring(ifaces, out_dir))
-    files.update(render_unity(files, out_dir))
+    editor_help = render_editor_help.emit(sdk, ifaces, repo, shared)
+    files.update(render_unity(files, out_dir, unsized=editor_help))
+    files.update(editor_help)
     return files
