@@ -23,7 +23,7 @@ Parse Error: Could not find type "EOS" in the current scope.
 Parse Error: Could not find type "HLobby" in the current scope.
 ```
 
-Godot keeps a list of the scripts that have a `class_name` (`HLobby`, `HSession`, `HCredentials`, ...) in the project's `.godot/` folder. A new version of the plugin can add classes, and until the editor scans the project again, scripts that use them fail to load with this error, also when the game is run from the command line. Open the project in the Godot editor once after updating the plugin, then run or export it again. Running `godot --headless --path <project> --editor --quit` does the same scan without opening a window, for a build machine.
+Godot keeps a list of the scripts that have a `class_name` (`HLobby`, `HSession`, `HCredentials`, ...) in the project's `.godot/` folder. A new version of the plugin can add classes, and until the editor scans the project again, scripts that use them fail to load with this error, also when the game is run from the command line. Open the project in the Godot editor once after updating the plugin, then run or export it again. Running `godot --headless --path <project> --editor --quit` does the same scan without opening a window, for a build machine; on a fresh checkout, see [The first headless run crashes](#the-first-headless-run-crashes).
 
 When the editor starts with a new version of the plugin, it also registers the autoloads that version added. The [Update guide](../update-guide.md) lists what changed between versions.
 
@@ -34,7 +34,21 @@ ERROR: Resource file not found: res:// (expected type: unknown)
 ERROR: Failed to instantiate an autoload, can't load from path: .
 ```
 
-Recent Godot versions, such as 4.7, save the autoloads the editor adds, like the plugin's, as `uid://` paths in `project.godot`, and look those up in the project's `.godot/` folder. A project run without that folder, such as a fresh clone or a CI checkout, prints these two lines once per autoload, and `EOSGRuntime` and the `H*` autoloads don't exist. Open the project in the editor once, or run `godot --headless --path <project> --import`, before running or exporting it.
+Recent Godot versions, such as 4.7, save the autoloads the editor adds, like the plugin's, as `uid://` paths in `project.godot`, and look those up in the project's `.godot/` folder. A project run without that folder, such as a fresh clone or a CI checkout, prints these two lines once per autoload, and `EOSGRuntime` and the `H*` autoloads don't exist. Open the project in the editor once, or run `godot --headless --path <project> --import` (see [The first headless run crashes](#the-first-headless-run-crashes)), before running or exporting it.
+
+## The first headless run crashes
+
+```
+Aborted (core dumped)
+```
+
+The first `godot --headless --path <project> --editor --quit` or `--import` of a project that has the plugin but was never opened in the editor can stop with exit code 134 (`Aborted`), or 139 with the .NET build, right after `Loading docks... DONE` or the import, without a crash message. This is a Godot bug from 4.5 on, [godotengine/godot#111048](https://github.com/godotengine/godot/issues/111048), with any GDExtension that registers a class: on this first run the editor finds the plugin's native library and builds its help in the background, and quitting before that is done crashes it. The windowed editor isn't affected.
+
+The run still finishes its work and records the library in `.godot/extension_list.cfg`, so every later run loads it at startup and exits normally. On a build machine or in CI, run the command again when the first one fails:
+
+```bash
+godot --headless --path <project> --import || godot --headless --path <project> --import
+```
 
 ## The native library doesn't load
 
