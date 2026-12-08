@@ -339,7 +339,7 @@ C#: `HMultiplayer.HostAsync`
 Host a game. On ENet it listens on [`enet_port`](#enet_port). On EOS it creates a public lobby and listens for P2P connections from its members.<br /> `settings` keys, all optional:
 
 - `max_players`: `int`, the host included (default [`DEFAULT_MAX_PLAYERS`](#DEFAULT_MAX_PLAYERS))
-- `port`: `int`, ENet only (default [`enet_port`](#enet_port))
+- `port`: `int` from 1 to 65535, ENet only (default [`enet_port`](#enet_port))
 - `bucket_id`: `String`, EOS only, the lobby bucket id (default [`DEFAULT_BUCKET`](#DEFAULT_BUCKET)). `bucket` is a deprecated name for it
 - `attributes`: `Dictionary` of lobby attributes, EOS only
 
@@ -353,7 +353,7 @@ func join_async(target: Variant = null) -> bool
 
 C#: `HMultiplayer.JoinAsync`
 
-Join a hosted game.<br /> On ENet `target` is an address `String`, optionally with a port (`"192.168.1.5:7777"`); empty or `null` joins `127.0.0.1` on [`enet_port`](#enet_port).<br /> On EOS `target` is an [`HLobby`](./hlobby.md) (e.g. from [`HLobbies.search_by_bucket_id_async()`](./hlobbies.md#search_by_bucket_id_async)) or a lobby id `String`. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most [`join_timeout`](#join_timeout) seconds for the owner to reconnect, and fails with [`EOS.Result.NoConnection`](../api/enums.md#result) when it is not back in time.<br /> Returns `true` and emits [`joined`](#joined) when connected, otherwise emits [`join_failed`](#join_failed).
+Join a hosted game.<br /> On ENet `target` is a host name or IP address `String`, optionally with a port from 1 to 65535 (`"192.168.1.5:7777"`, `"[::1]:7777"`); empty or `null` joins `127.0.0.1` on [`enet_port`](#enet_port). Any other value fails with [`EOS.Result.InvalidParameters`](../api/enums.md#result) before connecting, and a host name that doesn't resolve with [`EOS.Result.NoConnection`](../api/enums.md#result).<br /> On EOS `target` is an [`HLobby`](./hlobby.md) (e.g. from [`HLobbies.search_by_bucket_id_async()`](./hlobbies.md#search_by_bucket_id_async)) or a lobby id `String`. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most [`join_timeout`](#join_timeout) seconds for the owner to reconnect, and fails with [`EOS.Result.NoConnection`](../api/enums.md#result) when it is not back in time.<br /> Returns `true` and emits [`joined`](#joined) when connected, otherwise emits [`join_failed`](#join_failed).
 
 ### quick_join_async {#quick_join_async}
 

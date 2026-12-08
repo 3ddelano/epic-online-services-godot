@@ -19,6 +19,8 @@ void IEOS::_bind_methods() {
     ClassDB::bind_method(D_METHOD("platform_interface_initialize", "options"), &IEOS::platform_interface_initialize);
     ClassDB::bind_method(D_METHOD("platform_interface_release"), &IEOS::platform_interface_release);
     ClassDB::bind_method(D_METHOD("platform_interface_shutdown"), &IEOS::platform_interface_shutdown);
+    ClassDB::bind_method(D_METHOD("platform_interface_is_initialized"), &IEOS::platform_interface_is_initialized);
+    ClassDB::bind_method(D_METHOD("platform_interface_is_created"), &IEOS::platform_interface_is_created);
 
     ADD_SIGNAL(MethodInfo("logging_interface_log_message", PropertyInfo(Variant::DICTIONARY, "log_message")));
 #include "gen/interface_bind_signals.h"

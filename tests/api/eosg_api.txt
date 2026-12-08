@@ -1927,6 +1927,8 @@ func IEOS.platform_interface_get_notification_ids() -> Dictionary
 func IEOS.platform_interface_get_override_country_code() -> Dictionary
 func IEOS.platform_interface_get_override_locale_code() -> Dictionary
 func IEOS.platform_interface_initialize(options: RefCounted) -> int
+func IEOS.platform_interface_is_created() -> bool
+func IEOS.platform_interface_is_initialized() -> bool
 func IEOS.platform_interface_release() -> void
 func IEOS.platform_interface_set_application_status(new_status: int) -> int
 func IEOS.platform_interface_set_network_status(new_status: int) -> int
@@ -2634,6 +2636,8 @@ static func EOS.Platform.PlatformInterface.get_notification_ids() -> Dictionary
 static func EOS.Platform.PlatformInterface.get_override_country_code() -> Dictionary
 static func EOS.Platform.PlatformInterface.get_override_locale_code() -> Dictionary
 static func EOS.Platform.PlatformInterface.initialize(options: RefCounted) -> EOS.Result
+static func EOS.Platform.PlatformInterface.is_created() -> bool
+static func EOS.Platform.PlatformInterface.is_initialized() -> bool
 static func EOS.Platform.PlatformInterface.release() -> void
 static func EOS.Platform.PlatformInterface.set_application_status(new_status: EOS.Platform.ApplicationStatus) -> EOS.Result
 static func EOS.Platform.PlatformInterface.set_network_status(new_status: EOS.Platform.NetworkStatus) -> EOS.Result

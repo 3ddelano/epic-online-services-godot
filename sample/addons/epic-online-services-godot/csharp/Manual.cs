@@ -61,6 +61,10 @@ public static partial class Platform
 
         public static Result Shutdown() => (Result)Native.CallStatic("Platform", "PlatformInterface", "shutdown").AsInt64();
 
+        public static bool IsInitialized() => Native.CallStatic("Platform", "PlatformInterface", "is_initialized").AsBool();
+
+        public static bool IsCreated() => Native.CallStatic("Platform", "PlatformInterface", "is_created").AsBool();
+
         public static Godot.Collections.Dictionary<string, long> GetNotificationIds() => Native.CallStatic("Platform", "PlatformInterface", "get_notification_ids").AsGodotDictionary<string, long>();
         public static Godot.Collections.Dictionary<string, bool> GetInterfaceAvailability() => Native.CallStatic("Platform", "PlatformInterface", "get_interface_availability").AsGodotDictionary<string, bool>();
     }

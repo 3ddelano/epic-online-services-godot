@@ -285,7 +285,7 @@ func is_ready() -> bool
 
 C#: `HPlatform.IsReady`
 
-Whether the EOS platform is set up: [`setup_eos_async()`](#setup_eos_async) or [`create_platform_async()`](#create_platform_async) created it. Other HEOS calls need it
+Whether the EOS platform is set up: [`setup_eos_async()`](#setup_eos_async) or [`create_platform_async()`](#create_platform_async) created it, and it wasn't released since with [`EOS.Platform.PlatformInterface.release()`](../api/platform.md#release) or [`EOS.Platform.PlatformInterface.shutdown()`](../api/platform.md#shutdown). Other HEOS calls need it, and fail with `EOS.Result.NotConfigured` without it
 
 ### set_network_status {#set_network_status}
 

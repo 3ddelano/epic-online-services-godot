@@ -200,6 +200,14 @@ void IEOS::platform_interface_release() {
     drop_requests();
 }
 
+bool IEOS::platform_interface_is_initialized() const {
+    return isEOSInitialized;
+}
+
+bool IEOS::platform_interface_is_created() const {
+    return s_platformInterface != nullptr && isEOSPlatformCreated;
+}
+
 int IEOS::platform_interface_shutdown() {
     if (s_platformInterface != nullptr) {
         platform_interface_release();

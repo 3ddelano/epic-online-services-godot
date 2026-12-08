@@ -84,6 +84,8 @@ public:
     int platform_interface_initialize(Ref<RefCounted> options);
     void platform_interface_release();
     int platform_interface_shutdown();
+    bool platform_interface_is_initialized() const;
+    bool platform_interface_is_created() const;
 
     EOS_HP2P get_p2p_interface() const {
         return s_p2pInterface;

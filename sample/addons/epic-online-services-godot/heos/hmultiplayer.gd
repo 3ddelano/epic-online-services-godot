@@ -156,7 +156,7 @@ func _notification(what: int) -> void:
 ## Host a game. On ENet it listens on [member enet_port]. On EOS it creates a public lobby and listens for P2P connections from its members.[br]
 ## [param settings] keys, all optional:[br]
 ## - [code]max_players[/code]: [int], the host included (default [constant DEFAULT_MAX_PLAYERS])[br]
-## - [code]port[/code]: [int], ENet only (default [member enet_port])[br]
+## - [code]port[/code]: [int] from 1 to 65535, ENet only (default [member enet_port])[br]
 ## - [code]bucket_id[/code]: [String], EOS only, the lobby bucket id (default [constant DEFAULT_BUCKET]). [code]bucket[/code] is a deprecated name for it[br]
 ## - [code]attributes[/code]: [Dictionary] of lobby attributes, EOS only[br]
 ## These keys mean the same as in [method HLobbies.create_lobby_async]. No other key is taken: it fails with [code]EOS.Result.InvalidParameters[/code]. The other lobby options are fixed, since the game's lobby must be public and searchable ([code]PublicAdvertised[/code]), without presence and without host migration. A game that needs other lobby options (invites, presence, voice) uses [HLobbies] and [EOSGMultiplayerPeer] directly.[br]
@@ -172,7 +172,7 @@ func host_async(settings: Dictionary = {}) -> bool:
 
 
 ## Join a hosted game.[br]
-## On ENet [param target] is an address [String], optionally with a port ([code]"192.168.1.5:7777"[/code]); empty or [code]null[/code] joins [code]127.0.0.1[/code] on [member enet_port].[br]
+## On ENet [param target] is a host name or IP address [String], optionally with a port from 1 to 65535 ([code]"192.168.1.5:7777"[/code], [code]"[::1]:7777"[/code]); empty or [code]null[/code] joins [code]127.0.0.1[/code] on [member enet_port]. Any other value fails with [constant EOS.InvalidParameters] before connecting, and a host name that doesn't resolve with [constant EOS.NoConnection].[br]
 ## On EOS [param target] is an [HLobby] (e.g. from [method HLobbies.search_by_bucket_id_async]) or a lobby id [String]. It joins the lobby and connects to its owner over P2P. When the owner has lost its connection to the lobby, for example while its app is in the background, it waits at most [member join_timeout] seconds for the owner to reconnect, and fails with [constant EOS.NoConnection] when it is not back in time.[br]
 ## Returns [code]true[/code] and emits [signal joined] when connected, otherwise emits [signal join_failed].
 func join_async(target: Variant = null) -> bool:
@@ -291,6 +291,9 @@ func _check_settings(settings: Dictionary, operation: String) -> bool:
 	if not settings.get("attributes", {}) is Dictionary:
 		_log.error("The attributes setting must be a Dictionary")
 		return _fail(operation, EOS.Result.InvalidParameters)
+	if transport == Transport.ENET and not _is_valid_port(int(settings.get("port", enet_port))):
+		_log.error("%s failed: the ENet port must be from 1 to 65535, got %s" % [operation, str(settings.get("port", enet_port))])
+		return _fail(operation, EOS.Result.InvalidParameters, true, false)
 	return true
 
 
@@ -466,15 +469,28 @@ func _host_enet(settings: Dictionary, operation: String, report: bool = true) ->
 
 
 func _join_enet(target: Variant, operation: String) -> bool:
-	var address: String = "127.0.0.1"
-	var port: int = enet_port
-	if target is String and target != "":
-		address = target
-		if address.count(":") == 1:
-			port = address.get_slice(":", 1).to_int()
-			address = address.get_slice(":", 0)
-	elif target != null and not (target is String):
-		return _fail(operation, EOS.Result.InvalidParameters)
+	if target != null and not (target is String):
+		_log.error("%s failed: the target must be an address String on ENet, got %s" % [operation, type_string(typeof(target))])
+		return _fail(operation, EOS.Result.InvalidParameters, true, false)
+	var text: String = str(target) if target != null else ""
+	var host: String = "127.0.0.1"
+	var port_text: String = str(enet_port)
+	if text.begins_with("["):
+		host = text.get_slice("]", 0).trim_prefix("[")
+		port_text = text.get_slice("]", 1).trim_prefix(":") if text.get_slice("]", 1) != "" else port_text
+	elif text.count(":") == 1:
+		host = text.get_slice(":", 0)
+		port_text = text.get_slice(":", 1)
+	elif text != "":
+		host = text
+	var port: int = port_text.to_int() if port_text.is_valid_int() else 0
+	if host == "" or not _is_valid_port(port) or (host.contains(":") and not host.is_valid_ip_address()):
+		_log.error("%s failed: %s is not an address, use a host name or IP address with an optional port from 1 to 65535, like 192.168.1.5:7777" % [operation, text])
+		return _fail(operation, EOS.Result.InvalidParameters, true, false)
+	var address: String = host if host.is_valid_ip_address() else IP.resolve_hostname(host)
+	if address == "":
+		_log.error("%s failed: could not resolve the host name %s" % [operation, host])
+		return _fail(operation, EOS.Result.NoConnection, true, false)
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	var err: Error = peer.create_client(address, port)
 	if err != OK:
@@ -482,6 +498,10 @@ func _join_enet(target: Variant, operation: String) -> bool:
 		return _fail(operation, EOS.Result.NoConnection)
 	_start_peer(peer, false)
 	return await _await_connection(operation, EOS.Result.NoConnection, true, join_timeout)
+
+
+func _is_valid_port(port: int) -> bool:
+	return port >= 1 and port <= 65535
 
 
 func _is_port_free(port: int) -> bool:
@@ -722,8 +742,9 @@ func _local_display_name() -> String:
 	return "Player %d" % _local_id
 
 
-func _fail(operation: String, result_code: EOS.Result, report: bool = true) -> bool:
-	_log_failure("%s failed: %s" % [operation, EOS.result_str(result_code)], report)
+func _fail(operation: String, result_code: EOS.Result, report: bool = true, log_failure: bool = true) -> bool:
+	if log_failure:
+		_log_failure("%s failed: %s" % [operation, EOS.result_str(result_code)], report)
 	if report:
 		return HUtil._report_result(self, operation, result_code, false)
 	last_result = result_code
