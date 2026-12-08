@@ -157,10 +157,9 @@ func _on_logged_in() -> void:
 
 func _cancel_sign_in() -> void:
 	_cancel.disabled = true
-	var cancelled := await HAuth.cancel_login_async()
+	if not await HAuth.cancel_login_async():
+		toast("Could not cancel the sign-in: %s" % EOS.result_str(HAuth.last_result))
 	_cancel.disabled = false
-	if not cancelled:
-		toast("Nothing to cancel: the sign-in already finished.")
 
 
 func _on_login_error(result_code: EOS.Result) -> void:

@@ -60,11 +60,10 @@ An Account Portal login waits until the player finishes logging in in the browse
 
 ```gdscript
 func _on_cancel_pressed() -> void:
-	if not await HAuth.cancel_login_async():
-		print("No login to cancel")
+	await HAuth.cancel_login_async()
 ```
 
-`cancel_login_async()` returns `false` with `EOS.Result.NoChange` when no such login is waiting, for example when it already finished; that does not emit `operation_failed`.
+`cancel_login_async()` returns `true` when no such login is waiting any more, also when none was. A login that no longer waits for the player, because it already finished or is logging in to Epic Game Services, finishes as usual.
 
 On Linux, the SDK opens the browser with `xdg-open`, from the `xdg-utils` package that desktop distributions install. Without it, the browser never opens and the login waits until it is cancelled; see [Troubleshooting](./troubleshooting.md#account-portal-login-never-finishes-on-linux).
 

@@ -254,26 +254,22 @@ func login_persistent_auth_async() -> bool:
 	return _report_login("HAuth.login_persistent_auth_async", await _login_persistent_auth_async())
 
 
-## Cancels a pending Epic account login that waits for the player: an Account Portal login in the browser ([method login_account_portal_async], or [method login_auto_async] when it opens the Account Portal), or a device code login waiting for [signal pin_grant_requested]. Returns [code]true[/code] when a login was cancelled.[br]
+## Cancels a pending Epic account login that waits for the player: an Account Portal login in the browser ([method login_account_portal_async], or [method login_auto_async] when it opens the Account Portal), or a device code login waiting for [signal pin_grant_requested]. Returns [code]true[/code] when no such login is waiting any more, also when none was.[br]
 ## The pending login call then returns [code]false[/code] with [member last_result] [code]EOS.Result.Canceled[/code], and emits [signal login_auth_error], [signal login_error] and [signal HPlatform.operation_failed] once each, like any failed login. A [method login_auto_async] that is still trying the stored login is cancelled the same way when that attempt fails, before it opens the Account Portal or logs in anonymously.[br]
 ## Use it for a Cancel button while the browser is open, or when the player closed the browser without logging in, which the SDK does not notice.[br]
-## Returns [code]false[/code] with [member last_result] [code]EOS.Result.NoChange[/code] when no such login is pending, for example when the login already finished or is logging in to Epic Game Services. That is expected, so it does not emit [signal HPlatform.operation_failed]
+## A login that no longer waits for the player is not cancelled: one that already finished, or that is logging in to Epic Game Services after the Epic account login, finishes as usual
 func cancel_login_async() -> bool:
 	var operation := "HAuth.cancel_login_async"
 	if not HUtil._check_ready(self, operation, HUtil._NEEDS_PLATFORM):
 		return false
 	_log.debug("Cancelling the pending login...")
-	var cancels_auto_login := _trying_stored_login
-	if cancels_auto_login:
+	if _trying_stored_login:
 		_cancel_requested = true
 	var ret: Dictionary = await EOS.Auth.AuthInterface.cancel_login().completed
 	var result_code: EOS.Result = ret.result_code
-	if result_code == EOS.Result.NoChange and cancels_auto_login:
-		result_code = EOS.Result.Success
 	if result_code == EOS.Result.NoChange:
-		_log.debug("No login to cancel")
-		last_result = result_code
-		return false
+		_log.debug("No login waits for the player, nothing to cancel")
+		result_code = EOS.Result.Success
 	return HUtil._report_result(self, operation, result_code)
 
 
