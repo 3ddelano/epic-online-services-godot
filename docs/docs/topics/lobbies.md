@@ -182,7 +182,7 @@ if lobby.is_owner() and member and not member.is_self():
 		print("Could not kick: ", EOS.result_str(member.last_result))
 ```
 
-- `member.kick_async()` removes the member from the lobby. Their `HLobby` emits `left` with `LeaveReason.KICKED`. When the lobby has `rejoin_after_kick_requires_invite`, they can only come back with an invite.
+- `member.kick_async()` removes the member from the lobby. Their `HLobby` emits `left` with `LeaveReason.KICKED`. When the lobby has `rejoin_after_kick_requires_invite`, they can only come back with an invite. Kicking the local member fails with `InvalidParameters` and leaves the lobby alone; use `lobby.leave_async()` to leave.
 - `member.promote_async()` makes the member the owner. Every member's `HLobby` emits `lobby_owner_changed`; `lobby.get_owner()` returns the new owner.
 - When the owner leaves a lobby with `allow_host_migration`, EOS makes another member the owner, and `lobby_owner_changed` is emitted.
 

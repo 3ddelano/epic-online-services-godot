@@ -165,7 +165,8 @@ func set_hard_muted_async(muted: bool) -> bool:
 	return HUtil._report_result(self, operation, EOS.Result.Success)
 
 
-## Kick this member from the lobby. Only the lobby owner can kick a member. Returns [code]true[/code] when it worked
+## Kick this member from the lobby. Only the lobby owner can kick a member. Returns [code]true[/code] when it worked.[br]
+## The local player can't kick themselves: on the local member ([method is_self]) it fails with [code]EOS.Result.InvalidParameters[/code] without changing the lobby. Use [method HLobby.leave_async] to leave
 func kick_async() -> bool:
 	var operation := "HLobbyMember.kick_async"
 	if not HUtil._check_ready(self, operation):
@@ -173,6 +174,9 @@ func kick_async() -> bool:
 	var lobby := get_lobby()
 	if not lobby:
 		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
+	if is_self():
+		_log.error("%s failed: the local player can't kick themselves. Use HLobby.leave_async() to leave the lobby" % operation)
+		return HUtil._report_result(self, operation, EOS.Result.InvalidParameters, false)
 	if not lobby.is_owner():
 		return HUtil._report_result(self, operation, EOS.Result.LobbyNotOwner)
 
