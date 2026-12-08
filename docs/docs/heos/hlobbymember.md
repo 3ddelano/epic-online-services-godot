@@ -204,7 +204,7 @@ func kick_async() -> bool
 
 C#: `HLobbyMember.KickAsync`
 
-Kick this member from the lobby. Only the lobby owner can kick a member. Returns `true` when it worked
+Kick this member from the lobby. Only the lobby owner can kick a member. Returns `true` when it worked.<br /> The local player can't kick themselves: on the local member ([`is_self()`](#is_self)) it fails with `EOS.Result.InvalidParameters` without changing the lobby. Use [`HLobby.leave_async()`](./hlobby.md#leave_async) to leave
 
 ### promote_async {#promote_async}
 

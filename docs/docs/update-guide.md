@@ -213,6 +213,12 @@ Calls that take a product user id fail when it isn't one. A product user id has 
 
 See also [Logging out leaves lobbies](#logging-out-leaves-lobbies) and the `CreateLobbyOptions` defaults in [Options no longer default to the local user as a target or turn on lobby features](#options-no-longer-default-to-the-local-user-as-a-target-or-turn-on-lobby-features).
 
+#### Kicking yourself fails without leaving the lobby
+
+| Before | After |
+| --- | --- |
+| `lobby.get_current_member().kick_async()` removed the owner from the lobby (`left` with `KICKED`) but returned `false` with `Canceled` | Returns `false` with `InvalidParameters`, emits `operation_failed` and leaves the lobby alone. Use `lobby.leave_async()` to leave |
+
 #### Lobby attributes are checked when you set them
 
 `HLobby.set_attribute()` (and the deprecated `add_attribute()`) and the member attribute calls now check the key and value when you call them, and report failures like the other calls. `HLobby.update_async()` fails when the SDK rejects a change, instead of skipping it.

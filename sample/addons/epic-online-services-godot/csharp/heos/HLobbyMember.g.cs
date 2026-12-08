@@ -88,7 +88,7 @@ public sealed partial class HLobbyMember : HObject
     public async Task<bool> SetHardMutedAsync(bool muted) => (await Heos.Await(Native, Native.Call("set_hard_muted_async", muted))).AsBool();
 
     /// <summary>
-    /// Kick this member from the lobby. Only the lobby owner can kick a member. Returns <c>true</c> when it worked
+    /// Kick this member from the lobby. Only the lobby owner can kick a member. Returns <c>true</c> when it worked.<br/> The local player can't kick themselves: on the local member (<see cref="IsSelf"/>) it fails with <c>EOS.Result.InvalidParameters</c> without changing the lobby. Use <see cref="HLobby.LeaveAsync"/> to leave
     /// </summary>
     public async Task<bool> KickAsync() => (await Heos.Await(Native, Native.Call("kick_async"))).AsBool();
 
