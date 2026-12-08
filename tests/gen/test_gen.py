@@ -22,6 +22,7 @@ import render_cpp
 import render_cs
 import render_cs_heos
 import render_docs
+import render_editor_help
 import render_gd
 import render_heos
 import render_heos_tests
@@ -93,7 +94,14 @@ def _outputs(sdk, spec=SPEC):
     autoloads = render_heos.read_autoloads((HEOS / "plugin.gd").read_text(encoding="utf-8"))
     files["heos_smoke_cases.json"] = render_heos_tests.render(_heos_sources(), autoloads)
     files.update(_heos_cs_outputs(ifaces, top_enums))
+    files["editor_help.cpp"] = _editor_help(ifaces)
     return files
+
+
+def _editor_help(ifaces, classes=None):
+    autoloads = render_heos.read_autoloads((HEOS / "plugin.gd").read_text(encoding="utf-8")).values()
+    manifest = (REFERENCE / "eosg_api.txt").read_text(encoding="utf-8").splitlines()
+    return render_editor_help.render(ifaces, classes or (REFERENCE / "classes.toml").read_text(encoding="utf-8"), manifest, autoloads)
 
 
 class GoldenTest(unittest.TestCase):
@@ -1025,6 +1033,44 @@ class NamingTest(unittest.TestCase):
     def test_csharp_enum_members_must_stay_unique(self):
         with self.assertRaises(ValueError):
             render_cs._enum_lines("Kind", [("USB", "1"), ("Usb", "2")])
+
+
+
+class EditorHelpTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        sdk = eos_sdk.load(FIXTURE)
+        cls.ifaces = [model.load(spec, sdk, wired=WIRED) for spec in (SPEC, FREE_SPEC, GUARDS_SPEC)]
+        cls.text = _editor_help(cls.ifaces)
+
+    def test_bindings_point_to_their_eos_gd_method(self):
+        function = next(f for f in self.ifaces[0].functions if f.args is None and not f.signal)
+        self.assertIn(f'<method name="{function.godot_name}">', self.text)
+        self.assertIn(f"Called by [method EOS.Widgets.WidgetsInterface.{function.short_name}], which takes", self.text)
+        self.assertIn(f"[EOS.Widgets.{function.options_class}]", self.text)
+
+    def test_notifications_document_their_signal(self):
+        function = next(f for i in self.ifaces for f in i.functions if f.signal)
+        self.assertIn(f'<signal name="{function.signal}">', self.text)
+
+    def test_handles_and_merged_classes_get_a_page(self):
+        self.assertIn('<class name="EOSGWidgetDetails" inherits="RefCounted">', self.text)
+        self.assertIn('<class name="EOSGWidgetPeerChild" inherits="EOSGWidgetPeer">', self.text)
+        self.assertIn('<method name="cancel">', self.text)
+
+    def test_constants_have_their_value_and_enum(self):
+        self.assertIn('<constant name="MODE_A" value="0" enum="Mode">Started with [method connect_to].</constant>', self.text)
+
+    def test_autoloads_print_as_code_and_markup_is_escaped(self):
+        text = _editor_help(self.ifaces, '[IEOS]\nsource = "x"\ndescription = "Use [HWidgets] or [method HWidgets.spin_async] & <EOS>."\n')
+        self.assertIn("Use [code]HWidgets[/code] or [code]HWidgets.spin_async()[/code] &amp; &lt;EOS&gt;.", text)
+
+    def test_long_help_is_split_into_short_raw_strings(self):
+        help = render_editor_help.ClassHelp("IEOS", "Object", "x")
+        help.methods = {f"m{i}": "word " * 200 for i in range(100)}
+        chunks = render_editor_help._chunks(render_editor_help._xml(help, set()))
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all(len("\n".join(c).encode("utf-8")) <= render_editor_help.CHUNK_BYTES for c in chunks))
 
 
 if __name__ == "__main__":

@@ -282,6 +282,17 @@ public partial class RuntimeTests : Node
         Expect("notifications have no result code", typeof(CallResult).IsAssignableFrom(typeof(Lobby.LobbyUpdateReceivedInfo)), false);
     }
 
+    private void ReadableToString()
+    {
+        var options = new Lobby.CreateLobbyOptions { BucketId = "eosg:test", MaxLobbyMembers = 4, PermissionLevel = Lobby.LobbyPermissionLevel.JoinViaPresence };
+        var gdscript = options.Native.Call("to_string").AsString();
+        Expect("options print like GDScript with the C# type name", options.ToString(), "Lobby.CreateLobbyOptions" + gdscript["EOS.Lobby.CreateLobbyOptions".Length..]);
+        Expect("options print their values", options.ToString().Contains("bucket_id=\"eosg:test\"") && options.ToString().Contains("permission_level=JoinViaPresence"), true);
+        var raw = new GDictionary { { "result_code", (long)Result.NotFound }, { "lobby_id", new string('a', 70) }, { "ids", new Godot.Collections.Array { "x", 2 } } };
+        Expect("results print their type, result code name and values", new Lobby.CreateLobbyResult(raw).ToString(),
+            $"Lobby.CreateLobbyResult(result_code=NotFound, lobby_id=\"{new string('a', 61)}...\", ids=[\"x\", 2])");
+    }
+
     public override async void _Ready()
     {
         Run("low-level duplicates", () => DuplicateHandlers("low-level",
@@ -314,6 +325,7 @@ public partial class RuntimeTests : Node
         Run("request progressed", RequestProgressed);
         Run("file transfer events", FileTransferEvents);
         Run("result base", ResultBase);
+        Run("readable ToString", ReadableToString);
         Run("heos call", HeosCall);
         await RunAsync("request await", RequestAwait);
         await RunAsync("heos await", HeosAwait);

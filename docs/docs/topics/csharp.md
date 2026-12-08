@@ -120,7 +120,7 @@ Optional parameters keep their GDScript defaults. A player id that defaults to `
 
 ### Calls and results
 
-Interfaces are static classes under the `EOSG` namespace, named like the GDScript ones: `EOS.Lobby.LobbyInterface.create_lobby` becomes `EOSG.Lobby.LobbyInterface.CreateLobby`. Options are typed classes with properties, and results are typed classes over the result Dictionary, which stays available as `Raw`. The result of a call (a `...Result` class) is a `CallResult`, with `ResultCode` and `IsSuccess`. Structs inside a result, such as `Lobby.LobbyDetailsInfo`, and notification payloads are plain `Data` with only their fields.
+Interfaces are static classes under the `EOSG` namespace, named like the GDScript ones: `EOS.Lobby.LobbyInterface.create_lobby` becomes `EOSG.Lobby.LobbyInterface.CreateLobby`. Options are typed classes with properties, and results are typed classes over the result Dictionary, which stays available as `Raw`. The result of a call (a `...Result` class) is a `CallResult`, with `ResultCode` and `IsSuccess`. Structs inside a result, such as `Lobby.LobbyDetailsInfo`, and notification payloads are plain `Data` with only their fields. `ToString()` on Options and results prints them the way GDScript prints an Options object, with the C# type name: `Lobby.CreateLobbyResult(result_code=Success, lobby_id="...")`.
 
 ```csharp
 using EOSG;

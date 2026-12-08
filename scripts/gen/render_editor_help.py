@@ -29,6 +29,7 @@ class ClassHelp:
         self.methods = {}
         self.signals = {}
         self.constants = {}
+        self.merge = ()
 
 
 def _epic(c_name, kind="functions"):
@@ -66,11 +67,13 @@ def _classes(text, manifest_lines):
         paragraphs = entry.get("editor", entry["description"]).strip().split("\n\n")
         help = ClassHelp(name, extends.get(name, "Object"), paragraphs[0], "\n".join(paragraphs[1:]))
         for member, doc in entry.get("members", {}).items():
-            kind, attributes = kinds.get((name, member), (None, {}))
+            owner = next((o for o in (name, *entry.get("merge", [])) if (o, member) in kinds), name)
+            kind, attributes = kinds.get((owner, member), (None, {}))
             if kind == "constant":
                 help.constants[member] = (doc, attributes)
             elif kind in ("method", "signal"):
                 getattr(help, f"{kind}s")[member] = doc
+        help.merge = tuple(entry.get("merge", ()))
         classes[name] = help
     return classes
 
@@ -173,14 +176,20 @@ def _chunks(lines):
 
 def render(ifaces, classes_text, manifest_lines, autoloads):
     classes = _classes(classes_text, manifest_lines)
+    classes.setdefault("IEOS", ClassHelp("IEOS", "Object", ""))
     _ieos(classes["IEOS"], ifaces)
     helps = dict(classes)
-    base = classes["EOSGFileTransferRequest"]
+    base = classes.get("EOSGFileTransferRequest", ClassHelp("EOSGFileTransferRequest", "EOSGRequest", ""))
     for iface in ifaces:
         for handle in iface.handles:
             helps[handle.wrapper] = _handle(iface, handle)
         for transfer in iface.transfers:
             helps[transfer.wrapper] = _transfer(iface, transfer, base)
+    for help in classes.values():
+        for child in help.merge:
+            if child not in helps:
+                helps[child] = ClassHelp(child, help.name, f"See [{help.name}].")
+                helps[child].methods.update(help.methods)
     names = set(autoloads) | {"EOSGRuntime"}
     lines = [HEADER]
     for name in sorted(helps):
