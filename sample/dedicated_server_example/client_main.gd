@@ -67,11 +67,12 @@ func _join_server(found: HSession) -> bool:
 	if not session:
 		return false
 
-	var peer = ENetMultiplayerPeer.new()
-	var addr_parts = session.host_address.split(":")
-	var ip = addr_parts[0]
-	var port = int(addr_parts[1])
-	peer.create_client(ip, port)
+	var address := session.host_address.rsplit(":", true, 1)
+	var peer := ENetMultiplayerPeer.new()
+	if address.size() != 2 or not address[1].is_valid_int() or peer.create_client(address[0], address[1].to_int()) != OK:
+		_log("The session's host_address is not a valid host:port, leaving the session")
+		await session.leave_async()
+		return false
 	multiplayer.multiplayer_peer = peer
 
 	var on_connected := func() -> void: _connection_settled.emit(true)
@@ -99,8 +100,9 @@ func _find_sessions() -> Array[HSession]:
 	var deadline := Time.get_ticks_msec() + SESSION_SEARCH_TIMEOUT_SEC * 1000
 	var delay := 1.0
 	while true:
+		var found: Array[HSession] = await HSessions.search_by_attribute_async({level = "margao"})
 		var sessions: Array[HSession] = []
-		for session in await HSessions.search_by_attribute_async({level = "margao"}):
+		for session in found:
 			if session.open_slots > 0:
 				sessions.append(session)
 		if not sessions.is_empty():
@@ -108,7 +110,10 @@ func _find_sessions() -> Array[HSession]:
 			return sessions
 		if Time.get_ticks_msec() + delay * 1000 > deadline:
 			return []
-		_log("No session found yet, searching again in %s seconds" % delay)
+		if found.is_empty():
+			_log("No session found yet, searching again in %s seconds" % delay)
+		else:
+			_log("Found %d session(s), all full, searching again in %s seconds" % [found.size(), delay])
 		await get_tree().create_timer(delay).timeout
 		delay = minf(delay * 2, SESSION_SEARCH_MAX_DELAY_SEC)
 	return []

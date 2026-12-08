@@ -14,6 +14,7 @@ extends Control
 
 const PORT = 5412
 var peer = ENetMultiplayerPeer.new()
+var _registered_players: Dictionary = {}
 
 
 func _log(msg: String):
@@ -25,6 +26,7 @@ func _ready() -> void:
 	if err != OK:
 		_log("Failed to create ENet server %s (%d)" % [error_string(err), err])
 	multiplayer.multiplayer_peer = peer
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	
 	var credentials = HCredentials.new()
 	credentials.product_name = PRODUCT_NAME
@@ -72,6 +74,7 @@ func c_s_register_player(product_user_id: String, json_web_token: String):
 	if not EOS.is_success(verify_ret):
 		_log("Failed to verify id token: peer=%s, result_code=%s" % [peerid, EOS.result_str(verify_ret)])
 		s_c_register_player_completed.rpc_id(peerid, false)
+		peer.disconnect_peer(peerid)
 		return
 
 	var puid: String = verify_ret.product_user_id
@@ -82,8 +85,27 @@ func c_s_register_player(product_user_id: String, json_web_token: String):
 		return
 	
 	_log("Registered player: puid=%s" % puid)
-	
+	if not peerid in multiplayer.get_peers():
+		await _unregister_player(puid)
+		return
+	_registered_players[peerid] = puid
 	s_c_register_player_completed.rpc_id(peerid, true)
+
+
+func _on_peer_disconnected(peerid: int) -> void:
+	if not _registered_players.has(peerid):
+		return
+	var puid: String = _registered_players[peerid]
+	_registered_players.erase(peerid)
+	await _unregister_player(puid)
+
+
+func _unregister_player(puid: String) -> void:
+	var session := HSessions.get_session("Party")
+	if not session or not await session.unregister_players_async([puid]):
+		_log("Failed to unregister a player who left: result_code=%s" % EOS.result_str(HSessions.last_result if not session else session.last_result))
+		return
+	_log("Unregistered a player who left")
 
 
 @rpc("reliable")
