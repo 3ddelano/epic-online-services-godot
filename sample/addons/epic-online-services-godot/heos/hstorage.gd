@@ -124,7 +124,8 @@ func list_async() -> Array[HStorageFile]:
 	return _stored_files(EOS.PlayerDataStorage.PlayerDataStorageInterface.copy_all_file_metadata(EOS.PlayerDataStorage.CopyAllFileMetadataOptions.new()))
 
 
-## Copies the local player's cloud file [param source_file_name] to [param destination_file_name], replacing it if it exists. Returns [code]true[/code] when it worked
+## Copies the local player's cloud file [param source_file_name] to [param destination_file_name], replacing it if it exists. Returns [code]true[/code] when it worked.[br]
+## The copy happens on the server, so it then asks EOS for the destination's details: EOS keeps the contents of files it has loaded or saved and would otherwise return the destination's old contents to the next [method load_async] or [method load_bytes_async]
 func copy_async(source_file_name: String, destination_file_name: String) -> bool:
 	if not _is_configured("HStorage.copy_async"):
 		return false
@@ -132,6 +133,10 @@ func copy_async(source_file_name: String, destination_file_name: String) -> bool
 	opts.source_filename = source_file_name
 	opts.destination_filename = destination_file_name
 	var ret: Dictionary = await EOS.PlayerDataStorage.PlayerDataStorageInterface.duplicate_file(opts).completed
+	if ret.result_code == EOS.Result.Success:
+		var refresh_result: EOS.Result = await _query_file_async(destination_file_name)
+		if refresh_result != EOS.Result.Success:
+			_log.warn("Copied %s to %s, but its details could not be refreshed (%s), so a load may return its old contents" % [source_file_name, destination_file_name, EOS.result_str(refresh_result)])
 	return HUtil._report_result(self, "HStorage.copy_async", ret.result_code)
 
 
