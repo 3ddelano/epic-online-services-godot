@@ -33,7 +33,7 @@ A call made before `HPlatform.setup_eos_async()` has created the platform doesn'
 
 A call that needs a logged in player fails with `EOS.Result.InvalidUser` when nobody is logged in, and so does a call that needs an Epic account (friends, presence, the store, user info and the overlay's friends list) when the player has none. `HAuth.is_logged_in()` and `HAuth.has_epic_account()` tell which login the player has. Calls a dedicated server makes without a login, like creating a session, aren't blocked; the SDK decides whether the client policy allows them. Those are the session calls, achievement and leaderboard definitions, leaderboard records and other players' scores, title storage, a player's external accounts and the P2P settings. A client policy that allows them without a user lets a game call them before login, for example to show news from title storage. With a policy that needs a user they fail with `EOS.Result.InvalidUser` and log the same `no user is logged in` line as the other calls.
 
-A call that takes a product user id, like `HStats.get_stats_async()`, `HAuth.get_external_accounts_async()` or `HLobby.invite_async()`, fails with `EOS.Result.InvalidParameters` when the id is not one: product user ids have 32 hexadecimal characters, like `HAuth.product_user_id`. EOS doesn't tell whether a well-formed id belongs to a player, so an invite to one that doesn't still succeeds.
+A call that takes a product user id, like `HStats.get_stats_async()`, `HAuth.get_external_accounts_async()` or `HLobby.invite_async()`, fails with `EOS.Result.InvalidParameters` when the id is not one: product user ids have 32 hexadecimal characters, like `HAuth.product_user_id`. EOS doesn't tell whether a well-formed id belongs to a player, so an invite to one that doesn't still succeeds. The calls that take an Epic account id, `HFriends.send_invite_async()`, `accept_invite_async()`, `reject_invite_async()`, `HPresence.get_presence_async()` and `HAuth.get_user_info_async()`, check it the same way. An Epic account id has the same form as a product user id, so a product user id passed to them reaches EOS, which fails with `NotConfigured`; the log then says so.
 
 ## Handle every failure in one place
 
@@ -68,14 +68,21 @@ func find_lobby(lobby_id: String) -> HLobby:
 
 ## Results that aren't failures
 
-Some results are normal: they are not reported through `operation_failed` and not logged as errors. The call still returns `null` and sets `last_result`, so check for them where you make the call:
+Some results are normal. The rule: when a lookup asks for one thing that the game can't know exists before it asks, like a player's saved file, stat value or linked account, and it isn't there, that is not a failure. The call returns `null` (or an empty value), sets `last_result` to `NotFound`, logs only at the debug level and doesn't emit `operation_failed`. A cancel the game asked for is not a failure either. Check for these where you make the call:
 
 | Call | Result | Means |
 | --- | --- | --- |
 | `HStorage.load_async()`, `load_bytes_async()`, `get_file_async()` | `NotFound` | The file doesn't exist yet, like the first time a player runs the game |
+| `HStorage.load_title_file_async()` | `NotFound` | No Title Storage file has that name |
 | `HStats.get_stat_async()` | `NotFound` | The player has no value for the stat yet |
 | `HLeaderboards.get_user_rank_async()` | `NotFound` | The player has no rank on the leaderboard |
+| `HSessions.get_session()` | `NotFound` | The player is in no session by that name, so it tells whether the player is in a match |
+| `HAuth.get_external_account_by_type_async()` | `NotFound` | The player has no account of that type, like no Steam account |
+| `HAuth.get_product_user_info_async()` | `NotFound` | The player has no external account, like after a Device ID login |
+| `HMultiplayer.host_async()`, `join_async()`, `quick_join_async()` | `Canceled` | `HMultiplayer.leave_async()` or a logout stopped the call. It is logged at the info level |
 | `HAuth.login_auto_async()` | | The attempt at the stored Epic login failed; it goes on to the next way to log in |
+
+A bad argument is still a failure, with an error line and `operation_failed`: an id that isn't one, or a name the game itself got wrong, like a stat name that isn't a stat of the product (`NotFound`, and the log names the missing stats). So are lookups of something the game should already have, like a lobby id it got from a search that is gone by the time it joins.
 
 ## Common results
 

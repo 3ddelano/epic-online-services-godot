@@ -93,7 +93,7 @@ public static partial class HStorage
     public static async Task<IReadOnlyList<HStorageFile>> ListTitleFilesAsync(IEnumerable<string> tags) => Heos.Objects(await Heos.Await(Node, Node.Call("list_title_files_async", Heos.Strings(tags))), o => new HStorageFile(o));
 
     /// <summary>
-    /// Downloads the Title Storage file <paramref name="fileName"/> as raw bytes. Returns an empty <c>PackedByteArray</c> on failure: <see cref="LastResult"/> is <c>EOS.Result.NotFound</c> when the file does not exist.<br/> Use <c>PackedByteArray.get_string_from_utf8()</c> for a text file
+    /// Downloads the Title Storage file <paramref name="fileName"/> as raw bytes. Returns an empty <c>PackedByteArray</c> on failure: <see cref="LastResult"/> is <c>EOS.Result.NotFound</c> when the file does not exist.<br/> A missing file is expected, so it does not emit <see cref="HPlatform.OperationFailed"/> and is not logged as an error.<br/> Use <c>PackedByteArray.get_string_from_utf8()</c> for a text file
     /// </summary>
     public static async Task<byte[]> LoadTitleFileAsync(string fileName) => (await Heos.Await(Node, Node.Call("load_title_file_async", fileName))).AsByteArray();
 }

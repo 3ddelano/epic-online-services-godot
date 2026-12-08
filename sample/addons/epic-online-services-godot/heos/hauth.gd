@@ -305,16 +305,17 @@ func delete_device_id_async() -> bool:
 	return HUtil._report_result(self, "HAuth.delete_device_id_async", ret.result_code)
 
 
-## Returns the user info of the Epic account [param p_epic_account_id] as an [HUserInfo], or [code]null[/code] on failure. Needs a user logged in with an Epic account
+## Returns the user info of the Epic account [param p_epic_account_id] as an [HUserInfo], or [code]null[/code] on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with [code]EOS.Result.InvalidParameters[/code]
 func get_user_info_async(p_epic_account_id: String = epic_account_id) -> HUserInfo:
-	if not HUtil._check_ready(self, "HAuth.get_user_info_async", HUtil._NEEDS_EPIC_ACCOUNT):
+	if not HUtil._check_ready(self, "HAuth.get_user_info_async", HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, "HAuth.get_user_info_async", PackedStringArray([p_epic_account_id])):
 		return null
 	var ret: Dictionary = await _get_user_info_async(p_epic_account_id)
 	HUtil._report_result(self, "HAuth.get_user_info_async", ret.result_code)
 	return ret.user_info
 
 
-## Returns the external account of type [param p_external_account_type] linked to the product user [param p_product_user_id] as an [HExternalAccount], or [code]null[/code] on failure or when they have none
+## Returns the external account of type [param p_external_account_type] linked to the product user [param p_product_user_id] as an [HExternalAccount], or [code]null[/code] on failure.[br]
+## Returns [code]null[/code] with [member last_result] [code]EOS.Result.NotFound[/code] when they have no account of that type. That is expected, so it does not emit [signal HPlatform.operation_failed] and is not logged as an error
 func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = product_user_id) -> HExternalAccount:
 	if not HUtil._check_ready(self, "HAuth.get_external_account_by_type_async", HUtil._NEEDS_PLATFORM) or not HUtil._check_product_user_ids(self, "HAuth.get_external_account_by_type_async", PackedStringArray([p_product_user_id])):
 		return null
@@ -331,17 +332,12 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 	copy_opts.account_id_type = p_external_account_type
 	copy_opts.target_user_id = p_product_user_id
 	var copy_ret: Dictionary = EOS.Connect.ConnectInterface.copy_product_user_external_account_by_account_type(copy_opts)
-	if not EOS.is_success(copy_ret):
-		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", copy_ret.result_code)
+	var acc_info: Variant = copy_ret.get("external_account_info") if EOS.is_success(copy_ret) else null
+	var copy_result: EOS.Result = copy_ret.result_code if not EOS.is_success(copy_ret) or acc_info else EOS.Result.NotFound
+	if not HUtil._report_lookup(self, "HAuth.get_external_account_by_type_async", copy_result, "the player has no %s account" % str(EOS.ExternalAccountType.find_key(p_external_account_type))):
 		return null
 	
 	_log.debug("Got external account info: product_user_id=%s" % p_product_user_id)
-	
-	var acc_info: Variant = copy_ret.external_account_info
-	if not acc_info:
-		_log.error("Failed to get external account info")
-		HUtil._report_result(self, "HAuth.get_external_account_by_type_async", EOS.Result.NotFound)
-		return null
 	
 	HUtil._report_result(self, "HAuth.get_external_account_by_type_async", EOS.Result.Success)
 	return HExternalAccount.from_external_account_info(acc_info)
@@ -371,12 +367,13 @@ func get_external_accounts_async(p_product_user_id: String = product_user_id) ->
 	return ext_accs
 
 
-## Returns the external account the product user [param p_product_user_id] most recently logged in to Epic Game Services with, as an [HExternalAccount], or [code]null[/code] on failure
+## Returns the external account the product user [param p_product_user_id] most recently logged in to Epic Game Services with, as an [HExternalAccount], or [code]null[/code] on failure.[br]
+## Returns [code]null[/code] with [member last_result] [code]EOS.Result.NotFound[/code] when there is none, as for a Device ID login. That is expected, so it does not emit [signal HPlatform.operation_failed] and is not logged as an error
 func get_product_user_info_async(p_product_user_id: String = product_user_id) -> HExternalAccount:
 	if not HUtil._check_ready(self, "HAuth.get_product_user_info_async", HUtil._NEEDS_PLATFORM) or not HUtil._check_product_user_ids(self, "HAuth.get_product_user_info_async", PackedStringArray([p_product_user_id])):
 		return null
 	var ret: Dictionary = await _get_product_user_info_async(p_product_user_id)
-	HUtil._report_result(self, "HAuth.get_product_user_info_async", ret.result_code)
+	HUtil._report_lookup(self, "HAuth.get_product_user_info_async", ret.result_code, "the player has no external account")
 	return ret.external_account_info
 
 #endregion
@@ -709,15 +706,13 @@ func _get_product_user_info_async(p_product_user_id: String) -> Dictionary:
 	var copy_opts := EOS.Connect.CopyProductUserInfoOptions.new()
 	copy_opts.target_user_id = p_product_user_id
 	var copy_ret: Dictionary = EOS.Connect.ConnectInterface.copy_product_user_info(copy_opts)
+	if copy_ret.result_code == EOS.Result.NotFound or (EOS.is_success(copy_ret) and not copy_ret.external_account_info):
+		return {result_code = EOS.Result.NotFound, external_account_info = null}
 	if not EOS.is_success(copy_ret):
 		_log.error("Failed to copy product user info: result_code=%s" % EOS.result_str(copy_ret))
 		return {result_code = copy_ret.result_code, external_account_info = null}
 	
 	_log.debug("Got product user info: product_user_id=%s" % p_product_user_id)
-
-	if not copy_ret.external_account_info:
-		_log.error("Failed to get external account info")
-		return {result_code = EOS.Result.NotFound, external_account_info = null}
 	var ext_acc := HExternalAccount.from_external_account_info(copy_ret.external_account_info)
 	if ext_acc.product_user_id == product_user_id:
 		external_account_info = ext_acc

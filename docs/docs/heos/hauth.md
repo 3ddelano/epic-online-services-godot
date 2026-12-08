@@ -485,7 +485,7 @@ func get_user_info_async(p_epic_account_id: String = epic_account_id) -> HUserIn
 
 C#: `HAuth.GetUserInfoAsync`
 
-Returns the user info of the Epic account `p_epic_account_id` as an [`HUserInfo`](./huserinfo.md), or `null` on failure. Needs a user logged in with an Epic account
+Returns the user info of the Epic account `p_epic_account_id` as an [`HUserInfo`](./huserinfo.md), or `null` on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with `EOS.Result.InvalidParameters`
 
 ### get_external_account_by_type_async {#get_external_account_by_type_async}
 
@@ -495,7 +495,7 @@ func get_external_account_by_type_async(p_external_account_type: EOS.ExternalAcc
 
 C#: `HAuth.GetExternalAccountByTypeAsync`
 
-Returns the external account of type `p_external_account_type` linked to the product user `p_product_user_id` as an [`HExternalAccount`](./hexternalaccount.md), or `null` on failure or when they have none
+Returns the external account of type `p_external_account_type` linked to the product user `p_product_user_id` as an [`HExternalAccount`](./hexternalaccount.md), or `null` on failure.<br /> Returns `null` with [`last_result`](#last_result) `EOS.Result.NotFound` when they have no account of that type. That is expected, so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error
 
 ### get_external_accounts_async {#get_external_accounts_async}
 
@@ -515,4 +515,4 @@ func get_product_user_info_async(p_product_user_id: String = product_user_id) ->
 
 C#: `HAuth.GetProductUserInfoAsync`
 
-Returns the external account the product user `p_product_user_id` most recently logged in to Epic Game Services with, as an [`HExternalAccount`](./hexternalaccount.md), or `null` on failure
+Returns the external account the product user `p_product_user_id` most recently logged in to Epic Game Services with, as an [`HExternalAccount`](./hexternalaccount.md), or `null` on failure.<br /> Returns `null` with [`last_result`](#last_result) `EOS.Result.NotFound` when there is none, as for a Device ID login. That is expected, so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error

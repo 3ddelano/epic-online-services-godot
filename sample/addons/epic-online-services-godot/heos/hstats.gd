@@ -105,13 +105,31 @@ func _query_stats_async(operation: String, target_user_id: String, stat_names: P
 	query_opts.stat_names = stat_names
 	var ret: Dictionary = await EOS.Stats.StatsInterface.query_stats(query_opts).completed
 	if ret.result_code == EOS.Result.NotFound and not stat_names.is_empty():
-		_log.error("%s failed: result_code=NotFound. This product has no stat named %s; the names are the ones under Stats in the Developer Portal" % [operation, " or ".join(stat_names)])
+		var missing: PackedStringArray = await _missing_stats_async(target_user_id, stat_names)
+		_log.error("%s failed: result_code=NotFound. This product has no stat named %s; the names are the ones under Stats in the Developer Portal" % [operation, " or ".join(missing)])
 		HUtil._report_result(self, operation, ret.result_code, false)
 		return false
 	if not EOS.is_success(ret):
 		HUtil._report_result(self, operation, ret.result_code)
 		return false
 	return true
+
+
+func _missing_stats_async(target_user_id: String, stat_names: PackedStringArray) -> PackedStringArray:
+	if stat_names.size() == 1:
+		return stat_names
+	var requests: Array[EOSGRequest] = []
+	for stat_name: String in stat_names:
+		var query_opts := EOS.Stats.QueryStatsOptions.new()
+		query_opts.target_user_id = target_user_id
+		query_opts.stat_names = PackedStringArray([stat_name])
+		requests.append(EOS.Stats.StatsInterface.query_stats(query_opts))
+	var missing: PackedStringArray = []
+	for i: int in requests.size():
+		var ret: Dictionary = await EOS.wait(requests[i])
+		if ret.result_code == EOS.Result.NotFound:
+			missing.append(stat_names[i])
+	return missing if not missing.is_empty() else stat_names
 
 
 func _ingest_async(stats: Dictionary) -> EOS.Result:

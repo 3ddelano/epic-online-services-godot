@@ -192,4 +192,4 @@ func load_title_file_async(file_name: String) -> PackedByteArray
 
 C#: `HStorage.LoadTitleFileAsync`
 
-Downloads the Title Storage file `file_name` as raw bytes. Returns an empty `PackedByteArray` on failure: [`last_result`](#last_result) is `EOS.Result.NotFound` when the file does not exist.<br /> Use `PackedByteArray.get_string_from_utf8()` for a text file
+Downloads the Title Storage file `file_name` as raw bytes. Returns an empty `PackedByteArray` on failure: [`last_result`](#last_result) is `EOS.Result.NotFound` when the file does not exist.<br /> A missing file is expected, so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error.<br /> Use `PackedByteArray.get_string_from_utf8()` for a text file

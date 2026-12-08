@@ -135,4 +135,4 @@ func get_presence_async(epic_account_id: String) -> HPresenceInfo
 
 C#: `HPresence.GetPresenceAsync`
 
-Returns the presence of the user with `epic_account_id`, or `null` on failure. Pass [`HAuth.epic_account_id`](./hauth.md#epic_account_id) for the local user.<br /> Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`
+Returns the presence of the user with `epic_account_id`, or `null` on failure. Pass [`HAuth.epic_account_id`](./hauth.md#epic_account_id) for the local user.<br /> Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account ([`HAuth.has_epic_account()`](./hauth.md#has_epic_account)); without one it fails with `EOS.Result.InvalidUser`. An id that isn't an Epic account id fails with `EOS.Result.InvalidParameters`

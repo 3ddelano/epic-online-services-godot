@@ -55,7 +55,7 @@ public static partial class HSessions
     public static async Task<HSession?> CreateSessionAsync(string sessionName, GDictionary? settings = null) => Heos.Object(await Heos.Await(Node, Node.Call("create_session_async", sessionName, settings ?? new GDictionary())), o => new HSession(o));
 
     /// <summary>
-    /// Returns the session the local player is in under <paramref name="sessionName"/>, created with <see cref="CreateSessionAsync"/> or joined with <see cref="JoinAsync"/>, or <c>null</c>.<br/> It returns the same <see cref="HSession"/> each time, read again from EOS.
+    /// Returns the session the local player is in under <paramref name="sessionName"/>, created with <see cref="CreateSessionAsync"/> or joined with <see cref="JoinAsync"/>, or <c>null</c>.<br/> It returns the same <see cref="HSession"/> each time, read again from EOS.<br/> Returns <c>null</c> with <see cref="LastResult"/> <c>EOS.Result.NotFound</c> when the player is in no session by that name. That is expected, so it does not emit <see cref="HPlatform.OperationFailed"/> and is not logged as an error: use it to check whether the player is in a match.
     /// </summary>
     public static HSession? GetSession(string sessionName) => Heos.Object(Node.Call("get_session", sessionName), o => new HSession(o));
 

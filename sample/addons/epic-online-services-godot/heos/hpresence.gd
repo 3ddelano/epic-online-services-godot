@@ -134,10 +134,10 @@ func set_join_info_async(join_info: String) -> bool:
 
 
 ## Returns the presence of the user with [param epic_account_id], or [code]null[/code] on failure. Pass [member HAuth.epic_account_id] for the local user.[br]
-## Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]
+## Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account ([method HAuth.has_epic_account]); without one it fails with [code]EOS.Result.InvalidUser[/code]. An id that isn't an Epic account id fails with [code]EOS.Result.InvalidParameters[/code]
 func get_presence_async(epic_account_id: String) -> HPresenceInfo:
 	var operation := "HPresence.get_presence_async"
-	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT):
+	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, operation, PackedStringArray([epic_account_id])):
 		return null
 	var query_opts := EOS.Presence.QueryPresenceOptions.new()
 	query_opts.target_user_id = epic_account_id

@@ -83,7 +83,7 @@ func send_invite_async(epic_account_id: String) -> bool
 
 C#: `HFriends.SendInviteAsync`
 
-Sends a friend request to the user with `epic_account_id`. Returns `true` when EOS sent it, not when the user accepted it: [`friends_updated`](#friends_updated) is emitted when they do
+Sends a friend request to the user with `epic_account_id`. Returns `true` when EOS sent it, not when the user accepted it: [`friends_updated`](#friends_updated) is emitted when they do.<br /> `epic_account_id` is an Epic account id, like [`HUserInfo.user_id`](./huserinfo.md#user_id): an id that isn't one fails with `EOS.Result.InvalidParameters`. A product user id has the same form, so EOS gets it and fails, usually with `EOS.Result.NotConfigured`
 
 ### accept_invite_async {#accept_invite_async}
 
@@ -93,7 +93,7 @@ func accept_invite_async(epic_account_id: String) -> bool
 
 C#: `HFriends.AcceptInviteAsync`
 
-Accepts the friend request from the user with `epic_account_id`. Returns `true` when it worked
+Accepts the friend request from the user with `epic_account_id`. Returns `true` when it worked.<br /> `epic_account_id` is an Epic account id, like [`HUserInfo.user_id`](./huserinfo.md#user_id): an id that isn't one fails with `EOS.Result.InvalidParameters`. A product user id has the same form, so EOS gets it and fails, usually with `EOS.Result.NotConfigured`
 
 ### reject_invite_async {#reject_invite_async}
 
@@ -103,4 +103,4 @@ func reject_invite_async(epic_account_id: String) -> bool
 
 C#: `HFriends.RejectInviteAsync`
 
-Rejects the friend request from the user with `epic_account_id`. Returns `true` when it worked
+Rejects the friend request from the user with `epic_account_id`. Returns `true` when it worked.<br /> `epic_account_id` is an Epic account id, like [`HUserInfo.user_id`](./huserinfo.md#user_id): an id that isn't one fails with `EOS.Result.InvalidParameters`. A product user id has the same form, so EOS gets it and fails, usually with `EOS.Result.NotConfigured`
