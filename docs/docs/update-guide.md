@@ -32,13 +32,13 @@ These are additions. Nothing here breaks 3.0.0 code, but some of it changed duri
 - `HAuth.is_logged_in()`, `has_epic_account()`, `login_auto_async()`, `cancel_login_async()` (ends a waiting Account Portal login) and the `login_refreshed` signal. `HPlatform.is_ready()`, `is_interface_available()`, `set_network_status()`, and `setup_eos_async()` without arguments reads the credentials from Project Settings.
 - `HLobbies.create_lobby_async()` also takes a settings Dictionary (`max_players`, `bucket_id`, `attributes`, ...; `max_members` is accepted as an old name for `max_players`). A bad attribute in it (an empty key, or a value that isn't a `bool`, `int`, `float` or `String`) fails with `InvalidParameters` before the lobby is created. Lobby invites (`query_invites_async()`, `join_by_invite_async()`, `reject_invite_async()`, `lobby_invite_received`, `join_requested`), `get_joined_lobbies()`, `HLobby.left(reason)`, `set_attribute()`, `remove_attribute()` and `invite_async()`.
 - `HSessions` works with `HSession` objects, see [Sessions](#sessions). `search_by_session_id_async()` returns an empty array with `Success` when no session matches, and `HSession.invite_async()`, `register_players_async()` and `unregister_players_async()` fail with `InvalidParameters` for an id that isn't a product user id.
-- `HMultiplayer.host_async()` and `quick_join_async()` take a settings Dictionary with `bucket_id` (`bucket` is accepted as an old name). On EOS, `HAuth.logout_async()` ends the game first: `HMultiplayer` emits `peer_left` and `ended` (`LEFT`, or `DISCONNECTED` when the SDK logged the player out) and can host or join again after the next login.
+- `HMultiplayer.host_async()` and `quick_join_async()` take a settings Dictionary with `bucket_id` (`bucket` is accepted as an old name). On ENet, a `port` outside 1 to 65535, or a `join_async()` address that isn't a host name or IP address with an optional port, fails with `InvalidParameters` before connecting, and a host name that doesn't resolve fails with `NoConnection`. On EOS, `HAuth.logout_async()` ends the game first: `HMultiplayer` emits `peer_left` and `ended` (`LEFT`, or `DISCONNECTED` when the SDK logged the player out) and can host or join again after the next login.
 - `HPresence` keeps the join info in `HPresenceInfo.join_info`, not in `HPresenceInfo.data`. `set_join_info_async("")` removes it, and `set_data_async({})` and `remove_data_async([])` change nothing and return `true`.
 - `HStats.get_stat_async()`, `ingest_async()` for several stats, and `get_stats_async(product_user_id, stat_names)` for another player. `HLeaderboards.get_user_rank_async()` and `get_user_scores_async()`. These, like the other calls that take a product user id, fail with `InvalidParameters` for an id that isn't one.
 - `HAchievements.unlocked(achievement_id, unlock_time)`, `HFriends.friends` (an `Array[HUserInfo]`), `friends_updated` and friend requests.
 - Account Portal login on iOS: `EOS.Auth.AuthInterface.login()` passes the window to show the login in, and the iOS export adds the `eos.<client id>` URL scheme from the new **Client ID** export option under **Epic Online Services**. See [Exporting on iOS](/docs/topics/exporting#ios). The sign-in sheet opens on an iPhone; a finished sign-in isn't tested yet.
 - C# wrappers for the `H*` autoloads and classes in `csharp/heos/`. Their events are delegates named after the event, such as `HLobbies.LobbyInviteReceivedEventHandler(string inviteId, string senderProductUserId)`, they keep every handler you add, like any C# event, and `HPlatform.InitializeAsync()` and `CreatePlatformAsync()` take `Platform.InitializeOptions` and `Platform.CreateOptions`.
-- Low-level: `add_notify_*` and `remove_notify_*` for every notification, `EOS.Platform.PlatformInterface.get_notification_ids()`, `copy_all_*` helpers on the handle classes (`EOSGLobbySearch.copy_all_search_results()`, ...), `EOS.get_local_product_user_id()` and `EOS.get_local_epic_account_id()`. In C#, `Lobby.SearchBucketId` and the other `Search*` constants of `Lobby` and `Sessions`, `Lobby.GetRtcRoomNameOptions` and `Lobby.AddNotifyRtcRoomConnectionChangedOptions`.
+- Low-level: `add_notify_*` and `remove_notify_*` for every notification, `EOS.Platform.PlatformInterface.get_notification_ids()`, `is_initialized()`, `is_created()`, `copy_all_*` helpers on the handle classes (`EOSGLobbySearch.copy_all_search_results()`, ...), `EOS.get_local_product_user_id()` and `EOS.get_local_epic_account_id()`. In C#, `Lobby.SearchBucketId` and the other `Search*` constants of `Lobby` and `Sessions`, `Lobby.GetRtcRoomNameOptions` and `Lobby.AddNotifyRtcRoomConnectionChangedOptions`.
 
 ### Deprecated names
 
@@ -129,6 +129,15 @@ options.local_user_id = "..."
 
 ### Setup and platform
 
+#### Calls after the platform is released fail with `NotConfigured`
+
+After `EOS.Platform.PlatformInterface.release()` or `shutdown()`, `HPlatform.is_ready()` returns `false`, so the `H*` calls fail before they reach the SDK.
+
+| Before | After |
+| --- | --- |
+| `HLobbies.search_by_bucket_id_async()`, `HSessions`, `HP2P` and the other calls printed an engine error (`The Lobby interface is not available...`) and failed | Fail with `NotConfigured` in `last_result` and log `<call> failed: the EOS platform was released` |
+| `setup_eos_async()` after a release said the platform already exists | Still fails with `AlreadyConfigured`, as HEOS creates the platform once per run, and says that it was released |
+
 #### A second platform setup fails with `AlreadyConfigured`
 
 `HPlatform.setup_eos_async()` and `HPlatform.create_platform_async()` no longer retry failures that can't go away. Before, they retried for about 2 seconds, printed an engine error per try and returned `false`.
@@ -137,7 +146,7 @@ options.local_user_id = "..."
 | --- | --- |
 | A second `setup_eos_async()` or `create_platform_async()` printed 11 `An EOS platform already exists` errors and returned `false` after about 2 seconds | Returns `false` at once with `AlreadyConfigured` in `HPlatform.last_result` and one log line. Check `HPlatform.is_ready()` before setting up again |
 | An empty product, sandbox, deployment or client id or client secret in `HCredentials` or `CreateOptions` failed after the retries | Fails at once with `InvalidParameters`, and the log names the empty option |
-| `create_platform_async()` before the SDK was initialized crashed the game | Fails with `NotConfigured` (`EOS.Platform.PlatformInterface.create()` returns `false` with an engine error) |
+| `create_platform_async()` before the SDK was initialized crashed the game | Fails with `NotConfigured` and one log line, without calling `EOS.Platform.PlatformInterface.create()` (which returns `false` with an engine error) |
 | `initialize_async()` retried `InvalidParameters` (an empty product name) 10 times and printed `Failed to set logging callback` on every try | Fails at once with `InvalidParameters` |
 | `CreateOptions.rtc_options = null` crashed the game | Creates the platform with RTC turned off |
 

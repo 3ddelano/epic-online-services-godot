@@ -122,7 +122,7 @@ func _on_eos_log_msg(msg: HLogMessage) -> void:
 
 ## Checking the setup and login state
 
-- `HPlatform.is_ready()` is `true` once `setup_eos_async()` or `create_platform_async()` created the platform.
+- `HPlatform.is_ready()` is `true` once `setup_eos_async()` or `create_platform_async()` created the platform, and `false` again after `EOS.Platform.PlatformInterface.release()` or `shutdown()`. `H*` calls then fail with `NotConfigured`.
 - `HAuth.is_logged_in()` is `true` while a user is logged in to Epic Game Services, which lobbies, sessions, P2P, stats and achievements need.
 - `HAuth.has_epic_account()` is `true` when that user also has an Epic account. Friends, presence and user info need one; an anonymous login has none.
 - `HPlatform.is_interface_available(interface_name)` is `true` when the platform provides an EOS interface, named as in `EOS` (`"Mods"`, `"AntiCheatClient"`, `"Lobby"`, ...). Some exist only on some platforms or setups: Mods only on Windows and macOS, the anti-cheat client only in a game started through the Easy Anti-Cheat bootstrapper. Calling a missing interface prints an engine error, so check first and hide the feature:

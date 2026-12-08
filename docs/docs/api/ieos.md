@@ -26,6 +26,8 @@ SDK notifications arrive as signals on `IEOS`, named `<interface>_interface_<not
 | `Dictionary` | [`platform_interface_get_interface_availability`](#platform_interface_get_interface_availability)`()` |
 | `Dictionary` | [`platform_interface_get_notification_ids`](#platform_interface_get_notification_ids)`()` |
 | `int` | [`platform_interface_initialize`](#platform_interface_initialize)`(options: RefCounted)` |
+| `bool` | [`platform_interface_is_created`](#platform_interface_is_created)`()` |
+| `bool` | [`platform_interface_is_initialized`](#platform_interface_is_initialized)`()` |
 | `void` | [`platform_interface_release`](#platform_interface_release)`()` |
 | `int` | [`platform_interface_shutdown`](#platform_interface_shutdown)`()` |
 | `void` | [`tick`](#tick)`()` static |
@@ -81,6 +83,22 @@ func platform_interface_initialize(options: RefCounted) -> int
 ```
 
 Initializes the SDK. Called by [`EOS.Platform.PlatformInterface.initialize()`](./platform.md#initialize).
+
+### platform_interface_is_created {#platform_interface_is_created}
+
+```gdscript
+func platform_interface_is_created() -> bool
+```
+
+Called by [`EOS.Platform.PlatformInterface.is_created()`](./platform.md#is_created).
+
+### platform_interface_is_initialized {#platform_interface_is_initialized}
+
+```gdscript
+func platform_interface_is_initialized() -> bool
+```
+
+Called by [`EOS.Platform.PlatformInterface.is_initialized()`](./platform.md#is_initialized).
 
 ### platform_interface_release {#platform_interface_release}
 

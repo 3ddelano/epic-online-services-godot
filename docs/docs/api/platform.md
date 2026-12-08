@@ -208,6 +208,26 @@ Initializes the SDK with [EOS\_Initialize](https://dev.epicgames.com/docs/api-re
 
 Options: [InitializeOptions](#initializeoptions)
 
+### is_created
+
+```gdscript
+EOS.Platform.PlatformInterface.is_created() -> bool
+```
+
+C#: `Platform.PlatformInterface.IsCreated`. Hand-written in `scripts/gen/specs/platform.gd`.
+
+Whether a platform exists: [`create()`](#create) worked and [`release()`](#release) or [`shutdown()`](#shutdown) wasn't called since.
+
+### is_initialized
+
+```gdscript
+EOS.Platform.PlatformInterface.is_initialized() -> bool
+```
+
+C#: `Platform.PlatformInterface.IsInitialized`. Hand-written in `scripts/gen/specs/platform.gd`.
+
+Whether the SDK is initialized: [`initialize()`](#initialize) worked and [`shutdown()`](#shutdown) wasn't called since.
+
 ### release
 
 ```gdscript

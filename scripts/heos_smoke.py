@@ -16,7 +16,7 @@ MARK = "HEOS_SMOKE "
 CONTINUATION = re.compile(r"^\s+(at: |GDScript backtrace|\[\d+\] )")
 EMPTY_HANDLE = re.compile(r'^ERROR: EOSG\w+ has no EOS handle, or the platform it came from was released\.$')
 HEOS_ERROR = re.compile(r" UTC \[ERROR\] \[\w+\] (.*)$")
-PHASES = ("before", "after")
+PHASES = ("before", "after", "released")
 
 
 def make_project(directory):
@@ -106,7 +106,7 @@ def parse(lines):
 
 def main():
     parser = argparse.ArgumentParser(prog="python3 scripts/heos_smoke.py",
-                                     description="Call every public heos method before and after a platform setup with dummy credentials, "
+                                     description="Call every public heos method before and after a platform setup with dummy credentials and after its release, "
                                                  "and check its return type, operation_failed and the engine log.")
     parser.add_argument("--godot", default=os.environ.get("EOSG_GODOT", "godot4.7"), help="Godot binary matching sample/project.godot")
     parser.add_argument("-v", "--verbose", action="store_true", help="print every case")

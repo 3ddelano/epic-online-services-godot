@@ -29,7 +29,7 @@ func create_match() -> void:
 
 ## Before setup and before login
 
-A call made before `HPlatform.setup_eos_async()` has created the platform doesn't reach the SDK: it fails with `EOS.Result.NotConfigured` and logs one line that says to call `HPlatform.setup_eos_async()` first. `HPlatform.is_ready()` tells whether the platform is set up.
+A call made before `HPlatform.setup_eos_async()` has created the platform doesn't reach the SDK: it fails with `EOS.Result.NotConfigured` and logs one line that says to call `HPlatform.setup_eos_async()` first. The same happens after `EOS.Platform.PlatformInterface.release()`, with a line that says the platform was released. `HPlatform.is_ready()` tells whether the platform is set up.
 
 A call that needs a logged in player fails with `EOS.Result.InvalidUser` when nobody is logged in, and so does a call that needs an Epic account (friends, presence, the store, user info and the overlay's friends list) when the player has none. `HAuth.is_logged_in()` and `HAuth.has_epic_account()` tell which login the player has. Calls a dedicated server makes without a login, like creating a session, aren't blocked; the SDK decides whether the client policy allows them. Those are the session calls, achievement and leaderboard definitions, leaderboard records and other players' scores, title storage, a player's external accounts and the P2P settings. A client policy that allows them without a user lets a game call them before login, for example to show news from title storage. With a policy that needs a user they fail with `EOS.Result.InvalidUser` and log the same `no user is logged in` line as the other calls.
 
@@ -81,7 +81,7 @@ Some results are normal: they are not reported through `operation_failed` and no
 
 | Result | Usual cause |
 | --- | --- |
-| `NotConfigured` | The platform isn't set up yet (`HPlatform.setup_eos_async()`), or the feature isn't available on this platform, like cloud saves without an encryption key |
+| `NotConfigured` | The platform isn't set up yet (`HPlatform.setup_eos_async()`) or was released, or the feature isn't available on this platform, like cloud saves without an encryption key |
 | `AlreadyConfigured` | `HPlatform.setup_eos_async()` was called again after the platform was set up, for example when the scene that calls it is reloaded. Set up once, in an autoload, or check `HPlatform.is_ready()` first |
 | `InvalidUser` | No player is logged in, or the call needs an Epic account and the player logged in without one. `HAuth.logout_async()` also fails with it when nobody is logged in. See [Which login a feature needs](../getting-started.md#which-login-a-feature-needs) |
 | `InvalidParameters` | An argument is empty or out of range, or a product user id is not one. The log says which |

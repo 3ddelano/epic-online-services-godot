@@ -47,10 +47,12 @@ func _run() -> void:
 		return
 	platform.connect(&"operation_failed", _on_operation_failed)
 	await process_frame
-	for phase in ["before", "after"]:
+	for phase in ["before", "after", "released"]:
 		if phase == "after" and not await _setup():
 			_emit("setup-failed", phase, "HPlatform.setup_eos_async", str(root.get_node(^"/root/HPlatform").get(&"last_result")))
 			break
+		if phase == "released":
+			_eos_constant("EOS.Platform.PlatformInterface").call(&"release")
 		for case: Dictionary in cases:
 			await _run_case(phase, case, manual)
 	_check_printing(cases)

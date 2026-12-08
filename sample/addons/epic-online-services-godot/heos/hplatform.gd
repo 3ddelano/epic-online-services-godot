@@ -72,7 +72,6 @@ var rtc_options_background_mode: EOS.Platform.RTCBackgroundMode = EOS.Platform.R
 
 var _log := HLog.logger("HPlatform")
 var _platform_created := false
-var _sdk_initialized := false
 var _has_encryption_key := false
 var _client_id := ""
 
@@ -116,9 +115,9 @@ func create_platform_async(opts: EOS.Platform.CreateOptions) -> bool:
 	return HUtil._report_result(self, "HPlatform.create_platform_async", await _create_platform_async(opts))
 
 
-## Whether the EOS platform is set up: [method setup_eos_async] or [method create_platform_async] created it. Other HEOS calls need it
+## Whether the EOS platform is set up: [method setup_eos_async] or [method create_platform_async] created it, and it wasn't released since with [method EOS.Platform.PlatformInterface.release] or [method EOS.Platform.PlatformInterface.shutdown]. Other HEOS calls need it, and fail with [code]EOS.Result.NotConfigured[/code] without it
 func is_ready() -> bool:
-	return _platform_created
+	return _platform_created and EOS.Platform.PlatformInterface.is_created()
 
 
 ## Tell EOS whether the game can reach the internet. Backend calls wait for [code]Online[/code] (up to [member task_network_timeout_seconds]) while the status is [code]Offline[/code] or [code]Disabled[/code]. Desktop platforms start [code]Online[/code]; on consoles, and when the game knows the connection dropped, set it yourself. Returns [code]true[/code] when it worked; fails with [code]EOS.Result.NotConfigured[/code] before [method setup_eos_async]
@@ -130,7 +129,7 @@ func set_network_status(status: EOS.Platform.NetworkStatus) -> bool:
 
 ## The network status EOS last got from [method set_network_status]. Returns [code]Disabled[/code] before [method setup_eos_async]
 func get_network_status() -> EOS.Platform.NetworkStatus:
-	if not _platform_created:
+	if not is_ready():
 		return EOS.Platform.NetworkStatus.Disabled
 	return EOS.Platform.PlatformInterface.get_network_status()
 
@@ -161,7 +160,7 @@ func is_anticheat_client_available() -> bool:
 
 func _setup_eos_async(p_creds: HCredentials) -> EOS.Result:
 	_log.debug("Setting up EOS")
-	if _platform_created:
+	if _platform_created or EOS.Platform.PlatformInterface.is_created():
 		return _report_platform_exists("HPlatform.setup_eos_async")
 	if p_creds == null:
 		p_creds = HCredentials.from_project_settings()
@@ -229,7 +228,6 @@ func _initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 		return res
 
 	_log.debug("EOS SDK initialized: result_code=%s" % EOS.result_str(res))
-	_sdk_initialized = true
 	if EOS.is_success(res):
 		platform_initialized.emit()
 
@@ -238,8 +236,11 @@ func _initialize_async(opts: EOS.Platform.InitializeOptions) -> EOS.Result:
 
 func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 	_log.debug("Creating EOS Platform")
-	if _platform_created:
+	if _platform_created or EOS.Platform.PlatformInterface.is_created():
 		return _report_platform_exists("HPlatform.create_platform_async")
+	if not EOS.Platform.PlatformInterface.is_initialized():
+		_log.error("Failed to create EOS Platform: initialize the EOS SDK first with HPlatform.initialize_async(), or use HPlatform.setup_eos_async()")
+		return EOS.Result.NotConfigured
 	var missing: PackedStringArray = []
 	for option: String in ["product_id", "sandbox_id", "deployment_id", "client_id", "client_secret"]:
 		if str(opts.get(option)).is_empty():
@@ -249,10 +250,6 @@ func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 		return EOS.Result.InvalidParameters
 
 	var created: bool = EOS.Platform.PlatformInterface.create(opts)
-	if not created and not _sdk_initialized:
-		_log.error("Failed to create EOS Platform: initialize the EOS SDK first with HPlatform.initialize_async(), or use HPlatform.setup_eos_async()")
-		return EOS.Result.NotConfigured
-	
 	var retry_count: int = CREATE_RETRY_COUNT
 	while not created and retry_count > 0:
 		_log.debug("Failed to create EOS Platform: retry_count=%s" % (CREATE_RETRY_COUNT - retry_count + 1))
@@ -273,7 +270,10 @@ func _create_platform_async(opts: EOS.Platform.CreateOptions) -> EOS.Result:
 
 
 func _report_platform_exists(operation: String) -> EOS.Result:
-	_log.error("%s: the EOS platform already exists. It is created once per run; check HPlatform.is_ready() first" % operation)
+	if _platform_created and not is_ready():
+		_log.error("%s: the EOS platform was released. HEOS creates it once per run" % operation)
+	else:
+		_log.error("%s: the EOS platform already exists. It is created once per run; check HPlatform.is_ready() first" % operation)
 	return EOS.Result.AlreadyConfigured
 
 

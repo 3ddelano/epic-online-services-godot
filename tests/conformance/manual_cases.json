@@ -10,6 +10,8 @@
   {"binding": "platform_interface_initialize", "skip": "initializes the SDK, which the sample does once per process"},
   {"binding": "platform_interface_initialize(null)", "path": ["Platform", "PlatformInterface", "initialize"], "args": [], "null_options": true, "platform": true, "expected": {"result": "InvalidParameters"}},
   {"binding": "platform_interface_release", "skip": "releases the platform this test runs without"},
+  {"binding": "platform_interface_is_initialized", "path": ["Platform", "PlatformInterface", "is_initialized"], "args": [], "expected": {"type": "bool"}},
+  {"binding": "platform_interface_is_created", "path": ["Platform", "PlatformInterface", "is_created"], "args": [], "expected": {"bool": false}},
   {"binding": "platform_interface_shutdown", "skip": "shuts the SDK down for the rest of the process"},
   {"binding": "tick", "skip": "runtime.gd already calls it every frame"}
  ]

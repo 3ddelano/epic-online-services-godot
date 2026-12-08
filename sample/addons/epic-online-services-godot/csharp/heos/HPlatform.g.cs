@@ -134,7 +134,7 @@ public static partial class HPlatform
     public static async Task<bool> CreatePlatformAsync(EOSG.Platform.CreateOptions opts) => (await Heos.Await(Node, Node.Call("create_platform_async", Heos.From(opts)))).AsBool();
 
     /// <summary>
-    /// Whether the EOS platform is set up: <see cref="SetupEosAsync"/> or <see cref="CreatePlatformAsync"/> created it. Other HEOS calls need it
+    /// Whether the EOS platform is set up: <see cref="SetupEosAsync"/> or <see cref="CreatePlatformAsync"/> created it, and it wasn't released since with <c>EOS.Platform.PlatformInterface.release()</c> or <c>EOS.Platform.PlatformInterface.shutdown()</c>. Other HEOS calls need it, and fail with <c>EOS.Result.NotConfigured</c> without it
     /// </summary>
     public static bool IsReady() => Node.Call("is_ready").AsBool();
 

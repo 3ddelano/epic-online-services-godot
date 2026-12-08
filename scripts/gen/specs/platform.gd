@@ -69,6 +69,14 @@ class PlatformInterface:
 	static func initialize(options: InitializeOptions) -> Result:
 		return IEOS.platform_interface_initialize(options)
 
+	## Whether the SDK is initialized: [method initialize] worked and [method shutdown] wasn't called since.
+	static func is_initialized() -> bool:
+		return IEOS.platform_interface_is_initialized()
+
+	## Whether a platform exists: [method create] worked and [method release] or [method shutdown] wasn't called since.
+	static func is_created() -> bool:
+		return IEOS.platform_interface_is_created()
+
 	## Releases the platform with [url=https://dev.epicgames.com/docs/api-ref/functions/eos-platform-release]EOS_Platform_Release[/url], stops the P2P packet mediator and drops the interface handles and pending requests. The SDK stays initialized, so [method create] can make a new platform.
 	static func release() -> void:
 		IEOS.platform_interface_release()

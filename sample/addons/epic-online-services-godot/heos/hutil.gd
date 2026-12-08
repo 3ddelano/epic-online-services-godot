@@ -186,7 +186,10 @@ static func _ready_result(operation: String, needs: int = _NEEDS_LOGIN) -> EOS.R
 	var platform: Node = tree.root.get_node_or_null(^"/root/HPlatform") if tree else null
 	var logger := HLog.logger(operation.get_slice(".", 0))
 	if platform == null or not platform.call(&"is_ready"):
-		logger.error("%s failed: the EOS platform is not set up. Call HPlatform.setup_eos_async() first" % operation)
+		if platform and platform.get(&"_platform_created"):
+			logger.error("%s failed: the EOS platform was released" % operation)
+		else:
+			logger.error("%s failed: the EOS platform is not set up. Call HPlatform.setup_eos_async() first" % operation)
 		return EOS.Result.NotConfigured
 	if needs == _NEEDS_PLATFORM:
 		return EOS.Result.Success
