@@ -208,10 +208,17 @@ func _join(found: HLobby) -> void:
 	if HMultiplayer.lobby == null:
 		done("find", "Connected to Player 1 at 127.0.0.1:%d over ENet as peer %d." % [HMultiplayer.enet_port, multiplayer.get_unique_id()])
 	else:
+		_show_joined(HMultiplayer.lobby)
 		done("find", "Joined lobby %s and connected to Player 1 over EOS P2P as peer %d." % [short_id(HMultiplayer.lobby.lobby_id), multiplayer.get_unique_id()])
 	if not is_step_done("wait"):
 		_leave_lobby_btn.show()
 		waiting("wait", "Waiting for Player 1 to start the match")
+
+
+func _show_joined(lobby: HLobby) -> void:
+	_clear_results()
+	if _results and lobby:
+		_results.add_row([short_id(lobby.lobby_id), lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, "-"), "%d / %d" % [lobby.members.size(), lobby.max_members], "Joined"])
 
 
 func _leave_lobby() -> void:

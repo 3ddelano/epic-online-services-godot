@@ -182,3 +182,8 @@ func _apply() -> void:
 	for c in _body.find_children("*", "BaseButton", true, false):
 		if not c.has_meta("always_enabled"):
 			c.disabled = not enabled
+	for c in _body.find_children("*", "Control", true, false):
+		if c.has_meta("always_enabled") or c.get_parent() is SpinBox:
+			continue
+		if c is LineEdit or c is TextEdit or c is SpinBox:
+			c.editable = enabled

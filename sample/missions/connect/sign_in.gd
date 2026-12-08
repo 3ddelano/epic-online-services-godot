@@ -149,8 +149,7 @@ func _on_logged_in_auth() -> void:
 
 func _on_logged_in() -> void:
 	step("sign_in").repeatable = false
-	if not is_step_done("sign_in"):
-		done("sign_in", "Signed in with a device ID, so Auth was skipped.")
+	done("sign_in", "Signed in to Epic Account Services and Game Services." if HAuth.has_epic_account() else "Signed in with a device ID, so Auth was skipped.")
 	if is_step_done("sign_out"):
 		step("sign_out").set_state(StepRow.State.TODO)
 		page.update_flow()
@@ -169,7 +168,17 @@ func _on_login_error(result_code: EOS.Result) -> void:
 	if result_code == EOS.Result.Canceled:
 		failed("sign_in", "Sign-in cancelled. Pick a method and sign in again.")
 		return
-	failed("sign_in", "Sign-in failed: %s" % EOS.result_str(result_code))
+	failed("sign_in", "Sign-in failed: %s. %s" % [EOS.result_str(result_code), _failure_hint(result_code)])
+
+
+func _failure_hint(result_code: EOS.Result) -> String:
+	match METHODS[_method.selected]:
+		"Dev Auth Tool":
+			return "Check that the Dev Auth Tool runs at %s and has a credential named \"%s\"." % [_server.text.strip_edges(), _credential.text.strip_edges()]
+		"Persistent Auth":
+			if result_code in [EOS.Result.InvalidAuth, EOS.Result.NotFound]:
+				return "No Account Portal sign-in is kept on this machine, or it expired. Sign in with Account Portal once, then Persistent Auth works."
+	return "Check the method's settings and try again."
 
 
 func _check_status() -> void:
