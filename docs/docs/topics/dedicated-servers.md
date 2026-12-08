@@ -58,7 +58,7 @@ func _ready() -> void:
 - `HPlatform.is_server = true` creates the platform as a server, which never logs in. The calls that act for the local player (`HAuth`, `HStorage`, `HFriends`, ...) don't apply; use the ones that take a product user id, like `HSession.register_players_async()`.
 - `EOS.Platform.PlatformFlags.DisableOverlay` turns off the [social overlay](./overlay.md), which a server has no use for.
 - A separate `cache_directory` keeps the server's cache apart from a player's, when both run on one machine.
-- `host_address` is how players reach the server. Use its public address, as `host:port`. A session can have an empty or malformed `host_address`, so a player checks it before connecting, as below.
+- `host_address` is how players reach the server. Use its public address, as `host:port`. A session created without one gets its creator's public IP address, without a port, and any session can have a malformed one, so a player checks it before connecting, as below.
 - Read the credentials from the environment or a file on the server (the sample uses `Env.get_var()`) rather than writing them in the script.
 
 To run it without a window, start Godot with `--headless` and the server scene, for example `godot --headless --path sample res://dedicated_server_example/server_main.tscn`, or export a [dedicated server build](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_dedicated_servers.html).
@@ -84,7 +84,7 @@ func join_server() -> void:
 	multiplayer.multiplayer_peer = peer
 ```
 
-A session the server just created may not show up in searches right away, so the sample's client searches again with a growing delay. A server that was killed leaves its session listed until it expires (see [End a match](#end-a-match)), so the sample's server also stores its start time in a `started_at` attribute, and the client tries the sessions with open slots newest first, moving on to the next one when it can't connect.
+A session the server just created may not show up in searches right away, so the sample's client searches again with a growing delay. A server that was killed leaves its session listed until it expires (see [End a match](#end-a-match)), so the sample's server also stores its start time in a `started_at` attribute, and the client tries the sessions with open slots newest first, moving on to the next one when its `host_address` isn't a valid `host:port` or it can't connect.
 
 To try the sample, start the server as above, then the client with `godot --path sample res://dedicated_server_example/client_main.tscn`. It logs in anonymously, or with the Dev Auth Tool when you add `-- --devuser=<credential>`.
 
@@ -126,7 +126,7 @@ func register_player(product_user_id: String, json_web_token: String) -> void:
 		printerr("Could not register the player: ", EOS.result_str(session.last_result))
 ```
 
-`verify_id_token()` also returns the `platform` and `device_type` the player logged in from, and the `client_id`, `product_id`, `sandbox_id` and `deployment_id` the token was issued for, so the server can check that the player runs your game. Call `session.unregister_players_async([product_user_id])` when a player disconnects, so the session's `open_slots` stays right. See Epic's [Sessions](https://dev.epicgames.com/docs/epic-online-services/multiplayer/lobbies-and-sessions/sessions-interface/sessions-intro) page for how a server-owned session behaves.
+`verify_id_token()` also returns the `platform` and `device_type` the player logged in from, and the `client_id`, `product_id`, `sandbox_id` and `deployment_id` the token was issued for, so the server can check that the player runs your game. Call `session.unregister_players_async([product_user_id])` when a player disconnects (`multiplayer.peer_disconnected`), so the session's `open_slots` stays right; otherwise the session fills up with players who left. The sample's server keeps the product user id of each peer it registered for this. See Epic's [Sessions](https://dev.epicgames.com/docs/epic-online-services/multiplayer/lobbies-and-sessions/sessions-interface/sessions-intro) page for how a server-owned session behaves.
 
 ## End a match
 
