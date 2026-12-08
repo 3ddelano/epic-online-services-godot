@@ -65,8 +65,9 @@ var _ui_event_ids: Dictionary = {}
 #region Built-in methods
 
 func _ready() -> void:
-	HAuth.logged_out.connect(_on_logged_out)
-	HAuth.display_name_changed.connect(_on_display_name_changed)
+	var auth: Node = HUtil._autoload(^"/root/HAuth")
+	auth.logged_out.connect(_on_logged_out)
+	auth.display_name_changed.connect(_on_display_name_changed)
 	IEOS.lobby_interface_lobby_invite_received.connect(_on_lobby_invite_received)
 	IEOS.lobby_interface_lobby_invite_accepted.connect(_on_lobby_invite_accepted)
 	IEOS.lobby_interface_join_lobby_accepted.connect(_on_join_lobby_accepted)
@@ -121,7 +122,7 @@ func join_by_id_async(lobby_id: String) -> HLobby:
 
 	var opts := EOS.Lobby.JoinLobbyByIdOptions.new()
 	opts.lobby_id = lobby_id
-	opts.presence_enabled = presence_enabled and HAuth.has_epic_account()
+	opts.presence_enabled = presence_enabled and HUtil._has_epic_account()
 	opts.local_rtc_options = local_rtc_options
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby_by_id(opts).completed
 	_acknowledge_join(lobby_id, ret.result_code)
@@ -347,7 +348,7 @@ func _lobby_options_from_settings(settings: Dictionary) -> EOS.Lobby.CreateLobby
 	opts.bucket_id = settings.get("bucket_id", "default")
 	opts.permission_level = settings.get("permission_level", EOS.Lobby.LobbyPermissionLevel.PublicAdvertised)
 	opts.allow_invites = settings.get("allow_invites", true)
-	opts.presence_enabled = settings.get("presence_enabled", presence_enabled and HAuth.has_epic_account())
+	opts.presence_enabled = settings.get("presence_enabled", presence_enabled and HUtil._has_epic_account())
 	opts.enable_join_by_id = settings.get("allow_join_by_id", false)
 	opts.enable_rtc_room = settings.get("rtc_room_enabled", false)
 	if opts.enable_rtc_room:
@@ -435,7 +436,7 @@ func _try_search_async(lobby_search: EOSGLobbySearch) -> Dictionary:
 	_log.debug("Searching for lobbies...")
 
 	var find_opts := EOS.Lobby.LobbySearchFindOptions.new()
-	find_opts.local_user_id = HAuth.product_user_id
+	find_opts.local_user_id = HUtil._local_user_id()
 	var search_ret: Dictionary = await lobby_search.find(find_opts).completed
 	if search_ret.result_code == EOS.Result.NotFound:
 		_log.debug("Found no lobbies")
@@ -472,7 +473,7 @@ func _join_async(lobby: HLobby, operation: String) -> HLobby:
 
 	var opts := EOS.Lobby.JoinLobbyOptions.new()
 	opts.lobby_details = lobby._lobby_details
-	opts.presence_enabled = presence_enabled and HAuth.has_epic_account()
+	opts.presence_enabled = presence_enabled and HUtil._has_epic_account()
 	opts.local_rtc_options = local_rtc_options
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(opts).completed
 	_acknowledge_join(lobby.lobby_id, ret.result_code)
@@ -516,7 +517,7 @@ func _on_lobby_left(_reason: HLobby.LeaveReason, lobby_id: String, lobby_ref: We
 
 
 func _fill_member_info(lobby: HLobby) -> void:
-	if not HAuth.is_logged_in():
+	if not HUtil._is_logged_in():
 		return
 
 	var waiting := false
@@ -555,13 +556,13 @@ func _query_member_info_async(product_user_ids: Array[String]) -> void:
 		_member_info_in_flight[puid] = true
 
 	var opts := EOS.Connect.QueryProductUserIdMappingsOptions.new()
-	opts.local_user_id = HAuth.product_user_id
+	opts.local_user_id = HUtil._local_user_id()
 	opts.product_user_ids = product_user_ids
 	var ret: Dictionary = await EOS.Connect.ConnectInterface.query_product_user_id_mappings(opts).completed
 
 	for puid: String in product_user_ids:
 		_member_info_in_flight.erase(puid)
-	if ret.result_code == EOS.Result.Canceled or opts.local_user_id != HAuth.product_user_id:
+	if ret.result_code == EOS.Result.Canceled or opts.local_user_id != HUtil._local_user_id():
 		_log.debug("Dropped lobby member info queried before a logout: result_code=%s" % EOS.result_str(ret))
 		return
 	if EOS.is_success(ret):
@@ -604,8 +605,9 @@ func _apply_member_info(member: HLobbyMember) -> bool:
 
 func _set_member_display_name(member: HLobbyMember, p_display_name: String) -> bool:
 	var new_name := p_display_name
-	if member.product_user_id == HAuth.product_user_id and HAuth.display_name != "":
-		new_name = HAuth.display_name
+	var auth: Node = HUtil._autoload(^"/root/HAuth")
+	if auth and member.product_user_id == auth.product_user_id and auth.display_name != "":
+		new_name = auth.display_name
 	if member.display_name == new_name:
 		return false
 	member.display_name = new_name
@@ -674,7 +676,7 @@ func _on_join_lobby_accepted(data: Dictionary) -> void:
 
 
 func _on_display_name_changed() -> void:
-	if not HAuth.is_logged_in():
+	if not HUtil._is_logged_in():
 		return
 	for lobby: HLobby in _lobbies.values():
 		var member := lobby.get_current_member()

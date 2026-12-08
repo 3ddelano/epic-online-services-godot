@@ -149,7 +149,7 @@ func is_valid() -> bool:
 
 ## Returns [code]true[/code] if [param product_user_id] owns the lobby. Empty means the local player, so it is [code]false[/code] when nobody is logged in.
 func is_owner(product_user_id: String = "") -> bool:
-	var user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
+	var user_id: String = product_user_id if product_user_id != "" else HUtil._local_user_id()
 	return user_id != "" and owner_product_user_id == user_id
 
 
@@ -164,7 +164,7 @@ func get_member_by_product_user_id(product_user_id: String) -> HLobbyMember:
 ## Returns the current lobby member [HLobbyMember] or null
 func get_current_member() -> HLobbyMember:
 	for mem: HLobbyMember in members:
-		if mem.product_user_id == HAuth.product_user_id:
+		if mem.product_user_id == HUtil._local_user_id():
 			return mem
 	return null
 
@@ -688,7 +688,9 @@ func _init_from_details(lobby_details: EOSGLobbyDetails) -> EOS.Result:
 			member.attributes.append(make_attribute(attr.data.key, attr.data.value, attr.visibility))
 		HUtil._check_attr_diff(orig_mem_attr, member.attributes, "member:%s" % member.product_user_id)
 	
-	HLobbies._fill_member_info(self)
+	var lobbies: Node = HUtil._autoload(^"/root/HLobbies")
+	if lobbies:
+		lobbies._fill_member_info(self)
 	_subscribe_rtc_events()
 	return EOS.Result.Success
 
@@ -717,7 +719,7 @@ func _on_lobby_member_status_received(data: Dictionary) -> void:
 
 	_log.verbose("Got lobby member status: member_id=%s, status=%s" % [member_id, EOS.Lobby.LobbyMemberStatus.find_key(status)])
 
-	if HAuth.product_user_id == data.target_user_id and _LEAVE_REASONS.has(status):
+	if HUtil._local_user_id() == data.target_user_id and _LEAVE_REASONS.has(status):
 		_log.debug("Not in lobby anymore: lobby_id=%s, status=%s" % [lobby_id, EOS.Lobby.LobbyMemberStatus.find_key(status)])
 		_mark_left(_LEAVE_REASONS[status])
 		return
@@ -734,7 +736,7 @@ func _on_lobby_interface_rtc_room_connection_changed(data: Dictionary) -> void:
 	if lobby_id == "" or data.lobby_id != lobby_id:
 		return
 	
-	if data.local_user_id != HAuth.product_user_id:
+	if data.local_user_id != HUtil._local_user_id():
 		return
 
 	var new_rtc_room_connected: bool = data.is_connected
@@ -766,7 +768,7 @@ func _subscribe_rtc_events() -> void:
 	if lobby_id == "" or not rtc_room_enabled:
 		return
 	
-	if get_member_by_product_user_id(HAuth.product_user_id) == null:
+	if get_member_by_product_user_id(HUtil._local_user_id()) == null:
 		return
 	
 	_log.verbose("Subscribing to rtc events")
@@ -845,7 +847,7 @@ func _on_rtc_audio_interface_participant_updated(data: Dictionary) -> void:
 	
 	var participant_puid: String = data.participant_id
 	var audio_state: Dictionary = {is_talking = data.speaking}
-	if participant_puid != HAuth.product_user_id:
+	if participant_puid != HUtil._local_user_id():
 		audio_state.is_audio_output_disabled = data.audio_status != EOS.RTCAudio.RTCAudioStatus.Enabled
 	else:
 		audio_state.is_hard_muted = data.audio_status == EOS.RTCAudio.RTCAudioStatus.AdminDisabled

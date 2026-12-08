@@ -25,7 +25,7 @@ var _log := HLog.logger("HStats")
 ## [param stat_names] limits the result to those stats, leaving out the ones the player has no value for; empty returns every stat the player has. A name that is not a stat of this product makes the call fail with [code]EOS.Result.NotFound[/code].
 func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray = PackedStringArray()) -> Array[HStat]:
 	var operation := "HStats.get_stats_async"
-	var target_user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
+	var target_user_id: String = product_user_id if product_user_id != "" else HUtil._local_user_id()
 	if not await _query_stats_async(operation, target_user_id, stat_names):
 		return []
 
@@ -57,7 +57,7 @@ func get_stats_async(product_user_id: String = "", stat_names: PackedStringArray
 ## Returns [code]null[/code] with [member last_result] [code]EOS.Result.NotFound[/code] when the player has no value for the stat yet. That is expected, so it does not emit [signal HPlatform.operation_failed]. A name that is not a stat of this product fails the same way as in [method get_stats_async].
 func get_stat_async(stat_name: String, product_user_id: String = "") -> HStat:
 	var operation := "HStats.get_stat_async"
-	var target_user_id: String = product_user_id if product_user_id != "" else HAuth.product_user_id
+	var target_user_id: String = product_user_id if product_user_id != "" else HUtil._local_user_id()
 	if not await _query_stats_async(operation, target_user_id, PackedStringArray([stat_name])):
 		return null
 	var name_opts := EOS.Stats.CopyStatByNameOptions.new()
@@ -146,8 +146,8 @@ func _ingest_async(stats: Dictionary) -> EOS.Result:
 
 	_log.debug("Ingesting stats: %s" % [stats])
 	var opts := EOS.Stats.IngestStatOptions.new()
-	opts.local_user_id = HAuth.product_user_id
-	opts.target_user_id = HAuth.product_user_id
+	opts.local_user_id = HUtil._local_user_id()
+	opts.target_user_id = HUtil._local_user_id()
 	opts.stats = ingest_data
 	var ret: Dictionary = await EOS.Stats.StatsInterface.ingest_stat(opts).completed
 	return ret.result_code

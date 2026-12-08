@@ -60,14 +60,18 @@ func _exit_tree() -> void:
 
 
 func _enable_plugin() -> void:
+	_begin_autoload_action("Add Epic Online Services Godot autoloads")
 	for autoload_name: String in _autoloads:
 		_add_autoload(autoload_name)
+	get_undo_redo().commit_action()
 	_save_registered_autoloads()
 
 
 func _disable_plugin() -> void:
+	_begin_autoload_action("Remove Epic Online Services Godot autoloads")
 	for autoload_name: String in _autoloads:
 		remove_autoload_singleton(autoload_name)
+	get_undo_redo().commit_action()
 	ProjectSettings.set_setting(_REGISTERED_AUTOLOADS_SETTING, null)
 	ProjectSettings.save()
 
@@ -79,9 +83,18 @@ func _add_new_autoloads() -> void:
 	var new_autoloads: Array = _autoloads.keys().filter(func(autoload_name: String) -> bool: return not autoload_name in registered)
 	if new_autoloads.is_empty():
 		return
+	_begin_autoload_action("Add Epic Online Services Godot autoloads")
 	for autoload_name: String in new_autoloads:
 		_add_autoload(autoload_name)
+	get_undo_redo().commit_action()
 	_save_registered_autoloads()
+
+
+func _begin_autoload_action(action_name: String) -> void:
+	var args: Array = [action_name, UndoRedo.MERGE_DISABLE, ProjectSettings, false]
+	if Engine.get_version_info().hex >= 0x040500:
+		args.append(false)
+	get_undo_redo().callv(&"create_action", args)
 
 
 func _add_autoload(autoload_name: String) -> void:

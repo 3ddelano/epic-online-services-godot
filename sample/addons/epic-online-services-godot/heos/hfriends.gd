@@ -33,7 +33,7 @@ var _log := HLog.logger("HFriends")
 
 func _ready() -> void:
 	IEOS.friends_interface_friends_update.connect(_on_friends_interface_friends_update)
-	HAuth.logged_out.connect(_on_auth_logged_out)
+	HUtil._autoload(^"/root/HAuth").logged_out.connect(_on_auth_logged_out)
 
 #endregion
 
@@ -56,15 +56,16 @@ func get_friends_async() -> Array[HUserInfo]:
 		return []
 	
 	var friend_ids: PackedStringArray = EOS.Friends.FriendsInterface.get_all_friends(EOS.Friends.GetAllFriendsOptions.new())
+	var auth: Node = HUtil._autoload(^"/root/HAuth")
 	var requests: Array[EOSGRequest] = []
 	for friend_epic_account_id: String in friend_ids:
-		requests.append(HAuth._query_user_info(friend_epic_account_id))
+		requests.append(auth._query_user_info(friend_epic_account_id))
 
 	var user_infos: Array[HUserInfo] = []
 	for i: int in requests.size():
 		var request: EOSGRequest = requests[i]
 		var query_ret: Dictionary = request.get_result() if request.is_done() else await request.completed
-		var user_info_ret: Dictionary = HAuth._copy_user_info(query_ret, friend_ids[i])
+		var user_info_ret: Dictionary = auth._copy_user_info(query_ret, friend_ids[i])
 		if user_info_ret.user_info:
 			var user_info: HUserInfo = user_info_ret.user_info
 			user_info.friend_status = _get_status(friend_ids[i])
@@ -146,7 +147,7 @@ func _on_friends_interface_friends_update(data: Dictionary) -> void:
 	elif index != -1:
 		friends[index].friend_status = current_status
 	else:
-		var user_info_ret: Dictionary = await HAuth._get_user_info_async(epic_account_id)
+		var user_info_ret: Dictionary = await HUtil._autoload(^"/root/HAuth")._get_user_info_async(epic_account_id)
 		var found := _find_friend(epic_account_id)
 		if found != -1:
 			friends[found].friend_status = current_status
