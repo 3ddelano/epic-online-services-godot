@@ -82,6 +82,55 @@ public static class Results
     public static string ToString(Result result) => Enum.GetName(result) ?? ((long)result).ToString();
 }
 
+internal static class ObjectString
+{
+    private const int MaxStringLength = 64;
+
+    public static string TypeName(Type type)
+    {
+        var name = type.IsGenericType ? type.Name[..type.Name.IndexOf('`')] : type.Name;
+        for (var outer = type.DeclaringType; outer is not null; outer = outer.DeclaringType)
+        {
+            name = $"{outer.Name}.{name}";
+        }
+        return name;
+    }
+
+    public static string Describe(Type type, GDictionary values)
+    {
+        var parts = values.Select(pair =>
+        {
+            var key = pair.Key.AsString();
+            return $"{key}={(key == "result_code" ? Results.ToString((Result)pair.Value.AsInt64()) : Value(pair.Value))}";
+        });
+        return $"{TypeName(type)}({string.Join(", ", parts)})";
+    }
+
+    public static string Rename(Type type, string text)
+    {
+        var open = text.IndexOf('(');
+        return open < 0 ? text : TypeName(type) + text[open..];
+    }
+
+    private static string Value(Variant value) => value.VariantType switch
+    {
+        Variant.Type.String or Variant.Type.StringName => Quote(value.AsString()),
+        Variant.Type.Array => $"[{string.Join(", ", value.AsGodotArray().Select(Value))}]",
+        Variant.Type.Dictionary => $"{{{string.Join(", ", value.AsGodotDictionary().Select(pair => $"{Value(pair.Key)}: {Value(pair.Value)}"))}}}",
+        Variant.Type.Object => value.AsGodotObject() is { } native && GodotObject.IsInstanceValid(native) ? native.ToString() : "null",
+        _ => value.AsString(),
+    };
+
+    private static string Quote(string text)
+    {
+        if (text.Length > MaxStringLength)
+        {
+            text = text[..(MaxStringLength - 3)] + "...";
+        }
+        return $"\"{text.CEscape()}\"";
+    }
+}
+
 public abstract class Values
 {
     protected abstract Variant Read(string key);
@@ -155,7 +204,7 @@ public class Data : Values
         return handle;
     }
 
-    public override string ToString() => Raw.ToString();
+    public override string ToString() => ObjectString.Describe(GetType(), Raw);
 }
 
 public class CallResult : Data
@@ -191,6 +240,8 @@ public class Options : Values
         EOSG.Native.Class(iface, cls).Call("new").AsGodotObject() ?? throw new ArgumentException($"eos.gd has no class {iface}.{cls}");
 
     protected override Variant Read(string key) => Native.Get(key);
+
+    public override string ToString() => ObjectString.Rename(GetType(), Native.Call("to_string").AsString());
 
     protected void Set(string key, Variant value) => Native.Set(key, value);
     protected void Set(string key, string[] value) => Native.Set(key, EOSG.Native.ToArray(value));

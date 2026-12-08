@@ -1,6 +1,7 @@
 #include "register_types.h"
 
 #include "eosg_continuance_token.h"
+#include "eosg_editor_help.h"
 #include "eosg_file_transfer_request.h"
 #include "eosg_multiplayer_peer.h"
 #include "eosg_packet_peer_mediator.h"
@@ -32,6 +33,10 @@ static void _drop_signal_connections(Object *p_object) {
 }
 
 void initialize_eosg_module(ModuleInitializationLevel p_level) {
+    if (p_level == MODULE_INITIALIZATION_LEVEL_EDITOR) {
+        eosg_load_editor_help();
+        return;
+    }
     if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
         return;
     }
