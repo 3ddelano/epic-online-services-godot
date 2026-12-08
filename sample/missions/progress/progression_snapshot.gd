@@ -3,6 +3,7 @@ extends Mission
 const PORTAL_HINT := "Progression snapshots must be enabled for this deployment in the Developer Portal before submits succeed."
 
 var _snapshot_id := -1
+var _submit_error := ""
 var _key: LineEdit
 var _value: LineEdit
 var _added: DataTable
@@ -96,7 +97,8 @@ func _submit() -> void:
 	if ok(ret):
 		done("submit", "Snapshot uploaded.")
 	else:
-		failed("submit", "Failed: %s. %s You can still free the local snapshot below." % [result_text(ret), PORTAL_HINT])
+		_submit_error = result_text(ret)
+		failed("submit", "Failed: %s. %s You can still free the local snapshot below." % [_submit_error, PORTAL_HINT])
 
 
 func _end() -> void:
@@ -109,7 +111,10 @@ func _end() -> void:
 	record("end_snapshot", result)
 	if ok(result):
 		_snapshot_id = -1
-		done("end", "Local snapshot freed.")
+		step("add").repeatable = false
+		if step("submit").state == StepRow.State.FAILED:
+			skip("submit", "Not uploaded: %s. %s" % [_submit_error, PORTAL_HINT])
+		done("end", "Local snapshot freed. Use Start over to begin a new one.")
 	else:
 		failed("end", result)
 

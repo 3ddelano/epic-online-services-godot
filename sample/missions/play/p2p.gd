@@ -7,13 +7,18 @@ var _results: DataTable
 var _overlay: CanvasLayer
 var _leave_lobby_btn: Button
 var _in_match := false
+var _map_name := ""
 
 
 func lead() -> String:
+	if _enet():
+		return "Play the sample's little shooter with %s. This window runs on ENet, so HMultiplayer hosts with Godot's ENetMultiplayerPeer on port %d, with no lobby, and %s joins it on this machine. RPCs and MultiplayerSpawner work the same as over EOS P2P." % [partner_name(), HMultiplayer.enet_port, partner_name()]
 	return "Play the sample's little shooter with %s. HMultiplayer gathers you in a lobby and runs Godot's high-level multiplayer over EOS P2P through EOSGMultiplayerPeer, so RPCs and MultiplayerSpawner work without any server or port forwarding." % partner_name()
 
 
 func guest_lead() -> String:
+	if _enet():
+		return "Join Player 1's game on this machine. This window runs on ENet, so there is no lobby to find: it connects to 127.0.0.1 on port %d and follows Player 1 into the match." % HMultiplayer.enet_port
 	return "Find Player 1's match lobby and join it. This window connects to theirs over EOS P2P and follows them into the match."
 
 
@@ -28,12 +33,22 @@ func docs() -> Array:
 	]
 
 
+func needs_login() -> bool:
+	return not _enet() and super()
+
+
+func banners() -> Array:
+	if _enet():
+		return [["BannerInfo", "ENet transport (--eosg-transport=enet): both windows must run on this machine. Start the sample without the flag to play over EOS P2P."]]
+	return []
+
+
 func build() -> void:
-	var open := add_step("open", "Host a match", "Create a public lobby and listen for P2P connections.")
+	var open := add_step("open", "Host a match", "Listen for ENet connections on port %d." % HMultiplayer.enet_port if _enet() else "Create a public lobby and listen for P2P connections.")
 	_map = option_input(MyNetwork.Maps.keys())
 	open.add_body(field("Map", _map))
 	open.add_action("Host", _open, true)
-	add_step("partner", "Wait for %s" % partner_name(), "They find your lobby in the other window and connect over P2P. This completes when HMultiplayer.peer_joined fires for them.", "partner")
+	add_step("partner", "Wait for %s" % partner_name(), "They join your port from the other window. This completes when HMultiplayer.peer_joined fires for them." if _enet() else "They find your lobby in the other window and connect over P2P. This completes when HMultiplayer.peer_joined fires for them.", "partner")
 	var start := add_step("start", "Start the match", "Load the map. MultiplayerSpawner sends it and the players to everyone connected.")
 	start.add_action("Start match", _start, true)
 	var back := add_step("back", "Back to the playground", "Close the match and the lobby. Esc in the match does the same.")
@@ -43,13 +58,18 @@ func build() -> void:
 
 
 func build_guest() -> void:
-	var find := add_step("find", "Find and join Player 1's lobby", "Search for lobbies Player 1 is in, then join. Joining connects to Player 1 over P2P.")
-	_results = table(["Lobby", "Map", "Players", ""], "Search to list Player 1's lobbies.")
-	find.add_body(_results)
-	find.add_action("Search", _find, true)
-	find.repeatable = true
+	if _enet():
+		var connect := add_step("find", "Join Player 1's game", "ENet has no lobbies to search. Join connects to 127.0.0.1 on port %d, where Player 1 hosts." % HMultiplayer.enet_port)
+		connect.add_action("Join", _join.bind(null), true)
+		connect.repeatable = true
+	else:
+		var find := add_step("find", "Find and join Player 1's lobby", "Search for lobbies Player 1 is in, then join. Joining connects to Player 1 over P2P.")
+		_results = table(["Lobby", "Map", "Players", ""], "Search to list Player 1's lobbies.")
+		find.add_body(_results)
+		find.add_action("Search", _find, true)
+		find.repeatable = true
 	var wait := add_step("wait", "Wait for the match to start", "The map arrives through Player 1's MultiplayerSpawner.")
-	_leave_lobby_btn = small_button("Leave the lobby", _leave_lobby)
+	_leave_lobby_btn = small_button("Leave the game" if _enet() else "Leave the lobby", _leave_lobby)
 	_leave_lobby_btn.set_meta("always_enabled", true)
 	_leave_lobby_btn.hide()
 	wait.add_body(_leave_lobby_btn)
@@ -57,6 +77,14 @@ func build_guest() -> void:
 	back.add_action("Leave match", _end, true)
 	_connect_signals()
 	_build_overlay()
+
+
+func _enet() -> bool:
+	return HMultiplayer.transport == HMultiplayer.Transport.ENET
+
+
+func _transport_name() -> String:
+	return "ENet" if _enet() else "EOS P2P"
 
 
 func _connect_signals() -> void:
@@ -69,6 +97,7 @@ func _connect_signals() -> void:
 func _open() -> void:
 	waiting("open", "Hosting")
 	var map_name: String = MyNetwork.Maps.keys()[_map.selected]
+	_map_name = map_name
 	#region open
 	HMultiplayer.display_name = PlayerLink.display_name()
 	var hosted := await HMultiplayer.host_async({
@@ -81,7 +110,10 @@ func _open() -> void:
 	if not hosted:
 		failed("open", "Could not host: %s." % EOS.result_str(HMultiplayer.last_result))
 		return
-	done("open", "Lobby %s on %s. Listening for P2P connections." % [short_id(HMultiplayer.lobby.lobby_id), map_name])
+	if HMultiplayer.lobby == null:
+		done("open", "Listening on port %d over ENet, on %s." % [HMultiplayer.enet_port, map_name])
+	else:
+		done("open", "Lobby %s on %s. Listening for P2P connections." % [short_id(HMultiplayer.lobby.lobby_id), map_name])
 	if HMultiplayer.get_peer_ids().is_empty():
 		waiting("partner", "Waiting for %s to connect" % partner_name())
 
@@ -93,7 +125,10 @@ func _on_peer_joined(peer_id: int) -> void:
 	var user_id := HMultiplayer.get_peer_user_id(peer_id)
 	var player_name := HMultiplayer.get_peer_display_name(peer_id)
 	#endregion
-	done("partner", "Peer %d is %s, signed in as %s, connected over EOS P2P." % [peer_id, player_name, who(user_id)])
+	if user_id == "":
+		done("partner", "Peer %d is %s, connected over %s." % [peer_id, player_name, _transport_name()])
+	else:
+		done("partner", "Peer %d is %s, signed in as %s, connected over %s." % [peer_id, player_name, who(user_id), _transport_name()])
 
 
 func _on_peer_left(peer_id: int) -> void:
@@ -116,7 +151,9 @@ func _start() -> void:
 		failed("start", "Host a match first.")
 		return
 	#region start
-	var map_name: String = HMultiplayer.lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, "")
+	var map_name := _map_name
+	if HMultiplayer.lobby != null:
+		map_name = HMultiplayer.lobby.get_attribute_value(MyNetwork.MAP_ATTRIBUTE_KEY, map_name)
 	Store.network.start_game(MyNetwork.Maps[map_name])
 	#endregion
 	_in_match = true
@@ -149,19 +186,29 @@ func _join(found: HLobby) -> void:
 		return
 	step("wait").set_state(StepRow.State.TODO)
 	step("back").set_state(StepRow.State.TODO)
-	waiting("find", "Joining and connecting over P2P")
+	waiting("find", "Connecting to 127.0.0.1:%d over ENet" % HMultiplayer.enet_port if _enet() else "Joining and connecting over P2P")
 	#region find
 	HMultiplayer.display_name = PlayerLink.display_name()
 	var joined := await HMultiplayer.join_async(found)
 	#endregion
 	record("HMultiplayer.join_async", HMultiplayer.last_result)
+	if not joined and _enet():
+		failed("find", "Could not connect to 127.0.0.1:%d: %s. Host the match in Player 1's window first, then Join again." % [HMultiplayer.enet_port, EOS.result_str(HMultiplayer.last_result)])
+		return
 	if not joined and HMultiplayer.last_result == EOS.Result.NoConnection:
 		failed("find", "Could not join: Player 1 is reconnecting to its lobby, for example after its app was in the background. Try Join again in a few seconds.")
+		return
+	if not joined and HMultiplayer.last_result == EOS.Result.NotFound:
+		_clear_results()
+		failed("find", "Could not join: NotFound. That lobby is gone because Player 1 closed it. Search again to find Player 1's current match.")
 		return
 	if not joined:
 		failed("find", "Could not join: %s. Is Player 1's match still open?" % EOS.result_str(HMultiplayer.last_result))
 		return
-	done("find", "Joined lobby %s and connected to Player 1 over EOS P2P as peer %d." % [short_id(HMultiplayer.lobby.lobby_id), multiplayer.get_unique_id()])
+	if HMultiplayer.lobby == null:
+		done("find", "Connected to Player 1 at 127.0.0.1:%d over ENet as peer %d." % [HMultiplayer.enet_port, multiplayer.get_unique_id()])
+	else:
+		done("find", "Joined lobby %s and connected to Player 1 over EOS P2P as peer %d." % [short_id(HMultiplayer.lobby.lobby_id), multiplayer.get_unique_id()])
 	if not is_step_done("wait"):
 		_leave_lobby_btn.show()
 		waiting("wait", "Waiting for Player 1 to start the match")
@@ -171,9 +218,9 @@ func _leave_lobby() -> void:
 	_leave_lobby_btn.hide()
 	if HMultiplayer.is_active():
 		await HMultiplayer.leave_async()
-	_results.clear()
-	skip("wait", "You left the lobby before the match started.")
-	done("back", "Left Player 1's lobby. Search again to join Player 1's next match.")
+	_clear_results()
+	skip("wait", "You left before the match started.")
+	done("back", "Left Player 1's game. %s" % _again_text())
 
 
 func _on_game_shown() -> void:
@@ -196,10 +243,19 @@ func _on_ended(reason: HMultiplayer.EndReason) -> void:
 	if not guest:
 		return
 	_leave_lobby_btn.hide()
-	_results.clear()
+	_clear_results()
 	if not is_step_done("wait"):
 		skip("wait", "The match ended before it started.")
-	done("back", "%s Search again to join Player 1's next match." % text)
+	done("back", "%s %s" % [text, _again_text()])
+
+
+func _again_text() -> String:
+	return "Join again once Player 1 hosts the next match." if _enet() else "Search again to join Player 1's next match."
+
+
+func _clear_results() -> void:
+	if _results:
+		_results.clear()
 
 
 func _end() -> void:
