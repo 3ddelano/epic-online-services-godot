@@ -45,6 +45,7 @@ Holds the logged in user's ids and display name, and emits signals when the logi
 | `bool` | [`logout_async`](#logout_async)`()` |
 | `bool` | [`login_game_services_async`](#login_game_services_async)`(opts: EOS.Connect.LoginOptions)` |
 | `bool` | [`login_persistent_auth_async`](#login_persistent_auth_async)`()` |
+| `bool` | [`cancel_login_async`](#cancel_login_async)`()` |
 | `bool` | [`delete_persistent_auth_async`](#delete_persistent_auth_async)`(refresh_token: String = "")` |
 | `bool` | [`login_anonymous_async`](#login_anonymous_async)`(p_user_display_name: String)` |
 | `bool` | [`delete_device_id_async`](#delete_device_id_async)`()` |
@@ -435,6 +436,16 @@ func login_persistent_auth_async() -> bool
 C#: `HAuth.LoginPersistentAuthAsync`
 
 Login automatically if an Epic refresh token is stored by a previous login with Epic Account Portal<br /> Fails with `EOS.Result.InvalidState` when a user is already logged in, without logging in again: call [`logout_async()`](#logout_async) first to switch users, or use [`login_auto_async()`](#login_auto_async), which returns `true` when a user is logged in
+
+### cancel_login_async {#cancel_login_async}
+
+```gdscript
+func cancel_login_async() -> bool
+```
+
+C#: `HAuth.CancelLoginAsync`
+
+Cancels a pending Epic account login that waits for the player: an Account Portal login in the browser ([`login_account_portal_async()`](#login_account_portal_async), or [`login_auto_async()`](#login_auto_async) when it opens the Account Portal), or a device code login waiting for [`pin_grant_requested`](#pin_grant_requested). Returns `true` when no such login is waiting any more, also when none was.<br /> The pending login call then returns `false` with [`last_result`](#last_result) `EOS.Result.Canceled`, and emits [`login_auth_error`](#login_auth_error), [`login_error`](#login_error) and [`HPlatform.operation_failed`](./hplatform.md#operation_failed) once each, like any failed login. A [`login_auto_async()`](#login_auto_async) that is still trying the stored login is cancelled the same way when that attempt fails, before it opens the Account Portal or logs in anonymously.<br /> Use it for a Cancel button while the browser is open, or when the player closed the browser without logging in, which the SDK does not notice.<br /> A login that no longer waits for the player is not cancelled: one that already finished, or that is logging in to Epic Game Services after the Epic account login, finishes as usual
 
 ### delete_persistent_auth_async {#delete_persistent_auth_async}
 

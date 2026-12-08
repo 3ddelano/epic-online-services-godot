@@ -88,6 +88,14 @@
    "autoload": true
   },
   {
+   "case": "HAuth.cancel_login_async",
+   "class": "HAuth",
+   "method": "cancel_login_async",
+   "args": [],
+   "returns": "bool",
+   "autoload": true
+  },
+  {
    "case": "HAuth.delete_device_id_async",
    "class": "HAuth",
    "method": "delete_device_id_async",

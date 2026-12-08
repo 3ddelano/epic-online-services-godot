@@ -11,6 +11,7 @@ var _credential_field: Field
 var _name_field: Field
 var _hint: Label
 var _auto: CheckBox
+var _cancel: Button
 var _signing_out := false
 
 
@@ -52,6 +53,10 @@ func build() -> void:
 	_auto.set_meta("always_enabled", true)
 	_auto.toggled.connect(func(on): Playground.set_setting("sign_in", "auto", on))
 	sign_in.add_body(_auto)
+	_cancel = small_button("Cancel sign-in", _cancel_sign_in)
+	_cancel.set_meta("always_enabled", true)
+	_cancel.hide()
+	sign_in.add_body(_cancel)
 	sign_in.add_action("Sign in", _sign_in, true)
 	_refresh_fields()
 
@@ -72,6 +77,12 @@ func on_start() -> void:
 		done("sign_in", "Already signed in as %s." % PlayerLink.display_name())
 	elif Playground.signing_in != "":
 		waiting("sign_in", "Signing in with %s…" % Playground.signing_in)
+		_cancel.visible = Playground.signing_in == "Account Portal"
+
+
+func cleanup() -> void:
+	if Playground.signing_in == "Account Portal" and Playground.current_mission == info.id:
+		HAuth.cancel_login_async()
 
 
 func _refresh_fields() -> void:
@@ -85,7 +96,7 @@ func _refresh_fields() -> void:
 		"Dev Auth Tool":
 			_hint.text = "Start the Dev Auth Tool, sign in to an Epic account and give it a credential name, then type that name here."
 		"Account Portal":
-			_hint.text = "Opens the Epic sign-in page in your browser."
+			_hint.text = "Opens the Epic sign-in page in your browser. Cancel the sign-in if the browser doesn't open or you close it."
 		"Persistent Auth":
 			_hint.text = "Reuses the refresh token kept by an earlier Account Portal sign-in on this machine."
 		"Device ID":
@@ -106,6 +117,7 @@ func _sign_in() -> void:
 	_remember(method)
 	Playground.begin_sign_in(method)
 	waiting("sign_in", "Signing in with %s…" % method)
+	_cancel.visible = method == "Account Portal"
 	#region sign_in
 	var signed_in := false
 	match method:
@@ -118,6 +130,7 @@ func _sign_in() -> void:
 		"Device ID":
 			signed_in = await HAuth.login_anonymous_async(_display_name.text)
 	#endregion
+	_cancel.hide()
 	if not signed_in and step("sign_in").state == StepRow.State.WAITING:
 		failed("sign_in", "Sign-in did not finish. Check the method's settings and try again.")
 
@@ -142,8 +155,19 @@ func _on_logged_in() -> void:
 		page.update_flow()
 
 
+func _cancel_sign_in() -> void:
+	_cancel.disabled = true
+	if not await HAuth.cancel_login_async():
+		toast("Could not cancel the sign-in: %s" % EOS.result_str(HAuth.last_result))
+	_cancel.disabled = false
+
+
 func _on_login_error(result_code: EOS.Result) -> void:
 	Activity.record_result("login", result_code)
+	_cancel.hide()
+	if result_code == EOS.Result.Canceled:
+		failed("sign_in", "Sign-in cancelled. Pick a method and sign in again.")
+		return
 	failed("sign_in", "Sign-in failed: %s" % EOS.result_str(result_code))
 
 

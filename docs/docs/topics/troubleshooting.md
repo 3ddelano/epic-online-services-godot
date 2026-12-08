@@ -61,6 +61,14 @@ The Account Portal login, Epic account logins through an external account, and t
 
 The anonymous login and the Epic Game Services features don't need the overlay. To test an Epic account login without it, use the [Dev Auth Tool](./authentication.md#test-with-two-players).
 
+## Account Portal login never finishes on Linux
+
+On Linux, the SDK opens the Epic sign-in page with `xdg-open`. It starts it in a copy of the game's process, so when `xdg-open` is missing (a minimal install, a container, a server without a desktop), that copy exits through Godot's shutdown and the game's log gets about 20 lines like `ERROR: BUG: Unreferenced static string to 0: ...`, `RID allocations ... were leaked at exit` and `Pages in use exist at exit in PagedAllocator`. They come from the copy, not from the game, which keeps running. The browser never opens, and the login waits until it is cancelled.
+
+- Install `xdg-utils` (`sudo apt install xdg-utils` on Debian and Ubuntu), and make sure `xdg-open https://dev.epicgames.com` opens a browser.
+- Cancel the waiting login with `HAuth.cancel_login_async()`; see [Cancel an Account Portal login](./authentication.md#cancel-an-account-portal-login).
+- To log in without a browser, use the [Dev Auth Tool](./authentication.md#test-with-two-players) while developing, or the anonymous login.
+
 ## Android export fails
 
 The plugin's Android export plugin stops the export with an `EOSG Android export:` error when it can't set up the Gradle build:
