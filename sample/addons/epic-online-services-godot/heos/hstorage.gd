@@ -167,6 +167,7 @@ func list_title_files_async(tags: PackedStringArray) -> Array[HStorageFile]:
 
 
 ## Downloads the Title Storage file [param file_name] as raw bytes. Returns an empty [PackedByteArray] on failure: [member last_result] is [code]EOS.Result.NotFound[/code] when the file does not exist.[br]
+## A missing file is expected, so it does not emit [signal HPlatform.operation_failed] and is not logged as an error.[br]
 ## Use [method PackedByteArray.get_string_from_utf8] for a text file
 func load_title_file_async(file_name: String) -> PackedByteArray:
 	if not _is_configured("HStorage.load_title_file_async", HUtil._NEEDS_PLATFORM):
@@ -175,7 +176,7 @@ func load_title_file_async(file_name: String) -> PackedByteArray:
 	opts.filename = file_name
 	opts.read_chunk_length_bytes = chunk_length_bytes
 	var ret: Dictionary = await _receive_async(EOS.TitleStorage.TitleStorageInterface.read_file(opts))
-	if not HUtil._report_result(self, "HStorage.load_title_file_async", ret.result_code):
+	if not _report_read("HStorage.load_title_file_async", file_name, ret.result_code):
 		return PackedByteArray()
 	return ret.bytes
 

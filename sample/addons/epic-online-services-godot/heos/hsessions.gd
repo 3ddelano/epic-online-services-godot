@@ -79,23 +79,22 @@ func create_session_async(session_name: String, settings: Dictionary = {}) -> HS
 
 
 ## Returns the session the local player is in under [param session_name], created with [method create_session_async] or joined with [method join_async], or [code]null[/code].[br]
-## It returns the same [HSession] each time, read again from EOS.
+## It returns the same [HSession] each time, read again from EOS.[br]
+## Returns [code]null[/code] with [member last_result] [code]EOS.Result.NotFound[/code] when the player is in no session by that name. That is expected, so it does not emit [signal HPlatform.operation_failed] and is not logged as an error: use it to check whether the player is in a match.
 func get_session(session_name: String) -> HSession:
-	if not HUtil._check_ready(self, "HSessions.get_session", HUtil._NEEDS_PLATFORM):
+	var operation := "HSessions.get_session"
+	if not HUtil._check_ready(self, operation, HUtil._NEEDS_PLATFORM):
 		return null
+	var missing := "the player is in no session named %s" % session_name
 	var session: HSession = _sessions.get(session_name)
 	if session:
-		var refresh_res := session._refresh_active()
-		if refresh_res != EOS.Result.Success:
-			HUtil._report_result(self, "HSessions.get_session", refresh_res)
+		if not HUtil._report_lookup(self, operation, session._refresh_active(false), missing):
 			return null
-		HUtil._report_result(self, "HSessions.get_session", EOS.Result.Success)
+		HUtil._report_result(self, operation, EOS.Result.Success)
 		return session
 
 	session = HSession.new()
-	var res := session._init_active(session_name)
-	if res != EOS.Result.Success:
-		HUtil._report_result(self, "HSessions.get_session", res)
+	if not HUtil._report_lookup(self, operation, session._init_active(session_name, false), missing):
 		return null
 	_track(session)
 	HUtil._report_result(self, "HSessions.get_session", EOS.Result.Success)

@@ -5,7 +5,7 @@ extends RefCounted
 const _NEEDS_PLATFORM := 0
 const _NEEDS_LOGIN := 1
 const _NEEDS_EPIC_ACCOUNT := 2
-const _PRODUCT_USER_ID_LENGTH := 32
+const _ID_LENGTH := 32
 
 
 static func _check_diff_and_set(p_obj: Object, p_key: String, p_value: Variant, p_name: String = "") -> bool:
@@ -176,6 +176,14 @@ static func _report_result(source: Object, operation: String, result_code: EOS.R
 	return false
 
 
+static func _report_lookup(source: Object, operation: String, result_code: EOS.Result, missing: String) -> bool:
+	if result_code != EOS.Result.NotFound:
+		return _report_result(source, operation, result_code)
+	HLog.logger(operation.get_slice(".", 0)).debug("%s: %s" % [operation, missing])
+	source.set(&"last_result", result_code)
+	return false
+
+
 static func _check_ready(source: Object, operation: String, needs: int = _NEEDS_LOGIN) -> bool:
 	var result_code := _ready_result(operation, needs)
 	return result_code == EOS.Result.Success or _report_result(source, operation, result_code, false)
@@ -206,9 +214,17 @@ static func _ready_result(operation: String, needs: int = _NEEDS_LOGIN) -> EOS.R
 
 
 static func _check_product_user_ids(source: Object, operation: String, product_user_ids: PackedStringArray) -> bool:
-	for product_user_id: String in product_user_ids:
-		if product_user_id.length() != _PRODUCT_USER_ID_LENGTH or not product_user_id.to_lower().lstrip("0123456789abcdef").is_empty():
-			var reason := "the product user id is empty" if product_user_id.is_empty() else "a product user id has %d hexadecimal characters, like HAuth.product_user_id" % _PRODUCT_USER_ID_LENGTH
+	return _check_ids(source, operation, product_user_ids, "a product user id", "HAuth.product_user_id")
+
+
+static func _check_epic_account_ids(source: Object, operation: String, epic_account_ids: PackedStringArray) -> bool:
+	return _check_ids(source, operation, epic_account_ids, "an Epic account id", "HAuth.epic_account_id or HUserInfo.user_id")
+
+
+static func _check_ids(source: Object, operation: String, ids: PackedStringArray, kind: String, example: String) -> bool:
+	for id: String in ids:
+		if id.length() != _ID_LENGTH or not id.to_lower().lstrip("0123456789abcdef").is_empty():
+			var reason := "the %s is empty" % kind.substr(kind.find(" ") + 1) if id.is_empty() else "%s has %d hexadecimal characters, like %s" % [kind, _ID_LENGTH, example]
 			HLog.logger(operation.get_slice(".", 0)).error("%s failed: %s" % [operation, reason])
 			return _report_result(source, operation, EOS.Result.InvalidParameters, false)
 	return true

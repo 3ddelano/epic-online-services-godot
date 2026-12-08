@@ -35,5 +35,16 @@
  "values": {
   "HLobby.is_owner": false,
   "HSession.is_owner": false
- }
+ },
+ "not_found": [
+  "HAuth.get_external_account_by_type_async",
+  "HAuth.get_product_user_info_async",
+  "HLeaderboards.get_user_rank_async",
+  "HSessions.get_session",
+  "HStats.get_stat_async",
+  "HStorage.get_file_async",
+  "HStorage.load_async",
+  "HStorage.load_bytes_async",
+  "HStorage.load_title_file_async"
+ ]
 }

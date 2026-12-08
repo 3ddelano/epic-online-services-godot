@@ -43,7 +43,7 @@ def load_manual():
 
 
 def stale_entries(manual, names):
-    keys = [*manual.get("skip", {}), *manual.get("args", {}), *manual.get("values", {}), *manual.get("aliases", {})]
+    keys = [*manual.get("skip", {}), *manual.get("args", {}), *manual.get("values", {}), *manual.get("aliases", {}), *manual.get("not_found", [])]
     keys += [name for group in manual.get("expected_failures", []) for name in group["cases"]]
     return sorted({key for key in keys if key.split("@")[0] not in names})
 

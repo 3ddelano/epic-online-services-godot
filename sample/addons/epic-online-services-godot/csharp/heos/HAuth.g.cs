@@ -248,12 +248,12 @@ public static partial class HAuth
     public static async Task<bool> DeleteDeviceIdAsync() => (await Heos.Await(Node, Node.Call("delete_device_id_async"))).AsBool();
 
     /// <summary>
-    /// Returns the user info of the Epic account <paramref name="epicAccountId"/> as an <see cref="HUserInfo"/>, or <c>null</c> on failure. Needs a user logged in with an Epic account
+    /// Returns the user info of the Epic account <paramref name="epicAccountId"/> as an <see cref="HUserInfo"/>, or <c>null</c> on failure. Needs a user logged in with an Epic account. An id that isn't an Epic account id fails with <c>EOS.Result.InvalidParameters</c>
     /// </summary>
     public static async Task<HUserInfo?> GetUserInfoAsync(string? epicAccountId = null) => Heos.Object(await Heos.Await(Node, Heos.Call(Node, "get_user_info_async", epicAccountId is { } epicAccountIdValue ? (Variant?)epicAccountIdValue : null)), o => new HUserInfo(o));
 
     /// <summary>
-    /// Returns the external account of type <paramref name="externalAccountType"/> linked to the product user <paramref name="productUserId"/> as an <see cref="HExternalAccount"/>, or <c>null</c> on failure or when they have none
+    /// Returns the external account of type <paramref name="externalAccountType"/> linked to the product user <paramref name="productUserId"/> as an <see cref="HExternalAccount"/>, or <c>null</c> on failure.<br/> Returns <c>null</c> with <see cref="LastResult"/> <c>EOS.Result.NotFound</c> when they have no account of that type. That is expected, so it does not emit <see cref="HPlatform.OperationFailed"/> and is not logged as an error
     /// </summary>
     public static async Task<HExternalAccount?> GetExternalAccountByTypeAsync(EOSG.ExternalAccountType externalAccountType, string? productUserId = null) => Heos.Object(await Heos.Await(Node, Heos.Call(Node, "get_external_account_by_type_async", (Variant?)(long)externalAccountType, productUserId is { } productUserIdValue ? (Variant?)productUserIdValue : null)), o => new HExternalAccount(o));
 
@@ -263,7 +263,7 @@ public static partial class HAuth
     public static async Task<IReadOnlyList<HExternalAccount>> GetExternalAccountsAsync(string? productUserId = null) => Heos.Objects(await Heos.Await(Node, Heos.Call(Node, "get_external_accounts_async", productUserId is { } productUserIdValue ? (Variant?)productUserIdValue : null)), o => new HExternalAccount(o));
 
     /// <summary>
-    /// Returns the external account the product user <paramref name="productUserId"/> most recently logged in to Epic Game Services with, as an <see cref="HExternalAccount"/>, or <c>null</c> on failure
+    /// Returns the external account the product user <paramref name="productUserId"/> most recently logged in to Epic Game Services with, as an <see cref="HExternalAccount"/>, or <c>null</c> on failure.<br/> Returns <c>null</c> with <see cref="LastResult"/> <c>EOS.Result.NotFound</c> when there is none, as for a Device ID login. That is expected, so it does not emit <see cref="HPlatform.OperationFailed"/> and is not logged as an error
     /// </summary>
     public static async Task<HExternalAccount?> GetProductUserInfoAsync(string? productUserId = null) => Heos.Object(await Heos.Await(Node, Heos.Call(Node, "get_product_user_info_async", productUserId is { } productUserIdValue ? (Variant?)productUserIdValue : null)), o => new HExternalAccount(o));
 }

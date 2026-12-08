@@ -74,39 +74,52 @@ func get_friends_async() -> Array[HUserInfo]:
 	return user_infos.duplicate()
 
 
-## Sends a friend request to the user with [param epic_account_id]. Returns [code]true[/code] when EOS sent it, not when the user accepted it: [signal friends_updated] is emitted when they do
+## Sends a friend request to the user with [param epic_account_id]. Returns [code]true[/code] when EOS sent it, not when the user accepted it: [signal friends_updated] is emitted when they do.[br]
+## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails, usually with [code]EOS.Result.NotConfigured[/code]
 func send_invite_async(epic_account_id: String) -> bool:
-	if not HUtil._check_ready(self, "HFriends.send_invite_async", HUtil._NEEDS_EPIC_ACCOUNT):
+	var operation := "HFriends.send_invite_async"
+	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, operation, PackedStringArray([epic_account_id])):
 		return false
 	var opts := EOS.Friends.SendInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.send_invite(opts).completed
-	return HUtil._report_result(self, "HFriends.send_invite_async", ret.result_code)
+	return _report_invite_result(operation, ret.result_code)
 
 
-## Accepts the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked
+## Accepts the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked.[br]
+## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails, usually with [code]EOS.Result.NotConfigured[/code]
 func accept_invite_async(epic_account_id: String) -> bool:
-	if not HUtil._check_ready(self, "HFriends.accept_invite_async", HUtil._NEEDS_EPIC_ACCOUNT):
+	var operation := "HFriends.accept_invite_async"
+	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, operation, PackedStringArray([epic_account_id])):
 		return false
 	var opts := EOS.Friends.AcceptInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.accept_invite(opts).completed
-	return HUtil._report_result(self, "HFriends.accept_invite_async", ret.result_code)
+	return _report_invite_result(operation, ret.result_code)
 
 
-## Rejects the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked
+## Rejects the friend request from the user with [param epic_account_id]. Returns [code]true[/code] when it worked.[br]
+## [param epic_account_id] is an Epic account id, like [member HUserInfo.user_id]: an id that isn't one fails with [code]EOS.Result.InvalidParameters[/code]. A product user id has the same form, so EOS gets it and fails, usually with [code]EOS.Result.NotConfigured[/code]
 func reject_invite_async(epic_account_id: String) -> bool:
-	if not HUtil._check_ready(self, "HFriends.reject_invite_async", HUtil._NEEDS_EPIC_ACCOUNT):
+	var operation := "HFriends.reject_invite_async"
+	if not HUtil._check_ready(self, operation, HUtil._NEEDS_EPIC_ACCOUNT) or not HUtil._check_epic_account_ids(self, operation, PackedStringArray([epic_account_id])):
 		return false
 	var opts := EOS.Friends.RejectInviteOptions.new()
 	opts.target_user_id = epic_account_id
 	var ret: Dictionary = await EOS.Friends.FriendsInterface.reject_invite(opts).completed
-	return HUtil._report_result(self, "HFriends.reject_invite_async", ret.result_code)
+	return _report_invite_result(operation, ret.result_code)
 
 #endregion
 
 
 #region Private methods
+
+
+func _report_invite_result(operation: String, result_code: EOS.Result) -> bool:
+	if result_code != EOS.Result.NotConfigured:
+		return HUtil._report_result(self, operation, result_code)
+	_log.error("%s failed: result_code=NotConfigured. EOS also returns it for an id that is not an Epic account id, such as a product user id" % operation)
+	return HUtil._report_result(self, operation, result_code, false)
 
 
 func _get_status(epic_account_id: String) -> EOS.Friends.FriendsStatus:

@@ -35,6 +35,7 @@ These are additions. Nothing here breaks 3.0.0 code, but some of it changed duri
 - `HMultiplayer.host_async()` and `quick_join_async()` take a settings Dictionary with `bucket_id` (`bucket` is accepted as an old name). On ENet, a `port` outside 1 to 65535, or a `join_async()` address that isn't a host name or IP address with an optional port, fails with `InvalidParameters` before connecting, and a host name that doesn't resolve fails with `NoConnection`. On EOS, `HAuth.logout_async()` ends the game first: `HMultiplayer` emits `peer_left` and `ended` (`LEFT`, or `DISCONNECTED` when the SDK logged the player out) and can host or join again after the next login.
 - `HPresence` keeps the join info in `HPresenceInfo.join_info`, not in `HPresenceInfo.data`. `set_join_info_async("")` removes it, and `set_data_async({})` and `remove_data_async([])` change nothing and return `true`.
 - `HStats.get_stat_async()`, `ingest_async()` for several stats, and `get_stats_async(product_user_id, stat_names)` for another player. `HLeaderboards.get_user_rank_async()` and `get_user_scores_async()`. These, like the other calls that take a product user id, fail with `InvalidParameters` for an id that isn't one.
+- Lookups that find nothing follow one rule, see [Results that aren't failures](/docs/topics/error-handling#results-that-arent-failures): `HSessions.get_session()` for a session the player isn't in and `HStorage.load_title_file_async()` for a missing file return `null` or empty bytes with `NotFound`, without an error line or `operation_failed`. `HMultiplayer.leave_async()` during `host_async()`, `join_async()` or `quick_join_async()` logs the cancel at the info level without `operation_failed`, and returns at once while the call searches for a lobby. `HStats.get_stats_async()` with a name that isn't a stat names only the missing stats in its error.
 - `HAchievements.unlocked(achievement_id, unlock_time)`, `HFriends.friends` (an `Array[HUserInfo]`), `friends_updated` and friend requests.
 - Account Portal login on iOS: `EOS.Auth.AuthInterface.login()` passes the window to show the login in, and the iOS export adds the `eos.<client id>` URL scheme from the new **Client ID** export option under **Epic Online Services**. See [Exporting on iOS](/docs/topics/exporting#ios). The sign-in sheet opens on an iPhone; a finished sign-in isn't tested yet.
 - C# wrappers for the `H*` autoloads and classes in `csharp/heos/`. Their events are delegates named after the event, such as `HLobbies.LobbyInviteReceivedEventHandler(string inviteId, string senderProductUserId)`, they keep every handler you add, like any C# event, and `HPlatform.InitializeAsync()` and `CreatePlatformAsync()` take `Platform.InitializeOptions` and `Platform.CreateOptions`.
@@ -217,6 +218,13 @@ Calls that take a product user id fail when it isn't one. A product user id has 
 | Before | After |
 | --- | --- |
 | `HAuth.get_external_accounts_async("notauser")` returned an empty array, and `get_external_account_by_type_async()` and `get_product_user_info_async()` an empty Dictionary | Fail with `InvalidParameters` and log it. The same check runs in `HLobbies.search_by_product_user_id_async()` and the calls new in 3.1 that take a product user id |
+
+#### Epic account ids are checked, and a missing external account isn't an error
+
+| Before | After |
+| --- | --- |
+| `HAuth.get_user_info_async()`, `HFriends.send_invite_async()`, `accept_invite_async()` and `reject_invite_async()` passed any id to EOS, which failed, for `HFriends` with `NotConfigured` | Fail with `InvalidParameters` and log why when the id isn't an Epic account id (32 hexadecimal characters), like `HPresence.get_presence_async()`. A product user id has the same form and still reaches EOS; `NotConfigured` from the `HFriends` calls then logs that hint |
+| `HAuth.get_external_account_by_type_async()` for an account type the player hasn't linked, and `get_product_user_info_async()` for a player without an external account (a Device ID login), logged errors | Return `null` with `NotFound` in `HAuth.last_result`, log only at the debug level and don't emit `HPlatform.operation_failed`, like a missing saved file. See [Results that aren't failures](/docs/topics/error-handling#results-that-arent-failures) |
 
 ### Lobbies
 

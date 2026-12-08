@@ -73,7 +73,7 @@ public static partial class HPresence
     public static async Task<bool> SetJoinInfoAsync(string joinInfo) => (await Heos.Await(Node, Node.Call("set_join_info_async", joinInfo))).AsBool();
 
     /// <summary>
-    /// Returns the presence of the user with <paramref name="epicAccountId"/>, or <c>null</c> on failure. Pass <see cref="HAuth.EpicAccountId"/> for the local user.<br/> Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>
+    /// Returns the presence of the user with <paramref name="epicAccountId"/>, or <c>null</c> on failure. Pass <see cref="HAuth.EpicAccountId"/> for the local user.<br/> Presence is shared between friends only, so reading a user who is not a friend fails. Presence needs a login with an Epic account (<see cref="HAuth.HasEpicAccount"/>); without one it fails with <c>EOS.Result.InvalidUser</c>. An id that isn't an Epic account id fails with <c>EOS.Result.InvalidParameters</c>
     /// </summary>
     public static async Task<HPresenceInfo?> GetPresenceAsync(string epicAccountId) => Heos.Object(await Heos.Await(Node, Node.Call("get_presence_async", epicAccountId)), o => new HPresenceInfo(o));
 }

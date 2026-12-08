@@ -123,7 +123,9 @@ func _run_case(phase: String, case: Dictionary, manual: Dictionary) -> void:
 		if problem.is_empty() and values.has(name) and not _same(values[name], state.value):
 			problem = "expected %s, got %s" % [var_to_str(values[name]), var_to_str(state.value)]
 		if problem.is_empty():
-			problem = _signal_problem(case, target.get(&"last_result") if has_result else SENTINEL, manual.get("aliases", {}).get(name, name))
+			var last_result: int = target.get(&"last_result") if has_result else SENTINEL
+			if not (last_result == _eos.Result.NotFound and _failed.is_empty() and name in manual.get("not_found", [])):
+				problem = _signal_problem(case, last_result, manual.get("aliases", {}).get(name, name))
 	if _failed.size() == 1:
 		_emit("reported", phase, name, _failed[0][0])
 	_emit("end", phase, name, problem)

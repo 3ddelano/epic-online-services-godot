@@ -43,17 +43,17 @@ public static partial class HFriends
     public static async Task<IReadOnlyList<HUserInfo>> GetFriendsAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("get_friends_async")), o => new HUserInfo(o));
 
     /// <summary>
-    /// Sends a friend request to the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when EOS sent it, not when the user accepted it: <see cref="FriendsUpdated"/> is emitted when they do
+    /// Sends a friend request to the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when EOS sent it, not when the user accepted it: <see cref="FriendsUpdated"/> is emitted when they do.<br/> <paramref name="epicAccountId"/> is an Epic account id, like <see cref="HUserInfo.UserId"/>: an id that isn't one fails with <c>EOS.Result.InvalidParameters</c>. A product user id has the same form, so EOS gets it and fails, usually with <c>EOS.Result.NotConfigured</c>
     /// </summary>
     public static async Task<bool> SendInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("send_invite_async", epicAccountId))).AsBool();
 
     /// <summary>
-    /// Accepts the friend request from the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when it worked
+    /// Accepts the friend request from the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when it worked.<br/> <paramref name="epicAccountId"/> is an Epic account id, like <see cref="HUserInfo.UserId"/>: an id that isn't one fails with <c>EOS.Result.InvalidParameters</c>. A product user id has the same form, so EOS gets it and fails, usually with <c>EOS.Result.NotConfigured</c>
     /// </summary>
     public static async Task<bool> AcceptInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("accept_invite_async", epicAccountId))).AsBool();
 
     /// <summary>
-    /// Rejects the friend request from the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when it worked
+    /// Rejects the friend request from the user with <paramref name="epicAccountId"/>. Returns <c>true</c> when it worked.<br/> <paramref name="epicAccountId"/> is an Epic account id, like <see cref="HUserInfo.UserId"/>: an id that isn't one fails with <c>EOS.Result.InvalidParameters</c>. A product user id has the same form, so EOS gets it and fails, usually with <c>EOS.Result.NotConfigured</c>
     /// </summary>
     public static async Task<bool> RejectInviteAsync(string epicAccountId) => (await Heos.Await(Node, Node.Call("reject_invite_async", epicAccountId))).AsBool();
 }

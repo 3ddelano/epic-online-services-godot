@@ -328,20 +328,21 @@ func _init_from_details(details: EOSGSessionDetails) -> EOS.Result:
 	return EOS.Result.Success
 
 
-func _init_active(p_session_name: String) -> EOS.Result:
+func _init_active(p_session_name: String, log_missing: bool = true) -> EOS.Result:
 	session_name = p_session_name
-	var res := _refresh_active()
+	var res := _refresh_active(log_missing)
 	if res != EOS.Result.Success:
 		session_name = ""
 	return res
 
 
-func _refresh_active() -> EOS.Result:
+func _refresh_active(log_missing: bool = true) -> EOS.Result:
 	var opts := EOS.Sessions.CopyActiveSessionHandleOptions.new()
 	opts.session_name = session_name
 	var ret: Dictionary = EOS.Sessions.SessionsInterface.copy_active_session_handle(opts)
 	if not EOS.is_success(ret):
-		_log.error("Failed to copy active session: result_code=%s" % EOS.result_str(ret))
+		if log_missing or ret.result_code != EOS.Result.NotFound:
+			_log.error("Failed to copy active session: result_code=%s" % EOS.result_str(ret))
 		return ret.result_code
 
 	var active: EOSGActiveSession = ret.active_session

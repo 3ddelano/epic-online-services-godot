@@ -116,7 +116,7 @@ func get_session(session_name: String) -> HSession
 
 C#: `HSessions.GetSession`
 
-Returns the session the local player is in under `session_name`, created with [`create_session_async()`](#create_session_async) or joined with [`join_async()`](#join_async), or `null`.<br /> It returns the same [`HSession`](./hsession.md) each time, read again from EOS.
+Returns the session the local player is in under `session_name`, created with [`create_session_async()`](#create_session_async) or joined with [`join_async()`](#join_async), or `null`.<br /> It returns the same [`HSession`](./hsession.md) each time, read again from EOS.<br /> Returns `null` with [`last_result`](#last_result) `EOS.Result.NotFound` when the player is in no session by that name. That is expected, so it does not emit [`HPlatform.operation_failed`](./hplatform.md#operation_failed) and is not logged as an error: use it to check whether the player is in a match.
 
 ### join_async {#join_async}
 

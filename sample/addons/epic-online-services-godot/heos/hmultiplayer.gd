@@ -130,6 +130,8 @@ var _local_id: int = 0
 var _connecting: bool = false
 var _starting: bool = false
 var _cancelled: bool = false
+var _cancel_requested: bool = false
+var _searching: bool = false
 var _ending: bool = false
 
 #endregion
@@ -163,6 +165,7 @@ func _notification(what: int) -> void:
 ## Returns [code]true[/code] and emits [signal hosted] when the game is hosted.
 func host_async(settings: Dictionary = {}) -> bool:
 	var operation: String = "HMultiplayer.host_async"
+	await _wait_for_canceled_start()
 	if not _check_settings(settings, operation) or not _can_start(operation):
 		return false
 	_starting = true
@@ -177,6 +180,7 @@ func host_async(settings: Dictionary = {}) -> bool:
 ## Returns [code]true[/code] and emits [signal joined] when connected, otherwise emits [signal join_failed].
 func join_async(target: Variant = null) -> bool:
 	var operation: String = "HMultiplayer.join_async"
+	await _wait_for_canceled_start()
 	if not _can_start(operation):
 		join_failed.emit()
 		return false
@@ -192,6 +196,7 @@ func join_async(target: Variant = null) -> bool:
 ## [param settings] takes the same keys as [method host_async], and no other. Lobbies it tried to join before hosting are not reported as failures. Returns [code]true[/code] and emits [signal hosted] or [signal joined] when hosting or connected, otherwise emits [signal join_failed].
 func quick_join_async(settings: Dictionary = {}) -> bool:
 	var operation: String = "HMultiplayer.quick_join_async"
+	await _wait_for_canceled_start()
 	if not _check_settings(settings, operation) or not _can_start(operation):
 		join_failed.emit()
 		return false
@@ -203,7 +208,7 @@ func quick_join_async(settings: Dictionary = {}) -> bool:
 
 ## Leave the game. Closes the connection and emits [signal ended] with [constant LEFT], then destroys the host's lobby or leaves a client's.[br]
 ## It is also called when the game window is closed ([constant Node.NOTIFICATION_WM_CLOSE_REQUEST]) while [member SceneTree.auto_accept_quit] is [code]true[/code]: the game then quits once the lobby call is done, or after two seconds. A game that quits another way should await it first.[br]
-## Called while [method host_async], [method join_async] or [method quick_join_async] runs, it cancels that call, which returns [code]false[/code] with [constant EOS.Canceled] in [member last_result] (and emits [signal join_failed] for a join), and [signal ended] is not emitted.[br]
+## Called while [method host_async], [method join_async] or [method quick_join_async] runs, it cancels that call, which returns [code]false[/code] with [constant EOS.Canceled] in [member last_result] (and emits [signal join_failed] for a join), and [signal ended] is not emitted. The game asked for it, so the cancel is logged at the info level and doesn't emit [signal HPlatform.operation_failed]. While the call searches for a lobby, [method leave_async] returns at once and the canceled call returns when the search is done; a new host or join call made before then waits for it.[br]
 ## On EOS, [method HAuth.logout_async] leaves the game the same way before it logs out, and when the SDK logs the user out the game ends with [constant DISCONNECTED]. Either way it can host or join again after the next login.[br]
 ## Returns [code]true[/code] when there was a game or call to stop and its lobby call (if any) worked.
 func leave_async() -> bool:
@@ -310,6 +315,8 @@ func _can_start(operation: String) -> bool:
 func _finish_start(success: bool, is_join: bool) -> void:
 	_starting = false
 	_cancelled = false
+	_cancel_requested = false
+	_searching = false
 	if success and _hosting:
 		hosted.emit()
 	elif success:
@@ -349,7 +356,9 @@ func _quick_join(settings: Dictionary, operation: String) -> bool:
 		return await _join("127.0.0.1:%d" % port, operation)
 
 	var deadline: int = Time.get_ticks_msec() + int(quick_join_timeout * 1000.0)
+	_searching = true
 	var found: Dictionary = await HLobbies._try_search_by_attribute_async(_search_filters(settings))
+	_searching = false
 	if found.result_code != EOS.Result.Success:
 		return _fail(operation, found.result_code)
 	var attempts: int = 0
@@ -431,8 +440,14 @@ func _tie_break_winner(lobbies: Array, known_lobby_ids: Array[String]) -> HLobby
 
 func _cancel_start_async() -> void:
 	_cancelled = true
+	_cancel_requested = true
 	_on_connection_failed()
-	if _starting:
+	if _starting and not _searching:
+		await _start_finished
+
+
+func _wait_for_canceled_start() -> void:
+	if _starting and _cancelled:
 		await _start_finished
 
 
@@ -583,7 +598,9 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 
 
 func _find_lobby_async(lobby_id: String, given: HLobby) -> Dictionary:
+	_searching = true
 	var search: Dictionary = await HLobbies._try_search_by_lobby_id_async(lobby_id)
+	_searching = false
 	if search.result_code == EOS.Result.Success and not search.lobbies.is_empty():
 		return {result_code = EOS.Result.Success, lobby = search.lobbies[0]}
 	if given != null:
@@ -743,6 +760,11 @@ func _local_display_name() -> String:
 
 
 func _fail(operation: String, result_code: EOS.Result, report: bool = true, log_failure: bool = true) -> bool:
+	if result_code == EOS.Result.Canceled and _cancel_requested:
+		if report:
+			_log.info("%s was canceled by leave_async() or a logout" % operation)
+		last_result = result_code
+		return false
 	if log_failure:
 		_log_failure("%s failed: %s" % [operation, EOS.result_str(result_code)], report)
 	if report:
