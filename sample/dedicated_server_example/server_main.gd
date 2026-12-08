@@ -57,7 +57,7 @@ func _ready() -> void:
 	if not session:
 		return
 	
-	_log("Created session: session_id=%s" % session.session_id)
+	_log("Created the session, waiting for players on port %d" % PORT)
 
 
 
@@ -80,11 +80,11 @@ func c_s_register_player(product_user_id: String, json_web_token: String):
 	var puid: String = verify_ret.product_user_id
 	var session := HSessions.get_session("Party")
 	if not session or not await session.register_players_async([puid]):
-		_log("Failed to register player: puid=%s, result_code=%s" % [puid, EOS.result_str(HSessions.last_result if not session else session.last_result)])
+		_log("Failed to register a player: result_code=%s" % EOS.result_str(HSessions.last_result if not session else session.last_result))
 		s_c_register_player_completed.rpc_id(peerid, false)
 		return
 	
-	_log("Registered player: puid=%s" % puid)
+	_log("Registered a player")
 	if not peerid in multiplayer.get_peers():
 		await _unregister_player(puid)
 		return

@@ -398,7 +398,7 @@ func _refresh_async() -> EOS.Result:
 		_log.error("Failed to find session: result_code=%s" % EOS.result_str(find_ret))
 		return find_ret.result_code
 	if search.get_search_result_count() == 0:
-		_log.error("Failed to find session: session_id=%s" % session_id)
+		_log.error("Failed to find session: a search by its id found none")
 		return EOS.Result.NotFound
 	var copy_opts := EOS.Sessions.SessionSearchCopySearchResultByIndexOptions.new()
 	copy_opts.session_index = 0

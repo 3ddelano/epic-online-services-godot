@@ -116,7 +116,7 @@ func _remove_player_by_peer_id(peer_id: int):
 
 func _on_player_died(player: Player, _killing_peer_id: int):
 	if player.is_multiplayer_authority():
-		print("Respawning player: peer_id=%s, puid=%s" % [player.peer_id, player.puid])
+		print("Respawning player: peer_id=%s" % player.peer_id)
 		player.global_position = _get_random_spawn_point().global_position
 		player.health = 100
 
