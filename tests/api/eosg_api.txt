@@ -2112,6 +2112,7 @@ func heos/hachievements.gd.get_all_achievements_async() -> Array
 func heos/hachievements.gd.get_player_achievements_async() -> Array
 func heos/hachievements.gd.unlock_achievement_async(achievement_id: String) -> bool
 func heos/hachievements.gd.unlock_achievements_async(achievement_ids: PackedStringArray) -> bool
+func heos/hauth.gd.cancel_login_async() -> bool
 func heos/hauth.gd.delete_device_id_async() -> bool
 func heos/hauth.gd.delete_persistent_auth_async(refresh_token: String = "") -> bool
 func heos/hauth.gd.get_external_account_by_type_async(p_external_account_type: EOS.ExternalAccountType, p_product_user_id: String = null) -> HExternalAccount
