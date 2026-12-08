@@ -81,16 +81,22 @@ enum AutoLoginMode {
 ## Read-only. The epic account id of the logged in user (Used for Epic Account Services). Stored in [code]EOSGRuntime.local_epic_account_id[/code], so it also follows logins and logouts made through [code]EOS.Auth[/code] directly
 var epic_account_id: String:
 	get:
-		return EOSGRuntime.local_epic_account_id
+		var runtime: Node = HUtil._autoload(^"/root/EOSGRuntime")
+		return runtime.local_epic_account_id if runtime else ""
 	set(value):
-		EOSGRuntime.local_epic_account_id = value
+		var runtime: Node = HUtil._autoload(^"/root/EOSGRuntime")
+		if runtime:
+			runtime.local_epic_account_id = value
 
 ## Read-only. The product user id of the logged in user (Used for Epic Game Services). Stored in [code]EOSGRuntime.local_product_user_id[/code], so it also follows logins and logouts made through [code]EOS.Connect[/code] directly
 var product_user_id: String:
 	get:
-		return EOSGRuntime.local_product_user_id
+		var runtime: Node = HUtil._autoload(^"/root/EOSGRuntime")
+		return runtime.local_product_user_id if runtime else ""
 	set(value):
-		EOSGRuntime.local_product_user_id = value
+		var runtime: Node = HUtil._autoload(^"/root/EOSGRuntime")
+		if runtime:
+			runtime.local_product_user_id = value
 
 ## Read-only. The display name of the logged in user
 var display_name: String

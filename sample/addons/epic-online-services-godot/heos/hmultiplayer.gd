@@ -143,7 +143,7 @@ func _ready() -> void:
 	enet_port = int(ProjectSettings.get_setting(SETTING_ENET_PORT, DEFAULT_ENET_PORT))
 	eos_socket_name = str(ProjectSettings.get_setting(SETTING_EOS_SOCKET_NAME, DEFAULT_EOS_SOCKET_NAME))
 	transport = _transport_from_settings()
-	HAuth.logged_out.connect(_on_logged_out)
+	HUtil._autoload(^"/root/HAuth").logged_out.connect(_on_logged_out)
 
 
 func _notification(what: int) -> void:
@@ -239,7 +239,7 @@ func get_peer_user_id(peer_id: int) -> String:
 	if transport != Transport.EOS or _peer == null:
 		return ""
 	if peer_id == _local_id:
-		return HAuth.product_user_id
+		return HUtil._local_user_id()
 	if _peer is EOSGMultiplayerPeer:
 		var user_id: String = (_peer as EOSGMultiplayerPeer).get_peer_user_id(peer_id)
 		if user_id != "":
@@ -357,7 +357,7 @@ func _quick_join(settings: Dictionary, operation: String) -> bool:
 
 	var deadline: int = Time.get_ticks_msec() + int(quick_join_timeout * 1000.0)
 	_searching = true
-	var found: Dictionary = await HLobbies._try_search_by_attribute_async(_search_filters(settings))
+	var found: Dictionary = await _lobbies()._try_search_by_attribute_async(_search_filters(settings))
 	_searching = false
 	if found.result_code != EOS.Result.Success:
 		return _fail(operation, found.result_code)
@@ -390,7 +390,7 @@ func _recheck_after_hosting(settings: Dictionary, operation: String, known_lobby
 			break
 		if _has_other_players():
 			return true
-		var found: Dictionary = await HLobbies._try_search_by_attribute_async(_search_filters(settings))
+		var found: Dictionary = await _lobbies()._try_search_by_attribute_async(_search_filters(settings))
 		if _cancelled or not is_host():
 			break
 		if _has_other_players():
@@ -431,7 +431,7 @@ func _tie_break_winner(lobbies: Array, known_lobby_ids: Array[String]) -> HLobby
 	var winner: HLobby = null
 	for candidate: HLobby in lobbies:
 		var owner_id: String = candidate.owner_product_user_id
-		if candidate.lobby_id == _lobby_id or candidate.lobby_id in known_lobby_ids or candidate.open_slots <= 0 or owner_id == "" or owner_id >= HAuth.product_user_id:
+		if candidate.lobby_id == _lobby_id or candidate.lobby_id in known_lobby_ids or candidate.open_slots <= 0 or owner_id == "" or owner_id >= HUtil._local_user_id():
 			continue
 		if winner == null or owner_id < winner.owner_product_user_id:
 			winner = candidate
@@ -527,7 +527,7 @@ func _is_port_free(port: int) -> bool:
 
 
 func _host_eos(settings: Dictionary, operation: String) -> bool:
-	var created: Dictionary = await HLobbies._try_create_lobby_async({
+	var created: Dictionary = await _lobbies()._try_create_lobby_async({
 		bucket_id = _bucket_id(settings),
 		max_players = int(settings.get("max_players", DEFAULT_MAX_PLAYERS)),
 		permission_level = EOS.Lobby.LobbyPermissionLevel.PublicAdvertised,
@@ -585,7 +585,7 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 		if _cancelled:
 			return _fail(operation, EOS.Result.Canceled, report)
 
-	HLobbies._track(joined_lobby)
+	_lobbies()._track(joined_lobby)
 	var peer: EOSGMultiplayerPeer = EOSGMultiplayerPeer.new()
 	var err: int = peer.create_client(eos_socket_name, joined_lobby.owner_product_user_id)
 	if err != OK:
@@ -599,7 +599,7 @@ func _join_eos(target: Variant, operation: String, report: bool, timeout: float)
 
 func _find_lobby_async(lobby_id: String, given: HLobby) -> Dictionary:
 	_searching = true
-	var search: Dictionary = await HLobbies._try_search_by_lobby_id_async(lobby_id)
+	var search: Dictionary = await _lobbies()._try_search_by_lobby_id_async(lobby_id)
 	_searching = false
 	if search.result_code == EOS.Result.Success and not search.lobbies.is_empty():
 		return {result_code = EOS.Result.Success, lobby = search.lobbies[0]}
@@ -615,7 +615,7 @@ func _try_join_lobby_async(found: HLobby) -> Dictionary:
 	join_opts.lobby_details = found._lobby_details
 	join_opts.presence_enabled = false
 	var ret: Dictionary = await EOS.Lobby.LobbyInterface.join_lobby(join_opts).completed
-	HLobbies._acknowledge_join(found.lobby_id, ret.result_code)
+	_lobbies()._acknowledge_join(found.lobby_id, ret.result_code)
 	if not EOS.is_success(ret):
 		return {result_code = ret.result_code, lobby = null}
 	var joined_lobby: HLobby = HLobby.new()
@@ -631,6 +631,10 @@ func _try_join_lobby_async(found: HLobby) -> Dictionary:
 		leave_opts.lobby_id = ret.lobby_id
 		await EOS.Lobby.LobbyInterface.leave_lobby(leave_opts).completed
 	return {result_code = result, lobby = null}
+
+
+func _lobbies() -> Node:
+	return HUtil._autoload(^"/root/HLobbies")
 
 
 func _has_host(p_lobby: HLobby) -> bool:
@@ -754,8 +758,9 @@ func _leave_before_quit() -> void:
 func _local_display_name() -> String:
 	if display_name != "":
 		return display_name
-	if transport == Transport.EOS and HAuth.display_name != "":
-		return HAuth.display_name
+	var auth: Node = HUtil._autoload(^"/root/HAuth")
+	if transport == Transport.EOS and auth and auth.display_name != "":
+		return auth.display_name
 	return "Player %d" % _local_id
 
 
@@ -808,7 +813,7 @@ func _introduce(p_display_name: String, p_user_id: String) -> void:
 func _on_peer_connected(peer_id: int) -> void:
 	if not _peers.has(peer_id):
 		_peers[peer_id] = {joined = false}
-	var user_id: String = HAuth.product_user_id if transport == Transport.EOS else ""
+	var user_id: String = HUtil._local_user_id() if transport == Transport.EOS else ""
 	_introduce.rpc_id(peer_id, _local_display_name(), user_id)
 
 
@@ -857,7 +862,7 @@ func _on_logged_out() -> void:
 
 
 func _on_lobby_member_status_received(data: Dictionary) -> void:
-	if data.lobby_id != _lobby_id or data.target_user_id != HAuth.product_user_id:
+	if data.lobby_id != _lobby_id or data.target_user_id != HUtil._local_user_id():
 		return
 	var reason: EndReason
 	match data.current_status:

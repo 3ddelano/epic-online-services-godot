@@ -50,7 +50,7 @@ func _ready() -> void:
 	IEOS.sessions_interface_leave_session_requested.connect(_on_leave_session_requested)
 	IEOS.sessions_interface_session_invite_accepted.connect(_on_session_invite_accepted)
 	IEOS.sessions_interface_join_session_accepted.connect(_on_join_session_accepted)
-	HAuth.logged_out.connect(_on_logged_out)
+	HUtil._autoload(^"/root/HAuth").logged_out.connect(_on_logged_out)
 
 #endregion
 
@@ -354,7 +354,7 @@ func _delete_invites_async(invite_ids: Array[String]) -> void:
 
 func _invite_ids_for(session_id: String) -> Array[String]:
 	var invite_ids: Array[String] = []
-	if not HAuth.is_logged_in():
+	if not HUtil._is_logged_in():
 		return invite_ids
 	for invite_id: String in EOS.Sessions.SessionsInterface.get_all_invite_ids(EOS.Sessions.GetAllInviteIdsOptions.new()):
 		var opts := EOS.Sessions.CopySessionHandleByInviteIdOptions.new()

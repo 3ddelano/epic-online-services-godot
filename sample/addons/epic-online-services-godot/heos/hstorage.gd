@@ -238,7 +238,7 @@ func _query_file_async(file_name: String) -> EOS.Result:
 func _is_configured(operation: String, needs: int = HUtil._NEEDS_LOGIN) -> bool:
 	if not HUtil._check_ready(self, operation, needs):
 		return false
-	if HPlatform._has_encryption_key:
+	if HUtil._autoload(^"/root/HPlatform")._has_encryption_key:
 		return true
 	_log.error("%s failed: the platform was created without an encryption key, so EOS provides no cloud storage. Set HCredentials.encryption_key" % operation)
 	HUtil._report_result(self, operation, EOS.Result.NotConfigured, false)

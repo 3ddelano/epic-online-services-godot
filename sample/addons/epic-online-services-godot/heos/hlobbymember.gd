@@ -84,7 +84,7 @@ func get_attribute_value(key: String, default: Variant = null) -> Variant:
 
 ## Returns true if this member is muted
 func is_muted() -> bool:
-	if HAuth.product_user_id == product_user_id:
+	if HUtil._local_user_id() == product_user_id:
 		return rtc_state.is_audio_output_disabled
 	else:
 		return rtc_state.is_locally_muted
@@ -112,7 +112,7 @@ func set_muted_async(muted: bool) -> bool:
 	if not lobby or not lobby.rtc_room_name:
 		return HUtil._report_result(self, operation, EOS.Result.InvalidState)
 
-	if HAuth.product_user_id == product_user_id:
+	if HUtil._local_user_id() == product_user_id:
 		_log.debug("%s ourself" % ("Muting" if muted else "Unmuting"))
 		var opts := EOS.RTCAudio.UpdateSendingOptions.new()
 		opts.room_name = lobby.rtc_room_name
@@ -238,7 +238,7 @@ func promote_member_async() -> bool:
 
 ## Returns true if the member is the current logged in user
 func is_self() -> bool:
-	return product_user_id == HAuth.product_user_id
+	return product_user_id == HUtil._local_user_id()
 
 
 ## Returns the [HLobby] this member belongs to, or [code]null[/code] if the lobby no longer exists.

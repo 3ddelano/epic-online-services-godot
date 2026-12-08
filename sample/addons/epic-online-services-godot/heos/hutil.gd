@@ -159,18 +159,37 @@ static func _search_filters(attributes: Variant) -> Array[Dictionary]:
 	return filters
 
 
+static func _autoload(path: NodePath) -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	return tree.root.get_node_or_null(path) if tree else null
+
+
+static func _local_user_id() -> String:
+	var auth: Node = _autoload(^"/root/HAuth")
+	return auth.product_user_id if auth else ""
+
+
+static func _is_logged_in() -> bool:
+	var auth: Node = _autoload(^"/root/HAuth")
+	return auth != null and auth.is_logged_in()
+
+
+static func _has_epic_account() -> bool:
+	var auth: Node = _autoload(^"/root/HAuth")
+	return auth != null and auth.has_epic_account()
+
+
 static func _report_result(source: Object, operation: String, result_code: EOS.Result, log_failure: bool = true) -> bool:
 	source.set(&"last_result", result_code)
 	if result_code == EOS.Result.Success:
 		return true
-	var tree := Engine.get_main_loop() as SceneTree
 	if log_failure:
-		var auth: Node = tree.root.get_node_or_null(^"/root/HAuth") if tree else null
+		var auth: Node = _autoload(^"/root/HAuth")
 		var reason := "result_code=%s" % EOS.result_str(result_code)
 		if result_code == EOS.Result.InvalidUser and auth and not auth.call(&"is_logged_in"):
 			reason = "no user is logged in"
 		HLog.logger(operation.get_slice(".", 0)).error("%s failed: %s" % [operation, reason])
-	var platform: Node = tree.root.get_node_or_null(^"/root/HPlatform") if tree else null
+	var platform: Node = _autoload(^"/root/HPlatform")
 	if platform:
 		platform.emit_signal(&"operation_failed", operation, result_code)
 	return false
@@ -190,8 +209,7 @@ static func _check_ready(source: Object, operation: String, needs: int = _NEEDS_
 
 
 static func _ready_result(operation: String, needs: int = _NEEDS_LOGIN) -> EOS.Result:
-	var tree := Engine.get_main_loop() as SceneTree
-	var platform: Node = tree.root.get_node_or_null(^"/root/HPlatform") if tree else null
+	var platform: Node = _autoload(^"/root/HPlatform")
 	var logger := HLog.logger(operation.get_slice(".", 0))
 	if platform == null or not platform.call(&"is_ready"):
 		if platform and platform.get(&"_platform_created"):
@@ -201,7 +219,7 @@ static func _ready_result(operation: String, needs: int = _NEEDS_LOGIN) -> EOS.R
 		return EOS.Result.NotConfigured
 	if needs == _NEEDS_PLATFORM:
 		return EOS.Result.Success
-	var auth: Node = tree.root.get_node_or_null(^"/root/HAuth")
+	var auth: Node = _autoload(^"/root/HAuth")
 	if needs == _NEEDS_EPIC_ACCOUNT:
 		if auth and auth.call(&"has_epic_account"):
 			return EOS.Result.Success

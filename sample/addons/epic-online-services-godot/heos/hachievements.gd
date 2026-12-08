@@ -34,7 +34,7 @@ var _emitted_unlocks: Dictionary = {}
 
 func _ready() -> void:
 	IEOS.achievements_interface_achievements_unlocked_v2.connect(_on_achievements_interface_achievements_unlocked_v2)
-	HAuth.logged_out.connect(_on_auth_logged_out)
+	HUtil._autoload(^"/root/HAuth").logged_out.connect(_on_auth_logged_out)
 
 #endregion
 
@@ -85,7 +85,7 @@ func get_player_achievements_async() -> Array[HAchievementData]:
 		return []
 	
 	var copy_opts := EOS.Achievements.CopyAllPlayerAchievementsOptions.new()
-	copy_opts.target_user_id = HAuth.product_user_id
+	copy_opts.target_user_id = HUtil._local_user_id()
 	var copied: Array[Dictionary] = EOS.Achievements.AchievementsInterface.copy_all_player_achievements(copy_opts)
 	_log.debug("Got player achievements: count=%s" % copied.size())
 
@@ -188,7 +188,7 @@ func _unlock_achievements_async(achievement_ids: PackedStringArray, operation: S
 	var locked_ids: Array[String] = await _locked_achievement_ids_async(achievement_ids, unknown_ids)
 	
 	var opts := EOS.Achievements.UnlockAchievementsOptions.new()
-	opts.user_id = HAuth.product_user_id
+	opts.user_id = HUtil._local_user_id()
 	opts.achievement_ids = achievement_ids
 
 	var res: Dictionary = await EOS.Achievements.AchievementsInterface.unlock_achievements(opts).completed
@@ -201,7 +201,7 @@ func _unlock_achievements_async(achievement_ids: PackedStringArray, operation: S
 
 	_log.debug("Unlocked %s achievement(s)" % res.achievements_count)
 	for achievement_id: String in locked_ids:
-		_emit_unlocked(HAuth.product_user_id, achievement_id, _cached_unlock_time(achievement_id))
+		_emit_unlocked(HUtil._local_user_id(), achievement_id, _cached_unlock_time(achievement_id))
 
 	return HUtil._report_result(self, operation, EOS.Result.Success)
 
