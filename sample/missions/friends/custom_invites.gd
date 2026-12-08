@@ -144,6 +144,7 @@ func _on_invite_received(data: Dictionary) -> void:
 	if not guest:
 		return
 	_invite = data
+	step("handle").set_state(StepRow.State.TODO)
 	done("receive", "Invite from %s with payload \"%s\"." % [who(data.get("target_user_id", "")), data.get("payload", "")])
 	toast("Custom invite from %s" % who(data.get("target_user_id", "")))
 
@@ -161,6 +162,7 @@ func _finalize(accept: bool) -> void:
 	#endregion
 	record("finalize_invite", result)
 	if ok(result):
+		_invite = {}
 		done("handle", "%s and finalized the invite." % ["Accepted" if accept else "Declined"])
 	else:
 		failed("handle", result)

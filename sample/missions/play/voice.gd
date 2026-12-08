@@ -56,6 +56,7 @@ func build_guest() -> void:
 	add_step("muted", "Get muted for everyone", "Player 1 hard-mutes you. Your own participant update says so.")
 	_add_voices_panel()
 	IEOS.lobby_interface_lobby_invite_received.connect(_on_invite_received)
+	IEOS.lobby_interface_lobby_member_status_received.connect(_on_member_status)
 	IEOS.lobby_interface_rtc_room_connection_changed.connect(_on_room_connection)
 	_connect_voice_signal()
 
@@ -177,7 +178,12 @@ func _invite() -> void:
 
 
 func _on_member_status(data: Dictionary) -> void:
-	if data.lobby_id != _lobby_id or data.target_user_id != partner_user_id():
+	if data.lobby_id != _lobby_id or _lobby_id == "":
+		return
+	if guest:
+		_on_guest_member_status(data)
+		return
+	if data.target_user_id != partner_user_id():
 		return
 	if data.current_status == EOS.Lobby.LobbyMemberStatus.Joined:
 		done("invite", "%s joined the lobby and its voice room." % who(data.target_user_id))
@@ -191,6 +197,34 @@ func _on_member_status(data: Dictionary) -> void:
 			step("mute").set_state(StepRow.State.TODO)
 			page.update_flow()
 			toast("%s left the lobby and its voice room. Send the invite again to bring them back." % partner_name())
+
+
+func _on_guest_member_status(data: Dictionary) -> void:
+	var status: int = data.current_status
+	var target: String = data.target_user_id
+	if status == EOS.Lobby.LobbyMemberStatus.Closed or (target == local_user_id() and status == EOS.Lobby.LobbyMemberStatus.Kicked):
+		_lose_lobby("Player 1 closed the lobby, so its voice room closed too.")
+	elif target == PlayerLink.host().get("product_user_id", "") and status in [EOS.Lobby.LobbyMemberStatus.Left, EOS.Lobby.LobbyMemberStatus.Disconnected]:
+		var leave_opts := EOS.Lobby.LeaveLobbyOptions.new()
+		leave_opts.lobby_id = _lobby_id
+		Activity.track(EOS.Lobby.LobbyInterface.leave_lobby(leave_opts), "leave_lobby")
+		_lose_lobby("Player 1 left the lobby, so you left it and its voice room too.")
+
+
+func _lose_lobby(reason: String) -> void:
+	_lobby_id = ""
+	_invite_id = ""
+	_room_name = ""
+	if _notify_id != 0:
+		EOS.RTCAudio.RTCAudioInterface.remove_notify_participant_updated(_notify_id)
+		_notify_id = 0
+	_states.clear()
+	_refresh_voices()
+	for id in ["hear", "muted"]:
+		step(id).set_state(StepRow.State.TODO)
+	step("join").set_state(StepRow.State.TODO)
+	waiting("join", "%s Waiting for a new invite from Player 1." % reason)
+	toast(reason)
 
 
 func _on_invite_received(data: Dictionary) -> void:
@@ -223,6 +257,10 @@ func _join() -> void:
 	room_opts.lobby_id = ret.get("lobby_id", "")
 	var room_ret := EOS.Lobby.LobbyInterface.get_rtc_room_name(room_opts)
 	#endregion
+	if ret.get("result_code") == EOS.Result.NotFound:
+		_invite_id = ""
+		failed("join", "Failed: NotFound. The lobby is gone because Player 1 closed it. Ask Player 1 to create a lobby and send a new invite.")
+		return
 	if not ok(ret):
 		failed("join", ret)
 		return

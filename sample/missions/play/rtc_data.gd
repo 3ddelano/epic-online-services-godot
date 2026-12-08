@@ -50,6 +50,7 @@ func build_guest() -> void:
 	_add_send_step("Reply", "Hi back from Player 2")
 	_add_log()
 	IEOS.lobby_interface_lobby_invite_received.connect(_on_invite_received)
+	IEOS.lobby_interface_lobby_member_status_received.connect(_on_member_status)
 	_connect_data_signal()
 
 
@@ -124,8 +125,41 @@ func _invite() -> void:
 
 
 func _on_member_status(data: Dictionary) -> void:
-	if data.lobby_id == _lobby_id and data.target_user_id == partner_user_id() and data.current_status == EOS.Lobby.LobbyMemberStatus.Joined:
-		done("invite", "%s joined the lobby and its room." % who(data.target_user_id))
+	if data.lobby_id != _lobby_id or _lobby_id == "":
+		return
+	var status: int = data.current_status
+	var target: String = data.target_user_id
+	if guest:
+		if status == EOS.Lobby.LobbyMemberStatus.Closed or (target == local_user_id() and status == EOS.Lobby.LobbyMemberStatus.Kicked):
+			_lose_lobby("Player 1 closed the lobby, so its room and data channel closed too.")
+		elif target == PlayerLink.host().get("product_user_id", "") and status in [EOS.Lobby.LobbyMemberStatus.Left, EOS.Lobby.LobbyMemberStatus.Disconnected]:
+			var leave_opts := EOS.Lobby.LeaveLobbyOptions.new()
+			leave_opts.lobby_id = _lobby_id
+			Activity.track(EOS.Lobby.LobbyInterface.leave_lobby(leave_opts), "leave_lobby")
+			_lose_lobby("Player 1 left the lobby, so you left it and its room too.")
+		return
+	if target != partner_user_id():
+		return
+	if status == EOS.Lobby.LobbyMemberStatus.Joined:
+		done("invite", "%s joined the lobby and its room." % who(target))
+	elif status in [EOS.Lobby.LobbyMemberStatus.Left, EOS.Lobby.LobbyMemberStatus.Disconnected, EOS.Lobby.LobbyMemberStatus.Kicked] and not is_step_done("reply"):
+		step("invite").set_state(StepRow.State.TODO)
+		page.update_flow()
+		toast("%s left the lobby and its room. Send the invite again to bring them back." % partner_name())
+
+
+func _lose_lobby(reason: String) -> void:
+	_lobby_id = ""
+	_invite_id = ""
+	_room_name = ""
+	if _notify_id != 0:
+		EOS.RTCData.RTCDataInterface.remove_notify_data_received(_notify_id)
+		_notify_id = 0
+	for id in ["listen", "receive", "send"]:
+		step(id).set_state(StepRow.State.TODO)
+	step("join").set_state(StepRow.State.TODO)
+	waiting("join", "%s Waiting for a new invite from Player 1." % reason)
+	toast(reason)
 
 
 func _on_invite_received(data: Dictionary) -> void:
@@ -156,6 +190,10 @@ func _join() -> void:
 	opts.local_rtc_options = {flags = EOS.RTC.JoinRoomFlags.EnableDataChannel}
 	var ret: Dictionary = await track(EOS.Lobby.LobbyInterface.join_lobby(opts), "join_lobby").completed
 	#endregion
+	if ret.get("result_code") == EOS.Result.NotFound:
+		_invite_id = ""
+		failed("join", "Failed: NotFound. The lobby is gone because Player 1 closed it. Ask Player 1 to create a lobby and send a new invite.")
+		return
 	if not ok(ret):
 		failed("join", ret)
 		return
@@ -189,6 +227,9 @@ func _send() -> void:
 	var text := _message.text.strip_edges()
 	if text == "":
 		return
+	if _room_name == "":
+		failed("send", "Not in a room. Join Player 1's lobby and listen to its room first.")
+		return
 	#region send
 	var opts := EOS.RTCData.SendDataOptions.new()
 	opts.room_name = _room_name
@@ -198,6 +239,9 @@ func _send() -> void:
 	record("send_data", result, "%d bytes" % opts.data.size())
 	if not ok(result) and opts.data.size() > EOS.RTCData.MAX_PACKET_SIZE_BYTES:
 		failed("send", "Failed: %s. A message can be at most %d bytes and this one is %d. Send a shorter one." % [result_text(result), EOS.RTCData.MAX_PACKET_SIZE_BYTES, opts.data.size()])
+		return
+	if result == EOS.Result.NotFound:
+		failed("send", "Failed: NotFound. The room is gone, so the lobby probably closed. %s" % ("Wait for a new invite from Player 1." if guest else "Use Start over to open a new one."))
 		return
 	if not ok(result):
 		failed("send", result)

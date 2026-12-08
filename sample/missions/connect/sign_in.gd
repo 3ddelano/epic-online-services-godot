@@ -148,6 +148,7 @@ func _on_logged_in_auth() -> void:
 
 
 func _on_logged_in() -> void:
+	step("sign_in").repeatable = false
 	if not is_step_done("sign_in"):
 		done("sign_in", "Signed in with a device ID, so Auth was skipped.")
 	if is_step_done("sign_out"):
@@ -194,14 +195,15 @@ func _sign_out() -> void:
 	record("logout", HAuth.last_result)
 	_signing_out = false
 	if signed_out:
-		done("sign_out", "Signed out of both services. Sign in again to keep going.")
+		done("sign_out", "Signed out of both services. Use Sign in above to sign in again.")
 	else:
 		failed("sign_out", HAuth.last_result)
 
 
 func _on_logged_out() -> void:
-	for id in ["sign_in", "connect"]:
+	step("sign_in").repeatable = true
+	if _signing_out:
+		return
+	for id in ["sign_in", "connect", "sign_out"]:
 		step(id).set_state(StepRow.State.TODO)
-	if not _signing_out and is_step_done("sign_out"):
-		step("sign_out").set_state(StepRow.State.TODO)
 	page.update_flow()

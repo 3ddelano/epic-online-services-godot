@@ -208,6 +208,11 @@ func _join(details: EOSGSessionDetails) -> void:
 	opts.presence_enabled = false
 	var ret: Dictionary = await track(EOS.Sessions.SessionsInterface.join_session(opts), "join_session").completed
 	#endregion
+	if ret.get("result_code") == EOS.Result.NotFound:
+		_results.clear()
+		step("search").set_state(StepRow.State.TODO)
+		failed("join", "Failed: NotFound. That session is gone because Player 1 closed it after your search. Search again to find Player 1's current session.")
+		return
 	if not ok(ret):
 		failed("join", ret)
 		return
