@@ -54,6 +54,20 @@ if await HAuth.login_auto_async("Player 1"):
 
 After an Epic account login, `HAuth` also logs the player in to Epic Game Services, so they get a product user id too. `logout_async()` logs out of both. Before that it ends the player's online activity: it leaves the `HMultiplayer` game on EOS (`ended` with `LEFT`), then every session and lobby that `HSessions` and `HLobbies` track, destroying the ones the player owns, and each emits `left`.
 
+## Cancel an Account Portal login
+
+An Account Portal login waits until the player finishes logging in in the browser. If they close the browser, or it never opens, the login keeps waiting, so give the player a way out: `HAuth.cancel_login_async()` ends it. The pending `login_account_portal_async()` or `login_auto_async()` call then returns `false` with `EOS.Result.Canceled`, and emits `login_error` and `HPlatform.operation_failed` once, like any failed login. It also cancels a device code login waiting after `pin_grant_requested`.
+
+```gdscript
+func _on_cancel_pressed() -> void:
+	if not await HAuth.cancel_login_async():
+		print("No login to cancel")
+```
+
+`cancel_login_async()` returns `false` with `EOS.Result.NoChange` when no such login is waiting, for example when it already finished; that does not emit `operation_failed`.
+
+On Linux, the SDK opens the browser with `xdg-open`, from the `xdg-utils` package that desktop distributions install. Without it, the browser never opens and the login waits until it is cancelled; see [Troubleshooting](./troubleshooting.md#account-portal-login-never-finishes-on-linux).
+
 ## Test with two players
 
 An anonymous login uses the device id, which is stored for the user account of the computer. Two copies of the game on one computer therefore log in as the same player and can't see each other as two players in a lobby. To test with two players on one computer, use the Dev Auth Tool:

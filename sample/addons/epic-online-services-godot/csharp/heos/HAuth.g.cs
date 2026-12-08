@@ -228,6 +228,11 @@ public static partial class HAuth
     public static async Task<bool> LoginPersistentAuthAsync() => (await Heos.Await(Node, Node.Call("login_persistent_auth_async"))).AsBool();
 
     /// <summary>
+    /// Cancels a pending Epic account login that waits for the player: an Account Portal login in the browser (<see cref="LoginAccountPortalAsync"/>, or <see cref="LoginAutoAsync"/> when it opens the Account Portal), or a device code login waiting for <see cref="PinGrantRequested"/>. Returns <c>true</c> when a login was cancelled.<br/> The pending login call then returns <c>false</c> with <see cref="LastResult"/> <c>EOS.Result.Canceled</c>, and emits <see cref="LoginAuthError"/>, <see cref="LoginError"/> and <see cref="HPlatform.OperationFailed"/> once each, like any failed login. A <see cref="LoginAutoAsync"/> that is still trying the stored login is cancelled the same way when that attempt fails, before it opens the Account Portal or logs in anonymously.<br/> Use it for a Cancel button while the browser is open, or when the player closed the browser without logging in, which the SDK does not notice.<br/> Returns <c>false</c> with <see cref="LastResult"/> <c>EOS.Result.NoChange</c> when no such login is pending, for example when the login already finished or is logging in to Epic Game Services. That is expected, so it does not emit <see cref="HPlatform.OperationFailed"/>
+    /// </summary>
+    public static async Task<bool> CancelLoginAsync() => (await Heos.Await(Node, Node.Call("cancel_login_async"))).AsBool();
+
+    /// <summary>
     /// Delete the internally stored Epic refresh token
     /// </summary>
     public static async Task<bool> DeletePersistentAuthAsync(string refreshToken = "") => (await Heos.Await(Node, Node.Call("delete_persistent_auth_async", refreshToken))).AsBool();
