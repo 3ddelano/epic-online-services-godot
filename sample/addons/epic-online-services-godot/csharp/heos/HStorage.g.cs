@@ -78,7 +78,7 @@ public static partial class HStorage
     public static async Task<IReadOnlyList<HStorageFile>> ListAsync() => Heos.Objects(await Heos.Await(Node, Node.Call("list_async")), o => new HStorageFile(o));
 
     /// <summary>
-    /// Copies the local player's cloud file <paramref name="sourceFileName"/> to <paramref name="destinationFileName"/>, replacing it if it exists. Returns <c>true</c> when it worked
+    /// Copies the local player's cloud file <paramref name="sourceFileName"/> to <paramref name="destinationFileName"/>, replacing it if it exists. Returns <c>true</c> when it worked.<br/> The copy happens on the server, so it then asks EOS for the destination's details: EOS keeps the contents of files it has loaded or saved and would otherwise return the destination's old contents to the next <see cref="LoadAsync"/> or <see cref="LoadBytesAsync"/>
     /// </summary>
     public static async Task<bool> CopyAsync(string sourceFileName, string destinationFileName) => (await Heos.Await(Node, Node.Call("copy_async", sourceFileName, destinationFileName))).AsBool();
 

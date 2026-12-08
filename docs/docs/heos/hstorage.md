@@ -162,7 +162,7 @@ func copy_async(source_file_name: String, destination_file_name: String) -> bool
 
 C#: `HStorage.CopyAsync`
 
-Copies the local player's cloud file `source_file_name` to `destination_file_name`, replacing it if it exists. Returns `true` when it worked
+Copies the local player's cloud file `source_file_name` to `destination_file_name`, replacing it if it exists. Returns `true` when it worked.<br /> The copy happens on the server, so it then asks EOS for the destination's details: EOS keeps the contents of files it has loaded or saved and would otherwise return the destination's old contents to the next [`load_async()`](#load_async) or [`load_bytes_async()`](#load_bytes_async)
 
 ### delete_async {#delete_async}
 
