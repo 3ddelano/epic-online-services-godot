@@ -113,6 +113,9 @@ Error EOSGMultiplayerPeer::create_client(const String &socket_id, const String &
     ERR_FAIL_COND_V_MSG(remote_user_id == get_local_user_id(), ERR_INVALID_PARAMETER, "Failed to create client. remote_user_id is the local user's own id; pass the host's product user id.");
     ERR_FAIL_COND_V_MSG(_is_active(), ERR_ALREADY_IN_USE, "Failed to create client. Multiplayer instance is already active.");
 
+    unique_id = generate_unique_id();
+    active_mode = MODE_CLIENT;
+    connection_status = CONNECTION_CONNECTING;
     polling = true;
     set_refuse_new_connections(false);
 
@@ -128,10 +131,6 @@ Error EOSGMultiplayerPeer::create_client(const String &socket_id, const String &
         _close();
         ERR_FAIL_V_MSG(ERR_CANT_CREATE, "Failed to create client.");
     }
-
-    unique_id = generate_unique_id();
-    active_mode = MODE_CLIENT;
-    connection_status = CONNECTION_CONNECTING;
 
     EOSGPacket packet;
     packet.set_event(EVENT_RECIEVE_PEER_ID);
