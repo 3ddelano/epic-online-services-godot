@@ -19,6 +19,7 @@ func host() -> void:
 		max_players = 4,
 		bucket_id = "deathmatch",
 		attributes = {map = "desert", mode = "ffa"},
+		member_attributes = {name = HAuth.display_name},
 	})
 	if not lobby:
 		printerr("Could not create the lobby: ", EOS.result_str(HLobbies.last_result))
@@ -34,6 +35,8 @@ func join_any() -> void:
 	lobby = await HLobbies.join_async(found[0])
 	if lobby:
 		_watch(lobby)
+		lobby.set_current_member_attribute("name", HAuth.display_name)
+		await lobby.update_async()
 
 
 func _watch(p_lobby: HLobby) -> void:
@@ -43,7 +46,7 @@ func _watch(p_lobby: HLobby) -> void:
 
 func _on_lobby_updated() -> void:
 	for member in lobby.members:
-		print(member.display_name, " owner: ", member.is_owner())
+		print(member.get_attribute_value("name", member.display_name), " owner: ", member.is_owner())
 
 
 func _on_left(reason: HLobby.LeaveReason) -> void:
@@ -168,7 +171,8 @@ for member in lobby.members:
 ## Members
 
 - `lobby.members` is an `Array[HLobbyMember]`, the local player included. `lobby.get_current_member()` is the local player, `lobby.get_owner()` the owner, and `lobby.get_member_by_product_user_id(product_user_id)` any member.
-- An `HLobbyMember` has `product_user_id`, `display_name` and `epic_account_id` (empty without an Epic account), its `attributes`, and `is_owner()` and `is_self()`. The display name arrives a moment after the member joins, with another `lobby_updated`.
+- An `HLobbyMember` has `product_user_id`, `display_name` and `epic_account_id` (empty without an Epic account), its `attributes`, and `is_owner()` and `is_self()`.
+- `display_name` is `HAuth.display_name` for the local member. For another member, EOS sends the name of their Epic account or external account a moment after they join, with another `lobby_updated`. Players who logged in anonymously or with a Device ID have no name in EOS, so their `display_name` is empty on every other device. To show every player's name, have each one send theirs as a member attribute, as the quick start does: `member_attributes = {name = HAuth.display_name}` when creating the lobby, or `lobby.set_current_member_attribute("name", HAuth.display_name)` and `update_async()` after joining. Then read it with `member.get_attribute_value("name", member.display_name)`.
 - `lobby_updated` is emitted when a member joins, leaves or changes an attribute, and when the lobby changes.
 
 ## Kick and promote

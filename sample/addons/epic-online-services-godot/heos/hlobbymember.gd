@@ -25,7 +25,8 @@ var product_user_id: String
 var epic_account_id: String
 
 ## Read-only. The member's display name, or empty if they have none.[br]
-## Filled in asynchronously after the member is first seen. [signal HLobby.lobby_updated] is emitted when it arrives.[br]
+## For the local member it is [member HAuth.display_name]. For other members it is filled in asynchronously after the member is first seen, and [signal HLobby.lobby_updated] is emitted when it arrives.[br]
+## EOS has no name for players who logged in anonymously or with a Device ID, so it stays empty for them on every other device. To show their names, have each player send theirs as a member attribute, e.g. [code]lobby.set_current_member_attribute("name", HAuth.display_name)[/code] and [method HLobby.update_async], and read it with [code]member.get_attribute_value("name", member.display_name)[/code].[br]
 ## Stays empty in lobbies returned by a search, which carry no member ids.
 var display_name: String
 
