@@ -348,6 +348,8 @@ var session := await HSessions.create_session_async("Match", {bucket_id = "death
 In C#, the transfers take the generated `ReadFileOptions` and `WriteFileOptions` classes and return a `FileTransferRequest<T>` with a typed result.
 
 ```csharp
+using EOSG;
+
 // Before
 var read = PlayerDataStorage.NewReadFileOptions();
 read["filename"] = "save.json";
@@ -887,6 +889,9 @@ The other GDScript renames reach C# the same way: the [interface enums](#interfa
 Some C# types changed as well:
 
 ```csharp
+using EOSG;
+using Godot;
+
 // Before
 var options = Platform.NewCreateOptions();
 options["product_id"] = "...";
