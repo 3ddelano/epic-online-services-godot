@@ -9,7 +9,7 @@ using namespace godot;
 using EOSGEditorHelpLoadXml = void (*)(const char *p_data, GDExtensionInt p_size);
 
 void eosg_load_editor_help() {
-    const GDExtensionGodotVersion &version = internal::godot_version;
+    const auto &version = internal::godot_version;
     if (version.major < 4 || (version.major == 4 && version.minor < 3)) {
         return;
     }
