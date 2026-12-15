@@ -6155,6 +6155,7 @@ class RTCData:
 			IEOS.rtc_data_interface_remove_notify_participant_updated(notification_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-send-data]EOS_RTCData_SendData[/url].
+		## A message of more than 1160 bytes returns [code]Success[/code] but never reaches the other participants, although [code]MAX_PACKET_SIZE_BYTES[/code] is 1170. [code]HLobby.rtc_send_data_raw()[/code] rejects such a message.
 		static func send_data(options: SendDataOptions) -> Result:
 			return IEOS.rtc_data_interface_send_data(options)
 

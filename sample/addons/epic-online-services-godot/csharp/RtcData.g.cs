@@ -161,6 +161,7 @@ public static partial class RtcData
         public static void RemoveNotifyParticipantUpdated(long notificationId) => Native.CallStatic("RTCData", "RTCDataInterface", "remove_notify_participant_updated", notificationId);
         /// <summary>
         /// See <see href="https://dev.epicgames.com/docs/api-ref/functions/eos-rtc-data-send-data">EOS_RTCData_SendData</see>.
+        /// <para>A message of more than 1160 bytes returns <c>Success</c> but never reaches the other participants, although <c>MAX_PACKET_SIZE_BYTES</c> is 1170. <c>HLobby.rtc_send_data_raw()</c> rejects such a message.</para>
         /// </summary>
         public static Result SendData(SendDataOptions options) => (Result)Native.CallStatic("RTCData", "RTCDataInterface", "send_data", options.Native).AsInt64();
         /// <summary>
