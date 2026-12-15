@@ -31,7 +31,7 @@ func build() -> void:
 	visible.add_action("Check visibility", _check_visible, true)
 
 	var where := add_step("notifications", "Move the notifications", "Choose the corner where overlay notifications appear.")
-	_location = option_input(LOCATIONS, 1)
+	_location = option_input(LOCATIONS, LOCATIONS.find("BottomRight"))
 	where.add_body(field("Corner", _location))
 	where.add_action("Apply", _set_location, true)
 

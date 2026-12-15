@@ -32,7 +32,7 @@ func build() -> void:
 	var ranks := add_step("ranks", "Load the top ranks", "Pick a leaderboard and load its best scores.")
 	_pick = option_input([])
 	ranks.add_body(field("Leaderboard", _pick))
-	_ranks_table = table(["Rank", "Player", "Score"], "Nobody has a score on this leaderboard yet.")
+	_ranks_table = table(["Rank", "Player", "Score"], "Load the ranks to see the scores.")
 	ranks.add_body(_ranks_table)
 	ranks.add_action("Load ranks", _load_ranks, true)
 	ranks.repeatable = true
@@ -96,6 +96,7 @@ func _load_ranks() -> void:
 		failed("ranks", ret)
 		return
 	_ranks_table.clear()
+	_ranks_table.set_empty_text("Nobody has a score on this leaderboard yet.")
 	for r in records:
 		_ranks_table.add_row(["#%d" % r.rank, who(r.user_id), r.score])
 	done("ranks", "%d record%s on %s." % [count, "" if count == 1 else "s", leaderboard_id])

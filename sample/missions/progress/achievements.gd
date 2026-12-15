@@ -96,8 +96,7 @@ func _load_progress() -> void:
 	for p in progress:
 		_progress[p.achievement_id] = p
 	_refresh()
-	var unlocked := _unlocked_ids().size()
-	done("player", "%d of %d unlocked." % [unlocked, maxi(_definitions.size(), _progress.size())])
+	done("player", _progress_text())
 
 
 func _unlock() -> void:
@@ -136,7 +135,13 @@ func _on_unlocked(data: Dictionary) -> void:
 		_progress[achievement_id] = {achievement_id = achievement_id, unlock_time = data.unlock_time, progress = 1.0}
 	_refresh()
 	_pending_id = ""
+	if is_step_done("player"):
+		done("player", _progress_text())
 	done("unlock", "Unlocked %s." % _title(achievement_id))
+
+
+func _progress_text() -> String:
+	return "%d of %d unlocked." % [_unlocked_ids().size(), maxi(_definitions.size(), _progress.size())]
 
 
 func _title(achievement_id: String) -> String:
