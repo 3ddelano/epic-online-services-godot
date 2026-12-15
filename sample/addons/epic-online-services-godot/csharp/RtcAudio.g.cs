@@ -130,6 +130,11 @@ public static partial class RtcAudio
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
         public RtcAudio.RtcAudioInputStatus Status => GetEnum<RtcAudio.RtcAudioInputStatus>("status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "status" => Status.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -152,6 +157,11 @@ public static partial class RtcAudio
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
         public RtcAudio.RtcAudioOutputStatus Status => GetEnum<RtcAudio.RtcAudioOutputStatus>("status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "status" => Status.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -176,6 +186,11 @@ public static partial class RtcAudio
         public string ParticipantId => GetString("participant_id");
         public bool Speaking => GetBool("speaking");
         public RtcAudio.RtcAudioStatus AudioStatus => GetEnum<RtcAudio.RtcAudioStatus>("audio_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "audio_status" => AudioStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -206,6 +221,11 @@ public static partial class RtcAudio
     {
         public CopyInputDeviceInformationByIndexResult(GDictionary raw) : base(raw) { }
         public InputDeviceInformation? InputDeviceInformation => GetStruct("input_device_information", d => new InputDeviceInformation(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "input_device_information" => InputDeviceInformation?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -222,6 +242,11 @@ public static partial class RtcAudio
     {
         public CopyOutputDeviceInformationByIndexResult(GDictionary raw) : base(raw) { }
         public OutputDeviceInformation? OutputDeviceInformation => GetStruct("output_device_information", d => new OutputDeviceInformation(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "output_device_information" => OutputDeviceInformation?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -255,6 +280,11 @@ public static partial class RtcAudio
     {
         public QueryInputDevicesInformationResult(GDictionary raw) : base(raw) { }
         public InputDeviceInformation[] InputDevices => GetStructs("input_devices", d => new InputDeviceInformation(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "input_devices" => ObjectString.List(InputDevices),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -270,6 +300,11 @@ public static partial class RtcAudio
     {
         public QueryOutputDevicesInformationResult(GDictionary raw) : base(raw) { }
         public OutputDeviceInformation[] OutputDevices => GetStructs("output_devices", d => new OutputDeviceInformation(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "output_devices" => ObjectString.List(OutputDevices),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -454,6 +489,11 @@ public static partial class RtcAudio
         public string LocalUserId => GetString("local_user_id");
         public string RoomName => GetString("room_name");
         public RtcAudio.RtcAudioStatus AudioStatus => GetEnum<RtcAudio.RtcAudioStatus>("audio_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "audio_status" => AudioStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

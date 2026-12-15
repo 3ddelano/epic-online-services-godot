@@ -53,6 +53,11 @@ public static partial class PlayerDataStorage
     {
         public CopyFileMetadataAtIndexResult(GDictionary raw) : base(raw) { }
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "metadata" => Metadata?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -73,6 +78,11 @@ public static partial class PlayerDataStorage
     {
         public CopyFileMetadataByFilenameResult(GDictionary raw) : base(raw) { }
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "metadata" => Metadata?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

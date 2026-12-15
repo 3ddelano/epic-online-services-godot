@@ -54,6 +54,11 @@ public static partial class Stats
     {
         public CopyStatByIndexResult(GDictionary raw) : base(raw) { }
         public Stat? Stat => GetStruct("stat", d => new Stat(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "stat" => Stat?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -74,6 +79,11 @@ public static partial class Stats
     {
         public CopyStatByNameResult(GDictionary raw) : base(raw) { }
         public Stat? Stat => GetStruct("stat", d => new Stat(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "stat" => Stat?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

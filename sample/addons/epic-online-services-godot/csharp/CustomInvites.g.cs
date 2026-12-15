@@ -143,6 +143,11 @@ public static partial class CustomInvites
         public string FromUserId => GetString("from_user_id");
         public string ToUserId => GetString("to_user_id");
         public CustomInvites.RequestToJoinResponse Response => GetEnum<CustomInvites.RequestToJoinResponse>("response");
+        protected override string? FieldText(string key) => key switch
+        {
+            "response" => Response.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

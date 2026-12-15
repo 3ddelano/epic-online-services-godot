@@ -66,6 +66,11 @@ public static partial class AntiCheatClient
         public ClientIntegrityViolatedInfo(GDictionary raw) : base(raw) { }
         public AntiCheatClient.AntiCheatClientViolationType ViolationType => GetEnum<AntiCheatClient.AntiCheatClientViolationType>("violation_type");
         public string ViolationMessage => GetString("violation_message");
+        protected override string? FieldText(string key) => key switch
+        {
+            "violation_type" => ViolationType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -115,6 +120,12 @@ public static partial class AntiCheatClient
         public AntiCheatCommonClientAction ClientAction => GetEnum<AntiCheatCommonClientAction>("client_action");
         public AntiCheatCommonClientActionReason ActionReasonCode => GetEnum<AntiCheatCommonClientActionReason>("action_reason_code");
         public string ActionReasonDetailsString => GetString("action_reason_details_string");
+        protected override string? FieldText(string key) => key switch
+        {
+            "client_action" => ClientAction.ToString(),
+            "action_reason_code" => ActionReasonCode.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -131,6 +142,11 @@ public static partial class AntiCheatClient
         public PeerAuthStatusChangedInfo(GDictionary raw) : base(raw) { }
         public string ClientHandle => GetString("client_handle");
         public AntiCheatCommonClientAuthStatus ClientAuthStatus => GetEnum<AntiCheatCommonClientAuthStatus>("client_auth_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "client_auth_status" => ClientAuthStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -226,6 +242,11 @@ public static partial class AntiCheatClient
     {
         public GetSystemConfigResult(GDictionary raw) : base(raw) { }
         public AntiCheatCommonClientSystemConfig SystemConfig => GetEnum<AntiCheatCommonClientSystemConfig>("system_config");
+        protected override string? FieldText(string key) => key switch
+        {
+            "system_config" => SystemConfig.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -243,6 +264,11 @@ public static partial class AntiCheatClient
         public GetSystemRequirementStatusResult(GDictionary raw) : base(raw) { }
         public AntiCheatClient.AntiCheatClientSystemRequirementStatus RequirementStatus => GetEnum<AntiCheatClient.AntiCheatClientSystemRequirementStatus>("requirement_status");
         public string Reason => GetString("reason");
+        protected override string? FieldText(string key) => key switch
+        {
+            "requirement_status" => RequirementStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

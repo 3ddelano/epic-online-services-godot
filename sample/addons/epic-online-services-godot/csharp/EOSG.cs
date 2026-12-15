@@ -96,15 +96,18 @@ internal static class ObjectString
         return name;
     }
 
-    public static string Describe(Type type, GDictionary values)
+    public static string Describe(Type type, GDictionary values, Func<string, string?> fieldText)
     {
         var parts = values.Select(pair =>
         {
             var key = pair.Key.AsString();
-            return $"{key}={(key == "result_code" ? Results.ToString((Result)pair.Value.AsInt64()) : Value(pair.Value))}";
+            var text = pair.Value.VariantType == Variant.Type.Nil ? null : fieldText(key);
+            return $"{key}={text ?? (key == "result_code" ? Results.ToString((Result)pair.Value.AsInt64()) : Value(pair.Value))}";
         });
         return $"{TypeName(type)}({string.Join(", ", parts)})";
     }
+
+    public static string List<T>(T[] items) => $"[{string.Join(", ", items.Select(item => item?.ToString()))}]";
 
     public static string Rename(Type type, string text)
     {
@@ -204,7 +207,9 @@ public class Data : Values
         return handle;
     }
 
-    public override string ToString() => ObjectString.Describe(GetType(), Raw);
+    public override string ToString() => ObjectString.Describe(GetType(), Raw, FieldText);
+
+    protected virtual string? FieldText(string key) => null;
 }
 
 public class CallResult : Data

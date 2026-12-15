@@ -27,6 +27,7 @@ RESULT_BASE = "CallResult"
 KEYWORDS = {"event", "object", "string", "params", "base", "operator", "class", "default", "lock", "checked", "fixed", "internal", "out", "ref"}
 
 
+TEXT_FIELD = re.compile(r'public \S+ (\w+) => (GetEnum|GetStructs|GetStruct)(?:<[^>]+>)?\("(\w+)"')
 SCREAMING = re.compile(r"[A-Z][A-Z0-9]*(_[A-Z0-9]+)+")
 
 
@@ -141,9 +142,22 @@ def _property(key, cs_type, reader, nullable=False):
     return f"public {cs_type}{suffix} {name} => {_getter(key, cs_type, reader)};"
 
 
+def _field_text(members):
+    cases = []
+    for member in members:
+        match = TEXT_FIELD.match(member)
+        if match:
+            name, getter, key = match.groups()
+            text = f"ObjectString.List({name})" if getter == "GetStructs" else f"{name}?.ToString()" if getter == "GetStruct" else f"{name}.ToString()"
+            cases.append(f'{INDENT}"{key}" => {text},')
+    if not cases:
+        return []
+    return ["protected override string? FieldText(string key) => key switch", "{", *cases, f"{INDENT}_ => base.FieldText(key),", "};"]
+
+
 def _data_class(name, members, base="Data"):
     return [f"public sealed class {name} : {base}", "{", f"{INDENT}public {name}(GDictionary raw) : base(raw) {{ }}",
-            *(INDENT + m for m in members), "}"]
+            *(INDENT + m for m in (*members, *_field_text(members))), "}"]
 
 
 def _struct_members(names, struct):

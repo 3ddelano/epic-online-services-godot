@@ -33,6 +33,11 @@ public static partial class RtcAdmin
     {
         public CopyUserTokenByIndexResult(GDictionary raw) : base(raw) { }
         public UserToken? UserToken => GetStruct("user_token", d => new UserToken(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "user_token" => UserToken?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -50,6 +55,11 @@ public static partial class RtcAdmin
     {
         public CopyUserTokenByUserIdResult(GDictionary raw) : base(raw) { }
         public UserToken? UserToken => GetStruct("user_token", d => new UserToken(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "user_token" => UserToken?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

@@ -30,6 +30,11 @@ public static partial class Leaderboards
         public Leaderboards.LeaderboardAggregation Aggregation => GetEnum<Leaderboards.LeaderboardAggregation>("aggregation");
         public long StartTime => GetLong("start_time");
         public long EndTime => GetLong("end_time");
+        protected override string? FieldText(string key) => key switch
+        {
+            "aggregation" => Aggregation.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -96,6 +101,11 @@ public static partial class Leaderboards
     {
         public CopyLeaderboardDefinitionByIndexResult(GDictionary raw) : base(raw) { }
         public Definition? LeaderboardDefinition => GetStruct("leaderboard_definition", d => new Definition(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "leaderboard_definition" => LeaderboardDefinition?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -112,6 +122,11 @@ public static partial class Leaderboards
     {
         public CopyLeaderboardDefinitionByLeaderboardIdResult(GDictionary raw) : base(raw) { }
         public Definition? LeaderboardDefinition => GetStruct("leaderboard_definition", d => new Definition(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "leaderboard_definition" => LeaderboardDefinition?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -128,6 +143,11 @@ public static partial class Leaderboards
     {
         public CopyLeaderboardRecordByIndexResult(GDictionary raw) : base(raw) { }
         public LeaderboardRecord? LeaderboardRecord => GetStruct("leaderboard_record", d => new LeaderboardRecord(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "leaderboard_record" => LeaderboardRecord?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -147,6 +167,11 @@ public static partial class Leaderboards
     {
         public CopyLeaderboardRecordByUserIdResult(GDictionary raw) : base(raw) { }
         public LeaderboardRecord? LeaderboardRecord => GetStruct("leaderboard_record", d => new LeaderboardRecord(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "leaderboard_record" => LeaderboardRecord?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -164,6 +189,11 @@ public static partial class Leaderboards
     {
         public CopyLeaderboardUserScoreByIndexResult(GDictionary raw) : base(raw) { }
         public LeaderboardUserScore? LeaderboardUserScore => GetStruct("leaderboard_user_score", d => new LeaderboardUserScore(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "leaderboard_user_score" => LeaderboardUserScore?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -184,6 +214,11 @@ public static partial class Leaderboards
     {
         public CopyLeaderboardUserScoreByUserIdResult(GDictionary raw) : base(raw) { }
         public LeaderboardUserScore? LeaderboardUserScore => GetStruct("leaderboard_user_score", d => new LeaderboardUserScore(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "leaderboard_user_score" => LeaderboardUserScore?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

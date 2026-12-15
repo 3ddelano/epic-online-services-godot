@@ -38,6 +38,11 @@ public static partial class Presence
         public string ProductName => GetString("product_name");
         public string IntegratedPlatform => GetString("integrated_platform");
         public GDictionary[] Records => GetDictionaries("records");
+        protected override string? FieldText(string key) => key switch
+        {
+            "status" => Status.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class JoinGameAcceptedInfo : Data
@@ -95,6 +100,11 @@ public static partial class Presence
     {
         public CopyPresenceResult(GDictionary raw) : base(raw) { }
         public Info? Presence => GetStruct("presence", d => new Info(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "presence" => Presence?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -212,6 +222,11 @@ public static partial class Presence
         public SetPresenceResult(GDictionary raw) : base(raw) { }
         public string LocalUserId => GetString("local_user_id");
         public Result RichPresenceResultCode => GetEnum<Result>("rich_presence_result_code");
+        protected override string? FieldText(string key) => key switch
+        {
+            "rich_presence_result_code" => RichPresenceResultCode.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public static partial class PresenceInterface

@@ -49,6 +49,12 @@ public static partial class Sessions
         public string SessionName => GetString("session_name");
         public Sessions.OnlineSessionState State => GetEnum<Sessions.OnlineSessionState>("state");
         public SessionDetailsInfo? SessionDetails => GetStruct("session_details", d => new SessionDetailsInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "state" => State.ToString(),
+            "session_details" => SessionDetails?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -69,6 +75,12 @@ public static partial class Sessions
         public SessionDetailsAttribute(GDictionary raw) : base(raw) { }
         public AttributeData? Data => GetStruct("data", d => new AttributeData(d));
         public Sessions.SessionAttributeAdvertisementType AdvertisementType => GetEnum<Sessions.SessionAttributeAdvertisementType>("advertisement_type");
+        protected override string? FieldText(string key) => key switch
+        {
+            "data" => Data?.ToString(),
+            "advertisement_type" => AdvertisementType.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -83,6 +95,11 @@ public static partial class Sessions
         public SessionDetailsSettings? Settings => GetStruct("settings", d => new SessionDetailsSettings(d));
         public string OwnerUserId => GetString("owner_user_id");
         public string OwnerServerClientId => GetString("owner_server_client_id");
+        protected override string? FieldText(string key) => key switch
+        {
+            "settings" => Settings?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -98,6 +115,11 @@ public static partial class Sessions
         public bool InvitesAllowed => GetBool("invites_allowed");
         public bool SanctionsEnabled => GetBool("sanctions_enabled");
         public long[] AllowedPlatformIds => GetLongs("allowed_platform_ids");
+        protected override string? FieldText(string key) => key switch
+        {
+            "permission_level" => PermissionLevel.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class JoinSessionAcceptedInfo : Data
@@ -770,6 +792,11 @@ public static partial class Sessions
     {
         public ActiveSessionCopyInfoResult(GDictionary raw) : base(raw) { }
         public ActiveSessionInfo? ActiveSessionInfo => GetStruct("active_session_info", d => new ActiveSessionInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "active_session_info" => ActiveSessionInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -846,6 +873,11 @@ public static partial class Sessions
     {
         public SessionDetailsCopyInfoResult(GDictionary raw) : base(raw) { }
         public SessionDetailsInfo? SessionInfo => GetStruct("session_info", d => new SessionDetailsInfo(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "session_info" => SessionInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -862,6 +894,11 @@ public static partial class Sessions
     {
         public SessionDetailsCopySessionAttributeByIndexResult(GDictionary raw) : base(raw) { }
         public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "session_attribute" => SessionAttribute?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -878,6 +915,11 @@ public static partial class Sessions
     {
         public SessionDetailsCopySessionAttributeByKeyResult(GDictionary raw) : base(raw) { }
         public SessionDetailsAttribute? SessionAttribute => GetStruct("session_attribute", d => new SessionDetailsAttribute(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "session_attribute" => SessionAttribute?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

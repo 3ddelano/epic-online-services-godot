@@ -44,6 +44,11 @@ public static partial class Widgets
         public Widgets.WidgetShape Shape => GetEnum<Widgets.WidgetShape>("shape");
         public bool Visible => GetBool("visible");
         public long[] AllowedPlatformIds => GetLongs("allowed_platform_ids");
+        protected override string? FieldText(string key) => key switch
+        {
+            "shape" => Shape.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -58,6 +63,11 @@ public static partial class Widgets
         public Settings? Settings => GetStruct("settings", d => new Settings(d));
         public Variant Value => GetVariant("value");
         public string[] Tags => GetStrings("tags");
+        protected override string? FieldText(string key) => key switch
+        {
+            "settings" => Settings?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class SoundBuffer : Options
@@ -89,6 +99,11 @@ public static partial class Widgets
         public WidgetChangedInfo(GDictionary raw) : base(raw) { }
         public string WidgetId => GetString("widget_id");
         public Widgets.WidgetShape Shape => GetEnum<Widgets.WidgetShape>("shape");
+        protected override string? FieldText(string key) => key switch
+        {
+            "shape" => Shape.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -142,6 +157,11 @@ public static partial class Widgets
     {
         public CopyPortByIndexResult(GDictionary raw) : base(raw) { }
         public Port? Port => GetStruct("port", d => new Port(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "port" => Port?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -162,6 +182,11 @@ public static partial class Widgets
     {
         public CopyWidgetByIndexResult(GDictionary raw) : base(raw) { }
         public Widget? WidgetInfo => GetStruct("widget_info", d => new Widget(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "widget_info" => WidgetInfo?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -363,6 +388,11 @@ public static partial class Widgets
         public GetWidgetStatusResult(GDictionary raw) : base(raw) { }
         public Widgets.WidgetShape Shape => GetEnum<Widgets.WidgetShape>("shape");
         public string Reason => GetString("reason");
+        protected override string? FieldText(string key) => key switch
+        {
+            "shape" => Shape.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -393,6 +423,11 @@ public static partial class Widgets
     {
         public QueryPortsResult(GDictionary raw) : base(raw) { }
         public Port[] Ports => GetStructs("ports", d => new Port(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "ports" => ObjectString.List(Ports),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

@@ -1008,6 +1008,17 @@ class NamingTest(unittest.TestCase):
         for name, expected in cases.items():
             self.assertEqual(render_cs.dotnet(name), expected)
 
+    def test_csharp_data_classes_print_enum_and_struct_fields_by_name(self):
+        members = ['public string LobbyId => GetString("lobby_id");', 'public Lobby.Level Level => GetEnum<Lobby.Level>("level");',
+                   'public Info? Info => GetStruct("info", d => new Info(d));', 'public Info[] Infos => GetStructs("infos", d => new Info(d));']
+        text = "\n".join(render_cs._data_class("Thing", members))
+        self.assertIn('protected override string? FieldText(string key) => key switch', text)
+        self.assertIn('"level" => Level.ToString(),', text)
+        self.assertIn('"info" => Info?.ToString(),', text)
+        self.assertIn('"infos" => ObjectString.List(Infos),', text)
+        self.assertNotIn('"lobby_id" =>', text)
+        self.assertNotIn("FieldText", "\n".join(render_cs._data_class("Plain", members[:1])))
+
     def test_csharp_pascal(self):
         cases = {"join_rtc_room": "JoinRtcRoom", "ui_event_id": "UiEventId", "SEARCH_BUCKET_ID": "SearchBucketId", "MAJOR_VERSION": "MajorVersion",
                  "AddNotifyRTCRoomConnectionChanged": "AddNotifyRtcRoomConnectionChanged"}

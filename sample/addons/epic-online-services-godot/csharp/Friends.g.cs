@@ -62,6 +62,12 @@ public static partial class Friends
         public string TargetUserId => GetString("target_user_id");
         public Friends.FriendsStatus PreviousStatus => GetEnum<Friends.FriendsStatus>("previous_status");
         public Friends.FriendsStatus CurrentStatus => GetEnum<Friends.FriendsStatus>("current_status");
+        protected override string? FieldText(string key) => key switch
+        {
+            "previous_status" => PreviousStatus.ToString(),
+            "current_status" => CurrentStatus.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

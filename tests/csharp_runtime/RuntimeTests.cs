@@ -291,6 +291,13 @@ public partial class RuntimeTests : Node
         var raw = new GDictionary { { "result_code", (long)Result.NotFound }, { "lobby_id", new string('a', 70) }, { "ids", new Godot.Collections.Array { "x", 2 } } };
         Expect("results print their type, result code name and values", new Lobby.CreateLobbyResult(raw).ToString(),
             $"Lobby.CreateLobbyResult(result_code=NotFound, lobby_id=\"{new string('a', 61)}...\", ids=[\"x\", 2])");
+        var info = new Lobby.LobbyDetailsInfo(new GDictionary { { "lobby_id", "l" }, { "permission_level", (long)Lobby.LobbyPermissionLevel.JoinViaPresence } });
+        Expect("structs print enum names", info.ToString(), "Lobby.LobbyDetailsInfo(lobby_id=\"l\", permission_level=JoinViaPresence)");
+        Expect("an enum value without a name prints its number", new Lobby.LobbyDetailsInfo(new GDictionary { { "permission_level", 99L } }).ToString(), "Lobby.LobbyDetailsInfo(permission_level=99)");
+        var attribute = new GDictionary { { "data", new GDictionary { { "key", "k" } } }, { "visibility", (long)Lobby.LobbyAttributeVisibility.Private } };
+        Expect("nested structs print their type and enum names", new Lobby.Attribute(attribute).ToString(), "Lobby.Attribute(data=Lobby.AttributeData(key=\"k\"), visibility=Private)");
+        var changed = new GDictionary { { "is_connected", false }, { "disconnect_reason", (long)Result.NoConnection } };
+        Expect("notifications print enum names", new Lobby.RtcRoomConnectionChangedInfo(changed).ToString(), "Lobby.RtcRoomConnectionChangedInfo(is_connected=false, disconnect_reason=NoConnection)");
     }
 
     public override async void _Ready()

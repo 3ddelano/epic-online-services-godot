@@ -52,6 +52,11 @@ public static partial class TitleStorage
     {
         public CopyFileMetadataAtIndexResult(GDictionary raw) : base(raw) { }
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "metadata" => Metadata?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -72,6 +77,11 @@ public static partial class TitleStorage
     {
         public CopyFileMetadataByFilenameResult(GDictionary raw) : base(raw) { }
         public FileMetadata? Metadata => GetStruct("metadata", d => new FileMetadata(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "metadata" => Metadata?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>

@@ -29,6 +29,11 @@ public static partial class Guards
         public long Stamp => GetLong("stamp");
         public int Level => GetInt("level");
         public GDictionary[] Entries => GetDictionaries("entries");
+        protected override string? FieldText(string key) => key switch
+        {
+            "outcome" => Outcome.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     public sealed class MessageToClientInfo : Data
@@ -108,6 +113,11 @@ public static partial class Guards
     {
         public CopyRecordResult(GDictionary raw) : base(raw) { }
         public Record? Record => GetStruct("record", d => new Record(d));
+        protected override string? FieldText(string key) => key switch
+        {
+            "record" => Record?.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
@@ -197,6 +207,11 @@ public static partial class Guards
         public Result PreviousResult => GetEnum<Result>("previous_result");
         public string[] Members => GetStrings("members");
         public GDictionary[] Entries => GetDictionaries("entries");
+        protected override string? FieldText(string key) => key switch
+        {
+            "previous_result" => PreviousResult.ToString(),
+            _ => base.FieldText(key),
+        };
     }
 
     /// <summary>
