@@ -580,6 +580,7 @@ class heos/hsessions.gd extends Node
 class heos/hstats.gd extends Node
 class heos/hstorage.gd extends Node
 class heos/hui.gd extends Node
+class local_user.gd extends RefCounted
 class object_string.gd extends RefCounted
 class plugin.gd extends EditorPlugin
 const EOS.Achievements.UNLOCK_TIME_UNDEFINED: int = -1
@@ -2842,6 +2843,8 @@ static func HStat.from_stat(p_product_user_id: String, stat: Dictionary) -> HSta
 static func HStorageFile.from_metadata(metadata: Dictionary) -> HStorageFile
 static func HUserInfo.from_user_info(user_info: Dictionary) -> HUserInfo
 static func IEOS.tick() -> void
+static func local_user.gd.epic_account_id() -> String
+static func local_user.gd.product_user_id() -> String
 static func object_string.gd.describe(object: Object, type_name: String, hidden: PackedStringArray = null) -> String
 var EOS.Achievements.CopyAchievementDefinitionV2ByAchievementIdOptions.achievement_id: String
 var EOS.Achievements.CopyAchievementDefinitionV2ByIndexOptions.achievement_index: int

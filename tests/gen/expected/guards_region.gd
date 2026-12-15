@@ -20,14 +20,14 @@ class Guards:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-guards-copy-pass-by-index-options]EOS_Guards_CopyPassByIndexOptions[/url].
 	class CopyAllPassOptions extends RefCounted:
-		var local_user_id: String = EOS.get_local_product_user_id()
+		var local_user_id: String = _LocalUser.product_user_id()
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Guards.CopyAllPassOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-guards-copy-pass-by-index-options]EOS_Guards_CopyPassByIndexOptions[/url].
 	class CopyPassByIndexOptions extends RefCounted:
-		var local_user_id: String = EOS.get_local_product_user_id()
+		var local_user_id: String = _LocalUser.product_user_id()
 		var pass_index: int
 
 		func _to_string() -> String:
@@ -35,14 +35,14 @@ class Guards:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-guards-copy-record-options]EOS_Guards_CopyRecordOptions[/url].
 	class CopyRecordOptions extends RefCounted:
-		var local_user_id: String = EOS.get_local_product_user_id()
+		var local_user_id: String = _LocalUser.product_user_id()
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Guards.CopyRecordOptions")
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-guards-get-pass-count-options]EOS_Guards_GetPassCountOptions[/url].
 	class GetPassCountOptions extends RefCounted:
-		var local_user_id: String = EOS.get_local_product_user_id()
+		var local_user_id: String = _LocalUser.product_user_id()
 
 		func _to_string() -> String:
 			return _ObjectString.describe(self, "EOS.Guards.GetPassCountOptions")
@@ -72,7 +72,7 @@ class Guards:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-guards-query-rules-options]EOS_Guards_QueryRulesOptions[/url].
 	class QueryRulesOptions extends RefCounted:
-		var local_user_id: String = EOS.get_local_product_user_id()
+		var local_user_id: String = _LocalUser.product_user_id()
 		## Dictionary {depth: int, deep: bool}
 		var settings: Dictionary
 
@@ -99,7 +99,7 @@ class Guards:
 
 	## See [url=https://dev.epicgames.com/docs/api-ref/structs/eos-guards-scan-options]EOS_Guards_ScanOptions[/url].
 	class ScanOptions extends RefCounted:
-		var local_user_id: String = EOS.get_local_product_user_id()
+		var local_user_id: String = _LocalUser.product_user_id()
 		## Dictionary {depth: int, deep: bool}, or leave it empty to send none
 		var settings: Dictionary
 		var value: Variant
@@ -170,7 +170,7 @@ class Guards:
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-guards-get-selected-account-id]EOS_Guards_GetSelectedAccountId[/url].
 		## Returns a Dictionary with [code]result_code[/code]: Result, [code]selected_account_id[/code]: String.
-		static func get_selected_account_id(local_user_id: String = EOS.get_local_epic_account_id()) -> Dictionary:
+		static func get_selected_account_id(local_user_id: String = _LocalUser.epic_account_id()) -> Dictionary:
 			return IEOS.anticheat_server_interface_get_selected_account_id(local_user_id)
 
 		## See [url=https://dev.epicgames.com/docs/api-ref/functions/eos-guards-is-watching]EOS_Guards_IsWatching[/url].

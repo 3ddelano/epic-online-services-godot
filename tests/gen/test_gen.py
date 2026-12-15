@@ -736,7 +736,7 @@ class SpecErrorTest(unittest.TestCase):
             spec.write_text(text, encoding="utf-8")
             text = render_gd.render(model.load(spec, self.sdk))
         self.assertIn("\t\tvar read_chunk_length_bytes: int = CHUNK\n", text)
-        self.assertIn("\t\tvar local_user_id: String = EOS.get_local_product_user_id()\n", text)
+        self.assertIn("\t\tvar local_user_id: String = _LocalUser.product_user_id()\n", text)
         self.assertNotIn("EOSGRuntime", text)
 
     def _note(self, note):
