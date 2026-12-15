@@ -27,6 +27,8 @@ var chunk_length_bytes: int = 64 * 1024
 
 #region Private vars
 
+const _MAX_DEPTH := 64
+
 var _log := HLog.logger("HStorage")
 
 #endregion
@@ -35,14 +37,21 @@ var _log := HLog.logger("HStorage")
 #region Public methods
 
 ## Saves [param data] to the local player's cloud file [param file_name], replacing it if it exists. Returns [code]true[/code] when it worked.[br]
-## [param data] is stored with [method @GlobalScope.var_to_bytes], so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an [Object] fails with [code]EOS.Result.InvalidParameters[/code]. [method load_async] reads it back without allowing objects, so a file can never run code.
+## [param data] is stored with [method @GlobalScope.var_to_bytes], so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an [Object] anywhere in it, such as a value or key of a [Dictionary] or an element of an [Array], fails with [code]EOS.Result.InvalidParameters[/code] before anything is saved, and the log says where the object is. So does a value nested more than 64 levels deep. [method load_async] reads it back without allowing objects, so a file can never run code.
 func save_async(file_name: String, data: Variant) -> bool:
 	var operation := "HStorage.save_async"
 	if not _is_configured(operation):
 		return false
-	if typeof(data) == TYPE_OBJECT:
-		return HUtil._report_result(self, operation, EOS.Result.InvalidParameters)
-	return HUtil._report_result(self, operation, await _write_async(file_name, var_to_bytes(data)))
+	var problem := _unsavable_part(data, "data", 0)
+	var bytes := PackedByteArray()
+	if problem.is_empty():
+		bytes = var_to_bytes(data)
+		if var_to_bytes(bytes_to_var(bytes)) != bytes:
+			problem = "data holds a value that load_async() could not read back"
+	if not problem.is_empty():
+		_log.error("%s failed: %s" % [operation, problem])
+		return HUtil._report_result(self, operation, EOS.Result.InvalidParameters, false)
+	return HUtil._report_result(self, operation, await _write_async(file_name, bytes))
 
 
 ## Saves [param bytes] to the local player's cloud file [param file_name] as they are, replacing it if it exists. Returns [code]true[/code] when it worked
@@ -184,6 +193,29 @@ func load_title_file_async(file_name: String) -> PackedByteArray:
 
 
 #region Private methods
+
+func _unsavable_part(value: Variant, path: String, depth: int) -> String:
+	if depth > _MAX_DEPTH:
+		return "data is nested more than %d levels deep" % _MAX_DEPTH
+	match typeof(value):
+		TYPE_OBJECT:
+			return "%s is an Object, which can't be saved. Save its values instead, like a Dictionary of its properties" % path
+		TYPE_ARRAY:
+			var values: Array = value
+			for index: int in values.size():
+				var problem := _unsavable_part(values[index], "%s[%d]" % [path, index], depth + 1)
+				if not problem.is_empty():
+					return problem
+		TYPE_DICTIONARY:
+			var entries: Dictionary = value
+			for key: Variant in entries:
+				var problem := _unsavable_part(key, "a key of %s" % path, depth + 1)
+				if problem.is_empty():
+					problem = _unsavable_part(entries[key], "%s[%s]" % [path, var_to_str(key)], depth + 1)
+				if not problem.is_empty():
+					return problem
+	return ""
+
 
 func _write_async(file_name: String, bytes: PackedByteArray) -> EOS.Result:
 	if bytes.size() > MAX_FILE_SIZE_BYTES:

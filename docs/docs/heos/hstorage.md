@@ -92,7 +92,7 @@ func save_async(file_name: String, data: Variant) -> bool
 
 C#: `HStorage.SaveAsync`
 
-Saves `data` to the local player's cloud file `file_name`, replacing it if it exists. Returns `true` when it worked.<br /> `data` is stored with `@GlobalScope.var_to_bytes()`, so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an `Object` fails with `EOS.Result.InvalidParameters`. [`load_async()`](#load_async) reads it back without allowing objects, so a file can never run code.
+Saves `data` to the local player's cloud file `file_name`, replacing it if it exists. Returns `true` when it worked.<br /> `data` is stored with `@GlobalScope.var_to_bytes()`, so it can hold any built-in type (numbers, strings, vectors, arrays, dictionaries, packed arrays) but not objects: an `Object` anywhere in it, such as a value or key of a `Dictionary` or an element of an `Array`, fails with `EOS.Result.InvalidParameters` before anything is saved, and the log says where the object is. So does a value nested more than 64 levels deep. [`load_async()`](#load_async) reads it back without allowing objects, so a file can never run code.
 
 ### save_bytes_async {#save_bytes_async}
 
